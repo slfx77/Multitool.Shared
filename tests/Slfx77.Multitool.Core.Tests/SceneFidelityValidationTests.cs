@@ -38,7 +38,7 @@ public sealed class SceneFidelityValidationTests
         Matrix4x4[] binds = fault == "missing-bind" ? [Matrix4x4.Identity] : [Matrix4x4.Identity, Matrix4x4.Identity];
         var skin = new SceneSkin("duplicate", palette, binds, fault == "wrong-skeleton-root" ? 0 : 2);
         int[] roots = fault == "joints-outside-scene" ? [3] : [2, 3];
-        var scene = new SceneDocument("fixture", "invalid-skin", [new SceneDefinition("scene", roots)],
+        var scene = new ModelDocument("fixture", "invalid-skin", [new SceneDefinition("scene", roots)],
             [new SceneNode("duplicate", Matrix4x4.Identity), new SceneNode("duplicate", Matrix4x4.Identity),
              new SceneNode("armature", Matrix4x4.Identity, [0, 1]), new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
             [new SceneMesh("mesh", [Triangle(influences)])], skins: [skin]);
@@ -58,7 +58,7 @@ public sealed class SceneFidelityValidationTests
         var skin = new SceneSkin("same", palette, binds, 2);
         var influences = new SceneSkinInfluences(2, joints, weights);
         palette[0] = 99; binds[0] = Matrix4x4.Identity; joints[0] = 99; weights[0] = 99;
-        var scene = new SceneDocument("fixture", "owned", [new SceneDefinition("same", [2, 3])],
+        var scene = new ModelDocument("fixture", "owned", [new SceneDefinition("same", [2, 3])],
             [new SceneNode("same", Matrix4x4.Identity), new SceneNode("same", Matrix4x4.Identity),
              new SceneNode("same", Matrix4x4.Identity, [0, 1]), new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
             [new SceneMesh("same", [Triangle(influences)])], skins: [skin]);
@@ -92,7 +92,7 @@ public sealed class SceneFidelityValidationTests
         var matrix = new SceneMatrixTrack(0, [0, 2], [Matrix4x4.Identity, Matrix4x4.Identity], SceneMatrixInterpolation.NextKey);
         SceneTransformTrack[] transforms = fault == "duplicate-component" ? [track, track] : fault == "duplicate-matrix" ? [] : [track];
         SceneMatrixTrack[] matrices = fault switch { "matrix-and-component" => [matrix], "duplicate-matrix" => [matrix, matrix], _ => [] };
-        var scene = new SceneDocument("fixture", "invalid-animation", [new SceneDefinition("scene", [0])], [node], [],
+        var scene = new ModelDocument("fixture", "invalid-animation", [new SceneDefinition("scene", [0])], [node], [],
             animations: [new SceneAnimation("same", [], transformTracks: transforms, matrixTracks: matrices)]);
         Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(scene, TestContext.Current.CancellationToken));
     }
@@ -104,7 +104,7 @@ public sealed class SceneFidelityValidationTests
         var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 2],
             [0, 0, 4, 0, 0, 0, 0, 1, 0, 0, 2, 0,
              0, 0, -3, 0, 0, 0, 1, 0, 0, 0, 5, 0], SceneInterpolation.CubicSpline);
-        var scene = new SceneDocument("fixture", "tangents", [new SceneDefinition("scene", [0])],
+        var scene = new ModelDocument("fixture", "tangents", [new SceneDefinition("scene", [0])],
             [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [],
             animations: [new SceneAnimation("same", [], transformTracks: [track])]);
         SceneValidation.Validate(scene, TestContext.Current.CancellationToken);

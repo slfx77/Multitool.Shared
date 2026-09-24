@@ -32,7 +32,7 @@ internal static class Program
             SceneColorEncoding.UnsignedShortNormalized, targets);
         var weights = new float[24];
         weights[23] = 1;
-        var source = new SceneDocument("consumer", "same", [new SceneDefinition("scene", [1, 2])],
+        var source = new ModelDocument("consumer", "same", [new SceneDefinition("scene", [1, 2])],
             [new SceneNode("same", Matrix4x4.CreateTranslation(1, 0, 0), meshIndex: 0),
              new SceneNode("parent", Matrix4x4.CreateScale(2), [0]),
              new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)],

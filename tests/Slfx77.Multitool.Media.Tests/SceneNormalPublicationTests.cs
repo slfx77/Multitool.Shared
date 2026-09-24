@@ -94,7 +94,7 @@ public sealed class SceneNormalPublicationTests
             [0], [1], Vector3.UnitZ);
         var primitive = new ScenePrimitive("same", Vertices(Vector3.UnitZ), [2, 1, 0, 0, 1, 2], materialIndex: 0,
             skinInfluences: new SceneSkinInfluences(1, [0, 1, 2], [1, 1, 1]));
-        var source = new SceneDocument("fixture", "mixed", template.Scenes, template.Nodes,
+        var source = new ModelDocument("fixture", "mixed", template.Scenes, template.Nodes,
             [new SceneMesh("same", [primitive])], materials: template.Materials, skins: template.Skins);
         var result = Evaluate(source);
         Assert.Equal(new SceneNormalDiagnostic(SceneNormalStatus.SingularMap, 3, 1, 1, 0, 1), result.Normals.GetDiagnostic(0));
@@ -107,7 +107,7 @@ public sealed class SceneNormalPublicationTests
     {
         var primitive = new ScenePrimitive("same", Vertices(Vector3.UnitZ), [0, 1, 2], materialIndex: 0,
             morphTargets: [new SceneMorphTarget("same", [Vector3.Zero, new Vector3(0, 0, 50), Vector3.Zero])]);
-        var source = new SceneDocument("fixture", "morph", [new SceneDefinition("same", [0])],
+        var source = new ModelDocument("fixture", "morph", [new SceneDefinition("same", [0])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("same", [primitive])],
             materials: [new SceneMaterial("same", Vector4.One, unlit: false)],
             animations: [new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])])]);
@@ -129,7 +129,7 @@ public sealed class SceneNormalPublicationTests
             [0], [1], Vector3.Normalize(new Vector3(1, 1, 0)));
         var nodes = template.Nodes.ToList();
         nodes.Add(new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 1));
-        var source = new SceneDocument("fixture", "instances", [new SceneDefinition("same", [0, 3, 4])], nodes,
+        var source = new ModelDocument("fixture", "instances", [new SceneDefinition("same", [0, 3, 4])], nodes,
             template.Meshes, materials: template.Materials,
             skins: [new SceneSkin("same", [1], [Matrix4x4.Identity]), new SceneSkin("same", [2], [Matrix4x4.Identity])]);
         var result = Evaluate(source);
@@ -247,7 +247,7 @@ public sealed class SceneNormalPublicationTests
 
     /// <summary>Creates a finite authored 1-to-zero-to-negative scale clip with an independently retained duration.</summary>
     /// <returns>A lit triangle whose X scale is zero at absolute time one.</returns>
-    private static SceneDocument AnimatedScale() => new("fixture", "recovery", [new SceneDefinition("same", [0])],
+    private static ModelDocument AnimatedScale() => new("fixture", "recovery", [new SceneDefinition("same", [0])],
         [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
         [new SceneMesh("same", [new ScenePrimitive("same", Vertices(Vector3.Normalize(new Vector3(1, 1, 0))), [0, 1, 2], materialIndex: 0)])],
         materials: [new SceneMaterial("same", Vector4.One, unlit: false)],
@@ -257,13 +257,13 @@ public sealed class SceneNormalPublicationTests
     /// <summary>Creates four vertices, with only the last bound to a singular joint and optional repeated references to that vertex.</summary>
     /// <param name="referenceSingular">Whether source triangle indices include the singular fourth vertex.</param>
     /// <returns>A complete validated skin fixture with stable original vertex ordering.</returns>
-    private static SceneDocument ReferenceDomain(bool referenceSingular)
+    private static ModelDocument ReferenceDomain(bool referenceSingular)
     {
         var template = Skinned([Matrix4x4.Identity, Matrix4x4.CreateScale(0, 1, 1)], [0], [1], Vector3.UnitZ);
         var vertices = Vertices(Vector3.UnitZ).Append(new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero));
         var primitive = new ScenePrimitive("same", vertices, referenceSingular ? [0, 1, 2, 0, 3, 2] : [0, 1, 2, 0, 2, 1], materialIndex: 0,
             skinInfluences: new SceneSkinInfluences(1, [0, 0, 0, 1], [1, 1, 1, 1]));
-        return new SceneDocument("fixture", "references", template.Scenes, template.Nodes,
+        return new ModelDocument("fixture", "references", template.Scenes, template.Nodes,
             [new SceneMesh("same", [primitive])], materials: template.Materials, skins: template.Skins);
     }
 }

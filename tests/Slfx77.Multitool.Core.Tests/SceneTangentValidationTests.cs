@@ -117,7 +117,7 @@ public sealed class SceneTangentValidationTests
         Assert.Equal(length, scene.Meshes[0].Primitives[0].Tangents!.Values[0].X);
     }
 
-    private static SceneDocument Document(SceneTangents? tangents) =>
+    private static ModelDocument Document(SceneTangents? tangents) =>
         new("fixture", "tangents", [new SceneDefinition("scene", [0])],
             [new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [Triangle(tangents)])]);

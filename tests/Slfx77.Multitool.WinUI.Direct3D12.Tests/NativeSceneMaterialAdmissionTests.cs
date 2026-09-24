@@ -129,7 +129,7 @@ public sealed class NativeSceneMaterialAdmissionTests
         var coordinates = new SceneTextureCoordinates([Vector2.Zero, -Vector2.UnitX, Vector2.UnitY]);
         var primitive = new ScenePrimitive("mapped", original.Vertices, original.Indices, 0,
             additionalTextureCoordinates: [coordinates]);
-        var document = new SceneDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
+        var document = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
             [new SceneMesh("mesh", [primitive])], source.Materials, source.Images, source.Samplers);
         var pose = Workspace(document);
 
@@ -163,10 +163,10 @@ public sealed class NativeSceneMaterialAdmissionTests
             : new[] { new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0) };
         var scenes = new[] { new SceneDefinition("selected", skinned ? [0, 1] : [0]) };
         var skins = skinned ? new[] { new SceneSkin("skin", [1], [Matrix4x4.Identity]) } : null;
-        var mapped = new SceneDocument("test", "deformed", scenes, nodes, [new SceneMesh("mesh", [primitive])],
+        var mapped = new ModelDocument("test", "deformed", scenes, nodes, [new SceneMesh("mesh", [primitive])],
             source.Materials, source.Images, source.Samplers, skins: skins);
         NativeSceneMaterialAdmission.Validate(Workspace(mapped), TestContext.Current.CancellationToken);
-        var unmapped = new SceneDocument("test", "deformed", scenes, nodes, mapped.Meshes,
+        var unmapped = new ModelDocument("test", "deformed", scenes, nodes, mapped.Meshes,
             [new SceneMaterial("plain", Vector4.One, unlit: false)], skins: skins);
         NativeSceneMaterialAdmission.Validate(Workspace(unmapped), TestContext.Current.CancellationToken);
     }
@@ -420,7 +420,7 @@ public sealed class NativeSceneMaterialAdmissionTests
     /// <param name="sampler">Optional explicit diffuse sampling policy.</param>
     /// <param name="authoredTangents">Whether selected geometry carries an authored tangent basis.</param>
     /// <returns>An owned document with complete geometry and a one-pixel PNG image.</returns>
-    private static SceneDocument Document(SceneMaterial material, SceneMaterial? other = null,
+    private static ModelDocument Document(SceneMaterial material, SceneMaterial? other = null,
         bool omitMaterial = false, SceneSampler? sampler = null, bool authoredTangents = false)
     {
         SceneVertex[] vertices =
@@ -446,7 +446,7 @@ public sealed class NativeSceneMaterialAdmissionTests
         }
         var png = Convert.FromBase64String(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
-        return new SceneDocument("test", "native-material-admission", scenes, nodes, meshes, materials,
+        return new ModelDocument("test", "native-material-admission", scenes, nodes, meshes, materials,
             [new SceneImage("pixel", png)], [sampler ?? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)]);
     }
 
@@ -454,7 +454,7 @@ public sealed class NativeSceneMaterialAdmissionTests
     /// <param name="document">The exact source document to retain.</param>
     /// <param name="sceneIndex">The selected scene.</param>
     /// <returns>An unsampled real workspace for material admission.</returns>
-    private static ScenePoseWorkspace Workspace(SceneDocument document, int sceneIndex = 0)
+    private static ScenePoseWorkspace Workspace(ModelDocument document, int sceneIndex = 0)
     {
         var token = TestContext.Current.CancellationToken;
         return new ScenePoseEvaluator(document, token).CreateWorkspace(sceneIndex, token);

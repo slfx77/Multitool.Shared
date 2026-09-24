@@ -134,7 +134,7 @@ public sealed class SceneSamplerRoundTripTests
     }
 
     /// <summary>Owns a textured indexed triangle for each sampler while sharing a single encoded image.</summary>
-    private static SceneDocument Document(params SceneSampler[] samplers)
+    private static ModelDocument Document(params SceneSampler[] samplers)
     {
         SceneVertex[] vertices =
         [
@@ -145,17 +145,17 @@ public sealed class SceneSamplerRoundTripTests
         var primitives = samplers.Select((_, index) => new ScenePrimitive("surface", vertices, [0, 1, 2], materialIndex: index));
         var materials = samplers.Select((_, index) => new SceneMaterial("surface", Vector4.One, new SceneTextureBinding(0, index)));
         var image = new SceneImage("pixel", PngExporter.WritePngToMemory(1, 1, [255, 255, 255, 255]));
-        return new SceneDocument("fixture", "samplers", [new("scene", [0])],
+        return new ModelDocument("fixture", "samplers", [new("scene", [0])],
             [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0)], [new("mesh", primitives)],
             materials: materials, images: [image], samplers: samplers);
     }
 
     /// <summary>Imports the encoded fixture with the current test cancellation scope.</summary>
-    private static SceneDocument Read(byte[] bytes)
+    private static ModelDocument Read(byte[] bytes)
         => SceneGlbImporter.Read(bytes, "samplers", cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>Resolves a material's exact indexed sampler rather than assuming import retained its numeric index.</summary>
-    private static SceneSampler MaterialSampler(SceneDocument document, int materialIndex)
+    private static SceneSampler MaterialSampler(ModelDocument document, int materialIndex)
         => document.Samplers[Assert.IsType<SceneTextureBinding>(document.Materials[materialIndex].Texture).SamplerIndex];
 
     /// <summary>Reads JSON from actual GLB framing without changing its binary storage.</summary>

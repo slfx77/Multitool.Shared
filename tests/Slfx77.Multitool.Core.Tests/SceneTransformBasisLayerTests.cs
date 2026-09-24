@@ -27,7 +27,7 @@ public sealed class SceneTransformBasisLayerTests
     public void MixedBasisAndPlainLayersBlendFullMatrices(float basisWeight, float plainWeight,
         float expectedUnitX, float expectedUnitY)
     {
-        var source = new SceneDocument("fixture", "layers", [new SceneDefinition("scene", [0])],
+        var source = new ModelDocument("fixture", "layers", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(new Vector3(10, 20, 0), Quaternion.Identity, new Vector3(2, 3, 1)), meshIndex: 0)],
             [Triangle()], animations:
             [new SceneAnimation("basis", [], transformTracks:

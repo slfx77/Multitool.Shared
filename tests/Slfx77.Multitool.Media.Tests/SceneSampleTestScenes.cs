@@ -8,7 +8,7 @@ internal static class SceneSampleTestScenes
 {
     /// <summary>Creates duplicate-named clips for signed unit scaling and finite authored scaling that overflows a two-unit vertex.</summary>
     /// <returns>A lit triangle with independently known X positions and X normals.</returns>
-    internal static SceneDocument Animated() => new("fixture", "sample", [new SceneDefinition("same", [0])],
+    internal static ModelDocument Animated() => new("fixture", "sample", [new SceneDefinition("same", [0])],
         [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
         [new SceneMesh("same", [new ScenePrimitive("same",
             [new SceneVertex(Vector3.Zero, Vector3.UnitX, Vector4.One, Vector2.Zero),
@@ -23,12 +23,12 @@ internal static class SceneSampleTestScenes
 
     /// <summary>Creates a finite large referenced domain so a watcher can observe actual position publication before normal completion.</summary>
     /// <returns>262143 authored vertices and original-order indices, without source callbacks or test hooks.</returns>
-    internal static SceneDocument Large()
+    internal static ModelDocument Large()
     {
         const int count = 262143;
         var vertices = Enumerable.Range(0, count).Select(index => new SceneVertex(
             new Vector3(index % 3, index / 3, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero));
-        return new SceneDocument("fixture", "cancellation", [new SceneDefinition("same", [0])],
+        return new ModelDocument("fixture", "cancellation", [new SceneDefinition("same", [0])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("same", [new ScenePrimitive("same", vertices, Enumerable.Range(0, count), materialIndex: 0)])],
             materials: [new SceneMaterial("same", Vector4.One, unlit: false)]);

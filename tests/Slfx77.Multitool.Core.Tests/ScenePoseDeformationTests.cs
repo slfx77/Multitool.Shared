@@ -32,7 +32,7 @@ public sealed class ScenePoseDeformationTests
         nodes.Add(new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0));
         nodes.Add(new SceneNode("same", Matrix4x4.CreateTranslation(20, 0, 0), [13], meshIndex: 0, skinIndex: 1));
         nodes.Add(new SceneNode("same", Matrix4x4.CreateTranslation(0, 6, 0), meshIndex: 0));
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [10, 11, 12])], nodes, [Triangle(influences)],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [10, 11, 12])], nodes, [Triangle(influences)],
             skins: [new SceneSkin("same", palette, binds.Select(x => Matrix4x4.CreateTranslation(x, 0, 0)), 10),
                 new SceneSkin("same", palette, binds.Select(x => Matrix4x4.CreateTranslation(x + 1, 0, 0)), 10)]);
         var evaluator = new ScenePoseEvaluator(source);
@@ -53,7 +53,7 @@ public sealed class ScenePoseDeformationTests
         var plus = new Matrix4x4(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
         var minus = new Matrix4x4(0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
         var target = new SceneMorphTarget("Eee", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX]);
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [2, 3])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [2, 3])],
             [new SceneNode("same", plus), new SceneNode("same", minus), new SceneNode("same", Matrix4x4.Identity, [0, 1]),
              new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0, skinIndex: 0)],
             [Triangle(Influences([0, 1], [.5f, .5f]), [target])],
@@ -72,7 +72,7 @@ public sealed class ScenePoseDeformationTests
     public void MorphPrecedesSkinAndIndependentInstancesReset()
     {
         var target = new SceneMorphTarget("Ee", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX]);
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0, 1, 2])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0, 1, 2])],
             [new SceneNode("same", Matrix4x4.CreateScale(2, 3, 1)),
              new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(10, 0, 0), meshIndex: 0)],
@@ -97,7 +97,7 @@ public sealed class ScenePoseDeformationTests
     [Fact]
     public void SourceWeightToleranceIsNotRenormalized()
     {
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
             [new SceneNode("same", Matrix4x4.Identity), new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
             [Triangle(Influences([0], [.99995f]))], skins: [new SceneSkin("same", [0], [Matrix4x4.Identity], 0)]);
         var evaluator = new ScenePoseEvaluator(source);

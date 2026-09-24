@@ -66,16 +66,16 @@ public sealed class SceneDiagnosticTests
         var disposed = false;
         Assert.Throws<ArgumentOutOfRangeException>(() => Document(CountedWarnings(warning,
             () => yielded++, () => disposed = true)));
-        Assert.Equal(SceneDocument.MaximumDiagnostics + 1, yielded);
+        Assert.Equal(ModelDocument.MaximumDiagnostics + 1, yielded);
         Assert.True(disposed);
-        Assert.Equal(SceneDocument.MaximumDiagnostics,
-            Document(Enumerable.Repeat(warning, SceneDocument.MaximumDiagnostics)).Diagnostics.Count);
+        Assert.Equal(ModelDocument.MaximumDiagnostics,
+            Document(Enumerable.Repeat(warning, ModelDocument.MaximumDiagnostics)).Diagnostics.Count);
     }
 
     /// <summary>Creates an otherwise empty scene so diagnostic assertions do not depend on geometry or renderer admission.</summary>
     /// <param name="diagnostics">Optional warning sequence under test.</param>
     /// <returns>The immutable scene contract.</returns>
-    private static SceneDocument Document(IEnumerable<SceneDiagnostic>? diagnostics = null) =>
+    private static ModelDocument Document(IEnumerable<SceneDiagnostic>? diagnostics = null) =>
         new("test", "scene", [], [], [], diagnostics: diagnostics);
 
     /// <summary>Produces a bounded test sequence with observable advancement and deterministic enumerator cleanup.</summary>
@@ -87,7 +87,7 @@ public sealed class SceneDiagnosticTests
     {
         try
         {
-            for (var index = 0; index < SceneDocument.MaximumDiagnostics + 2; index++)
+            for (var index = 0; index < ModelDocument.MaximumDiagnostics + 2; index++)
             {
                 onYield();
                 yield return warning;

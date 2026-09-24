@@ -28,7 +28,7 @@ public sealed class SceneDrawOrderTests
     /// <param name="depths">One Z position per primitive, in source order.</param>
     /// <param name="blended">Which primitives take a blended material; the rest are opaque.</param>
     /// <returns>A document whose single scene places every primitive on one node.</returns>
-    private static SceneDocument Scene(float[] depths, params int[] blended)
+    private static ModelDocument Scene(float[] depths, params int[] blended)
     {
         var blendedSet = blended.ToHashSet();
         var materials = new List<SceneMaterial>
@@ -52,13 +52,13 @@ public sealed class SceneDrawOrderTests
                 blendedSet.Contains(index) ? 1 : 0));
         }
 
-        return new SceneDocument("test", "draw-order", [new SceneDefinition("scene", [0])],
+        return new ModelDocument("test", "draw-order", [new SceneDefinition("scene", [0])],
             [new SceneNode("root", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", primitives)], materials, [], []);
     }
 
     /// <summary>Evaluates the rest pose for a document's only scene.</summary>
-    private static ScenePoseWorkspace Posed(SceneDocument document)
+    private static ScenePoseWorkspace Posed(ModelDocument document)
     {
         var token = TestContext.Current.CancellationToken;
         var evaluator = new ScenePoseEvaluator(document, token);
@@ -77,7 +77,7 @@ public sealed class SceneDrawOrderTests
     }
 
     /// <summary>Runs the ordering for one scene and camera and returns the resulting index sequence.</summary>
-    private static int[] Order(SceneDocument document, SceneRenderParameters camera)
+    private static int[] Order(ModelDocument document, SceneRenderParameters camera)
     {
         var order = new SceneDrawOrder(Posed(document));
         order.Update(camera);

@@ -164,7 +164,7 @@ internal static class ScenePipelineTextureTransformInputs
     /// <param name="id">Stable document and source identity.</param><param name="primitive">Retained exact geometry.</param>
     /// <param name="material">The case's authored map occurrences.</param><param name="image">The single reused source image.</param>
     /// <returns>A portable scene requiring no filesystem, external assets or renderer extensions.</returns>
-    private static SceneDocument Document(string id, ScenePrimitive primitive, SceneMaterial material, SceneImage image) =>
+    private static ModelDocument Document(string id, ScenePrimitive primitive, SceneMaterial material, SceneImage image) =>
         new("native-texture-transform-probe", id, [new SceneDefinition("one", [0])],
             [new SceneNode("surface", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("quad", [primitive])],
             [material], [image], [new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge,

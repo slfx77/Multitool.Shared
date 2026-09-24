@@ -8,5 +8,5 @@ namespace Slfx77.Multitool.ControlGallery.Rendering;
 /// <param name="Document">Immutable indexed geometry, optional animation and optional normal map.</param>
 /// <param name="Light">Unit surface-to-light direction.</param>
 /// <param name="Pixels">Interior sample positions with one or three expected sRGB values each.</param>
-internal sealed record ScenePipelineFlatNormalCase(string Id, SceneDocument Document, Vector3 Light,
+internal sealed record ScenePipelineFlatNormalCase(string Id, ModelDocument Document, Vector3 Light,
     IReadOnlyList<ScenePipelineFlatNormalPixel> Pixels);

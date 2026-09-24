@@ -42,7 +42,7 @@ public sealed class ScenePreviewBoundsTests
     {
         var primitive = new ScenePrimitive("card", [Vertex(-Vector3.UnitX), Vertex(Vector3.UnitX),
             Vertex(Vector3.UnitY), Vertex(new Vector3(9999))], [0, 1, 2]);
-        var document = new SceneDocument("fixture", "selected", [new SceneDefinition("effect", [1]),
+        var document = new ModelDocument("fixture", "selected", [new SceneDefinition("effect", [1]),
             new SceneDefinition("world", [0])], [
             new SceneNode("unselected", Matrix4x4.CreateTranslation(1000, 0, 0), meshIndex: 0),
             new SceneNode("effect", Matrix4x4.CreateScale(2, 3, 1) * Matrix4x4.CreateTranslation(7, -4, 2),
@@ -250,7 +250,7 @@ public sealed class ScenePreviewBoundsTests
     /// <param name="nodes">Original source hierarchy.</param><param name="roots">Exact selected scene roots.</param>
     /// <param name="primitive">Optional custom primitive; otherwise the standard centered triangle is used.</param>
     /// <param name="animations">Optional complete source animation domain.</param><returns>The immutable test scene.</returns>
-    private static SceneDocument Document(IEnumerable<SceneNode> nodes, IEnumerable<int> roots,
+    private static ModelDocument Document(IEnumerable<SceneNode> nodes, IEnumerable<int> roots,
         ScenePrimitive? primitive = null, IEnumerable<SceneAnimation>? animations = null) =>
         new("fixture", "preview", [new SceneDefinition("selected", roots)], nodes,
             [new SceneMesh("mesh", [primitive ?? Triangle(0)])], animations: animations);

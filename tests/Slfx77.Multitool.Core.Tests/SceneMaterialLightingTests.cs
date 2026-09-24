@@ -157,7 +157,7 @@ public sealed class SceneMaterialLightingTests
             EmissiveFactor = new Vector3(0.25f, 0.5f, 0.75f), EmissiveStrength = 8f
         };
         SceneMaterial[] materials = [retained];
-        var document = new SceneDocument("fixture", "lighting", [new SceneDefinition("scene", [])], [], [],
+        var document = new ModelDocument("fixture", "lighting", [new SceneDefinition("scene", [])], [], [],
             materials: materials);
         materials[0] = new SceneMaterial("replacement", Vector4.Zero);
         SceneValidation.Validate(document, TestContext.Current.CancellationToken);
@@ -170,6 +170,6 @@ public sealed class SceneMaterialLightingTests
     /// <summary>Creates a minimal valid scene that still subjects an unreferenced surface to material validation.</summary>
     /// <param name="material">The immutable material under validation.</param>
     /// <returns>A scene without geometry, images or samplers.</returns>
-    private static SceneDocument Document(SceneMaterial material) =>
+    private static ModelDocument Document(SceneMaterial material) =>
         new("fixture", "lighting", [new SceneDefinition("scene", [])], [], [], materials: [material]);
 }

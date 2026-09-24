@@ -152,7 +152,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <summary>Adopts a source through the real native presenter and existing browser snapshot.</summary>
     /// <param name="document">The exact immutable fixture document to retain through rendering.</param>
     /// <returns>Completion of native adoption, independently of final frame acknowledgement.</returns>
-    private async Task ShowAsync(SceneDocument document)
+    private async Task ShowAsync(ModelDocument document)
     {
         if (!await _presenter.TryShowAsync(_ => Task.FromResult<NativeScenePresentation?>(Prepare(document, document.DefaultSceneIndex)),
                 _browser.Current, cancellationToken: _shutdown.Token))
@@ -163,7 +163,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <param name="document">The retained complete source.</param>
     /// <param name="sceneIndex">Its requested original scene ordinal.</param>
     /// <returns>One scene-specific presentation with the same source callback and identity.</returns>
-    private NativeScenePresentation Prepare(SceneDocument document, int sceneIndex)
+    private NativeScenePresentation Prepare(ModelDocument document, int sceneIndex)
     {
         var evaluator = new ScenePoseEvaluator(document, _shutdown.Token);
         var pose = evaluator.CreateWorkspace(sceneIndex, 1024 * 1024, _shutdown.Token);
@@ -182,7 +182,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <param name="sceneIndex">The native selector's original ordinal.</param>
     /// <param name="token">The actual shared scene-selection lifetime.</param>
     /// <returns>The admitted selected roots, or cancellation after a held stale callback is released.</returns>
-    private async Task<NativeScenePresentation> PrepareAlternateAsync(SceneDocument document, int sceneIndex, CancellationToken token)
+    private async Task<NativeScenePresentation> PrepareAlternateAsync(ModelDocument document, int sceneIndex, CancellationToken token)
     {
         _preparations++;
         if (_holdNext)
@@ -226,7 +226,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <param name="document">The required document reference.</param>
     /// <param name="sceneIndex">The exact requested scene ordinal.</param>
     /// <returns>Completion only when native presentation and selector binding agree.</returns>
-    private Task WaitForPresentedAsync(SceneDocument document, int sceneIndex) => WaitForAsync(() =>
+    private Task WaitForPresentedAsync(ModelDocument document, int sceneIndex) => WaitForAsync(() =>
         _preview.View.Snapshot is { State: NativeSceneViewState.Presented, CanCapture: true, IsSourceCurrent: true } state &&
         ReferenceEquals(state.Document, document) && state.SceneIndex == sceneIndex &&
         _preview.SceneSelector.SelectedIndex == sceneIndex && _preview.SceneSelector.IsEnabled, "Presented requested scene " + sceneIndex);
@@ -250,7 +250,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
     /// <summary>Creates two distinct triangle placements and one empty scene with duplicate labels and a nonzero default.</summary>
     /// <param name="identity">The source identity retained in each replacement document.</param>
     /// <returns>Small owned geometry requiring no corpus, image or filesystem input.</returns>
-    private static SceneDocument CreateDocument(string identity)
+    private static ModelDocument CreateDocument(string identity)
     {
         SceneVertex[] vertices =
         [
@@ -258,7 +258,7 @@ internal sealed class SceneSelectionProbeWindow : Window, IAsyncDisposable
             new(new Vector3(1, -1, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(new Vector3(0, 1, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ];
-        return new SceneDocument("scene-selection-probe", "duplicate",
+        return new ModelDocument("scene-selection-probe", "duplicate",
             [new SceneDefinition("duplicate", [0]), new SceneDefinition("duplicate", [1]), new SceneDefinition("empty", [])],
             [new SceneNode("duplicate", Matrix4x4.CreateTranslation(-4, 0, 0), meshIndex: 0),
              new SceneNode("duplicate", Matrix4x4.CreateTranslation(4, 0, 0), meshIndex: 0)],

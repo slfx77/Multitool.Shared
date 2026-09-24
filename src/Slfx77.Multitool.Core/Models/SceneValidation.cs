@@ -7,7 +7,7 @@ public static class SceneValidation
 {
     /// <summary>Rejects invalid references, topology, transforms, materials and morph timing.</summary>
     /// <remarks>Legacy consumers require relative morph positions and already lowered units and basis.</remarks>
-    public static void Validate(SceneDocument document, CancellationToken cancellationToken = default) =>
+    public static void Validate(ModelDocument document, CancellationToken cancellationToken = default) =>
         ValidateCore(document, requireLegacyInterpretation: true, cancellationToken);
 
     /// <summary>Validates source structure and numeric domains while retaining absolute morphs and declared source coordinates.</summary>
@@ -16,14 +16,14 @@ public static class SceneValidation
     /// <remarks>This does not establish legacy writer or renderer support. Those consumers must continue calling
     /// <see cref="Validate"/> after explicit lowering. Existing material, topology and animation checks remain in force.</remarks>
     /// <exception cref="InvalidDataException">An index, source domain or numeric value is invalid.</exception>
-    public static void ValidateStructure(SceneDocument document, CancellationToken cancellationToken = default) =>
+    public static void ValidateStructure(ModelDocument document, CancellationToken cancellationToken = default) =>
         ValidateCore(document, requireLegacyInterpretation: false, cancellationToken);
 
     /// <summary>Shares structural checks while preserving stricter interpretation admission for existing consumers.</summary>
     /// <param name="document">The complete immutable source graph.</param>
     /// <param name="requireLegacyInterpretation">Whether absolute morphs and unlowered coordinates are unsupported.</param>
     /// <param name="cancellationToken">Cancellation checked across graph and buffer domains.</param>
-    private static void ValidateCore(SceneDocument document, bool requireLegacyInterpretation, CancellationToken cancellationToken)
+    private static void ValidateCore(ModelDocument document, bool requireLegacyInterpretation, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
@@ -72,7 +72,7 @@ public static class SceneValidation
 
     /// <summary>Counts triangle instances reachable from any declared scene without double-counting shared roots.</summary>
     /// <remarks>The document must have passed <see cref="Validate"/> before this method is called.</remarks>
-    public static int CountSceneTriangles(SceneDocument document, CancellationToken cancellationToken = default)
+    public static int CountSceneTriangles(ModelDocument document, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
@@ -99,7 +99,7 @@ public static class SceneValidation
     }
 
     /// <summary>Validates parent identity and rejects cycles iteratively, including unreachable components.</summary>
-    private static void ValidateHierarchy(SceneDocument document, CancellationToken cancellationToken)
+    private static void ValidateHierarchy(ModelDocument document, CancellationToken cancellationToken)
     {
         var parents = new int[document.Nodes.Count];
         foreach (var node in document.Nodes)
@@ -142,7 +142,7 @@ public static class SceneValidation
     }
 
     /// <summary>Validates encoded-image format, sampling values and material bindings.</summary>
-    private static void ValidateMaterials(SceneDocument document, CancellationToken cancellationToken)
+    private static void ValidateMaterials(ModelDocument document, CancellationToken cancellationToken)
     {
         foreach (var image in document.Images)
         {
@@ -198,7 +198,7 @@ public static class SceneValidation
     }
 
     /// <summary>Checks one optional texture binding against the document's image and sampler arrays.</summary>
-    private static void RequireBinding(SceneDocument document, SceneTextureBinding? binding, string role)
+    private static void RequireBinding(ModelDocument document, SceneTextureBinding? binding, string role)
     {
         if (binding is not { } texture) return;
         RequireIndex(texture.ImageIndex, document.Images.Count, role + " image");

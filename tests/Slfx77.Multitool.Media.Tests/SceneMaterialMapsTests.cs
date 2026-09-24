@@ -47,7 +47,7 @@ public sealed class SceneMaterialMapsTests
         new(SceneTextureWrap.Repeat, SceneTextureWrap.MirroredRepeat, SceneTextureFilter.Nearest, SceneTextureFilter.Nearest)
     ];
 
-    private static SceneDocument Document(SceneMaterial material)
+    private static ModelDocument Document(SceneMaterial material)
     {
         var vertices = new SceneVertex[]
         {
@@ -55,7 +55,7 @@ public sealed class SceneMaterialMapsTests
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         };
-        return new SceneDocument("maps", "surface",
+        return new ModelDocument("maps", "surface",
             [new SceneDefinition("only", [0])],
             [new SceneNode("only", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("only", [new ScenePrimitive("draw", vertices, [0, 1, 2], 0)])],
@@ -77,7 +77,7 @@ public sealed class SceneMaterialMapsTests
             OcclusionStrength = 0.625f
         };
 
-    private static ModelRoot RoundTrip(SceneDocument source)
+    private static ModelRoot RoundTrip(ModelDocument source)
     {
         SceneValidation.Validate(source, TestContext.Current.CancellationToken);
         var graph = SceneGltfBuilder.Build(source, GltfExportIntent.Viewer, TestContext.Current.CancellationToken);

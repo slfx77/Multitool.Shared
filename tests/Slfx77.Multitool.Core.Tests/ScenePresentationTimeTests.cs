@@ -104,13 +104,13 @@ public sealed class ScenePresentationTimeTests
 
     /// <summary>Creates eight frames under one animated parent, with an explicit one-second clip and a separate overflow clip.</summary>
     /// <returns>An immutable real scene whose two timing intervals do not divide each other.</returns>
-    private static SceneDocument Document()
+    private static ModelDocument Document()
     {
         var nodes = Enumerable.Range(0, 8).Select(index => new SceneNode("frame", Matrix4x4.Identity,
             meshIndex: 0, presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("group", index, 8, .8192)))).ToList();
         nodes.Add(new SceneNode("moving parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One),
             children: Enumerable.Range(0, 8)));
-        return new SceneDocument("fixture", "clocks", [new SceneDefinition("scene", [8])], nodes,
+        return new ModelDocument("fixture", "clocks", [new SceneDefinition("scene", [8])], nodes,
             [new SceneMesh("shared", [Triangle(extent: 2)])], animations:
             [new SceneAnimation("one second", [], transformTracks:
                 [new SceneTransformTrack(8, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 10, 0, 0])], durationSeconds: 1),

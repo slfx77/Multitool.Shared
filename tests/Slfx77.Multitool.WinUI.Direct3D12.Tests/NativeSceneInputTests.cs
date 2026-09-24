@@ -36,11 +36,11 @@ public sealed class NativeSceneInputTests
     }
 
     /// <summary>A one-scene document, the smallest thing the constructor will accept.</summary>
-    private static SceneDocument Document(int scenes = 1)
+    private static ModelDocument Document(int scenes = 1)
     {
         var definitions = Enumerable.Range(0, scenes)
             .Select(index => new SceneDefinition($"scene{index}", [0])).ToList();
-        return new SceneDocument("test", "input", definitions,
+        return new ModelDocument("test", "input", definitions,
             [new SceneNode("root", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [new ScenePrimitive("p", [
                 new SceneVertex(Vector3.Zero, Vector3.UnitY, Vector4.One, Vector2.Zero),

@@ -36,7 +36,7 @@ public sealed class SceneAlphaModeTests
     /// <summary>Creates an otherwise valid scene whose sole variable is its retained material alpha policy.</summary>
     /// <param name="mode">The policy under validation.</param>
     /// <returns>An immutable scene with one unreferenced but validated material.</returns>
-    private static SceneDocument Document(SceneAlphaMode mode) =>
+    private static ModelDocument Document(SceneAlphaMode mode) =>
         new("fixture", "alpha", [new SceneDefinition("scene", [])], [], [],
             materials: [new SceneMaterial("surface", new Vector4(.2f, .4f, .6f, .5f), alphaMode: mode)]);
 }

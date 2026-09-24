@@ -48,7 +48,7 @@ public sealed class SceneSelectionGeometryTests
     public void MorphBoundsFollowThePublishedPoseWithoutAccumulation()
     {
         var morph = new SceneMorphTarget("offset", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX]);
-        var document = new SceneDocument("fixture", "morph", [new SceneDefinition("scene", [0])],
+        var document = new ModelDocument("fixture", "morph", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [Triangle(morphs: [morph])])],
             animations: [new SceneAnimation("morph", [new SceneMorphTrack(0, 1, [0, 2], [0, 1])])]);
@@ -70,7 +70,7 @@ public sealed class SceneSelectionGeometryTests
             new SceneNode("first", Matrix4x4.Identity, meshIndex: 0, presentation: new(flipbook: new("frames", 0, 2, 2))),
             new SceneNode("second", Matrix4x4.Identity, meshIndex: 0, presentation: new(flipbook: new("frames", 1, 2, 2))),
             new SceneNode("sky", Matrix4x4.Identity, meshIndex: 0, presentation: new(isSky: true)) };
-        var document = new SceneDocument("fixture", "frames", [new SceneDefinition("scene", [0, 1, 2])],
+        var document = new ModelDocument("fixture", "frames", [new SceneDefinition("scene", [0, 1, 2])],
             nodes, [new SceneMesh("mesh", [Triangle()])]);
         var (evaluator, pose) = Rest(document);
         var presentation = new ScenePresentationWorkspace(document, 0, TestContext.Current.CancellationToken);

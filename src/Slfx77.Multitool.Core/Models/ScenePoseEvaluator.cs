@@ -27,7 +27,7 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="InvalidDataException">Any source graph, value or channel domain is invalid, or a morph uses
     /// absolute positions. Absolute forms are rejected before pose allocation even when their weight is zero.</exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
-    public ScenePoseEvaluator(SceneDocument document, CancellationToken cancellationToken = default)
+    public ScenePoseEvaluator(ModelDocument document, CancellationToken cancellationToken = default)
     {
         SceneValidation.Validate(document, cancellationToken);
         Document = document;
@@ -61,7 +61,7 @@ public sealed class ScenePoseEvaluator
     }
 
     /// <summary>The validated immutable source, with unchanged identities and authored data.</summary>
-    public SceneDocument Document { get; }
+    public ModelDocument Document { get; }
 
     /// <summary>Whether workspace budgeting and allocation include complete per-layer component scratch.</summary>
     internal bool HasTransformBases { get; }
@@ -181,7 +181,7 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="ArgumentOutOfRangeException">A clip index, time or weight is invalid.</exception>
     /// <exception cref="NotSupportedException">Positive layers drive both a matrix and transform components on one node.</exception>
     /// <remarks>Uses one temporary ownership byte per source node; does not sample channels or mutate the source.</remarks>
-    public static void ValidateLayers(SceneDocument document, IReadOnlyList<SceneAnimationLayer> layers,
+    public static void ValidateLayers(ModelDocument document, IReadOnlyList<SceneAnimationLayer> layers,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);

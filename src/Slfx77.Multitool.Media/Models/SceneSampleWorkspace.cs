@@ -33,7 +33,7 @@ public sealed class SceneSampleWorkspace
     }
 
     /// <summary>Gets the exact immutable source retained by the sample evaluator.</summary>
-    public SceneDocument Document => Owner.Document;
+    public ModelDocument Document => Owner.Document;
     /// <summary>Gets the exact selected source scene shared by both pairs.</summary>
     public int SceneIndex { get; }
     /// <summary>Gets all four component payload counts, retaining their documented header and borrowed-storage exclusions.</summary>

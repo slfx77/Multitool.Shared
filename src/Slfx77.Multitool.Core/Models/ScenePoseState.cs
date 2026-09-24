@@ -11,7 +11,7 @@ internal sealed class ScenePoseState
     /// <param name="maximumAnimationLayers">The preflighted capacity of the published layer identities.</param>
     /// <param name="hasTransformBases">Whether complete per-layer component sampling requires node scratch.</param>
     /// <param name="cancellationToken">Cancellation observed between individual allocations.</param>
-    internal ScenePoseState(SceneDocument document, IReadOnlyList<ScenePoseInstance> instances, int maximumAnimationLayers, bool hasTransformBases,
+    internal ScenePoseState(ModelDocument document, IReadOnlyList<ScenePoseInstance> instances, int maximumAnimationLayers, bool hasTransformBases,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

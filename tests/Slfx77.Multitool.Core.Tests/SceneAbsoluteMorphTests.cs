@@ -105,6 +105,6 @@ public sealed class SceneAbsoluteMorphTests
     }
 
     /// <summary>Builds one exact triangle with the supplied target and an authored mesh default weight.</summary>
-    private static SceneDocument Document(SceneMorphTarget target, float weight) => ScenePoseTestScenes.Single(
+    private static ModelDocument Document(SceneMorphTarget target, float weight) => ScenePoseTestScenes.Single(
         mesh: new SceneMesh("mesh", ScenePoseTestScenes.Triangle(targets: [target]).Primitives, morphWeights: [weight]));
 }

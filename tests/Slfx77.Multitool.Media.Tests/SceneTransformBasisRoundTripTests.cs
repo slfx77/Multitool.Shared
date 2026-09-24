@@ -153,7 +153,7 @@ public sealed class SceneTransformBasisRoundTripTests
 
     /// <summary>Creates overlapping standard/native clip kinds with identical labels and stable indices.</summary>
     /// <returns>A source scene whose clip identities cannot be reconstructed by matching names.</returns>
-    private static SceneDocument Scene()
+    private static ModelDocument Scene()
     {
         var rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, MathF.PI / 2);
         var turn = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 1],
@@ -162,7 +162,7 @@ public sealed class SceneTransformBasisRoundTripTests
         var matrix = new SceneMatrixTrack(1, [0, 1], [Matrix4x4.Identity, Matrix4x4.CreateTranslation(2, 3, 0)],
             SceneMatrixInterpolation.LinearClamped);
         var basis = new SceneTransformBasis(0, Basis());
-        return new SceneDocument("fixture", "basis", [new("scene", [0, 1, 2])],
+        return new ModelDocument("fixture", "basis", [new("scene", [0, 1, 2])],
             [new("same", Bind(), meshIndex: 0), new("same", Matrix4x4.Identity), new("basis only", Bind(), meshIndex: 0)],
             [GlbImportFixture.Mesh()], materials: [new("surface", Vector4.One)], animations:
             [new("same", [], transformTracks: [turn], durationSeconds: 1, transformBases: [basis]),
@@ -182,7 +182,7 @@ public sealed class SceneTransformBasisRoundTripTests
     /// <param name="source">The authored normalized scene.</param>
     /// <param name="intent">The explicit policy admitting native animation metadata.</param>
     /// <returns>A complete binary GLB retaining standard channels and the basis protocol.</returns>
-    private static byte[] Encode(SceneDocument source, GltfExportIntent intent = GltfExportIntent.Viewer) =>
+    private static byte[] Encode(ModelDocument source, GltfExportIntent intent = GltfExportIntent.Viewer) =>
         GltfExporter.Encode(SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
 
     /// <summary>Checks independently chosen points with a small tolerance for standard quaternion serialization.</summary>

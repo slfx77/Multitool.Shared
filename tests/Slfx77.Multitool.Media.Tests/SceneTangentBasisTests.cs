@@ -35,7 +35,7 @@ public sealed class SceneTangentBasisTests
         var original = source.Meshes[0].Primitives[0];
         var primitive = new ScenePrimitive("skin", original.Vertices, original.Indices, materialIndex: 0,
             skinInfluences: original.SkinInfluences, tangents: Tangents(1));
-        var document = new SceneDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
+        var document = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
             [new SceneMesh("mesh", [primitive])], materials: source.Materials, skins: source.Skins);
         var result = Evaluate(document);
         Assert.Equal(new Vector3(.25f, 0, 0), result.Normals.GetWorldTangents(0).Span[0]);
@@ -193,7 +193,7 @@ public sealed class SceneTangentBasisTests
     /// <param name="unlit">Whether geometry explicitly bypasses normal lighting.</param>
     /// <param name="sign">Unchanged source tangent handedness.</param>
     /// <returns>A complete normalized source consumed by actual shared evaluators and exporters.</returns>
-    private static SceneDocument RigidBasis(Matrix4x4 matrix, SceneMorphTarget? target = null, bool unlit = false, float sign = 1) =>
+    private static ModelDocument RigidBasis(Matrix4x4 matrix, SceneMorphTarget? target = null, bool unlit = false, float sign = 1) =>
         new("fixture", "basis", [new SceneDefinition("scene", [0])], [new SceneNode("mesh", matrix, meshIndex: 0)],
             [new SceneMesh("mesh", [new ScenePrimitive("triangle", Vertices(Vector3.UnitZ), [0, 1, 2], materialIndex: 0,
                 morphTargets: target is null ? [] : [target], tangents: Tangents(sign))])],

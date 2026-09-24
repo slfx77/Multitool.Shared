@@ -21,7 +21,7 @@ internal static class ScenePipelineDeformedInputs
     /// <param name="image">Borrowed immutable gray128 encoded normal-map image.</param>
     /// <param name="jointCount">One for a 90-degree rigid skin or five for a dominant fifth-slot 180-degree rotation.</param>
     /// <returns>A clip whose +X-lit normal map changes from gray200 to black without losing center coverage.</returns>
-    internal static SceneDocument Skinned(SceneImage image, int jointCount)
+    internal static ModelDocument Skinned(SceneImage image, int jointCount)
     {
         if (jointCount is not (1 or 5)) throw new ArgumentOutOfRangeException(nameof(jointCount));
         var nodes = new List<SceneNode> { new("root", Matrix4x4.Identity, children: Enumerable.Range(1, jointCount)) };
@@ -52,7 +52,7 @@ internal static class ScenePipelineDeformedInputs
     /// <param name="image">Borrowed immutable gray128 encoded normal-map image.</param>
     /// <param name="normalDelta">True changes N from +Z to -Z; false changes T from +X to +Y.</param>
     /// <returns>A one-target absolute morph clip with unchanged positions and handedness.</returns>
-    internal static SceneDocument Morphed(SceneImage image, bool normalDelta)
+    internal static ModelDocument Morphed(SceneImage image, bool normalDelta)
     {
         var delta = normalDelta ? new Vector3(0, 0, -2) : new Vector3(-1, 1, 0);
         var target = new SceneMorphTarget("basis", [Vector3.Zero, Vector3.Zero, Vector3.Zero],
@@ -73,7 +73,7 @@ internal static class ScenePipelineDeformedInputs
     /// <param name="animation">The one-second absolute clip.</param>
     /// <param name="skins">The optional complete joint palette.</param>
     /// <returns>An immutable source snapshot consumed by the production evaluators and renderer.</returns>
-    private static SceneDocument Document(string name, SceneImage image, List<SceneNode> nodes,
+    private static ModelDocument Document(string name, SceneImage image, List<SceneNode> nodes,
         ScenePrimitive primitive, SceneAnimation animation, IEnumerable<SceneSkin> skins)
     {
         var material = new SceneMaterial("normal", Vector4.One, unlit: false)
@@ -82,7 +82,7 @@ internal static class ScenePipelineDeformedInputs
         };
         var sampler = new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge,
             SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
-        return new SceneDocument("native-deformed-material-probe", name,
+        return new ModelDocument("native-deformed-material-probe", name,
             [new SceneDefinition("all", nodes.Count == 1 ? [0] : [0, nodes.Count - 1])], nodes,
             [new SceneMesh("one", [primitive])], [material], [image], [sampler], [animation], skins: skins);
     }

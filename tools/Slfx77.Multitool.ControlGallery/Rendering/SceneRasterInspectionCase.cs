@@ -8,5 +8,5 @@ namespace Slfx77.Multitool.ControlGallery.Rendering;
 /// <param name="Queries">Physical-pixel queries and literal original identities.</param>
 /// <param name="Wireframe">Whether native triangle edges replace filled surfaces.</param>
 /// <param name="Cycle">Whether to exercise selection history, canceled work and repeated GPU submission.</param>
-internal sealed record SceneRasterInspectionCase(string Id, SceneDocument Document,
+internal sealed record SceneRasterInspectionCase(string Id, ModelDocument Document,
     SceneRasterInspectionQuery[] Queries, bool Wireframe = false, bool Cycle = false);

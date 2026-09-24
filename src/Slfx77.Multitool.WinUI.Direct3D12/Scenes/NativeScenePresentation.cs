@@ -13,7 +13,7 @@ public sealed class NativeScenePresentation
     /// <param name="bounds">Bounds measured from this document's selected scene.</param>
     /// <param name="identity">The adapter's borrowed reference identity, echoed without interpretation on failure.</param>
     /// <param name="frameCamera">Initial camera policy using these bounds and the actual measured viewport aspect.</param>
-    public NativeScenePresentation(SceneDocument document, Bounds3 bounds, object identity,
+    public NativeScenePresentation(ModelDocument document, Bounds3 bounds, object identity,
         Func<Bounds3, float, CameraNavigationState> frameCamera)
         : this(document, bounds, identity, frameCamera,
             document?.DefaultSceneIndex ?? throw new ArgumentNullException(nameof(document)))
@@ -27,7 +27,7 @@ public sealed class NativeScenePresentation
     /// <param name="frameCamera">The framing policy for these scene-specific bounds.</param>
     /// <param name="sceneIndex">The exact zero-based scene whose roots will be presented and captured.</param>
     /// <exception cref="ArgumentOutOfRangeException">The scene index is outside the document.</exception>
-    public NativeScenePresentation(SceneDocument document, Bounds3 bounds, object identity,
+    public NativeScenePresentation(ModelDocument document, Bounds3 bounds, object identity,
         Func<Bounds3, float, CameraNavigationState> frameCamera, int sceneIndex)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -44,7 +44,7 @@ public sealed class NativeScenePresentation
     }
 
     /// <summary>The exact scene consumed by the existing native input factory.</summary>
-    public SceneDocument Document { get; }
+    public ModelDocument Document { get; }
     /// <summary>The admitted scene ordinal; labels and shared node identities do not select roots.</summary>
     public int SceneIndex { get; }
     /// <summary>The scene bounds in explicit adapter-normalized world units.</summary>

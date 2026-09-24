@@ -76,6 +76,6 @@ public sealed class SceneMaterialIorTests
     }
 
     /// <summary>Creates a material-only scene without adding unrelated geometry or image validation requirements.</summary>
-    private static SceneDocument Document(SceneMaterial material) => new("fixture", "ior",
+    private static ModelDocument Document(SceneMaterial material) => new("fixture", "ior",
         [new SceneDefinition("scene", [])], [], [], materials: [material]);
 }

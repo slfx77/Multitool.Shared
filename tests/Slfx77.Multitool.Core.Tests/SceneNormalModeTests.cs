@@ -72,7 +72,7 @@ public sealed class SceneNormalModeTests
     /// <summary>Places one supplied primitive in a minimal complete scene for actual cross-reference validation.</summary>
     /// <param name="primitive">The immutable geometry being checked.</param>
     /// <returns>A document with one root placement and no unrelated material requirements.</returns>
-    private static SceneDocument Document(ScenePrimitive primitive) => new("fixture", "normal-mode",
+    private static ModelDocument Document(ScenePrimitive primitive) => new("fixture", "normal-mode",
         [new SceneDefinition("scene", [0])], [new SceneNode("placement", Matrix4x4.Identity, meshIndex: 0)],
         [new SceneMesh("mesh", [primitive])]);
 }

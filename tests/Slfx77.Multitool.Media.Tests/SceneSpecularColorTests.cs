@@ -184,7 +184,7 @@ public sealed class SceneSpecularColorTests
     });
 
     /// <summary>Creates valid distinct PNGs and two UV domains so sampler, image and coordinate transpositions remain observable.</summary>
-    private static SceneDocument Document(SceneMaterial material) => new("fixture", "specular-color",
+    private static ModelDocument Document(SceneMaterial material) => new("fixture", "specular-color",
         [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
         [new SceneMesh("mesh", [new ScenePrimitive("triangle",
             [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),

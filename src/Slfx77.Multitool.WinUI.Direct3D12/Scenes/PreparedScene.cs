@@ -30,7 +30,7 @@ internal sealed class PreparedScene : IAsyncDisposable
     }
 
     /// <summary>Gets exact immutable source identity for request and source-domain checks.</summary>
-    internal SceneDocument Document => _input.Document;
+    internal ModelDocument Document => _input.Document;
     /// <summary>Gets the original selected scene index, never inferred from a display name.</summary>
     internal int SceneIndex => _input.SceneIndex;
     /// <summary>Gets the evaluator borrowed by the controller until this result retires.</summary>

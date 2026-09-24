@@ -40,7 +40,7 @@ public sealed class SceneGrannyQuadraticMatrixTests
         Matrix4x4[] controls = [first, second, third, fourth];
         float[] times = [0, 1, 2, 3];
         var track = new SceneMatrixTrack(0, times, controls, SceneMatrixInterpolation.QuadraticGranny2, 5);
-        var document = new SceneDocument("fixture", "quadratic", [new SceneDefinition("scene", [0])],
+        var document = new ModelDocument("fixture", "quadratic", [new SceneDefinition("scene", [0])],
             [new SceneNode("joint", Matrix4x4.Identity)], [],
             animations: [new SceneAnimation("clip", [], matrixTracks: [track], durationSeconds: 9)]);
         var evaluator = new ScenePoseEvaluator(document, token);

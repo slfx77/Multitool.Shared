@@ -1,6 +1,6 @@
 # Owned normalized scene preparation
 
-`NativeSceneInput` carries an exact immutable `SceneDocument`, original scene index and optional
+`NativeSceneInput` carries an exact immutable `ModelDocument`, original scene index and optional
 explicit `IAsyncDisposable` source owner. Constructor failure leaves the supplied owner with the
 caller. Successful construction owns it until either unclaimed input disposal or one internal
 preparation claim. A claimed handle cannot be claimed again; public disposal of that transferred

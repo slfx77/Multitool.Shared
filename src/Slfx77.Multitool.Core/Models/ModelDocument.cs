@@ -3,7 +3,7 @@ namespace Slfx77.Multitool.Core.Models;
 /// <summary>An owned indexed scene snapshot retaining geometry, skins and authored animation channels.</summary>
 /// <remarks>Renderer capability admission remains separate from source diagnostics. Warnings describe
 /// incomplete source data without replacing scene geometry or claiming missing features are implemented.</remarks>
-public sealed class SceneDocument
+public sealed class ModelDocument
 {
     /// <summary>Maximum diagnostic rows retained by one scene, including lazy adapter enumerations.</summary>
     public const int MaximumDiagnostics = 4096;
@@ -36,7 +36,7 @@ public sealed class SceneDocument
     /// <exception cref="ArgumentException">The source identifier is blank, a collection contains null, or metadata is not an object.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The diagnostic or native-state row/payload limit is exceeded; no partial document is returned.</exception>
     /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
-    public SceneDocument(string sourceFormat, string name, IEnumerable<SceneDefinition> scenes,
+    public ModelDocument(string sourceFormat, string name, IEnumerable<SceneDefinition> scenes,
         IEnumerable<SceneNode> nodes, IEnumerable<SceneMesh> meshes,
         IEnumerable<SceneMaterial>? materials = null, IEnumerable<SceneImage>? images = null,
         IEnumerable<SceneSampler>? samplers = null, IEnumerable<SceneAnimation>? animations = null,

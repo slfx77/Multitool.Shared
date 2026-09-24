@@ -25,7 +25,7 @@ public sealed class SceneAdditiveInterchangeTests
         var native = new SceneNativeState(new(SceneElementKind.Material, 0), "awt.material.flags", 2,
             "{\"blendMode\":7,\"sourceFlags\":4294967295}", new SceneSourceLocation("original-input", "material:12", 48, 3), new byte[] { 1, 128, 255 });
         const string extras = "{\"source\":\"ordinary extras\",\"nativeState\":17}";
-        var source = new SceneDocument(original.SourceFormat, original.Name, original.Scenes, original.Nodes, original.Meshes,
+        var source = new ModelDocument(original.SourceFormat, original.Name, original.Scenes, original.Nodes, original.Meshes,
             original.Materials, original.Images, original.Samplers, extrasJson: extras,
             units: units, sourceBasis: basis, nativeStates: [native]);
 
@@ -263,14 +263,14 @@ public sealed class SceneAdditiveInterchangeTests
     /// <param name="materials">Materials in source order.</param>
     /// <param name="images">Images in source order.</param>
     /// <returns>A valid source snapshot with one default sampler.</returns>
-    private static SceneDocument Document(IEnumerable<SceneMaterial> materials, IEnumerable<SceneImage> images)
+    private static ModelDocument Document(IEnumerable<SceneMaterial> materials, IEnumerable<SceneImage> images)
         => new("fixture", "additive", [new SceneDefinition("scene", [])], [], [], materials, images,
             [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)]);
 
     /// <summary>Creates geometry, hierarchy, authored transforms, a bound skin, a clip and a diagnostic for preservation checks.</summary>
     /// <param name="material">A fully mapped additive material.</param>
     /// <returns>An independently populated valid scene using every carried material binding domain.</returns>
-    private static SceneDocument RichDocument(SceneMaterial material)
+    private static ModelDocument RichDocument(SceneMaterial material)
     {
         SceneVertex[] vertices =
         [
@@ -282,7 +282,7 @@ public sealed class SceneAdditiveInterchangeTests
             [new Vector2(index, 0), new Vector2(index, 1), new Vector2(index, 2)])).ToArray();
         var primitive = new ScenePrimitive("triangle", vertices, [0, 1, 2], 0, extrasJson: "{\"primitive\":3}",
             skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]), additionalTextureCoordinates: coordinates);
-        return new SceneDocument("rich-fixture", "rich scene",
+        return new ModelDocument("rich-fixture", "rich scene",
             [new SceneDefinition("first", [0]), new SceneDefinition("selected", [0])],
         [
             new SceneNode("parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [1, 2],

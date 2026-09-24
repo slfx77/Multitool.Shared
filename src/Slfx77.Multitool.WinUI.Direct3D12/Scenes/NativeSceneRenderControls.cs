@@ -26,7 +26,7 @@ public sealed class NativeSceneRenderControls : UserControl, IDisposable, IAsync
     private readonly MenuFlyoutItem _copyCommand = new();
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, MaxWidth = 280, Visibility = Visibility.Collapsed };
     private NativeSceneView? _view;
-    private SceneDocument? _document;
+    private ModelDocument? _document;
     private long _request;
     private int _scene;
     private long _generation;

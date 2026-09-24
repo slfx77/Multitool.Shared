@@ -145,7 +145,7 @@ public sealed class SceneEmissiveStrengthTests
     }
 
     /// <summary>Reads actual GLB bytes with test cancellation propagated to the production importer.</summary>
-    private static SceneDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "emission",
+    private static ModelDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "emission",
         cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>Replaces only the material extension while keeping valid geometry and image storage intact.</summary>
@@ -160,7 +160,7 @@ public sealed class SceneEmissiveStrengthTests
     /// <param name="mapped">Whether to bind the fixture image as emissive artwork.</param>
     /// <param name="factor">Optional RGB override; null uses a nonuniform bounded color.</param>
     /// <returns>A fully representable portable scene whose scalar and texture cannot mask each other's loss.</returns>
-    private static SceneDocument Document(float strength, bool mapped = false, Vector3? factor = null) => new("fixture", "emission",
+    private static ModelDocument Document(float strength, bool mapped = false, Vector3? factor = null) => new("fixture", "emission",
         [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
         [GlbImportFixture.Mesh()],
         [new SceneMaterial("emission", Vector4.One, unlit: false)

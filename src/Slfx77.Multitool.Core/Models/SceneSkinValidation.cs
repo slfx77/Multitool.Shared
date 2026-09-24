@@ -8,7 +8,7 @@ internal static class SceneSkinValidation
     /// <summary>Checks each palette and primitive once, then validates instance and scene bindings.</summary>
     /// <param name="document">A document whose hierarchy and primitive vertex domains are already validated.</param>
     /// <param name="cancellationToken">Cancellation observed throughout palette and vertex traversal.</param>
-    internal static void Validate(SceneDocument document, CancellationToken cancellationToken)
+    internal static void Validate(ModelDocument document, CancellationToken cancellationToken)
     {
         var hierarchy = new SceneHierarchyIndex(document.Nodes, cancellationToken);
         var commonRoots = new int[document.Skins.Count];

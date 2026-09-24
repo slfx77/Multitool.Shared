@@ -28,7 +28,7 @@ public sealed class SceneSurfaceQueryTests
     [Fact]
     public void CurrentAnimatedSurfaceAndBoundsFollowThePublishedPair()
     {
-        var source = new SceneDocument("fixture", "floor", [new SceneDefinition("floor", [0])],
+        var source = new ModelDocument("fixture", "floor", [new SceneDefinition("floor", [0])],
             [new SceneNode("floor", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
             [new SceneMesh("floor", [Triangle(0)])], animations: [new SceneAnimation("move", [],
                 transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation,

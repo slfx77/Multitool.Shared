@@ -21,7 +21,7 @@ public sealed class NativeSceneInspectionControls : UserControl, IDisposable
     private readonly TextBlock _evidence = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, IsTextSelectionEnabled = true };
     private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
     private NativeSceneView? _view;
-    private SceneDocument? _document;
+    private ModelDocument? _document;
     private long _request;
     private long _generation;
     private bool _refreshing;

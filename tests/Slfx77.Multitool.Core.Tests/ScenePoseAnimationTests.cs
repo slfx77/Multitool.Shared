@@ -12,7 +12,7 @@ public sealed class ScenePoseAnimationTests
     [Fact]
     public void LinearRotationStepScaleAndDuplicateClipNamesRetainExactTargets()
     {
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
             [new SceneNode("same", new SceneTrs(new Vector3(10, 20, 30), Quaternion.Identity, new Vector3(2, 3, 4)), meshIndex: 0),
              new SceneNode("same", new SceneTrs(new Vector3(50, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 0)], [Triangle()],
             animations: [new SceneAnimation("same", [], transformTracks:

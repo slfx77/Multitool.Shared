@@ -38,7 +38,7 @@ public sealed class ScenePoseLayerPublicationTests
     [Fact]
     public void MatrixParentAndComponentChildComposeWithoutConflict()
     {
-        var source = new SceneDocument("fixture", "hierarchy", [new SceneDefinition("scene", [0])],
+        var source = new ModelDocument("fixture", "hierarchy", [new SceneDefinition("scene", [0])],
             [new SceneNode("parent", Matrix4x4.Identity, [1]),
              new SceneNode("child", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)], [Triangle()],
             animations:
@@ -126,7 +126,7 @@ public sealed class ScenePoseLayerPublicationTests
     public void LateDeformationFailureRetainsPriorNumericAndLayerViews()
     {
         var target = new SceneMorphTarget("overflow", [new Vector3(float.MaxValue, 0, 0), Vector3.Zero, Vector3.Zero]);
-        var source = new SceneDocument("fixture", "failure", [new SceneDefinition("scene", [0, 1])],
+        var source = new ModelDocument("fixture", "failure", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("first", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0),
              new SceneNode("second", Matrix4x4.Identity, meshIndex: 1)], [Triangle(), Triangle(targets: [target])], animations:
             [new SceneAnimation("translation", [], transformTracks:

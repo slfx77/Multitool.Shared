@@ -209,7 +209,7 @@ public sealed class SceneTextureCoordinateTests
     /// <param name="additionalSets">The number of consecutive UV sets after vertex UV0.</param>
     /// <param name="mapped">Whether six material roles bind independently to UV0 through UV5.</param>
     /// <returns>The portable source before serialization.</returns>
-    private static SceneDocument Document(int additionalSets, bool mapped = false)
+    private static ModelDocument Document(int additionalSets, bool mapped = false)
     {
         var token = TestContext.Current.CancellationToken;
         var primary = Values(0);
@@ -228,7 +228,7 @@ public sealed class SceneTextureCoordinateTests
             EmissiveTexture = new(0, 0) { TextureCoordinateSet = 5 }, EmissiveFactor = new Vector3(.25f)
         };
         var png = PngExporter.WritePngToMemory(1, 1, [255, 255, 255, 255]);
-        return new SceneDocument("fixture", "coordinates", [new("scene", [0])],
+        return new ModelDocument("fixture", "coordinates", [new("scene", [0])],
             [new("mesh", Matrix4x4.Identity, meshIndex: 0)], [new("mesh", [primitive])],
             mapped ? [material] : null, mapped ? [new SceneImage("pixel", png)] : null,
             mapped ? [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.ClampToEdge)] : null);

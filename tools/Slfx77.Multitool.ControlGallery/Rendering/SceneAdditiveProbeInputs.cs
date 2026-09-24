@@ -10,7 +10,7 @@ internal static class SceneAdditiveProbeInputs
     /// <returns>Owned documents and expected gray bytes for source-alpha weighting, black/zero contribution, overlap, occlusion and pass order.</returns>
     /// <remarks>Quarter, half, three-quarter and three-eighths linear gray encode to 137, 188, 225 and 165.
     /// The sloping overlap is nearer at the center but has a farther bounds center, exposing accidental depth writes.</remarks>
-    internal static IEnumerable<(string Id, SceneDocument Document, int Expected)> Create()
+    internal static IEnumerable<(string Id, ModelDocument Document, int Expected)> Create()
     {
         yield return Case("additive-source-alpha", [Material(.5f, .5f)], [Triangle(0, .5f, .5f, .5f)], 188);
         yield return Case("additive-zero-alpha", [Material(.8f, 0)], [Triangle(0, .5f, .5f, .5f)], 137);
@@ -42,8 +42,8 @@ internal static class SceneAdditiveProbeInputs
     /// <param name="id">Stable case identity.</param><param name="materials">Exact material order.</param>
     /// <param name="primitives">Source draw order, intentionally different from presentation order in some cases.</param>
     /// <param name="expected">Independently calculated center gray byte.</param><returns>The complete case.</returns>
-    private static (string Id, SceneDocument Document, int Expected) Case(string id, SceneMaterial[] materials,
+    private static (string Id, ModelDocument Document, int Expected) Case(string id, SceneMaterial[] materials,
         ScenePrimitive[] primitives, int expected) => (id,
-        new SceneDocument("native-additive-probe", id, [new SceneDefinition("scene", [0])],
+        new ModelDocument("native-additive-probe", id, [new SceneDefinition("scene", [0])],
             [new SceneNode("layers", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("layers", primitives)], materials), expected);
 }

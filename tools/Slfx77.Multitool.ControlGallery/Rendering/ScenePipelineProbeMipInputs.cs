@@ -82,10 +82,10 @@ internal static class ScenePipelineProbeMipInputs
     /// <summary>Builds the same scene used for bounded preparation or a self-contained application fixture.</summary>
     /// <param name="definition">One explicit case; no textures or factors are inferred.</param>
     /// <returns>An immutable single-primitive document retaining the sampler's authored minification policy.</returns>
-    internal static SceneDocument Document(ScenePipelineMipCase definition)
+    internal static ModelDocument Document(ScenePipelineMipCase definition)
     {
         var primitive = definition.Primitive;
-        return new SceneDocument("native-material-probe", definition.Id,
+        return new ModelDocument("native-material-probe", definition.Id,
             [new SceneDefinition("one", [0])], [new SceneNode("one", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("one", [primitive])], [definition.Material], [definition.Image], definition.Samplers,
             sourceIdentity: "synthetic-mip-v1");

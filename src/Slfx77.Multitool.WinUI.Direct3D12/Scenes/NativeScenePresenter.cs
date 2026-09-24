@@ -36,7 +36,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     private CancellationTokenSource? _selectedSceneLifetime;
     private readonly Action<string, object>? _trace;
     private readonly IWindowWorkflowServices _window;
-    private SceneDocument? _expectedDocument;
+    private ModelDocument? _expectedDocument;
     private object? _adoptedIdentity;
     private BrowserSnapshot? _adoptedSource;
     private long _adoptedRequest;
@@ -397,7 +397,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="operation">The current presenter request, rechecked after native sample and binding callbacks.</param>
     /// <param name="cancellationToken">The admitted source and selection lifetime.</param>
     /// <exception cref="InvalidOperationException">The initial clip cannot produce a complete native sample.</exception>
-    private void BindAnimations(SceneDocument document, long operation, CancellationToken cancellationToken)
+    private void BindAnimations(ModelDocument document, long operation, CancellationToken cancellationToken)
     {
         if (document.Animations.Count == 0) return;
         var clips = document.Animations.Select((clip, index) =>
@@ -420,7 +420,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     /// <param name="snapshot">The borrowed current source, or null for prepared independent arrays.</param>
     /// <param name="token">Cancellation checked before acquiring the source.</param>
     /// <returns>An owned input whose lease retires after preparation and native dependents finish.</returns>
-    private async Task<NativeSceneInput> AcquireAsync(SceneDocument document, int sceneIndex, BrowserSnapshot? snapshot, CancellationToken token)
+    private async Task<NativeSceneInput> AcquireAsync(ModelDocument document, int sceneIndex, BrowserSnapshot? snapshot, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         // Direct files have already been decoded into owned scene/image arrays. Their selection

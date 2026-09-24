@@ -173,7 +173,7 @@ public sealed class SceneMaterialIorTests
     }
 
     /// <summary>Retains actual source identities while propagating test cancellation into the importer.</summary>
-    private static SceneDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "ior", "fixture-source",
+    private static ModelDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "ior", "fixture-source",
         cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>Replaces only IOR while preserving the fixture's other extensions and its binary payload.</summary>
@@ -184,7 +184,7 @@ public sealed class SceneMaterialIorTests
     });
 
     /// <summary>Checks every independent lighting scalar and exact map addressing across import/export ownership boundaries.</summary>
-    private static void AssertChannels(SceneDocument expected, SceneDocument actual)
+    private static void AssertChannels(ModelDocument expected, ModelDocument actual)
     {
         var source = expected.Materials[0];
         var material = actual.Materials[0];
@@ -227,7 +227,7 @@ public sealed class SceneMaterialIorTests
     { Transform = new SceneTextureTransform(new Vector2(channel * .0625f, .25f), new Vector2(.5f, 1.25f), .125f) };
 
     /// <summary>Creates a lit triangle with all existing material channels and scoped source metadata.</summary>
-    private static SceneDocument Document(float index, SceneAlphaMode alpha = SceneAlphaMode.Opaque) => new("fixture", "ior",
+    private static ModelDocument Document(float index, SceneAlphaMode alpha = SceneAlphaMode.Opaque) => new("fixture", "ior",
         [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
         [GlbImportFixture.Mesh()],
         [new SceneMaterial("surface", new Vector4(.25f, .5f, .75f, 1), Binding(0), alpha,

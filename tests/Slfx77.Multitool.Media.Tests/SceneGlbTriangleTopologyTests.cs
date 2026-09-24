@@ -57,7 +57,7 @@ public sealed class SceneGlbTriangleTopologyTests
 
     /// <summary>Creates six distinct vertices with ordered skin, morph, color, tangent and multiple-UV attributes.</summary>
     /// <returns>A valid triangle source whose six indices can independently be reinterpreted as a strip or fan.</returns>
-    private static SceneDocument Source()
+    private static ModelDocument Source()
     {
         var vertices = Enumerable.Range(0, 6).Select(index => new SceneVertex(
             new Vector3(index / 2, index % 2, 0), Vector3.UnitZ,
@@ -72,7 +72,7 @@ public sealed class SceneGlbTriangleTopologyTests
             tangents: new SceneTangents(Enumerable.Range(0, 6).Select(index => new Vector4(1, 0, 0, index % 2 == 0 ? 1 : -1))),
             additionalTextureCoordinates: [new SceneTextureCoordinates(
                 Enumerable.Range(0, 6).Select(index => new Vector2(-index, index + 1)), TestContext.Current.CancellationToken)]);
-        return new SceneDocument("fixture", "topology", [new SceneDefinition("scene", [0, 1])],
+        return new ModelDocument("fixture", "topology", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("mesh", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0,
                 skinIndex: 0, morphWeights: [.5f]),
              new SceneNode("joint-a", Matrix4x4.Identity, children: [2]), new SceneNode("joint-b", Matrix4x4.Identity)],
@@ -84,7 +84,7 @@ public sealed class SceneGlbTriangleTopologyTests
     /// <summary>Compares the independently imported triangle baseline's complete attribute and binding domains.</summary>
     /// <param name="baseline">The source imported without changing its triangle-list mode.</param>
     /// <param name="actual">The normalized strip or fan import.</param>
-    private static void AssertDomains(SceneDocument baseline, SceneDocument actual)
+    private static void AssertDomains(ModelDocument baseline, ModelDocument actual)
     {
         var expected = baseline.Meshes[0].Primitives[0];
         var primitive = actual.Meshes[0].Primitives[0];

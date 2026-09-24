@@ -1,6 +1,6 @@
 # Direct neutral scene pose evaluation
 
-`ScenePoseEvaluator` consumes an owned `SceneDocument` directly. It validates the complete document,
+`ScenePoseEvaluator` consumes an owned `ModelDocument` directly. It validates the complete document,
 prepares an iterative hierarchy traversal and reuses `SceneMatrixCurve` for full-matrix channels.
 It does not serialize GLB or use a SharpGLTF runtime sampler. This component evaluates transforms,
 morph weights and complete deformed **positions**. It does not choose lighting, normal transforms,

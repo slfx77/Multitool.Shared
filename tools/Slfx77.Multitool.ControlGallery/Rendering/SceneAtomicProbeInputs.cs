@@ -18,7 +18,7 @@ internal static class SceneAtomicProbeInputs
     /// <summary>Builds duplicate-named exact placements and clips, with either four or 262143 authored vertices.</summary>
     /// <param name="large">Whether all vertices are referenced, with only the first triangle inside the camera.</param>
     /// <returns>A privately retained immutable lit source without texture or skin conversion.</returns>
-    internal static SceneDocument Create(bool large)
+    internal static ModelDocument Create(bool large)
     {
         var count = large ? 262143 : 4;
         var vertices = Enumerable.Range(0, count).Select(index => new SceneVertex(Position(index, large),
@@ -29,7 +29,7 @@ internal static class SceneAtomicProbeInputs
             new("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)
         };
         if (!large) nodes.Add(new SceneNode("same", Matrix4x4.CreateTranslation(0, .625f, 0), meshIndex: 0));
-        return new SceneDocument("atomic-native-probe", large ? "large" : "small", [new SceneDefinition("same", roots)],
+        return new ModelDocument("atomic-native-probe", large ? "large" : "small", [new SceneDefinition("same", roots)],
             nodes, [new SceneMesh("same", [new ScenePrimitive("same", vertices,
                 Enumerable.Range(0, large ? count : 3), materialIndex: 0)])],
             materials: [new SceneMaterial("same", Vector4.One, doubleSided: false, unlit: false)],

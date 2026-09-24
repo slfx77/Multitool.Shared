@@ -15,7 +15,7 @@ internal sealed class NativeSceneSelectionControls : IDisposable
     private readonly TextBlock _message;
     private readonly IWindowWorkflowServices _window;
     private readonly Action<int> _requestSelection;
-    private SceneDocument? _document;
+    private ModelDocument? _document;
     private ComboBoxItem[] _items = [];
     private int _selectedIndex = -1;
     private string? _failure;

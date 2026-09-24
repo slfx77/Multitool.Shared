@@ -114,7 +114,7 @@ public sealed class SceneSpecularColorTests
             ? [new SceneTextureCoordinates([Vector2.One, Vector2.Zero, Vector2.UnitX], TestContext.Current.CancellationToken)] : []);
 
     /// <summary>Supplies the indexed material domain; Core only checks the encoded image signature and never decodes this fixture.</summary>
-    private static SceneDocument Document(SceneMaterial material, params ScenePrimitive[] primitives) => new("fixture", "color",
+    private static ModelDocument Document(SceneMaterial material, params ScenePrimitive[] primitives) => new("fixture", "color",
         [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
         [new SceneMesh("mesh", primitives)], [material], [new SceneImage("image", [137, 80, 78, 71, 13, 10, 26, 10])],
         [new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)]);

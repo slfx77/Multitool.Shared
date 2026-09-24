@@ -81,7 +81,7 @@ public sealed class SceneGltfAuthoredMipTests
     }
 
     /// <summary>Checks selected DDS pixels and their independent PNG emission binding after each import.</summary>
-    private static void AssertAuthored(SceneDocument scene, bool partial)
+    private static void AssertAuthored(ModelDocument scene, bool partial)
     {
         var color = scene.Materials[0].Texture!.Value;
         var emission = scene.Materials[0].EmissiveTexture!.Value;
@@ -107,7 +107,7 @@ public sealed class SceneGltfAuthoredMipTests
     }
 
     /// <summary>Creates a PBR triangle with two distinct image identities and independent sampler/UV bindings.</summary>
-    private static SceneDocument Document(bool partial, bool includeMips = true)
+    private static ModelDocument Document(bool partial, bool includeMips = true)
     {
         var mips = new List<SceneImageMipLevel>();
         if (includeMips)
@@ -121,7 +121,7 @@ public sealed class SceneGltfAuthoredMipTests
             LightingModel = SceneLightingModel.MetallicRoughness,
             EmissiveFactor = Vector3.One, EmissiveTexture = new SceneTextureBinding(0, 0)
         };
-        return new SceneDocument("mips", "fixture", [new SceneDefinition("scene", [0])],
+        return new ModelDocument("mips", "fixture", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [new ScenePrimitive("triangle",
                 [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),

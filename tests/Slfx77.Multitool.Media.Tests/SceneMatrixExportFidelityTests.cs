@@ -94,7 +94,7 @@ public sealed class SceneMatrixExportFidelityTests
     {
         var source = Fixture(SceneMatrixInterpolation.PreviousKey, mixed: false);
         if (!withAnimation)
-            source = new SceneDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes);
+            source = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes);
         Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source,
             GltfExportIntent.InterchangeWithMatrixSidecar, TestContext.Current.CancellationToken));
         Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source,
@@ -128,7 +128,7 @@ public sealed class SceneMatrixExportFidelityTests
     /// <param name="mixed">Whether to interleave matrix-only, standard-only and mixed clips with duplicate names.</param>
     /// <param name="portableRest">Whether the bind pose fits standard glTF while the animation still contains shear.</param>
     /// <returns>A scene carrying independently authored matrix and optional standard animation channels.</returns>
-    private static SceneDocument Fixture(SceneMatrixInterpolation policy, bool mixed, bool portableRest = false)
+    private static ModelDocument Fixture(SceneMatrixInterpolation policy, bool mixed, bool portableRest = false)
     {
         var first = Matrix4x4.Identity;
         first.M12 = 3; first.M41 = 7;
@@ -141,7 +141,7 @@ public sealed class SceneMatrixExportFidelityTests
             ? [firstClip, new SceneAnimation("same", [], transformTracks: [transform]),
                new SceneAnimation("same", [], transformTracks: [transform], matrixTracks: [matrix])]
             : [firstClip];
-        return new SceneDocument("fixture", "matrix", [new SceneDefinition("scene", [0, 1])],
+        return new ModelDocument("fixture", "matrix", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("same", portableRest ? Matrix4x4.CreateTranslation(7, -3, 2) : first),
              new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [], animations: clips);
     }
@@ -150,6 +150,6 @@ public sealed class SceneMatrixExportFidelityTests
     /// <param name="source">The authored fixture.</param>
     /// <param name="intent">The explicit matrix-capable export intent.</param>
     /// <returns>The re-read GLB graph, including embedded sidecar accessors.</returns>
-    private static ModelRoot RoundTrip(SceneDocument source, GltfExportIntent intent) => ModelRoot.ParseGLB(GltfExporter.Encode(
+    private static ModelRoot RoundTrip(ModelDocument source, GltfExportIntent intent) => ModelRoot.ParseGLB(GltfExporter.Encode(
         SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken));
 }

@@ -227,7 +227,7 @@ public sealed class SceneTextureTransformTests
     }
 
     /// <summary>Imports the actual binary scene under the test's cancellation lifetime.</summary>
-    private static SceneDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "texture-transform",
+    private static ModelDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "texture-transform",
         cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>Adds caller-controlled extension JSON without changing any binary attributes or material peers.</summary>
@@ -279,7 +279,7 @@ public sealed class SceneTextureTransformTests
     /// <param name="distinctEqualSamplers">Whether alternating bindings use separate source indices with equal values.</param>
     /// <param name="defaultSampling">Whether every sampler consists entirely of default values.</param>
     /// <returns>A portable indexed scene with two full UV domains, an authored tangent basis and unrelated source extras.</returns>
-    private static SceneDocument Document(bool transformed = false, bool distinctEqualSamplers = false, bool defaultSampling = false)
+    private static ModelDocument Document(bool transformed = false, bool distinctEqualSamplers = false, bool defaultSampling = false)
     {
         SceneTextureBinding Binding(int index) => new(0, distinctEqualSamplers ? index % 2 : 0)
         {
@@ -304,7 +304,7 @@ public sealed class SceneTextureTransformTests
         var sampler = defaultSampling
             ? new SceneSampler(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)
             : new SceneSampler(SceneTextureWrap.MirroredRepeat, SceneTextureWrap.ClampToEdge);
-        return new SceneDocument("fixture", "transformed", [new("scene", [0])],
+        return new ModelDocument("fixture", "transformed", [new("scene", [0])],
             [new("mesh", Matrix4x4.Identity, meshIndex: 0)], [new("mesh", [primitive])], [material],
             [new SceneImage("shared pixel", PngExporter.WritePngToMemory(1, 1, [64, 128, 192, 255]))],
             distinctEqualSamplers ? [sampler, sampler] : [sampler]);

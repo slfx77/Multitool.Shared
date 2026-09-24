@@ -51,7 +51,7 @@ public sealed class SceneGlbImporterTests
         var baseScene = GlbImportFixture.Scene();
         float[] cubic = [0, 0, 0, 2, 0, 0, 4, 0, 0, -2, 0, 0, 6, 0, 0, 0, 0, 0];
         float[] weights = [0, 0, .25f, .5f, 1, -1, -1, 1, .75f, 0, 0, 0];
-        var source = new SceneDocument("fixture", "animated", baseScene.Scenes, baseScene.Nodes, baseScene.Meshes,
+        var source = new ModelDocument("fixture", "animated", baseScene.Scenes, baseScene.Nodes, baseScene.Meshes,
             baseScene.Materials, animations:
             [new SceneAnimation("same", [new(0, 2, [1, 3], weights, SceneInterpolation.CubicSpline)], transformTracks:
                 [new(0, SceneTransformProperty.Translation, [1, 3], cubic, SceneInterpolation.CubicSpline),
@@ -79,7 +79,7 @@ public sealed class SceneGlbImporterTests
     public void StaticZeroKeyHasZeroDuration()
     {
         var baseline = GlbImportFixture.Scene();
-        var source = new SceneDocument("fixture", "static", baseline.Scenes, baseline.Nodes, baseline.Meshes,
+        var source = new ModelDocument("fixture", "static", baseline.Scenes, baseline.Nodes, baseline.Meshes,
             baseline.Materials, animations: [new SceneAnimation("static", [], transformTracks:
                 [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0], [2, 0, 0])])], defaultSceneIndex: 1);
         var document = SceneGlbImporter.Read(GlbImportFixture.Encode(source), "static", cancellationToken: TestContext.Current.CancellationToken);
@@ -94,7 +94,7 @@ public sealed class SceneGlbImporterTests
     public void AuthoredDurationRoundTripsWithoutClampingToKeys(float duration)
     {
         var baseline = GlbImportFixture.Scene();
-        var source = new SceneDocument("fixture", "authored-duration", baseline.Scenes, baseline.Nodes, baseline.Meshes,
+        var source = new ModelDocument("fixture", "authored-duration", baseline.Scenes, baseline.Nodes, baseline.Meshes,
             baseline.Materials, animations: [new SceneAnimation("clip", [], transformTracks:
                 [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [2, 0, 0, 4, 0, 0])],
                 durationSeconds: duration)], defaultSceneIndex: 1);
@@ -118,7 +118,7 @@ public sealed class SceneGlbImporterTests
             Enumerable.Range(0, 30).Select(_ => .1f));
         var palette = Enumerable.Range(0, 10).Reverse().ToArray();
         var binds = Enumerable.Range(0, 10).Select(index => Matrix4x4.CreateTranslation(index, 0, 0)).ToArray();
-        var source = new SceneDocument("fixture", "skin", [new("scene", [10, 11])], nodes,
+        var source = new ModelDocument("fixture", "skin", [new("scene", [10, 11])], nodes,
             [GlbImportFixture.Mesh(influences)], materials: [new("unlit", Vector4.One)],
             skins: [new("same", palette, binds, skeletonRootNodeIndex: 11)]);
         var document = SceneGlbImporter.Read(GlbImportFixture.Encode(source), "skin", cancellationToken: TestContext.Current.CancellationToken);

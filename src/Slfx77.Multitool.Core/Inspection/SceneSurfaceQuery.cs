@@ -11,7 +11,7 @@ namespace Slfx77.Multitool.Core.Inspection;
 /// only for adapters that explicitly use visual geometry as collision. They do not implement wall sliding.</remarks>
 public sealed class SceneSurfaceQuery
 {
-    private readonly SceneDocument _document;
+    private readonly ModelDocument _document;
     private readonly int _scene;
     private readonly ScenePoseInstance[] _instances;
     private readonly bool[] _included;

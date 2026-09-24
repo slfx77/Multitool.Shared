@@ -187,7 +187,7 @@ public sealed class SceneMorphDomainsTests
             new([new(-1, 2), new(3, 4), new(5, 6), new(7, 8)])]);
 
     /// <summary>Places the mesh once with a valid material domain and optional morph animation.</summary>
-    private static SceneDocument Document(SceneMesh mesh, SceneAnimation[]? animations = null) => new(
+    private static ModelDocument Document(SceneMesh mesh, SceneAnimation[]? animations = null) => new(
         "fixture", "morph domains", [new("scene", [0])], [new("node", Matrix4x4.Identity, meshIndex: 0)],
         [mesh], materials: [new("material", Vector4.One)], animations: animations);
 }

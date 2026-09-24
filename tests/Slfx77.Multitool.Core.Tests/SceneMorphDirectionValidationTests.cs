@@ -48,7 +48,7 @@ public sealed class SceneMorphDirectionValidationTests
     /// <param name="target">Owned source target under validation.</param>
     /// <param name="tangents">Whether the source authors a tangent basis.</param>
     /// <returns>A complete normalized document with one source target.</returns>
-    private static SceneDocument Document(SceneMorphTarget target, bool tangents = true) => new(
+    private static ModelDocument Document(SceneMorphTarget target, bool tangents = true) => new(
         "fixture", "directions", [new SceneDefinition("scene", [0])],
         [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
         [new SceneMesh("mesh", [new ScenePrimitive("triangle",

@@ -72,7 +72,7 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
     /// <summary>Gets this exact source, scene/provider and node-placement domain.</summary>
     public InspectionDomain Domain { get; }
     /// <summary>Gets the retained immutable source containing every original index.</summary>
-    public SceneDocument Document { get; }
+    public ModelDocument Document { get; }
     /// <summary>Gets the exact selected source scene.</summary>
     public int SceneIndex { get; }
     /// <summary>Gets original node indices in occurrence order, with one entry per selected mesh placement.</summary>

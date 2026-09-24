@@ -206,7 +206,7 @@ public sealed class SceneGlbNativeAnimationTests
     /// <summary>Builds seven equal-name clips whose source identities differ from their three standard animation indices.</summary>
     /// <param name="portableRest">Whether the matrix target uses a standard bind pose instead of the viewer-only sheared rest.</param>
     /// <returns>The source-ordered native and standard animation fixture.</returns>
-    private static SceneDocument Interleaved(bool portableRest = false)
+    private static ModelDocument Interleaved(bool portableRest = false)
     {
         var transform = new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 4], [2, 0, 0, 6, 0, 0]);
         var morph = new SceneMorphTrack(0, 2, [0, 2], [0, 0, 1, .5f]);
@@ -214,7 +214,7 @@ public sealed class SceneGlbNativeAnimationTests
         var extrapolated = new SceneMatrixTrack(0, [-.5f, 1, 1, 4], [Shear(1), Shear(2), Shear(3), Shear(4)], SceneMatrixInterpolation.LinearExtrapolatedEnd);
         var previous = new SceneMatrixTrack(0, [0, 2], [Shear(3), Shear(4)], SceneMatrixInterpolation.PreviousKey);
         var linear = new SceneMatrixTrack(0, [0, 2], [Shear(2), Shear(3)], SceneMatrixInterpolation.LinearClamped);
-        return new SceneDocument("fixture", "native clips", [new SceneDefinition("scene", [0, 1])],
+        return new ModelDocument("fixture", "native clips", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("same", portableRest ? Matrix4x4.CreateTranslation(7, -3, 2) : Shear(0), meshIndex: 0),
              new SceneNode("same", new SceneTrs(new Vector3(2, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 0,
                  presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("group", 0, 1, 2.125)))],
@@ -233,7 +233,7 @@ public sealed class SceneGlbNativeAnimationTests
     /// <param name="duration">The authored duration, independent of the last key time.</param>
     /// <param name="portableRest">Whether the bind pose fits standard glTF for matrix-sidecar interchange.</param>
     /// <returns>A scene whose matrix channel is preserved through the embedded protocol.</returns>
-    private static SceneDocument MatrixScene(SceneMatrixTrack track, float duration, bool portableRest = false) => new("fixture", "matrix",
+    private static ModelDocument MatrixScene(SceneMatrixTrack track, float duration, bool portableRest = false) => new("fixture", "matrix",
         [new SceneDefinition("scene", [0])],
         [new SceneNode("same", portableRest ? Matrix4x4.CreateTranslation(7, -3, 2) : Shear(0), meshIndex: 0)], [GlbImportFixture.Mesh()],
         materials: [new SceneMaterial("surface", Vector4.One)],
@@ -247,11 +247,11 @@ public sealed class SceneGlbNativeAnimationTests
     /// <param name="source">The authored source snapshot.</param>
     /// <param name="intent">The explicit matrix-capable policy; existing viewer fixtures retain their original behavior.</param>
     /// <returns>A complete GLB containing the versioned sidecar and its binary accessors.</returns>
-    private static byte[] Encode(SceneDocument source, GltfExportIntent intent = GltfExportIntent.Viewer) => GltfExporter.Encode(
+    private static byte[] Encode(ModelDocument source, GltfExportIntent intent = GltfExportIntent.Viewer) => GltfExporter.Encode(
         SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
 
     /// <summary>Compares exact channel order, target identities, durations and authored binary data.</summary>
-    private static void AssertClips(SceneDocument source, SceneDocument imported)
+    private static void AssertClips(ModelDocument source, ModelDocument imported)
     {
         Assert.Equal(source.Animations.Count, imported.Animations.Count);
         for (var index = 0; index < source.Animations.Count; index++)
@@ -285,7 +285,7 @@ public sealed class SceneGlbNativeAnimationTests
     }
 
     /// <summary>Compares rest and clip deformation before, at, between and after the original key domains.</summary>
-    private static void AssertPoses(SceneDocument source, SceneDocument imported)
+    private static void AssertPoses(ModelDocument source, ModelDocument imported)
     {
         var expected = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
         var actual = new ScenePoseEvaluator(imported, TestContext.Current.CancellationToken);

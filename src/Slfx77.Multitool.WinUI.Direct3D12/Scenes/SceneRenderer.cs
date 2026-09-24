@@ -10,7 +10,7 @@ using Vortice.Mathematics;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Draws one exact prepared SceneDocument through the shared native viewport session.</summary>
+/// <summary>Draws one exact prepared ModelDocument through the shared native viewport session.</summary>
 /// <remarks>The containing session owns this renderer before initialization, retains its graphics
 /// lease and surface during calls, and proves GPU retirement before disposal. Pose, normal and
 /// image workspaces remain borrowed and must be serialized with rendering. This bounded profile

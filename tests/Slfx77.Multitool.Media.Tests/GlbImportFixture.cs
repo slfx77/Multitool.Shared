@@ -21,7 +21,7 @@ internal static class GlbImportFixture
                 new("y", [Vector3.UnitY, Vector3.UnitY, Vector3.UnitY])], skinInfluences: influences)], morphWeights: weights);
 
     /// <summary>Creates a standard source with duplicate instance labels and a nonzero default scene index.</summary>
-    internal static SceneDocument Scene() => new("fixture", "glb", [new("empty", []), new("shown", [1])],
+    internal static ModelDocument Scene() => new("fixture", "glb", [new("empty", []), new("shown", [1])],
         [new SceneNode("same", new SceneTrs(new(2, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 0,
             extrasJson: "{\"sourceId\":123}", morphWeights: [.75f, 0]),
          new SceneNode("parent", Matrix4x4.CreateTranslation(0, 3, 0), [0, 2]),
@@ -30,7 +30,7 @@ internal static class GlbImportFixture
         extrasJson: "{\"sourceDocument\":\"kept\"}");
 
     /// <summary>Uses the maintained exporter to generate actual indexed binary storage.</summary>
-    internal static byte[] Encode(SceneDocument source)
+    internal static byte[] Encode(ModelDocument source)
         => GltfExporter.Encode(SceneGltfBuilder.Build(source, GltfExportIntent.Interchange, TestContext.Current.CancellationToken),
             TestContext.Current.CancellationToken);
 

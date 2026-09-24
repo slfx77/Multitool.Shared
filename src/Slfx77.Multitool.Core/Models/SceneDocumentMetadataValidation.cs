@@ -10,7 +10,7 @@ internal static class SceneDocumentMetadataValidation
     /// <param name="cancellationToken">Cancellation observed for each source-state row.</param>
     /// <param name="requireLegacyInterpretation">True for existing pose/export paths; false for source-structure validation.</param>
     /// <exception cref="InvalidDataException">An index is invalid or source units/basis require explicit writer lowering.</exception>
-    internal static void Validate(SceneDocument document, CancellationToken cancellationToken,
+    internal static void Validate(ModelDocument document, CancellationToken cancellationToken,
         bool requireLegacyInterpretation = true)
     {
         if (requireLegacyInterpretation)
@@ -35,7 +35,7 @@ internal static class SceneDocumentMetadataValidation
         (basis.Right is null || basis.Right == Vector3.UnitX) && basis.Handedness == SceneHandedness.RightHanded;
 
     /// <summary>Checks the complete nested domain without using display names or interpreting application kind strings.</summary>
-    private static void ValidateTarget(SceneDocument document, SceneElementRef target)
+    private static void ValidateTarget(ModelDocument document, SceneElementRef target)
     {
         if (target.Kind == SceneElementKind.Document) return;
         var count = target.Kind switch

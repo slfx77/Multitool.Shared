@@ -106,11 +106,11 @@ public sealed class SceneNativeStateTests
         var yielded = 0;
         var disposed = false;
         Assert.Throws<ArgumentOutOfRangeException>(() => Document(CountedRows(state,
-            SceneDocument.MaximumNativeStates + 2, () => yielded++, () => disposed = true)));
-        Assert.Equal(SceneDocument.MaximumNativeStates + 1, yielded);
+            ModelDocument.MaximumNativeStates + 2, () => yielded++, () => disposed = true)));
+        Assert.Equal(ModelDocument.MaximumNativeStates + 1, yielded);
         Assert.True(disposed);
-        Assert.Equal(SceneDocument.MaximumNativeStates,
-            Document(Enumerable.Repeat(state, SceneDocument.MaximumNativeStates)).NativeStates.Count);
+        Assert.Equal(ModelDocument.MaximumNativeStates,
+            Document(Enumerable.Repeat(state, ModelDocument.MaximumNativeStates)).NativeStates.Count);
     }
 
     /// <summary>Repeated immutable rows still count toward aggregate payload limits without allocating hundreds of megabytes.</summary>
@@ -119,7 +119,7 @@ public sealed class SceneNativeStateTests
     {
         var payload = "{\"native\":\"" + new string('x', SceneNativeState.MaximumPayloadCharacters - 13) + "\"}";
         var state = new SceneNativeState(new(SceneElementKind.Document), "awt.native.payload", 1, payload);
-        var accepted = checked((int)(SceneDocument.MaximumNativePayloadBytes / (2L * state.PayloadJson.Length)));
+        var accepted = checked((int)(ModelDocument.MaximumNativePayloadBytes / (2L * state.PayloadJson.Length)));
         var yielded = 0;
         var disposed = false;
         Assert.Equal(accepted, Document(Enumerable.Repeat(state, accepted)).NativeStates.Count);
@@ -210,14 +210,14 @@ public sealed class SceneNativeStateTests
     /// <param name="states">Optional lazy native-state rows.</param><param name="units">Optional source scale.</param>
     /// <param name="basis">Optional source axes.</param><param name="extras">Independent existing document extras.</param>
     /// <returns>A structurally valid document apart from any deliberately invalid native reference.</returns>
-    private static SceneDocument Document(IEnumerable<SceneNativeState>? states = null, SceneUnits? units = null,
+    private static ModelDocument Document(IEnumerable<SceneNativeState>? states = null, SceneUnits? units = null,
         SceneSourceBasis? basis = null, string? extras = null)
     {
         var mesh = ScenePoseTestScenes.Triangle(targets:
             [new SceneMorphTarget("same", [Vector3.Zero, Vector3.UnitX, Vector3.Zero]),
              new SceneMorphTarget("same", [Vector3.Zero, Vector3.Zero, Vector3.UnitY])]);
         var source = ScenePoseTestScenes.Single(mesh: mesh);
-        return new SceneDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes,
+        return new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes,
             extrasJson: extras, units: units, sourceBasis: basis, nativeStates: states);
     }
 

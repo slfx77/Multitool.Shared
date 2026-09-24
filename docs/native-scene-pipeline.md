@@ -2,7 +2,7 @@
 
 This optional Direct3D12 component prepares one root signature, embedded shader
 bytecode and twelve fixed pipeline variants. It is a candidate for the direct
-`SceneDocument` renderer. It has no application or browser dependencies, and it
+`ModelDocument` renderer. It has no application or browser dependencies, and it
 does not claim complete scene fidelity or equivalence to an existing viewer.
 Normal compilation, shader compilation and actual GPU validation are separate
 gates; source creation alone satisfies none of them.

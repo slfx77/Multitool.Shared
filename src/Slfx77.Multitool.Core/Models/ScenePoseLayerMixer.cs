@@ -13,7 +13,7 @@ internal static class ScenePoseLayerMixer
     /// <param name="curves">Prepared matrix samplers indexed by original clip and track.</param>
     /// <param name="state">Reset, unpublished output and fixed-capacity scratch.</param>
     /// <param name="cancellationToken">Cancellation checked during channels and large morph vectors.</param>
-    internal static void Apply(SceneDocument document, SceneMatrixCurve[][] curves, ScenePoseState state,
+    internal static void Apply(ModelDocument document, SceneMatrixCurve[][] curves, ScenePoseState state,
         CancellationToken cancellationToken)
     {
         Array.Clear(state.BlendWeights);
@@ -47,7 +47,7 @@ internal static class ScenePoseLayerMixer
     /// <param name="document">Validated authored components.</param>
     /// <param name="state">The reusable component scratch and per-layer markers.</param>
     /// <param name="node">The exact component-backed node.</param>
-    private static void PrepareLayerComponents(SceneDocument document, ScenePoseState state, int node)
+    private static void PrepareLayerComponents(ModelDocument document, ScenePoseState state, int node)
     {
         if ((state.LayerTargets[node] & LayerSampleReady) != 0) return;
         state.LayerComponents[node] = document.Nodes[node].LocalTrs!.Value;
@@ -60,7 +60,7 @@ internal static class ScenePoseLayerMixer
     /// <param name="track">The exact validated source component channel.</param>
     /// <param name="seconds">Independent absolute clip time.</param>
     /// <param name="cancellationToken">Cancellation passed through source interpolation.</param>
-    private static void SampleLayerTransform(SceneDocument document, ScenePoseState state, SceneTransformTrack track,
+    private static void SampleLayerTransform(ModelDocument document, ScenePoseState state, SceneTransformTrack track,
         float seconds, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -86,7 +86,7 @@ internal static class ScenePoseLayerMixer
     /// <param name="clip">The current contributing clip.</param>
     /// <param name="weight">The positive normal weight, counted once per targeted node.</param>
     /// <param name="cancellationToken">Cancellation checked throughout both source target lists.</param>
-    private static void CompleteLayerTransforms(SceneDocument document, ScenePoseState state, SceneAnimation clip,
+    private static void CompleteLayerTransforms(ModelDocument document, ScenePoseState state, SceneAnimation clip,
         float weight, CancellationToken cancellationToken)
     {
         foreach (var basis in clip.TransformBases)
@@ -189,7 +189,7 @@ internal static class ScenePoseLayerMixer
     /// <param name="document">Source matrices and explicit components.</param>
     /// <param name="state">Completed weighted averages awaiting rest contributions.</param>
     /// <param name="cancellationToken">Cancellation checked across nodes and morph targets.</param>
-    private static void Complete(SceneDocument document, ScenePoseState state, CancellationToken cancellationToken)
+    private static void Complete(ModelDocument document, ScenePoseState state, CancellationToken cancellationToken)
     {
         for (var node = 0; node < document.Nodes.Count; node++)
         {

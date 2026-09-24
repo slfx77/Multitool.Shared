@@ -215,10 +215,10 @@ public sealed class SceneTextureCoordinatesTests
     /// <param name="material">The material under validation.</param>
     /// <param name="primitives">Optional primitives sharing the material.</param>
     /// <returns>An otherwise valid scene containing the exact supplied geometry.</returns>
-    private static SceneDocument Document(SceneMaterial material, params ScenePrimitive[] primitives)
+    private static ModelDocument Document(SceneMaterial material, params ScenePrimitive[] primitives)
     {
         var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jr8cAAAAASUVORK5CYII=");
-        return new SceneDocument("fixture", "coordinates",
+        return new ModelDocument("fixture", "coordinates",
             [new SceneDefinition("scene", primitives.Length == 0 ? [] : [0])],
             primitives.Length == 0 ? [] : [new SceneNode("surface", Matrix4x4.Identity, meshIndex: 0)],
             primitives.Length == 0 ? [] : [new SceneMesh("surface", primitives)],

@@ -22,7 +22,7 @@ public sealed class SceneSampleEvaluator
     /// <exception cref="ArgumentOutOfRangeException">The normal condition threshold is invalid.</exception>
     /// <exception cref="InvalidDataException">The source fails scene validation.</exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
-    public SceneSampleEvaluator(SceneDocument document,
+    public SceneSampleEvaluator(ModelDocument document,
         double minimumReciprocalCondition = SceneNormalEvaluator.DefaultMinimumReciprocalCondition,
         CancellationToken cancellationToken = default)
     {
@@ -31,7 +31,7 @@ public sealed class SceneSampleEvaluator
     }
 
     /// <summary>Gets the exact retained immutable source document.</summary>
-    public SceneDocument Document => _poses.Document;
+    public ModelDocument Document => _poses.Document;
 
     /// <summary>Gets the explicit normal condition policy retained by every sample workspace.</summary>
     public double MinimumReciprocalCondition => _normals.MinimumReciprocalCondition;

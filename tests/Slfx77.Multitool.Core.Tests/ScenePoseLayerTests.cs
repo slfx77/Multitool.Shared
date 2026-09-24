@@ -42,7 +42,7 @@ public sealed class ScenePoseLayerTests
     [Fact]
     public void IndependentPropertiesBlendTheirOwnAuthoredRest()
     {
-        var source = new SceneDocument("fixture", "layers", [new SceneDefinition("scene", [0])],
+        var source = new ModelDocument("fixture", "layers", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(new Vector3(10, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 0)],
             [Triangle()], animations:
             [new SceneAnimation("same", [], transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0], [20, 0, 0])]),
@@ -71,7 +71,7 @@ public sealed class ScenePoseLayerTests
     [InlineData(0, 0, 10)]
     public void OverlappingTranslationsNormalizePerProperty(float firstWeight, float secondWeight, float expected)
     {
-        var source = new SceneDocument("fixture", "layers", [new SceneDefinition("scene", [0])],
+        var source = new ModelDocument("fixture", "layers", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(new Vector3(10, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 0)],
             [Triangle()], animations:
             [new SceneAnimation("same", [], transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0], [20, 0, 0])]),
@@ -140,7 +140,7 @@ public sealed class ScenePoseLayerTests
         var last = original;
         last.M12 = 10;
         last.M41 = 20;
-        var source = new SceneDocument("fixture", "matrix", [new SceneDefinition("scene", [0])],
+        var source = new ModelDocument("fixture", "matrix", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", original, meshIndex: 0)], [Triangle()], animations:
             [new SceneAnimation("matrix", [], matrixTracks: [new SceneMatrixTrack(0, [0, 2], [original, first], SceneMatrixInterpolation.NextKey)]),
              new SceneAnimation("matrix", [], matrixTracks: [new SceneMatrixTrack(0, [0, 2], [original, last], SceneMatrixInterpolation.LinearClamped)])]);
@@ -159,7 +159,7 @@ public sealed class ScenePoseLayerTests
     public void MixedMorphAndJointChannelsKeepMorphBeforeSkin()
     {
         var target = new SceneMorphTarget("face", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX]);
-        var source = new SceneDocument("fixture", "skin", [new SceneDefinition("scene", [0, 1])],
+        var source = new ModelDocument("fixture", "skin", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("joint", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One)),
              new SceneNode("mesh", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0, skinIndex: 0)],
             [Triangle(Influences([0], [1]), [target])], animations:

@@ -177,7 +177,7 @@ public sealed class SceneGlbNativePresentationTests
     }
 
     /// <summary>Reads the actual binary scene using the cancellation-aware public import entry point.</summary>
-    private static SceneDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "native-effects",
+    private static ModelDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "native-effects",
         cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>Mutates one exporter-authored protocol while preserving real binary geometry, textures and unrelated metadata.</summary>
@@ -200,7 +200,7 @@ public sealed class SceneGlbNativePresentationTests
         => new(image, sampler) { TextureCoordinateSet = uv };
 
     /// <summary>Creates a complete two-frame group, an ordinary shared-mesh placement and two distinct image/sampler/UV domains.</summary>
-    private static SceneDocument Document(SceneBillboardMode billboard = SceneBillboardMode.None, SceneMaterial? material = null)
+    private static ModelDocument Document(SceneBillboardMode billboard = SceneBillboardMode.None, SceneMaterial? material = null)
         => new("fixture", "native-presentation", [new SceneDefinition("scene", [0, 1, 2])],
             Enumerable.Range(0, 3).Select(index => new SceneNode("duplicate", Matrix4x4.CreateTranslation(index, 2, 3),
                 meshIndex: 0, extrasJson: SourceExtras, presentation: index == 2 ? null :

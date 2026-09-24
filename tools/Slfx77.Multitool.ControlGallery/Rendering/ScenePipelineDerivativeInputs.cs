@@ -68,7 +68,7 @@ internal static class ScenePipelineDerivativeInputs
     /// <param name="degenerate">Collapses the selected coordinate domain.</param>
     /// <param name="normalScale">Normal-map XY scale.</param><param name="morph">Authors the animated quarter-turn.</param>
     /// <param name="uSpan">Mapping width in U.</param><returns>The bounded immutable source document.</returns>
-    private static SceneDocument Document(string id, SceneImage image, bool authored, bool mirrorU, bool mirrorV,
+    private static ModelDocument Document(string id, SceneImage image, bool authored, bool mirrorU, bool mirrorV,
         bool reflected, bool back, bool additionalUv, bool degenerate, float normalScale, bool morph, float uSpan)
     {
         Vector3[] positions = [new(-0.9f, -0.9f, 0.5f), new(0.9f, -0.9f, 0.5f),
@@ -96,7 +96,7 @@ internal static class ScenePipelineDerivativeInputs
         };
         var animation = new SceneAnimation("quarter-turn", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])],
             durationSeconds: 1);
-        return new SceneDocument("native-derivative-probe", id, [new SceneDefinition("one", [0])],
+        return new ModelDocument("native-derivative-probe", id, [new SceneDefinition("one", [0])],
             [new SceneNode("surface", reflected ? Matrix4x4.CreateScale(-1, 1, 1) : Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("quad", [primitive])], [material], [image],
             [new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge,

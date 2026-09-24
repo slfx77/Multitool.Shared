@@ -90,7 +90,7 @@ public sealed class SceneSkinFidelityTests
             Enumerable.Range(0, 3).SelectMany(_ => Enumerable.Range(0, influenceCount)),
             Enumerable.Range(0, 3).SelectMany(_ => weights));
         var primitive = new ScenePrimitive("same", baseline.Meshes[0].Primitives[0].Vertices, [0, 1, 2], skinInfluences: influences);
-        var source = new SceneDocument("fixture", "standard-skins", baseline.Scenes, nodes,
+        var source = new ModelDocument("fixture", "standard-skins", baseline.Scenes, nodes,
             [new SceneMesh("same", [primitive])], skins: baseline.Skins);
         var model = RoundTrip(source);
         var output = model.LogicalMeshes[0].Primitives[0];
@@ -125,7 +125,7 @@ public sealed class SceneSkinFidelityTests
     }
 
     /// <summary>Fixtures place joints before their parent and bind mesh instances by exact skin index.</summary>
-    private static SceneDocument Fixture()
+    private static ModelDocument Fixture()
     {
         var nodes = Enumerable.Range(0, 10).Select(index =>
             new SceneNode("same", Matrix4x4.CreateTranslation(0, index + 1, 0))).ToList();
@@ -140,11 +140,11 @@ public sealed class SceneSkinFidelityTests
             [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
              new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
              new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], skinInfluences: influences);
-        return new SceneDocument("fixture", "same", [new SceneDefinition("same", [10, 11, 12])], nodes,
+        return new ModelDocument("fixture", "same", [new SceneDefinition("same", [10, 11, 12])], nodes,
             [new SceneMesh("same", [primitive])], skins: [first, second]);
     }
 
     /// <summary>Uses the public writer and parser, never private writer buffers.</summary>
-    private static ModelRoot RoundTrip(SceneDocument source) => ModelRoot.ParseGLB(GltfExporter.Encode(
+    private static ModelRoot RoundTrip(ModelDocument source) => ModelRoot.ParseGLB(GltfExporter.Encode(
         SceneGltfBuilder.Build(source, GltfExportIntent.Viewer, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken));
 }

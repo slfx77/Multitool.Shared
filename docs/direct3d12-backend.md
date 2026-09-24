@@ -45,7 +45,7 @@ or errors and a fresh 12-check lifecycle run. Each run closes normally; source,
 PE/PDB, deployed assemblies and license texts are recorded separately.
 
 These checks use actual hardware presentation of generated colors and moving
-rectangles. They establish native ownership and lifecycle behavior. SceneDocument
+rectangles. They establish native ownership and lifecycle behavior. ModelDocument
 drawing, AWT/NMT viewer adoption and material/scene fidelity remain outstanding.
 The portable ScenePoseEvaluator is the scene rendering input. Native scene work
 still includes exact float attributes, 32-bit indices, pose buffers, materials,

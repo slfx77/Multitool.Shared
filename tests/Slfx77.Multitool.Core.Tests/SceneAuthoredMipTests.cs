@@ -76,6 +76,6 @@ public sealed class SceneAuthoredMipTests
 
     /// <summary>Runs the same public scene validator used by import, rendering and export.</summary>
     private static void Validate(SceneImage image) => SceneValidation.Validate(
-        new SceneDocument("fixture", "mips", [new SceneDefinition("empty", [])], [], [], images: [image]),
+        new ModelDocument("fixture", "mips", [new SceneDefinition("empty", [])], [], [], images: [image]),
         TestContext.Current.CancellationToken);
 }

@@ -97,17 +97,17 @@ public sealed class SceneGlbNativeNodeTests
     }
 
     /// <summary>Builds two duplicate-name nodes whose child position depends on the complete affine parent.</summary>
-    private static SceneDocument Scene(bool singular)
+    private static ModelDocument Scene(bool singular)
     {
         var rest = Matrix4x4.Identity;
         rest.M12 = 3; rest.M41 = 7;
         if (singular) rest.M11 = 0;
-        return new SceneDocument("fixture", "native rest", [new("scene", [0])],
+        return new ModelDocument("fixture", "native rest", [new("scene", [0])],
             [new("same", rest, [1], extrasJson: "{\"sourceRest\":17}"),
              new("same", Matrix4x4.CreateTranslation(2, 1, 0))], []);
     }
 
     /// <summary>Uses the production viewer export intent because interchange deliberately cannot simplify raw affine matrices.</summary>
-    private static byte[] Encode(SceneDocument document) => GltfExporter.Encode(
+    private static byte[] Encode(ModelDocument document) => GltfExporter.Encode(
         SceneGltfBuilder.Build(document, GltfExportIntent.Viewer, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
 }

@@ -40,7 +40,7 @@ public sealed class SceneMorphDefaultsTests
     }
 
     /// <summary>Creates two indexed placements of one morph triangle with independent authored rest sources.</summary>
-    private static SceneDocument Scene(float[] meshWeights, float[] nodeWeights) => new("fixture", "defaults",
+    private static ModelDocument Scene(float[] meshWeights, float[] nodeWeights) => new("fixture", "defaults",
         [new("scene", [0, 1])],
         [new SceneNode("override", Matrix4x4.Identity, meshIndex: 0, morphWeights: nodeWeights),
          new SceneNode("inherited", Matrix4x4.Identity, meshIndex: 0)],

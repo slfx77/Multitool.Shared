@@ -171,7 +171,7 @@ public sealed class ScenePresentationTests
     public void MorphPositionsAreCorrectedAfterSamplingWithoutAccumulation()
     {
         var target = new SceneMorphTarget("move", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX]);
-        var source = new SceneDocument("fixture", "morph", [new SceneDefinition("scene", [0])],
+        var source = new ModelDocument("fixture", "morph", [new SceneDefinition("scene", [0])],
             [new SceneNode("card", Matrix4x4.Identity, meshIndex: 0,
                 presentation: new(billboard: SceneBillboardMode.AxialY))],
             [new SceneMesh("mesh", [Triangle(0, morphs: [target])])],
@@ -239,7 +239,7 @@ public sealed class ScenePresentationTests
             [new SceneAnimation("move", [], transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation,
                 [0, 1], [0, 0, 0, 1, 0, 0])])]);
         Assert.Throws<NotSupportedException>(() => new ScenePresentationWorkspace(animated, 0, TestContext.Current.CancellationToken));
-        var skinned = new SceneDocument("fixture", "skin", [new SceneDefinition("scene", [0, 1])],
+        var skinned = new ModelDocument("fixture", "skin", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("joint", Matrix4x4.Identity), new SceneNode("skin", Matrix4x4.Identity,
                 meshIndex: 0, skinIndex: 0, presentation: new(isSky: true))],
             [new SceneMesh("mesh", [Triangle(0, influences: Influences([0], [1]))])],
@@ -250,7 +250,7 @@ public sealed class ScenePresentationTests
     /// <summary>Creates one immutable selected scene from literal nodes and the shared real indexed triangle fixture.</summary>
     /// <param name="nodes">Original hierarchy.</param><param name="roots">Selected root indices.</param>
     /// <param name="animations">Optional exact authored channels.</param><returns>The unchanged portable document.</returns>
-    private static SceneDocument Document(IEnumerable<SceneNode> nodes, IEnumerable<int> roots,
+    private static ModelDocument Document(IEnumerable<SceneNode> nodes, IEnumerable<int> roots,
         IEnumerable<SceneAnimation>? animations = null) => new("fixture", "presentation", [new SceneDefinition("scene", roots)],
         nodes, [new SceneMesh("mesh", [Triangle(0)])], animations: animations);
 

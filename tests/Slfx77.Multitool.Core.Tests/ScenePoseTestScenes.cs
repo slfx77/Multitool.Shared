@@ -31,7 +31,7 @@ internal static class ScenePoseTestScenes
     /// <param name="clips">Clips whose exact indices are preserved.</param>
     /// <param name="mesh">Optional replacement triangle fixture.</param>
     /// <returns>A validated-by-consumer scene with one root.</returns>
-    internal static SceneDocument Single(IEnumerable<SceneAnimation>? clips = null, SceneMesh? mesh = null) => new("fixture", "same",
+    internal static ModelDocument Single(IEnumerable<SceneAnimation>? clips = null, SceneMesh? mesh = null) => new("fixture", "same",
         [new SceneDefinition("same", [0])],
         [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
         [mesh ?? Triangle()], animations: clips);

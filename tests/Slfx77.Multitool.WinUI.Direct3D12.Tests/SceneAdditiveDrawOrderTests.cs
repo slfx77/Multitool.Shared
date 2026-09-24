@@ -117,7 +117,7 @@ public sealed class SceneAdditiveDrawOrderTests
     /// <summary>Places one indexed triangle per source node, with explicit material and presentation identities.</summary>
     /// <param name="draws">Authored Z translations, alpha policies and optional view effects in original order.</param>
     /// <returns>An immutable scene whose positions must be produced by the normal pose evaluator.</returns>
-    private static SceneDocument Document(params (float Z, SceneAlphaMode Alpha, SceneNodePresentation? Presentation)[] draws)
+    private static ModelDocument Document(params (float Z, SceneAlphaMode Alpha, SceneNodePresentation? Presentation)[] draws)
     {
         SceneVertex[] vertices =
         [
@@ -138,14 +138,14 @@ public sealed class SceneAdditiveDrawOrderTests
         }
         SceneAnimation[] animations = draws.Any(static draw => draw.Presentation?.Flipbook is not null)
             ? [new SceneAnimation("effect", [], durationSeconds: 1)] : [];
-        return new SceneDocument("fixture", "additive order", [new SceneDefinition("scene", Enumerable.Range(0, nodes.Count))],
+        return new ModelDocument("fixture", "additive order", [new SceneDefinition("scene", Enumerable.Range(0, nodes.Count))],
             nodes, meshes, materials, animations: animations);
     }
 
     /// <summary>Publishes actual rest positions using the shared evaluator.</summary>
     /// <param name="document">The immutable fixture.</param>
     /// <returns>The original evaluator and its complete workspace for subsequent absolute sampling.</returns>
-    private static (ScenePoseEvaluator Evaluator, ScenePoseWorkspace Pose) Rest(SceneDocument document)
+    private static (ScenePoseEvaluator Evaluator, ScenePoseWorkspace Pose) Rest(ModelDocument document)
     {
         var token = TestContext.Current.CancellationToken;
         var evaluator = new ScenePoseEvaluator(document, token);

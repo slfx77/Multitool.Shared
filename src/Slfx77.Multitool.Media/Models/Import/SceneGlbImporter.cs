@@ -21,7 +21,7 @@ public static class SceneGlbImporter
     /// network resources are never read. Unknown extensions and unsupported topology are explicit failures.
     /// SharpGLTF's synchronous schema validation is bounded by the admitted source/accessor sizes and is
     /// followed by cancellation checks; it does not expose an interruptible validation callback.</remarks>
-    public static SceneDocument Read(ReadOnlyMemory<byte> bytes, string name, string? sourceIdentity = null,
+    public static ModelDocument Read(ReadOnlyMemory<byte> bytes, string name, string? sourceIdentity = null,
         SceneGlbImportLimits? limits = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -43,7 +43,7 @@ public static class SceneGlbImporter
     }
 
     /// <summary>Owns temporary parser memory and returns only fully validated immutable content.</summary>
-    private static SceneDocument ReadCore(ReadOnlyMemory<byte> source, string name, string? identity,
+    private static ModelDocument ReadCore(ReadOnlyMemory<byte> source, string name, string? identity,
         SceneGlbImportLimits limits, CancellationToken cancellationToken)
     {
         var bytes = source.ToArray();
@@ -73,7 +73,7 @@ public static class SceneGlbImporter
         }
         var animations = GlbNativeAnimationReader.Read(read, GlbAnimationReader.Read(read));
         nodes = GlbNativeNodeReader.Apply(read, nodes, animations);
-        var document = new SceneDocument("glTF2", name, scenes, nodes, meshes, materials, images, samplers, animations,
+        var document = new ModelDocument("glTF2", name, scenes, nodes, meshes, materials, images, samplers, animations,
             GlbJson.Int(read.Root, "scene", 0), identity, "{\"glTF\":" + read.Root.GetRawText() + "}", skins);
         SceneValidation.Validate(document, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();

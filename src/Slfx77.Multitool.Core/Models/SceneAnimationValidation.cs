@@ -10,7 +10,7 @@ internal static class SceneAnimationValidation
     /// <param name="document">The document with validated topology and mesh references.</param>
     /// <param name="targetCounts">The validated morph target count for each mesh.</param>
     /// <param name="cancellationToken">Cancellation observed throughout channel and key traversal.</param>
-    internal static void Validate(SceneDocument document, int[] targetCounts, CancellationToken cancellationToken)
+    internal static void Validate(ModelDocument document, int[] targetCounts, CancellationToken cancellationToken)
     {
         var hasFlipbook = false;
         foreach (var node in document.Nodes)

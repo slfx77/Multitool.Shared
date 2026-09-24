@@ -214,7 +214,7 @@ public sealed class SceneTriangleInspectionTests
     [Fact]
     public void ExactDomainDocumentAndSceneAreRequiredEvenWhenNumbersAndNamesMatch()
     {
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0]), new SceneDefinition("same", [0])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0]), new SceneDefinition("same", [0])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("same", [Triangle()])]);
         var (evaluator, pose) = Rest(source);
         var sourceMarker = new object();
@@ -238,7 +238,7 @@ public sealed class SceneTriangleInspectionTests
     [Fact]
     public void CancellationAndEmptyUnpopulatedStateDoNotFabricateResults()
     {
-        var source = new SceneDocument("fixture", "empty", [new SceneDefinition("same", [])], [], []);
+        var source = new ModelDocument("fixture", "empty", [new SceneDefinition("same", [])], [], []);
         var evaluator = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         var limits = new SceneTriangleInspectionLimits(0, 0, 0, 0);

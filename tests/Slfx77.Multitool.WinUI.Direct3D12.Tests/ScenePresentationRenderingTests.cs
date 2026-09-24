@@ -25,7 +25,7 @@ public sealed class ScenePresentationRenderingTests
             new(new Vector3(4, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
         ];
-        var document = new SceneDocument("fixture", "view effects", [new SceneDefinition("scene", [0, 1, 2])],
+        var document = new ModelDocument("fixture", "view effects", [new SceneDefinition("scene", [0, 1, 2])],
             [new SceneNode("card", Matrix4x4.Identity, meshIndex: 0,
                  presentation: new SceneNodePresentation(billboard: SceneBillboardMode.AxialY)),
              new SceneNode("world", Matrix4x4.CreateTranslation(-1, 0, 0), meshIndex: 0),
@@ -76,7 +76,7 @@ public sealed class ScenePresentationRenderingTests
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.Zero)
         ];
-        var document = new SceneDocument("fixture", "frames", [new SceneDefinition("scene", [0, 1, 2])],
+        var document = new ModelDocument("fixture", "frames", [new SceneDefinition("scene", [0, 1, 2])],
             [new SceneNode("world", Matrix4x4.Identity, meshIndex: 0),
              new SceneNode("first frame", Matrix4x4.Identity, [3],
                  presentation: new SceneNodePresentation(flipbook: new SceneFlipbookFrame("pickup", 0, 2, 1))),

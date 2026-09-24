@@ -10,11 +10,11 @@ internal static class SceneBufferProbeFixtures
 {
     /// <summary>Creates repeated placements, content-equal distinct primitives and a 65537-vertex primitive.</summary>
     /// <returns>An immutable scene with five source-indexed placements and three unique index identities.</returns>
-    internal static SceneDocument Create()
+    internal static ModelDocument Create()
     {
         var small = Vertices(257);
         var indices = Enumerable.Range(0, 258).Select(static index => (index % 3) switch { 0 => 0, 1 => 1, _ => 256 }).ToArray();
-        return new SceneDocument("native-buffer-fixture", "same",
+        return new ModelDocument("native-buffer-fixture", "same",
             [new SceneDefinition("same", [0, 1, 2])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(10, -20, 30), meshIndex: 0),
@@ -26,7 +26,7 @@ internal static class SceneBufferProbeFixtures
 
     /// <summary>Creates an empty but valid scene whose zero-instance transactions still require final cancellation checks.</summary>
     /// <returns>An immutable document with one empty scene definition.</returns>
-    internal static SceneDocument Empty() => new("native-buffer-fixture", "empty",
+    internal static ModelDocument Empty() => new("native-buffer-fixture", "empty",
         [new SceneDefinition("empty", [])], [], []);
 
     /// <summary>Generates source attributes with fractional float colors, nontrivial UVs and exact chunk boundaries.</summary>

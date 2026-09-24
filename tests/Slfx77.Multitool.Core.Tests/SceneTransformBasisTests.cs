@@ -23,7 +23,7 @@ public sealed class SceneTransformBasisTests
     {
         var rotation = new SceneTransformTrack(1, SceneTransformProperty.Rotation, RotationTimes, RotationValues);
         var translation = new SceneTransformTrack(1, SceneTransformProperty.Translation, RotationTimes, TranslationValues);
-        var source = new SceneDocument("fixture", "basis", [new SceneDefinition("scene", [0])],
+        var source = new ModelDocument("fixture", "basis", [new SceneDefinition("scene", [0])],
             [new SceneNode("parent", Matrix4x4.CreateTranslation(100, 200, 300), [1]),
              new SceneNode("child", new SceneTrs(new Vector3(1, 2, 3), Quaternion.Identity, new Vector3(2, 3, 4)), meshIndex: 0)],
             [Triangle()], animations:
@@ -54,7 +54,7 @@ public sealed class SceneTransformBasisTests
     public void BasisOnlyClipResetsAcrossRestAndPlainClipSwitches()
     {
         var rest = new SceneTrs(new Vector3(1, 2, 3), Quaternion.Identity, new Vector3(2, 3, 4));
-        var source = new SceneDocument("fixture", "basis", [new SceneDefinition("scene", [0])],
+        var source = new ModelDocument("fixture", "basis", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", rest, meshIndex: 0)], [Triangle()], animations:
             [new SceneAnimation("basis", [], transformBases: [new(0, PostTransform)]),
              new SceneAnimation("plain", [], transformTracks:

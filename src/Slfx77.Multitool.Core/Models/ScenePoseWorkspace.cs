@@ -37,7 +37,7 @@ public sealed class ScenePoseWorkspace
     }
 
     /// <summary>The immutable source document associated with every index in this workspace.</summary>
-    public SceneDocument Document => Owner.Document;
+    public ModelDocument Document => Owner.Document;
     /// <summary>The selected source scene; only its reachable mesh primitives have position outputs.</summary>
     public int SceneIndex { get; }
     /// <summary>Exact draw identities, sorted by source node index and then primitive index.</summary>

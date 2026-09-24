@@ -16,7 +16,7 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     private readonly InfoBar _panel = new() { Severity = InfoBarSeverity.Warning, IsClosable = false, IsOpen = false };
     private readonly TextBlock _message = new() { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
     private readonly ScrollViewer _scroll;
-    private SceneDocument? _document;
+    private ModelDocument? _document;
     private LocalizationController? _localization;
     private IStringCatalog _strings = SharedStrings.Create();
     private CancellationToken _sourceCancellation;
@@ -49,7 +49,7 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="OperationCanceledException">The source has already retired.</exception>
     /// <exception cref="ObjectDisposedException">The control has been disposed.</exception>
-    public void Bind(SceneDocument document, CancellationToken sourceCancellation = default)
+    public void Bind(ModelDocument document, CancellationToken sourceCancellation = default)
     {
         VerifyAlive();
         ArgumentNullException.ThrowIfNull(document);

@@ -12,7 +12,7 @@ internal static class SceneGltfAnimationBuilder
     /// <param name="model">The output graph with source-ordered nodes and meshes.</param>
     /// <param name="document">The validated immutable source document.</param>
     /// <param name="cancellationToken">Cancellation checked during every clip and key conversion.</param>
-    internal static void AddAnimations(ModelRoot model, SceneDocument document, CancellationToken cancellationToken)
+    internal static void AddAnimations(ModelRoot model, ModelDocument document, CancellationToken cancellationToken)
     {
         var matrixClips = new JsonArray();
         var basisClips = new JsonArray();

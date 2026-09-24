@@ -1,7 +1,7 @@
 # GLB scene import
 
 `SceneGlbImporter.Read` accepts self-contained glTF 2.0 binary files and returns
-the existing `SceneDocument`. It retains source indices, default scene, hierarchy,
+the existing `ModelDocument`. It retains source indices, default scene, hierarchy,
 instances, local transforms, skins and all numbered joint/weight sets, morph
 targets and authored default weights. Animation channels retain their step,
 linear or cubic interpolation. The caller may release the input bytes after

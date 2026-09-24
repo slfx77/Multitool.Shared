@@ -86,7 +86,7 @@ public sealed class PortraitRegionPoseTests
         SceneVertex[] vertices = [.. Vertices(), new(new Vector3(1000), Vector3.UnitZ, Vector4.One, Vector2.Zero)];
         var target = new SceneMorphTarget("same", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX, new Vector3(1000)]);
         var mesh = new SceneMesh("same", [new ScenePrimitive("same", vertices, [0, 2, 1], morphTargets: [target])]);
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [1])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [1])],
             [new SceneNode("same", new SceneTrs(Vector3.UnitX, Quaternion.Identity, Vector3.One), meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateScale(2, 3, 1), [0])], [mesh],
             animations: [new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 1])],
@@ -131,7 +131,7 @@ public sealed class PortraitRegionPoseTests
         var nodes = joints.Select(index => new SceneNode("same", Matrix4x4.CreateTranslation(index, 0, 0))).ToList();
         nodes.Add(new SceneNode("same", Matrix4x4.Identity, joints));
         nodes.Add(new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0));
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [count, count + 1])], nodes, [mesh],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [count, count + 1])], nodes, [mesh],
             skins: [new SceneSkin("same", joints, Enumerable.Repeat(Matrix4x4.Identity, count), count)]);
         var pose = RestPose(source);
 
@@ -148,7 +148,7 @@ public sealed class PortraitRegionPoseTests
     [Fact]
     public void DuplicateNamesAndSharedMeshRetainDistinctInstancePalettes()
     {
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [2, 3, 4])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [2, 3, 4])],
             [new SceneNode("same", Matrix4x4.CreateTranslation(10, 0, 0)),
              new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0)),
              new SceneNode("same", Matrix4x4.Identity, [0, 1]),
@@ -176,7 +176,7 @@ public sealed class PortraitRegionPoseTests
     [Fact]
     public void RigidNodesAreExplicitAndRepeatedSelectionsDoNotEnlargeBounds()
     {
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0])],
             [new SceneNode("same", Matrix4x4.CreateTranslation(10, 0, 0), [1], meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0)], [Triangle()]);
         var pose = RestPose(source);
@@ -197,7 +197,7 @@ public sealed class PortraitRegionPoseTests
     [Fact]
     public void NodesWithoutGeometryAreRejected()
     {
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(10, 20, 30))], [Triangle()]);
         var pose = RestPose(source);
@@ -286,7 +286,7 @@ public sealed class PortraitRegionPoseTests
     /// <summary>Evaluates one source's rest state using the same owned pose path as native scene consumers.</summary>
     /// <param name="source">The exact indexed fixture document.</param>
     /// <returns>A published pose owned by its evaluator.</returns>
-    private static ScenePoseWorkspace RestPose(SceneDocument source)
+    private static ScenePoseWorkspace RestPose(ModelDocument source)
     {
         var evaluator = new ScenePoseEvaluator(source);
         var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
@@ -297,7 +297,7 @@ public sealed class PortraitRegionPoseTests
     /// <summary>Builds a four-vertex surface with exact screen half-extents two and one but a long depth diagonal.</summary>
     /// <param name="rotated">Whether to rotate all document coordinates cyclically.</param>
     /// <returns>A rigid source with one independently authored translation clip.</returns>
-    private static SceneDocument DiagonalScene(bool rotated)
+    private static ModelDocument DiagonalScene(bool rotated)
     {
         var right = new Vector3(1, 0, 1) / MathF.Sqrt(2);
         var up = new Vector3(1, 2, -1) / MathF.Sqrt(6);

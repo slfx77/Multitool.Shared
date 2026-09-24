@@ -13,7 +13,7 @@ public sealed class SceneAnimationFidelityTests
     [Fact]
     public void LinearRotationAndStepScaleProduceIndependentSampledPoses()
     {
-        var source = new SceneDocument("fixture", "trs", [new SceneDefinition("scene", [0, 1])],
+        var source = new ModelDocument("fixture", "trs", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("same", new SceneTrs(new Vector3(10, 20, 30), Quaternion.Identity, new Vector3(2, 3, 4)), meshIndex: 0),
              new SceneNode("same", new SceneTrs(new Vector3(50, 0, 0), Quaternion.Identity, Vector3.One), meshIndex: 0)],
             [TriangleMesh()], animations:
@@ -108,7 +108,7 @@ public sealed class SceneAnimationFidelityTests
         var targets = Enumerable.Range(0, 12).Select(index => new SceneMorphTarget("same",
             Enumerable.Repeat(index == 0 ? new Vector3(0, 0, 2) : index == 11 ? new Vector3(4, 0, 0) : Vector3.Zero, 3))).ToArray();
         var primitive = new ScenePrimitive("same", Vertices(), [0, 1, 2], morphTargets: targets);
-        var source = new SceneDocument("fixture", "morph", [new SceneDefinition("same", [0, 1])],
+        var source = new ModelDocument("fixture", "morph", [new SceneDefinition("same", [0, 1])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0), new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("same", [primitive])], animations:
             [new SceneAnimation("same", [new SceneMorphTrack(0, 12, [0, 2], values, SceneInterpolation.CubicSpline)])]);
@@ -139,7 +139,7 @@ public sealed class SceneAnimationFidelityTests
     }
 
     /// <summary>A single explicit TRS node keeps base channels unambiguous.</summary>
-    private static SceneDocument TransformScene(SceneTransformTrack track, float? duration = null) => new("fixture", "cubic",
+    private static ModelDocument TransformScene(SceneTransformTrack track, float? duration = null) => new("fixture", "cubic",
         [new SceneDefinition("scene", [0])], [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [],
         animations: [new SceneAnimation("same", [], transformTracks: [track], durationSeconds: duration)]);
 
@@ -169,6 +169,6 @@ public sealed class SceneAnimationFidelityTests
     }
 
     /// <summary>Inspects the actual binary output through the independent schema parser.</summary>
-    private static ModelRoot RoundTrip(SceneDocument source) => ModelRoot.ParseGLB(GltfExporter.Encode(
+    private static ModelRoot RoundTrip(ModelDocument source) => ModelRoot.ParseGLB(GltfExporter.Encode(
         SceneGltfBuilder.Build(source, GltfExportIntent.Viewer, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken));
 }

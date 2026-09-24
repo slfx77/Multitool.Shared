@@ -8,7 +8,7 @@ internal static class SceneWireframeProbeInputs
 {
     /// <summary>Creates green triangles on black; the depth case submits near green before coincident far red edges.</summary>
     /// <returns>Exact documents, rasterization mode and independent interior/edge visibility expectations.</returns>
-    internal static IEnumerable<(string Id, SceneDocument Document, bool Wireframe, bool Interior, bool Edge)> Create()
+    internal static IEnumerable<(string Id, ModelDocument Document, bool Wireframe, bool Interior, bool Edge)> Create()
     {
         yield return Case("wireframe-solid-front-control", false, false, true, true);
         yield return Case("wireframe-front", false, true, false, true);
@@ -24,12 +24,12 @@ internal static class SceneWireframeProbeInputs
     /// <param name="edge">Whether the independent bottom-edge strip should contain green pixels.</param>
     /// <param name="depthOverlap">Adds a farther red triangle after the near green triangle.</param>
     /// <returns>The immutable input and independent visibility expectations.</returns>
-    private static (string Id, SceneDocument Document, bool Wireframe, bool Interior, bool Edge) Case(
+    private static (string Id, ModelDocument Document, bool Wireframe, bool Interior, bool Edge) Case(
         string id, bool back, bool wireframe, bool interior, bool edge, bool depthOverlap = false)
     {
         var primitives = new List<ScenePrimitive> { Triangle(0, back, depthOverlap ? .25f : .5f) };
         if (depthOverlap) primitives.Add(Triangle(1, false, .75f));
-        var document = new SceneDocument("native-wireframe-probe", id, [new SceneDefinition("scene", [0])],
+        var document = new ModelDocument("native-wireframe-probe", id, [new SceneDefinition("scene", [0])],
             [new SceneNode("triangles", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("triangles", primitives)],
             [new SceneMaterial("green", new Vector4(0, 1, 0, 1), doubleSided: false, unlit: true),
              new SceneMaterial("red", new Vector4(1, 0, 0, 1), doubleSided: false, unlit: true)]);

@@ -73,7 +73,7 @@ internal static class ScenePipelineProbeAuthoredMipInputs
     /// <summary>Creates the exact normalized document used for admission and consumer fixture export.</summary>
     /// <param name="definition">One authored-mip case.</param>
     /// <returns>A scene retaining all authored levels, samplers and source identity.</returns>
-    internal static SceneDocument Document(ScenePipelineMipCase definition) =>
+    internal static ModelDocument Document(ScenePipelineMipCase definition) =>
         new("native-authored-mip-probe", definition.Id,
             [new SceneDefinition("one", [0])], [new SceneNode("one", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("one", [definition.Primitive])], [definition.Material], [definition.Image], definition.Samplers,

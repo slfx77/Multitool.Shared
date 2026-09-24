@@ -128,7 +128,7 @@ public sealed class SceneSampleTests
     public void SceneAndInstanceIdentityRemainExactAcrossPairs()
     {
         var template = SceneSampleTestScenes.Animated();
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0]), new SceneDefinition("same", [1])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0]), new SceneDefinition("same", [1])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(5, 0, 0), meshIndex: 0)],
             template.Meshes, materials: template.Materials);
@@ -193,7 +193,7 @@ public sealed class SceneSampleTests
     [Fact]
     public void EmptyScenePublishesCoherentMetadata()
     {
-        var source = new SceneDocument("fixture", "empty", [new SceneDefinition("same", [])], [], []);
+        var source = new ModelDocument("fixture", "empty", [new SceneDefinition("same", [])], [], []);
         var evaluator = new SceneSampleEvaluator(source, cancellationToken: TestContext.Current.CancellationToken);
         var sample = evaluator.CreateWorkspace(0, 0, TestContext.Current.CancellationToken);
         evaluator.EvaluateRest(sample, TestContext.Current.CancellationToken);

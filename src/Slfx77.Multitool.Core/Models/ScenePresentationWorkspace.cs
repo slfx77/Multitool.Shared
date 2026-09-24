@@ -30,7 +30,7 @@ public sealed class ScenePresentationWorkspace
     /// <summary>Validates presentation and allocates bounded matrix storage with the default budget.</summary>
     /// <param name="document">The unchanged source snapshot.</param><param name="sceneIndex">The selected source scene.</param>
     /// <param name="cancellationToken">Cancellation checked during validation, traversal and allocation.</param>
-    public ScenePresentationWorkspace(SceneDocument document, int sceneIndex, CancellationToken cancellationToken = default)
+    public ScenePresentationWorkspace(ModelDocument document, int sceneIndex, CancellationToken cancellationToken = default)
         : this(document, sceneIndex, DefaultMaximumBytes, cancellationToken) { }
 
     /// <summary>Admits only faithfully represented effects before allocating per-node double buffers.</summary>
@@ -44,7 +44,7 @@ public sealed class ScenePresentationWorkspace
     /// <exception cref="InvalidOperationException">The presentation storage budget is exceeded.</exception>
     /// <exception cref="NotSupportedException">A selected effect would lose skin, animation, scale or shear behavior.</exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
-    public ScenePresentationWorkspace(SceneDocument document, int sceneIndex, long maximumBytes,
+    public ScenePresentationWorkspace(ModelDocument document, int sceneIndex, long maximumBytes,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -79,7 +79,7 @@ public sealed class ScenePresentationWorkspace
     }
 
     /// <summary>The exact source document retained by this presentation.</summary>
-    public SceneDocument Document { get; }
+    public ModelDocument Document { get; }
     /// <summary>The original scene index selecting effect masks and geometry.</summary>
     public int SceneIndex { get; }
     /// <summary>A conservative bound on owned numeric payload including constructor scratch, excluding headers and source validation.</summary>

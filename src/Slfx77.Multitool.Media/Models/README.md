@@ -34,7 +34,7 @@ is a glTF intermediate, not the eventual Core format-neutral mesh contract.
 M2.1 and full exporter consolidation remain outstanding.
 
 `SceneAdditiveInterchange.Prepare` is an explicit preparation step for normalized
-`SceneDocument` interchange exports. It validates the source, changes additive
+`ModelDocument` interchange exports. It validates the source, changes additive
 materials to BLEND, and bakes base-texture alpha as max(R,G,B), ignoring original
 alpha as the existing AWE export approximation does. The source snapshot remains
 unchanged for native preview. Original images keep their indices and bytes;

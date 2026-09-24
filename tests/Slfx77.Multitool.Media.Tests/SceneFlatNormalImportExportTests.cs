@@ -90,7 +90,7 @@ public sealed class SceneFlatNormalImportExportTests
 
     /// <summary>Checks independent position expectations across forward and backward morph samples and singular per-vertex skinning.</summary>
     /// <param name="document">An actual imported scene whose source identity and primitive order are retained.</param>
-    private static void AssertPoses(SceneDocument document)
+    private static void AssertPoses(ModelDocument document)
     {
         var token = TestContext.Current.CancellationToken;
         var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);

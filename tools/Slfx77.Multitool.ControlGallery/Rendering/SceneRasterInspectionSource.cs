@@ -6,12 +6,12 @@ namespace Slfx77.Multitool.ControlGallery.Rendering;
 /// <summary>Counts ownership transfers through the actual mounted native scene acquisition and retirement callbacks.</summary>
 internal sealed class SceneRasterInspectionSource
 {
-    private readonly SceneDocument _document;
+    private readonly ModelDocument _document;
     private bool _released;
 
     /// <summary>Retains immutable source content without acquiring its source lease.</summary>
     /// <param name="document">The exact scene transferred by the later factory call.</param>
-    internal SceneRasterInspectionSource(SceneDocument document) => _document = document;
+    internal SceneRasterInspectionSource(ModelDocument document) => _document = document;
 
     /// <summary>Gets successful actual factory invocation count.</summary>
     internal int Acquisitions { get; private set; }

@@ -29,7 +29,7 @@ public sealed class SceneNormalEvaluator
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The threshold is not finite or is outside [0, 1).</exception>
     /// <exception cref="OperationCanceledException">Construction was canceled.</exception>
-    public SceneNormalEvaluator(SceneDocument document,
+    public SceneNormalEvaluator(ModelDocument document,
         double minimumReciprocalCondition = DefaultMinimumReciprocalCondition, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -41,7 +41,7 @@ public sealed class SceneNormalEvaluator
     }
 
     /// <summary>The exact immutable document shared with pose, with original indices and authored values.</summary>
-    public SceneDocument Document { get; }
+    public ModelDocument Document { get; }
     /// <summary>The explicit threshold below or at which an otherwise invertible referenced map is diagnostic.</summary>
     public double MinimumReciprocalCondition { get; }
 

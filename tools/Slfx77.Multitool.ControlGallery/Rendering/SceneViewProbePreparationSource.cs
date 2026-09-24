@@ -117,11 +117,11 @@ internal sealed class SceneViewProbePreparationSource : IAsyncDisposable
     /// <summary>Uses the accepted analytic geometry, optionally binding one deliberately malformed actual PNG.</summary>
     /// <param name="malformed">Whether to reference the frozen CRC-corrupt 1x1 RGBA8 PNG.</param>
     /// <returns>A fresh immutable source; no decoder, pose evaluator or failure is mocked.</returns>
-    private static SceneDocument CreateDocument(bool malformed)
+    private static ModelDocument CreateDocument(bool malformed)
     {
         var source = SceneAtomicProbeInputs.Create(false);
         if (!malformed) return source;
-        return new SceneDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes,
+        return new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes,
             materials: [new SceneMaterial("same", Vector4.One, new SceneTextureBinding(0, 0), unlit: false)],
             images: [new SceneImage("invalid-ihdr-crc", Convert.FromHexString(MalformedPng))],
             samplers: [new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge)],

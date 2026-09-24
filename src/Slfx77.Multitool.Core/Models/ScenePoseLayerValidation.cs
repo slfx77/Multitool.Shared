@@ -11,7 +11,7 @@ internal static class ScenePoseLayerValidation
     /// <param name="layers">Stable input identities in evaluation order.</param>
     /// <param name="targets">One byte per source node, cleared before use.</param>
     /// <param name="cancellationToken">Cancellation checked during layers and tracks.</param>
-    internal static void Validate(SceneDocument document, IReadOnlyList<SceneAnimationLayer> layers,
+    internal static void Validate(ModelDocument document, IReadOnlyList<SceneAnimationLayer> layers,
         Span<byte> targets, CancellationToken cancellationToken)
     {
         targets.Clear();

@@ -10,5 +10,5 @@ namespace Slfx77.Multitool.ControlGallery.Rendering;
 /// <param name="Untransformed">The same selected coordinate sets without scale, rotation or offset.</param>
 /// <param name="Parameters">Shared camera and light conditions for all three submissions.</param>
 /// <param name="Repeat">Whether to resubmit the original renderer after the two controls replace the surface contents.</param>
-internal sealed record ScenePipelineTextureTransformCase(string Id, SceneDocument Transformed, SceneDocument Baked,
-    SceneDocument Untransformed, SceneRenderParameters Parameters, bool Repeat = false);
+internal sealed record ScenePipelineTextureTransformCase(string Id, ModelDocument Transformed, ModelDocument Baked,
+    ModelDocument Untransformed, SceneRenderParameters Parameters, bool Repeat = false);

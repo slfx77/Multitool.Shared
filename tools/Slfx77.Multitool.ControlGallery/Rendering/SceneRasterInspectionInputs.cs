@@ -137,7 +137,7 @@ internal static class SceneRasterInspectionInputs
     /// <param name="id">Stable source identity.</param><param name="primitive">Original geometry.</param>
     /// <param name="material">Explicit alpha input.</param><param name="image">Encoded image.</param>
     /// <param name="sampler">Texture sampling policy.</param><returns>The immutable normalized source.</returns>
-    private static SceneDocument Single(string id, ScenePrimitive primitive, SceneMaterial material, SceneImage image,
+    private static ModelDocument Single(string id, ScenePrimitive primitive, SceneMaterial material, SceneImage image,
         SceneSampler sampler) => new("native-raster-inspection-probe", id, [new SceneDefinition("one", [0])],
         [new SceneNode("surface", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("triangle", [primitive])],
         [material], [image], [sampler], sourceIdentity: id);
@@ -146,13 +146,13 @@ internal static class SceneRasterInspectionInputs
     /// <param name="id">Stable source identity.</param><param name="material">Shared alpha mode and factors.</param>
     /// <param name="frontImage">Front alpha input.</param><param name="backImage">Back alpha input.</param>
     /// <param name="sampler">Explicit sampler.</param><returns>Two original nodes independently rasterized for cycling.</returns>
-    private static SceneDocument Pair(string id, SceneMaterial material, SceneImage frontImage, SceneImage backImage,
+    private static ModelDocument Pair(string id, SceneMaterial material, SceneImage frontImage, SceneImage backImage,
         SceneSampler sampler)
     {
         var front = Triangle("front", 0, 1, new Vector2(0.5f));
         var behind = Triangle("behind", -0.5f, 1, new Vector2(0.5f));
         var back = new ScenePrimitive(behind.Name, behind.Vertices, behind.Indices, 1);
-        return new SceneDocument("native-raster-inspection-probe", id, [new SceneDefinition("pair", [0, 1])],
+        return new ModelDocument("native-raster-inspection-probe", id, [new SceneDefinition("pair", [0, 1])],
             [new SceneNode("front", Matrix4x4.Identity, meshIndex: 0), new SceneNode("behind", Matrix4x4.Identity, meshIndex: 1)],
             [new SceneMesh("front", [front]), new SceneMesh("behind", [back])],
             [material, new SceneMaterial("back", material.BaseColor, new SceneTextureBinding(1, 0), material.AlphaMode)],
@@ -162,7 +162,7 @@ internal static class SceneRasterInspectionInputs
     /// <summary>Separates material culling, reflected rigid placement and posed-world face selection.</summary>
     /// <param name="image">Opaque image.</param><param name="sampler">Explicit sampler.</param>
     /// <returns>Ordinary, reflected and reversed-winding original nodes in stable order.</returns>
-    private static SceneDocument Sidedness(SceneImage image, SceneSampler sampler) =>
+    private static ModelDocument Sidedness(SceneImage image, SceneSampler sampler) =>
         new("native-raster-inspection-probe", "sidedness-reflected", [new SceneDefinition("three", [0, 1, 2])],
             [new SceneNode("front", Matrix4x4.Identity, meshIndex: 0),
              new SceneNode("reflected", Matrix4x4.CreateScale(-1, 1, 1), meshIndex: 0),

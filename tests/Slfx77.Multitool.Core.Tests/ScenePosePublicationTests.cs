@@ -13,7 +13,7 @@ public sealed class ScenePosePublicationTests
     public void LateDeformationFailureLeavesBorrowedPublishedViewsAndVersionUnchanged()
     {
         var target = new SceneMorphTarget("same", Enumerable.Repeat(new Vector3(float.MaxValue, 0, 0), 3));
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
             [new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0),
              new SceneNode("same", Matrix4x4.Identity, meshIndex: 1)], [Triangle(), Triangle(targets: [target])],
             animations: [new SceneAnimation("same", [new SceneMorphTrack(1, 1, [0, 1], [0, 2])],

@@ -77,6 +77,6 @@ public sealed class SceneSamplerTests
     }
 
     /// <summary>Creates a valid empty scene so sampler validation cannot depend on a used material.</summary>
-    private static SceneDocument Document(SceneSampler sampler)
+    private static ModelDocument Document(SceneSampler sampler)
         => new("fixture", "sampler", [new("empty", [])], [], [], samplers: [sampler]);
 }

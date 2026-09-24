@@ -103,7 +103,7 @@ public sealed class SceneGltfTangentTests
         SceneGltfBuilder.Build(Document(tangents, encoding), GltfExportIntent.Viewer,
             TestContext.Current.CancellationToken).Model.LogicalMeshes[0].Primitives[0];
 
-    private static SceneDocument Document(SceneTangents? tangents, SceneColorEncoding encoding) =>
+    private static ModelDocument Document(SceneTangents? tangents, SceneColorEncoding encoding) =>
         new("fixture", "tangents", [new SceneDefinition("scene", [0])],
             [new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [new ScenePrimitive("triangle",

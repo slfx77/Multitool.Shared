@@ -27,7 +27,7 @@ public static class SceneAdditiveInterchange
     /// additional maps, samplers and coordinate sets retain their source values. Derived image and material
     /// extras retain existing properties and add a recipe and exact source index under the reserved property.
     /// Image labels are never identity keys. Decoder failures propagate without returning a partial scene.</remarks>
-    public static SceneDocument Prepare(SceneDocument document, CancellationToken cancellationToken = default)
+    public static ModelDocument Prepare(ModelDocument document, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         SceneValidation.Validate(document, cancellationToken);
@@ -74,7 +74,7 @@ public static class SceneAdditiveInterchange
             materials[materialIndex] = CopyMaterial(material, texture, extras);
         }
         cancellationToken.ThrowIfCancellationRequested();
-        var prepared = new SceneDocument(document.SourceFormat, document.Name, document.Scenes, document.Nodes,
+        var prepared = new ModelDocument(document.SourceFormat, document.Name, document.Scenes, document.Nodes,
             document.Meshes, materials, images, document.Samplers, document.Animations, document.DefaultSceneIndex,
             document.SourceIdentity, document.ExtrasJson, document.Skins, document.Diagnostics,
             document.Units, document.SourceBasis, document.NativeStates);

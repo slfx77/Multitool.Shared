@@ -74,7 +74,7 @@ public sealed class SceneGltfAdditiveTests
     /// <param name="source">The immutable fixture.</param>
     /// <param name="intent">The production export policy.</param>
     /// <returns>The separately decoded exported graph.</returns>
-    private static ModelRoot RoundTrip(SceneDocument source, GltfExportIntent intent) =>
+    private static ModelRoot RoundTrip(ModelDocument source, GltfExportIntent intent) =>
         ModelRoot.ParseGLB(GltfExporter.Encode(SceneGltfBuilder.Build(source, intent,
             TestContext.Current.CancellationToken), TestContext.Current.CancellationToken));
 
@@ -82,7 +82,7 @@ public sealed class SceneGltfAdditiveTests
     /// <param name="mode">The source alpha policy.</param>
     /// <param name="extras">Immutable source material metadata.</param>
     /// <returns>A complete small scene suitable for normal GLB encoding.</returns>
-    private static SceneDocument Document(SceneAlphaMode mode, string extras) =>
+    private static ModelDocument Document(SceneAlphaMode mode, string extras) =>
         new("fixture", "additive", [new SceneDefinition("scene", [0])],
             [new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [new ScenePrimitive("triangle",

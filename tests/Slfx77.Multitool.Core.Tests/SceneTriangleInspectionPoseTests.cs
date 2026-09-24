@@ -16,7 +16,7 @@ public sealed class SceneTriangleInspectionPoseTests
     {
         var shear = Matrix4x4.Identity;
         shear.M12 = 1;
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [2])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [2])],
             [new SceneNode("same", shear, meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(3, 4, -2), [0])],
@@ -44,7 +44,7 @@ public sealed class SceneTriangleInspectionPoseTests
             index == 8 ? Matrix4x4.CreateTranslation(4, 0, 0) : Matrix4x4.Identity)).ToList();
         nodes.Add(new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0, skinIndex: 0));
         nodes.Add(new SceneNode("same", Matrix4x4.Identity, Enumerable.Range(0, 9)));
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [9, 10])], nodes,
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [9, 10])], nodes,
             [new SceneMesh("same", [Triangle(influences: influences)])],
             skins: [new SceneSkin("same", Enumerable.Range(0, 9), Enumerable.Repeat(Matrix4x4.Identity, 9))]);
         var (_, pose) = Rest(source);
@@ -64,7 +64,7 @@ public sealed class SceneTriangleInspectionPoseTests
         const float sine = .8660254f;
         var plus = new Matrix4x4(.5f, sine, 0, 0, -sine, .5f, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
         var minus = new Matrix4x4(.5f, -sine, 0, 0, sine, .5f, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [2, 3])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [2, 3])],
             [new SceneNode("same", plus), new SceneNode("same", minus), new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
              new SceneNode("same", Matrix4x4.Identity, [0, 1])],
             [new SceneMesh("same", [Triangle(influences: Influences([0, 1], [.5f, .5f]))])],
@@ -80,7 +80,7 @@ public sealed class SceneTriangleInspectionPoseTests
     public void MorphBeforeSkinAndReturnToRestUseCurrentCompletePositions()
     {
         var morph = new SceneMorphTarget("same", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX]);
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0, 1, 2])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0, 1, 2])],
             [new SceneNode("same", Matrix4x4.CreateScale(2, 3, 1)),
              new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(10, 0, 0), meshIndex: 0)],
@@ -110,7 +110,7 @@ public sealed class SceneTriangleInspectionPoseTests
     [Fact]
     public void AlternatingRealSamplePairsKeepDomainAndOwnedEvidenceWithoutResampling()
     {
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0])],
             [new SceneNode("same", new SceneTrs(new Vector3(0, 0, -2), Quaternion.Identity, Vector3.One), meshIndex: 0)],
             [new SceneMesh("same", [Triangle(0)])], animations: [new SceneAnimation("same", [],
                 transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, -2, 0, 0, -4])])]);

@@ -55,7 +55,7 @@ public sealed class SceneNormalWorkspace
     }
 
     /// <summary>The exact immutable document retained by the bound pose workspace.</summary>
-    public SceneDocument Document => Pose.Document;
+    public ModelDocument Document => Pose.Document;
     /// <summary>The exact selected scene index of the bound pose workspace.</summary>
     public int SceneIndex => Pose.SceneIndex;
     /// <summary>The identical instance list used by pose positions, without copying, renaming or reordering.</summary>

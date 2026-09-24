@@ -21,7 +21,7 @@ internal static class SceneNormalTestScenes
     /// <param name="normal">The authored unit direction.</param>
     /// <param name="unlit">Whether the material explicitly bypasses lighting.</param>
     /// <returns>A one-instance source whose material index is zero.</returns>
-    internal static SceneDocument Rigid(Matrix4x4 matrix, Vector3 normal, bool unlit = false) =>
+    internal static ModelDocument Rigid(Matrix4x4 matrix, Vector3 normal, bool unlit = false) =>
         new("fixture", "normals", [new SceneDefinition("same", [0])], [new SceneNode("same", matrix, meshIndex: 0)],
             [new SceneMesh("same", [new ScenePrimitive("same", Vertices(normal), [0, 1, 2], materialIndex: 0)])],
             materials: [new SceneMaterial("same", Vector4.One, unlit: unlit)]);
@@ -33,7 +33,7 @@ internal static class SceneNormalTestScenes
     /// <param name="normal">Authored unit normal.</param>
     /// <param name="binds">Optional exact inverse binds; identity when omitted.</param>
     /// <returns>A complete skin instance whose own nonidentity matrix must not be applied again.</returns>
-    internal static SceneDocument Skinned(Matrix4x4[] matrices, int[] slots, float[] weights, Vector3 normal,
+    internal static ModelDocument Skinned(Matrix4x4[] matrices, int[] slots, float[] weights, Vector3 normal,
         Matrix4x4[]? binds = null)
     {
         var nodes = new List<SceneNode> { new("root", Matrix4x4.Identity, Enumerable.Range(1, matrices.Length)) };
@@ -41,7 +41,7 @@ internal static class SceneNormalTestScenes
         nodes.Add(new SceneNode("same", Matrix4x4.CreateScale(7, 11, 13), meshIndex: 0, skinIndex: 0));
         var influences = new SceneSkinInfluences(slots.Length, Enumerable.Range(0, 3).SelectMany(_ => slots),
             Enumerable.Range(0, 3).SelectMany(_ => weights));
-        return new SceneDocument("fixture", "normals", [new SceneDefinition("same", [0, nodes.Count - 1])], nodes,
+        return new ModelDocument("fixture", "normals", [new SceneDefinition("same", [0, nodes.Count - 1])], nodes,
             [new SceneMesh("same", [new ScenePrimitive("same", Vertices(normal), [0, 1, 2], materialIndex: 0, skinInfluences: influences)])],
             materials: [new SceneMaterial("same", Vector4.One, unlit: false)],
             skins: [new SceneSkin("same", Enumerable.Range(1, matrices.Length), binds ?? Enumerable.Repeat(Matrix4x4.Identity, matrices.Length).ToArray())]);
@@ -51,7 +51,7 @@ internal static class SceneNormalTestScenes
     /// <param name="source">Immutable source validated by the actual pose evaluator.</param>
     /// <param name="threshold">The normal condition policy.</param>
     /// <returns>Complete pose and normal workspaces retaining their exact shared source.</returns>
-    internal static (ScenePoseWorkspace Pose, SceneNormalWorkspace Normals) Evaluate(SceneDocument source,
+    internal static (ScenePoseWorkspace Pose, SceneNormalWorkspace Normals) Evaluate(ModelDocument source,
         double threshold = SceneNormalEvaluator.DefaultMinimumReciprocalCondition)
     {
         var poseEvaluator = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);

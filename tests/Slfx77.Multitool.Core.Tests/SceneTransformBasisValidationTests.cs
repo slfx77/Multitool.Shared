@@ -54,7 +54,7 @@ public sealed class SceneTransformBasisValidationTests
     public void MissingAuthoredComponentsAndDuplicateMatrixOwnershipAreRejected()
     {
         var basis = new SceneTransformBasis(0, Matrix4x4.Identity);
-        var matrixOnly = new SceneDocument("fixture", "matrix", [new SceneDefinition("scene", [0])],
+        var matrixOnly = new ModelDocument("fixture", "matrix", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [Triangle()],
             animations: [new SceneAnimation("basis", [], transformBases: [basis])]);
         var duplicate = Single([new SceneAnimation("basis", [], transformBases: [basis, basis])]);
@@ -74,7 +74,7 @@ public sealed class SceneTransformBasisValidationTests
     public void BasisOnlyBillboardAncestryIsRejectedByPresentation(int nodeIndex)
     {
         var rest = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
-        var source = new SceneDocument("fixture", "billboard", [new SceneDefinition("scene", [0])],
+        var source = new ModelDocument("fixture", "billboard", [new SceneDefinition("scene", [0])],
             [new SceneNode("parent", rest, [1]),
              new SceneNode("card", rest, meshIndex: 0, presentation: new(billboard: SceneBillboardMode.CameraPlane))],
             [Triangle()], animations:

@@ -78,7 +78,7 @@ public sealed class SceneTextureTransformTests
     /// <summary>Creates one indexed scene without loading image pixels or inventing additional UV sets.</summary>
     /// <param name="binding">The binding under validation.</param>
     /// <returns>A complete source domain with one image, sampler, material, mesh and placement.</returns>
-    private static SceneDocument Document(SceneTextureBinding binding)
+    private static ModelDocument Document(SceneTextureBinding binding)
     {
         var primitive = new ScenePrimitive("triangle",
         [
@@ -86,7 +86,7 @@ public sealed class SceneTextureTransformTests
             new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ], [0, 1, 2], materialIndex: 0);
-        return new SceneDocument("UV transform", "synthetic",
+        return new ModelDocument("UV transform", "synthetic",
             [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [primitive])], [new SceneMaterial("surface", Vector4.One, binding)],
             [new SceneImage("image", [137, 80, 78, 71, 13, 10, 26, 10])], [new SceneSampler()]);

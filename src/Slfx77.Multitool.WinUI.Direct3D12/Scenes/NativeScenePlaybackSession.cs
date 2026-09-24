@@ -29,7 +29,7 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
     /// <exception cref="ArgumentException">The source identity, selected clip or playback interval is invalid.</exception>
     /// <exception cref="InvalidOperationException">The view is unusable, has a conflicting interval, or is accessed off its UI thread.</exception>
     /// <exception cref="OperationCanceledException">The source lifetime has ended.</exception>
-    public NativeScenePlaybackSession(NativeSceneView view, long requestIdentity, SceneDocument document,
+    public NativeScenePlaybackSession(NativeSceneView view, long requestIdentity, ModelDocument document,
         int sceneIndex, NativeSceneAnimationClip clip, bool loop = false,
         CancellationToken sourceCancellation = default)
     {
@@ -59,7 +59,7 @@ public sealed class NativeScenePlaybackSession : IPlaybackSession, IDisposable
     /// <summary>Gets the exact request identity within the borrowed view.</summary>
     public long RequestIdentity { get; }
     /// <summary>Gets the exact borrowed document reference; this property does not acquire source ownership.</summary>
-    public SceneDocument Document { get; }
+    public ModelDocument Document { get; }
     /// <summary>Gets the original selected scene index.</summary>
     public int SceneIndex { get; }
     /// <summary>Gets the immutable original clip and explicit interval.</summary>

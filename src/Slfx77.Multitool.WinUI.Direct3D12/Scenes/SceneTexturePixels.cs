@@ -174,7 +174,7 @@ internal sealed class SceneTexturePixels
     /// <param name="selected">Original image identities and their color/data mip requirements.</param>
     /// <param name="binding">The optional source map.</param>
     /// <param name="role">Its filtering interpretation, independent of equal image or sampler values.</param>
-    private static void AddImage(SceneDocument document, SortedDictionary<int, SceneTextureMipUsage> selected,
+    private static void AddImage(ModelDocument document, SortedDictionary<int, SceneTextureMipUsage> selected,
         SceneTextureBinding? binding, SceneTextureMipUsage role)
     {
         if (binding is not { } source) return;

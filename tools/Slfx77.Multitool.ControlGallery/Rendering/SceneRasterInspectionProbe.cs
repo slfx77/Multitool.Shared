@@ -207,7 +207,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
     /// <summary>Replaces actually presented sources, rejects stale domains and retires source leases before unmounting.</summary>
     /// <param name="view">Retained mounted production view.</param><param name="first">First exact fixture scene.</param>
     /// <param name="second">Different replacement scene.</param><param name="token">Probe lifetime cancellation.</param>
-    private async Task RunMountedAsync(NativeSceneView view, SceneDocument first, SceneDocument second, CancellationToken token)
+    private async Task RunMountedAsync(NativeSceneView view, ModelDocument first, ModelDocument second, CancellationToken token)
     {
         view.Configure(_graphics);
         view.ConfigureInspection(new SceneTriangleInspectionLimits(16, 16, 64, 16), 4);

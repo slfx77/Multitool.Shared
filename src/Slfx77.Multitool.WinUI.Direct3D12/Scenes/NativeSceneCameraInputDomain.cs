@@ -21,7 +21,7 @@ internal sealed class NativeSceneCameraInputDomain
     /// <summary>Gets the exact source owner, never a display-name identity.</summary>
     internal NativeSceneRequest Request { get; }
     /// <summary>Gets the immutable document from this request.</summary>
-    internal SceneDocument Document { get; }
+    internal ModelDocument Document { get; }
     /// <summary>Gets the original scene index.</summary>
     internal int SceneIndex { get; }
     /// <summary>Gets the retained native host, including through surface remount.</summary>

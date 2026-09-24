@@ -141,7 +141,7 @@ public sealed class SceneGltfBuilderTests
         var weights = new float[24];
         weights[11] = 0.25f;
         weights[23] = 1;
-        var source = new SceneDocument("fixture", "many", [new SceneDefinition("scene", [0])],
+        var source = new ModelDocument("fixture", "many", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])],
             animations: [new SceneAnimation("step", [new SceneMorphTrack(0, 12, [0, 1], weights, SceneInterpolation.Step)])]);
         var restored = RoundTrip(source);
@@ -168,7 +168,7 @@ public sealed class SceneGltfBuilderTests
             morphTargets: [new SceneMorphTarget("rise", deltas)]);
         var track = new SceneMorphTrack(0, 1, times, weights);
         var nodes = new List<SceneNode> { new("owned", Matrix4x4.Identity, meshIndex: 0) };
-        var scene = new SceneDocument("fixture", "owned", [new SceneDefinition("scene", [0])], nodes,
+        var scene = new ModelDocument("fixture", "owned", [new SceneDefinition("scene", [0])], nodes,
             [new SceneMesh("owned", [primitive])], images: [image],
             animations: [new SceneAnimation("clip", [track])]);
         vertices[0] = vertices[0] with { Position = new Vector3(99) };
@@ -205,7 +205,7 @@ public sealed class SceneGltfBuilderTests
             _ => [new("a", Matrix4x4.CreateTranslation(float.NaN, 0, 0))]
         };
         var roots = fault == "root-is-child" ? new[] { 1 } : Array.Empty<int>();
-        var scene = new SceneDocument("fixture", "bad", [new SceneDefinition("scene", roots)], nodes, []);
+        var scene = new ModelDocument("fixture", "bad", [new SceneDefinition("scene", roots)], nodes, []);
         Assert.Throws<InvalidDataException>(() => SceneGltfBuilder.Build(scene, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
     }
 
@@ -225,7 +225,7 @@ public sealed class SceneGltfBuilderTests
         var targetCount = fault == "target-count" ? 3 : 2;
         var interpolation = fault == "unknown-interpolation" ? (SceneInterpolation)99 : SceneInterpolation.Linear;
         var track = new SceneMorphTrack(0, targetCount, times, weights, interpolation);
-        var scene = new SceneDocument("fixture", "bad", fixture.Scenes, fixture.Nodes, fixture.Meshes,
+        var scene = new ModelDocument("fixture", "bad", fixture.Scenes, fixture.Nodes, fixture.Meshes,
             fixture.Materials, fixture.Images, fixture.Samplers, [new SceneAnimation("bad", [track])]);
         Assert.Throws<InvalidDataException>(() => SceneGltfBuilder.Build(scene, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
     }
@@ -235,7 +235,7 @@ public sealed class SceneGltfBuilderTests
     public void ReservedMetadataIsNotOverwrittenAndCancellationPrecedesWork()
     {
         var fixture = CreateFixture();
-        var collision = new SceneDocument("fixture", "collision", fixture.Scenes, fixture.Nodes, fixture.Meshes,
+        var collision = new ModelDocument("fixture", "collision", fixture.Scenes, fixture.Nodes, fixture.Meshes,
             fixture.Materials, fixture.Images, fixture.Samplers, extrasJson: "{\"multitoolSceneSource\":42}");
         Assert.Throws<InvalidDataException>(() => SceneGltfBuilder.Build(collision, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
         using var cancellation = new CancellationTokenSource();
@@ -268,7 +268,7 @@ public sealed class SceneGltfBuilderTests
         var targets = fault == "short-morph" ? new[] { new SceneMorphTarget("short", [Vector3.UnitZ]) } : [];
         var primitive = new ScenePrimitive("bad", vertices, indices, fault == "bad-material" ? 99 : null,
             morphTargets: targets);
-        var scene = new SceneDocument("fixture", "bad", [new SceneDefinition("scene", [0])],
+        var scene = new ModelDocument("fixture", "bad", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])]);
         Assert.Throws<InvalidDataException>(() => SceneGltfBuilder.Build(scene, GltfExportIntent.Viewer, TestContext.Current.CancellationToken));
     }
@@ -283,7 +283,7 @@ public sealed class SceneGltfBuilderTests
         vertices[1] = vertices[1] with { Position = Vector3.UnitX };
         vertices[maximumIndex] = vertices[maximumIndex] with { Position = Vector3.UnitY };
         var primitive = new ScenePrimitive("boundary", vertices, [0, 1, maximumIndex]);
-        var source = new SceneDocument("fixture", "boundary", [new SceneDefinition("scene", [0])],
+        var source = new ModelDocument("fixture", "boundary", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("mesh", [primitive])]);
         var model = RoundTrip(source);
         var indices = model.LogicalMeshes[0].Primitives[0].GetIndexAccessor();
@@ -292,7 +292,7 @@ public sealed class SceneGltfBuilderTests
     }
 
     /// <summary>Builds and parses the actual binary output rather than inspecting only the in-memory builder.</summary>
-    private static ModelRoot RoundTrip(SceneDocument source)
+    private static ModelRoot RoundTrip(ModelDocument source)
     {
         var graph = SceneGltfBuilder.Build(source, GltfExportIntent.Viewer, TestContext.Current.CancellationToken);
         return ModelRoot.ParseGLB(GltfExporter.Encode(graph, TestContext.Current.CancellationToken));
@@ -312,7 +312,7 @@ public sealed class SceneGltfBuilderTests
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
 
     /// <summary>Assembles a fixture with explicit expected identities, sampling and independent animation timing.</summary>
-    private static SceneDocument CreateFixture()
+    private static ModelDocument CreateFixture()
     {
         var targets = new[]
         {
@@ -323,7 +323,7 @@ public sealed class SceneGltfBuilderTests
             SceneColorEncoding.UnsignedShortNormalized, targets, "{\"nativePrimitive\":9}");
         var second = new ScenePrimitive("draw", Vertices(), [0, 2, 1, 3, 1, 2], 1, morphTargets: targets);
         var parent = Matrix4x4.CreateScale(2) * Matrix4x4.CreateRotationZ(MathF.PI / 2) * Matrix4x4.CreateTranslation(10, 0, 0);
-        return new SceneDocument("fixture", "same",
+        return new ModelDocument("fixture", "same",
             [new SceneDefinition("first", [1, 3]), new SceneDefinition("second", [1])],
             [new SceneNode("same", Matrix4x4.CreateTranslation(1, 0, 0), meshIndex: 0, extrasJson: "{\"nativeNode\":\"kept\"}"),
              new SceneNode("parent", parent, [0, 2]),

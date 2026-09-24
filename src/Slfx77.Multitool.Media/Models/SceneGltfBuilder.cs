@@ -34,7 +34,7 @@ public static class SceneGltfBuilder
     /// <exception cref="InvalidDataException">The source graph is inconsistent or source metadata collides with a reserved key.</exception>
     /// <exception cref="NotSupportedException">A requested representation cannot preserve the authored data.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is observed before construction finishes.</exception>
-    public static GltfDocument Build(SceneDocument document, GltfExportIntent intent,
+    public static GltfDocument Build(ModelDocument document, GltfExportIntent intent,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -64,7 +64,7 @@ public static class SceneGltfBuilder
     /// <param name="intent">Only Viewer permits nonportable rest matrices in native metadata; both interchange modes require standard rest transforms.</param>
     /// <param name="cancellationToken">Cancellation observed while copying hierarchy metadata.</param>
     /// <returns>The internal node/skin graph, whose mesh and accessor content is attached by the remaining build steps.</returns>
-    private static ModelRoot CreateHierarchy(SceneDocument document, GltfExportIntent intent, CancellationToken cancellationToken)
+    private static ModelRoot CreateHierarchy(ModelDocument document, GltfExportIntent intent, CancellationToken cancellationToken)
     {
         var root = new JsonObject
         {
@@ -153,7 +153,7 @@ public static class SceneGltfBuilder
     /// <returns>The source-ordered schema array consumed by every later material binding.</returns>
     /// <remarks>Per-channel sampler factories can duplicate automatic filters or merge distinct source identities.
     /// Seeding the existing graph retains exact identity without changing or normalizing the source table.</remarks>
-    private static JsonArray CreateSamplers(SceneDocument document, CancellationToken cancellationToken)
+    private static JsonArray CreateSamplers(ModelDocument document, CancellationToken cancellationToken)
     {
         var samplers = new JsonArray();
         foreach (var sampler in document.Samplers)
@@ -171,7 +171,7 @@ public static class SceneGltfBuilder
     /// <param name="model">The output graph, which receives source-ordered images and materials.</param>
     /// <param name="document">The validated source images, samplers and material bindings.</param>
     /// <param name="cancellationToken">Cancellation checked between images and materials.</param>
-    private static void AddMaterials(ModelRoot model, SceneDocument document, CancellationToken cancellationToken)
+    private static void AddMaterials(ModelRoot model, ModelDocument document, CancellationToken cancellationToken)
     {
         foreach (var source in document.Images)
         {
@@ -255,7 +255,7 @@ public static class SceneGltfBuilder
     /// <param name="cancellationToken">Cancellation during decoding and bounded copies.</param>
     /// <returns>Source-indexed DDS alternatives, or null where the original PNG needs no alternative.</returns>
     /// <exception cref="InvalidDataException">Conversion exceeds its conservative working-payload ceiling.</exception>
-    private static SharpGLTF.Schema2.Image?[] AddAuthoredMipImages(ModelRoot model, SceneDocument document,
+    private static SharpGLTF.Schema2.Image?[] AddAuthoredMipImages(ModelRoot model, ModelDocument document,
         CancellationToken cancellationToken)
     {
         var result = new SharpGLTF.Schema2.Image?[document.Images.Count];
@@ -319,7 +319,7 @@ public static class SceneGltfBuilder
     /// <param name="document">The validated source meshes and their owned buffers.</param>
     /// <param name="cancellationToken">Cancellation observed during primitive and buffer construction.</param>
     /// <exception cref="InvalidDataException">Source extras use a reserved primitive or morph-name key.</exception>
-    private static void AddMeshes(ModelRoot model, SceneDocument document, CancellationToken cancellationToken)
+    private static void AddMeshes(ModelRoot model, ModelDocument document, CancellationToken cancellationToken)
     {
         foreach (var source in document.Meshes)
         {
@@ -604,7 +604,7 @@ public static class SceneGltfBuilder
     /// Standard and matrix channels retain their existing representation.
     /// </remarks>
     /// <exception cref="InvalidDataException">A presentation clock lacks an explicit interval or source metadata occupies the required key.</exception>
-    private static void AddPresentationAnimations(ModelRoot model, SceneDocument document,
+    private static void AddPresentationAnimations(ModelRoot model, ModelDocument document,
         CancellationToken cancellationToken)
     {
         JsonArray? clips = null;

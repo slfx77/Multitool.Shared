@@ -132,7 +132,7 @@ public sealed class SceneGltfPresentationTests
         const float duration = 0.8192f;
         const string clipExtras = "{\"sourceClip\":37,\"label\":\"authored clock\"}";
         var source = FlipbookDocument(false, SourceExtras, duration);
-        var document = new SceneDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
+        var document = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
             source.Meshes, animations:
             [new SceneAnimation("presentation", [], clipExtras, durationSeconds: duration),
              new SceneAnimation("presentation", [], durationSeconds: duration)], extrasJson: SourceExtras);
@@ -162,7 +162,7 @@ public sealed class SceneGltfPresentationTests
     {
         const string extras = "{\"multitoolPresentationAnimations\":null}";
         var source = FlipbookDocument(false, SourceExtras, 0.5);
-        var document = new SceneDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
+        var document = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes,
             source.Meshes, animations: [new SceneAnimation("presentation", [], durationSeconds: 0.5f)],
             extrasJson: extras);
         var exception = Assert.Throws<InvalidDataException>(() => SceneGltfBuilder.Build(document,
@@ -176,7 +176,7 @@ public sealed class SceneGltfPresentationTests
     /// <param name="extras">Source metadata retained separately on each placement.</param>
     /// <param name="period">The exact authored time interval to preserve.</param>
     /// <returns>A complete small flipbook scene with stable frame and group identities.</returns>
-    private static SceneDocument FlipbookDocument(bool combinedEffects, string extras, double period)
+    private static ModelDocument FlipbookDocument(bool combinedEffects, string extras, double period)
     {
         var source = Document(null, extras);
         var nodes = new SceneNode[3];
@@ -185,7 +185,7 @@ public sealed class SceneGltfPresentationTests
                 presentation: new SceneNodePresentation(combinedEffects,
                     combinedEffects ? SceneBillboardMode.AxialY : SceneBillboardMode.None,
                     new SceneFlipbookFrame("source:group/37", index, nodes.Length, period)));
-        return new SceneDocument("fixture", "flipbook", [new SceneDefinition("scene", [0, 1, 2])],
+        return new ModelDocument("fixture", "flipbook", [new SceneDefinition("scene", [0, 1, 2])],
             nodes, source.Meshes);
     }
 
@@ -193,7 +193,7 @@ public sealed class SceneGltfPresentationTests
     /// <param name="document">The owned source fixture.</param>
     /// <param name="intent">The production export policy to exercise.</param>
     /// <returns>A separately parsed graph with serialized extras and exact placement identities.</returns>
-    private static ModelRoot RoundTrip(SceneDocument document, GltfExportIntent intent)
+    private static ModelRoot RoundTrip(ModelDocument document, GltfExportIntent intent)
     {
         var graph = SceneGltfBuilder.Build(document, intent, TestContext.Current.CancellationToken);
         return ModelRoot.ParseGLB(GltfExporter.Encode(graph, TestContext.Current.CancellationToken));
@@ -203,7 +203,7 @@ public sealed class SceneGltfPresentationTests
     /// <param name="presentation">The first placement's optional rendering semantics.</param>
     /// <param name="extras">The first placement's immutable source metadata.</param>
     /// <returns>A tiny portable triangle scene with exact source and placement identities.</returns>
-    private static SceneDocument Document(SceneNodePresentation? presentation, string extras) =>
+    private static ModelDocument Document(SceneNodePresentation? presentation, string extras) =>
         new("fixture", "node-presentation", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("duplicate", AuthoredTransform, meshIndex: 0, extrasJson: extras,
                  presentation: presentation),

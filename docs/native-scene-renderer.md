@@ -1,4 +1,4 @@
-# Native SceneDocument rendering
+# Native ModelDocument rendering
 
 This component is under implementation. It is internal to the optional
 `Slfx77.Multitool.WinUI.Direct3D12` project. Applications do not yet instantiate

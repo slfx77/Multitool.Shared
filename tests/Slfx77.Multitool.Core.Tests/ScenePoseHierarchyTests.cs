@@ -14,7 +14,7 @@ public sealed class ScenePoseHierarchyTests
     {
         var shear = Matrix4x4.Identity;
         shear.M12 = 2;
-        var source = new SceneDocument("fixture", "same",
+        var source = new ModelDocument("fixture", "same",
             [new SceneDefinition("same", [2]), new SceneDefinition("same", [1])],
             [new SceneNode("same", shear, meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateScale(0, -2, 1), meshIndex: 0),
@@ -43,7 +43,7 @@ public sealed class ScenePoseHierarchyTests
         vertices[65536] = new SceneVertex(new Vector3(2, 0, 0), Vector3.UnitZ, new Vector4(.12345f, .5f, .2f, 1), Vector2.UnitX);
         int[] indices = [65536, 0, 65537];
         var primitive = new ScenePrimitive("same", vertices, indices);
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [0, 1])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(7, 0, 0), meshIndex: 0)], [new SceneMesh("same", [primitive])]);
         vertices[65536] = Vertices()[0];
@@ -65,7 +65,7 @@ public sealed class ScenePoseHierarchyTests
         const int count = 4096;
         var nodes = Enumerable.Range(0, count).Select(index => new SceneNode("same", Matrix4x4.CreateTranslation(1, 0, 0),
             index + 1 < count ? [index + 1] : [], meshIndex: index + 1 == count ? 0 : null)).ToArray();
-        var source = new SceneDocument("fixture", "deep", [new SceneDefinition("same", [0])], nodes, [Triangle()]);
+        var source = new ModelDocument("fixture", "deep", [new SceneDefinition("same", [0])], nodes, [Triangle()]);
         var evaluator = new ScenePoseEvaluator(source);
         var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
         evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);

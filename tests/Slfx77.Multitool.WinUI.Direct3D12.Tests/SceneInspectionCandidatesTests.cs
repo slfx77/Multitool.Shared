@@ -66,7 +66,7 @@ public sealed class SceneInspectionCandidatesTests
             new(new Vector3(0, 1, 1), Vector3.UnitZ, Vector4.One, Vector2.Zero)
         ];
         var primitive = new ScenePrimitive("surface", vertices, [0, 1, 2]);
-        var document = new SceneDocument("fixture", "bounds", [new SceneDefinition("scene", [0, 1])],
+        var document = new ModelDocument("fixture", "bounds", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0),
              new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [primitive, primitive])]);

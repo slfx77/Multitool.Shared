@@ -55,7 +55,7 @@ public sealed class SceneNativeMatrixTimingTests
     public void PoseSamplingRetainsNativeTimesOutsideAuthoredDuration()
     {
         var track = Track(NativeTimes, [10, 20, 30, 50], SceneMatrixInterpolation.LinearExtrapolatedEnd);
-        var document = new SceneDocument("fixture", "native-knots", [new SceneDefinition("scene", [0])],
+        var document = new ModelDocument("fixture", "native-knots", [new SceneDefinition("scene", [0])],
             [new SceneNode("joint", Matrix4x4.Identity)], [],
             animations: [new SceneAnimation("clip", [], matrixTracks: [track], durationSeconds: .5f)]);
         var token = TestContext.Current.CancellationToken;

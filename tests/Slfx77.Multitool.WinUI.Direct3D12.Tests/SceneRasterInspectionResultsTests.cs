@@ -231,7 +231,7 @@ public sealed class SceneRasterInspectionResultsTests
             new ScenePrimitive("triangle", vertices, [0, 1, 2])]);
         var nodes = Enumerable.Range(0, 3).Select(index => new SceneNode("same name",
             Matrix4x4.CreateTranslation(0, 0, -2 - 2 * index), meshIndex: 0));
-        var document = new SceneDocument("fixture", "raster mapping",
+        var document = new ModelDocument("fixture", "raster mapping",
             [new SceneDefinition("all", [0, 1, 2]), new SceneDefinition("last", [2])], nodes, [mesh]);
         var token = TestContext.Current.CancellationToken;
         var evaluator = new ScenePoseEvaluator(document, token);

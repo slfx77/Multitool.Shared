@@ -27,7 +27,7 @@ internal sealed class SceneViewProbeSource : IAsyncDisposable
     /// <summary>Gets this source's unique fixture identity.</summary>
     internal string Name { get; }
     /// <summary>Gets the exact immutable document created inside the real factory.</summary>
-    internal SceneDocument? Document { get; private set; }
+    internal ModelDocument? Document { get; private set; }
     /// <summary>Gets the exact request token supplied to the real input factory.</summary>
     internal CancellationToken AcquisitionToken { get; private set; }
     /// <summary>Gets actual input factory invocation count.</summary>

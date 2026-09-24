@@ -16,7 +16,7 @@ public sealed class SceneFramingTests
         var vertices = ScenePoseTestScenes.Vertices().Append(new SceneVertex(new Vector3(1000), Vector3.UnitZ, Vector4.One, Vector2.Zero));
         var mesh = new SceneMesh("same", [new ScenePrimitive("same", vertices, [0, 1, 2],
             morphTargets: [new SceneMorphTarget("same", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ, Vector3.Zero])])]);
-        var source = new SceneDocument("test", "same", [new SceneDefinition("same", [0, 1]), new SceneDefinition("same", [2])],
+        var source = new ModelDocument("test", "same", [new SceneDefinition("same", [0, 1]), new SceneDefinition("same", [2])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(5, 0, 0), meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(10000, 0, 0), meshIndex: 0)], [mesh],
@@ -39,7 +39,7 @@ public sealed class SceneFramingTests
     {
         var token = TestContext.Current.CancellationToken;
         var mesh = ScenePoseTestScenes.Triangle(ScenePoseTestScenes.Influences([0], [1]));
-        var source = new SceneDocument("test", "same", [new SceneDefinition("same", [0, 1])],
+        var source = new ModelDocument("test", "same", [new SceneDefinition("same", [0, 1])],
             [new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0, skinIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(3, 4, 5))], [mesh],
             skins: [new SceneSkin("same", [1], [Matrix4x4.Identity])]);
@@ -56,7 +56,7 @@ public sealed class SceneFramingTests
     public void BoundsRejectUnpublishedOrCanceledWorkAndRepresentEmptyScenes()
     {
         var token = TestContext.Current.CancellationToken;
-        var source = new SceneDocument("test", "empty", [new SceneDefinition("empty", [])], [], []);
+        var source = new ModelDocument("test", "empty", [new SceneDefinition("empty", [])], [], []);
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
         Assert.Throws<InvalidOperationException>(() => ScenePoseBounds.Measure(pose, token));

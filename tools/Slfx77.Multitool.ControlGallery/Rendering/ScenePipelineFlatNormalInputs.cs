@@ -92,7 +92,7 @@ internal static class ScenePipelineFlatNormalInputs
             [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 0, 0, -0.8f]),
                 new SceneTransformTrack(2, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 0, 0, 0.8f])],
             durationSeconds: 1)] : [];
-        var document = new SceneDocument("native-flat-normal-probe", id,
+        var document = new ModelDocument("native-flat-normal-probe", id,
             [new SceneDefinition("all", [0])], nodes, [new SceneMesh("shared-vertices", [primitive])],
             [material], image is null ? [] : [image], image is null ? [] :
             [new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge,

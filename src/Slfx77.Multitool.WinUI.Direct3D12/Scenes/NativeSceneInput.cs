@@ -21,7 +21,7 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// owners requiring thread affinity must marshal their own asynchronous release.</param>
     /// <exception cref="ArgumentNullException">The document is null; source ownership remains with the caller.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The scene index is invalid; source ownership remains with the caller.</exception>
-    public NativeSceneInput(SceneDocument document, int sceneIndex, IAsyncDisposable? sourceOwner = null)
+    public NativeSceneInput(ModelDocument document, int sceneIndex, IAsyncDisposable? sourceOwner = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         if ((uint)sceneIndex >= (uint)document.Scenes.Count) throw new ArgumentOutOfRangeException(nameof(sceneIndex));
@@ -31,7 +31,7 @@ public sealed class NativeSceneInput : IAsyncDisposable
     }
 
     /// <summary>Gets the exact immutable document retained by this input, including after source release.</summary>
-    public SceneDocument Document { get; }
+    public ModelDocument Document { get; }
     /// <summary>Gets the exact original scene index, independently of names or display labels.</summary>
     public int SceneIndex { get; }
 

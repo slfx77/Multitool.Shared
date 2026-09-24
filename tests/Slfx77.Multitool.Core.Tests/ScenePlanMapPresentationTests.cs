@@ -22,7 +22,7 @@ public sealed class ScenePlanMapPresentationTests
     {
         var shear = Matrix4x4.Identity;
         shear.M12 = 1;
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [2])],
+        var source = new ModelDocument("fixture", "same", [new SceneDefinition("same", [2])],
             [new SceneNode("same", shear, meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0),
              new SceneNode("same", Matrix4x4.CreateTranslation(3, 4, -2), [0])],
@@ -90,7 +90,7 @@ public sealed class ScenePlanMapPresentationTests
     public void DeformedSnapshotRemainsIndependentOfLaterPoseSampling()
     {
         var morph = new SceneMorphTarget("shift", [Vector3.UnitX, Vector3.UnitX, Vector3.UnitX]);
-        var source = new SceneDocument("fixture", "skin", [new SceneDefinition("skin", [0, 1])],
+        var source = new ModelDocument("fixture", "skin", [new SceneDefinition("skin", [0, 1])],
             [new SceneNode("joint", Matrix4x4.CreateScale(2, 3, 1)),
              new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
             [new SceneMesh("mesh", [Triangle(influences: Influences([0], [1]), morphs: [morph])])],
@@ -121,7 +121,7 @@ public sealed class ScenePlanMapPresentationTests
             index == 8 ? Matrix4x4.CreateTranslation(4, 0, 0) : Matrix4x4.Identity)).ToList();
         nodes.Add(new SceneNode("mesh", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0, skinIndex: 0));
         nodes.Add(new SceneNode("skeleton", Matrix4x4.Identity, Enumerable.Range(0, 9)));
-        var source = new SceneDocument("fixture", "skin", [new SceneDefinition("skin", [9, 10])], nodes,
+        var source = new ModelDocument("fixture", "skin", [new SceneDefinition("skin", [9, 10])], nodes,
             [new SceneMesh("mesh", [Triangle(influences: Influences(Enumerable.Range(0, 9).ToArray(), weights))])],
             skins: [new SceneSkin("skin", Enumerable.Range(0, 9), Enumerable.Repeat(Matrix4x4.Identity, 9))]);
         var (_, pose) = Rest(source);
@@ -137,7 +137,7 @@ public sealed class ScenePlanMapPresentationTests
     [Fact]
     public void SkySubtreesAreExplicitlyExcluded()
     {
-        var source = new SceneDocument("fixture", "sky", [new SceneDefinition("sky", [0, 2])],
+        var source = new ModelDocument("fixture", "sky", [new SceneDefinition("sky", [0, 2])],
             [new SceneNode("sky", Matrix4x4.Identity, [1], presentation: new(isSky: true)),
              new SceneNode("same", Matrix4x4.Identity, meshIndex: 0), new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("same", [Triangle()])]);
@@ -153,7 +153,7 @@ public sealed class ScenePlanMapPresentationTests
     [Fact]
     public void BillboardNeedsCurrentPresentationAndCopiesItsActualCameraCorrection()
     {
-        var source = new SceneDocument("fixture", "card", [new SceneDefinition("card", [0])],
+        var source = new ModelDocument("fixture", "card", [new SceneDefinition("card", [0])],
             [new SceneNode("card", Matrix4x4.CreateTranslation(5, 6, 7), meshIndex: 0,
                 presentation: new(billboard: SceneBillboardMode.CameraPlane))], [new SceneMesh("card", [Triangle(0)])]);
         var (_, pose) = Rest(source);
@@ -173,7 +173,7 @@ public sealed class ScenePlanMapPresentationTests
     [Fact]
     public void FlipbookVisibilityIsSnapshotBoundAndUnpreparedOrStalePresentationIsRejected()
     {
-        var source = new SceneDocument("fixture", "frames", [new SceneDefinition("frames", [0, 1])],
+        var source = new ModelDocument("fixture", "frames", [new SceneDefinition("frames", [0, 1])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, presentation: new(flipbook: new("g", 0, 2, 2))),
              new SceneNode("same", Matrix4x4.Identity, meshIndex: 0, presentation: new(flipbook: new("g", 1, 2, 2)))],
             [new SceneMesh("same", [Triangle()])], animations: [new SceneAnimation("frames", [], durationSeconds: 2)]);

@@ -15,7 +15,7 @@ internal static class SceneGltfSkinBuilder
     /// <param name="document">The validated source hierarchy and ordered skin palettes.</param>
     /// <param name="cancellationToken">Cancellation observed for every palette and joint.</param>
     /// <returns>Internal schema metadata whose inverse binds are filled before final graph validation.</returns>
-    internal static JsonArray CreatePaletteMetadata(SceneDocument document, CancellationToken cancellationToken)
+    internal static JsonArray CreatePaletteMetadata(ModelDocument document, CancellationToken cancellationToken)
     {
         var result = new JsonArray();
         foreach (var skin in document.Skins)
@@ -39,7 +39,7 @@ internal static class SceneGltfSkinBuilder
     /// <param name="model">The graph with all nodes already created in source order.</param>
     /// <param name="document">The validated immutable source.</param>
     /// <param name="cancellationToken">Cancellation observed during palette and instance traversal.</param>
-    internal static void AddSkins(ModelRoot model, SceneDocument document, CancellationToken cancellationToken)
+    internal static void AddSkins(ModelRoot model, ModelDocument document, CancellationToken cancellationToken)
     {
         for (var skinIndex = 0; skinIndex < document.Skins.Count; skinIndex++)
         {

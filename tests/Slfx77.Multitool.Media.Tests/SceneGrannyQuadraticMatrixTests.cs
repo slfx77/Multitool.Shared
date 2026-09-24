@@ -103,7 +103,7 @@ public sealed class SceneGrannyQuadraticMatrixTests
         var first = new SceneMatrixTrack(0, [0, 1, 2], [Matrix(0), Matrix(1), Matrix(2)],
             SceneMatrixInterpolation.QuadraticGranny2, 4);
         var second = new SceneMatrixTrack(0, first.Times, first.Matrices, SceneMatrixInterpolation.QuadraticGranny2, 7);
-        var scene = new SceneDocument("fixture", "source", [new SceneDefinition("scene", [0, 1])],
+        var scene = new ModelDocument("fixture", "source", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
              new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One))], [GlbImportFixture.Mesh()],
             materials: [new SceneMaterial("surface", Vector4.One)], animations:
@@ -215,15 +215,15 @@ public sealed class SceneGrannyQuadraticMatrixTests
     }
 
     /// <summary>Uses an explicit matrix-capable intent and the maintained binary writer.</summary>
-    private static byte[] Encode(SceneDocument source, GltfExportIntent intent = GltfExportIntent.Viewer) => GltfExporter.Encode(
+    private static byte[] Encode(ModelDocument source, GltfExportIntent intent = GltfExportIntent.Viewer) => GltfExporter.Encode(
         SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken), TestContext.Current.CancellationToken);
 
     /// <summary>Reads actual GLB bytes into owned scene data with an independent caller identity.</summary>
-    private static SceneDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "source", "source-identity",
+    private static ModelDocument Import(byte[] bytes) => SceneGlbImporter.Read(bytes, "source", "source-identity",
         cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>Supplies one visible triangle whose playback duration deliberately differs from its matrix knots.</summary>
-    private static SceneDocument Document(SceneMatrixTrack track, float playbackDuration = .75f) => new("fixture", "source",
+    private static ModelDocument Document(SceneMatrixTrack track, float playbackDuration = .75f) => new("fixture", "source",
         [new SceneDefinition("scene", [0])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)],
         [GlbImportFixture.Mesh()], materials: [new SceneMaterial("surface", Vector4.One)],
         animations: [new SceneAnimation("same", [], "{\"sourceClip\":17}", matrixTracks: [track], durationSeconds: playbackDuration)]);

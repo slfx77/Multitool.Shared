@@ -197,7 +197,7 @@ public sealed class SceneFlipbookPresentationTests
         var valid = Document([FrameNode("single", 0, 1, 1)]);
         foreach (var duration in new float?[] { null, 0 })
         {
-            var invalid = new SceneDocument("fixture", "invalid", valid.Scenes, valid.Nodes, valid.Meshes,
+            var invalid = new ModelDocument("fixture", "invalid", valid.Scenes, valid.Nodes, valid.Meshes,
                 animations: [new SceneAnimation("empty", [], durationSeconds: duration)]);
             Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(invalid, TestContext.Current.CancellationToken));
         }
@@ -215,10 +215,10 @@ public sealed class SceneFlipbookPresentationTests
     /// <summary>Builds an exact source hierarchy with an empty-channel clip, allowing the existing evaluator to carry absolute time.</summary>
     /// <param name="nodes">Authored nodes.</param><param name="roots">Explicit roots, or every supplied node.</param>
     /// <returns>A valid source document whose unchanged geometry uses one reusable mesh.</returns>
-    private static SceneDocument Document(IEnumerable<SceneNode> nodes, IEnumerable<int>? roots = null)
+    private static ModelDocument Document(IEnumerable<SceneNode> nodes, IEnumerable<int>? roots = null)
     {
         var owned = nodes.ToArray();
-        return new SceneDocument("fixture", "flipbook", [new SceneDefinition("scene", roots ?? Enumerable.Range(0, owned.Length))],
+        return new ModelDocument("fixture", "flipbook", [new SceneDefinition("scene", roots ?? Enumerable.Range(0, owned.Length))],
             owned, [new SceneMesh("triangle", [Triangle(0)])], animations: [new SceneAnimation("clock", [], durationSeconds: 4)]);
     }
 

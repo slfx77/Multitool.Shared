@@ -20,7 +20,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <remarks>This snapshot does not acquire source ownership. Document names and source labels are not
 /// request identity; an inspection provider must additionally retain its exact source/snapshot domain.</remarks>
 public sealed record NativeSceneViewSnapshot(NativeSceneViewState State, long RequestIdentity,
-    SceneDocument? Document, int? SceneIndex, long SampleRevision, long PresentedRevision,
+    ModelDocument? Document, int? SceneIndex, long SampleRevision, long PresentedRevision,
     long PresentationGeneration, CameraFrame? PresentedCamera, int? ClipIndex, float Position,
     bool IsPlaying, Exception? Failure, int RetainedCleanupFailures)
 {

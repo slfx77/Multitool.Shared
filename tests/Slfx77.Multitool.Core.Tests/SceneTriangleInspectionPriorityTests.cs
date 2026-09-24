@@ -16,7 +16,7 @@ public sealed class SceneTriangleInspectionPriorityTests
     [Fact]
     public void EnclosuresFollowExternalHitsWithoutMergingNamedPlacements()
     {
-        var document = new SceneDocument("fixture", "priority", [new SceneDefinition("scene", [0, 1, 2, 3])],
+        var document = new ModelDocument("fixture", "priority", [new SceneDefinition("scene", [0, 1, 2, 3])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
              new SceneNode("same", Matrix4x4.Identity, meshIndex: 1),
              new SceneNode("same", Matrix4x4.Identity, meshIndex: 1),
@@ -98,7 +98,7 @@ public sealed class SceneTriangleInspectionPriorityTests
     /// <param name="transform">The authored box transform.</param>
     /// <param name="presentation">Optional explicit camera-facing behavior of the box alone.</param>
     /// <returns>A complete source with separate target identities and exact mesh indices.</returns>
-    private static SceneDocument TwoTargets(Matrix4x4 transform, SceneNodePresentation? presentation = null) =>
+    private static ModelDocument TwoTargets(Matrix4x4 transform, SceneNodePresentation? presentation = null) =>
         new("fixture", "oriented", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("same", transform, meshIndex: 0, presentation: presentation),
              new SceneNode("same", Matrix4x4.Identity, meshIndex: 1)],

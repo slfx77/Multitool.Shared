@@ -21,7 +21,7 @@ public sealed class NativeSceneAnimationControls : UserControl, IDisposable
         { AutomationPrefix = "SceneAnimation.Playback", ShowFractionalSeconds = true };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
     private NativeSceneView? _view;
-    private SceneDocument? _document;
+    private ModelDocument? _document;
     private long _request;
     private long _bindingGeneration;
     private int _scene;

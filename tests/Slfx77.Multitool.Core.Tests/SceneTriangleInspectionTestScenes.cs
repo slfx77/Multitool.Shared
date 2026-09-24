@@ -32,11 +32,11 @@ internal static class SceneTriangleInspectionTestScenes
     /// <param name="placements">Original node transforms; null supplies one identity placement.</param>
     /// <param name="materials">Optional material domain.</param>
     /// <returns>An immutable source consumed by the real pose evaluator.</returns>
-    internal static SceneDocument Scene(IEnumerable<ScenePrimitive> primitives,
+    internal static ModelDocument Scene(IEnumerable<ScenePrimitive> primitives,
         IEnumerable<Matrix4x4>? placements = null, IEnumerable<SceneMaterial>? materials = null)
     {
         var nodes = (placements ?? [Matrix4x4.Identity]).Select(matrix => new SceneNode("same", matrix, meshIndex: 0)).ToArray();
-        return new SceneDocument("fixture", "same", [new SceneDefinition("same", Enumerable.Range(0, nodes.Length))],
+        return new ModelDocument("fixture", "same", [new SceneDefinition("same", Enumerable.Range(0, nodes.Length))],
             nodes, [new SceneMesh("same", primitives)], materials: materials);
     }
 
@@ -44,7 +44,7 @@ internal static class SceneTriangleInspectionTestScenes
     /// <param name="source">Exact immutable fixture document.</param>
     /// <param name="sceneIndex">Original scene selecting draw instances.</param>
     /// <returns>The real evaluator and its successfully populated workspace.</returns>
-    internal static (ScenePoseEvaluator Evaluator, ScenePoseWorkspace Pose) Rest(SceneDocument source, int sceneIndex = 0)
+    internal static (ScenePoseEvaluator Evaluator, ScenePoseWorkspace Pose) Rest(ModelDocument source, int sceneIndex = 0)
     {
         var evaluator = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(sceneIndex, TestContext.Current.CancellationToken);

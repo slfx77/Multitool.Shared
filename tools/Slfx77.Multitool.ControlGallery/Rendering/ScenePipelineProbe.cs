@@ -586,7 +586,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         var definition = _inputs!.Cases.Single(item => item!["id"]!.GetValue<string>() == "srgb128-roundtrip")!.AsObject();
         var sourceIndex = _inputs.FirstDraw(definition);
         var original = _inputs.Document;
-        var document = new SceneDocument("native-renderer-probe", "gray128", [new SceneDefinition("one", [0])],
+        var document = new ModelDocument("native-renderer-probe", "gray128", [new SceneDefinition("one", [0])],
             [new SceneNode("one", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("one", [original.Meshes[0].Primitives[sourceIndex]])], original.Materials, original.Images, original.Samplers);
         var evaluator = new ScenePoseEvaluator(document, token);
@@ -802,7 +802,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="parameters">Identical source/control camera and lighting.</param><param name="token">Existing probe cancellation.</param>
     /// <returns>The retained renderer and its coherent rest sample, both owned through the containing probe's drain.</returns>
     private async Task<(SceneRenderer Renderer, SceneSampleWorkspace Samples)> PrepareTextureTransformRendererAsync(
-        SceneDocument document, SceneRenderParameters parameters, CancellationToken token)
+        ModelDocument document, SceneRenderParameters parameters, CancellationToken token)
     {
         var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);
         var samples = evaluator.CreateWorkspace(0, 1024 * 1024, token);
@@ -924,7 +924,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             mixed.Parameters, null, token, mixed.Image, mixed.Expected, mixedGeometry, expectedPixelBytes: 8);
         var sampler = new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge,
             SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
-        var document = new SceneDocument("native-material-probe", "uv-mixed-base0-emissive2",
+        var document = new ModelDocument("native-material-probe", "uv-mixed-base0-emissive2",
             [new SceneDefinition("one", [0])], [new SceneNode("one", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("one", [mixedGeometry])], [mixed.Material], [mixed.Image], [sampler],
             sourceIdentity: "synthetic-mixed-uv-v1");
@@ -1072,7 +1072,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             tangents: new SceneTangents([tangent, tangent, tangent]));
         var sampler = new SceneSampler(SceneTextureWrap.ClampToEdge, SceneTextureWrap.ClampToEdge,
             SceneTextureFilter.Nearest, SceneTextureFilter.Nearest);
-        var document = new SceneDocument("native-material-probe", identifier, [new SceneDefinition("one", [0])],
+        var document = new ModelDocument("native-material-probe", identifier, [new SceneDefinition("one", [0])],
             [new SceneNode("one", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("one", [primitive])],
             [material], [image ?? _inputs.Document.Images[0]], sourceSamplers ?? [sampler, sampler, sampler]);
         var evaluator = new ScenePoseEvaluator(document, token);
@@ -1323,7 +1323,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="token">Probe cancellation retained through all owned resources.</param>
     /// <param name="flatPixels">Optional face-specific analytic observations; null retains the existing uniform-pixel checks.</param>
     /// <returns>Fenced captures with independently checked pixels and exact submitted sample revisions.</returns>
-    private async Task<IReadOnlyList<JsonObject>> CaptureDerivativeDocumentAsync(string identifier, SceneDocument document,
+    private async Task<IReadOnlyList<JsonObject>> CaptureDerivativeDocumentAsync(string identifier, ModelDocument document,
         Vector3 light, IReadOnlyList<int> expected, CancellationToken token,
         IReadOnlyList<ScenePipelineFlatNormalPixel>? flatPixels = null)
     {
@@ -1425,7 +1425,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="document">The complete immutable animated normal-map fixture.</param>
     /// <param name="light">The analytic unit-axis direct light; ambient is zero.</param>
     /// <param name="token">The existing cancellation owner.</param>
-    private async Task CaptureDeformedMaterialAsync(string identifier, SceneDocument document, Vector3 light,
+    private async Task CaptureDeformedMaterialAsync(string identifier, ModelDocument document, Vector3 light,
         CancellationToken token)
     {
         var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 using System.Buffers.Binary;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Slfx77.Multitool.Core.Models;
 
@@ -7,6 +8,8 @@ namespace Slfx77.Multitool.Core.Models;
 /// <remarks>Components are contiguous within each tuple and use little-endian encoding. Readers must convert
 /// source byte order before construction, preserving the component bits. Optional trailing tuple padding is
 /// retained exactly. Primitive validation separately checks the count against the declared element domain.</remarks>
+[SuppressMessage("Naming", "CA1711:Identifiers should not have incorrect suffix",
+    Justification = "A graphics attribute stream is a typed sequence of element tuples, not a System.IO.Stream.")]
 public sealed class SceneAttributeStream
 {
     /// <summary>The default maximum retained attribute storage, in bytes.</summary>

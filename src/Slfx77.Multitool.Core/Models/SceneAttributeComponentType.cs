@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: 0BSD
 namespace Slfx77.Multitool.Core.Models;
 
+#pragma warning disable CA1720 // Encoding names intentionally identify exact scalar types and bit widths.
+
 /// <summary>Declares an exact little-endian source attribute scalar representation.</summary>
 /// <remarks>Floating-point encodings retain their original bits, including NaN payloads and signed zero.</remarks>
 public enum SceneAttributeComponentType
@@ -26,3 +28,5 @@ public enum SceneAttributeComponentType
     /// <summary>An IEEE 754 binary64 floating-point value.</summary>
     Float64 = 9
 }
+
+#pragma warning restore CA1720

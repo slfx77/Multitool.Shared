@@ -15,7 +15,20 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE model checkpoint:** main-folder branch `migration/foundation-pin`
+**Current AWE surface-preparation checkpoint:** main-folder source `ddb4751`, exact
+Shared `71ad042`. The legacy ASE builder now delegates twelve surface-preparation
+methods to `AseSurfacePreparation`. The direct reader resolves unclaimed clips
+under the same bounded donor policy and retains original geometry; job admission
+reserves donor memory independently of filenames. Portable and Windows Release
+builds pass, with the existing 26/23 warnings and no new scoped diagnostic.
+All 70 affected ASE/native-animation/job checks and six OMT conversion/reader
+checks pass, without skips.
+The direct derived-appearance builder and preview adoption remain outstanding.
+The attempted GUI check on the preceding `65a31ce` payload could not exercise
+conversion because native monitor capture failed (`0x80070057`); the owned process
+closed normally. WORKING-STATE records the exact scope and receipts.
+
+**Earlier AWE model checkpoint:** main-folder branch `migration/foundation-pin`
 at `65a31ce`, exact Shared `71ad042`. Original OMT shape selection, link resolution,
 geometry/material retention and bounded canvas derivation are registered alongside
 ASE in the actual shared inspection/conversion operations. GUI and CLI capture the

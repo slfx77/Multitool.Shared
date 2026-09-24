@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `65a31ce`, exact Shared pin `71ad042`. Direct OMT reader, original shape selection, GUI/CLI operation wiring and bounded image/material/geometry retention are committed. Shared GLB winding support passes 55 affected checks; AWE passes 97, portable and Windows Release. Actual GUI interaction/rendered fidelity remain open. All jobs terminal, serial/isolated/default 4 GiB. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `ddb4751`, exact Shared pin `71ad042`. ASE surface rules extracted for reuse; unclaimed clip donor lookup fixed. Portable/Windows Release and 76 affected checks pass. Direct derived appearance and GUI conversion/rendered fidelity remain open. All jobs terminal, serial/isolated/default 4 GiB. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,24 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **AWE surface-preparation checkpoint: `ddb4751`, exact Shared `71ad042`.**
+  The main-folder application now delegates the existing twelve ASE surface routines
+  to AseSurfacePreparation, preserving mutation, post-weld area admission, rig ordinal
+  behavior, donor UV/material fallback and rest normals. The direct reader resolves
+  unclaimed clips too, retaining original geometry and exact donor identity. Common
+  admission reserves donor parsing independently of filenames. Portable/Windows
+  Release pass with existing 26/23 warnings and no scoped diagnostic; 70 ASE/native
+  animation/job checks and six OMT reader/conversion checks pass, without skips.
+  Actual Models GUI conversion remains unverified: on the preceding 65a31ce payload,
+  native monitor capture failed (0x80070057); no source was accepted. The owned process
+  closed normally and released its slot. Direct derived-appearance composition,
+  textures, richer fidelity and consumer/release gates remain open. WORKING-STATE
+  names receipts and next integration. No Shared runtime/API or pin change, no
+  BMT source/index/branch/pin or peer-edit change. No action required from your role.
+  All jobs terminal, serial/isolated/one node/default 4 GiB; no public operation,
+  backup, new checkout or payload copy.
+
 
 - **AWE direct OMT checkpoint released: `65a31ce`, exact Shared `71ad042`.**
   Initial application source `ff03a95`; Shared winding implementation `94150db`.

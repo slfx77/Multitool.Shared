@@ -25,7 +25,44 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: direct OMT inspection and conversion
+## Current implementation: reusable ASE surface preparation
+
+AWE main-folder source **ddb4751** retains exact Shared pin **71ad042**.
+`AseSurfacePreparation` now owns the existing boundary welding, donor pairing,
+topology admission, face-visibility and rest-normal routines; `AseSceneBuilder`
+delegates to that implementation. Mutation and operation order remain explicit.
+The direct ASE reader also resolves unclaimed clips, including content recognized
+under another extension. The shared-job memory estimate reserves donor parsing
+independently of engine membership or filename. Three additional source-reader
+cases check exact donor provenance and unchanged original geometry.
+
+Portable and Windows Release builds pass at **ddb4751**, with the existing
+26/23 warnings, zero errors and no changed-file diagnostic. **70 affected ASE,
+native animation and job checks pass**, and **six OMT reader/conversion checks
+pass** under the changed common memory estimate; no tests skip. Receipts are
+`AseSurfaceBuild01`, `AseSurfaceTests01`, `AseSurfaceGuiBuild01` and
+`AseSurfaceOmtRegression01` under `TestOutput/archive-waveform-20260914/`.
+All jobs are terminal, serial/isolated/one node/default 4 GiB; AWE and its pin
+are clean.
+Derived appearance composition into the direct Shared model remains next; this
+extraction does not replace the original-source conversion or complete native
+preview migration. In particular, source positions need owned copies before
+welding, donor topology admission follows welding, and the existing rig-object
+ordinal and rest-normal rules must survive integration.
+
+The attempted current GUI check, `ModelsConversionGui02`, used the earlier
+**65a31ce / 71ad042** payload. The native tool read AWE's expected controls but
+captured a black frame and then failed with
+`IGraphicsCaptureItemInterop.CreateForMonitor` (`0x80070057`). No source was
+accepted and no conversion was exercised. Alt+F4 closed the owned process normally;
+the coordinator lease was released. This establishes process retirement only,
+not successful Models interaction or rendered fidelity. Its source/payload hashes
+and result are under `TestOutput/archive-waveform-20260914/ModelsConversionGui02`.
+
+No Shared runtime or consumer pin changed. Bethesda's source, index, branch, pin
+and reserved edits remain untouched. No new checkout, backup or payload copy.
+
+## Earlier checkpoint: direct OMT inspection and conversion
 
 AWE's main-folder branch `migration/foundation-pin` is at
 **65a31ceb5a51652a823097c2e10ebbc372a4fb83**, with exact Shared pin

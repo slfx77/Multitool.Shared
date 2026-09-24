@@ -3,6 +3,7 @@ using System.Numerics;
 using SharpGLTF.Schema2;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
+using Image = SixLabors.ImageSharp.Image;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Images;
@@ -55,7 +56,7 @@ public sealed class ModelGltfBlendPreparationTests
             _ => Vector3.One
         };
         AssertTransmission(output, primitive, emission, transmission);
-        AssertRgbEquation(material.RenderState!.Blend, sampled, output, primitive);
+        AssertRgbEquation(material.RenderState!.Blend!, sampled, output, primitive);
         AssertResolvedAlpha(plan, result);
         Assert.Same(material, source.Materials[0]);
         Assert.Same(material.Source, source.Materials[0].Source);

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared source `094b834`: additive model provenance/native-state/absolute-morph contracts committed, unbuilt and untested. AWE main `08cba24` retains exact Shared `4f231e4` with decoded posters, also pending validation. Prior `bd305f5` / `d5fc955` retains passing Release and 17 actual Audio checks. No active jobs; last memory observation 0.81 GiB, below 4 GiB admission. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `5e343a7` root rename and AWE main `b57f6d6` / exact `5e343a7` are committed; AWE/submodule clean. Post-rename builds pending. Prior `d26bad8` / `fdf4fc6` passes Release and all 8 actual Archive checks. Additive model checks passed before rename. No active jobs; last free memory 3.1 GiB, below 4 GiB gate. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,23 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Rename freeze released: Shared `5e343a7`.** One mechanical commit renames
+  only the shared root/file to ModelDocument across 153 source/test/tool/current
+  API-documentation files. Other Scene* names, serialized fields and the approved
+  design copy remain. This follows the passing AWE poster gate at `fdf4fc6` /
+  `d26bad8`: 8 actual Archive checks, normal exit, about 190 MiB private memory.
+  The gate exposed and fixed pixel dimensions being read from a reduced 4:3 display
+  rectangle, plus equivalent-aspect integer fitting. Core/Media builds and focused
+  checks pass before the rename (88 model, 12 dimension/metadata, 76 media checks;
+  one platform skip; 10 poster checks rerun after a test-only warning repair).
+  AWE `b62a465` cleans three new probe warnings; its build timed out before
+  compilation at 4 GiB admission, last observation 3.1 GiB. No active heavy jobs.
+  AWE main `b57f6d6` now adopts exact `5e343a7`: 103 logical C# files plus the
+  pin; its 12 local 2D SceneDocument files are byte-unchanged, and its old mesh
+  conversion type is LegacyModelDocument. AWE/submodule clean and reviewable.
+  Root-rename/adoption builds are pending; do not treat this as the complete
+  Core/Processing contract checkpoint for Blender. BMT pin/source stay peer-owned.
 
 - **Additive model contracts checkpoint: `094b834` (unverified source).** Canonical
   Shared main now owns source units/basis with evidence, exact SceneElementRef /

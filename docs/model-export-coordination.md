@@ -15,8 +15,8 @@ See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 
 | Design rows | Owner | State and boundary |
 | --- | --- | --- |
-| 2 | Foundation | Pending mechanical `SceneDocument` → `ModelDocument` root-type/file rename. Refresh all current references, including tests/tools; preserve serialized names and other `Scene*` types. No rename freeze is active yet. |
-| 3 | Foundation | Partial additive Core implementation; source-only and unverified. Units/basis provenance, native identities/state and absolute morph storage are implemented below. Remaining render/image/topology/timing vocabulary and source/writer contracts are pending. |
+| 2 | Foundation | Mechanical root-type/file rename committed at `5e343a7`: 153 current source/test/tool/API-documentation files; other `Scene*` types and serialized names preserved. Freeze released. AWE `b57f6d6` adopts exact `5e343a7` and keeps its 2D type; post-rename compilation and adoption validation pending. |
+| 3 | Foundation | Partial additive Core implementation; focused checks pass before the root rename, whose compilation is pending. Units/basis provenance, native identities/state and absolute morph storage are implemented below. Remaining render/image/topology/timing vocabulary and source/writer contracts are pending. |
 | 4 | Foundation | Pending plans, operations and shared external-tool settings. Extend existing ownership and operation machinery. |
 | 5 | Foundation | Pending `Media.Processing` extraction, deadlines, watchdog and external-tool services. Preserve current streaming, bounded pipes, cancellation and ordered retirement. |
 | 6 | Bethesda | Reserved: new `src/Slfx77.Multitool.Media.Blender/**`, including its project file, writer, package, Python importer and notices; `tools/blender/readback.py`. Begin executable integration after the Foundation contract checkpoint. |
@@ -38,25 +38,24 @@ and validation state tracked in [WORKING-STATE.md](../WORKING-STATE.md):
 
 - `SceneUnits` and `SceneSourceBasis` retain source-coordinate provenance.
 - `SceneElementRef`, `SceneSourceLocation` and owned, bounded `SceneNativeState`
-  retain document element identity and native payloads through `SceneDocument` fields.
+  retain document element identity and native payloads through the renamed `ModelDocument` fields.
 - `SceneMorphTarget.AbsolutePositions` and `SceneValidation.ValidateStructure`
   permit structural validation before lowering. Strict legacy validation rejects
   unlowered coordinates and absolute morph forms; additive interchange cloning
   preserves the new metadata.
 
-This work is source-only and unverified. It proceeded independently while pending
-poster validation could not meet the non-overridable 4 GiB memory gate. Row 3 remains
-partial: the remaining render/image/topology/timing vocabulary, source/writer
-contracts, Processing extraction and root-type rename are pending. There is no
-complete contract checkpoint for Blender, active rename freeze or consumer pin
-change from this slice.
+The additive contracts passed 88 focused Core checks and the affected Media clone
+coverage at `cfc2959`, before the mechanical rename. The remaining render/image/
+topology/timing vocabulary, source/writer contracts and Processing extraction are
+pending. There is no complete contract checkpoint for Blender or active rename
+freeze. Current consumer pins and exact verification boundaries are in WORKING-STATE.
 
 ## Integration conditions and next step
 
-- First close the pending poster build/consumer check when default memory admission
-  permits, then announce the short rename freeze and its exact source baseline.
-  No heavy job starts below 4 GiB free; no override or parallel heavy process is
-  authorized by this coordination. The new design's owner-run gates remain separate.
+- The poster consumer check passed before the rename: AWE `fdf4fc6` / Shared
+  `d26bad8`, eight actual Archive checks. Next compile the renamed Shared source
+  and validate AWE adoption. No heavy job starts below 4 GiB free; no override or
+  parallel heavy process is authorized. The owner-run fidelity gates stay separate.
 - Renaming changes the shared root type, not AWE's existing 2D `scene` command.
   Consumer-local `ModelDocument` types need explicit disambiguation during adoption
   and retire only after their corresponding readers pass parity.
@@ -71,5 +70,5 @@ change from this slice.
   remain; DDXConv retains Kran's MIT terms. Blender is external, minimum 5.0, never
   bundled. Shared external-tool paths are an accepted settings addition.
 
-This handoff assigns work and preserves the design. No rename, new writer, process
-project or fidelity claim is implemented or verified by this document.
+The root rename and partial additive vocabulary are implemented as recorded above.
+New writers, the Processing project and fidelity gates remain outstanding.

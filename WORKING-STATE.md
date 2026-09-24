@@ -25,92 +25,102 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current Shared source: additive model contracts
+## Current source: model root rename and AWE adoption
 
-Canonical Shared `main` contains source checkpoint **`094b8348e1a36afc70e4bfac78b48ffc576265c9`**.
-This is a partial implementation of design row 3; it is **unbuilt and untested**.
-AWE remains `08cba24` with Shared pin `4f231e4`; no consumer adopts this slice yet.
+Canonical Shared `main` contains **`5e343a7c968588f1d6fdd37f3c1d3ec899e7ad7b`**:
+the approved one-commit `SceneDocument` → `ModelDocument` root/file rename across
+153 source/test/tool/current API-documentation files. Other `Scene*` names,
+serialized fields, historical receipts and the accepted design copy are unchanged.
+The short rename freeze is released. **Post-rename compilation is pending.**
+AWE **`b57f6d69fc698ef46ad603e17d43bb1adad75e13`** in its main checkout adopts
+that exact Shared pin. Its separate 2D `SceneDocument` remains byte-unchanged,
+and the old mesh conversion type is `LegacyModelDocument`. The adoption contains
+103 logical C# file changes plus the pin. AWE and its submodule are clean; this
+complete adoption checkpoint has not yet been built or tested.
+
+All foundation authoring remains in the canonical main folders; framework changes
+are not authored in consumer submodules. No BMT source, branch, index or pin moved.
+No heavy job remains active. The latest attempted AWE diagnostic-only rebuild
+(`DecodedPosterAweGuiBuild03`, `b62a465` / `d26bad8`) timed out before compilation
+at the unchanged 4 GiB admission gate; last free-memory observation was 3.1 GiB.
+No repeated admission attempt was made after that timeout.
+
+## Implemented additive model contracts
+
+Source checkpoint **`094b834`**, carried through the rename, partially implements
+design row 3. Core Release and **88 focused model checks passed at `cfc2959`**;
+affected additive Media clone checks passed there too. The later rename has not
+been compiled and is not a new test result.
 
 - Core `Models/SceneUnits.cs`, `SceneSourceBasis.cs`, `SceneHandedness.cs` and
-  `SceneValueProvenance.cs` preserve declared source coordinates and their evidence.
+  `SceneValueProvenance.cs` preserve declared source coordinates and evidence.
 - `SceneElementRef.cs`, `SceneElementKind.cs`, `SceneSourceLocation.cs` and
   `SceneNativeState.cs` retain exact element occurrences, optional original asset/
-  byte provenance and independently owned raw state with per-row/document limits.
-- `SceneDocument.cs` carries those fields; `SceneDocumentMetadataValidation.cs`
+  byte provenance and owned raw state with per-row/document limits.
+- `ModelDocument.cs` carries those fields; `SceneDocumentMetadataValidation.cs`
   checks nested target ranges. `SceneMorphTarget.cs` owns absolute positions.
   `SceneValidation.ValidateStructure` accepts well-formed source declarations;
-  existing strict validation and pose evaluation reject unlowered coordinates and
-  absolute morphs. Existing callers without these declarations keep their defaults.
-- Media `Models/SceneAdditiveInterchange.cs` preserves the metadata when it copies
-  a document. Focused source-coordinate, native-state, absolute-morph and additive
-  clone tests are written; **none have run**. Whitespace checks pass only.
+  strict validation and pose evaluation reject unlowered coordinates and absolute
+  morphs. Media `Models/SceneAdditiveInterchange.cs` preserves metadata on copies.
 
-Free memory was observed at 2.63 GiB, then 0.81 GiB, below the non-overridable
-4 GiB admission gate. No heavy job or repeated admission wait was started.
-The pending rename, remaining render/image/topology/timing vocabulary, writer/
-operation contracts and Processing extraction remain open. This is not the full
-contract checkpoint required for Blender integration; no rename freeze is active.
-When admission permits, build Core and run the new focused tests plus existing
-pose/deformation coverage, then validate Media and the pending poster increment
-below. Consumer adoption and fidelity gates remain separate.
+Remaining render/image/topology/timing vocabulary, writer/operation contracts and
+Processing extraction remain open. This is not the complete API checkpoint needed
+for Blender integration. Source-hashed reviews affected by renaming require the
+normal M6 refresh; old review records were not rewritten as current evidence.
 
-## Current source: shared decoded posters and AWE Archive adoption
+## Verified decoded posters and AWE Archive interaction
 
-Shared runtime **`4f231e4abdc0533032e02bb67255d1ae1e5eb59a`** is committed in
-`C:/dev/Multitool/Multitool.Shared` on `main`. AWE **`08cba24`** is committed in
-`C:/dev/Multitool/AweMultitool` on `migration/foundation-pin`, adopting that exact
-Shared commit. AWE and its submodule are clean. These main folders contain the
-current implementation for review, including work awaiting validation; Shared
-source is never authored in consumer submodule copies.
+Before the root rename, Shared runtime **`d26bad8c085f24a7dc5468a4c4d1e9c0b22957a4`**
+and AWE **`fdf4fc6d68af4941f8c8b2af85fa8d9ce2a7e790`** passed a Release GUI build
+and **all eight actual Archive checks**. Source `b62a465` only cleans three new
+probe-reporting warnings; its attempted rebuild did not reach compilation.
 
-Implemented in this increment:
+Implemented:
 
-- Core `Media/IVideoAnalysisIdentityProvider.cs` exposes optional actual pixel-decoder
-  identity. Existing decoded-session and retained-input owners serialize and drain it.
-- Media `Video/DecodedMediaVideoPoster.cs` uses the selected video, original timeline
-  and 10%-capped-at-one-second policy. Its independent seek disables audio so audio
-  alignment cannot change cached video pixels. One retained sample and bounded
-  preroll produce owned, display-aspect-correct pixels through `VideoPosterPixels`.
-- Media `Playback/FfmpegAnalysisIdentity.cs` shares existing bounded executable
-  evidence between unchanged audio identity and `FfmpegVideoAnalysisIdentity`.
-  Video requires scaler evidence; initially only self-contained NUT can persist.
-  Unknown identity, external-reference containers and wrappers generate uncached.
-  `Video/DecodedVideoPosterCachePolicy.cs` retains original track, timing and geometry.
-- WinUI `Playback/WindowsFirstMediaThumbnail.cs` and `MediaThumbnailResult.cs` own
-  prepared input through Windows admission, optional FFmpeg/BYOC fallback, cache
-  work and retirement. Only explicit native unsupported errors trigger fallback;
-  capture failures retain browse metadata. Present unsupported tracks stay visible.
-  Existing native cache identity still omits separate codec/driver updates; that
-  earlier limitation is preserved, not newly verified as complete identity.
-- AWE `App/Tabs/ArchiveThumbnailProducer.cs`/`ArchiveTab.cs` share the same decoder
-  chain as playback, retaining image/WAVE paths, exact source leases and bounded
-  localized diagnostics. `App/Diagnostics/ArchiveMediaProbe.cs`, narrow window/
-  entry-point hooks and `Resources/en-US.json` provide the opt-in actual consumer check.
-- Focused tests cover owned pixels, aspect, origin, video-only seek, stale generations,
-  cancellation, cache identity, audio-key compatibility and identity retirement.
+- Optional actual video-decoder identity, shared FFmpeg fingerprint machinery,
+  independent decoded poster reads and bounded persistence are used by AWE Archive.
+  Known-duration posters seek to 10%, capped at one second, with audio deselected;
+  unknown/unseekable sources use the first decodable frame. Samples remain bounded.
+- WinUI `Playback/WindowsFirstMediaThumbnail.cs` owns prepared input through native
+  admission, optional FFmpeg/BYOC fallback and retirement. Only explicit unsupported
+  native errors trigger fallback. Unsupported tracks remain in retained metadata;
+  optional identity failures leave posters uncached. Static self-contained NUT is
+  the initial persistent FFmpeg video scope. Native codec/driver fingerprint gaps
+  remain; this does not establish broader codec/cache/fidelity completion.
+- AWE `ArchiveThumbnailProducer` uses the existing player provider chain, original
+  source identity and leases. Images and WAVE paths remain. `ArchiveMediaProbe`
+  exercises the actual cabinet/gallery/source-retirement/window lifecycle.
+- The first actual probe failed because a 4:3 display rectangle was reported as
+  4 × 3 pixels. `d26bad8` fixes metadata to use the decoded canvas and makes integer
+  fitting compare aspect ratios rather than rectangle sizes. The unchanged fixture
+  then reports 64 × 48 for decoded NUT and 96 × 64 for Windows H.264.
 
-**Validation pending.** `DecodedPosterMediaBuild01` waited the default two minutes
-for 4 GiB admission and timed out before compilation; about 2.4 GiB was free.
-No tests or actual Archive probe ran for this source. No compiler or test pass is
-claimed. The previous passing AWE build and 17 Audio checks remain listed below.
-No foundation build/native process remains active. No repeated admission attempts,
-new clones, worktrees, backups or public operations were made.
+Evidence under `TestOutput/archive-waveform-20260914`:
 
-Next acceptance steps, in order (all paths under `TestOutput/archive-waveform-20260914`):
+- `ModelContractsCoreBuild01` / `ModelContractsCoreTests01`: Core Release, 45
+  warnings, zero errors, 88/88 selected model checks at `cfc2959`.
+- `DecodedPosterMediaBuild02` / `DecodedPosterMediaTests01`: Media Release, 72
+  warnings, zero errors; 76 passed, one non-Windows snapshot test skipped.
+- `DecodedPosterDimensionsCoreBuild01` / `DecodedPosterDimensionsCoreTests01`:
+  `d26bad8`, 45 warnings, zero errors, 12/12 metadata/scaling checks.
+- `DecodedPosterMediaBuild03` / `DecodedPosterSeekTests02`: `d26bad8`, 71 warnings,
+  zero errors, 10/10 poster checks after consuming the test seek's ValueTask.
+- `DecodedPosterAweGuiBuild02` / `DecodedPosterAweNative02`: exact `fdf4fc6` /
+  `d26bad8`; Release 49 warnings, zero errors. Three new probe reporting warnings
+  are corrected in `b62a465`; two NU1900 warnings reflect unavailable vulnerability
+  data. All eight actual cabinet/poster/metadata/no-autoplay/replacement/bitmap/
+  owner-retirement checks pass. Normal exit zero, no forced kill; approximately
+  190 MiB observed peak private memory. Earlier failure receipts remain intact.
 
-1. Run `run-main-check.ps1` in `BuildShared` mode with a fresh run name; then selected
-   `DecodedMediaVideoPosterTests`, `DecodedVideoPosterCachePolicyTests`,
-   `VideoAnalysisIdentityTests`, existing `VideoPosterSamplingTests`, `VideoPosterDefaultSelectionTests`,
-   `CachedVideoPosterTests`
-   and `FfmpegAudioAnalysisIdentityTests` against that build. Repair actual failures.
-2. Run `BuildGui` against AWE `08cba24` / Shared `4f231e4` (or its verified repair).
-3. Run `awe-archive-poster-run-probe.ps1` against that exact successful build.
-   `ArchivePosterFixture/fixture.json` records the small independently authored IS5
-   table and exact bytes: Windows H.264 `windows.mp4` and NUT RGBA `fallback.vid`,
-   plus a replacement cabinet containing one text record. The opt-in route expects
-   eight real gallery/metadata/no-autoplay/source-retirement/window-close checks.
-   These expected checks are **not results**. Broader cache/A-V/corpus/release gates
-   and the full completion program remain outstanding.
+`ArchivePosterFixture/fixture.json` retains the exact small independent IS5 fixture:
+Windows H.264 `windows.mp4`, NUT RGBA `fallback.vid`, and a replacement cabinet.
+The extension is only a scheduling hint; byte-based decoder admission still applies.
+No routine backups, clones, worktrees or public operations were added.
+
+Next: compile the renamed Core/Media source, build the complete AWE adoption and
+run its focused model checks plus the existing actual Archive probe against that
+exact built payload. The previous Audio checks below remain historical, separate
+results. AWE migration and the wider completion program remain incomplete.
 
 ## Last verified checkpoint: compressed waveform caching in the main folders
 

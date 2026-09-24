@@ -144,7 +144,7 @@ public sealed class ModelInfoFormatterTests
 
         var text = Text(Result(Document(images: [image])));
 
-        var row = Assert.Single(text.Split('\n').Where(line => line.StartsWith("  ", StringComparison.Ordinal)));
+        var row = Assert.Single(text.Split('\n'), line => line.StartsWith("  ", StringComparison.Ordinal));
         Assert.Equal("  \"textures/face name\\nline\\t.dds\" 4x4 8bpp RG \"platform code\"", row);
         Assert.DoesNotContain('\t', row);
     }

@@ -115,7 +115,7 @@ public sealed class ModelInfoOperationTests
         Assert.Equal(0, estimates);
         Assert.Equal(0, caches);
         Assert.Empty(reader.Reads);
-        Assert.Equal(1, source.Opened.Count);
+        Assert.Single(source.Opened);
         Assert.Equal(1, source.StreamDisposals);
         Assert.Equal(0, writer.PreflightCalls);
         Assert.Null(result.Memory);
@@ -151,7 +151,7 @@ public sealed class ModelInfoOperationTests
         Assert.Empty(reader.Reads);
         Assert.Equal(0, other.ReadCalls);
         Assert.Equal(0, writer.PreflightCalls);
-        Assert.Equal(1, source.Opened.Count);
+        Assert.Single(source.Opened);
         Assert.Equal(1, source.StreamDisposals);
         Assert.Null(result.Document);
         Assert.Null(result.Coverage);
@@ -177,7 +177,7 @@ public sealed class ModelInfoOperationTests
         Assert.Equal(1, result.ExitCode);
         Assert.Contains("smaller than the declared source", result.Reason, StringComparison.Ordinal);
         Assert.Empty(reader.Reads);
-        Assert.Equal(1, source.Opened.Count);
+        Assert.Single(source.Opened);
         Assert.Equal(0, writer.PreflightCalls);
         Assert.Null(result.Memory);
         Assert.Equal(0, source.SourceDisposals);

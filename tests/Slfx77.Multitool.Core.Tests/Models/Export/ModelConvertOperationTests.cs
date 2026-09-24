@@ -547,6 +547,7 @@ public sealed class ModelConvertOperationTests : IDisposable
         Assert.Equal(0, result.ExitCode);
         var item = Assert.Single(result.Items);
         Assert.Same(memory, item.WriterMemory);
+        Assert.NotNull(item.WriterMemory);
         Assert.NotNull(item.Memory);
         Assert.Equal(32L * 1024 * 1024, item.Memory.PeakPrivateBytes);
         Assert.Null(item.WriterMemory.PeakPrivateBytes);

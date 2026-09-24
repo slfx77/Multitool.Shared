@@ -204,9 +204,9 @@ public sealed class BlendBindProjectionTests
         nodes.Add(new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0));
         SceneVertex[] vertices =
         [
-            new(new Vector3(1, 0, 0), Vector3.UnitZ, Vector2.Zero, Vector4.One),
-            new(new Vector3(2, 0, 0), Vector3.UnitZ, Vector2.Zero, Vector4.One),
-            new(new Vector3(1, 1, 0), Vector3.UnitZ, Vector2.Zero, Vector4.One)
+            new(new Vector3(1, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new(new Vector3(2, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new(new Vector3(1, 1, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero)
         ];
         var primitive = new ScenePrimitive("triangle", vertices, [0, 1, 2],
             skinInfluences: omitInfluences ? null : influences ?? new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]),

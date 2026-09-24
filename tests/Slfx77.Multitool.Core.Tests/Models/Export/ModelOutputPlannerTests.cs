@@ -61,17 +61,21 @@ public sealed class ModelOutputPlannerTests : IDisposable
         Assert.False(Directory.Exists(_directory));
     }
 
-    /// <summary>Windows parent aliases are rejected before they can bypass input protection using a trailing period.</summary>
+    /// <summary>A Windows trailing-period alias normalizes to the protected input before any payload is opened.</summary>
     [Fact]
-    public async Task WindowsParentAliasIsRejectedBeforePlanning()
+    public async Task WindowsParentAliasCannotBypassInputProtection()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Win32 trailing-period alias protection applies on Windows.");
         await using var source = new ModelOutputTestSource();
         var input = ModelInputItem.File(source.Add("source.glb"), At("out/source.glb"));
 
-        Assert.Throws<ArgumentException>(() => new ModelOutputRequest([input], At("out./source.glb"),
-            new ModelConvertOptions(overwrite: true)));
-        Assert.Throws<ArgumentException>(() => ModelInputItem.File(input.Source, At("out./source.glb")));
+        var request = new ModelOutputRequest([input], At("out./source.glb"), new ModelConvertOptions(overwrite: true));
+        var plan = await Planner(new(), new()).PlanAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(input.PhysicalInputPath, request.OutputPath);
+        Assert.Equal(input.PhysicalInputPath, ModelInputItem.File(input.Source, At("out./source.glb")).PhysicalInputPath);
+        Assert.False(plan.CanExecute);
+        Assert.Contains(plan.Errors, issue => issue.Code == "output-is-input");
         Assert.Empty(source.Opened);
         Assert.False(Directory.Exists(_directory));
     }

@@ -92,7 +92,8 @@ public sealed class ModelGltfVertexColorTests
 
         Assert.Equal(new[] { new Vector4(0, 0, 1, 1), new Vector4(0, 0, 1, 1), new Vector4(1, 0, 0, 1) }, result.Colors);
         Assert.Equal(3, primitive.PointIndices.PointCount);
-        Assert.Equal(new[] { 1, 1, 0 }, primitive.PointIndices.Values);
+        int[] expectedPointIndices = [1, 1, 0];
+        Assert.Equal(expectedPointIndices, primitive.PointIndices.Values);
     }
 
     /// <summary>Unknown color space is an explicit unsupported interpretation with no guessed colors or exact fidelity claim.</summary>

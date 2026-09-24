@@ -7,6 +7,7 @@ using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Models;
+using Slfx77.Multitool.Media.Images;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
@@ -28,7 +29,7 @@ public sealed class ModelGltfImageWorkspaceTests
         Assert.Equal(4096L + first.ByteLength + second.ByteLength, workspace.RetainedSourceBytes);
         Assert.Equal(workspace.RetainedSourceBytes, workspace.ReservedWorkingBytes);
         workspace.PrepareImages(TestContext.Current.CancellationToken);
-        Assert.Equal(new[] { "first", "second" }, workspace.OutputImages.Select(image => image.Name));
+        Assert.Equal(["first", "second"], workspace.OutputImages.Select(image => image.Name));
         Assert.Equal(first.CopyContent(), workspace.OutputImages[0].CopyContent());
         Assert.Equal(second.CopyContent(), workspace.OutputImages[1].CopyContent());
         var rowCount = workspace.Fidelity.Count;

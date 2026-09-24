@@ -29,15 +29,16 @@ public sealed class ModelGltfCarrierTests
         ModelGltfCarriers.Apply(graph, source, rows, TestContext.Current.CancellationToken);
 
         var extras = graph.Extras!.AsObject();
-        Assert.Equal(new[] { "multitoolBasis", "multitoolFidelity", "multitoolLayers", "multitoolRenderState", "multitoolSource", "multitoolUnits" },
-            extras.Select(pair => pair.Key).Order(StringComparer.Ordinal));
+        string[] expectedKeys = ["multitoolBasis", "multitoolFidelity", "multitoolLayers", "multitoolRenderState", "multitoolSource", "multitoolUnits"];
+        Assert.Equal(expectedKeys, extras.Select(pair => pair.Key).Order(StringComparer.Ordinal));
         Assert.Equal("models/actor.nif", extras["multitoolSource"]!["relativePath"]!.GetValue<string>());
         Assert.Equal(new string('a', 64), extras["multitoolSource"]!["sha256"]!.GetValue<string>());
         Assert.Equal("ReaderSupplied", extras["multitoolFidelity"]!["sourceProvenance"]!.GetValue<string>());
         Assert.Equal(.01, extras["multitoolUnits"]!["metersPerUnit"]!.GetValue<double>());
         Assert.Equal("Authored", extras["multitoolUnits"]!["provenance"]!.GetValue<string>());
         Assert.Equal("SourceDeclarations", extras["multitoolLayers"]!["scope"]!.GetValue<string>());
-        Assert.Equal(new[] { 0, 0 }, extras["multitoolLayers"]!["layers"]![0]!["sourceNodeIndices"]!.AsArray().Select(value => value!.GetValue<int>()));
+        int[] expectedMembers = [0, 0];
+        Assert.Equal(expectedMembers, extras["multitoolLayers"]!["layers"]![0]!["sourceNodeIndices"]!.AsArray().Select(value => value!.GetValue<int>()));
         var retained = Assert.Single(extras["multitoolRenderState"]!.AsArray())!;
         Assert.Equal(1, retained["target"]!["index"]!.GetValue<int>());
         Assert.Equal("Material", retained["target"]!["kind"]!.GetValue<string>());

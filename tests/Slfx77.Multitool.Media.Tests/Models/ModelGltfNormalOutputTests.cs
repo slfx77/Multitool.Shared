@@ -6,6 +6,7 @@ using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Models;
+using Slfx77.Multitool.Media.Images;
 using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;

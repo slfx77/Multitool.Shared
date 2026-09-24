@@ -332,5 +332,5 @@ public sealed class ModelGltfGeometryTests
     /// <param name="feature">The exact feature-instance identifier.</param>
     /// <returns>The single matching row, failing the test on omission or duplication.</returns>
     private static ModelFidelityRow Row(IReadOnlyList<ModelFidelityRow> rows, string feature) =>
-        Assert.Single(rows.Where(row => row.FeatureId == feature));
+        Assert.Single(rows, row => row.FeatureId == feature);
 }

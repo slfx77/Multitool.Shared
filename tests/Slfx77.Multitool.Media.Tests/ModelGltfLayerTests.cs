@@ -26,14 +26,17 @@ public sealed class ModelGltfLayerTests
         var result = ModelGltfLayers.Apply(source, plan, TestContext.Current.CancellationToken);
 
         Assert.True(plan.IsSupported);
-        Assert.Equal(explicitSelection ? new[] { 0, 2 } : [0, 1], result.Scenes[0].RootNodeIndices);
-        Assert.Equal(explicitSelection ? new[] { 2 } : [], result.Scenes[1].RootNodeIndices);
+        int[] firstRoots = explicitSelection ? [0, 2] : [0, 1];
+        int[] secondRoots = explicitSelection ? [2] : [];
+        Assert.Equal(firstRoots, result.Scenes[0].RootNodeIndices);
+        Assert.Equal(secondRoots, result.Scenes[1].RootNodeIndices);
         Assert.Equal(1, result.DefaultSceneIndex);
         Assert.Equal([0, 1, 2], source.Scenes[0].RootNodeIndices);
         Assert.Equal(2, source.LayerSets.Count);
         Assert.Empty(result.LayerSets);
         Assert.Same(source, plan.Source);
-        Assert.Equal(explicitSelection ? new[] { "B" } : ["A"], plan.Scenes[0].SelectedLayerIds);
+        string[] expectedLayers = explicitSelection ? ["B"] : ["A"];
+        Assert.Equal(expectedLayers, plan.Scenes[0].SelectedLayerIds);
         Assert.All(plan.Scenes, scene => Assert.Null(scene.LayerId));
         Assert.All(plan.Fidelity, row => Assert.Equal(ModelFidelityOutcome.Metadata, row.Outcome));
         SceneValidation.ValidateStructure(result, TestContext.Current.CancellationToken);
@@ -100,7 +103,7 @@ public sealed class ModelGltfLayerTests
 
         Assert.Equal([1], result.Nodes[0].Children);
         Assert.Equal(2, result.Nodes.Count);
-        Assert.Equal(1, result.Meshes.Count);
+        Assert.Single(result.Meshes);
         Assert.Same(source.Meshes[0], result.Meshes[0]);
         Assert.Equal(["B"], plan.Scenes[0].SelectedLayerIds);
         Assert.Contains("any-selected", plan.Fidelity[0].Description, StringComparison.Ordinal);
@@ -230,7 +233,7 @@ public sealed class ModelGltfLayerTests
         var layer = new SceneLayerSet(id, "same", [0], false, "opaque", "group");
         var source = Document([new("same", Matrix4x4.Identity, meshIndex: 0)], [new("same", [0])], [layer]);
         var plan = ModelGltfLayers.Plan(source, new(ModelLayerSelectionMode.Explicit, [id]), TestContext.Current.CancellationToken);
-        var row = Assert.Single(plan.Fidelity.Where(item => item.FeatureId == "layers/source/0"));
+        var row = Assert.Single(plan.Fidelity, item => item.FeatureId == "layers/source/0");
 
         Assert.Equal(new SceneElementRef(SceneElementKind.Document), row.Target);
         Assert.Contains(JsonSerializer.Serialize(id), row.Description, StringComparison.Ordinal);
@@ -293,7 +296,7 @@ public sealed class ModelGltfLayerTests
     /// <param name="document">The derived source-indexed document.</param>
     /// <param name="scene">The exact scene index.</param>
     /// <returns>Reachable node indices in breadth-first order.</returns>
-    private static IReadOnlyList<int> Reachable(ModelDocument document, int scene)
+    private static List<int> Reachable(ModelDocument document, int scene)
     {
         var result = new List<int>(document.Scenes[scene].RootNodeIndices);
         for (var index = 0; index < result.Count; index++)

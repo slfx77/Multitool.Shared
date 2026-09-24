@@ -173,7 +173,7 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
 
     /// <summary>Records synchronous writer phases and performs a deterministic caller cancellation at the requested boundary.</summary>
     /// <param name="value">The writer's invariant progress phase.</param>
-    public void Report(ModelWriteProgress value)
+    void IProgress<ModelWriteProgress>.Report(ModelWriteProgress value)
     {
         _phases.Add(value.Phase);
         if (value.Phase == "stage") _cancelAtStage?.Cancel();
@@ -206,7 +206,7 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
             skinInfluences: skinned ? new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]) : null)
         {
             Attributes = sourceColors ? [new SceneAttributeStream("source-color", "primary", SceneAttributeDomain.Vertex,
-                SceneAttributeComponentType.UInt8, 4, 3, new byte[] { 128, 128, 128, 255, 128, 128, 128, 255, 128, 128, 128, 255 },
+                SceneAttributeComponentType.UInt8, 4, 3, [128, 128, 128, 255, 128, 128, 128, 255, 128, 128, 128, 255],
                 normalized: true, colorSpace: SceneColorSpace.Srgb, colorSpaceProvenance: SceneValueProvenance.Authored)] : [],
             PrimaryColorAttributeIndex = sourceColors ? 0 : null
         };
@@ -217,8 +217,8 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
         };
         if (skinned) nodes.Add(new("joint", new SceneTrs(new(0, 1, 0), Quaternion.Identity, Vector3.One)) { Role = SceneNodeRole.Joint });
         var track = new SceneTransformTrack(skinned ? 1 : 0, SceneTransformProperty.Translation, [0, 1],
-            skinned ? new float[] { 0, 1, 0, 0, 2, 0 } : [2, 3, 4, 3, 4, 5]);
-        return new ModelDocument("fixture", "writer triangle", [new("scene", skinned ? new[] { 0, 1 } : [0])],
+            skinned ? [0, 1, 0, 0, 2, 0] : [2, 3, 4, 3, 4, 5]);
+        return new ModelDocument("fixture", "writer triangle", [new("scene", skinned ? [0, 1] : [0])],
             nodes, [new("mesh", [primitive])], [material ?? new SceneMaterial("unlit", Vector4.One, new(0, 0))],
             [new SceneImage("pixel", png ?? Png())], [new(SceneTextureWrap.Repeat, SceneTextureWrap.Repeat)],
             [new("translate", [], transformTracks: [track])], extrasJson: "{\"opaqueNativePayload\":\"do not copy\"}",

@@ -43,7 +43,7 @@ public sealed class ModelGltfDrawSelectionTests
         Assert.True(layers.Nodes[2].KeepMesh);
         Assert.Same(source, plan.Source);
         Assert.Same(layers, plan.Layers);
-        var purpose = Assert.Single(plan.Fidelity.Where(row => row.Target == new SceneElementRef(SceneElementKind.Primitive, 2, 0)));
+        var purpose = Assert.Single(plan.Fidelity, row => row.Target == new SceneElementRef(SceneElementKind.Primitive, 2, 0));
         Assert.Equal("draw/primitive-purpose", purpose.FeatureId);
         Assert.Equal(ModelFidelityOutcome.Dropped, purpose.Outcome);
         Assert.Contains("Collision", purpose.Description, StringComparison.Ordinal);
@@ -75,7 +75,8 @@ public sealed class ModelGltfDrawSelectionTests
         var plan = Plan(source);
 
         Assert.True(plan.IsSupported);
-        Assert.Equal(ordinary ? new[] { 0, 1 } : [1], plan.UsedMeshIndices);
+        int[] expectedMeshes = ordinary ? [0, 1] : [1];
+        Assert.Equal(expectedMeshes, plan.UsedMeshIndices);
         Assert.Equal(ordinary ? 0 : (int?)null, plan.NodeMeshIndices[0]);
         Assert.Equal(ordinary ? 1 : 0, plan.NodeMeshIndices[1]);
         Assert.Equal([1], plan.Layers.Nodes[0].Children);

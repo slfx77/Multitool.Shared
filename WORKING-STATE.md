@@ -25,7 +25,38 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: original Granny conversion and native timeline execution
+## Current checkpoint: explicit source-material preparation
+
+Canonical Shared **2d22ada** adds `SceneMaterialPreparationRequirement` to the
+existing `SceneMaterialSource`. Inspection can retain unresolved texture choice
+and pixel-dependent alpha without inventing a prepared opaque material. Composition
+and summaries preserve the requirement; structural validation accepts it. GLB and
+Blender reject it before planning, resolution or output, including direct Blender
+packages. Existing materials default to no requirement.
+
+Inspection exposes bounded requirements by original material ordinal even with no
+writer selected. Text adds `material[index].preparation`; JSON adds the optional
+`materialPreparation` array only for affected documents. The requirement retains
+no decoder, image, callback or source lease. Completing reader preparation remains
+necessary; removing the marker is not preparation.
+
+Changed source is in Core/Models (source material, composition, validation and
+inspection), Media/Models and Media.Blender admission/output. Twenty-one new test
+cases cover retention, cancellation, metadata bounds, formatting and writer/package
+bypass attempts. Source whitespace checks pass; these cases have not run. Neither
+Granny reader advertises inspection yet, and no application pin changed.
+
+The previous continuation observed 1.40 then 0.51 GiB free RAM and ran no build.
+This continuation observed 4.74 GiB and started `OriginalGrannyAweBuild04` for the
+already committed AWE **a171fab**, exact Shared pin **5927e81**, through the existing
+isolated one-node coordinator with its default 4 GiB floor. Free RAM then fell to
+3.52–3.55 GiB. Build04 timed out before admission, with no compiler, test or app
+started; the AWE tree remained clean. No override or second retry occurred.
+No test payload is being reused as evidence for newer source. Next Shared checks
+are current-source Core, Media and Blender builds and focused material-preparation,
+inspection, composition and writer regression tests.
+
+## Previous checkpoint: original Granny conversion and native timeline execution
 
 AWE main **a171fab**, original conversion **8c9362f**, unchanged Shared pin **5927e81**, adds executable original
 Granny 1/2 readers to `ModelWorkflow`. Models and `mesh convert` pass immutable,
@@ -89,6 +120,7 @@ Execution receipts are under `TestOutput/archive-waveform-20260914/`:
 | `OriginalGrannyAweBuild02` | AWE `6b3bef2` / Shared `5927e81` | Portable Release passes; 26 warnings, zero errors. |
 | `OriginalGrannyAweTests01` | AWE `6b3bef2` / Shared `5927e81` | 83 tests: 75 pass, eight fail, no skips. |
 | `OriginalGrannyAweBuild03` | AWE `b9f8a42` / Shared `5927e81` | Timed out before admission; no compiler or test ran. |
+| `OriginalGrannyAweBuild04` | AWE `a171fab` / Shared `5927e81` | Timed out before admission; no compiler, test or app ran; clean before and after. |
 
 The eight failures reduce to source units sent through legacy preview validation,
 a malformed Granny CLI option throwing inside its validator, and a synthetic GR2

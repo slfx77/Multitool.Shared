@@ -15,6 +15,14 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
+**Current Shared prerequisite:** **2d22ada** retains explicit unfinished material
+interpretation in `SceneMaterialSource`, composition and inspection metadata.
+Both writers, their resolution paths and Blender packages reject the requirement
+before treating ordinary material summaries as executable. Defaults for existing
+materials are unchanged. Twenty-one new cases are unrun; source checks pass.
+This is foundation implementation, not Granny inspection adoption: both AWE readers
+still reject that read purpose, and the application pin remains **5927e81**.
+
 **Current AWE source:** **a171fab**, original conversion **8c9362f**, unchanged Shared **5927e81**, committed in
 the main checkout. Original Granny 1/2 conversion is registered and connected to
 Models and CLI through the same Shared operation. Explicit animation selection,

@@ -7,6 +7,8 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks material source projection, retained unsupported behavior and validation of both source and summary.</summary>
 public sealed class SceneMaterialSummaryTests
 {
+    private static readonly int[] ExpectedPrimitiveIndices = [0, 1, 2];
+
     /// <summary>The source owns layer order while the shared factory retains that source and its independent render state.</summary>
     [Fact]
     public void FactoryRetainsOwnedSourceAndDoesNotChangeDocumentShape()
@@ -28,7 +30,7 @@ public sealed class SceneMaterialSummaryTests
         Assert.Same(material, Assert.Single(document.Materials));
         var primitive = Assert.Single(Assert.Single(document.Meshes).Primitives);
         Assert.Equal(3, primitive.Vertices.Count);
-        Assert.Equal(new[] { 0, 1, 2 }, primitive.Indices);
+        Assert.Equal(ExpectedPrimitiveIndices, primitive.Indices);
         Assert.Equal(Vector3.UnitX, primitive.Vertices[1].Position);
     }
 

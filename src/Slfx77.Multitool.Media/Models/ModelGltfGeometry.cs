@@ -34,14 +34,16 @@ internal static class ModelGltfGeometry
     /// <param name="primitiveTarget">The exact original mesh and primitive indices.</param>
     /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
     /// <param name="cancellationToken">Cancels input scans without creating output geometry buffers.</param>
+    /// <param name="primaryColorStorage">Optional storage row already computed from this exact immutable source by the color lowerer;
+    /// null keeps independent geometry calls self-contained.</param>
     /// <returns>The same fidelity as Plan plus the explicit unsupported reason that Apply would reject.</returns>
     /// <exception cref="ArgumentException">The target or scale is invalid.</exception>
     /// <exception cref="InvalidDataException">Input shape or evidence count is invalid.</exception>
     internal static ModelGltfGeometryPlan PlanDetailed(ScenePrimitive primitive, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, CancellationToken cancellationToken = default)
+        double outputMetersPerUnit, CancellationToken cancellationToken = default, ModelFidelityRow? primaryColorStorage = null)
     {
         var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, false, cancellationToken,
-            out _, out var limitation);
+            primaryColorStorage, out _, out var limitation);
         return new(rows, limitation);
     }
 
@@ -50,12 +52,15 @@ internal static class ModelGltfGeometry
     /// <param name="primitiveTarget">The exact mesh and primitive indices in the original document.</param>
     /// <param name="outputMetersPerUnit">The positive finite output position multiplier, including requested scale.</param>
     /// <param name="cancellationToken">Cancels scans and derived buffer construction.</param>
+    /// <param name="primaryColorStorage">Optional storage row from color application to this same source;
+    /// its exact outcome, reason and bound are reused without scanning color tuples again.</param>
     /// <returns>Geometry and the same measured evidence produced by Plan.</returns>
     /// <exception cref="InvalidDataException">Safe strict geometry cannot be produced without inventing source data.</exception>
     internal static ModelGltfGeometryResult Apply(ScenePrimitive primitive, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, CancellationToken cancellationToken = default)
+        double outputMetersPerUnit, CancellationToken cancellationToken = default, ModelFidelityRow? primaryColorStorage = null)
     {
-        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, true, cancellationToken, out var lowered, out _);
+        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, true, cancellationToken,
+            primaryColorStorage, out var lowered, out _);
         return new ModelGltfGeometryResult(lowered!, rows);
     }
 
@@ -65,11 +70,13 @@ internal static class ModelGltfGeometry
     /// <param name="scale">The output meters per input position unit.</param>
     /// <param name="apply">Whether derived geometry storage is permitted.</param>
     /// <param name="token">Cancellation for every bounded scan.</param>
+    /// <param name="primaryColorStorage">Already computed primary color evidence, or null for independent admission.</param>
     /// <param name="lowered">The derived primitive only when application succeeds.</param>
     /// <param name="unsupported">Receives the explicit executable limitation independently of fidelity reason codes.</param>
     /// <returns>A read-only, bounded row collection.</returns>
     private static ReadOnlyCollection<ModelFidelityRow> Evaluate(ScenePrimitive source, SceneElementRef target,
-        double scale, bool apply, CancellationToken token, out ScenePrimitive? lowered, out string? unsupported)
+        double scale, bool apply, CancellationToken token, ModelFidelityRow? primaryColorStorage,
+        out ScenePrimitive? lowered, out string? unsupported)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
@@ -77,7 +84,11 @@ internal static class ModelGltfGeometry
             throw new ArgumentException("Geometry fidelity requires an exact primitive target.", nameof(target));
         if (!double.IsFinite(scale) || scale <= 0) throw new ArgumentOutOfRangeException(nameof(scale));
         token.ThrowIfCancellationRequested();
-        if (16L + source.Attributes.Count + 3L * source.MorphTargets.Count > MaximumRows)
+        if (primaryColorStorage is not null && (source.PrimaryColorAttributeIndex is null ||
+            !primaryColorStorage.Target.Equals(target) || primaryColorStorage.FeatureId != ModelGltfVertexColors.StorageFeatureId))
+            throw new ArgumentException("Precomputed primary color evidence must identify this primitive's selected storage feature.", nameof(primaryColorStorage));
+        if (16L + source.Attributes.Count + (source.PrimaryColorAttributeIndex.HasValue ? 1L : 0L) +
+            3L * source.MorphTargets.Count > MaximumRows)
             throw new InvalidDataException("Primitive geometry evidence exceeds the bounded fidelity row budget.");
         if (source.Vertices.Count == 0 || source.Indices.Count == 0 || source.Indices.Count % 3 != 0)
             throw new InvalidDataException("Geometry requires a nonempty vertex domain and complete triangle triples.");
@@ -98,7 +109,7 @@ internal static class ModelGltfGeometry
             "Positions, vertex order, primary color values, UV0, and additional UV sets are retained without welding. Primary color interpretation is handled separately."));
         rows.Add(new(target, "geometry/triangles", ModelFidelityOutcome.Exact, "geometry.reader-triangles-preserved",
             "The reader-supplied triangle indices and their winding are retained exactly; this does not establish correspondence to source polygons."));
-        RecordOmissions(source, target, rows, token);
+        RecordOmissions(source, target, rows, primaryColorStorage, token);
         token.ThrowIfCancellationRequested();
         if (apply)
         {
@@ -343,12 +354,14 @@ internal static class ModelGltfGeometry
         return morphs;
     }
 
-    /// <summary>Records source-only declarations that strict geometry cannot carry, without inventing polygon or attribute correspondence.</summary>
+    /// <summary>Separates mapped primary-color semantics from omitted native storage and other source-only declarations.</summary>
     /// <param name="source">The source declarations.</param>
     /// <param name="target">Their exact primitive identity.</param>
     /// <param name="rows">Bounded evidence output.</param>
-    /// <param name="token">Cancels attribute enumeration.</param>
-    private static void RecordOmissions(ScenePrimitive source, SceneElementRef target, List<ModelFidelityRow> rows, CancellationToken token)
+    /// <param name="primaryColorStorage">The composite caller's existing color evidence, when available.</param>
+    /// <param name="token">Cancels attribute enumeration and, for direct geometry calls only, primary color admission.</param>
+    private static void RecordOmissions(ScenePrimitive source, SceneElementRef target, List<ModelFidelityRow> rows,
+        ModelFidelityRow? primaryColorStorage, CancellationToken token)
     {
         if (source.Faces is not null)
             rows.Add(new(target, "geometry/source-faces", ModelFidelityOutcome.Dropped, "geometry.source-polygon-topology-omitted",
@@ -359,9 +372,25 @@ internal static class ModelGltfGeometry
         for (var ordinal = 0; ordinal < source.Attributes.Count; ordinal++)
         {
             token.ThrowIfCancellationRequested();
+            if (source.PrimaryColorAttributeIndex == ordinal)
+            {
+                var storage = primaryColorStorage ?? ModelGltfVertexColors.Plan(source,
+                    target.Index!.Value, target.PrimitiveIndex!.Value, token).StorageFidelity ??
+                    throw new InvalidDataException("A selected primary color attribute requires explicit storage fidelity.");
+                rows.Add(new(target, $"geometry/source-attributes/{ordinal}", storage.Outcome, storage.ReasonCode,
+                    "The explicitly selected source attribute follows the COLOR_0 storage handling reported by vertex-colors/storage. " +
+                    storage.Description + " This row does not establish material-dependent shading fidelity.", storage.Bounds));
+                rows.Add(new(target, $"geometry/source-attributes/{ordinal}/native-layout", ModelFidelityOutcome.Dropped,
+                    "geometry.source-primary-color-layout-omitted",
+                    "The original primary color stream's raw byte layout, tuple padding, source names and complete declaration record are not embedded in GLB. " +
+                    "Color values referenced by rendered vertices follow the separate storage conversion; unused point-domain tuples and the original point identities are not carried. " +
+                    "No native payload or underscore-prefixed custom attribute substitutes for COLOR_0."));
+                continue;
+            }
             rows.Add(new(target, $"geometry/source-attributes/{ordinal}", ModelFidelityOutcome.Dropped,
                 "geometry.source-attribute-storage-omitted",
-                "The original source attribute bytes, tuple domain, storage encoding, and declarations are omitted from the strict primitive. Names never overwrite normalized fields. A separately selected primary color attribute is interpreted by the color lowerer; other attribute semantics have no standard mapping here."));
+                "This unselected source attribute has no standard mapping: its values, raw bytes, tuple domain, storage encoding and declarations are omitted. " +
+                "Names and semantic labels never overwrite normalized fields or select COLOR_0 implicitly."));
         }
         if (source.Purpose != ScenePrimitivePurpose.Render)
             rows.Add(new(target, "geometry/source-purpose", ModelFidelityOutcome.Dropped, "geometry.source-purpose-omitted",

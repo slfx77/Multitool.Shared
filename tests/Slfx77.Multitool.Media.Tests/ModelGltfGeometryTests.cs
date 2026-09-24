@@ -76,8 +76,10 @@ public sealed class ModelGltfGeometryTests
         Assert.Contains("not established", Row(result.Fidelity, "geometry/source-faces").Description, StringComparison.Ordinal);
         Assert.Contains("unused points", Row(result.Fidelity, "geometry/source-points").Description, StringComparison.Ordinal);
         Assert.Equal(ModelFidelityOutcome.Dropped, Row(result.Fidelity, "geometry/source-attributes/0").Outcome);
-        Assert.Equal(ModelFidelityOutcome.Dropped, Row(result.Fidelity, "geometry/source-attributes/1").Outcome);
-        Assert.Contains("color lowerer", Row(result.Fidelity, "geometry/source-attributes/1").Description, StringComparison.Ordinal);
+        Assert.Equal(ModelFidelityOutcome.Converted, Row(result.Fidelity, "geometry/source-attributes/1").Outcome);
+        Assert.Equal("colors.srgb-float32", Row(result.Fidelity, "geometry/source-attributes/1").ReasonCode);
+        Assert.Equal(ModelFidelityOutcome.Dropped, Row(result.Fidelity, "geometry/source-attributes/1/native-layout").Outcome);
+        Assert.Contains("raw byte layout", Row(result.Fidelity, "geometry/source-attributes/1/native-layout").Description, StringComparison.Ordinal);
         Assert.Equal(ModelFidelityOutcome.Dropped, Row(result.Fidelity, "geometry/source-purpose").Outcome);
         Assert.Equal(ModelFidelityOutcome.Exact, Row(result.Fidelity, "geometry/triangles").Outcome);
     }

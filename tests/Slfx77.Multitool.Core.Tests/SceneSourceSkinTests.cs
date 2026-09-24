@@ -7,6 +7,8 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks source bind semantics and complete authored weights before explicit legacy lowering.</summary>
 public sealed class SceneSourceSkinTests
 {
+    private static readonly int[] RepeatedJointSlots = [0, 1, 0];
+
     /// <summary>Existing callers still carry their exact inverse binds through both validation boundaries.</summary>
     [Fact]
     public void DefaultModePreservesLegacyInverseBinds()
@@ -48,7 +50,7 @@ public sealed class SceneSourceSkinTests
         var document = Document(Skin(SceneSkinBindMode.JointLocalIdentity, []), influences);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
         Assert.Equal(new float[] { 2, -.25f, .5f }, influences.Weights.Take(3));
-        Assert.Equal(new[] { 0, 1, 0 }, influences.JointIndices.Take(3));
+        Assert.Equal(RepeatedJointSlots, influences.JointIndices.Take(3));
         Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(document, TestContext.Current.CancellationToken));
     }
 

@@ -8,6 +8,8 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks that existing exporters cannot silently discard structurally valid source-only behavior.</summary>
 public sealed class SceneSourceAdmissionTests
 {
+    private static readonly int[] TriangleIndices = [0, 1, 2];
+
     /// <summary>Every existing export intent and the additive preparation path reject source-only declarations.</summary>
     /// <param name="feature">The independently valid declaration that requires a future writer lowering step.</param>
     [Theory]
@@ -31,7 +33,7 @@ public sealed class SceneSourceAdmissionTests
         Assert.Throws<InvalidDataException>(() => SceneAdditiveInterchange.Prepare(document, cancellation));
 
         Assert.Equal(SceneAlphaMode.Additive, Assert.Single(document.Materials).AlphaMode);
-        Assert.Equal(new[] { 0, 1, 2 }, document.Meshes[0].Primitives[0].Indices);
+        Assert.Equal(TriangleIndices, document.Meshes[0].Primitives[0].Indices);
         SceneValidation.ValidateStructure(document, cancellation);
     }
 

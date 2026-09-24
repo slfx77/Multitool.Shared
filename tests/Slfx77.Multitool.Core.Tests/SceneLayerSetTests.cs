@@ -7,6 +7,9 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks exact source layer membership, bounded ownership and fail-closed legacy admission.</summary>
 public sealed class SceneLayerSetTests
 {
+    private static readonly int[] RepeatedMembers = [2, 0, 2];
+    private static readonly int[] OverlappingMembers = [0, 1];
+
     /// <summary>Source order, repeated members, labels and kind strings survive copying independently of stable identities.</summary>
     [Fact]
     public void MembershipAndDocumentCollectionsAreOwned()
@@ -19,7 +22,7 @@ public sealed class SceneLayerSetTests
         layers[0] = Layer("replacement");
 
         Assert.Same(layer, Assert.Single(document.LayerSets));
-        Assert.Equal(new[] { 2, 0, 2 }, layer.Members);
+        Assert.Equal(RepeatedMembers, layer.Members);
         Assert.Equal(" layer:1 ", layer.Id);
         Assert.Equal("same", layer.Label);
         Assert.Equal(" custom.kind ", layer.SourceKind);
@@ -42,7 +45,7 @@ public sealed class SceneLayerSetTests
         var document = Document(layers);
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
         Assert.All(document.LayerSets, layer => Assert.Equal("same", layer.Label));
-        Assert.All(document.LayerSets, layer => Assert.Equal(new[] { 0, 1 }, layer.Members));
+        Assert.All(document.LayerSets, layer => Assert.Equal(OverlappingMembers, layer.Members));
         Assert.Equal(layers.Select(layer => layer.Id), document.LayerSets.Select(layer => layer.Id));
     }
 

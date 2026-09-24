@@ -31,7 +31,7 @@ public static class SceneValidation
         SceneDocumentMetadataValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
         RequireIndex(document.DefaultSceneIndex, document.Scenes.Count, "default scene");
         ValidateHierarchy(document, cancellationToken);
-        SceneNodeSourceValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
+        SceneNodeSourceValidation.Validate(document, requireLegacyInterpretation, cancellationToken);
         SceneLayerSetValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
         ValidateMaterials(document, requireLegacyInterpretation, cancellationToken);
         var targetCounts = new int[document.Meshes.Count];

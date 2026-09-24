@@ -21,7 +21,7 @@ internal static class SceneSkinValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             commonRoots[index] = ValidatePalette(document.Skins[index], hierarchy, document.Nodes.Count,
-                cancellationToken, requireLegacyInterpretation);
+                requireLegacyInterpretation, cancellationToken);
         }
         var maximumJoints = new int[document.Meshes.Count];
         var fullySkinned = new bool[document.Meshes.Count];
@@ -38,7 +38,7 @@ internal static class SceneSkinValidation
                     continue;
                 }
                 maximumJoints[mesh] = Math.Max(maximumJoints[mesh],
-                    ValidateInfluences(influences, primitive.Vertices.Count, cancellationToken, requireLegacyInterpretation));
+                    ValidateInfluences(influences, primitive.Vertices.Count, requireLegacyInterpretation, cancellationToken));
             }
         }
         var rootBindings = new Dictionary<int, HashSet<int>>();
@@ -78,11 +78,11 @@ internal static class SceneSkinValidation
     /// <param name="skin">The immutable source palette.</param>
     /// <param name="hierarchy">The validated hierarchy index.</param>
     /// <param name="nodeCount">The node index domain.</param>
-    /// <param name="cancellationToken">Cancellation checked for every joint.</param>
     /// <param name="requireLegacyInterpretation">Whether the palette must use authored inverse binds.</param>
+    /// <param name="cancellationToken">Cancellation checked for every joint.</param>
     /// <returns>The common topological root containing all joints.</returns>
     private static int ValidatePalette(SceneSkin skin, SceneHierarchyIndex hierarchy, int nodeCount,
-        CancellationToken cancellationToken, bool requireLegacyInterpretation)
+        bool requireLegacyInterpretation, CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(skin.BindMode)) Fail("A skin's bind mode must be defined.");
         var jointLocal = skin.BindMode == SceneSkinBindMode.JointLocalIdentity;
@@ -120,11 +120,11 @@ internal static class SceneSkinValidation
     /// <summary>Checks complete finite source influences and, for legacy consumers, their normalized interpretation.</summary>
     /// <param name="influences">The ordered flattened joint and weight buffers.</param>
     /// <param name="vertexCount">The primitive's exact vertex domain.</param>
-    /// <param name="cancellationToken">Cancellation observed during vertex and influence work.</param>
     /// <param name="requireLegacyInterpretation">Whether weights must satisfy existing normalized skin rules.</param>
+    /// <param name="cancellationToken">Cancellation observed during vertex and influence work.</param>
     /// <returns>The greatest referenced joint slot, including zero-weight slots.</returns>
     private static int ValidateInfluences(SceneSkinInfluences influences, int vertexCount,
-        CancellationToken cancellationToken, bool requireLegacyInterpretation)
+        bool requireLegacyInterpretation, CancellationToken cancellationToken)
     {
         var stride = influences.InfluencesPerVertex;
         if (stride <= 0 || (long)stride * vertexCount != influences.JointIndices.Count ||

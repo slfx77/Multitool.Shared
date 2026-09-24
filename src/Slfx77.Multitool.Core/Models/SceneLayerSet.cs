@@ -65,7 +65,7 @@ public sealed class SceneLayerSet
     /// <returns>An immutable owned membership snapshot.</returns>
     /// <exception cref="ArgumentOutOfRangeException">An index is negative or the producer exceeds the bound.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
-    private static IReadOnlyList<int> CopyMembers(IEnumerable<int> members, int maximumMembers,
+    private static System.Collections.ObjectModel.ReadOnlyCollection<int> CopyMembers(IEnumerable<int> members, int maximumMembers,
         CancellationToken cancellationToken)
     {
         var copy = new List<int>(Math.Min(4, maximumMembers));

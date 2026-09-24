@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `fe21cc5` / `0f6194a`: DDS/BC4/BC5, coordinate parents, PNG-only builder profile and exact-path publication implemented. Release and 127 Core + 303 Media checks pass, including repaired immediate cancellation. Complete GLB writer/fidelity and consumer adoption remain open. All jobs terminal; default 4 GiB gate, no override. AWE remains `e33e63a` / `90a83f0`. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `ac515ed`: geometry/color composition, image/pixel preparation and normal/specular processing committed; compilation/tests pending below 4 GiB admission. Last verified `0f6194a`, 127 Core + 303 Media checks. Complete GLB writer and consumer adoption remain open. No active heavy job or override; AWE `e33e63a` / `90a83f0` unchanged. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -20,7 +20,22 @@ the exact files and agreeing who owns them. Do not edit the same shared files
 concurrently. Preserve existing application pins until their adoption is deliberate
 and locally checked. Never move another session's branch or submodule underneath it.
 
-## Foundation update — September 23, 2026
+## Foundation update — September 24, 2026
+
+- **Geometry/image source checkpoint: `ac515ed4281477396fa433f45bc7a3fefdd637dc`.**
+  Canonical Shared adds ModelGltfGeometry/VertexColors/Primitives composition,
+  image/header/pixel preparation and normal/specular channel processing. Core adds
+  explicit PrimaryColorAttributeIndex, structural checks, borrowed tuple bytes and
+  public SceneImage.LegacyContent; existing reader defaults remain compatible.
+  Tests include serialized GLB accessor readback, source retention, DDS/TGA/PNG,
+  typed normal reconstruction, sampling compatibility, budgets and cancellation.
+  SOURCE ONLY: not compiled or tested; last free memory 1.02 GiB, no build launched
+  and no override. Last verified source remains 0f6194a (127 Core / 303 Media).
+  Full writer/material/layer/animation/carrier/fidelity and consumer work remains
+  open. PNG channel rewriting is still unsupported. WORKING-STATE and Models/README
+  name files/APIs and the next scoped checks. Your Blender paths and BMT source,
+  index, branch and pin are untouched; AWE e33e63a / 90a83f0 unchanged. All jobs
+  terminal; no public operation, backup or payload copy.
 
 - **September 24 checkpoint: `fe21cc5502cc8f125b9542028d0b16f60bc8cf1a`, correction
   `0f6194a8411cb70efb07c26ec54fe97f24347d8b`.** Canonical Shared implements bounded

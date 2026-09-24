@@ -25,7 +25,55 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: GLB texture and coordinate prerequisites
+## Current implementation: GLB geometry, colors and image preparation
+
+Canonical Shared **`ac515ed4281477396fa433f45bc7a3fefdd637dc`** contains the next
+source checkpoint on `main`: `ModelGltfGeometry`, `ModelGltfVertexColors`, their
+`ModelGltfPrimitives` composition, `ModelGltfImages` / headers / pixel preparation,
+and `ModelGltfNormalMaps`, with matching result types and focused tests.
+The four Core changes are in `ScenePrimitive`, `SceneSourceGeometryValidation`,
+`SceneAttributeStream` and `SceneImage`. Their additive public API selects the
+primary color stream by exact ordinal and exposes borrowed immutable byte spans.
+Existing readers retain null/default behavior and strict legacy rejection of
+unlowered source forms.
+
+Geometry preparation retains reader triangles, vertex order, complete skin
+influences, UVs and tangents. It measures normal/weight normalization and absolute
+morph reconstruction. Primary colors are interpreted from the original source
+before its source-only declarations are cleared in the derived primitive.
+sRGB RGB becomes linear FLOAT; alpha remains unchanged. Material-dependent
+shading has its own pending row and no invented bound.
+
+Image preparation preserves original PNG bytes or uses the existing portable
+DDS/TGA decoders and PNG encoder. Material work can consume prepared pixels
+without decoding twice. Typed unsigned BC5 normal-Z reconstruction measures its
+quantization error. Normal green conversion and scalar-to-alpha packing require
+explicit source interpretation, matching sampling and equal dimensions. Produced
+recovery bytes are explicitly Degraded without claiming equivalence to originals;
+authored mip omission retains its unbounded limitation.
+
+**This checkpoint has not been compiled or tested.** The last observed available
+memory was **1.02 GiB**, below the required 4 GiB admission floor. No build or test
+process was launched, no override was used, and all foundation jobs are terminal.
+The last passing source remains `0f6194a`: 127 Core and 303 Media checks. Those
+historical results do not verify this new batch.
+
+Next acceptance: one coordinated Release Core build and `ScenePrimaryColorAttributeTests`
+plus existing `SceneSourceGeometryTests`; one coordinated Release Media build and
+`ModelGltfGeometryTests`, `ModelGltfVertexColorTests`, `ModelGltfPrimitiveTests`,
+`ModelGltfImageTests`, `ModelGltfNormalMapTests` and the affected existing builder/
+skin/image checks. New tests include actual serialized GLB accessor readback;
+their presence is not a passing result.
+
+Next implementation remains the complete registered GLB writer: material/layer/
+animation admission and lowering, output carriers, remaining fidelity resolution,
+and consumer integration. PNG channel rewriting and higher-precision image paths
+are still explicit gaps. This component checkpoint does not complete design row 7
+or any application migration. AWE stays `e33e63a` / `90a83f0`; Bethesda's reserved
+Blender paths, source, index, branch and pin remain untouched. No backup, payload
+copy, clone, push or release occurred.
+
+## Previous checkpoint: GLB texture and coordinate prerequisites
 
 Canonical Shared **`fe21cc5502cc8f125b9542028d0b16f60bc8cf1a`**, with correction
 **`0f6194a8411cb70efb07c26ec54fe97f24347d8b`**, contains bounded BC4/BC5 UNORM decoding, DDS level-zero

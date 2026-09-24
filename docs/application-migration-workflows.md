@@ -15,8 +15,20 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE direct Granny 2 appearance slice:** main-folder implementation
-`49d00a0`, corrections `8b24b6f`, current source `ba2abd6`, exact Shared pin
+**Current AWE Levels prop integration:** main-folder source `89d28a9`,
+over `ba2abd6`, exact Shared pin `71ad042` unchanged. Catalog rows now retain full
+OMT directory ordinals, distinguishing duplicate IDs/names after sorting. Levels
+props reuse direct `OmtModelAppearanceBuilder` preparation and shared native
+presentation, source leases, camera retention and exact capture commands. Full
+level/sky entity assembly remains on its existing path. Source tests were added;
+**no build, test or GUI acceptance has run for this checkpoint**. RAM fell to
+0.95 GiB against the unchanged 4 GiB floor; no heavy job or repeated admission
+wait was started. WORKING-STATE names the combined current-source checks that
+also complete the pending Granny 2 acceptance. Other application pins and BMT
+work remain untouched; no completed migration is claimed.
+
+**Pending AWE direct Granny 2 appearance acceptance:** main-folder implementation
+`49d00a0`, corrections `8b24b6f`, Granny 2 checkpoint `ba2abd6`, exact Shared pin
 `71ad042` unchanged.
 `Gr2PreparedModel` owns common multi-rig/instance, placement, geometry, material
 and animation preparation. `Gr2ModelAppearanceBuilder` composes Shared scenes

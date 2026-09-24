@@ -25,9 +25,71 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## In progress: direct Granny 2 prepared appearance
+## Active source work: Levels prop integration
 
-The active AWE main checkout is at **ba2abd6**. This slice begins at **49d00a0**
+AWE main-folder source **89d28a9**, over **ba2abd6**, retains exact Shared
+pin **71ad042**. This checkpoint is **implemented, not built or accepted**.
+Free RAM fell from 2.08 to 0.95 GiB during source work, below the default 4 GiB
+admission floor. No build, test, app, capture or admission retry ran in this turn.
+
+- `LevelBrowserCatalog` / `LevelEntry.ShapeOrdinal` retain the complete original
+  OMT directory ordinal through display sorting and duplicate chunk IDs/names.
+- `LevelPreviewBuilder.Prepare` / `LevelPreviewResult` prepare individual props
+  through the existing `OmtModelAppearanceBuilder` directly into Shared, without
+  constructing a legacy document or GLB. Handles close before return; lazy output
+  retains owned geometry and images. Original ID-only ambiguity behavior remains.
+  Full levels and skies still call the existing assembler with their entity,
+  sprite, sky, layer, story and warning behavior; this does not complete their
+  direct preparation migration.
+- `LevelsTab` adopts this preparation and exact ordinal, keeps the source/request
+  guards and same-source camera restoration, and copies `--shape-ordinal` capture
+  commands. `NativeModelPresenter` now accepts shared scenes with the same camera,
+  walk-height and optional map context as legacy scenes. Native resource failures
+  remain visible; explicit capability rejection can use the retained compatibility
+  path. Scene diagnostics identify the actual producer instead of claiming every
+  direct model passed through GLB import.
+- Focused source tests cover duplicate occurrence selection, original catalog
+  order after sorting, geometry/texture ownership, collision visibility,
+  cancellation and the retained whole-level route. They have **not run**.
+
+**Next acceptance, once memory permits:** one current-source portable build
+`LevelsPropBuild01`, focused `LevelsPropTests01` (LevelPreviewPreparationTests,
+LevelBrowserCatalogTests, OmSceneSourceTests and OmtModelAppearanceBuilderTests),
+then the three Granny 2 classes with explicit corpus cases as
+`Gr2AppearanceFinalTests02`. Build Windows once as `LevelsPropGuiBuild01`, then
+capture Granny2Idle using that exact new source/build receipt. These replace the
+unstarted ba2abd6 build/capture commands below; completed historical receipts stay
+unchanged. Actual Levels GUI selection, collision recomposition, camera retention,
+source replacement and native failure retirement remain unverified. No milestone,
+application migration or release gate is complete. Shared runtime/API and BMT
+source/index/branch/pin are untouched.
+
+## Incoming Shared task: Blender bind rounding
+
+Bethesda's September 24 ~07:45 mailbox update reports 2,255 skinned files and
+90,509 bone transforms, with all rotation Gram deviations below 1e-5. Its probe
+is at `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/TestOutput/bind-orthonormality-20260924/`.
+This exposes an overly broad Degraded classification worth repairing; it does
+not yet prove a positional error bound or distinguish rounding from small
+authored scale/shear. No Blender source was changed in this checkpoint.
+
+Source review identifies the next implementation: an explicit Approximated
+projection with matching C#/Python math, exact original inverse-bind retention,
+child/helper compensation, and the actual weighted rest-world error in meters.
+Changing `RigidTolerance` alone would promote cases to Exact without implementing
+that projection. The current importer retains `IB * R` as a helper; existing
+`BlendBindAnalysis.MaximumResidual` measures a different reconstruction. The
+proposed per-influence bound requires unchanged nonnegative normalized weights
+and rigid complete world transforms; Shared allows broader weights and parent
+transforms. Unbounded/out-of-budget cases stay Degraded, and posed guarantees
+require those additional bounds. Real saved-file/depsgraph readback remains
+necessary. This is follow-up to the existing row-6/cut-1a fidelity work, not a new
+program. Foundation owns the Shared change; BMT should retain original reader
+binds rather than normalize them to accommodate the writer.
+
+## Pending acceptance: direct Granny 2 prepared appearance
+
+The Granny 2 source checkpoint is **ba2abd6**. This slice begins at **49d00a0**
 over **4908ed8**, with corrections **8b24b6f** and exact Shared **71ad042**
 unchanged. Portable Release and affected portable checks have passed at the
 receipts below; corrected corpus, final Windows and native capture acceptance

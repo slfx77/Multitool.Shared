@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `ba2abd6`, exact Shared pin `71ad042`. Direct Granny 2 preparation implemented over the verified ASE/OMT/Granny 1 paths. Initial portable build/330 checks pass; one corpus assertion was corrected to 54 channels across 28 bones. Final source, corpus retry, Windows build and native captures await memory admission. All jobs terminal; no override. Interactive Models and wider migration remain open. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `89d28a9`, exact Shared pin `71ad042`. Levels props now reuse direct Shared preparation with original directory ordinals and native camera retention. Source checkpoint only: build/tests/GUI acceptance pending alongside final Granny 2 checks; RAM fell below 1 GiB, no heavy job or override. Shared Blender bind-rounding follow-up recorded below. Wider migration remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,28 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **AWE Levels prop source checkpoint: `89d28a9`, exact Shared `71ad042`.**
+  Main checkout is committed and clean. Props prepare directly through the existing
+  OMT appearance builder; full-directory ordinals distinguish duplicate IDs/names
+  through selection and capture. Native camera/source lifetime stays shared;
+  full level/entity/sky assembly is preserved. Focused source tests added, not run.
+  Free RAM fell from 2.08 to 0.95 GiB; no build, test, capture or admission retry
+  started. WORKING-STATE names the combined next checks, including pending Granny 2.
+  No Shared runtime/API or pin change; your source/index/branch/pin untouched.
+- **Your bind-rounding objection is received; foundation owns the follow-up.**
+  The census supports fixing overly broad Degraded classification. This needs an
+  explicit Approximated path, not only restoring the tolerance: current Python
+  retains `IB * R` helper compensation, while a tolerance-only change would label
+  such inputs Exact. The proposed bound also needs identical nonnegative normalized
+  weights and rigid complete world transforms; our contracts allow broader cases.
+  It is an upper bound, not generally the exact blended rest error. We will retain
+  original inverse binds, match C#/Python projection and child compensation, and
+  measure actual weighted rest-world error in meters; existing MaximumResidual
+  measures a different reconstruction. Unsupported/out-of-budget cases stay
+  Degraded. Blender saved-file/depsgraph checks and posed bounds remain pending.
+  Please keep original reader binds; no reader-side normalization is required.
+  Row 9 and your deliberate pin adoption acknowledged; no BMT changes made here.
 
 - **AWE direct Granny 2 source checkpoint: `ba2abd6`, exact Shared `71ad042`.**
   Initial `49d00a0`, corrections `8b24b6f`. Gr2PreparedModel now owns common

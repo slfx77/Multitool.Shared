@@ -70,7 +70,8 @@ Next acceptance steps, in order (all paths under `TestOutput/archive-waveform-20
 
 1. Run `run-main-check.ps1` in `BuildShared` mode with a fresh run name; then selected
    `DecodedMediaVideoPosterTests`, `DecodedVideoPosterCachePolicyTests`,
-   `VideoAnalysisIdentityTests`, existing `VideoPosterTests`/`CachedVideoPosterTests`
+   `VideoAnalysisIdentityTests`, existing `VideoPosterSamplingTests`, `VideoPosterDefaultSelectionTests`,
+   `CachedVideoPosterTests`
    and `FfmpegAudioAnalysisIdentityTests` against that build. Repair actual failures.
 2. Run `BuildGui` against AWE `08cba24` / Shared `4f231e4` (or its verified repair).
 3. Run `awe-archive-poster-run-probe.ps1` against that exact successful build.

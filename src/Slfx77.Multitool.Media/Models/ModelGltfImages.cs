@@ -146,6 +146,13 @@ internal static class ModelGltfImages
                     descriptor = standard.Descriptor;
                     selection = "standard";
                 }
+                if (!IsContainer(payload.Container, "png") && !IsContainer(payload.Container, "dds") &&
+                    !IsContainer(payload.Container, "tga") && source.Derivation?.Payload is { } recovery)
+                {
+                    payload = recovery;
+                    descriptor = source.Derivation.Descriptor!;
+                    selection = "recovery";
+                }
                 ValidateSurfaceDomain(source.Descriptor);
                 ValidateAlpha(source.Descriptor);
             }
@@ -155,7 +162,7 @@ internal static class ModelGltfImages
         var container = payload?.Container ?? "PNG";
         var recipe = IsContainer(container, "png") ? "png-copy" : IsContainer(container, "dds")
             ? "dds-to-png" : IsContainer(container, "tga") ? "tga-to-png" :
-                throw new NotSupportedException("The image has no supported original or declared lossless PNG/DDS representation.");
+                throw new NotSupportedException("The image has no supported original, lossless standard or explicit produced PNG/DDS/TGA representation.");
         DdsImageInfo? dds = null;
         string? pixelLimitationCode = null;
         (int Width, int Height) dimensions;
@@ -201,12 +208,15 @@ internal static class ModelGltfImages
         if (selection == "standard")
             rows.Add(Row(index, "representation", ModelFidelityOutcome.Converted, "image.reader-lossless-standard",
                 "The reader supplied a lossless standard representation. Its encoded structure and known dimensions were checked; the reader owns equivalence with the original payload."));
-        if (selection == "derived")
+        if (selection is "derived" or "recovery")
             rows.Add(Row(index, "derivation", ModelFidelityOutcome.Degraded, "image.produced-payload",
                 "Uses an explicit produced payload with no established equivalence bound to original content. " +
                 "Recipe: " + Bounded(source!.Derivation!.Recipe, 512) + ". Reason: " + Bounded(source.Derivation.Reason, 1024) +
                 ". Original SHA-256: " + (source.Original?.Sha256 ?? "absent") + ". Selected SHA-256: " + payload!.Sha256 +
                 ". Recipe names and diagnostic recovery counters are provenance, not executable or losslessness evidence."));
+        if (selection == "recovery")
+            rows.Add(Row(index, "recovery/diagnostics", ModelFidelityOutcome.Degraded, "image.reader-recovery",
+                ModelGltfRecoveryDiagnostics.Describe(source!.Derivation!, cancellationToken)));
         if (image.MipLevels.Count > 0 || source?.Descriptor.MipLevels.Any(mip => mip.Level > 0) == true ||
             descriptor?.MipLevels.Any(mip => mip.Level > 0) == true || dds?.DeclaredMipCount > 1)
             rows.Add(Row(index, "mips", ModelFidelityOutcome.Degraded, "image.lower-mips-omitted",

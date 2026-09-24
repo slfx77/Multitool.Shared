@@ -25,7 +25,47 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: exact model JSON dump
+## Current implementation: shared portrait anatomy and AWE bindings
+
+Shared **e0379b3** extracts `Core/Presentation/PortraitAnatomyBinding`: explicit
+source node identities, posed face-center/axes measurement, bounded region copying
+and replacement-document checks. Application names and rig profiles stay in adapters.
+AWE main **0f9545e** pins exactly **e0379b3** and adopts the implementation for
+Granny 1 plus the measured Granny 2 Biologist/Winthorp profile. Authored GR2 palette
+names now survive native normalization; legacy GLB metadata remains unchanged.
+
+The gallery and additive `capture --portrait` use `ModelPortraitCapture` for the
+same transparent native face crop. Unsupported gallery models retain the labeled
+full-model fallback; explicit portrait captures require supported anatomy and native
+rendering. Rest/explicit clip/verified idle remain distinct. Recipe v13 invalidates
+old crops. See AWE `docs/granny-portrait-bindings.md` for the measured profile and
+limitations. This does not establish complete Granny 2 actor coverage.
+
+**Verified:** Shared Core Release passes at **e0379b3**, 44 warnings and zero errors,
+with no new warning relative to the previous 44-warning build. Receipt:
+`PortraitAnatomyCoreBuild01` under `TestOutput/archive-waveform-20260914`.
+`PortraitAnatomyCoreTests01` timed out at the default 4 GiB admission gate before
+any test executed. `AwtGrannyPortraitBuild01` also timed out at admission before
+compilation (AWE **0f9545e**, clean tree). Both waited 120 seconds at the unchanged
+4 GiB gate; all root process handles are terminal.
+Focused portable tests, Windows GUI build, and native portrait images are **not yet
+verified** at this source. Previous dump/whole-actor capture evidence below belongs
+to the earlier commits and does not validate this change.
+
+**Current files:** Shared `Presentation/PortraitAnatomyBinding` and its Core tests;
+AWE `Gr2ModelBuilder`, `ModelRigPreparation`, `ModelNeutralSceneAdapter`,
+`Gr2ModelAppearanceBuilder`, `GrnPortraitBinding`, new `Gr2PortraitBinding` and
+`ModelPortraitBinding`, `ModelThumbnailSource`, new `ModelPortraitCapture`,
+`NativeCapture`, `CaptureCommand`, three focused test files and the binding note.
+All implementation is committed in canonical Shared and AWE main; other consumers
+and peer files are untouched. No heavy checks may bypass the existing memory gate.
+
+Next acceptance: focused Shared portrait tests; AWE portable build and affected
+portrait/capture/GR2 metadata plus existing GR1 corpus tests; Windows GUI build;
+actual native portrait captures using the same gallery recipe. Continue remaining
+Models/Levels work after this slice. M1–M6 and TB1–TB6 remain incomplete.
+
+## Previous increment: exact model JSON dump
 
 Shared **3969790** (feature **ac54f37**) implements `Core/Models/Inspection/Dump`: source-generated
 serialization, explicit exact-payload converters, bounded output and the existing
@@ -80,8 +120,8 @@ five serializer test/helper files, operation test/helper and the Media trimmed-h
 case; AWE `ModelDumpCommand`, registration, `ModelWorkflow`, command/workflow tests,
 README and `docs/model-dump-workflow.md`. All source claims are released.
 
-Next: Granny 2 face binding and portrait framing, followed by the remaining
-Models/Levels interaction and fidelity gates in the application workflow.
+The next portrait increment is recorded above; the remaining Models/Levels
+interaction and fidelity gates remain in the application workflow.
 Do not repeat the passing scoped portable checks without a relevant source change.
 No push, new checkout, backup or corpus cleanup. All six milestones and TB1â€“TB6
 remain active; exact serialization does not establish reader or rendering fidelity.

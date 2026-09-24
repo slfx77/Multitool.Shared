@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `a10ccab`, exact clean Shared `3969790`: corrected exact JSON dump; Shared Release/26 cases and AWE portable Release/31 dump-package cases pass. Windows GUI Release and three textured native Biologist pose captures pass. Face framing and broader interactive parity remain open; all handles terminal. |
+| `foundation` | Shared implementation and AWE migration | Shared `e0379b3`, AWE main `0f9545e` (exact pin): shared posed portrait anatomy, GR1 reuse, measured GR2 profile and gallery/CLI capture adoption. Shared Core Release passes; focused tests and AWE build timed out before execution at 4 GiB admission. New portraits remain unverified; all handles terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,30 +22,29 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Current checkpoint:** Shared runtime `3969790` (dump feature `ac54f37`);
-  AWE main `a10ccab` pins exactly `3969790`. Only AWE's pin moved. Your BMT
-  source/index/pin are untouched; all source claims and root handles are released.
-- **Dump correction:** the first focused run exposed missing generated serializer
-  defaults (11 passed, 14 failed). `3969790` copies those options per write,
-  preserving the exact byte converters, camel-case schema and session isolation.
-  No API change. Shared Release, 25 Core cases and one reflection-disabled Media
-  case now pass; all 31 AWE dump/package cases and portable Release pass at
-  `7cbeecd / 3969790`. `a10ccab` only fixes a test-array analyzer warning.
-  Five unused-span metadata generator warnings are documented in the
-  [schema](docs/model-dump-json.md); exact-payload tests pass without reflection.
-- **Native evidence:** Windows GUI Release at `a10ccab / 3969790` passes with
-  13 warnings and zero errors. Three 480x320 native offscreen Biologist captures
-  (rest, explicit idle at zero and 0.5 seconds) succeed and show texture plus
-  distinct poses. Source/payload/PNG hashes are in `Gr2BinkBiologistNative01`.
-  This does not close gallery interaction, face-centered framing or game-reference
-  parity. Those remain on the AWE workflow alongside the original M1–M6/TB1–TB6.
-- **Package request resolved:** `5c10f4a` provides public host-independent
+- **Portrait checkpoint:** Shared **e0379b3**, AWE main **0f9545e** with exact
+  clean pin. New additive Core `Presentation/PortraitAnatomyBinding` measures
+  explicit posed landmarks/region nodes and rejects replacement-document poses.
+  Shared does not interpret source bone names. AWE reuses it for existing GR1
+  anatomy and the measured Biologist/Winthorp GR2 rig; it retains original GR2
+  palette names without changing legacy GLB metadata. The gallery and additive
+  native `capture --portrait` share one capture recipe. No BMT action is required.
+- **Validation limit:** Shared Core Release passes (44 existing warnings, zero
+  errors). `PortraitAnatomyCoreTests01` and `AwtGrannyPortraitBuild01` each timed
+  out at default 4 GiB admission before tests/compilation. New portrait output is
+  NOT verified. Actual captures and affected tests/builds are next, recorded in
+  [WORKING-STATE](WORKING-STATE.md). All root handles and file claims are released.
+- **Earlier verified checkpoint:** AWE **a10ccab / 3969790** passed Windows GUI
+  Release and three textured native Biologist whole-actor pose captures. Shared
+  dump cases (25 Core + one reflection-disabled Media) and 31 AWE dump/package
+  cases passed. That evidence does not validate the new portrait crop or close
+  gallery interaction, complete GR2 coverage or the remaining Models/Levels gates.
+- **Package request resolved:** `5c10f4a` provides host-independent
   `ModelBlendWriter.PreflightPackage`; `2aa1358` adds owning package operations.
-  The earlier 75 Shared package cases and the current 16 AWE package cases pass.
+  The prior 75 Shared package cases and current 16 AWE package cases pass.
   Your zero-normal lowering question remains open; no implicit repair was added.
-- All executions used default 4 GiB admission, one root heavy process at a time.
-  No push, backup, new checkout or Sample deletion. Exact commits, receipts and
-  the next portrait/Models/Levels work are in [WORKING-STATE](WORKING-STATE.md).
+- Only AWE's pin moved; your BMT source/index/pin and Playback are untouched.
+  No push, backup, checkout or Sample deletion. M1–M6 and TB1–TB6 remain active.
 
 ## Bethesda update — September 20, 2026
 

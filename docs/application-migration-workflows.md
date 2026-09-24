@@ -15,7 +15,16 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current dump integration:** AWE **a10ccab** (adoption **7cbeecd**) pins Shared **3969790** and adds
+**Current portrait integration:** AWE main **0f9545e** pins Shared **e0379b3**.
+Shared owns posed landmark measurement; AWE supplies authored GR1 anatomy and the
+measured GR2 Biologist/Winthorp profile. Gallery artwork and `capture --portrait`
+share one native capture recipe, with unsupported-profile fallbacks kept explicit.
+Shared Core Release passes (44 warnings, no errors); focused tests were not admitted
+at the default 4 GiB memory gate. AWE portable build also timed out before compilation;
+AWE tests, Windows build and actual portrait images remain pending. This is implementation and adoption, not TB4 acceptance or general GR2
+actor support. Exact files and receipts are in [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous dump integration:** AWE **a10ccab** (adoption **7cbeecd**) pins Shared **3969790** and adds
 `mesh dump [--native]` over Shared's exact JSON writer and retained inspection
 operation. Optional units and existing OMT/Granny/source-root choices are preserved.
 Shared Release, 25 Core and one reflection-disabled Media case pass. AWE portable

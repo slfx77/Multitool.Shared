@@ -45,7 +45,7 @@ public sealed class SceneImage
     public int ByteLength => _content.Length;
     /// <summary>Provides a borrowed read-only view of legacy encoded bytes for bounded metadata inspection.</summary>
     /// <remarks>Source-form images expose an empty span; their encoded content belongs to <see cref="Source"/>.</remarks>
-    internal ReadOnlySpan<byte> LegacyContent => _content;
+    public ReadOnlySpan<byte> LegacyContent => _content;
     /// <summary>The exact encoded source form, or null for the existing PNG constructor.</summary>
     public SceneImageSource? Source { get; }
     /// <summary>Authored lower levels, excluding level zero, in decreasing dimension order.</summary>

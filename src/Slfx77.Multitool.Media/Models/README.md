@@ -1,5 +1,40 @@
 # glTF intermediate boundary
 
+The internal `ModelGltf*` components prepare the exact `ModelDocument` source
+form for the model writer. They are separate from the legacy builder entry point:
+
+- `ModelGltfCoordinates` plans output scale and coordinate parents while preserving
+  original node indices and separate scene membership.
+- `ModelGltfPrimitives` composes geometry and explicit primary-color preparation.
+  `Plan` reads source values without allocating output geometry. `Apply` preserves
+  vertex order, triangles, UV sets, tangents and every skin influence, measures
+  normalization/morph error, and clears source-only declarations from the derived
+  primitive. The source document remains unchanged.
+- `ScenePrimitive.PrimaryColorAttributeIndex` identifies an exact source stream;
+  duplicate names and semantic labels do not choose it. sRGB RGB becomes linear
+  FLOAT color, with alpha unchanged. Storage conversion and material-dependent
+  shading fidelity have separate rows; the latter remains pending until measured.
+- `ModelGltfImages` admits original PNG, supported DDS/TGA and explicit standard
+  or produced payloads. PNG preservation keeps the encoded bytes. DDS/TGA pixel
+  preparation is separate from encoding so material work can reuse decoded data.
+  Unsupported layouts, precision or display rules do not produce placeholder
+  images. Normal-Z reconstruction uses its typed source declaration and records
+  measured quantization error. Produced payloads do not establish equivalence
+  to the original, and omitted authored mips have no assumed regeneration bound.
+- `ModelGltfNormalMaps` flips declared negative green and packs an explicitly
+  selected scalar companion into alpha. Both images must have equal dimensions
+  and the same sampler, effective UV set and transform. Inputs are data samples,
+  with no color transfer. The caller must bind the result to both the normal and
+  specular slots; channel packing alone does not implement that material wiring.
+
+Preparation budgets include retained inputs and simultaneous output buffers;
+the operation's memory gate still covers the surrounding process. Cancellation
+returns no partial prepared result. These components do not yet form a registered
+`ModelGlbWriter`: material/layer/animation admission, output carriers, complete
+fidelity resolution and actual consumer integration remain outstanding. The
+public `SceneGltfBuilder.Build` behavior remains unchanged. Current source and
+verification are recorded in [WORKING-STATE.md](../../../WORKING-STATE.md).
+
 `GltfDocument` retains an application-assembled SharpGLTF `ModelRoot`, source
 labels, and the rendering intent already applied by its adapter. `GltfExporter`
 owns final GLB encoding, stream ownership, cancellation checks and atomic file

@@ -1,0 +1,167 @@
+using System.Buffers.Binary;
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Lowers an explicitly identified primary source color stream into glTF linear FLOAT colors.</summary>
+internal static class ModelGltfVertexColors
+{
+    /// <summary>The fixed bound on one newly allocated vertex-major Vector4 color array.</summary>
+    internal const long MaximumColorBytes = 256L * 1024 * 1024;
+    /// <summary>The stable storage feature identity, independent of the selected attribute's source label.</summary>
+    internal const string StorageFeatureId = "vertex-colors/storage";
+    /// <summary>The separate shading feature that requires material and decoded texture evidence.</summary>
+    internal const string ShadingFeatureId = "vertex-colors/shading";
+
+    /// <summary>Admits exact stream identity, representation, color space and visible values without allocating output colors.</summary>
+    /// <param name="primitive">The retained immutable source geometry; no input is modified.</param>
+    /// <param name="meshIndex">The exact containing mesh index for fidelity identity.</param>
+    /// <param name="primitiveIndex">The primitive's exact ordinal within that mesh.</param>
+    /// <param name="cancellationToken">Cancels metadata checks and visible tuple traversal.</param>
+    /// <returns>Storage admission and a separate pending shading row, with Colors always null.</returns>
+    /// <exception cref="ArgumentNullException">The primitive is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A fidelity identity index is negative.</exception>
+    /// <exception cref="OperationCanceledException">Planning is canceled.</exception>
+    /// <remarks>Only explicit vertex or point mappings are interpreted. Unknown space and out-of-range samples
+    /// return limitations instead of guessing, clamping or claiming exact fidelity. Metadata planning reads raw
+    /// components but performs no image decoding or proportional output allocation.</remarks>
+    internal static ModelGltfVertexColorResult Plan(ScenePrimitive primitive, int meshIndex, int primitiveIndex,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(primitive);
+        ArgumentOutOfRangeException.ThrowIfNegative(meshIndex);
+        ArgumentOutOfRangeException.ThrowIfNegative(primitiveIndex);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (primitive.PrimaryColorAttributeIndex is not { } index)
+            return new(null, null, primitive.ColorEncoding, null, null, null);
+        var target = new SceneElementRef(SceneElementKind.Primitive, meshIndex, primitiveIndex);
+        if (index < 0 || index >= primitive.Attributes.Count)
+            return Unsupported(index, target, "colors.attribute-index", "The primary color attribute index is outside the retained attribute list.");
+        var stream = primitive.Attributes[index];
+        var pointDomain = stream.Domain == SceneAttributeDomain.Point;
+        if (stream.Domain != SceneAttributeDomain.Vertex && !pointDomain)
+            return Unsupported(index, target, "colors.attribute-domain", "Primary colors require a vertex or explicitly mapped point domain.");
+        if (pointDomain && (primitive.PointIndices is null || primitive.PointIndices.Values.Count != primitive.Vertices.Count) ||
+            stream.Count != (pointDomain ? primitive.PointIndices?.PointCount : primitive.Vertices.Count))
+            return Unsupported(index, target, "colors.attribute-count", "The primary color tuples do not match the explicit source element domain.");
+        if (stream.Components is not (3 or 4) || stream.ComponentType != SceneAttributeComponentType.Float32 &&
+            (stream.ComponentType == SceneAttributeComponentType.Float64 || !stream.Normalized))
+            return Unsupported(index, target, "colors.attribute-storage", "Primary colors require RGB/RGBA Float32 or normalized integer storage.");
+        if (stream.ColorSpace == SceneColorSpace.Unknown)
+            return Unsupported(index, target, "colors.space-unknown", "The primary color stream has no declared transfer function; linear or sRGB interpretation cannot be inferred.");
+        if ((long)primitive.Vertices.Count * 16 > MaximumColorBytes)
+            return Unsupported(index, target, "colors.output-budget", "The primary color output exceeds its 256 MiB per-primitive color-array budget.");
+        for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var tuple = pointDomain ? primitive.PointIndices!.Values[vertex] : vertex;
+            var color = ReadColor(stream, tuple);
+            if (!UnitColor(color))
+                return Unsupported(index, target, "colors.out-of-range", "A visible primary color component is non-finite or outside [0,1]; no clamping is performed.");
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        var description = FormattableString.Invariant($"Attribute {index}, {stream.Domain} domain, {stream.ComponentType}, {stream.ColorSpace} space ({stream.ColorSpaceProvenance} provenance). ") +
+            (stream.ColorSpace == SceneColorSpace.Srgb
+                ? "RGB uses the sRGB EOTF and float32 storage; alpha is unchanged. Integer normalization and float32 rounding are explicit representation conversions."
+                : "Declared linear RGB and unchanged alpha use float32 storage; normalized integers are converted without interpreting them as sRGB.");
+        var storage = new ModelFidelityRow(target, StorageFeatureId, ModelFidelityOutcome.Converted,
+            stream.ColorSpace == SceneColorSpace.Srgb ? "colors.srgb-float32" : "colors.linear-float32", description);
+        return new(index, null, SceneColorEncoding.FloatingPoint, null, storage, PendingShading(target));
+    }
+
+    /// <summary>Produces owned vertex-major linear FLOAT colors from an admitted explicitly selected source stream.</summary>
+    /// <param name="primitive">The retained source primitive, including exact point mapping when applicable.</param>
+    /// <param name="meshIndex">The containing mesh's exact fidelity index.</param>
+    /// <param name="primitiveIndex">The primitive's exact fidelity index.</param>
+    /// <param name="cancellationToken">Cancels admission, allocation preparation and each emitted vertex.</param>
+    /// <returns>The same independent storage/shading evidence as Plan, with applied colors only for supported explicit selection.</returns>
+    /// <exception cref="ArgumentNullException">The primitive is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A fidelity identity index is negative.</exception>
+    /// <exception cref="OperationCanceledException">Conversion is canceled; no partially filled color array is returned.</exception>
+    /// <remarks>No source geometry or attribute bytes are changed. The caller must clear the consumed primary-stream
+    /// binding when composing lowered geometry; successful storage conversion does not resolve the pending shading row.</remarks>
+    internal static ModelGltfVertexColorResult Apply(ScenePrimitive primitive, int meshIndex, int primitiveIndex,
+        CancellationToken cancellationToken = default)
+    {
+        var plan = Plan(primitive, meshIndex, primitiveIndex, cancellationToken);
+        if (!plan.IsSupported || plan.SourceAttributeIndex is not { } index) return plan;
+        cancellationToken.ThrowIfCancellationRequested();
+        var stream = primitive.Attributes[index];
+        var colors = new Vector4[primitive.Vertices.Count];
+        for (var vertex = 0; vertex < colors.Length; vertex++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var tuple = stream.Domain == SceneAttributeDomain.Point ? primitive.PointIndices!.Values[vertex] : vertex;
+            var color = ReadColor(stream, tuple);
+            colors[vertex] = stream.ColorSpace == SceneColorSpace.Srgb
+                ? new Vector4(ToLinear(color.X), ToLinear(color.Y), ToLinear(color.Z), color.W)
+                : color;
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(index, colors, plan.ColorEncoding, null, plan.StorageFidelity, plan.ShadingFidelity);
+    }
+
+    /// <summary>Builds an explicit storage limitation while preserving separate unresolved shading evidence.</summary>
+    /// <param name="index">The selected source attribute ordinal, including a malformed ordinal when reporting its limitation.</param>
+    /// <param name="target">The exact primitive identity.</param>
+    /// <param name="code">The invariant storage-admission reason.</param>
+    /// <param name="description">The concrete unsupported interpretation.</param>
+    /// <returns>A result with no output colors and no permission to apply a guessed fallback.</returns>
+    private static ModelGltfVertexColorResult Unsupported(int index, SceneElementRef target, string code, string description) =>
+        new(index, null, SceneColorEncoding.FloatingPoint, code,
+            new(target, StorageFeatureId, ModelFidelityOutcome.Degraded, code, description), PendingShading(target));
+
+    /// <summary>Names the independent material/texture measurement that storage conversion cannot establish.</summary>
+    /// <param name="target">The exact primitive identity.</param>
+    /// <returns>A pending row with no assumed approximation bound.</returns>
+    private static ModelFidelityRow PendingShading(SceneElementRef target) =>
+        new(target, ShadingFeatureId, null, "colors.shading-pending",
+            "The source-space multiplication discrepancy requires the applicable material and decoded texture values; storage conversion does not establish a shading bound.");
+
+    /// <summary>Reads one RGB/RGBA tuple using explicit scalar encoding, leaving absent alpha opaque.</summary>
+    /// <param name="stream">The admitted RGB/RGBA source stream.</param>
+    /// <param name="tuple">The exact source element ordinal.</param>
+    /// <returns>Normalized source-space color components; no transfer function has been applied.</returns>
+    private static Vector4 ReadColor(SceneAttributeStream stream, int tuple)
+    {
+        var bytes = stream.GetTupleBytes(tuple);
+        var size = stream.ComponentByteSize;
+        return new(ReadComponent(bytes, stream.ComponentType), ReadComponent(bytes[size..], stream.ComponentType),
+            ReadComponent(bytes[(size * 2)..], stream.ComponentType),
+            stream.Components == 4 ? ReadComponent(bytes[(size * 3)..], stream.ComponentType) : 1);
+    }
+
+    /// <summary>Normalizes an explicitly admitted integer or retains a Float32 sample without guessing from source labels.</summary>
+    /// <param name="bytes">The little-endian component bytes at the beginning of a tuple slice.</param>
+    /// <param name="type">The admitted exact scalar type.</param>
+    /// <returns>The float32 normalized source-space sample; signed negatives remain negative for range admission.</returns>
+    /// <exception cref="InvalidDataException">An unadmitted scalar type reaches this internal conversion.</exception>
+    private static float ReadComponent(ReadOnlySpan<byte> bytes, SceneAttributeComponentType type) => type switch
+    {
+        SceneAttributeComponentType.Int8 => (float)Math.Max(unchecked((sbyte)bytes[0]) / 127d, -1),
+        SceneAttributeComponentType.UInt8 => bytes[0] / 255f,
+        SceneAttributeComponentType.Int16 => (float)Math.Max(BinaryPrimitives.ReadInt16LittleEndian(bytes) / 32767d, -1),
+        SceneAttributeComponentType.UInt16 => BinaryPrimitives.ReadUInt16LittleEndian(bytes) / 65535f,
+        SceneAttributeComponentType.Int32 => (float)Math.Max(BinaryPrimitives.ReadInt32LittleEndian(bytes) / (double)int.MaxValue, -1),
+        SceneAttributeComponentType.UInt32 => (float)(BinaryPrimitives.ReadUInt32LittleEndian(bytes) / (double)uint.MaxValue),
+        SceneAttributeComponentType.Int64 => (float)Math.Max(BinaryPrimitives.ReadInt64LittleEndian(bytes) / (double)long.MaxValue, -1),
+        SceneAttributeComponentType.UInt64 => (float)(BinaryPrimitives.ReadUInt64LittleEndian(bytes) / (double)ulong.MaxValue),
+        SceneAttributeComponentType.Float32 => BinaryPrimitives.ReadSingleLittleEndian(bytes),
+        _ => throw new InvalidDataException("The primary color scalar type was not admitted.")
+    };
+
+    /// <summary>Checks glTF's finite unit-range component requirement without clamping source values.</summary>
+    /// <param name="color">The normalized source-space tuple.</param>
+    /// <returns>True when every RGBA component is finite and within [0,1].</returns>
+    private static bool UnitColor(Vector4 color) =>
+        float.IsFinite(color.X) && color.X is >= 0 and <= 1 && float.IsFinite(color.Y) && color.Y is >= 0 and <= 1 &&
+        float.IsFinite(color.Z) && color.Z is >= 0 and <= 1 && float.IsFinite(color.W) && color.W is >= 0 and <= 1;
+
+    /// <summary>Applies the standard sRGB electro-optical transfer function to one admitted unit-range color sample.</summary>
+    /// <param name="sample">The normalized source sRGB component; alpha never passes through this function.</param>
+    /// <returns>The linear float32 component after the linear toe or power branch.</returns>
+    private static float ToLinear(float sample) =>
+        (float)(sample <= 0.04045f ? sample / 12.92d : Math.Pow((sample + 0.055d) / 1.055d, 2.4d));
+}

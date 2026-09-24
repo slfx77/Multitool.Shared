@@ -117,6 +117,18 @@ public sealed class SceneAttributeStream
     /// <returns>A caller-owned little-endian copy, with no numeric conversions.</returns>
     public byte[] CopyContent() => (byte[])_data.Clone();
 
+    /// <summary>Returns one tuple's exact component bytes without cloning the stream or exposing its trailing padding.</summary>
+    /// <param name="tupleIndex">The zero-based tuple ordinal in this stream's declared element domain.</param>
+    /// <returns>A borrowed read-only view of the contiguous little-endian components, valid while this immutable stream is retained.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The tuple index is outside the retained tuple domain.</exception>
+    /// <remarks>The returned view carries raw storage only; normalized interpretation and color-space conversion remain explicit consumers' work.</remarks>
+    public ReadOnlySpan<byte> GetTupleBytes(int tupleIndex)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(tupleIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(tupleIndex, Count);
+        return _data.AsSpan(tupleIndex * ByteStride, Components * ComponentByteSize);
+    }
+
     /// <summary>Writes the owned source bytes without cloning them or releasing the caller's output.</summary>
     /// <param name="destination">The borrowed writable stream.</param>
     /// <param name="cancellationToken">Cancels before or during the asynchronous destination write.</param>

@@ -1,0 +1,399 @@
+// SPDX-License-Identifier: 0BSD
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Lowers source primitive geometry without welding, pruning influences, or guessing attribute semantics.</summary>
+/// <remarks>Callers perform document structural validation and separately lower primary colors and materials.
+/// Planning scans input with bounded evidence storage and creates no output geometry buffers.</remarks>
+internal static class ModelGltfGeometry
+{
+    private const double MaximumNormalDegrees = 0.1;
+    private const double MaximumWeightSumError = 1.0 / 255;
+    private const double MaximumPositionMeters = 0.0005;
+    private const double MaximumMorphUlp = 0.5;
+    private const int MaximumRows = 65536;
+
+    /// <summary>Measures conversion and omissions without allocating lowered vertices, weights, or morph arrays.</summary>
+    /// <param name="primitive">The immutable, structurally validated source primitive.</param>
+    /// <param name="primitiveTarget">The exact mesh and primitive indices in the original document.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier, including requested scale.</param>
+    /// <param name="cancellationToken">Cancels input scans and prevents publishing partial evidence.</param>
+    /// <returns>Bounded rows, including explicit unsupported cases that Apply rejects.</returns>
+    /// <exception cref="ArgumentException">The target is not a primitive or scale is invalid.</exception>
+    /// <exception cref="InvalidDataException">Input shape or evidence count is invalid.</exception>
+    internal static IReadOnlyList<ModelFidelityRow> Plan(ScenePrimitive primitive, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, CancellationToken cancellationToken = default) =>
+        Evaluate(primitive, primitiveTarget, outputMetersPerUnit, false, cancellationToken, out _);
+
+    /// <summary>Creates a derived primitive while preserving source order, triangle indices, and all influence slots.</summary>
+    /// <param name="primitive">The immutable, structurally validated source primitive.</param>
+    /// <param name="primitiveTarget">The exact mesh and primitive indices in the original document.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier, including requested scale.</param>
+    /// <param name="cancellationToken">Cancels scans and derived buffer construction.</param>
+    /// <returns>Geometry and the same measured evidence produced by Plan.</returns>
+    /// <exception cref="InvalidDataException">Safe strict geometry cannot be produced without inventing source data.</exception>
+    internal static ModelGltfGeometryResult Apply(ScenePrimitive primitive, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, CancellationToken cancellationToken = default)
+    {
+        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, true, cancellationToken, out var lowered);
+        return new ModelGltfGeometryResult(lowered!, rows);
+    }
+
+    /// <summary>Uses identical arithmetic for planning and output and rejects unsupported output before returning it.</summary>
+    /// <param name="source">The source primitive.</param>
+    /// <param name="target">Its original indexed identity.</param>
+    /// <param name="scale">The output meters per input position unit.</param>
+    /// <param name="apply">Whether derived geometry storage is permitted.</param>
+    /// <param name="token">Cancellation for every bounded scan.</param>
+    /// <param name="lowered">The derived primitive only when application succeeds.</param>
+    /// <returns>A read-only, bounded row collection.</returns>
+    private static IReadOnlyList<ModelFidelityRow> Evaluate(ScenePrimitive source, SceneElementRef target,
+        double scale, bool apply, CancellationToken token, out ScenePrimitive? lowered)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(target);
+        if (target.Kind != SceneElementKind.Primitive)
+            throw new ArgumentException("Geometry fidelity requires an exact primitive target.", nameof(target));
+        if (!double.IsFinite(scale) || scale <= 0) throw new ArgumentOutOfRangeException(nameof(scale));
+        token.ThrowIfCancellationRequested();
+        if (16L + source.Attributes.Count + 3L * source.MorphTargets.Count > MaximumRows)
+            throw new InvalidDataException("Primitive geometry evidence exceeds the bounded fidelity row budget.");
+        if (source.Vertices.Count == 0 || source.Indices.Count == 0 || source.Indices.Count % 3 != 0)
+            throw new InvalidDataException("Geometry requires a nonempty vertex domain and complete triangle triples.");
+        var rows = new List<ModelFidelityRow>();
+        string? unsupported = null;
+        lowered = null;
+        var vertices = NormalizeNormals(source, target, rows, apply, token, ref unsupported, out var normalsChanged);
+        CheckTangents(source, target, rows, token, ref unsupported);
+        var influences = NormalizeWeights(source, target, rows, apply, token, ref unsupported);
+        var morphs = LowerMorphs(source, target, scale, rows, apply, normalsChanged, token, ref unsupported);
+        for (var index = 0; index < source.Indices.Count; index++)
+        {
+            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            if ((uint)source.Indices[index] >= (uint)source.Vertices.Count)
+                throw new InvalidDataException("A triangle index is outside its original vertex domain.");
+        }
+        rows.Add(new(target, "geometry/vertex-domain", ModelFidelityOutcome.Exact, "geometry.vertex-domain-preserved",
+            "Positions, vertex order, primary color values, UV0, and additional UV sets are retained without welding. Primary color interpretation is handled separately."));
+        rows.Add(new(target, "geometry/triangles", ModelFidelityOutcome.Exact, "geometry.reader-triangles-preserved",
+            "The reader-supplied triangle indices and their winding are retained exactly; this does not establish correspondence to source polygons."));
+        RecordOmissions(source, target, rows, token);
+        token.ThrowIfCancellationRequested();
+        if (apply)
+        {
+            if (unsupported is not null) throw new InvalidDataException(unsupported);
+            // The constructor defaults intentionally clear all source-only geometry declarations,
+            // including PrimaryColorAttributeIndex, while preserving normalized side channels.
+            lowered = new ScenePrimitive(source.Name, vertices ?? source.Vertices, source.Indices,
+                source.MaterialIndex, source.ColorEncoding, morphs ?? source.MorphTargets, extrasJson: null,
+                skinInfluences: influences, tangents: source.Tangents,
+                additionalTextureCoordinates: source.AdditionalTextureCoordinates, normalMode: source.NormalMode);
+            token.ThrowIfCancellationRequested();
+        }
+        return rows.AsReadOnly();
+    }
+
+    /// <summary>Normalizes nonunit directions using double arithmetic and measures the actual rounded direction.</summary>
+    /// <param name="source">The source primitive.</param>
+    /// <param name="target">Its exact identity.</param>
+    /// <param name="rows">Bounded evidence output.</param>
+    /// <param name="apply">Whether a changed vertex buffer may be allocated.</param>
+    /// <param name="token">Cancels the vertex scan.</param>
+    /// <param name="unsupported">Receives a reason when no source direction exists.</param>
+    /// <param name="changed">Whether any nonunit vertex normal needs normalization.</param>
+    /// <returns>A derived buffer only when requested and changed.</returns>
+    private static SceneVertex[]? NormalizeNormals(ScenePrimitive source, SceneElementRef target,
+        List<ModelFidelityRow> rows, bool apply, CancellationToken token, ref string? unsupported, out bool changed)
+    {
+        SceneVertex[]? vertices = null;
+        changed = false;
+        var invalid = false;
+        double maximumDegrees = 0;
+        for (var index = 0; index < source.Vertices.Count; index++)
+        {
+            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            var vertex = source.Vertices[index];
+            if (!Finite(vertex.Position) || !Finite(vertex.Normal))
+                throw new InvalidDataException("Position and normal components must be finite.");
+            if (source.NormalMode == SceneNormalMode.Flat) continue;
+            var squared = LengthSquared(vertex.Normal);
+            if (squared == 0) { invalid = true; continue; }
+            if (squared == 1) continue;
+            changed = true;
+            var length = Math.Sqrt(squared);
+            var normal = new Vector3((float)(vertex.Normal.X / length),
+                (float)(vertex.Normal.Y / length), (float)(vertex.Normal.Z / length));
+            maximumDegrees = Math.Max(maximumDegrees, DirectionDegrees(vertex.Normal, normal));
+            if (apply)
+            {
+                vertices ??= source.Vertices.ToArray();
+                vertices[index] = vertex with { Normal = normal };
+            }
+        }
+        if (invalid)
+        {
+            unsupported ??= "Zero vertex normals have no direction; geometry lowering cannot invent one.";
+            rows.Add(new(target, "geometry/normals", ModelFidelityOutcome.Degraded, "geometry.normal-direction-absent",
+                "A zero vertex normal cannot be normalized without inventing a direction. Application is unsupported."));
+        }
+        else if (changed)
+            rows.Add(new(target, "geometry/normals", maximumDegrees <= MaximumNormalDegrees
+                    ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded,
+                "geometry.normals-normalized", "Nonunit normal lengths are removed; the maximum source-to-output direction change is measured after float32 rounding. Source shading may have depended on length.",
+                new("normal direction", "degrees", MaximumNormalDegrees, maximumDegrees)));
+        else
+            rows.Add(new(target, "geometry/normals", ModelFidelityOutcome.Exact, "geometry.normals-preserved",
+                source.NormalMode == SceneNormalMode.Flat
+                    ? "Flat normal mode is preserved; stored vertex normals are not interpreted as authored shading normals."
+                    : "Unit vertex normal components are retained exactly."));
+        return vertices;
+    }
+
+    /// <summary>Admits exact authored tangent bases and explicitly rejects bases that strict glTF cannot retain unchanged.</summary>
+    /// <param name="source">The source primitive.</param>
+    /// <param name="target">Its exact identity.</param>
+    /// <param name="rows">Bounded evidence output.</param>
+    /// <param name="token">Cancels tangent scanning.</param>
+    /// <param name="unsupported">Receives an unsupported basis reason.</param>
+    private static void CheckTangents(ScenePrimitive source, SceneElementRef target, List<ModelFidelityRow> rows,
+        CancellationToken token, ref string? unsupported)
+    {
+        if (source.Tangents is not { } tangents) return;
+        if (tangents.Values.Count != source.Vertices.Count)
+            throw new InvalidDataException("Tangent count must match the original vertex domain.");
+        var valid = true;
+        for (var index = 0; index < tangents.Values.Count; index++)
+        {
+            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            var value = tangents.Values[index];
+            var direction = new Vector3(value.X, value.Y, value.Z);
+            valid &= Finite(direction) && MathF.Abs(direction.LengthSquared() - 1) <= 0.0001f &&
+                value.W is 1f or -1f;
+        }
+        if (!valid) unsupported ??= "Nonunit tangent directions or absent handedness cannot be retained as a strict tangent basis.";
+        rows.Add(new(target, "geometry/tangents", valid ? ModelFidelityOutcome.Exact : ModelFidelityOutcome.Degraded,
+            valid ? "geometry.tangents-preserved" : "geometry.tangent-basis-unsupported",
+            valid ? "All authored tangent components and handedness signs are retained in vertex order."
+                : "A source tangent basis is nonunit, nonfinite, or lacks an exact handedness sign. No tangent direction or sign is invented; application is unsupported."));
+    }
+
+    /// <summary>Normalizes nonnegative sums without pruning slots or merging duplicate positive contributions.</summary>
+    /// <param name="source">The source primitive.</param>
+    /// <param name="target">Its exact identity.</param>
+    /// <param name="rows">Bounded evidence output.</param>
+    /// <param name="apply">Whether a normalized weight buffer may be allocated.</param>
+    /// <param name="token">Cancels every vertex and influence scan.</param>
+    /// <param name="unsupported">Receives a reason when preserving all slots cannot produce strict weights.</param>
+    /// <returns>The original immutable weights, or normalized weights when application was requested.</returns>
+    private static SceneSkinInfluences? NormalizeWeights(ScenePrimitive source, SceneElementRef target,
+        List<ModelFidelityRow> rows, bool apply, CancellationToken token, ref string? unsupported)
+    {
+        if (source.SkinInfluences is not { } skin) return null;
+        var stride = skin.InfluencesPerVertex;
+        if (stride <= 0 || (long)stride * source.Vertices.Count != skin.Weights.Count ||
+            skin.JointIndices.Count != skin.Weights.Count)
+            throw new InvalidDataException("Skin influence shape must match the exact vertex domain.");
+        float[]? weights = null;
+        var changed = false;
+        var invalid = false;
+        double maximumSumError = 0;
+        var positiveJoints = new HashSet<int>();
+        for (var vertex = 0; vertex < source.Vertices.Count; vertex++)
+        {
+            token.ThrowIfCancellationRequested();
+            positiveJoints.Clear();
+            var offset = vertex * stride;
+            double sum = 0;
+            var validVertex = true;
+            for (var slot = 0; slot < stride; slot++)
+            {
+                if ((slot & 1023) == 0) token.ThrowIfCancellationRequested();
+                var weight = skin.Weights[offset + slot];
+                var joint = skin.JointIndices[offset + slot];
+                validVertex &= float.IsFinite(weight) && weight >= 0 && joint >= 0 &&
+                    (weight <= 0 || positiveJoints.Add(joint));
+                sum += weight;
+            }
+            if (!validVertex || !double.IsFinite(sum) || sum <= 0) { invalid = true; continue; }
+            maximumSumError = Math.Max(maximumSumError, Math.Abs(sum - 1));
+            if (sum == 1) continue;
+            changed = true;
+            if (apply) weights ??= skin.Weights.ToArray();
+            for (var slot = 0; slot < stride; slot++)
+            {
+                if ((slot & 1023) == 0) token.ThrowIfCancellationRequested();
+                var weight = skin.Weights[offset + slot];
+                var normalized = (float)(weight / sum);
+                // Losing a positive influence to float32 underflow violates slot fidelity even if the sum remains valid.
+                if (weight > 0 && normalized == 0) invalid = true;
+                if (weights is not null) weights[offset + slot] = normalized;
+            }
+        }
+        if (invalid)
+        {
+            unsupported ??= "Weights contain signed, zero-sum, duplicate-positive, or unrepresentable contributions; no influences are fabricated or removed.";
+            rows.Add(new(target, "geometry/skin-weights", ModelFidelityOutcome.Degraded, "geometry.skin-weights-unsupported",
+                "Negative, nonfinite, zero-sum, duplicate-positive joint slots, invalid joints, or positive-weight underflow cannot be lowered while preserving every contribution. Application is unsupported."));
+        }
+        else
+            rows.Add(new(target, "geometry/skin-weights", !changed ? ModelFidelityOutcome.Exact :
+                    maximumSumError <= MaximumWeightSumError ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded,
+                changed ? "geometry.skin-weights-normalized" : "geometry.skin-weights-preserved",
+                "Every influence slot and joint index is preserved in its original order, including more than four slots. The measured error is the original per-vertex sum's distance from one, before normalization.",
+                new("original skin weight sum", "weight", MaximumWeightSumError, maximumSumError)));
+        return weights is null ? skin : new SceneSkinInfluences(stride, skin.JointIndices, weights);
+    }
+
+    /// <summary>Converts absolute target positions while measuring reconstructed output positions and preserving direction deltas.</summary>
+    /// <param name="source">The source primitive.</param>
+    /// <param name="target">Its original primitive identity.</param>
+    /// <param name="scale">Output meters per source unit.</param>
+    /// <param name="rows">Bounded evidence output.</param>
+    /// <param name="apply">Whether target buffers may be created.</param>
+    /// <param name="normalsChanged">Whether the base normal domain was normalized.</param>
+    /// <param name="token">Cancels every target and vertex scan.</param>
+    /// <param name="unsupported">Receives a reason when float32 deltas cannot be represented.</param>
+    /// <returns>Derived targets only when application was requested.</param>
+    private static SceneMorphTarget[]? LowerMorphs(ScenePrimitive source, SceneElementRef target, double scale,
+        List<ModelFidelityRow> rows, bool apply, bool normalsChanged, CancellationToken token, ref string? unsupported)
+    {
+        SceneMorphTarget[]? morphs = apply ? new SceneMorphTarget[source.MorphTargets.Count] : null;
+        for (var ordinal = 0; ordinal < source.MorphTargets.Count; ordinal++)
+        {
+            token.ThrowIfCancellationRequested();
+            var morph = source.MorphTargets[ordinal];
+            var identity = new SceneElementRef(SceneElementKind.MorphTarget, target.Index, target.PrimitiveIndex, ordinal);
+            if (normalsChanged && morph.NormalDeltas is not null)
+                rows.Add(new(identity, "geometry/morph-normal-deformation", ModelFidelityOutcome.Degraded,
+                    "geometry.normalized-base-morph-unbounded",
+                    "Relative normal deltas are retained exactly, but normalizing the base changes weighted normal deformation. An arbitrary animation-weight range has no established direction bound."));
+            if (morph.AbsolutePositions is not { } absolute)
+            {
+                rows.Add(new(identity, "geometry/morph-positions", ModelFidelityOutcome.Exact, "geometry.relative-morph-preserved",
+                    "Relative position, normal, and tangent deltas remain unchanged in their original vertex order."));
+                if (morphs is not null) morphs[ordinal] = morph;
+                continue;
+            }
+            if (absolute.Count != source.Vertices.Count || morph.PositionDeltas.Count != 0)
+                throw new InvalidDataException("Absolute morph positions require the complete vertex domain and no relative position domain.");
+            Vector3[]? deltas = apply ? new Vector3[absolute.Count] : null;
+            double maximumMeters = 0, maximumUlp = 0;
+            var exactInteger = true;
+            var valid = true;
+            for (var index = 0; index < absolute.Count; index++)
+            {
+                if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+                var basis = source.Vertices[index].Position;
+                var position = absolute[index];
+                if (!Finite(position)) throw new InvalidDataException("Absolute morph positions must be finite.");
+                var delta = new Vector3((float)((double)position.X - basis.X),
+                    (float)((double)position.Y - basis.Y), (float)((double)position.Z - basis.Z));
+                if (!Finite(delta)) { valid = false; continue; }
+                var reconstructed = basis + delta;
+                if (!Finite(reconstructed)) { valid = false; continue; }
+                var x = (double)reconstructed.X - position.X;
+                var y = (double)reconstructed.Y - position.Y;
+                var z = (double)reconstructed.Z - position.Z;
+                var meters = Math.Sqrt(x * x + y * y + z * z) * scale;
+                if (!double.IsFinite(meters)) { valid = false; continue; }
+                maximumMeters = Math.Max(maximumMeters, meters);
+                maximumUlp = Math.Max(maximumUlp, Math.Max(ComponentUlpError(position.X, reconstructed.X),
+                    Math.Max(ComponentUlpError(position.Y, reconstructed.Y), ComponentUlpError(position.Z, reconstructed.Z))));
+                exactInteger &= ExactIntegerDifference(basis.X, position.X, delta.X) &&
+                    ExactIntegerDifference(basis.Y, position.Y, delta.Y) && ExactIntegerDifference(basis.Z, position.Z, delta.Z);
+                if (deltas is not null) deltas[index] = delta;
+            }
+            if (!valid) unsupported ??= "Absolute morph positions require nonfinite float32 deltas or output errors; no replacement positions are invented.";
+            var within = valid && maximumMeters <= MaximumPositionMeters && maximumUlp <= MaximumMorphUlp;
+            var outcome = !within ? ModelFidelityOutcome.Degraded : exactInteger
+                ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Approximated;
+            rows.Add(new(identity, "geometry/morph-positions", outcome,
+                valid ? "geometry.absolute-morph-relative" : "geometry.absolute-morph-unrepresentable",
+                "Absolute positions become float32 relative deltas. The measured position error reconstructs base plus stored delta in float32 at unit morph weight, then applies output scale. Normal and tangent deltas remain exact; arbitrary combined morph weights are outside this bound.",
+                new("reconstructed morph position", "meters", MaximumPositionMeters, valid ? maximumMeters : null)));
+            rows.Add(new(identity, "geometry/morph-rounding", outcome,
+                valid ? "geometry.absolute-morph-rounding" : "geometry.absolute-morph-unrepresentable",
+                exactInteger && valid ? "Base and target components are exact integers below 2^24, stored subtraction is exact, and reconstruction is exact."
+                    : "The maximum component error is measured after float32 reconstruction in ULPs of the authored absolute component; a representable subtraction alone does not establish reconstruction fidelity.",
+                new("reconstructed morph component", "ulp", MaximumMorphUlp, valid ? maximumUlp : null)));
+            if (morphs is not null)
+                morphs[ordinal] = new SceneMorphTarget(morph.Name, deltas!, morph.NormalDeltas, morph.TangentDeltas);
+        }
+        return morphs;
+    }
+
+    /// <summary>Records source-only declarations that strict geometry cannot carry, without inventing polygon or attribute correspondence.</summary>
+    /// <param name="source">The source declarations.</param>
+    /// <param name="target">Their exact primitive identity.</param>
+    /// <param name="rows">Bounded evidence output.</param>
+    /// <param name="token">Cancels attribute enumeration.</param>
+    private static void RecordOmissions(ScenePrimitive source, SceneElementRef target, List<ModelFidelityRow> rows, CancellationToken token)
+    {
+        if (source.Faces is not null)
+            rows.Add(new(target, "geometry/source-faces", ModelFidelityOutcome.Dropped, "geometry.source-polygon-topology-omitted",
+                "Source polygon corner lists are not carried by the strict triangle primitive. Reader triangles are preserved, but their geometric correspondence to polygons is not established by the source contract."));
+        if (source.PointIndices is not null)
+            rows.Add(new(target, "geometry/source-points", ModelFidelityOutcome.Dropped, "geometry.source-point-domain-omitted",
+                "The original source point domain, including unused points and vertex-to-point identity, is omitted. Vertex positions and triangle indices are retained without welding or multiplying the source domain."));
+        for (var ordinal = 0; ordinal < source.Attributes.Count; ordinal++)
+        {
+            token.ThrowIfCancellationRequested();
+            rows.Add(new(target, $"geometry/source-attributes/{ordinal}", ModelFidelityOutcome.Dropped,
+                "geometry.source-attribute-storage-omitted",
+                "The original source attribute bytes, tuple domain, storage encoding, and declarations are omitted from the strict primitive. Names never overwrite normalized fields. A separately selected primary color attribute is interpreted by the color lowerer; other attribute semantics have no standard mapping here."));
+        }
+        if (source.Purpose != ScenePrimitivePurpose.Render)
+            rows.Add(new(target, "geometry/source-purpose", ModelFidelityOutcome.Dropped, "geometry.source-purpose-omitted",
+                "The source geometry purpose is omitted; no collision, shadow, occlusion, helper, or no-draw behavior is implemented by the strict render primitive. Writer admission must account for the original purpose."));
+        if (source.NormalProvenance is not null)
+            rows.Add(new(target, "geometry/source-normal-provenance", ModelFidelityOutcome.Dropped, "geometry.normal-provenance-omitted",
+                "The authored or derived normal provenance and derivation rule declaration are omitted from the strict primitive; conversion evidence separately describes the actual retained normals."));
+        if (source.ExtrasJson is not null)
+            rows.Add(new(target, "geometry/source-extras", ModelFidelityOutcome.Dropped, "geometry.arbitrary-extras-omitted",
+                "Arbitrary source extras are not copied into strict GLB geometry and are not treated as implementation of their possible semantics."));
+    }
+
+    /// <summary>Computes squared length in double precision without overflowing finite float32 components.</summary>
+    /// <param name="value">The source direction.</param>
+    /// <returns>The nonnegative squared length.</returns>
+    private static double LengthSquared(Vector3 value) => (double)value.X * value.X + (double)value.Y * value.Y + (double)value.Z * value.Z;
+
+    /// <summary>Measures the angle between source and rounded directions without interpreting vector lengths as direction changes.</summary>
+    /// <param name="source">A finite nonzero original direction.</param>
+    /// <param name="output">Its finite nonzero float32 normalization.</param>
+    /// <returns>The unsigned direction error in degrees.</returns>
+    private static double DirectionDegrees(Vector3 source, Vector3 output)
+    {
+        var dot = (double)source.X * output.X + (double)source.Y * output.Y + (double)source.Z * output.Z;
+        return Math.Acos(Math.Clamp(dot / Math.Sqrt(LengthSquared(source) * LengthSquared(output)), -1, 1)) * (180 / Math.PI);
+    }
+
+    /// <summary>Measures reconstruction error against adjacent finite float32 spacing on the side of the error.</summary>
+    /// <param name="source">The authored absolute component.</param>
+    /// <param name="reconstructed">The actual float32 base-plus-delta component.</param>
+    /// <returns>The measured nonnegative component error in source ULPs.</returns>
+    private static double ComponentUlpError(float source, float reconstructed)
+    {
+        if (source == reconstructed) return 0;
+        var adjacent = reconstructed > source ? MathF.BitIncrement(source) : MathF.BitDecrement(source);
+        return Math.Abs((double)reconstructed - source) / Math.Abs((double)adjacent - source);
+    }
+
+    /// <summary>Recognizes only observed exact integer subtraction and reconstruction, without claiming an unrecorded reader encoding.</summary>
+    /// <param name="basis">The base component.</param>
+    /// <param name="absolute">The absolute target component.</param>
+    /// <param name="delta">The stored relative component.</param>
+    /// <returns>Whether both components are integers below 2^24 and subtraction and reconstruction are exact.</returns>
+    private static bool ExactIntegerDifference(float basis, float absolute, float delta) =>
+        Math.Abs((double)basis) < 16777216 && Math.Abs((double)absolute) < 16777216 &&
+        MathF.Truncate(basis) == basis && MathF.Truncate(absolute) == absolute &&
+        (double)delta == (double)absolute - basis && basis + delta == absolute;
+
+    /// <summary>Checks all three components without normalizing or copying them.</summary>
+    /// <param name="value">The source or derived vector.</param>
+    /// <returns>Whether all components are finite.</returns>
+    private static bool Finite(Vector3 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
+}

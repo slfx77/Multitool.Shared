@@ -59,6 +59,7 @@ public sealed class ScenePrimitive
         Faces = source.Faces;
         PointIndices = source.PointIndices;
         _attributes = source._attributes;
+        PrimaryColorAttributeIndex = source.PrimaryColorAttributeIndex;
         Purpose = source.Purpose;
         NormalProvenance = source.NormalProvenance;
     }
@@ -103,6 +104,11 @@ public sealed class ScenePrimitive
         /// <summary>Copies immutable stream references under the primitive's count and byte limits.</summary>
         init => _attributes = SceneSourceGeometryValidation.CopyAttributes(value);
     }
+    /// <summary>The exact attribute-list ordinal supplying primary RGB/RGBA color, or null to retain legacy vertex colors.</summary>
+    /// <remarks>Names and semantic labels never identify the primary stream. The selected stream must use a vertex
+    /// or explicitly mapped point domain with three or four Float32 or normalized integer components. Its declared
+    /// color space remains authoritative; unknown interpretation requires an explicit writer limitation.</remarks>
+    public int? PrimaryColorAttributeIndex { get; init; }
     /// <summary>The source geometry's intended use; defaults preserve ordinary legacy render geometry.</summary>
     public ScenePrimitivePurpose Purpose { get; init; } = ScenePrimitivePurpose.Render;
     /// <summary>Optional source normal provenance, separate from the legacy shading mode.</summary>

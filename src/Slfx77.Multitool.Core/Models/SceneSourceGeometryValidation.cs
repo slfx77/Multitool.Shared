@@ -80,8 +80,21 @@ internal static class SceneSourceGeometryValidation
             if (expected is null || stream.Count != expected.Value)
                 Fail("Source attribute counts must match an explicitly declared vertex, point, face or face-corner domain.");
         }
+        if (primitive.PrimaryColorAttributeIndex is { } primaryColor)
+        {
+            RequireIndex(primaryColor, primitive.Attributes.Count, "primary color attribute");
+            var color = primitive.Attributes[primaryColor];
+            if (color.Domain is not (SceneAttributeDomain.Vertex or SceneAttributeDomain.Point))
+                Fail("A primary color attribute requires a vertex or explicitly mapped point domain.");
+            if (color.Components is not (3 or 4))
+                Fail("A primary color attribute requires RGB or RGBA components.");
+            if (color.ComponentType != SceneAttributeComponentType.Float32 &&
+                (color.ComponentType == SceneAttributeComponentType.Float64 || !color.Normalized))
+                Fail("A primary color attribute requires Float32 or normalized integer storage.");
+        }
         if (requireLegacyInterpretation && (primitive.Faces is not null || primitive.PointIndices is not null ||
-            primitive.Attributes.Count != 0 || primitive.Purpose != ScenePrimitivePurpose.Render || primitive.NormalProvenance is not null))
+            primitive.Attributes.Count != 0 || primitive.PrimaryColorAttributeIndex is not null ||
+            primitive.Purpose != ScenePrimitivePurpose.Render || primitive.NormalProvenance is not null))
             Fail("Source geometry requires explicit lowering before legacy scene validation or pose evaluation.");
     }
 }

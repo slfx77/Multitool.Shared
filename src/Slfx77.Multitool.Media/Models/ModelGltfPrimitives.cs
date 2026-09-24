@@ -1,0 +1,107 @@
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Composes geometry and explicit primary-color lowering without losing the source stream's identity.</summary>
+internal static class ModelGltfPrimitives
+{
+    /// <summary>Combines geometry measurements and color-storage admission without allocating derived geometry or color arrays.</summary>
+    /// <param name="source">The structurally validated immutable source primitive.</param>
+    /// <param name="primitiveTarget">The exact mesh and primitive indices in the original document.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier, including requested scale.</param>
+    /// <param name="cancellationToken">Cancels source scans and fidelity-row validation.</param>
+    /// <returns>Bounded rows with unique indexed feature keys; unsupported colors and unresolved shading remain explicit.</returns>
+    /// <exception cref="ArgumentException">An input is null, the target is not a primitive, or the scale is invalid.</exception>
+    /// <exception cref="InvalidDataException">The source geometry cannot be analyzed safely.</exception>
+    /// <exception cref="OperationCanceledException">Planning is canceled.</exception>
+    internal static IReadOnlyList<ModelFidelityRow> Plan(ScenePrimitive source, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, CancellationToken cancellationToken = default)
+    {
+        ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
+        var geometry = ModelGltfGeometry.Plan(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
+        var colors = ModelGltfVertexColors.Plan(source, primitiveTarget.Index!.Value,
+            primitiveTarget.PrimitiveIndex!.Value, cancellationToken);
+        return Combine(geometry, colors.Fidelity, cancellationToken);
+    }
+
+    /// <summary>Consumes selected colors from the original source and composes them into separately lowered geometry.</summary>
+    /// <param name="source">The structurally validated immutable source primitive, retained throughout both lowerers.</param>
+    /// <param name="primitiveTarget">The exact source mesh and primitive indices.</param>
+    /// <param name="outputMetersPerUnit">The positive finite multiplier used for geometry error measurements.</param>
+    /// <param name="cancellationToken">Cancels source interpretation, geometry lowering and derived vertex copying.</param>
+    /// <returns>A derived primitive with unchanged non-color geometry channels and combined fidelity evidence.</returns>
+    /// <exception cref="ArgumentException">An input is null, the target is not a primitive, or the scale is invalid.</exception>
+    /// <exception cref="NotSupportedException">An explicitly selected primary color stream cannot be interpreted.</exception>
+    /// <exception cref="InvalidDataException">Safe geometry cannot be produced or lowerers disagree about the vertex domain.</exception>
+    /// <exception cref="OperationCanceledException">Conversion is canceled; no partially composed primitive is returned.</exception>
+    /// <remarks>Color interpretation runs before source declarations are cleared in the derived geometry. Unknown
+    /// primary colors never fall back to legacy vertex placeholders. Material-dependent shading remains pending,
+    /// and the existing scene builder still performs full strict document and material validation.</remarks>
+    internal static ModelGltfPrimitiveResult Apply(ScenePrimitive source, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, CancellationToken cancellationToken = default)
+    {
+        ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
+        var colors = ModelGltfVertexColors.Apply(source, primitiveTarget.Index!.Value,
+            primitiveTarget.PrimitiveIndex!.Value, cancellationToken);
+        if (!colors.IsSupported)
+            throw new NotSupportedException($"Primary vertex-color conversion is unavailable ({colors.LimitationCode}).");
+        var geometry = ModelGltfGeometry.Apply(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
+        var fidelity = Combine(geometry.Fidelity, colors.Fidelity, cancellationToken);
+        if (colors.Colors is null) return new(geometry.Primitive, fidelity);
+        var lowered = geometry.Primitive;
+        if (colors.Colors.Count != lowered.Vertices.Count)
+            throw new InvalidDataException("Geometry and primary colors disagree about the retained vertex domain.");
+        var result = new ScenePrimitive(lowered.Name, ReplaceColors(lowered.Vertices, colors.Colors, cancellationToken),
+            lowered.Indices, lowered.MaterialIndex, colors.ColorEncoding, lowered.MorphTargets, lowered.ExtrasJson,
+            lowered.SkinInfluences, lowered.Tangents, lowered.AdditionalTextureCoordinates, lowered.NormalMode)
+        {
+            Faces = lowered.Faces, PointIndices = lowered.PointIndices, Attributes = lowered.Attributes,
+            PrimaryColorAttributeIndex = lowered.PrimaryColorAttributeIndex,
+            Purpose = lowered.Purpose, NormalProvenance = lowered.NormalProvenance
+        };
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(result, fidelity);
+    }
+
+    /// <summary>Checks shared argument shape before either lowerer may inspect or allocate proportional source content.</summary>
+    /// <param name="source">The retained source primitive.</param>
+    /// <param name="target">The required exact primitive identity.</param>
+    /// <param name="scale">The positive finite output multiplier.</param>
+    /// <param name="cancellationToken">Prevents work after caller cancellation.</param>
+    private static void ValidateInputs(ScenePrimitive source, SceneElementRef target, double scale,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(target);
+        if (target.Kind != SceneElementKind.Primitive)
+            throw new ArgumentException("Primitive composition requires an exact primitive target.", nameof(target));
+        if (!double.IsFinite(scale) || scale <= 0) throw new ArgumentOutOfRangeException(nameof(scale));
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Combines independent fixed-key rows under the shared fidelity count, text and identity limits.</summary>
+    /// <param name="geometry">The exact geometry-conversion and source-omission evidence.</param>
+    /// <param name="colors">The distinct color-storage and pending-shading evidence.</param>
+    /// <param name="cancellationToken">Cancels copying and key validation.</param>
+    /// <returns>An immutable row snapshot with geometry first and color rows last.</returns>
+    private static IReadOnlyList<ModelFidelityRow> Combine(IReadOnlyList<ModelFidelityRow> geometry,
+        IReadOnlyList<ModelFidelityRow> colors, CancellationToken cancellationToken) =>
+        new ModelFidelityReport(geometry.Concat(colors), cancellationToken).Rows;
+
+    /// <summary>Streams color-only replacements into the primitive constructor's single owned vertex snapshot.</summary>
+    /// <param name="vertices">The geometry lowerer's unchanged vertex order and non-color fields.</param>
+    /// <param name="colors">The parallel owned linear colors from the original source stream.</param>
+    /// <param name="cancellationToken">Cancels at each copied vertex.</param>
+    /// <returns>Value-type vertices that differ only in Color; no intermediate complete vertex array is retained here.</returns>
+    private static IEnumerable<SceneVertex> ReplaceColors(IReadOnlyList<SceneVertex> vertices,
+        IReadOnlyList<Vector4> colors, CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < vertices.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            yield return vertices[index] with { Color = colors[index] };
+        }
+    }
+}

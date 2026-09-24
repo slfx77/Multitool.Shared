@@ -1,0 +1,370 @@
+// SPDX-License-Identifier: 0BSD
+using System.Numerics;
+using System.Runtime.InteropServices;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.PixelFormats;
+using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Images;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Prepares explicitly interpreted source images for glTF using one shared PNG encoder and existing portable decoders.</summary>
+internal static class ModelGltfImages
+{
+    private const double NormalZError = 0.5 / 255;
+
+    /// <summary>Plans encoded preservation or level-zero conversion without decoding pixels or copying a complete payload.</summary>
+    /// <param name="image">The exact immutable source image in the document.</param>
+    /// <param name="sourceImageIndex">Its original document index, independent of its display name.</param>
+    /// <param name="cancellationToken">Cancels encoded structural checks and metadata traversal.</param>
+    /// <returns>A supported metadata recipe or an explicit limitation, with pending conversion measurements.</returns>
+    internal static ModelGltfImagePlan Plan(SceneImage image, int sourceImageIndex, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        ArgumentOutOfRangeException.ThrowIfNegative(sourceImageIndex);
+        cancellationToken.ThrowIfCancellationRequested();
+        try { return PlanCore(image, sourceImageIndex, cancellationToken); }
+        catch (Exception error) when (error is InvalidDataException or NotSupportedException or OverflowException)
+        {
+            var code = error is InvalidDataException ? "image.invalid-source" : "image.unsupported";
+            var description = error.Message.Length <= 2048 ? error.Message : error.Message[..2048];
+            return new(image, sourceImageIndex, null, "unsupported", 0, 0, 0, 0, null, null, code, description,
+                [Row(sourceImageIndex, "pixels", ModelFidelityOutcome.Degraded, code, description)]);
+        }
+    }
+
+    /// <summary>Applies one admitted recipe and resolves its fidelity rows without mutating encoded source images.</summary>
+    /// <param name="plan">The exact plan retaining its immutable source payload.</param>
+    /// <param name="maximumWorkingBytes">Inclusive working-byte admission for source retention and conservative simultaneous allocations.</param>
+    /// <param name="cancellationToken">Cancels decoding, normalization and PNG encoding.</param>
+    /// <returns>A PNG-only image with no native source object, unused mips or display rules.</returns>
+    /// <exception cref="NotSupportedException">The plan describes unsupported source semantics.</exception>
+    /// <exception cref="InvalidDataException">The byte budget is insufficient or actual decoding/encoding contradicts the plan.</exception>
+    /// <remarks>Budget admission covers retained source payloads, input copies for ImageSharp, raw RGBA, optional normal
+    /// output, decoder/encoder buffers and multiple simultaneous encoded copies. The shared process memory gate remains
+    /// responsible for unrelated allocations and library pools. This helper does not claim a process-wide memory ceiling.</remarks>
+    internal static ModelGltfImageResult Apply(ModelGltfImagePlan plan, long maximumWorkingBytes,
+        CancellationToken cancellationToken = default)
+    {
+        Admit(plan, maximumWorkingBytes, cancellationToken);
+        if (plan.Recipe == "png-copy")
+        {
+            var preserved = new SceneImage(plan.Source.Name, plan.Content);
+            cancellationToken.ThrowIfCancellationRequested();
+            return new(preserved, plan.Fidelity);
+        }
+
+        var prepared = PreparePixels(plan, maximumWorkingBytes, cancellationToken);
+        var png = PngExporter.Encode(prepared.Image, cancellationToken);
+        if (png.LongLength > plan.MaximumPngBytes)
+            throw new InvalidDataException("The PNG encoder exceeded its admitted encoded-output bound.");
+        var rows = prepared.Fidelity.ToArray();
+        ReplaceRow(rows, "pixels", Row(plan.SourceImageIndex, "pixels", ModelFidelityOutcome.Converted,
+            "image.level-zero-png", "Selected level-zero samples are encoded as PNG; shared integer component expansion is retained without color-space conversion."));
+        var output = new SceneImage(plan.Source.Name, png);
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(output, rows);
+    }
+
+    /// <summary>Decodes admitted DDS/TGA level-zero pixels once for optional material-dependent processing before PNG encoding.</summary>
+    /// <param name="plan">The admitted image plan; PNG preservation recipes cannot be rewritten through this RGBA8 path.</param>
+    /// <param name="maximumWorkingBytes">The inclusive byte budget for the complete preparation, including later encoding.</param>
+    /// <param name="cancellationToken">Cancels admission, decoding and declared normal reconstruction.</param>
+    /// <returns>Owned RGBA8 pixels and resolved preparation rows without another source owner or encoded output.</returns>
+    /// <exception cref="NotSupportedException">The recipe is unsupported or requires preserving PNG channel precision.</exception>
+    /// <exception cref="InvalidDataException">The budget is insufficient or decoding contradicts the admitted metadata.</exception>
+    internal static ModelGltfPixelResult PreparePixels(ModelGltfImagePlan plan, long maximumWorkingBytes,
+        CancellationToken cancellationToken = default)
+    {
+        Admit(plan, maximumWorkingBytes, cancellationToken);
+        if (plan.Recipe == "png-copy")
+            throw new NotSupportedException("PNG channel rewriting requires an explicit precision-preserving material path.");
+        var rows = plan.Fidelity.ToArray();
+
+        var pixelBytes = checked((long)plan.Width * plan.Height * 4);
+        var decoded = plan.Recipe == "dds-to-png"
+            ? DdsImageDecoder.Decode(plan.Content, pixelBytes, cancellationToken)
+            : DecodeTga(plan, cancellationToken);
+        if (decoded.Width != plan.Width || decoded.Height != plan.Height)
+            throw new InvalidDataException("Decoded image dimensions differ from the admitted header.");
+        if (plan.Normal is { } normal)
+        {
+            var pixels = decoded.Pixels.ToArray();
+            var measured = ReconstructNormalZ(pixels, normal.PositiveZ, cancellationToken);
+            decoded = new DecodedImage(plan.Width, plan.Height, pixels);
+            ReplaceRow(rows, "display/0/normal-z", Row(plan.SourceImageIndex, "display/0/normal-z",
+                ModelFidelityOutcome.Approximated, "image.normal-z-quantized",
+                "Unsigned R/G and alpha are retained. The declared hemisphere supplies Z; only its unsigned byte quantization is bounded.",
+                new ModelFidelityBounds("normalized-z-quantization", "normalized-channel", NormalZError, measured)));
+        }
+        ReplaceRow(rows, "pixels", Row(plan.SourceImageIndex, "pixels", ModelFidelityOutcome.Converted,
+            "image.level-zero-rgba", "Selected level-zero samples are decoded to RGBA8 through shared integer component expansion without color-space conversion; PNG encoding remains separate."));
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(decoded, rows);
+    }
+
+    /// <summary>Selects explicit payload ownership, validates container declarations and prepares small fidelity records.</summary>
+    /// <param name="image">The immutable original scene image.</param>
+    /// <param name="index">Its unchanged document image index.</param>
+    /// <param name="cancellationToken">Cancels encoded inspection before any pixel conversion.</param>
+    /// <returns>The selected payload recipe, resource admission and pending fidelity.</returns>
+    private static ModelGltfImagePlan PlanCore(SceneImage image, int index, CancellationToken cancellationToken)
+    {
+        var source = image.Source;
+        SceneImagePayload? payload = null;
+        SceneTextureDescriptor? descriptor = null;
+        var selection = "legacy";
+        if (source is not null)
+        {
+            if (source.Origin == SceneImageOrigin.Derived)
+            {
+                payload = source.Derivation?.Payload ?? throw new NotSupportedException("A derived image has no explicit produced payload.");
+                descriptor = source.Derivation!.Descriptor!;
+                selection = "derived";
+            }
+            else
+            {
+                payload = source.Original ?? throw new NotSupportedException("Image content is unresolved: " + source.MissingReason);
+                descriptor = source.Descriptor;
+                selection = "original";
+                if (!IsContainer(payload.Container, "png") && source.StandardPayload is { } standard &&
+                    (IsContainer(standard.Payload.Container, "png") || IsContainer(standard.Payload.Container, "dds")))
+                {
+                    payload = standard.Payload;
+                    descriptor = standard.Descriptor;
+                    selection = "standard";
+                }
+                ValidateSurfaceDomain(source.Descriptor);
+                ValidateAlpha(source.Descriptor);
+            }
+            ValidateSurface(descriptor);
+        }
+        var bytes = payload is null ? image.LegacyContent : payload.Content;
+        var container = payload?.Container ?? "PNG";
+        var recipe = IsContainer(container, "png") ? "png-copy" : IsContainer(container, "dds")
+            ? "dds-to-png" : IsContainer(container, "tga") ? "tga-to-png" :
+                throw new NotSupportedException("The image has no supported original or declared lossless PNG/DDS representation.");
+        DdsImageInfo? dds = null;
+        (int Width, int Height) dimensions;
+        if (recipe == "png-copy") dimensions = ModelGltfImageHeaders.Png(bytes, cancellationToken);
+        else if (recipe == "tga-to-png") dimensions = ModelGltfImageHeaders.Tga(bytes, cancellationToken);
+        else
+        {
+            dds = DdsImageDecoder.Inspect(bytes, cancellationToken);
+            if (dds.AlphaMode is SceneAlphaMeaning.Premultiplied or SceneAlphaMeaning.Auxiliary)
+                throw new NotSupportedException("DDS alpha interpretation requires explicit material-dependent lowering.");
+            var layout = dds.Layout;
+            if (BitOperations.PopCount(layout.RedMask) > 8 || BitOperations.PopCount(layout.GreenMask) > 8 ||
+                BitOperations.PopCount(layout.BlueMask) > 8 || BitOperations.PopCount(layout.AlphaMask) > 8)
+                throw new NotSupportedException("DDS components wider than eight bits require higher-precision PNG preparation.");
+            dimensions = (dds.Width, dds.Height);
+        }
+        ValidateDimensions(descriptor, dimensions.Width, dimensions.Height);
+        if (selection == "standard") ValidateDimensions(source!.Descriptor, dimensions.Width, dimensions.Height);
+        if (descriptor?.BitsPerPixel is { } bits && dds is not null && bits != dds.BitsPerPixel)
+            throw new InvalidDataException("The selected DDS bits-per-pixel declaration disagrees with its encoded header.");
+        SceneNormalZReconstruction? normal = null;
+        if (source?.DisplayTransforms.Count > 0)
+        {
+            if (source.DisplayTransforms.Count != 1 || source.DisplayTransforms[0] is not SceneNormalZReconstruction declared ||
+                declared.InputSigned || dds?.Compression != "BC5")
+                throw new NotSupportedException("Image preparation supports only one explicit unsigned BC5 normal-Z rule; other display rules need material-dependent lowering.");
+            normal = declared;
+        }
+
+        var rows = new List<ModelFidelityRow>
+        {
+            Row(index, "pixels", recipe == "png-copy" ? selection == "standard" ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact : null,
+                recipe == "png-copy" ? "image.png-preserved" : "image.pixel-preparation-pending",
+                recipe == "png-copy" ? "The selected complete PNG is preserved byte-for-byte, including its palette and encoded metadata." :
+                    "The admitted selected level zero still requires shared pixel decoding and PNG encoding.")
+        };
+        if (selection == "standard")
+            rows.Add(Row(index, "representation", ModelFidelityOutcome.Converted, "image.reader-lossless-standard",
+                "The reader supplied a lossless standard representation. Its encoded structure and known dimensions were checked; the reader owns equivalence with the original payload."));
+        if (selection == "derived")
+            rows.Add(Row(index, "derivation", ModelFidelityOutcome.Degraded, "image.produced-payload",
+                "Uses an explicit produced payload with no established equivalence bound to original content. " +
+                "Recipe: " + Bounded(source!.Derivation!.Recipe, 512) + ". Reason: " + Bounded(source.Derivation.Reason, 1024) +
+                ". Original SHA-256: " + (source.Original?.Sha256 ?? "absent") + ". Selected SHA-256: " + payload!.Sha256 +
+                ". Recipe names and diagnostic recovery counters are provenance, not executable or losslessness evidence."));
+        if (image.MipLevels.Count > 0 || source?.Descriptor.MipLevels.Any(mip => mip.Level > 0) == true ||
+            descriptor?.MipLevels.Any(mip => mip.Level > 0) == true || dds?.DeclaredMipCount > 1)
+            rows.Add(Row(index, "mips", ModelFidelityOutcome.Degraded, "image.lower-mips-omitted",
+                "Only level zero is carried. Authored, missing and unknown lower-mip declarations remain source evidence; no error bound is established for runtime regeneration."));
+        if (image.ExtrasJson is not null)
+            rows.Add(Row(index, "extras", ModelFidelityOutcome.Dropped, "image.source-extras-omitted",
+                "The prepared image omits source extras instead of embedding native or unneeded payload metadata."));
+        if (normal is not null)
+            rows.Add(Row(index, "display/0/normal-z", null, "image.normal-z-pending",
+                "The typed unsigned-RG rule selects the Z hemisphere; output quantization must be measured during preparation.",
+                new ModelFidelityBounds("normalized-z-quantization", "normalized-channel", NormalZError)));
+        var retained = RetainedBytes(image);
+        var rgbaBytes = checked((long)dimensions.Width * dimensions.Height * 4);
+        var maximumPng = recipe == "png-copy" ? bytes.Length : checked(rgbaBytes + dimensions.Height + rgbaBytes / 128 + 1024 * 1024);
+        if (recipe != "png-copy" && rgbaBytes > Array.MaxLength)
+            throw new NotSupportedException("Prepared RGBA pixels exceed the managed array limit.");
+        // Eight pixel-sized buffers cover decoder storage, normal output, filters and IDAT staging; six PNG-sized
+        // buffers cover compressed staging, growing memory-stream capacities, returned bytes and SceneImage's copy.
+        var required = recipe == "png-copy" ? checked(retained + bytes.Length) :
+            checked(retained + bytes.Length + 8 * rgbaBytes + 6 * maximumPng + 8L * 1024 * 1024);
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(image, index, payload, recipe, dimensions.Width, dimensions.Height, required, maximumPng,
+            normal, dds, null, "Prepare the explicit selected level-zero image through shared PNG handling.", rows);
+    }
+
+    /// <summary>Rejects nonsurface, tiled and unsupported alpha declarations rather than reinterpreting native storage.</summary>
+    /// <param name="descriptor">The selected payload's own storage declaration.</param>
+    private static void ValidateSurface(SceneTextureDescriptor descriptor)
+    {
+        ValidateSurfaceDomain(descriptor);
+        if (descriptor.Layout is { } layout && !layout.Equals("linear", StringComparison.OrdinalIgnoreCase) &&
+            !layout.Equals("row-major", StringComparison.OrdinalIgnoreCase))
+            throw new NotSupportedException("The selected image layout requires explicit untile or re-containerization evidence.");
+        ValidateAlpha(descriptor);
+    }
+
+    /// <summary>Preserves the original surface domain while allowing a reader to provide independently untiled standard storage.</summary>
+    /// <param name="descriptor">Original or selected storage metadata, retaining unknown domain fields.</param>
+    private static void ValidateSurfaceDomain(SceneTextureDescriptor descriptor)
+    {
+        if (descriptor.IsCube == true || descriptor.Depth > 1 || descriptor.ArrayLayers > 1)
+            throw new NotSupportedException("Image preparation requires one two-dimensional image surface.");
+    }
+
+    /// <summary>Requires deliberate lowering for premultiplied or auxiliary alpha instead of treating it as straight opacity.</summary>
+    /// <param name="descriptor">The explicit alpha declaration for the original or selected payload.</param>
+    private static void ValidateAlpha(SceneTextureDescriptor descriptor)
+    {
+        if (descriptor.AlphaMeaning is SceneAlphaMeaning.Premultiplied or SceneAlphaMeaning.Auxiliary)
+            throw new NotSupportedException("Image alpha interpretation requires explicit material-dependent lowering.");
+    }
+
+    /// <summary>Checks known dimensions and level-zero absence against the selected encoded image without filling unknown metadata.</summary>
+    /// <param name="descriptor">Optional immutable source metadata.</param>
+    /// <param name="width">The independently checked encoded width.</param>
+    /// <param name="height">The independently checked encoded height.</param>
+    private static void ValidateDimensions(SceneTextureDescriptor? descriptor, int width, int height)
+    {
+        if (descriptor is null) return;
+        if (descriptor.Width is { } declaredWidth && declaredWidth != width ||
+            descriptor.Height is { } declaredHeight && declaredHeight != height ||
+            descriptor.MipLevels.Any(mip => mip.Level == 0 && mip.Presence == SceneTextureMipPresence.Missing))
+            throw new InvalidDataException("The selected image descriptor contradicts the encoded level-zero dimensions or presence.");
+    }
+
+    /// <summary>Recognizes only explicit standard container aliases; filenames and native recipe strings never choose a decoder.</summary>
+    /// <param name="container">The declared payload container.</param>
+    /// <param name="format">The supported lowercase format identity.</param>
+    /// <returns>Whether the declaration uses the format's name or a supported MIME alias.</returns>
+    private static bool IsContainer(string container, string format) =>
+        container.Equals(format, StringComparison.OrdinalIgnoreCase) || container.Equals("image/" + format, StringComparison.OrdinalIgnoreCase) ||
+        format == "dds" && container.Equals("image/vnd-ms.dds", StringComparison.OrdinalIgnoreCase) ||
+        format == "tga" && container.Equals("image/x-tga", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Counts every retained encoded source and lower-level payload conservatively, including duplicate references.</summary>
+    /// <param name="image">The retained immutable source whose payloads contribute to concurrent memory.</param>
+    /// <returns>A checked sum of encoded payload sizes, without copying those payloads.</returns>
+    private static long RetainedBytes(SceneImage image)
+    {
+        long bytes = image.ByteLength;
+        foreach (var mip in image.MipLevels) bytes = checked(bytes + mip.ByteLength);
+        if (image.Source is { } source)
+            bytes = checked(bytes + (source.Original?.ByteLength ?? 0) + (source.StandardPayload?.Payload.ByteLength ?? 0) +
+                (source.Derivation?.Payload?.ByteLength ?? 0));
+        return bytes;
+    }
+
+    /// <summary>Uses the installed portable ImageSharp decoder for admitted true-color TGA and copies cancellable RGBA rows.</summary>
+    /// <param name="plan">The selected true-color TGA recipe.</param>
+    /// <param name="cancellationToken">Cancels library decoding and output-row copying.</param>
+    /// <returns>Owned tightly packed RGBA8 in the decoded image's display orientation.</returns>
+    private static DecodedImage DecodeTga(ModelGltfImagePlan plan, CancellationToken cancellationToken)
+    {
+        using var stream = new MemoryStream(plan.Content.ToArray(), writable: false);
+        using var decoded = Image.LoadAsync<Rgba32>(new DecoderOptions { SkipMetadata = true, MaxFrames = 1 },
+            stream, cancellationToken).GetAwaiter().GetResult();
+        if (decoded.Width != plan.Width || decoded.Height != plan.Height || decoded.Frames.Count != 1)
+            throw new InvalidDataException("TGA decoding changed the admitted dimensions or frame count.");
+        var pixels = new byte[checked(plan.Width * plan.Height * 4)];
+        decoded.ProcessPixelRows(accessor =>
+        {
+            for (var y = 0; y < accessor.Height; y++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                MemoryMarshal.AsBytes(accessor.GetRowSpan(y)).CopyTo(pixels.AsSpan(y * plan.Width * 4));
+            }
+        });
+        return new DecodedImage(plan.Width, plan.Height, pixels);
+    }
+
+    /// <summary>Preserves raw R/G and alpha while quantizing the declared missing Z component and measuring its error.</summary>
+    /// <param name="pixels">Private RGBA8 output to update; original encoded bytes remain untouched.</param>
+    /// <param name="positiveZ">Whether the declared normal hemisphere is positive.</param>
+    /// <param name="cancellationToken">Cancels between bounded groups of pixels.</param>
+    /// <returns>The maximum observed normalized-channel error introduced by quantizing calculated Z.</returns>
+    private static double ReconstructNormalZ(Span<byte> pixels, bool positiveZ, CancellationToken cancellationToken)
+    {
+        double observed = 0;
+        for (var offset = 0; offset < pixels.Length; offset += 4)
+        {
+            if ((offset & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+            var x = 2 * (pixels[offset] / 255.0) - 1;
+            var y = 2 * (pixels[offset + 1] / 255.0) - 1;
+            var z = Math.Sqrt(Math.Max(0, 1 - x * x - y * y));
+            var normalized = ((positiveZ ? z : -z) + 1) / 2;
+            var scaled = normalized * 255;
+            var quantized = (byte)Math.Clamp((int)Math.Round(scaled, MidpointRounding.AwayFromZero), 0, 255);
+            pixels[offset + 2] = quantized;
+            observed = Math.Max(observed, Math.Abs(quantized - scaled) / 255);
+        }
+        return observed;
+    }
+
+    /// <summary>Resolves an existing pending feature without adding or losing its exact source identity.</summary>
+    /// <param name="rows">The copied mutable row array for the active preparation.</param>
+    /// <param name="feature">The exact existing feature identity.</param>
+    /// <param name="replacement">The resolved row to substitute.</param>
+    private static void ReplaceRow(ModelFidelityRow[] rows, string feature, ModelFidelityRow replacement)
+    {
+        for (var index = 0; index < rows.Length; index++)
+            if (rows[index].FeatureId == feature) { rows[index] = replacement; return; }
+        throw new InvalidOperationException("The image recipe is missing a required fidelity feature.");
+    }
+
+    /// <summary>Creates one fidelity row keyed by the original document image index.</summary>
+    /// <param name="imageIndex">The unchanged original image index.</param>
+    /// <param name="feature">The stable image feature identity.</param>
+    /// <param name="outcome">The resolved classification, or null while conversion is pending.</param>
+    /// <param name="code">The invariant reason code.</param>
+    /// <param name="description">The bounded human-readable behavior and limitation.</param>
+    /// <param name="bounds">An optional established domain-specific error budget.</param>
+    /// <returns>A fidelity row belonging to that exact original image.</returns>
+    private static ModelFidelityRow Row(int imageIndex, string feature, ModelFidelityOutcome? outcome, string code,
+        string description, ModelFidelityBounds? bounds = null) =>
+        new(new SceneElementRef(SceneElementKind.Image, imageIndex), feature, outcome, code, description, bounds);
+
+    /// <summary>Checks cancellation, recipe support and total working-byte admission before an output allocation.</summary>
+    /// <param name="plan">The exact immutable recipe.</param>
+    /// <param name="maximumWorkingBytes">The caller's positive inclusive limit.</param>
+    /// <param name="cancellationToken">Cancels before reading or allocating output state.</param>
+    private static void Admit(ModelGltfImagePlan plan, long maximumWorkingBytes, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!plan.IsSupported) throw new NotSupportedException(plan.Description);
+        if (plan.RequiredWorkingBytes > maximumWorkingBytes)
+            throw new InvalidDataException("Image preparation exceeds the working-byte budget before pixel allocation.");
+    }
+
+    /// <summary>Limits diagnostic provenance without carrying arbitrary producer metadata into output rows.</summary>
+    /// <param name="value">The optional original recipe or reason text.</param>
+    /// <param name="maximumLength">The positive retained character bound.</param>
+    /// <returns>The bounded original prefix, or an explicit unspecified label.</returns>
+    private static string Bounded(string? value, int maximumLength) =>
+        value is null ? "unspecified" : value.Length <= maximumLength ? value : value[..maximumLength];
+}

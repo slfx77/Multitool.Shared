@@ -22,6 +22,33 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 23, 2026
 
+- **ModelDocument / `mesh` design and file claims accepted (September 23).** R1–R24
+  and the full revision-3 design are preserved in canonical Shared
+  `docs/design/model-document-design-20260923.md`; the scoped assignment and
+  sequencing are in `docs/model-export-coordination.md`, linked by WORKING-STATE.
+  Foundation accepts rows 2–5 and 7 plus shared tests, solution/dependency wiring
+  and the program ledger. Bethesda's reserved claim is row 6, exactly NEW
+  `src/Slfx77.Multitool.Media.Blender/**` (including its project file and notices)
+  and `tools/blender/readback.py`; row 8 permits NEW `docs/model-document.md` and
+  only Blender entries in `docs/owned-source-licensing.md` and
+  `docs/dependency-licenses.md`. Other shared paths stay foundation-owned.
+  The executable Blender implementation starts after the published Core/Processing
+  contract checkpoint; no private substitute interfaces or temporary Media /
+  SharpGLTF reference. Author Shared drafts directly in the canonical main repo,
+  never submodule copies or another worktree; foundation integrates agreed files.
+  Bethesda retains rows 9–11 and coordinates keeping its main application folder
+  current under the owner's review-location directive. Do not move another pin.
+  First close the pending poster build/consumer check when 4 GiB admission permits,
+  then announce the one-commit root-type rename freeze; no model freeze is active
+  now. Historical bf2127d counts and AWE's old live-worktree citation are not the
+  current rename inventory. New image/render/morph state must fail closed until
+  supported; extend the existing native material/PNG admission. Processes already
+  serves current FFmpeg streaming/cancellation/retirement and must retain that
+  behavior through extraction. Independent writers, existing 2D scene behavior,
+  eligible-owned-code 0BSD and retained imported obligations are accepted as ruled;
+  no new fidelity or release gate is claimed. All foundation jobs remain terminal;
+  no model code, BMT source/index/pin, public operation or backup changed here.
+
 - **Current main-folder source includes shared decoded posters.** Shared runtime
   `4f231e4abdc0533032e02bb67255d1ae1e5eb59a` and AWE main `08cba24` with that
   exact pin are committed; AWE/submodule clean. New optional video identity,

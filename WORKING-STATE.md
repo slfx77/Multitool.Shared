@@ -17,6 +17,7 @@ Both sessions coordinate shared changes through the canonical
 - [Application workflow checklists](docs/application-migration-workflows.md)
 - [Shared component ledger](docs/shared-foundation.md)
 - [Thumbnail and waveform additions](docs/browser-thumbnail-waveform-scope.md)
+- [Accepted model-export design and ownership](docs/model-export-coordination.md): R1–R24, shared root rename, independent writers and `mesh`; implementation pending.
 
 Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is

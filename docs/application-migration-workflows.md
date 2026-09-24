@@ -20,10 +20,20 @@ interpretation in `SceneMaterialSource`, composition and inspection metadata.
 Both writers, their resolution paths and Blender packages reject the requirement
 before treating ordinary material summaries as executable. Defaults for existing
 materials are unchanged. Twenty-one new cases are unrun; source checks pass.
-This is foundation implementation, not Granny inspection adoption: both AWE readers
-still reject that read purpose, and the application pin remains **5927e81**.
+The AWE integration below adopts this source; execution remains pending.
 
-**Current AWE source:** **a171fab**, original conversion **8c9362f**, unchanged Shared **5927e81**, committed in
+**Current AWE source:** main **38a0350**, exact clean Shared **575891b**, adds
+Granny 1 no-pixel inspection through the existing geometry/rig/animation producer.
+Embedded records and ordered external candidates remain encoded, including malformed
+bodies; textured materials explicitly require preparation. The source adapter reuses
+existing catalog precedence, occurrence ambiguity checks and bounded reads. No
+decoder-success texture choice or opacity is inferred. Twenty-eight added cases
+include the actual Shared inspection operation; they are unrun. Source checks pass,
+but current build/GUI/corpus acceptance is pending below the default 4 GiB gate.
+Granny 2 inspection is still unsupported. The application main checkout is clean;
+no other application's pin changed.
+
+**Previous AWE source:** **a171fab**, original conversion **8c9362f**, unchanged Shared **5927e81**, committed in
 the main checkout. Original Granny 1/2 conversion is registered and connected to
 Models and CLI through the same Shared operation. Explicit animation selection,
 source occurrences, hashes, bounded reads and existing texture precedence survive.

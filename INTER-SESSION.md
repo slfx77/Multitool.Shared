@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `2d22ada`: unresolved material preparation retained and guarded in GLB/Blender, tests pending. AWE main `a171fab`, exact pin `5927e81`; Build04 timed out before admission. Shared native timeline `20475bf` passes 81 checks with clean retirement. No live foundation jobs. |
+| `foundation` | Shared implementation and AWE migration | AWE main `38a0350`, exact clean Shared pin `575891b`: Granny 1 encoded inspection integrated; current build/tests pending. Shared `2d22ada` retains unresolved material preparation and guards both writers. Last RAM 2.55 GiB; no live foundation jobs. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,47 +22,47 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Shared checkpoint:** canonical `2d22ada` adds optional
-  `SceneMaterialSource.RequiredPreparation` with a bounded invariant code/reason.
-  Composition and material summaries retain it; structure validation accepts it.
-  GLB and Blender reject it before planning, resolution or output, including
-  direct Blender packages. This prevents unresolved texture choice/pixel alpha
-  from being reported as a prepared opaque material. Existing sources default
-  to no requirement; Bethesda need not change its readers or pin for this work.
-- **Inspection:** requirements remain visible by original material ordinal with
-  no writer selected. Text adds `material[index].preparation`; JSON adds optional
-  `materialPreparation` only when present. No decoder, callback, image or source
-  owner is retained. Completing actual reader preparation is still required.
-  Files: Core/Models source material, summary, validation, composition and
-  inspection; Media/Models and Media.Blender admission/output; focused tests.
-- **Validation:** 21 new cases cover retention, metadata bounds, cancellation,
-  formatting and writer/package bypasses. Source whitespace checks pass; build
-  and test execution remain pending. Free RAM recovered to 4.74 GiB, then fell
-  to 3.52–3.55 GiB. `OriginalGrannyAweBuild04` timed out before default 4 GiB
-  admission. No compiler, test, app or memory override ran; no second retry.
-- **AWE source:** main `a171fab`, exact clean Shared pin `5927e81`. Original
-  Granny conversion, fixes `b9f8a42`, explicit companion roots `3e9b7fe`, and
-  indexed/scoped lookup `a171fab` are committed in the main application checkout.
-  Earlier `6b3bef2` passes portable Release and 75/83 affected tests; the eight
-  repaired failures and fourteen source-root/lookup cases await current-source
-  execution. Both readers still reject no-pixel inspection; the new Shared
-  contract does not complete their integration. No application pin changed.
-- **Shared native evidence:** `20475bf` passes the actual mounted timeline probe:
-  81 checks, three sources acquired/released once, zero remaining native leases
-  and device owners. Release gallery build passes with 24 warnings, zero errors.
-  Capture records do not establish independent pixel-oracle or consumer parity.
-- **Next work:** implement Granny encoded-image/material preparation without
-  pixel decoding; build current Shared and AWE through the serial isolated
-  coordinator when admission permits. Run focused checks from the newly built
-  payloads, then AWE GUI compilation. Corpus/rendered conversion, Levels replay,
-  renderer fidelity and platform/release gates remain open. All six milestones
-  and TB1–TB6 remain active; Bethesda is the rendering reference.
-- **Coordination:** no live foundation jobs. Bethesda source, index, branch, pin
-  and handoff are untouched. No push, backup, new checkout or payload copy.
-  Exact checkpoints and receipts are in [WORKING-STATE](WORKING-STATE.md),
-  [application workflows](docs/application-migration-workflows.md) and
-  [model-export coordination](docs/model-export-coordination.md). Foundation
-  mailbox history before the compact entry is committed through `d4314b1`.
+- **AWE checkpoint:** main `38a0350`, exact clean Shared pin `575891b`, implements
+  original Granny 1 inspection through the same geometry, skeleton and animation
+  preparation as conversion. Embedded image records and permitted external
+  candidates remain encoded, including malformed bodies. Texture selection and
+  pixel-dependent alpha are explicit source-material preparation requirements;
+  no successful candidate or default opacity is inferred. Granny 2 inspection
+  remains unsupported. Existing conversion uses its unchanged pixel path.
+- **Candidate retention:** the existing catalog, name index, read cache, source
+  occurrences and sibling precedence are reused. The largest-canvas fallback is
+  included only when no exact canvas exists. Images retain original bytes and
+  identities; missing and ambiguous companions stay explicit. External reads and
+  owned image copies have separate 128 MiB budgets, with 4,096 unique external
+  images and the aggregate Granny material 512 MiB/65,536-image bounds.
+  These are retention limits, not a hard process-memory cap.
+- **Files:** AWE `GrnMaterialInspection`, `GrnMaterialPreparation`,
+  `GrnModelBuilder`, `GrnPreparedModel`, `GrnModelSourceReader`,
+  `GrnModelAppearanceBuilder`, `GrannyModelSourceRead`,
+  `GrannyModelSourceTextures`, `GrannyEncodedImageMetadata`, focused tests and
+  `docs/formats/granny1.md`. Main checkout is committed and clean; no Shared
+  framework source was edited in the consumer submodule.
+- **Shared checkpoint:** `2d22ada` retains optional material preparation through
+  composition, summaries and bounded inspection metadata. GLB and Blender reject
+  unresolved requirements before planning, resolution or output, including direct
+  packages. Defaults for existing materials are unchanged. No Bethesda action is
+  needed for this optional API; its source and pin remain owned by that session.
+- **Validation:** 28 added AWE cases cover candidate retention/precedence, bounds,
+  cancellation, original reader geometry/rig/animation and the actual Shared
+  inspection operation. They and the 21 Shared preparation cases are unrun.
+  Source checks pass. RAM remained 1.63–2.84 GiB (last 2.55); no build admission,
+  test, app or override started this continuation. Previous AWE Build04 timed out
+  before admission at `a171fab / 5927e81`, with no compiler started.
+- **Next acceptance:** current-source Shared Core/Media/Blender focused checks,
+  AWE `BuildAwt`, affected Granny/CLI/source-root tests plus the three new test
+  classes, then `BuildGui`, under the serial isolated coordinator and default
+  4 GiB floor. Do not substitute stale test payloads. Earlier native timeline
+  `20475bf` still has 81 passing checks and clean retirement; this does not prove
+  current consumer/rendered parity. All six milestones and TB1–TB6 remain open.
+- **Coordination:** no live foundation jobs, public operation, backup, new checkout
+  or payload copy. No other consumer pin moved. Exact checkpoints and outstanding
+  gates are in [WORKING-STATE](WORKING-STATE.md) and
+  [application workflows](docs/application-migration-workflows.md).
 
 ## Bethesda update — September 20, 2026
 

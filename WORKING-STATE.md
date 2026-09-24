@@ -25,7 +25,41 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current checkpoint: explicit source-material preparation
+## Current checkpoint: Granny 1 inspection integration
+
+AWE main **38a0350**, exact clean Shared pin **575891b**, implements the original
+Granny 1 inspection path. `GrnModelSourceReader` now admits inspection through the
+same geometry, skeleton and animation preparation as conversion. It retains full
+encoded embedded records and external candidates, including malformed image bodies,
+without decoding pixels or selecting a decoder-success result. Textured materials
+carry Shared's explicit preparation requirement. Untextured behavior is unchanged;
+Granny 2 inspection remains unsupported.
+
+External candidates reuse the existing ordered source catalog, exact sibling rule,
+occurrence checks and read cache. The largest sibling fallback is included only
+when there is no exact canvas. Original bytes, hashes and candidate identities
+survive source retirement; missing art remains explicit. Limits include the existing
+128 MiB companion reads, a separate 128 MiB image-copy budget, 4,096 unique external
+images, and 512 MiB/65,536 images across material preparation. These are retention
+bounds, not a hard process-memory cap or a new preallocation proof for the existing
+canvas catalog parser.
+
+Files are `GrnMaterialInspection`, common Granny preparation, the source reader,
+appearance composition, `GrannyModelSourceTextures`, `GrannyEncodedImageMetadata`,
+format documentation and focused tests. **28 added cases** cover encoded retention,
+candidate precedence, missing/ambiguous art, bounds, cancellation, full reader output,
+matrix animation and the actual Shared inspection operation. Existing probe tests
+now distinguish implemented Granny 1 inspection from unsupported Granny 2.
+
+Source checks pass and the main application tree is clean. Build/test/GUI/corpus
+acceptance is pending: this continuation observed 1.63–2.84 GiB free RAM (last 2.55),
+and started no build admission, tests or apps. Next: current-source Shared focused
+checks, then AWE `BuildAwt` and the previous affected classes plus
+`GrnMaterialInspectionTests`, `GrannyEncodedCompanionTests`, `GrnModelInspectionTests`
+and existing Granny 1 appearance/builder checks, then `BuildGui`, all through the
+serial isolated coordinator with the default 4 GiB floor. No other consumer moved.
+
+## Previous checkpoint: explicit source-material preparation
 
 Canonical Shared **2d22ada** adds `SceneMaterialPreparationRequirement` to the
 existing `SceneMaterialSource`. Inspection can retain unresolved texture choice

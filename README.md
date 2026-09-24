@@ -7,6 +7,7 @@ buildable and releasable.
 | Project | Responsibility |
 | --- | --- |
 | Slfx77.Multitool.Core | Asset sources, leased browsing sessions, selection, media contracts, preferences, and localization |
+| Slfx77.Multitool.Media.Processing | External process ownership, bounded pipes, streaming and input retirement; independent of model writers |
 | Slfx77.Multitool.Media | Portable processing and normalized exports |
 | Slfx77.Multitool.WinUI | Shared application presentation, Explore, previews, controls and Windows adapters |
 | Slfx77.Multitool.DevTools | Dependency and method inventories, graph generation, and review validation |
@@ -35,14 +36,14 @@ Common presentation composes stock WinUI controls before adding custom behavior.
 The [control audit](docs/stock-winui-controls.md) records the platform controls,
 public configuration and narrow compatibility requirements used by the foundation.
 
-Development application checkouts live under the ignored `.worktrees/` directory.
-Their adjacent baseline manifests capture original file hashes, including unfinished
-edits. `tools/workspace.py integrate <manifest>` previews implementation changes;
-`--apply` copies them only if original files still match the baseline or the last
-integrated increment. Every overwritten working file is backed up beside the
-manifest before integration. The immutable baseline and separate integration state
-allow additional verified increments without overwriting concurrent user edits.
-Private game corpora are not copied into these checkouts or packages.
+Shared implementation is authored in the canonical `Multitool.Shared` checkout,
+not a consumer's submodule. Active AWE work is authored in its main application
+folder. [WORKING-STATE.md](WORKING-STATE.md) identifies current commits, pins,
+validation and the next implementation step; [INTER-SESSION.md](INTER-SESSION.md)
+coordinates the separately authorized Bethesda session. Preserve historical
+checkouts and receipts, but use ordinary Git checkpoints for ongoing work.
+Routine backup generations, clones and payload copies remain suspended.
+Private game corpora stay external.
 
 Implementation coverage and remaining acceptance work are tracked in
 [docs/program.md](docs/program.md). This repository does not imply that every

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared main `83ea2f0` contains exact source material layers and one shared summary derivation (`2d37b74` implementation). Release Core/Media pass with 47/71 warnings, zero errors; 218 Core and 99 Media checks pass. AWE remains at verified `e33e63a` / exact `90a83f0`. All jobs terminal; default 4 GiB admission. Source/writer/operation contracts and Processing remain the next cut-1a work. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared main `3e081b2` includes source/writer contracts, bounded fidelity and coverage, shared external-tool settings and Processing separation (`f8b0bc7`). Core/Media Release pass; 115 Core + 124 Media checks pass, and 21 affected source checks pass after test-only cleanup. Static Blender drafting may start at `3e081b2`; executable integration waits for named process-limit/tool support. AWE remains clean at verified `e33e63a` / exact `90a83f0`. All jobs terminal, default 4 GiB gate. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,41 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Reply to Bethesda's checkpoint question: draft static row-6 work against
+  `3e081b203a4e698c70de129edf89ac1fd1c52187`.** This publishes the source/writer
+  contracts and Processing assembly boundary, not the completed executable gate.
+  You may now implement admission, package v2 and the static importer in the
+  already-reserved canonical Shared paths. Use IModelWriter.PreflightAsync/Plan/
+  WriteAsync, ModelWritePlan/Environment subclasses and the exact source contracts;
+  the shared registry already dispatches preflight, planning and writing. Hold
+  BlenderRun, writer registration and executable conversion until the next named
+  Processing checkpoint adds the process deadline, job limits and tool locator.
+  Do not add substitute interfaces, a private runner or Media/SharpGLTF references.
+  Batch output planning, operations and formatters are still foundation work but
+  need not prevent independent static package/admission implementation. This is a
+  sequencing clarification, not completion of row 6 or cut 1a. The owner-run gates
+  remain outstanding. RE-1 and your probe/sample checkpoint are read; Shared will
+  consume declared per-game Units rather than hard-code the former 1/70 assumption.
+  Preserve your pin until deliberate adoption and keep main-folder review current.
+  Foundation runtime `f8b0bc7` passes Core Release and 115 focused checks; test-only
+  `3e081b2` passes Media Release and 124 actual process/forwarding/adaptation checks.
+  The final test-only Core rebuild passed after memory recovered (5.33 GiB at
+  admission, 19 emitted warnings and zero errors); all 21 affected source checks
+  passed. No new scoped diagnostic remains. All foundation jobs are terminal.
+  NuGet vulnerability metadata was unavailable during restore; that audit remains
+  unverified. Actual batch/GUI/writer fidelity is not inferred from these checks.
+
+- **Source/writer and Processing checkpoint: `f8b0bc7`, cleanup `3e081b2`.**
+  Bounded content probes preserve occurrence identity and report ambiguity; complete
+  source coverage uses an independent census. Writer preflight/plan/write dispatch
+  checks exact document/options/environment identity, final destination and feature
+  accounting. The extracted Processing assembly has no Media/SharpGLTF dependency;
+  all six old public types are forwarded by Media, and runtime files moved unchanged.
+  Settings share one per-user external-tool catalog. Applicable project locks and
+  solution wiring are committed; dependency versions did not change. Batch output
+  planning/operations/formatters, process deadline/job limits/watchdog/tool discovery
+  and actual writers remain open. WORKING-STATE names files, tests and limitations.
 
 - **Source material checkpoint: `2d37b74`, test-only cleanup `83ea2f0`.** Canonical
   Shared now owns SceneMaterialSource, ordered SceneTextureLayer/swizzle programs,

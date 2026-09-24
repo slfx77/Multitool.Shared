@@ -25,7 +25,54 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current source: exact material layers and shared summary
+## Current source: reader/writer contracts and Processing separation
+
+Canonical Shared `main` contains implementation **`f8b0bc7fd570cbcd76b9d16da652154dfb6f03b9`**
+and test-only cancellation cleanup **`3e081b203a4e698c70de129edf89ac1fd1c52187`**.
+
+- `Core/Models/Sources` implements explicit reader registration, owned content
+  probes capped at 64 KiB, unsupported/ambiguous recognition and complete coverage
+  against an independently declared source census. Contexts borrow existing source
+  owners, exact occurrences, streams, per-item cache scopes and companion resolvers.
+- `Core/Models/Export` implements writer preflight/plan/write contracts and registry
+  dispatch, exact plan identity, bounded fidelity rows, measured approximation
+  bounds, common options, explicit layers and file-exists commit classification.
+  Returned results must preserve the planned destination and every feature identity.
+  Pending fidelity cannot be reported as a committed conversion.
+- `Core/Settings/ExternalToolSettings` reuses the existing atomic settings store
+  for one shared per-user path catalog. Discovery and process execution are separate.
+- `Media.Processing` now owns the existing process implementations and notices.
+  Runtime files moved byte-for-byte, keeping their namespaces; Media forwards the
+  six public types. The project references Core only, with no Media/SharpGLTF or
+  image-library dependency. Solution, applicable locks and the local package list
+  include it; third-party package versions did not change.
+
+Validation under `TestOutput/archive-waveform-20260914`:
+
+- `ModelContractRestore01`: dependency graph and lock generation succeeded at the
+  default 4 GiB gate. NuGet vulnerability metadata was unavailable (`NU1900`), so
+  this is not a current vulnerability-audit result.
+- `ModelContractCoreBuild01` / `ModelContractCoreTests01` at `f8b0bc7`: Release,
+  zero errors and **115 passed**, no skips. New test-only diagnostics were fixed
+  in `3e081b2`; no runtime behavior changed in that follow-up.
+- `ModelContractMediaBuild01` / `ModelContractMediaTests01` at `3e081b2`: Release,
+  **99 warnings, zero errors**, and **124 passed**, no skips. Actual binary pipes,
+  limits, cancellation, streaming/input retirement, validator invocation, FFmpeg
+  metadata and compiled assembly/type forwarding pass. No new scoped diagnostic.
+- `ModelContractCoreBuild02` / `ModelContractCoreTests02` at `3e081b2`: Release,
+  **19 emitted warnings, zero errors**, and all **21 affected source tests passed**.
+  The build waited through low memory, then admitted at 5.33 GiB; no override.
+  Emitted warning counts depend on which unchanged projects compiled and do not
+  replace the full diagnostic inventory. All foundation jobs are terminal.
+
+Bethesda may draft static admission, package v2 and importer work against exact
+**`3e081b2`**, in its reserved canonical Shared paths. Executable Blender conversion
+and writer registration wait for the next named Processing checkpoint with deadline,
+job limits and tool discovery. Batch output planning, operations, formatters and the
+memory gate also remain foundation work. This does not complete cut 1a or any
+application adoption. AWE remains at verified **`e33e63a` / `90a83f0`**; no pin moved.
+
+## Previous checkpoint: exact material layers and shared summary
 
 Canonical Shared `main` contains material implementation **`2d37b74`** and the
 test-only analyzer cleanup **`83ea2f005840a18ce1b8034e51590d70edd19770`**.
@@ -48,9 +95,9 @@ The earlier `SourceMaterialCoreBuild01` at `2d37b74` had one test-array warning,
 fixed by `83ea2f0`. All jobs are terminal; default 4 GiB admission was retained.
 
 AWE remains at verified **`e33e63a` / `90a83f0`**. No application pin moved.
-Next cut-1a implementation is the source/writer contracts, shared plans and operations,
-and Processing extraction needed by the independent writers. Their integration and
-owner-run fidelity gates remain open. Animation/timing and palettes stay in later cuts.
+The contracts and Processing extraction are now implemented above. Batch plans,
+operations, process limits, writer integration and owner-run fidelity gates remain
+open. Animation/timing and palettes stay in later cuts.
 
 ## Previous checkpoint: exact render state and source presentation
 

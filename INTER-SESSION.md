@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `ac515ed`: geometry/color composition, image/pixel preparation and normal/specular processing committed; compilation/tests pending below 4 GiB admission. Last verified `0f6194a`, 127 Core + 303 Media checks. Complete GLB writer and consumer adoption remain open. No active heavy job or override; AWE `e33e63a` / `90a83f0` unchanged. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `53c0012`: direct GLB writer and bounded preparation implemented; Release and 224 affected Media checks pass. Core Release and 22 affected checks pass at `ef89be5`. Richer fidelity and consumer gates remain open. All jobs terminal, default 4 GiB gate, no override; AWE `e33e63a` / `90a83f0` unchanged. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,25 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **Verified direct GLB writer checkpoint: `53c00121285a0248a5d7e757baccf1526846d285`.**
+  Initial source `0695169` and corrections implement ModelGlbWriter, typed
+  admission, layer/draw selection, geometry/material/image preparation, bounded
+  pixel reuse, sampled-resource compaction, resolved fidelity and typed carriers.
+  Core's additive SceneSourceProvenance/ModelDocument.SourceProvenance retains an
+  explicit relative source path and original SHA-256; old defaults remain valid.
+  Registered-writer tests read actual GLB geometry, PNG, TRS/skin and provenance.
+  Final normal-image checks verify transformed pixels and retained/omitted originals.
+  Core Release at ef89be5: 51 warnings, zero errors, 22 affected checks pass.
+  Media Release at 53c0012: 97 warnings, zero errors, all 224 affected checks pass;
+  no new scoped model-writer diagnostic. Initial import, trim-serialization and
+  malformed-fixture failures and corrections remain in the exact receipts named
+  by WORKING-STATE. NuGet vulnerability metadata was unavailable. Matrix/Granny,
+  richer layer/alpha/transmission/transfer and full shading/consumer gates remain
+  open; this does not complete row 7 or owner-run cut 1a. Public legacy behavior
+  remains. Your Blender paths and BMT source/index/branch/pin stay untouched;
+  AWE e33e63a / 90a83f0 is unchanged. All jobs terminal; serial/isolated/default
+  4 GiB admission after memory recovered, no override, public operation or backup.
 
 - **Geometry/image source checkpoint: `ac515ed4281477396fa433f45bc7a3fefdd637dc`.**
   Canonical Shared adds ModelGltfGeometry/VertexColors/Primitives composition,

@@ -5,8 +5,9 @@
 tools. Planning binds the original document, common options and environment;
 writing skips existing destinations before pixel processing, prepares selected
 content, then uses the existing `GltfExporter` for one atomic publication.
-The implementation and its focused checks are not yet compiled or executed;
-consumer adoption and full source-fidelity gates remain open.
+The implementation builds in Release and passes the 224 affected Media checks
+at `53c0012`, including actual GLB readback; consumer adoption and full
+source-fidelity gates remain open.
 
 `ModelGltfAdmission` combines typed geometry/material limitations and metadata-only
 image recipes. `ModelGltfLowering` resolves the exact planned feature keys,

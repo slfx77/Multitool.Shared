@@ -25,7 +25,80 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: GLB geometry, colors and image preparation
+## Current implementation: direct model GLB writer
+
+Canonical Shared **53c00121285a0248a5d7e757baccf1526846d285** on `main` adds the executable
+`ModelGlbWriter` and its `ModelGltfAdmission` / `ModelGltfLowering` pipeline.
+All changes are in this repository; application source and pins are unchanged.
+This is an implementation checkpoint, not completed row 7 or consumer adoption.
+
+Active source groups:
+- Core `SceneSourceProvenance` and `ModelDocument.SourceProvenance`: explicit
+  source-relative path and original SHA-256; coordinate/additive copies retain it.
+- Media `ModelGlbWriter/Environment/Plan`, geometry/primitive typed admission,
+  layers/draw selection, material preparation, resource compaction and fixed-key
+  fidelity resolution. Standard TRS/morph channels and selected skin palettes keep
+  exact node targets; source geometry/native extras are not embedded.
+- Media image/header/plan/result/workspace and vertex shading: bounded PNG <=8-bit
+  pixel preparation, selective first-decode DDS/TGA pixel reuse, normal processing,
+  sampled-resource retention and scoped stored-value color measurements.
+- `ModelGltfCarriers`: bounded source provenance, units/basis, original and selected
+  layers, scene correspondence, render limitations and final fidelity.
+- Existing `GltfExporter`: one shared atomic publication path; byte length comes
+  from the owned stage before commit, without a later filesystem lookup.
+
+Metadata planning rejects unsupported geometry, material/texture-transfer, matrix
+animation/rest-transform and conflicting layer variants before image work.
+Existing outputs and empty selected draw domains skip before preparation.
+Converted results contain exactly the planned feature identities and no pending
+rows. Material-specific normal replacements update the original image's fidelity
+when the byte-preserved initial PNG no longer has a final sampled use.
+
+**Verified scoped checkpoint.** Core Release at `ef89be5` passes with 51 emitted
+warnings and zero errors; all 22 SourceProvenance/PrimaryColorAttribute checks
+pass. Media Release at `53c0012` passes with 97 emitted warnings, zero errors and
+no new diagnostic in the changed model-writer scope. All **224 affected Media
+checks pass**, with no failures or skips. These include real registered-writer
+GLB readback, skin/animation/provenance, skip-before-decode, prior-output
+preservation, selective pixel reuse, final normal pixels/retention, layers,
+resource maps, earlier geometry/image preparation, and legacy publication/additive
+checks. Core source is unchanged since its passing checkpoint.
+
+Exact local receipts under `TestOutput/archive-waveform-20260914/`:
+- `ModelGlbWriterCoreBuild02/result.json` and `ModelGlbWriterCoreTests01/result.json`.
+- `ModelGlbWriterMediaBuild04/result.json` and `ModelGlbWriterMediaTests03/result.json`.
+The initial Core build found a missing PNG import and scoped diagnostics; Media
+test compilation found two test imports and assertion diagnostics. The first
+224-test run passed 205: metadata depended on disabled reflection, an inherited
+PNG fixture had invalid CRC/zlib checksums, and a 4×4 DDS fixture declared four
+mips instead of three. Production metadata now uses explicit JSON scalar nodes
+and escaped text; the independently corrected fixtures keep their assertions.
+The second run passed 223; its remaining test-only reflection serializer was
+replaced with parsed-ID equality. Failed receipts (`CoreBuild01`,
+`MediaBuild01`, `MediaTests01/02`, all with the `ModelGlbWriter` prefix) remain.
+
+The first source commit is `0695169`; runtime/diagnostic correction `ef89be5`,
+test cleanup `35d75d1`, trim-safe metadata/fixture correction `f4de4e9`,
+and test-only `53c0012` are ordinary local checkpoints. Every build/test ran
+serially, isolated, with one build node and the unchanged 4 GiB admission floor.
+Memory recovered before execution; no override or repeated failed admission was
+used. All jobs are terminal. NuGet vulnerability metadata was unavailable;
+dependency auditing and the existing broader warnings remain quality work.
+These are committed-source component checks, not clean publish or consumer gates.
+
+Remaining row-7 work includes source layer baking, the approved transmission/alpha
+paths, automatic BC4 companion material wiring, richer animation/matrix/Granny
+adapters, precision-preserving image rewrites and measured complete shading.
+Existing application viewers/export/capture paths remain until their parity gates
+pass. Owner-run cut-1a corpus checks, application adoption, platform builds and
+quality/release acceptance remain outstanding. AWE stays at `e33e63a` with exact
+Shared pin `90a83f0`; Bethesda's source/index/pin and reserved Blender paths remain
+peer-owned. No public push, new checkout, backup or payload copy.
+
+## Prior source checkpoint: GLB geometry, colors and image preparation
+
+The status below was recorded at `ac515ed`; the verified writer checkpoint above
+supersedes its pending compilation/test status.
 
 Canonical Shared **`ac515ed4281477396fa433f45bc7a3fefdd637dc`** contains the next
 source checkpoint on `main`: `ModelGltfGeometry`, `ModelGltfVertexColors`, their

@@ -25,7 +25,100 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: direct OMT prepared appearance
+## Latest verified checkpoint: direct Granny 1 prepared appearance
+
+AWE's existing main checkout is at **4908ed8** on `migration/foundation-pin`,
+with exact Shared runtime/pin **71ad042** unchanged. Initial implementation
+**34b9d88**, runtime/diagnostic corrections **170d4f5**, and test buffer/cancellation
+corrections **fdafcde** are committed. **4908ed8** changes only the source-record
+length projection to resolve S3267. Final committed builds, focused checks and
+native idle captures pass; evidence below stays attached to its actual source.
+
+- `GrnModelBuilder.PrepareModel` and `GrnPreparedModel` now own the common parsing,
+  table interpretation, materials, geometry, exact skeleton/binds and selected
+  animation. `GrnGeometryPreparation`, `GrnMaterialPreparation`,
+  `GrnSkeletonPreparation` and `GrnAnimationPreparation` serve both the existing
+  legacy `Build` API and the new direct `Sources/GrnModelAppearanceBuilder`.
+  This removes the native path's legacy document construction while preserving
+  embedded-first texture slots, external name checks, complete skin influences,
+  parent order, bind shear and matrix-child animation behavior.
+- `ModelRigPreparation` supplies common node/skin/channel conversion and complete
+  influence preparation. Admitted Models, thumbnails and capture retain a Shared
+  `ModelDocument` directly, with source-local geometry under the existing Z-up to
+  Y-up skeleton parent. `ModelPreviewPreparation.Document` remains null on this
+  path. The old browser representation is built lazily from the same owned
+  preparation only when requested; its cache is separate from the full Shared
+  file-export cache. Neither deferred path reopens model, animation or texture
+  sources. Legacy callers and their explicit export projection remain available.
+- `GrannyModelLoader`, `ModelPreviewBuilder`, `ModelThumbnailSource` and
+  `CaptureCommand` adopt direct preparation. The `awt-grn-appearance-v1` recipe
+  distinguishes prepared thumbnail content. Separate model and animation identities
+  survive; `aweAnimationSource` and skin `aweJointNames` retain their existing
+  metadata contracts. `GrnPortraitBinding.TryCreate(ModelDocument)` uses the same
+  authored anatomy, hierarchy and face/shoulder region logic; the legacy overload
+  retains its model-to-scene correspondence checks.
+- `GrnAppearanceMetadata` retains exact parsed record payloads, tags, descendant
+  counts and section/record ordinals in independent `awt.grn.appearance-section`
+  and `awt.grn.appearance-record` rows for model and selected animation. Encoded
+  file prefixes, section tables and terminators are not reconstructed. Original
+  records remain separate from repaired normals and derived presentation; caller
+  buffers and resolver-owned image arrays can be retired after preparation.
+
+**Verified at fdafcde / 71ad042:** portable Release passes with **26 warnings**,
+Windows Release with **23 warnings**, both with zero errors. **310 portable checks
+pass**, with nine explicit cases excluded by that run's filter (319 discovered,
+zero failures). A separate targeted Jimmy/Cindy corpus run passes **13 checks,
+zero failures/skips**, covering registered idle preparation, external animation
+identities and portrait binding/measurement equivalence. The affected portable
+checks cover complete influences, parent/bind shear, matrix interpolation and
+seek replay, texture precedence/ownership, source-buffer retirement, cancellation,
+existing browser/file export behavior, and retained ASE/OMT/Granny 2 paths.
+
+Receipts under `TestOutput/archive-waveform-20260914/` are
+`GrnAppearanceBuild03`, `GrnAppearanceTests01`, `GrnAppearanceCorpus01` and
+`GrnAppearanceGuiBuild01`. Their warning totals include the S3267 projection
+subsequently corrected in **4908ed8**. At that final commit,
+`GrnAppearanceBuild04` and `GrnAppearanceGuiBuild02` pass with **25 portable / 22
+Windows warnings, zero errors**, removing the new scoped diagnostic.
+`GrnAppearanceTests02` passes all **13** direct-appearance/export-cache checks,
+zero failures/skips. NuGet vulnerability metadata was unavailable; the remaining
+existing warnings are not waived. Initial compilation/test API errors and their
+corrections remain in the earlier receipts; no failed assertion was treated as
+acceptance.
+
+`GrnAppearanceNativeCapture01` exercises the actual Windows payload at
+**4908ed8 / 71ad042** with `capture --renderer native`, Jimmy Negatron's
+`jimmybase.grn` and explicitly selected `jimmyidle.grn`, at **0 and 0.5 seconds**.
+Both 480 × 320 PNGs show the textured full character with differing idle poses;
+both processes exit normally after capture retirement. The receipt retains model,
+animation, executable, assembly and PNG hashes, exact arguments and exit codes.
+These are two inspected native rendering samples, not reference-image fidelity,
+portrait-framing or interactive Models GUI acceptance. Process peak working set
+was unavailable (null), so these captures do not establish a measured memory peak.
+
+Bounds remain independent: 64 MiB per retained source record, 128 MiB aggregate
+raw/text metadata, and 65,536 section/record rows; separate 512 MiB geometry,
+encoded-image and complete-skin preparation allowances apply. Mesh/material/bone
+table counts and fallback track matching also have explicit admission limits.
+These component limits are not a measured total peak and do not bound allocations
+inside caller-supplied texture resolvers. Physical units remain unknown. Higher
+degree curves outside the established native profile retain explicit limitations
+and the existing fallback instead of being represented as supported animation.
+
+Original-source Granny 1 reader/operation registration and complete export-format
+coverage remain open, along with direct Granny 2 and Levels/entity adoption,
+richer material/rendering fidelity, full interactive GUI acceptance and
+platform/release gates. The next implementation is a document-free Granny 2
+preparation aggregate, retaining its multiple rigs, placements, bind provenance,
+external-first texture precedence and matrix animation before direct Shared
+composition. Granny 1's single-rig aggregate must not constrain that format.
+Interactive Models selection, conversion and retirement remain acceptance work.
+All jobs are terminal. Work uses the existing checkout and ordinary Git
+checkpoints, with serial isolated builds, one node and the unchanged 4 GiB
+admission floor. No Shared runtime, consumer pin, Bethesda source or public
+publication operation changed in this slice.
+
+## Earlier checkpoint: direct OMT prepared appearance
 
 AWE main-folder source **fa7200f** on `migration/foundation-pin` retains exact
 Shared pin **71ad042**. Initial integration **25a152d** and scoped corrections

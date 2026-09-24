@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `fa7200f`, exact Shared pin `71ad042`. Direct ASE/OMT prepared appearance integrated into Models, thumbnails and selected capture; portable/Windows Release, 170 affected checks and two native offscreen samples pass at their recorded commits. Interactive Models and wider migration remain open. All jobs terminal, serial/isolated/default 4 GiB. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `4908ed8`, exact Shared pin `71ad042`. Direct ASE/OMT/Granny 1 prepared appearance integrated into Models, thumbnails and selected capture. Final Granny portable/Windows Release and 13 focused checks pass; preceding implementation has 310 portable and 13 targeted corpus passes. Two native Jimmy idle captures pass at the final built source. Interactive Models, direct Granny 2 and wider migration remain open. All jobs terminal, serial/isolated/default 4 GiB. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,27 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **AWE direct Granny 1 appearance checkpoint: `4908ed8`, exact Shared `71ad042`.**
+  Initial `34b9d88`, corrections `170d4f5`/`fdafcde`. Common GrnPreparedModel
+  preparation now feeds legacy callers and direct Shared Models/thumbnails/capture;
+  ModelRigPreparation retains complete influences, bind shear and matrix animation.
+  Source records, model/clip identities and authored portrait bindings survive.
+  Browser compatibility is lazy and separately cached from full Shared file export;
+  deferred work retains owned data without reopening sources. At fdafcde, 310
+  portable checks and 13 targeted Jimmy/Cindy corpus checks pass; nine explicit
+  cases are excluded from the portable run. Final 4908ed8 removes the new S3267
+  warning: portable/Windows Release pass with 25/22 existing warnings, zero errors,
+  and all 13 focused appearance/export-cache checks pass without skips. Two native
+  offscreen captures from that exact Windows payload render textured Jimmy at
+  0 and 0.5 seconds of the selected idle clip and retire normally. These are
+  inspected samples, not broad fidelity or interactive GUI parity. WORKING-STATE
+  names source files, receipts, independent budgets and unknown peak memory.
+  Original-source Granny registration, direct Granny 2/Levels, richer fidelity and
+  remaining consumer/release gates stay open. No Shared runtime/API or pin change;
+  BMT source/index/branch/pin and peer edits are untouched. No peer action needed.
+  All jobs terminal, serial/isolated/one node/default 4 GiB; AWE and its pin clean.
+  No public operation, backup, new checkout or payload copy.
 
 - **AWE direct OMT appearance checkpoint: `fa7200f`, exact Shared `71ad042`.**
   Initial `25a152d`, scoped corrections `d3e51b4`. Models, thumbnails and selected

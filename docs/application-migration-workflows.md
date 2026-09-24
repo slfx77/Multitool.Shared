@@ -15,7 +15,36 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE direct OMT appearance checkpoint:** main-folder source `fa7200f`,
+**Current AWE direct Granny 1 appearance checkpoint:** main-folder source `4908ed8`,
+initial implementation `34b9d88`, runtime corrections `170d4f5` and test corrections
+`fdafcde`; exact Shared pin `71ad042` unchanged. `GrnPreparedModel` supplies common
+parsing/material/geometry/rig/animation preparation to legacy callers and direct
+Shared composition. Models, cached thumbnails and capture retain full Shared
+scenes without an initial legacy document. A lazy browser projection has a
+separate cache from full Shared file exports. Complete influences, bind shear,
+matrix animation, embedded-first art, external identities and authored portrait
+anatomy retain their existing behavior. Exact parsed source records are copied
+separately under 64 MiB/record and 128 MiB aggregate metadata limits; geometry,
+images and complete influences have independent 512 MiB allowances. Units remain
+unknown; unsupported native curve profiles retain explicit fallback.
+At `fdafcde`, portable/Windows Release pass with 26/23 warnings and zero errors;
+310 portable checks pass with nine explicit cases excluded. All 13 targeted
+Jimmy/Cindy idle, external-animation and portrait corpus checks pass without
+skips. `4908ed8` resolves the remaining S3267 record-length projection warning;
+final portable/Windows builds pass with 25/22 warnings and zero errors, and all
+13 focused appearance/export-cache checks pass without skips. Two inspected native
+offscreen captures from that exact Windows payload render textured Jimmy at
+0 and 0.5 seconds of the explicitly selected idle clip, with normal process exits.
+These samples establish neither reference-image fidelity nor interactive GUI
+acceptance. Receipts retain source/payload hashes; process peak memory is unknown.
+Original Granny 1 source-reader/operation registration, full format export coverage,
+direct Granny 2/Levels adoption, richer fidelity, full GUI and release/platform
+gates remain open. Next implementation: document-free Granny 2 preparation that
+retains multiple rigs/placements, bind provenance, external-first art and matrix
+animation before Shared composition. WORKING-STATE lists files, exact receipts
+and remaining acceptance steps. No milestone is declared complete.
+
+**Earlier AWE direct OMT appearance checkpoint:** main-folder source `fa7200f`,
 integration `25a152d` and corrections `d3e51b4`, exact Shared pin `71ad042` unchanged. Models preview,
 cached thumbnails and selected OMT shape capture prepare Shared `ModelDocument`
 directly. Legacy and direct OMT paths reuse polygon/material preparation; ASE and

@@ -10,6 +10,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection;
 [JsonSerializable(typeof(SceneUnits))]
 [JsonSerializable(typeof(SceneSourceBasis))]
 [JsonSerializable(typeof(ModelTextureInfo))]
+[JsonSerializable(typeof(ModelMaterialPreparationInfo))]
 [JsonSerializable(typeof(ModelSourceElement))]
 [JsonSerializable(typeof(ModelSourceClassification))]
 [JsonSerializable(typeof(ModelFidelityRow))]

@@ -7,9 +7,13 @@ public sealed class ModelInfoDocument
     public const int MaximumTextures = 65536;
     /// <summary>The aggregate UTF-16 character budget for retained texture labels and declarations.</summary>
     public const int MaximumTextureTextCharacters = 16 * 1024 * 1024;
+    /// <summary>The inclusive maximum unresolved material rows retained by one inspection.</summary>
+    public const int MaximumMaterialPreparationRequirements = 65536;
+    /// <summary>The aggregate UTF-16 character budget for unresolved material codes and reasons.</summary>
+    public const int MaximumMaterialPreparationTextCharacters = 16 * 1024 * 1024;
     /// <summary>Counts authored points/faces and inspects encoded image headers without decoding or copying pixels.</summary>
     /// <param name="document">The structurally validated full source document, borrowed only during construction.</param>
-    /// <param name="cancellationToken">Cancels traversal between primitives, nodes and images.</param>
+    /// <param name="cancellationToken">Cancels traversal between primitives, nodes, images and materials.</param>
     internal ModelInfoDocument(ModelDocument document, CancellationToken cancellationToken)
     {
         Format = document.SourceFormat; Name = document.Name; SourceIdentity = document.SourceIdentity;
@@ -45,6 +49,7 @@ public sealed class ModelInfoDocument
             textures[index] = ModelTextureInspector.Inspect(image, index, cancellationToken);
         }
         Textures = Array.AsReadOnly(textures);
+        MaterialPreparationRequirements = CollectMaterialPreparation(document, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
     }
     /// <summary>The reader-declared format, without inference from filenames.</summary>
@@ -74,4 +79,28 @@ public sealed class ModelInfoDocument
     public int NumAnimations { get; }
     /// <summary>One metadata row per source image index, preserving duplicate labels and payload identities.</summary>
     public IReadOnlyList<ModelTextureInfo> Textures { get; }
+    /// <summary>Explicit unfinished material interpretations, available even when no writer plan is requested.</summary>
+    public IReadOnlyList<ModelMaterialPreparationInfo> MaterialPreparationRequirements { get; }
+
+    /// <summary>Snapshots bounded interpretation requirements without retaining materials or encoded candidates.</summary>
+    /// <param name="document">The borrowed full source document.</param>
+    /// <param name="cancellationToken">Cancels before each source material is visited.</param>
+    /// <returns>Ordered immutable metadata identified by original material ordinal.</returns>
+    /// <exception cref="InvalidDataException">The row or aggregate text budget is exceeded.</exception>
+    private static IReadOnlyList<ModelMaterialPreparationInfo> CollectMaterialPreparation(ModelDocument document,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<ModelMaterialPreparationInfo>();
+        long characters = 0;
+        for (var index = 0; index < document.Materials.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (document.Materials[index].Source?.RequiredPreparation is not { } requirement) continue;
+            characters += (long)requirement.Code.Length + requirement.Reason.Length;
+            if (result.Count == MaximumMaterialPreparationRequirements || characters > MaximumMaterialPreparationTextCharacters)
+                throw new InvalidDataException("The model exceeds the inspection material-preparation metadata budget.");
+            result.Add(new ModelMaterialPreparationInfo(index, requirement));
+        }
+        return result.AsReadOnly();
+    }
 }

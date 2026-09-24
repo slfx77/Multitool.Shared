@@ -18,6 +18,7 @@ internal static class ModelGltfLowering
     internal static ModelGltfLoweringResult Apply(ModelGlbPlan plan, long maximumImageWorkingBytes, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        SceneValidation.RequirePreparedMaterials(plan.Document, token);
         if (!plan.IsSupported) throw new NotSupportedException(string.Join(" ", plan.Limitations));
         var source = plan.Document;
         var layered = ModelGltfLayers.Apply(source, plan.Layers, token);

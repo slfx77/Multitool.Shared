@@ -56,6 +56,16 @@ public static class ModelInfoJsonFormatter
                 Serialize(destination, texture, ModelInfoJsonContext.Default.ModelTextureInfo);
             }
             destination.WriteEndArray();
+            if (document.MaterialPreparationRequirements.Count > 0)
+            {
+                destination.WriteStartArray("materialPreparation");
+                foreach (var preparation in document.MaterialPreparationRequirements)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    Serialize(destination, preparation, ModelInfoJsonContext.Default.ModelMaterialPreparationInfo);
+                }
+                destination.WriteEndArray();
+            }
             if (verbose) WriteDocumentDetails(destination, document, cancellationToken);
         }
         WriteCoverage(destination, result, verbose, cancellationToken);

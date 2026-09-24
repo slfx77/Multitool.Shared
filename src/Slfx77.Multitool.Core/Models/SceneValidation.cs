@@ -5,6 +5,27 @@ namespace Slfx77.Multitool.Core.Models;
 /// <summary>Validates exact indexed graph and buffer domains before a media writer allocates output.</summary>
 public static class SceneValidation
 {
+    /// <summary>Rejects unresolved source-material interpretation before a consumer plans or emits a rendered result.</summary>
+    /// <param name="document">The complete source document; no material, image or source owner is changed.</param>
+    /// <param name="cancellationToken">Cancels before traversal and between materials.</param>
+    /// <remarks>Structure validation intentionally accepts these requirements for inspection. This separate guard
+    /// performs no decoding and does not replace structural validation or renderer-specific capability admission.</remarks>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
+    /// <exception cref="OperationCanceledException">Admission was canceled.</exception>
+    public static void RequirePreparedMaterials(ModelDocument document, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        cancellationToken.ThrowIfCancellationRequested();
+        for (var index = 0; index < document.Materials.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (document.Materials[index].Source?.RequiredPreparation is { } requirement)
+                throw new NotSupportedException(FormattableString.Invariant(
+                    $"Material {index} requires source preparation ({requirement.Code}): {requirement.Reason}"));
+        }
+    }
+
     /// <summary>Rejects invalid references, topology, transforms, materials and morph timing.</summary>
     /// <remarks>Legacy consumers require relative morph positions and already lowered units and basis.</remarks>
     public static void Validate(ModelDocument document, CancellationToken cancellationToken = default) =>

@@ -58,5 +58,5 @@ internal static class ModelGltfNormalCompanion
         new(source.BaseColor, source.Unlit, source.LightingModel, layers, source.AmbientColor,
             source.SpecularColor, source.Glossiness, source.EmissiveColor, source.EmissiveMultiplier,
             source.IndexOfRefraction, source.MetallicFactor, source.RoughnessFactor, source.SpecularFactor,
-            source.NormalScale, source.OcclusionStrength, source.NormalGreen);
+            source.NormalScale, source.OcclusionStrength, source.NormalGreen, source.RequiredPreparation);
 }

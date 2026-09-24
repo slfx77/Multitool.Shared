@@ -29,6 +29,7 @@ public sealed class SceneMaterialSource
     /// <param name="normalScale">Optional exact normal perturbation scale.</param>
     /// <param name="occlusionStrength">Optional exact occlusion strength.</param>
     /// <param name="normalGreen">Optional declared normal-channel convention and supporting evidence.</param>
+    /// <param name="requiredPreparation">Unresolved reader interpretation retained for inspection; writers must reject it until source preparation resolves the requirement.</param>
     /// <exception cref="ArgumentOutOfRangeException">A numeric component is nonfinite, the lighting model
     /// is undefined, or the layer count exceeds MaximumLayers.</exception>
     /// <exception cref="ArgumentException">The layer sequence contains a null occurrence.</exception>
@@ -37,7 +38,8 @@ public sealed class SceneMaterialSource
         Vector3? specularColor = null, float? glossiness = null, Vector3? emissiveColor = null,
         float? emissiveMultiplier = null, float? indexOfRefraction = null, float? metallicFactor = null,
         float? roughnessFactor = null, float? specularFactor = null, float? normalScale = null,
-        float? occlusionStrength = null, SceneNormalGreenConvention? normalGreen = null)
+        float? occlusionStrength = null, SceneNormalGreenConvention? normalGreen = null,
+        SceneMaterialPreparationRequirement? requiredPreparation = null)
     {
         SceneBlendTerm.ValidateColor(baseColor, nameof(baseColor));
         if (!Enum.IsDefined(lightingModel)) throw new ArgumentOutOfRangeException(nameof(lightingModel));
@@ -68,6 +70,7 @@ public sealed class SceneMaterialSource
         NormalScale = normalScale;
         OcclusionStrength = occlusionStrength;
         NormalGreen = normalGreen;
+        RequiredPreparation = requiredPreparation;
     }
 
     /// <summary>The exact source RGBA factor.</summary>
@@ -117,6 +120,11 @@ public sealed class SceneMaterialSource
 
     /// <summary>The declared normal green-channel interpretation, or null when undeclared.</summary>
     public SceneNormalGreenConvention? NormalGreen { get; }
+
+    /// <summary>Reader work still needed to establish texture choice or material behavior, or null for a completed interpretation.</summary>
+    /// <remarks>The ordinary summary remains inspection data while this requirement is present. Resolve it through
+    /// actual reader preparation; deleting the marker is not material preparation. Source ownership is never retained here.</remarks>
+    public SceneMaterialPreparationRequirement? RequiredPreparation { get; }
 
     /// <summary>Rejects nonfinite declared RGB components without changing their magnitude or sign.</summary>
     /// <param name="value">The optional source RGB factor.</param>

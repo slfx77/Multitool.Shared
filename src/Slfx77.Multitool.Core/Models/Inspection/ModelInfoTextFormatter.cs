@@ -49,6 +49,12 @@ public static class ModelInfoTextFormatter
                 destination.Write(Channels(texture.Channels)); destination.Write(' ');
                 destination.WriteLine(Name(texture.Compression ?? "?"));
             }
+            foreach (var preparation in document.MaterialPreparationRequirements)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                Line(destination, "material[" + Number(preparation.MaterialIndex) + "].preparation",
+                    preparation.Requirement.Code + " | " + preparation.Requirement.Reason);
+            }
             Line(destination, "fidelity", result.Writers.Count == 0 ? "none registered or selected" :
                 string.Join(" | ", result.Writers.Select(WriterSummary)));
             foreach (var writer in result.Writers)

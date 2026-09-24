@@ -25,6 +25,7 @@ internal static class BlendAdmission
     /// <returns>The plan with its fidelity report and typed recipe.</returns>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="InvalidDataException">The document needs more rows or text than the shared report accepts.</exception>
+    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
     public static BlendWritePlan Plan(ModelDocument document, BlendWriterEnvironment environment,
         ModelConvertOptions options, CancellationToken cancellationToken = default)
     {
@@ -32,6 +33,7 @@ internal static class BlendAdmission
         ArgumentNullException.ThrowIfNull(environment);
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
+        SceneValidation.RequirePreparedMaterials(document, cancellationToken);
 
         var rows = new List<ModelFidelityRow>();
         var metersPerUnit = document.Units?.MetersPerUnit ?? 1;
@@ -65,16 +67,20 @@ internal static class BlendAdmission
     /// <summary>Returns the write-time report; no cut-1a row is pending, so the planned report is returned unchanged.</summary>
     /// <param name="plan">The admitted plan.</param>
     /// <param name="environment">The exact environment the plan was made with.</param>
+    /// <param name="cancellationToken">Cancels source material preparation checks before resolution.</param>
     /// <returns>The report whose rows keep their planned identities.</returns>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="ArgumentException">The environment is not the plan's environment.</exception>
     /// <exception cref="InvalidOperationException">The plan carries a pending row this cut cannot resolve.</exception>
-    public static ModelFidelityReport Resolve(BlendWritePlan plan, BlendWriterEnvironment environment)
+    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
+    public static ModelFidelityReport Resolve(BlendWritePlan plan, BlendWriterEnvironment environment,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(environment);
         if (!ReferenceEquals(plan.Environment, environment))
             throw new ArgumentException("The plan was admitted against a different preflight environment.", nameof(environment));
+        SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
         if (plan.Fidelity.PendingCount != 0)
             throw new InvalidOperationException("The Blender plan carries pending rows, which this cut has no resolver for.");
         return plan.Fidelity;

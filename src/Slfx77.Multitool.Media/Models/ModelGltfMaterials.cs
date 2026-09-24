@@ -17,6 +17,7 @@ internal static class ModelGltfMaterials
     /// <returns>Ordinary candidate fields, normal-channel preparation and uniquely keyed admission evidence.</returns>
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The material index is outside the original document.</exception>
+    /// <exception cref="NotSupportedException">The source material still requires reader preparation.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     internal static ModelGltfMaterialPlan Plan(ModelDocument source, int materialIndex, CancellationToken cancellationToken = default) =>
         PlanCore(source, materialIndex, false, cancellationToken);
@@ -35,6 +36,7 @@ internal static class ModelGltfMaterials
     /// <param name="coordinateWinding">Whether the enclosing writer converts each consuming primitive's front-face winding.</param>
     /// <param name="cancellationToken">Cancels source traversal.</param>
     /// <returns>The candidate material and its supported or blocking feature evidence.</returns>
+    /// <exception cref="NotSupportedException">The source material still requires reader preparation.</exception>
     private static ModelGltfMaterialPlan PlanCore(ModelDocument source, int materialIndex, bool coordinateWinding,
         CancellationToken cancellationToken)
     {
@@ -43,6 +45,9 @@ internal static class ModelGltfMaterials
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(materialIndex, source.Materials.Count);
         cancellationToken.ThrowIfCancellationRequested();
         var original = source.Materials[materialIndex];
+        if (original.Source?.RequiredPreparation is { } preparation)
+            throw new NotSupportedException(FormattableString.Invariant(
+                $"Material {materialIndex}: {preparation.Code}: {preparation.Reason}"));
         var summary = ModelGltfNormalCompanion.Derive(original, out var packedSpecularLayer, out var scalarChannel,
             cancellationToken);
         var candidate = summary?.Material ?? original;

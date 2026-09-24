@@ -19,6 +19,22 @@ metadata, retain encoded image content, and do not decode pixels. If a source va
 cannot satisfy that contract, throw `NotSupportedException`; do not silently perform
 conversion instead. Existing conversion calls retain `ModelReadPurpose.Conversion`.
 
+If texture choice or material behavior depends on deferred reader preparation,
+retain a `SceneMaterialPreparationRequirement` on `SceneMaterialSource.RequiredPreparation`.
+Its invariant code and reason are bounded to 128 and 4,096 UTF-16 characters.
+Structural validation and scene composition preserve the requirement; a material
+summary does not resolve it. `SceneValidation.RequirePreparedMaterials` rejects
+such documents before consumption. Both Shared writers apply this guard to
+planning, resolution and output, including direct Blender packages. They do not
+interpret an ordinary opaque summary as verified source behavior. Readers must
+complete the actual interpretation before producing a usable material.
+
+Inspection retains these requirements by original material ordinal even when no
+writer is selected. Text includes `material[index].preparation`; JSON includes
+the optional `materialPreparation` array only when requirements exist. Existing
+output fields are unchanged. At most 65,536 rows and 16 MiB of code/reason
+characters are retained, without decoder, image or source ownership.
+
 The operation probes bounded content, enforces full-read memory admission, validates
 the source census and structure, and invokes each selected writer's `PreflightAsync`
 and pure `Plan`. It never invokes `WriteAsync` or launches a writer. Pixel-dependent

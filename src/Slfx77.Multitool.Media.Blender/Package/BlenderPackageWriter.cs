@@ -24,6 +24,7 @@ public static class BlenderPackageWriter
     /// <returns>The manifest a write of this request would embed.</returns>
     /// <exception cref="ArgumentNullException">The request is null.</exception>
     /// <exception cref="InvalidDataException">The document is structurally invalid or a packing decision does not fit its image.</exception>
+    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
     public static BlenderPackageManifest BuildManifest(BlenderPackageRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

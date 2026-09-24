@@ -13,10 +13,12 @@ internal static class ModelGltfAdmission
     /// <param name="options">The common format, scale and layer choices.</param>
     /// <param name="cancellationToken">Cancels all source scans and bounded report construction.</param>
     /// <returns>A source-bound plan with explicit unsupported and pending features.</returns>
+    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
     internal static ModelGlbPlan Plan(ModelDocument source, ModelGlbEnvironment environment,
         ModelConvertOptions options, CancellationToken cancellationToken)
     {
         SceneValidation.ValidateStructure(source, cancellationToken);
+        SceneValidation.RequirePreparedMaterials(source, cancellationToken);
         var coordinates = ModelGltfCoordinates.Plan(source, options, cancellationToken);
         var layers = ModelGltfLayers.Plan(source, options.Layers, cancellationToken);
         var draw = ModelGltfDrawSelection.Plan(source, layers, cancellationToken);

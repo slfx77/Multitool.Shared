@@ -69,6 +69,7 @@ public sealed class ModelBlendWriter : IModelWriter
     /// <inheritdoc />
     /// <exception cref="ArgumentException">The environment was not produced by this writer's preflight.</exception>
     /// <exception cref="InvalidDataException">The document is structurally invalid or needs more rows than the report accepts.</exception>
+    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
     public ModelWritePlan Plan(ModelDocument document, ModelWriterEnvironment environment, ModelConvertOptions options,
         CancellationToken cancellationToken = default)
     {
@@ -86,9 +87,10 @@ public sealed class ModelBlendWriter : IModelWriter
     /// <exception cref="ArgumentException">The request's plan was not produced by this writer.</exception>
     /// <exception cref="InvalidOperationException">Blender was not located; nothing is staged.</exception>
     /// <exception cref="InvalidDataException">Blender exited with a nonzero code or produced no usable .blend file.</exception>
-    /// <exception cref="NotSupportedException">Ordinary transmission is combined with an unsupported material closure.</exception>
-    /// <remarks>An existing no-overwrite destination skips before executable checks or preparation. No progress
-    /// observer is invoked after publication, so its failure cannot change a committed output's outcome.</remarks>
+    /// <exception cref="NotSupportedException">A material requires reader preparation or combines ordinary transmission with an unsupported closure.</exception>
+    /// <remarks>Unresolved source-material requirements are rejected first. For prepared documents, an existing
+    /// no-overwrite destination skips before executable checks or output preparation. No progress observer is
+    /// invoked after publication, so its failure cannot change a committed output's outcome.</remarks>
     public async Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -96,11 +98,12 @@ public sealed class ModelBlendWriter : IModelWriter
             throw new ArgumentException("The request's plan was not produced by the Blender writer.", nameof(request));
         var environment = plan.BlendEnvironment;
         cancellationToken.ThrowIfCancellationRequested();
+        SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
         if (!plan.Options.Overwrite && File.Exists(request.OutputPath))
             return new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "The planned output already exists.");
         if (environment.ExecutablePath is null) throw new InvalidOperationException(NotLocatedMessage);
-        var resolved = BlendAdmission.Resolve(plan, environment);
+        var resolved = BlendAdmission.Resolve(plan, environment, cancellationToken);
         BlendTransmission.RequireSupported(plan.Document, cancellationToken);
         var outputDirectory = Path.GetDirectoryName(request.OutputPath)
             ?? throw new ArgumentException("The output path has no directory.", nameof(request));
@@ -147,6 +150,7 @@ public sealed class ModelBlendWriter : IModelWriter
     /// <param name="cancellationToken">Cancels before resolution.</param>
     /// <returns>The report whose rows keep their planned identities.</returns>
     /// <exception cref="ArgumentException">The plan or environment was not produced by this writer, or they disagree.</exception>
+    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
     public static ModelFidelityReport ResolvePlan(ModelWritePlan plan, ModelWriterEnvironment environment,
         CancellationToken cancellationToken = default)
     {
@@ -157,7 +161,7 @@ public sealed class ModelBlendWriter : IModelWriter
         if (environment is not BlendWriterEnvironment blendEnvironment)
             throw new ArgumentException("The environment was not produced by the Blender writer's preflight.", nameof(environment));
         cancellationToken.ThrowIfCancellationRequested();
-        return BlendAdmission.Resolve(blendPlan, blendEnvironment);
+        return BlendAdmission.Resolve(blendPlan, blendEnvironment, cancellationToken);
     }
 
     /// <summary>Writes only the package for a plan, for inspection commands, without locating or running Blender.</summary>
@@ -166,6 +170,7 @@ public sealed class ModelBlendWriter : IModelWriter
     /// <param name="cancellationToken">Cancels packaging.</param>
     /// <returns>Completion of the package write.</returns>
     /// <exception cref="ArgumentException">The plan was not produced by this writer or the path is not fully qualified.</exception>
+    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
     public static Task WritePackageAsync(ModelWritePlan plan, string packagePath, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -175,6 +180,7 @@ public sealed class ModelBlendWriter : IModelWriter
         if (!Path.IsPathFullyQualified(packagePath))
             throw new ArgumentException("The package path must be fully qualified.", nameof(packagePath));
         cancellationToken.ThrowIfCancellationRequested();
+        SceneValidation.RequirePreparedMaterials(blendPlan.Document, cancellationToken);
         var packageRequest = BlenderPackageRequest.FromPlan(blendPlan, blendPlan.Recipe.ImagePacking);
         return BlenderPackageWriter.WriteAsync(packageRequest, Path.GetFullPath(packagePath),
             cancellationToken: cancellationToken);

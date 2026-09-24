@@ -15,6 +15,40 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks source-domain model accounting and payload-free invariant inspection output.</summary>
 public sealed class ModelInfoFormatterTests
 {
+    /// <summary>Unresolved interpretation stays visible without writer registration and cannot inject extra text rows.</summary>
+    [Fact]
+    public void MaterialPreparationIsReportedWithoutWriterPlans()
+    {
+        const string reason = "Decode source alpha\nthen resolve the selected occurrence.";
+        var source = new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
+            requiredPreparation: new SceneMaterialPreparationRequirement("fixture.alpha", reason));
+        var document = new ModelDocument("fixture", "requirements", [new("scene", [])], [], [],
+            materials: [new SceneMaterial("same", Vector4.One), SceneMaterial.FromSource("same", source)]);
+        var result = Result(document);
+
+        var text = Text(result);
+        using var json = Json(result);
+
+        Assert.Empty(result.Writers);
+        Assert.Contains("material[1].preparation: fixture.alpha", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("\nthen resolve", text, StringComparison.Ordinal);
+        var item = Assert.Single(json.RootElement.GetProperty("materialPreparation").EnumerateArray());
+        Assert.Equal(1, item.GetProperty("materialIndex").GetInt32());
+        Assert.Equal("fixture.alpha", item.GetProperty("requirement").GetProperty("code").GetString());
+        Assert.Equal(reason, item.GetProperty("requirement").GetProperty("reason").GetString());
+    }
+
+    /// <summary>Completed inputs preserve the existing text and JSON field shape.</summary>
+    [Fact]
+    public void CompleteInterpretationDoesNotAddPreparationOutput()
+    {
+        var result = Result(Document());
+        using var json = Json(result);
+
+        Assert.False(json.RootElement.TryGetProperty("materialPreparation", out _));
+        Assert.DoesNotContain(".preparation:", Text(result), StringComparison.Ordinal);
+    }
+
     /// <summary>Unused source points and n-gons count once per primitive definition, independent of node instances.</summary>
     [Fact]
     public void SourceGeometryCountsPreserveUnusedPointsAndPolygons()

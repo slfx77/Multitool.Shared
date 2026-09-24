@@ -40,6 +40,8 @@ public sealed class SceneMaterialSummary
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(source);
         var issues = new List<SceneMaterialSummaryIssue>();
+        if (source.RequiredPreparation is { } requirement)
+            issues.Add(new("source-preparation", $"{requirement.Code}: {requirement.Reason}"));
         var alpha = SceneMaterialAlphaSummary.Derive(renderState);
         if (!alpha.IsExact) issues.Add(new("render-state/alpha", alpha.Reason));
 

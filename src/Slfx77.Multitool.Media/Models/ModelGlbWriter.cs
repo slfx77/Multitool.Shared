@@ -46,6 +46,7 @@ public sealed class ModelGlbWriter : IModelWriter
     /// <returns>A complete source-bound plan, retaining pixel-dependent rows as pending.</returns>
     /// <exception cref="ArgumentException">The environment or options belong to another writer.</exception>
     /// <exception cref="InvalidDataException">The source document is structurally invalid.</exception>
+    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
     public ModelWritePlan Plan(ModelDocument document, ModelWriterEnvironment environment, ModelConvertOptions options,
         CancellationToken cancellationToken = default)
     {
@@ -100,6 +101,7 @@ public sealed class ModelGlbWriter : IModelWriter
             !ReferenceEquals(environment.Owner, this))
             throw new ArgumentException("The request does not contain this GLB writer's plan.", nameof(request));
         cancellationToken.ThrowIfCancellationRequested();
+        SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
         if (!plan.Options.Overwrite && File.Exists(request.OutputPath))
             return Task.FromResult(new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "The planned output already exists."));

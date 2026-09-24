@@ -25,7 +25,69 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: original OMT model data and independent source conversion
+## Current implementation: direct OMT inspection and conversion
+
+AWE's main-folder branch `migration/foundation-pin` is at
+**65a31ceb5a51652a823097c2e10ebbc372a4fb83**, with exact Shared pin
+**71ad042a723f203ad555238922c847d450e973b2**. Shared runtime changes were authored
+in the canonical repository; AWE adopted the committed source in `9c0977f`.
+The initial OMT integration is `ff03a95`; subsequent commits correct descriptors,
+verification and output naming. Both source trees remain directly reviewable.
+
+- AWE `Core/Formats/Mesh/Sources/OmtModelSourceReader`, `OmtModelSelection`,
+  `OmtModelSourceState` and `OmtModelNativeData/Buffer` read one exact original
+  directory occurrence through a borrowed container. Material/canvas links resolve
+  by type and signed ID; ambiguous links fail explicitly. Complete directory and
+  payload coverage keeps unsupported and unselected content visible.
+- `OmtModelGeometryBuilder`, `OmtModelMaterialBuilder` and `OmtModelCanvasBuilder/Layout`
+  retain original points, polygons, normals, material words and encoded images.
+  Conversion produces an explicitly derived PNG; inspection does not decode pixels.
+  Geometry, image, metadata and work limits are enforced. Unknown lighting, fog,
+  sorting, color-space behavior and physical units remain explicit limitations.
+- `ModelWorkflow`, `ModelInfoCommand`, `ModelConvertCommand`, `ModelEntry` and
+  `ModelsTab` integrate the reader into the existing shared operations. CLI shape
+  selection uses `--omt-shape-ordinal`; the GUI captures that same original ordinal
+  and uses distinct `<container>.shape-<ordinal>.<format>` output names. Original
+  source conversion remains independent of preview preparation.
+- Shared `Media/Models/ModelGltfWinding`, admission, material and mesh lowering
+  coordinate clockwise fronts with output triangle reversal. Original source data,
+  authored normals/tangents/morphs and influences stay intact. Flat normals derive
+  from corrected faces; coordinate-parent reflection remains separate. Isolated
+  material lowering and unsupported stencil/cull combinations still fail closed.
+
+**Verified:** Shared Release at `71ad042` passes with 97 emitted existing warnings,
+zero errors and no changed-file diagnostic; **55 affected checks pass**. AWE portable
+Release at `65a31ce` passes with 26 existing warnings and no changed-file diagnostic;
+**97 affected checks pass**, without skips. These include actual OMT-to-GLB geometry,
+world-coordinate, texture-pixel/alpha and existing-output readback, plus retained
+ASE, CLI and direct-job behavior. The Windows Release GUI build at `65a31ce` also
+passes with 23 existing warnings and zero errors; no new scoped diagnostic remains.
+Existing ModelsTab, Win2D platform and unavailable NuGet vulnerability metadata
+warnings remain visible. No new GUI interaction or publish is claimed.
+
+Initial checks exposed the writer's unsupported clockwise path and a descriptive
+PNG layout string where a layout identifier was required. Those are fixed without
+weakening the export assertion. New winding fixtures also required the correct
+depth enum and a common joint ancestor; source contracts were unchanged. The first
+Shared test filter omitted two classes; the corrected 55-check run includes them.
+All new scoped analyzer diagnostics are fixed. Historical failures remain in receipts.
+
+Receipts under `TestOutput/archive-waveform-20260914/`: `OmtWorkflowBuild01`–`04`,
+`OmtWorkflowTests01`–`04`, `OmtWindingSharedBuild01`–`03`,
+`OmtWindingSharedTests01/02`, and `OmtWorkflowGuiBuild01`.
+Builds/tests are serial, isolated, one node and the unchanged 4 GiB admission floor.
+All jobs are terminal. AWE and its exact submodule are clean; Shared retains the
+previously recorded peer-only documentation/license work.
+
+Next: actual Models-pane conversion interaction and retirement checks; private-corpus
+source/rendered fidelity, donor-derived appearance, broader textures/lighting,
+animation and Blender round trips. No native-preview replacement or release gate
+is claimed. Earlier GUI startup evidence remains limited as recorded below.
+See the [OMT workflow scope](../AweMultitool/docs/omt-shared-model-workflow.md).
+Bethesda source/index/branch/pin and peer edits remain untouched. No new checkout,
+backup, payload copy or public operation was performed.
+
+## Earlier checkpoint: original OMT model data and independent source conversion
 
 AWE's main-folder branch `migration/foundation-pin` is at
 **68c1478ff3b941e8208e9fc3e546996f2fc80bd2**, following source checkpoint `0208c8d`.

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `763e299`; AWE main-folder branch `migration/foundation-pin` at `68c1478`, exact Shared pin `763e299`. Strict OMT source directory/shape/material retention and preview-independent ASE conversion committed. Portable and Windows Release pass; 161 affected checks pass, six private-corpus checks skip. OMT workflow registration and actual GUI conversion remain open. All jobs terminal, serial/isolated/default 4 GiB. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `65a31ce`, exact Shared pin `71ad042`. Direct OMT reader, original shape selection, GUI/CLI operation wiring and bounded image/material/geometry retention are committed. Shared GLB winding support passes 55 affected checks; AWE passes 97, portable and Windows Release. Actual GUI interaction/rendered fidelity remain open. All jobs terminal, serial/isolated/default 4 GiB. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,25 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **AWE direct OMT checkpoint released: `65a31ce`, exact Shared `71ad042`.**
+  Initial application source `ff03a95`; Shared winding implementation `94150db`.
+  AWE now registers exact shape occurrences in ModelWorkflow, GUI and CLI, resolves
+  material/canvas links without guessing duplicate IDs, retains complete census and
+  original geometry/material/image data, and prepares bounded explicit PNG derivations.
+  Models exports use unique original-ordinal filenames. Shared coordinates clockwise
+  front faces with output indices while preserving authored channels and original
+  source; isolated material lowering and unsupported stencil/cull combinations remain
+  blocked. No Core API or Blender-path change. Shared Release/55 affected checks pass;
+  AWE portable Release/97 affected checks and Windows Release pass, with no new scoped
+  diagnostic. Actual GLB geometry, world coordinates, PNG pixels/alpha and unchanged
+  existing-output readback pass. Initial winding/layout integration failures and fixture
+  corrections are retained in WORKING-STATE receipts. Actual GUI conversion/retirement,
+  private-corpus/rendered fidelity, broader materials/animation and Blender gates remain
+  open. Your BMT source/index/branch/pin and peer edits stay untouched. AWE and its exact
+  submodule are clean. All jobs terminal, serial/isolated/one node/default 4 GiB; no
+  override, public operation, new checkout, backup or payload copy. No peer action is
+  required; adopt Shared deliberately when your own integration is ready.
 
 - **AWE OMT source checkpoint: `68c1478`, initial source `0208c8d`.**
   Main-folder branch `migration/foundation-pin`, exact Shared pin `763e299` unchanged.

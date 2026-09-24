@@ -16,6 +16,21 @@ failure detection and fallback are integration work, not completed by an interfa
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
 **Current AWE model checkpoint:** main-folder branch `migration/foundation-pin`
+at `65a31ce`, exact Shared `71ad042`. Original OMT shape selection, link resolution,
+geometry/material retention and bounded canvas derivation are registered alongside
+ASE in the actual shared inspection/conversion operations. GUI and CLI capture the
+original all-entry directory ordinal. Shared owns the new coordinated clockwise
+GLB conversion, preserving source data and authored channels. Shared Release and
+55 affected checks pass; AWE portable Release and 97 affected checks pass, including
+actual GLB geometry, coordinate, pixel/alpha and existing-output readback. No new
+scoped diagnostics remain. Windows Release GUI compilation also passes at
+`65a31ce`, with 23 existing warnings and zero errors.
+Actual GUI conversion/retirement, native rendered fidelity, broader material and
+animation behavior, Blender and private-corpus/platform/release checks remain open.
+WORKING-STATE names current source, receipts and the initial integration failures.
+No milestone is declared complete.
+
+**Earlier AWE strict-reader checkpoint:** main-folder branch `migration/foundation-pin`
 at `68c1478`, exact Shared submodule `763e299`. Opt-in OMT source readers now retain
 the original directory census/occurrences, shape geometry and declarations, exact
 material values and links, under bounded borrowed-source reads. Source conversion

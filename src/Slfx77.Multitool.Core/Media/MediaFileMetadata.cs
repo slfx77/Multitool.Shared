@@ -5,12 +5,12 @@ namespace Slfx77.Multitool.Core.Media;
 /// Unknown duration and dimensions remain null. This value owns no decoder, source or playback session.</remarks>
 public sealed record MediaFileMetadata
 {
-    /// <summary>Records duration, track counts and optional display dimensions without retaining native resources.</summary>
+    /// <summary>Records duration, track counts and optional video dimensions without retaining native resources.</summary>
     /// <param name="duration">Nonnegative presentation duration, or null when unknown.</param>
     /// <param name="audioTrackCount">Number of discovered audio tracks, including zero for silent video.</param>
     /// <param name="videoTrackCount">Number of discovered video tracks.</param>
-    /// <param name="videoWidth">Positive display width, paired with height, or null when unknown.</param>
-    /// <param name="videoHeight">Positive display height, paired with width, or null when unknown.</param>
+    /// <param name="videoWidth">Positive native natural width or decoded canvas width in pixels, paired with height, or null when unknown.</param>
+    /// <param name="videoHeight">Positive native natural height or decoded canvas height in pixels, paired with width, or null when unknown.</param>
     /// <exception cref="ArgumentException">Counts, duration or the paired video dimensions are invalid.</exception>
     public MediaFileMetadata(TimeSpan? duration, int audioTrackCount, int videoTrackCount,
         int? videoWidth = null, int? videoHeight = null)
@@ -34,8 +34,8 @@ public sealed record MediaFileMetadata
     public int AudioTrackCount { get; }
     /// <summary>Gets the discovered video track count.</summary>
     public int VideoTrackCount { get; }
-    /// <summary>Gets the video display width, or null when unknown.</summary>
+    /// <summary>Gets the video width in pixels, not an aspect-ratio numerator, or null when unknown.</summary>
     public int? VideoWidth { get; }
-    /// <summary>Gets the video display height, or null when unknown.</summary>
+    /// <summary>Gets the video height in pixels, not an aspect-ratio denominator, or null when unknown.</summary>
     public int? VideoHeight { get; }
 }

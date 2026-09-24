@@ -97,10 +97,12 @@ public static class WindowsFirstMediaThumbnail
     {
         var description = session.Description;
         var video = description.Tracks.FirstOrDefault(track => track.Id == session.Selection.VideoTrackId);
+        // Display geometry can be a reduced aspect rectangle (for example 4:3), not a pixel resolution.
+        // Browse the actual decoded canvas; the poster reader applies the display aspect independently.
         var metadata = new MediaFileMetadata(description.Duration,
             description.Tracks.Count(track => track.Kind == DecodedMediaKind.Audio),
             description.Tracks.Count(track => track.Kind == DecodedMediaKind.Video),
-            video?.Video?.DisplayWidth, video?.Video?.DisplayHeight);
+            video?.Video?.StoredWidth, video?.Video?.StoredHeight);
         if (video is null) return new(metadata, null, DecodedDescription: description);
         try
         {

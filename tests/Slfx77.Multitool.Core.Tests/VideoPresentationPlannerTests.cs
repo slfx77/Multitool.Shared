@@ -53,7 +53,21 @@ public sealed class VideoPresentationPlannerTests
         Assert.Equal(new VideoPresentationPlan(1, false, null, null, 1_024_000L), plan);
     }
 
-    /// <summary>A source whose display geometry differs from its stored canvas must be resampled on one axis, so it is never boxed.</summary>
+    /// <summary>Equivalent display rectangles preserve pixel-perfect fitting regardless of their common scale.</summary>
+    [Theory]
+    [InlineData(4, 3)]
+    [InlineData(128, 96)]
+    public void EquivalentDisplayAspectRetainsIntegerFit(int displayWidth, int displayHeight)
+    {
+        var format = new DecodedVideoFormat(64, 48, displayWidth, displayHeight, (1, 1));
+        var plan = VideoPresentationPlanner.Plan(format, 256, 192, 1.0, filteringEnabled: false, Defaults);
+        Assert.Equal(4, plan.Scale);
+        Assert.True(plan.PixelPerfect);
+        Assert.Equal(256.0, plan.PresenterWidthDips);
+        Assert.Equal(192.0, plan.PresenterHeightDips);
+    }
+
+    /// <summary>A source whose display aspect differs from its stored canvas must be resampled on one axis, so it is never boxed.</summary>
     [Fact]
     public void AnamorphicSourceNeverPlansPixelPerfect()
     {

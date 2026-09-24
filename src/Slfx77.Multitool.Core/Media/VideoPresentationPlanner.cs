@@ -4,7 +4,7 @@ namespace Slfx77.Multitool.Core.Media;
 public static class VideoPresentationPlanner
 {
     /// <summary>
-    ///     Plans a presentation. Filtering on, an anamorphic source (its display geometry differs from its stored
+    ///     Plans a presentation. Filtering on, an anamorphic source (its display aspect differs from its stored
     ///     canvas, so the compositor must resample one axis regardless) and a canvas that overflows the viewport
     ///     even one-to-one all present the stored frame at scale one and let the compositor fit it smoothly.
     ///     Otherwise the largest whole scale that fits, lowered to the frame budget, is presented pixel-perfect in a
@@ -29,7 +29,7 @@ public static class VideoPresentationPlanner
 
         var width = format.StoredWidth;
         var height = format.StoredHeight;
-        var anamorphic = format.DisplayWidth != width || format.DisplayHeight != height;
+        var anamorphic = (long)format.DisplayWidth * height != (long)format.DisplayHeight * width;
         var scale = filteringEnabled || anamorphic
             ? 0
             : VideoPresentationFit.ComputeIntegerScale(width, height, viewportWidthDips, viewportHeightDips, rasterizationScale);

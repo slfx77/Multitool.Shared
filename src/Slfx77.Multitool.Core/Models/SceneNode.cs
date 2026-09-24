@@ -65,6 +65,13 @@ public sealed class SceneNode
     public int? SkinIndex { get; }
     /// <summary>Optional explicit camera-facing and camera-centered presentation, independent of source metadata.</summary>
     public SceneNodePresentation? Presentation { get; }
+    /// <summary>Optional exact source purpose; null preserves the existing ordinary-node convention.</summary>
+    /// <remarks>Behavior-bearing roles require explicit lowering before legacy rendering or export.</remarks>
+    public SceneNodeRole? Role { get; init; }
+    /// <summary>Optional exact source facing state, retained until explicit presentation lowering.</summary>
+    /// <remarks>The legacy <see cref="Presentation"/> may carry a derived, expressible billboard policy;
+    /// structural validation checks agreement when that policy is present. No node transform is changed.</remarks>
+    public SceneBillboard? Billboard { get; init; }
     /// <summary>Copied instance rest weights, or null to inherit the reusable mesh's defaults.</summary>
     public IReadOnlyList<float>? MorphWeights { get; }
     /// <summary>Scoped source metadata as immutable JSON.</summary>

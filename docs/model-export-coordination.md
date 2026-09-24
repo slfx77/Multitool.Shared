@@ -49,9 +49,18 @@ coverage at `cfc2959`, before the mechanical rename. The source-image slice now
 retains original/standard/derived payloads, descriptors and typed normal-Z interpretation; Core compilation and the formerly pending tests now pass. The next slice retains original
 faces, point identities, typed raw attribute streams, purpose and normal provenance,
 with structural checks and strict consumer rejection until lowering. Remaining
-render/node/layer/skin/timing/palette vocabulary, source/
+node/layer/skin/timing/palette vocabulary, remaining material vocabulary, source/
 writer contracts and Processing extraction are pending. There is no complete
 contract checkpoint for Blender or active rename freeze. Current consumer pins and exact verification boundaries are in WORKING-STATE.
+
+Exact source render state is committed at `b191c63`: blend algebra, independent
+alpha/depth/stencil state, culling, draw order, vertex-color interpretation and
+view-angle opacity. Core Release and 172 focused checks pass. Strict consumers
+reject these declarations until explicit lowering; portable material-summary
+derivation and renderer support remain open. Node/billboard, layer-set and skin
+bind-mode contracts are now implemented with bounded membership, exact source
+weights, conservative billboard-summary agreement and strict legacy rejection.
+Their compilation and focused checks are pending. This is not a completed writer API.
 
 ## Integration conditions and next step
 

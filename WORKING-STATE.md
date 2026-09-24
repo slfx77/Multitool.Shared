@@ -25,7 +25,43 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current source: polygon topology, attributes and source textures
+## Current source: exact render state and source presentation
+
+Canonical Shared `main` has committed render-state implementation **`b191c63`**.
+`SceneMaterial.RenderState` retains independent blend equations, alpha testing,
+depth/stencil state, culling, draw order, vertex-color interpretation and view-angle
+opacity. Signed/HDR inputs and disabled declarations remain intact. Structural
+validation accepts them; legacy pose/export paths reject unlowered render state.
+Portable material-summary derivation and rendering integration remain unfinished.
+
+Under `TestOutput/archive-waveform-20260914`, `SourceRenderStateCoreBuild01`
+passes Release with 47 warnings and zero errors; `SourceRenderStateCoreTests01`
+passes **172/172**, with no skips. The checks cover blend algebra, source-state
+validation and affected existing material/image/geometry behavior. Both receipts
+identify exact `b191c63` and default 4 GiB admission. All jobs are terminal.
+
+The next source slice is implemented in canonical Shared `Core/Models` and awaits
+compilation and tests:
+
+- `SceneNode` retains source roles and `SceneBillboard` state, including exact
+  pivot/anchor, direction and roll declarations and unknown raw modes. One
+  `SceneNodePresentation` function derives the two exactly expressible normalized
+  legacy policies; structural validation rejects conflicting summaries.
+- `SceneLayerSet` and `ModelDocument.LayerSets` own bounded, ordered node membership
+  with ordinal identities and explicit exclusive defaults. Repeated labels and
+  overlapping memberships remain legal; no visibility is inferred from kind strings.
+- `SceneSkin.BindMode` distinguishes authored inverse binds from direct joint-local
+  identity skinning. Structural validation retains complete finite signed weights,
+  repeated slots and non-unit sums; strict legacy checks remain unchanged.
+- `SceneValidation` and Media's `SceneAdditiveInterchange` integrate these fields.
+  New Core tests cover ownership, malformed input and presentation agreement;
+  `SceneSourceAdmissionTests` checks all legacy export intents and additive preparation.
+
+All unlowered behavior-bearing source forms remain rejected by legacy consumers.
+Reader mappings, general billboard conversion and rendering parity are outstanding.
+AWE remains on the verified checkpoint below; Bethesda owns its application adoption.
+
+## Latest verified AWE adoption: polygon topology, attributes and source textures
 
 Canonical Shared `main` contains implementation `cd61bee` and naming-only
 follow-up **`90a83f0889a5987bda07793c4c314026873b6a2b`**. AWE main-folder

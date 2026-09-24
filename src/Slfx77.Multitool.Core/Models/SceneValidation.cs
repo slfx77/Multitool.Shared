@@ -31,6 +31,8 @@ public static class SceneValidation
         SceneDocumentMetadataValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
         RequireIndex(document.DefaultSceneIndex, document.Scenes.Count, "default scene");
         ValidateHierarchy(document, cancellationToken);
+        SceneNodeSourceValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
+        SceneLayerSetValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
         ValidateMaterials(document, requireLegacyInterpretation, cancellationToken);
         var targetCounts = new int[document.Meshes.Count];
         for (var meshIndex = 0; meshIndex < document.Meshes.Count; meshIndex++)
@@ -51,7 +53,7 @@ public static class SceneValidation
                 Fail("Node morph defaults require a mesh placement.");
             ValidateRestWeights(node.MorphWeights, node.MeshIndex is { } mesh ? targetCounts[mesh] : 0, cancellationToken);
         }
-        SceneSkinValidation.Validate(document, cancellationToken);
+        SceneSkinValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
         SceneAnimationValidation.Validate(document, targetCounts, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
     }

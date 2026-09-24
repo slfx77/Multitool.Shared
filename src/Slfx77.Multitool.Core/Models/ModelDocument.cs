@@ -13,6 +13,11 @@ public sealed class ModelDocument
     /// <summary>Maximum retained native JSON UTF-16 payload plus raw block bytes, excluding object and index overhead.</summary>
     public const long MaximumNativePayloadBytes = 256L * 1024 * 1024;
 
+    /// <summary>Maximum source layer sets retained from an adapter's potentially lazy enumeration.</summary>
+    public const int MaximumLayerSets = 65536;
+    /// <summary>Maximum aggregate node references retained across all source layer sets, including repeated rows.</summary>
+    public const long MaximumLayerSetMembers = 16L * 1024 * 1024;
+
     /// <summary>Copies all root collections; child contracts and encoded images are already immutable snapshots.</summary>
     /// <param name="sourceFormat">A nonblank adapter-defined format identifier.</param>
     /// <param name="name">The document's display label.</param>
@@ -31,10 +36,11 @@ public sealed class ModelDocument
     /// <param name="units">Optional declared source units and evidence; null retains existing unspecified legacy conventions.</param>
     /// <param name="sourceBasis">Optional declared source directions and reader normalization provenance.</param>
     /// <param name="nativeStates">Optional bounded native-state rows, independent of typed appearance and extras.</param>
+    /// <param name="layerSets">Optional bounded source node groups and initial visibility choices; null supplies an empty collection.</param>
     /// <remarks>Construction owns the collections; <see cref="SceneValidation.Validate"/> checks their cross-references and numeric domains.</remarks>
     /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     /// <exception cref="ArgumentException">The source identifier is blank, a collection contains null, or metadata is not an object.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The diagnostic or native-state row/payload limit is exceeded; no partial document is returned.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A diagnostic, native-state or layer-set row/payload limit is exceeded; no partial document is returned.</exception>
     /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
     public ModelDocument(string sourceFormat, string name, IEnumerable<SceneDefinition> scenes,
         IEnumerable<SceneNode> nodes, IEnumerable<SceneMesh> meshes,
@@ -42,7 +48,8 @@ public sealed class ModelDocument
         IEnumerable<SceneSampler>? samplers = null, IEnumerable<SceneAnimation>? animations = null,
         int defaultSceneIndex = 0, string? sourceIdentity = null, string? extrasJson = null,
         IEnumerable<SceneSkin>? skins = null, IEnumerable<SceneDiagnostic>? diagnostics = null,
-        SceneUnits? units = null, SceneSourceBasis? sourceBasis = null, IEnumerable<SceneNativeState>? nativeStates = null)
+        SceneUnits? units = null, SceneSourceBasis? sourceBasis = null, IEnumerable<SceneNativeState>? nativeStates = null,
+        IEnumerable<SceneLayerSet>? layerSets = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceFormat);
         ArgumentNullException.ThrowIfNull(name);
@@ -63,6 +70,7 @@ public sealed class ModelDocument
         Units = units;
         SourceBasis = sourceBasis;
         NativeStates = CopyNativeStates(nativeStates);
+        LayerSets = CopyLayerSets(layerSets);
     }
 
     /// <summary>The adapter's source-family identifier.</summary>
@@ -99,6 +107,34 @@ public sealed class ModelDocument
     public SceneSourceBasis? SourceBasis { get; }
     /// <summary>Owned native state in source order, separate from portable fields and scoped extras.</summary>
     public IReadOnlyList<SceneNativeState> NativeStates { get; }
+
+    /// <summary>Owned source node groups in original order, with defaults independent of mutable UI selection.</summary>
+    public IReadOnlyList<SceneLayerSet> LayerSets { get; }
+
+    /// <summary>Copies bounded immutable layer sets and limits total member references without repeating their storage.</summary>
+    /// <param name="layerSets">Optional source groups; null supplies an empty collection.</param>
+    /// <returns>An immutable ordered list retaining each original group and default.</returns>
+    /// <exception cref="ArgumentException">A yielded layer set is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The row or aggregate membership limit is exceeded.</exception>
+    /// <remarks>Enumeration stops at the first excessive row and disposes the producer. Iterator failures
+    /// propagate. Duplicate identities are retained for structural validation rather than silently merged.</remarks>
+    private static IReadOnlyList<SceneLayerSet> CopyLayerSets(IEnumerable<SceneLayerSet>? layerSets)
+    {
+        if (layerSets is null) return Array.Empty<SceneLayerSet>();
+        var copy = new List<SceneLayerSet>();
+        long members = 0;
+        foreach (var layer in layerSets)
+        {
+            if (copy.Count == MaximumLayerSets)
+                throw new ArgumentOutOfRangeException(nameof(layerSets), "The model exceeds its layer-set row budget.");
+            if (layer is null) throw new ArgumentException("Layer sets cannot contain null entries.", nameof(layerSets));
+            members += layer.Members.Count;
+            if (members > MaximumLayerSetMembers)
+                throw new ArgumentOutOfRangeException(nameof(layerSets), "The model exceeds its layer-set member budget.");
+            copy.Add(layer);
+        }
+        return copy.AsReadOnly();
+    }
 
     /// <summary>Copies bounded native rows without truncation or repeated raw-block copies.</summary>
     /// <param name="states">Immutable source states; null supplies an empty collection.</param>

@@ -43,8 +43,8 @@ internal static class ModelGltfMaterials
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(materialIndex, source.Materials.Count);
         cancellationToken.ThrowIfCancellationRequested();
         var original = source.Materials[materialIndex];
-        var summary = original.Source is { } declared
-            ? SceneMaterialSummary.Derive(original.Name, declared, original.RenderState) : null;
+        var summary = ModelGltfNormalCompanion.Derive(original, out var packedSpecularLayer, out var scalarChannel,
+            cancellationToken);
         var candidate = summary?.Material ?? original;
         var rows = new List<ModelFidelityRow>();
         var limitations = new List<ModelFidelityRow>();
@@ -58,7 +58,7 @@ internal static class ModelGltfMaterials
             "Ordinary factors and independent texture sampling identities are retained. This row covers field transport, not lighting, sampled pixels or complete source rendering.");
         if (summary is not null)
         {
-            SourceIssues(original, summary, materialIndex, rows, limitations, cancellationToken);
+            SourceIssues(original, summary, materialIndex, packedSpecularLayer, rows, limitations, cancellationToken);
             if (original.Source!.Glossiness is { } gloss)
             {
                 if (gloss < 0)
@@ -85,7 +85,8 @@ internal static class ModelGltfMaterials
         ModelGltfNormalMapPlan? normal = null;
         if (original.Source is not null && portable.NormalTexture is { } binding)
         {
-            normal = ModelGltfNormalMaps.Plan(materialIndex, binding, original.NormalGreen, cancellationToken: cancellationToken);
+            normal = ModelGltfNormalMaps.Plan(materialIndex, binding, original.NormalGreen,
+                packedSpecularLayer is not null ? portable.SpecularTexture : null, scalarChannel, cancellationToken);
             rows.AddRange(normal.Fidelity);
             if (!normal.IsSupported) limitations.AddRange(normal.Fidelity.Where(row => row.Outcome == ModelFidelityOutcome.Degraded));
         }
@@ -120,7 +121,8 @@ internal static class ModelGltfMaterials
             throw new NotSupportedException("The material requires prepared normal-map pixels before application.");
         var source = plan.PortableMaterial;
         return Clone(source, remap, source.AlphaMode, source.AlphaCutoff, source.DoubleSided,
-            source.RoughnessFactor, preparedNormalImageIndex, null, cancellationToken);
+            source.RoughnessFactor, preparedNormalImageIndex, null, cancellationToken,
+            packSpecular: plan.NormalMapPlan?.Specular is not null);
     }
 
     /// <summary>Remaps an already lowered material during final image/sampler compaction without repeating admission or normal conversion.</summary>
@@ -156,10 +158,11 @@ internal static class ModelGltfMaterials
     /// <param name="original">The original material retaining exact source fields.</param>
     /// <param name="summary">The shared algebraic projection, which does not itself admit source rendering.</param>
     /// <param name="index">The source material identity.</param>
+    /// <param name="packedSpecularLayer">A single scalar layer whose declared channel is explicitly packed by normal-map preparation.</param>
     /// <param name="rows">The accumulating evidence.</param>
     /// <param name="limitations">The accumulating blocking feature rows.</param>
     /// <param name="cancellationToken">Cancellation observed during bounded issue/layer traversal.</param>
-    private static void SourceIssues(SceneMaterial original, SceneMaterialSummary summary, int index,
+    private static void SourceIssues(SceneMaterial original, SceneMaterialSummary summary, int index, int? packedSpecularLayer,
         List<ModelFidelityRow> rows, List<ModelFidelityRow> limitations, CancellationToken cancellationToken)
     {
         foreach (var group in summary.Issues.GroupBy(issue => issue.Feature, StringComparer.Ordinal))
@@ -183,7 +186,10 @@ internal static class ModelGltfMaterials
             cancellationToken.ThrowIfCancellationRequested();
             var key = "layers/" + layerIndex;
             if (blockedLayers.Contains(key)) continue;
-            if (repeatedRoles.Contains(original.Layers[layerIndex].Role) ||
+            if (layerIndex == packedSpecularLayer)
+                Add(rows, index, "material/source/" + key, ModelFidelityOutcome.Converted, "material.scalar-channel-routed",
+                    "This single specular layer retains its scalar multiplier and declared source channel. Normal-map companion preparation separately validates and packs that channel into output alpha before material application.");
+            else if (repeatedRoles.Contains(original.Layers[layerIndex].Role) ||
                 blockedBase && original.Layers[layerIndex].Role == SceneTextureLayerRole.BaseColor)
                 Block(rows, limitations, index, "material/source/" + key, "material.layer-stack-unavailable",
                     "This occurrence belongs to a source layer stack whose combined binding and pixels are not yet lowered; an isolated role projection is not an output representation.");
@@ -410,14 +416,15 @@ internal static class ModelGltfMaterials
     /// <param name="alphaCutoff">The admitted mask threshold.</param>
     /// <param name="doubleSided">The admitted face-visibility setting.</param>
     /// <param name="roughness">The admitted roughness, including explicit gloss conversion.</param>
-    /// <param name="preparedNormalImageIndex">Optional prepared normal image, also used by a specular binding sharing its original image.</param>
+    /// <param name="preparedNormalImageIndex">Optional prepared normal image, also used by a packed specular companion or a binding sharing its original image.</param>
     /// <param name="cancellationToken">Cancellation observed before and between remapping calls.</param>
     /// <param name="baseOverride">Optional already prepared base fields for the explicit alpha fallback.</param>
+    /// <param name="packSpecular">Whether the separately sampled specular channel was copied into the prepared normal image's alpha.</param>
     /// <returns>A new source-free material with all standard channels retained.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     private static SceneMaterial Clone(SceneMaterial source, Func<SceneTextureBinding, SceneTextureBinding>? remap,
         SceneAlphaMode alphaMode, float alphaCutoff, bool doubleSided, float roughness, int? preparedNormalImageIndex,
-        (Vector4 Color, SceneTextureBinding? Texture)? baseOverride, CancellationToken cancellationToken)
+        (Vector4 Color, SceneTextureBinding? Texture)? baseOverride, CancellationToken cancellationToken, bool packSpecular = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var normal = Map(source.NormalTexture, remap, cancellationToken);
@@ -425,7 +432,7 @@ internal static class ModelGltfMaterials
         if (preparedNormalImageIndex is { } prepared && normal is { } mappedNormal)
         {
             normal = mappedNormal with { ImageIndex = prepared };
-            if (source.SpecularTexture?.ImageIndex == source.NormalTexture?.ImageIndex && specular is { } mappedSpecular)
+            if ((packSpecular || source.SpecularTexture?.ImageIndex == source.NormalTexture?.ImageIndex) && specular is { } mappedSpecular)
                 specular = mappedSpecular with { ImageIndex = prepared };
         }
         var result = new SceneMaterial(source.Name, baseOverride?.Color ?? source.BaseColor,

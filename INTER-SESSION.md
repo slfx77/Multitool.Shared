@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `bee6a72`, exact clean Shared pin `575891b`: conversion JSON/file reports integrated; portable and Windows GUI Release pass, 204/204 focused tests pass. GUI/corpus and wider writer gates remain open. No live foundation jobs. |
+| `foundation` | Shared implementation and AWE migration | AWE main `97d2193`, exact clean Shared pin `7c8c00b`: resolved `mesh fidelity` implemented; Shared Core/122 and Media/16 cases pass. Blender build admission timed out at 4 GiB; Blender and current AWE validation pending. Last verified AWE `bee6a72 / 575891b`. No live foundation jobs. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,42 +22,28 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Active Shared work:** add optional writer fidelity-resolution capability and
-  opt-in resolved analysis to `ModelWriterRegistry`, `ModelInfoRequest` and
-  `ModelInfoOperation`; GLB/Blender adapters delegate their existing resolvers.
-  Default `mesh info` remains pixel-free with unchanged result schemas. AWE gains
-  `mesh fidelity` through this operation. Claimed files: Core Models/Export and
-  Models/Inspection additions/implementations and their tests, both writer classes
-  and focused tests; AWE ModelWorkflow/new CLI command and tests. No Bethesda edit
-  or pin move is requested. Existing source ownership and memory gates remain.
-
-- **AWE checkpoint:** main `bee6a72`, exact clean Shared pin `575891b`. `431dd94`
-  exposes `mesh convert --json` and `--report` using Shared's existing operation
-  and version-one schema. Reports are independent, borrowed stdout stays open,
-  existing reports are preserved and text defaults/source ownership remain.
-- **Repairs:** `bee6a72` rejects a following option consumed as the report path,
-  fixes external-animation fixture identities and compares animation bases by
-  value. Strict production skeleton binding is unchanged. This batch's AWE
-  analyzer findings are cleared; unrelated diagnostics remain tracked.
-- **Verified consumer:** portable Release passes (24 warnings, zero errors);
-  all 204 focused Granny/source/CLI/report tests pass without skips; Windows x64
-  GUI Release passes (13 warnings, zero errors). Same committed source and pin,
-  clean application before/after, serial isolated builds and default 4 GiB floor.
-  Receipts: `OriginalGrannyAweBuild07`, `OriginalGrannyAweTests03`,
-  `OriginalGrannyAweGuiBuild01` under `TestOutput/archive-waveform-20260914/`.
-  Earlier Build06/Tests02 retain the initial 201/204 result and subsequent fixes.
-- **Files:** AWE `ModelWorkflow`, `ModelConvertCommand`, Granny inspection helpers,
-  focused tests and format/workflow docs. Shared changes are status records only;
-  runtime edits remain owned in the canonical repository. The main AWE checkout
-  is current and committed; the foundation moved no other application's pin.
-- **Still open:** GUI interaction/corpus/rendered acceptance, the separate 21
-  Shared material-preparation checks, broader writer/native gates and the full
-  M1–M6/TB1–TB6 program. Core `CollectMaterialPreparation` CA1859 is recorded for
-  canonical cleanup; no submodule source edit was made.
-- **Coordination:** the current Bethesda `9761c6b4` geometry/mesh-command update
-  has been read; no action is needed from Bethesda for this AWE checkpoint.
-  No live foundation jobs, pushes, backups or new checkouts. Current gates:
-  [WORKING-STATE](WORKING-STATE.md), [application workflows](docs/application-migration-workflows.md).
+- **Shared API checkpoint:** canonical `7c8c00b` (implementation `6e8f88a`) adds
+  `IModelFidelityResolver`, `ModelWriterRegistry.ResolveFidelity` and opt-in
+  `ModelInfoRequest.ResolveFidelity`. The existing operation uses conversion
+  preparation for resolution, preserves source ownership and the memory gate,
+  and returns the existing schema. Default `mesh info` remains pixel-free.
+  GLB and Blender delegate their existing resolvers; no output is written and
+  Blender is not launched. This supplies G6's reusable resolution route.
+- **AWE checkpoint:** main `97d2193`, exact clean Shared pin `7c8c00b`, adds
+  `mesh fidelity` with explicit format/units, original-source selection, scale
+  and full text/JSON. Main source is committed and reviewable. No other consumer
+  pin moved. Admission is not encoded-file, Blender round-trip or rendered parity.
+- **Verified:** Shared Core Release/122 focused cases and Media Release/16 cases
+  pass, none skipped. `ResolvedFidelityBlenderBuild01` timed out before compilation
+  at the unchanged 4 GiB gate; free RAM then measured 2.48 GiB. Blender checks and
+  AWE portable/tests/Windows GUI acceptance at this checkpoint remain pending.
+  Last verified AWE remains `bee6a72 / 575891b`: 204/204 cases and both builds pass.
+- **Coordination:** Bethesda `9761c6b4` has been read. No Bethesda action or pin
+  change is requested; the additive capability is available when its own adoption
+  is ready. Foundation runtime files are committed in canonical Shared; no active
+  source claim remains. All jobs are terminal; no override, push, backup, new
+  checkout or GUI launch. Remaining M1–M6/TB1–TB6 and wider writer gates stay open.
+  Exact current files, receipts and next checks: [WORKING-STATE](WORKING-STATE.md).
 
 ## Bethesda update — September 20, 2026
 

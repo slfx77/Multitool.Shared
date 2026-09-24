@@ -25,16 +25,48 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active implementation: resolved writer fidelity
+## Active checkpoint: resolved writer fidelity
 
-Shared's writer registry and inspection operation are gaining an explicit no-write
-fidelity-resolution capability. GLB and Blender reuse their existing resolvers;
-ordinary inspection keeps its pixel-free default and result schema. AWE is adding
-`mesh fidelity` through the same source lifetime, memory policy and formatters.
-Active files are Core Models/Export and Models/Inspection, both writer classes,
-their focused tests, and AWE ModelWorkflow/new CLI registration and tests. Runtime
-changes are in canonical Shared, consumer changes in the main AWE checkout. The
-last verified checkpoint remains below until current builds and tests finish.
+Canonical Shared **7c8c00b** (implementation **6e8f88a**) adds
+`IModelFidelityResolver`, registry dispatch and opt-in
+`ModelInfoRequest.ResolveFidelity`. The existing inspection operation now resolves
+one writer through conversion preparation without writing output; default
+`mesh info` remains pixel-free and its schema is unchanged. GLB and Blender
+reuse their existing resolution implementations. Resolution preserves every
+planned feature identity and uses the existing source lifetime and memory gate.
+
+AWE main **97d2193**, exact clean Shared pin **7c8c00b**, adds
+`mesh fidelity <input> --format glb|blend --source-meters-per-unit <factor>`.
+It retains source-root, OMT occurrence and explicit Granny animation choices,
+scale, complete text/JSON reports and existing exit conventions. Admission does
+not establish encoded-file, Blender round-trip or rendered parity. The actual
+reader-to-GLB path has a focused two-triangle ASE integration case.
+
+**Verified Shared:** Core Release and all **122** focused registry, inspection,
+conversion-lifetime and material-preparation cases pass. Media Release and all
+**16** focused GLB writer/resolution/material-preparation cases pass. None were
+skipped. Receipts: `ResolvedFidelityCoreBuild02`, `ResolvedFidelityCoreTests01`,
+`ResolvedFidelityMediaBuild01`, `ResolvedFidelityMediaTests01`, under
+`TestOutput/archive-waveform-20260914/`, all at **7c8c00b**. The first Core build
+failed on two test enum names; the test-only correction is **7c8c00b**. No new
+warnings were reported in the changed fidelity files; existing diagnostics remain.
+
+**Pending acceptance:** `ResolvedFidelityBlenderBuild01` timed out before
+compilation at the default 4 GiB admission gate (free memory subsequently measured
+2.48 GiB). Blender resolver/material-preparation checks, AWE portable build and
+16 new command/workflow cases, affected existing AWE cases and Windows GUI build
+remain unrun for this checkpoint. Next: resume those serial, isolated checks when
+the unchanged admission gate permits. No memory override or GUI launch occurred.
+The last verified AWE build and 204-case checkpoint remains **bee6a72 / 575891b**
+below; current AWE source is committed and reviewable, not claimed verified.
+
+**Current files:** Shared Core Models/Export (`IModelFidelityResolver`,
+`ModelWriterRegistry`) and Models/Inspection (`ModelInfoRequest`,
+`ModelInfoOperation`, `ModelInfoDocument`); GLB/Blender writer adapters and focused
+tests. AWE `ModelWorkflow`, `ModelFidelityCommand`, command registration and
+focused tests. Runtime edits were made only in canonical Shared; no other
+consumer pin moved. All foundation jobs are terminal. All six milestones and
+TB1–TB6 remain active.
 
 ## Last verified checkpoint: conversion reports and Granny inspection checks
 

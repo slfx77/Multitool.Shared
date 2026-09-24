@@ -16,6 +16,17 @@ See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 
 ## Current AWE integration
 
+Canonical Shared **7c8c00b** exposes `IModelFidelityResolver` through
+`ModelWriterRegistry` and opt-in `ModelInfoRequest.ResolveFidelity`; GLB and
+Blender reuse their existing resolvers. Default inspection stays pixel-free.
+AWE **97d2193**, pinned to that exact source, adds the planned `mesh fidelity`
+command through the existing source/memory lifetime and report formatters. Core
+Release/122 cases and Media Release/16 cases pass. Blender compilation timed out
+at the default memory gate; its checks and AWE acceptance remain pending. This
+closes the implementation route for G6 resolution, not consumer or fidelity gates.
+No model file or Blender process is created by resolution. Current evidence and
+next checks are in WORKING-STATE.
+
 Canonical Shared **ff3fd6c** adds static affine GLB helper lowering for G3.
 Original nodes retain mesh/joint/morph identity beneath appended TRS parents;
 original matrices remain in bounded `multitoolAffineTransforms` metadata. Both

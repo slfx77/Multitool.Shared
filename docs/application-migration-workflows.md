@@ -15,17 +15,21 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** **0a1f96c**, exact Shared pin **19e6033**, in the main
-checkout. Production Levels and layered capture replay now use complete level
-composition and Shared's independent animation timeline. Earlier **2acd92f**
-passes portable Release and **35/35** focused composition/prop/animation/capture
-checks. The subsequent Windows consumer build `LevelTimelineGuiBuild01` timed out
-at memory admission before compilation; current layered-admission tests and native interaction/replay remain
-unverified. Shared's real native timeline probe is committed at **7e403c0** and
-still awaits execution. Exact files and results are in
-[WORKING-STATE](../WORKING-STATE.md).
+**Current AWE source:** **17ae076**, exact Shared pin **5927e81**, in the main
+checkout. Granny model/animation reads and browser inspection now use the bounded,
+cancellable Shared reader; the catalog passes its source token. Shared absolute-time
+entry makes unknown-duration independent timelines seekable through the existing
+controller. Production Levels and layered capture remain integrated from
+**0a1f96c**. `TimelineBoundedGuiBuild01` compiled but used malformed platform
+properties, so it does not prove x64. The corrected `TimelineBoundedGuiBuild02`
+passes on the current source: x64 Release, 13 warnings, zero errors. New parser, controller, bounded-read and
+AWE cancellation checks have not yet run. The earlier
+**2acd92f / 19e6033** portable Release and **35/35** composition checks remain valid
+for that source. The prior Windows attempt timed out before compilation. Native
+interaction/replay and the real Shared timeline probe **7e403c0** remain pending.
+Exact files and results are in [WORKING-STATE](../WORKING-STATE.md).
 
-**Last completed AWE build/test source:** **6f2d9db**, exact Shared **71ad042**.
+**Earlier GAM/Granny build/test source:** **6f2d9db**, exact Shared **71ad042**.
 The GAM parser now shares bounded span/stream logic across Levels, Scripts and
 CLI; source cancellation reaches story-gate discovery and entity reads. Existing
 entity visibility and raw-floor queries remain single application implementations.
@@ -43,8 +47,9 @@ by the 90-check Core pass at **bc36a03**. Shared media repair **872deb4** passes
 116 focused GLB/image/draw checks; Blender **4ea7634** passes 102 focused C# checks,
 with eight Python projection checks on unchanged importer source. These results
 do not complete actual Blender rendering or AWE consumer adoption. AWE's direct
-whole-level composition, sky/entities, simultaneous template animation and native
-Granny 2 capture remain open. Retain one EntityPlacer when adopting the composer.
+whole-level composition, sky/entities and simultaneous template animation are now
+implemented through one EntityPlacer; actual native integration and richer Granny 2
+capture fidelity remain open.
 The other consumers' pins and Bethesda-owned work remain untouched.
 
 **Current AWE Levels prop integration:** main-folder source `89d28a9`,

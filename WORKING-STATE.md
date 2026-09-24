@@ -25,9 +25,60 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active source work: concurrent level animation and capture
+## Active source work: timeline seeking and bounded Granny input
 
-AWE's main checkout is clean at **0a1f96c**, with exact Shared pin **19e6033**.
+Canonical Shared **917f99a** adds absolute-time entry for seekable timelines whose
+aggregate duration is unknown. It uses the existing `PlaybackController`, native
+activity/cancellation ownership and live localization. Known-duration media keeps
+its slider and stock MediaPlayerElement transport. The bounded invariant timestamp
+parser accepts seconds, minutes:seconds and hours:minutes:seconds with tick
+precision. Input survives playback ticks and language changes; source replacement
+clears it. These changes also make the prior Levels independent timeline seekable.
+
+Canonical Shared **5927e81** adds a bounded cancellable `SourceFileRead` overload.
+It opens the file once, validates its extent before allocating, reads at most
+64 KiB per request, checks both caller and fingerprint cancellation, rejects
+truncation/growth and preserves the original complete-input fingerprint framing.
+The returned array remains owned and contiguous: this is not streaming Granny
+parsing or a bound on decoded geometry and process memory.
+
+AWE **4d00a78**, exact clean Shared pin **5927e81**, adopts that overload for
+Granny models, explicitly selected animations and browser classification, with a
+512 MiB limit per encoded file. Folder scans now pass their source token to
+inspection. Existing synchronous parsing checks cancellation at its boundaries;
+parser internals and legacy classification/animation selection remain unchanged.
+Main checkout is now **17ae076**: direct-file and animation-picker inspection
+explicitly retain their independent lifetime rather than inheriting the previous
+preview cancellation token. No other application's pin or source was moved.
+
+Touched production files: Shared `Core/Playback/PlaybackController`, new
+`PlaybackPositionParser`, common strings, `WinUI/Playback/ExternalPlaybackTransport`
+and `Media/IO/SourceFileRead`; AWE `GrannyModelLoader` and `ModelsTab.xaml.cs`.
+New focused coverage: 33 parser cases, five controller cases, 23 bounded-read cases
+and one AWE cancellation case. They are committed but not yet executed.
+`TimelineBoundedGuiBuild01` compiled **4d00a78 / 5927e81** with 35 warnings and
+zero errors, but did not establish the requested x64 configuration. The local
+runner unwrapped a single-item PowerShell array before appending platform
+properties; the resulting fused string caused an AnyCPU Win2D warning. Raw logs
+and `qualification.txt` preserve that finding. The helper now retains an array.
+`TimelineBoundedGuiBuild02` passed against **17ae076 / 5927e81** with corrected
+x64 properties, locked restore, one isolated node and the default 4 GiB floor:
+13 warnings, zero errors, clean consumer before/after. No override. This compiles
+the current Levels timeline and seek UI; actual GUI interaction is still pending. Older GUI/gallery runs using this helper require the same platform
+qualification; a GUI build label alone does not prove explicit x64.
+
+Bethesda's latest G4 census supplies actual finite out-of-range primary colors
+from FO3/FNV NIF inputs. Raw reader values must remain unchanged. Foundation committed the Shared
+GLB follow-up at **0c09488** in `ModelGltfVertexColors/Result`, `ModelGltfVertexShading` and
+focused Media tests: clamp emitted colors only, explicitly report Degraded
+storage and unmeasured shading, preserve the source. Original color arrays are
+not recoverable from existing GLB fidelity carriers. Focused color/writer and bounded-read execution is next. The peer also reports a whole-solution x64
+PRI merge failure for companion apps; per-project builds pass. This remains a
+solution/package acceptance gap, not a change made by this foundation checkpoint.
+
+## Previous source checkpoint: concurrent level animation and capture
+
+The preceding AWE checkpoint is **0a1f96c**, with exact Shared pin **19e6033**.
 Shared runtime **3497dd6** contains the timeline and layered-capture changes;
 **19e6033** preserves the separately authorized consumer-warning repairs. This
 is a committed source checkpoint, not a completed consumer gate. The real native

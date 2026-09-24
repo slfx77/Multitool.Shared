@@ -15,7 +15,7 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** main **8c0751e** (implementation **a877395**), exact Shared **f01a27d**, implements
+**Current AWE implementation:** **8c0751e** (thumbnail change **a877395**), exact Shared **f01a27d**, implements
 managed Granny 2 Bink texture decoding in the existing preparation/export paths.
 Both entropy revisions match all 1,453 staged texture mips byte for byte against
 the local native reference. Portable Release and 122 focused cases pass, no skips.
@@ -24,8 +24,8 @@ raw/scaled-RGB variants, all 1,480 supported texture exports, companion preceden
 and selected-animation thumbnail preparation. Recipe v12 renders the first selected
 clip at zero and reports its identity; it preserves registered-idle semantics and
 invalidates older texture artwork. Windows GUI Release passes at 3d33291; 8c0751e
-fixes the new catalog-type warning and its final build is running. The first GUI
-attempt timed out before compilation at the unchanged 4 GiB gate. Native textured
+fixes the new catalog-type warning but its final rebuild timed out at admission.
+The first GUI attempt also timed out before compilation at the unchanged 4 GiB gate. Native textured
 actor rendering, Granny 2 face framing and broader Models/Levels parity remain
 outstanding; texture-byte equality does not close them.
 

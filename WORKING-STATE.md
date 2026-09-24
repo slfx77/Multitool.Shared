@@ -27,7 +27,7 @@ milestones and acceptance requirements remain active.
 
 ## Current increment: managed Granny 2 Bink texture decoding
 
-AWE main **8c0751e** (implementation **a877395**), exact clean Shared pin **f01a27d**, implements encoding-3
+AWE implementation **8c0751e** (thumbnail change **a877395**), exact clean Shared pin **f01a27d**, implements encoding-3
 texture decoding for both entropy revisions. The bounded managed codec lives in
 AWE `Core/Formats/Granny/Textures/`; `Gr2TextureDecoder` and
 `GrannyTextureExporter` use it for production model/texture preparation and every
@@ -62,8 +62,8 @@ source/texture invalidation and shared/application pseudo-localized messages.
 Granny 2 still uses explicit full-model framing until its face binding is implemented.
 
 **Active acceptance:** Windows GUI Release passes at 3d33291 (documentation on
-a877395). Its one new catalog-type warning is fixed in 8c0751e; the final build is
-running. The first GUI attempt timed out at default 4 GiB admission before
+a877395). Its one new catalog-type warning is fixed in 8c0751e; that final rebuild
+timed out at default 4 GiB admission before compilation. The first GUI attempt also timed out before
 compilation; the retry admitted normally after memory recovered. Native textured
 actor captures remain pending.
 Main source includes the owned codec and its
@@ -76,9 +76,10 @@ Receipts: `TestOutput/archive-waveform-20260914/Gr2BinkManagedBuild01`,
 `Gr2BinkManagedBuild03`/`04` (terminal admission timeouts),
 `Gr2BinkManagedBuild05`, `Gr2BinkManagedTests03`, and
 `Gr2BinkManagedGuiBuild01` (terminal admission timeout), `Gr2BinkManagedGuiBuild02`
-(passed), and `Gr2BinkManagedGuiBuild03` (running). Build02 has 24 existing warnings and none
+(passed, 14 warnings including the corrected catalog warning), and
+`Gr2BinkManagedGuiBuild03` (terminal admission timeout). Portable Build02 has 24 existing warnings and none
 in the new codec files. No rendered actor parity or platform-release gate is
-claimed. No push, backup or new checkout. All M1–M6/TB1–TB6 work stays tracked
+claimed. All build/test handles are terminal. No push, backup or new checkout. All M1–M6/TB1–TB6 work stays tracked
 in the existing program.
 
 **Current files:** AWE `Core/Formats/Granny/Textures`, `Gr2ModelAppearanceBuilder`,
@@ -90,7 +91,7 @@ same committed consumer and pin, then the remaining portrait and Models/Levels g
 
 ## Current Shared repair: Blender package-only preflight
 
-`ModelBlendWriter.PreflightPackage` validates the ordinary option syntax without
+Shared **5c10f4a** adds `ModelBlendWriter.PreflightPackage`, which validates the ordinary option syntax without
 consulting settings, PATH, executable files or versions. Its plan can be passed
 to `WritePackageAsync`; ordinary `.blend` conversion still needs normal preflight
 and a resolved executable. `RequiresExecutable` remains true, describing the
@@ -100,7 +101,9 @@ This addresses Bethesda's reported stale/unreadable tool-setting failure during
 package inspection. Existing package fidelity/publication behavior is unchanged.
 Files: `Media.Blender/ModelBlendWriter.cs`, its README and
 `ModelBlendPackagePreflightTests.cs` (11 cases). Implementation and focused checks
-are committed for building; current-source build/test acceptance is pending.
+are committed. `BlenderPackagePreflightBuild01` timed out at the default 4 GiB
+admission gate before compilation; the 11 new cases have not run. No native or
+test child was launched. Current-source build/test acceptance is pending.
 No application adopts the new API or changes pins yet. The zero-normal lowering
 question from Bethesda remains open; no silent normal replacement was added.
 

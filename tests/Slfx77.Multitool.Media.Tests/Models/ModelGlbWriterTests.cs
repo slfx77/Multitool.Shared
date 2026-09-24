@@ -106,17 +106,21 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
         Assert.Throws<InvalidDataException>(() => zlib.ReadByte());
     }
 
-    /// <summary>A material whose required transmission path is unavailable cannot replace an earlier completed output.</summary>
+    /// <summary>An unsupported minimum blend equation cannot replace an earlier completed output.</summary>
     [Fact]
     public async Task UnsupportedMaterialPreservesPriorOutputWithoutStaging()
     {
-        var source = Fixture(material: new SceneMaterial("additive", Vector4.One, new(0, 0), SceneAlphaMode.Additive));
+        var equation = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.One, SceneBlendOperation.Min);
+        var source = Fixture(material: new SceneMaterial("minimum", Vector4.One, new(0, 0))
+        {
+            RenderState = new(new(equation, equation), new(SceneCompareFunction.Always, 0, enabled: false))
+        });
         var registry = new ModelWriterRegistry([new ModelGlbWriter()]);
         var options = new ModelConvertOptions(overwrite: true);
         var environment = await registry.PreflightAsync(options, TestContext.Current.CancellationToken);
         var plan = registry.Plan(source, environment, options, TestContext.Current.CancellationToken);
         Assert.False(Assert.IsType<ModelGlbPlan>(plan).IsSupported);
-        Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "material.transmission-unimplemented");
+        Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "material.alpha-lowering-unavailable");
         var output = Path.Combine(_directory, "prior.glb");
         byte[] previous = [19, 27, 35, 43];
         await File.WriteAllBytesAsync(output, previous, TestContext.Current.CancellationToken);

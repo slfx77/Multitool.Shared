@@ -115,6 +115,13 @@ internal static class GlbSourceAdmission
                         GlbMaterialIorReader.Read(member.Value);
                         continue;
                     }
+                    if (extension.Name == GlbMaterialTransmissionReader.ExtensionName)
+                    {
+                        if (location != GlbSourceLocation.Material)
+                            throw new NotSupportedException("KHR_materials_transmission is only represented on material objects.");
+                        GlbMaterialTransmissionReader.Read(member.Value);
+                        continue;
+                    }
                     var collection = extension.Name == "MSFT_texture_dds" ? "textures" : "materials";
                     if (!path.StartsWith("$." + collection + "[", StringComparison.Ordinal) || path.LastIndexOf('.') != 1)
                         throw new NotSupportedException($"Extension {extension.Name} is only represented on {collection}.");
@@ -126,7 +133,7 @@ internal static class GlbSourceAdmission
         }
     }
 
-    /// <summary>Recognizes only the seven supported texture-info owners by their actual object ancestry.</summary>
+    /// <summary>Recognizes supported texture-info owners by their actual object ancestry.</summary>
     /// <param name="parent">The structural role of the owning object.</param>
     /// <param name="member">The exact property name, never a parsed diagnostic path.</param>
     /// <returns>The child role used when admitting nested texture-transform extensions.</returns>
@@ -136,9 +143,11 @@ internal static class GlbSourceAdmission
         (GlbSourceLocation.Material, "pbrMetallicRoughness") => GlbSourceLocation.MetallicRoughness,
         (GlbSourceLocation.Material, "extensions") => GlbSourceLocation.MaterialExtensions,
         (GlbSourceLocation.MaterialExtensions, "KHR_materials_specular") => GlbSourceLocation.Specular,
+        (GlbSourceLocation.MaterialExtensions, GlbMaterialTransmissionReader.ExtensionName) => GlbSourceLocation.Transmission,
         (GlbSourceLocation.Material, "normalTexture" or "occlusionTexture" or "emissiveTexture") => GlbSourceLocation.TextureInfo,
         (GlbSourceLocation.MetallicRoughness, "baseColorTexture" or "metallicRoughnessTexture") => GlbSourceLocation.TextureInfo,
         (GlbSourceLocation.Specular, "specularTexture" or "specularColorTexture") => GlbSourceLocation.TextureInfo,
+        (GlbSourceLocation.Transmission, "transmissionTexture") => GlbSourceLocation.TextureInfo,
         _ => GlbSourceLocation.Other
     };
 
@@ -146,7 +155,8 @@ internal static class GlbSourceAdmission
     private static void RequireExtension(string? name, string path)
     {
         if (name is not ("KHR_materials_unlit" or "KHR_materials_specular" or "KHR_materials_emissive_strength" or
-            "MSFT_texture_dds" or GlbTextureTransformReader.ExtensionName or GlbMaterialIorReader.ExtensionName))
+            "MSFT_texture_dds" or GlbTextureTransformReader.ExtensionName or GlbMaterialIorReader.ExtensionName or
+            GlbMaterialTransmissionReader.ExtensionName))
             throw new NotSupportedException($"GLB extension '{name}' at {path} is not represented by this importer.");
     }
 

@@ -30,6 +30,8 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="Source">The exact source factors and ordered layers, or null for a portable-only material.</param>
 /// <param name="RenderState">The exact source render state, or null when undeclared.</param>
 /// <param name="Extras">The material's object-shaped extras JSON verbatim, or null.</param>
+/// <param name="TransmissionFactor">Ordinary dielectric transmission weight, independent of source blend equations.</param>
+/// <param name="TransmissionTexture">Optional linear-red multiplier for ordinary transmission, with its own sampling identity.</param>
 public sealed record BlenderPackageMaterialManifest(string Name, IReadOnlyList<float> BaseColor,
     BlenderPackageTextureBindingManifest? Texture, string AlphaMode, float AlphaCutoff, bool DoubleSided, bool Unlit,
     string LightingModel, BlenderPackageTextureBindingManifest? NormalTexture, float NormalScale,
@@ -39,4 +41,5 @@ public sealed record BlenderPackageMaterialManifest(string Name, IReadOnlyList<f
     BlenderPackageTextureBindingManifest? OcclusionTexture, float OcclusionStrength,
     BlenderPackageTextureBindingManifest? EmissiveTexture, IReadOnlyList<float> EmissiveFactor, float EmissiveStrength,
     BlenderPackageMaterialSourceManifest? Source, BlenderPackageRenderStateManifest? RenderState,
-    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras);
+    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras,
+    float TransmissionFactor = 0, BlenderPackageTextureBindingManifest? TransmissionTexture = null);

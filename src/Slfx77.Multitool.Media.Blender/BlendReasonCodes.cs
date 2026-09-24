@@ -6,6 +6,12 @@ namespace Slfx77.Multitool.Media.Blender;
 /// follow the <c>later-cut(1b|1c|2)</c> grammar. No code is derived from a native-state kind.</remarks>
 internal static class BlendReasonCodes
 {
+    /// <summary>Ordinary transmission factor and its optional linear-red texture feed Principled Transmission Weight.</summary>
+    public const string OrdinaryTransmission = "ordinary-transmission-principled";
+
+    /// <summary>Ordinary transmission requires a closure combination this importer does not implement.</summary>
+    public const string OrdinaryTransmissionUnsupported = "ordinary-transmission-unsupported";
+
     /// <summary>Every lit material uses the metallic-roughness model, or no lit material exists.</summary>
     public const string LightingMetallicRoughness = "lighting-metallic-roughness";
 

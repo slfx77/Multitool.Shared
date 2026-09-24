@@ -159,6 +159,7 @@ internal static class BlenderPackageImageMapper
             Bind(dataBound, material.MetallicRoughnessTexture);
             Bind(dataBound, material.SpecularTexture);
             Bind(dataBound, material.OcclusionTexture);
+            Bind(dataBound, material.TransmissionTexture);
             if (material.Source is not { } source) continue;
             foreach (var layer in source.Layers)
                 (IsColorRole(layer.Role) ? colorBound : dataBound).Add(layer.Binding.ImageIndex);

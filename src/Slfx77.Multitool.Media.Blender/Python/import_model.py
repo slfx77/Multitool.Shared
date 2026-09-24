@@ -1648,7 +1648,7 @@ class _Surface:
     """Per-material shading values (node sockets or constants) in Blender's linear space."""
 
     __slots__ = ("base_rgb", "alpha", "emission", "normal", "roughness", "metallic",
-                 "specular_level", "specular_tint", "ior", "lit")
+                 "specular_level", "specular_tint", "ior", "lit", "transmission_weight")
 
     def __init__(self):
         self.base_rgb = (1.0, 1.0, 1.0)
@@ -1661,6 +1661,7 @@ class _Surface:
         self.specular_tint = (1.0, 1.0, 1.0)
         self.ior = 1.5
         self.lit = True
+        self.transmission_weight = 0.0
 
 
 def _srgb_encode_value(x):
@@ -1830,6 +1831,10 @@ def _portable_surface(g, ctx, entry, surface):
         _apply_occlusion(g, surface, _component(g, sampled[0], 0),
                          _optional_float(entry.get("occlusionStrength"), 1.0))
     surface.ior = _optional_float(entry.get("indexOfRefraction"), 1.5)
+    surface.transmission_weight = _optional_float(entry.get("transmissionFactor"), 0.0)
+    sampled = _sample(g, ctx, entry["transmissionTexture"], False) if entry.get("transmissionTexture") else None
+    if sampled is not None:
+        surface.transmission_weight = _mul_f(g, surface.transmission_weight, _component(g, sampled[0], 0))
 
 
 def _apply_occlusion(g, surface, occlusion, strength):
@@ -1947,6 +1952,7 @@ def _principled_closure(g, surface):
     g.plug(surface.base_rgb, node.inputs["Base Color"])
     g.plug(surface.metallic, node.inputs["Metallic"])
     g.plug(surface.roughness, node.inputs["Roughness"])
+    g.plug(surface.transmission_weight, node.inputs["Transmission Weight"])
     # IndexOfRefraction 0 is the glTF effective-infinity convention.
     node.inputs["IOR"].default_value = 1000.0 if surface.ior == 0.0 else max(1.0, surface.ior)
     g.plug(surface.specular_level, node.inputs["Specular IOR Level"])
@@ -2167,9 +2173,34 @@ def _material_blend(entry):
     return portable[0], portable[1], record
 
 
+def _ordinary_transmission_limitation(entry):
+    """Reject unsupported ordinary transmission combinations without interpreting source framebuffer blending as a weight."""
+    weight = _optional_float(entry.get("transmissionFactor"), 0.0)
+    if not math.isfinite(weight) or not 0.0 <= weight <= 1.0:
+        return "Ordinary transmission factor must be finite and between zero and one."
+    if weight == 0.0 and entry.get("transmissionTexture") is None:
+        return None
+    if entry.get("source") is not None:
+        return "Ordinary transmission cannot be combined with an unlowered source material declaration."
+    if bool(entry.get("unlit", False)):
+        return "Ordinary transmission requires a lit Principled surface; the unlit emission-only path cannot retain it."
+    if _enum(entry.get("lightingModel"), LIGHTING_MODELS, "Lambert", "lighting model") != "MetallicRoughness":
+        return "Ordinary transmission currently requires metallic-roughness lighting; another lighting model would change its Principled factors."
+    state = entry.get("renderState") or {}
+    blend = state.get("blend")
+    if blend is not None and bool(blend.get("enabled", True)):
+        return "Ordinary transmission cannot also apply an enabled source blend equation; their combined closure is not implemented."
+    if _enum(entry.get("alphaMode"), ALPHA_MODES, "Opaque", "alpha mode") in ("Blend", "Additive"):
+        return "Ordinary transmission with portable Blend/Additive alpha requires a combined closure that is not implemented."
+    return None
+
+
 def _build_material(ctx, index, key, culling):
     """Create one material variant: surface values, lighting, blend graph, alpha test and settings."""
     entry = ctx.manifest["materials"][index]
+    limitation = _ordinary_transmission_limitation(entry)
+    if limitation is not None:
+        raise PackageError("Material %d: %s" % (index, limitation))
     name = str(entry.get("name") or ("material_%04d" % index))
     material = bpy.data.materials.new(name)
     # Blender 5 materials may always carry a node tree; set use_nodes only where it still gates one.

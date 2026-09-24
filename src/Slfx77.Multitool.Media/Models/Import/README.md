@@ -15,6 +15,14 @@ Its default is one; default-valued exports omit the extension. The extension
 cannot coexist with `KHR_materials_unlit`. Embedded PNG is retained; JPEG is normalized to PNG.
 Source metadata remains attached to the document and corresponding objects.
 
+`KHR_materials_transmission` retains its finite factor in [0, 1] and the optional
+linear red-channel texture multiplier. The texture keeps its image and sampler
+indices, outer UV set and `KHR_texture_transform` override without baking pixels
+or geometry. An absent factor is zero; a declared texture is retained even at
+zero. Transmission is separate from alpha coverage and does not imply volume or
+thickness. Malformed, misplaced and unlit-incompatible declarations are rejected.
+This import/export support does not establish native renderer support.
+
 Unsupported behavior raises `NotSupportedException`: external resources,
 additional UV/color sets, texture transforms, authored mip filtering, nontriangle topology, cameras/lights, colored specular and unknown
 extensions. Shared's application-specific presentation/matrix extras require

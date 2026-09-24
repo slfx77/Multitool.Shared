@@ -33,6 +33,8 @@ internal static class GlbMaterialReader
             var unlit = extensions.TryGetProperty("KHR_materials_unlit", out _);
             var specular = extensions.TryGetProperty("KHR_materials_specular", out var spec) ? spec : EmptyObject;
             var emissive = extensions.TryGetProperty("KHR_materials_emissive_strength", out var emission) ? emission : EmptyObject;
+            var transmission = extensions.TryGetProperty(GlbMaterialTransmissionReader.ExtensionName, out var transmitted)
+                ? transmitted : EmptyObject;
             var alpha = material.TryGetProperty("alphaMode", out var mode) ? mode.GetString() : "OPAQUE";
             var value = new SceneMaterial(GlbJson.Name(material, ""), GlbJson.Vector4(pbr, "baseColorFactor", Vector4.One),
                 Binding(pbr, "baseColorTexture", context, defaultSampler), alpha switch
@@ -44,6 +46,8 @@ internal static class GlbMaterialReader
             {
                 LightingModel = SceneLightingModel.MetallicRoughness,
                 IndexOfRefraction = GlbMaterialIorReader.Read(extensions),
+                TransmissionFactor = GlbMaterialTransmissionReader.Read(extensions),
+                TransmissionTexture = Binding(transmission, "transmissionTexture", context, defaultSampler),
                 MetallicFactor = GlbJson.Float(pbr, "metallicFactor", 1),
                 RoughnessFactor = GlbJson.Float(pbr, "roughnessFactor", 1),
                 MetallicRoughnessTexture = Binding(pbr, "metallicRoughnessTexture", context, defaultSampler),

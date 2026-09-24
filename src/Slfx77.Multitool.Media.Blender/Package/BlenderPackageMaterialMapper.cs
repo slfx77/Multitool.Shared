@@ -33,7 +33,7 @@ internal static class BlenderPackageMaterialMapper
         material.SpecularFactor, MapOptionalBinding(material.SpecularColorTexture), ToArray(material.SpecularColorFactor),
         MapOptionalBinding(material.OcclusionTexture), material.OcclusionStrength, MapOptionalBinding(material.EmissiveTexture),
         ToArray(material.EmissiveFactor), material.EmissiveStrength, MapSource(material.Source), MapRenderState(material.RenderState),
-        material.ExtrasJson);
+        material.ExtrasJson, material.TransmissionFactor, MapOptionalBinding(material.TransmissionTexture));
 
     /// <summary>Maps an optional binding.</summary>
     /// <param name="binding">The material's optional slot.</param>

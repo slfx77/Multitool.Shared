@@ -17,7 +17,11 @@ internal sealed class ModelGltfImageWorkspace
     private readonly List<SceneImage> _outputImages;
     private readonly List<ModelFidelityRow> _fidelity;
     private readonly Dictionary<int, DecodedImage> _pixels;
+    private readonly Dictionary<(int OriginalIndex, ModelGltfBlendPixelRecipe Recipe, float AlphaFactor),
+        (int OutputImageIndex, double MaximumLinearError)> _blendImages;
+    private readonly Dictionary<int, int> _brightnessAlphaImages;
     private readonly bool[] _needsPixels;
+    private readonly bool[] _derivedSources;
     private long _encodedReservation;
     private long _pixelBytes;
     private int _preparedSourceImages;
@@ -49,12 +53,15 @@ internal sealed class ModelGltfImageWorkspace
         _outputImages = [];
         _fidelity = [];
         _pixels = [];
+        _blendImages = [];
+        _brightnessAlphaImages = [];
         _needsPixels = PixelDemand(plan, cancellationToken);
+        _derivedSources = new bool[plan.Document.Images.Count];
         OutputImages = _outputImages.AsReadOnly();
         Fidelity = _fidelity.AsReadOnly();
     }
 
-    /// <summary>Prepared ordinary images in ImageMap order, followed by explicitly appended material-specific normal images.</summary>
+    /// <summary>Prepared ordinary images in ImageMap order, followed by explicitly appended material-specific derived images.</summary>
     internal IReadOnlyList<SceneImage> OutputImages { get; }
     /// <summary>Resolved original image rows from PrepareImages; material-specific normal rows are returned by AddPreparedNormal.</summary>
     internal IReadOnlyList<ModelFidelityRow> Fidelity { get; }
@@ -144,7 +151,88 @@ internal sealed class ModelGltfImageWorkspace
         var output = new SceneImage(image.Source.Name, encoded);
         var index = _outputImages.Count;
         Append(output);
+        _derivedSources[normalPlan.Normal.ImageIndex] = true;
+        if (normalPlan.Specular is { } sourceScalar) _derivedSources[sourceScalar.ImageIndex] = true;
         return (index, merged.Fidelity);
+    }
+
+    /// <summary>Appends or reuses one opaque PNG for an exact source-image, blend-recipe and alpha-factor tuple.</summary>
+    /// <param name="originalIndex">The exact original document image identity.</param>
+    /// <param name="recipe">The admitted stored-texel equation; sampling fidelity is handled by material admission.</param>
+    /// <param name="alphaFactor">The inverse-alpha multiplier, ignored by the other pixel equations.</param>
+    /// <param name="cancellationToken">Cancels source preparation, conversion and encoding before publication to this workspace.</param>
+    /// <returns>The compact appended output index and measured stored-texel linear quantization error.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The recipe or inverse-alpha factor is invalid.</exception>
+    /// <exception cref="InvalidDataException">The source identity is unplanned or the aggregate byte budget is exceeded.</exception>
+    /// <exception cref="NotSupportedException">Required source precision cannot be preserved by RGBA8 preparation.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled; no partial derived output is cached.</exception>
+    internal (int OutputImageIndex, double MaximumLinearError) AddBlendImage(int originalIndex,
+        ModelGltfBlendPixelRecipe recipe, float alphaFactor, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!Enum.IsDefined(recipe)) throw new ArgumentOutOfRangeException(nameof(recipe));
+        if (recipe == ModelGltfBlendPixelRecipe.OneMinusAlpha && (!float.IsFinite(alphaFactor) || alphaFactor is < 0 or > 1))
+            throw new ArgumentOutOfRangeException(nameof(alphaFactor));
+        var image = ImagePlan(originalIndex);
+        var key = (originalIndex, recipe, alphaFactor);
+        if (_blendImages.TryGetValue(key, out var cached)) return cached;
+        PrepareImages(cancellationToken);
+        var pixels = GetPixels(originalIndex, cancellationToken) ??
+            throw new NotSupportedException("The blend image requires a higher-precision or otherwise unsupported pixel path.");
+        var required = ModelGltfBlendPixels.RequiredWorkingBytes(pixels.Width, pixels.Height);
+        var prepared = ModelGltfBlendPixels.Apply(pixels, recipe, alphaFactor, Available(required), cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        var index = _outputImages.Count;
+        Append(new SceneImage(image.Source.Name, prepared.Png));
+        var result = (OutputImageIndex: index, prepared.MaximumLinearError);
+        _blendImages.Add(key, result);
+        _derivedSources[originalIndex] = true;
+        return result;
+    }
+
+    /// <summary>Appends or reuses the existing brightness-to-alpha PNG fallback without changing its source output.</summary>
+    /// <param name="originalIndex">The exact original image already selected for ordinary material output.</param>
+    /// <param name="cancellationToken">Cancels preparation, PNG decoding, pixel rows and re-encoding.</param>
+    /// <returns>The compact appended image index with alpha replaced by maximum stored RGB.</returns>
+    /// <exception cref="InvalidDataException">The source is unplanned, unselected or exceeds aggregate allocation bounds.</exception>
+    /// <exception cref="NotSupportedException">The image requires unsupported precision or decoding.</exception>
+    /// <exception cref="OperationCanceledException">Preparation was canceled before a complete output was appended.</exception>
+    /// <remarks>This preserves the existing approximation: original alpha is replaced, not multiplied.
+    /// The shared PNG fallback owns its transient decoder buffers; cached source pixels and ordinary PNGs remain unchanged.</remarks>
+    internal int AddBrightnessAlphaImage(int originalIndex, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var image = ImagePlan(originalIndex);
+        if (_brightnessAlphaImages.TryGetValue(originalIndex, out var cached)) return cached;
+        if (!image.IsSupported) throw new NotSupportedException(image.Description);
+        if (!image.CanPreparePixels)
+            throw new NotSupportedException("The brightness-to-alpha image requires a higher-precision or otherwise unsupported pixel path.");
+        var ordinaryIndex = _plan.Draw.ImageMap[originalIndex];
+        if (ordinaryIndex < 0)
+            throw new InvalidDataException("Brightness-to-alpha preparation requires a selected ordinary output image.");
+        PrepareImages(cancellationToken);
+        var required = checked(8L * image.Width * image.Height * 4 + 6L * image.MaximumPngBytes + 8L * 1024 * 1024);
+        _ = Available(required);
+        var encoded = PngExporter.BakeBrightnessIntoAlpha(_outputImages[ordinaryIndex].CopyContent(), cancellationToken);
+        if (encoded.LongLength > image.MaximumPngBytes)
+            throw new InvalidDataException("The brightness-to-alpha PNG exceeds its admitted encoded-output bound.");
+        cancellationToken.ThrowIfCancellationRequested();
+        var index = _outputImages.Count;
+        Append(new SceneImage(image.Source.Name, encoded));
+        _brightnessAlphaImages.Add(originalIndex, index);
+        _derivedSources[originalIndex] = true;
+        return index;
+    }
+
+    /// <summary>Reports whether a source image contributed to any successfully appended derived output.</summary>
+    /// <param name="originalIndex">The original document image identity, independently of output selection.</param>
+    /// <returns>True after a normal rewrite, scalar merge, blend conversion or brightness fallback used this source.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The identity is outside the original image domain.</exception>
+    internal bool HasDerivedOutput(int originalIndex)
+    {
+        if (originalIndex < 0 || originalIndex >= _derivedSources.Length)
+            throw new ArgumentOutOfRangeException(nameof(originalIndex));
+        return _derivedSources[originalIndex];
     }
 
     /// <summary>Rebinds an ordinary selected image while preserving sampler, coordinate-set and transform identities.</summary>
@@ -167,7 +255,7 @@ internal sealed class ModelGltfImageWorkspace
         _pixelBytes = 0;
     }
 
-    /// <summary>Marks only normal rewrites and actual sRGB primary-color base bindings for reuse of their first decoded pixels.</summary>
+    /// <summary>Marks blend sources, normal rewrites and sRGB primary-color base bindings for reuse of their first decoded pixels.</summary>
     /// <param name="plan">The immutable selected primitive and material plans.</param>
     /// <param name="token">Cancels between selected materials and primitives.</param>
     /// <returns>One demand bit per original image; no source pixels are read or decoded.</returns>
@@ -177,6 +265,8 @@ internal sealed class ModelGltfImageWorkspace
         foreach (var material in plan.Materials.Values)
         {
             token.ThrowIfCancellationRequested();
+            if (material.BlendPlan is not null && material.PortableMaterial.Texture is { } blendTexture)
+                needed[blendTexture.ImageIndex] = true;
             if (material.NormalMapPlan is not { RequiresPixelChanges: true } normal) continue;
             needed[normal.Normal.ImageIndex] = true;
             if (normal.Specular is { } scalar) needed[scalar.ImageIndex] = true;

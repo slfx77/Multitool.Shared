@@ -116,6 +116,8 @@ public static class SceneAdditiveInterchange
         {
             LightingModel = source.LightingModel,
             IndexOfRefraction = source.IndexOfRefraction,
+            TransmissionFactor = source.TransmissionFactor,
+            TransmissionTexture = source.TransmissionTexture,
             NormalTexture = source.NormalTexture,
             NormalScale = source.NormalScale,
             MetallicRoughnessTexture = source.MetallicRoughnessTexture,

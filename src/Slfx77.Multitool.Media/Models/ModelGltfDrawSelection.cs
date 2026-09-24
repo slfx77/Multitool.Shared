@@ -72,6 +72,7 @@ internal static class ModelGltfDrawSelection
             Include(source.SpecularColorTexture, usedImages);
             Include(source.OcclusionTexture, usedImages);
             Include(source.EmissiveTexture, usedImages);
+            Include(source.TransmissionTexture, usedImages);
         }
         var meshMap = Map(usedMeshes, cancellationToken, out var meshIndices);
         var materialMap = Map(usedMaterials, cancellationToken, out var materialIndices);

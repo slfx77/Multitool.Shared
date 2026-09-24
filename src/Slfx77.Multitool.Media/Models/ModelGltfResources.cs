@@ -4,7 +4,7 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Removes unsampled output resources after every material-specific image replacement has finished.</summary>
-/// <remarks>Only the seven ordinary material bindings participate. Equal names, bytes or sampler values do not
+/// <remarks>Only ordinary material bindings participate. Equal names, bytes or sampler values do not
 /// merge distinct source identities. Auxiliary maps scale with referenced resources, not unused payload sizes.</remarks>
 internal static class ModelGltfResources
 {
@@ -74,7 +74,7 @@ internal static class ModelGltfResources
 
     /// <summary>Enumerates every present ordinary map occurrence without collapsing shared image or sampler identities.</summary>
     /// <param name="material">An already lowered material.</param>
-    /// <returns>The seven optional bindings in a fixed role order, skipping absent roles.</returns>
+    /// <returns>The optional bindings in a fixed role order, skipping absent roles.</returns>
     private static IEnumerable<SceneTextureBinding> Bindings(SceneMaterial material)
     {
         if (material.Texture is { } color) yield return color;
@@ -84,5 +84,6 @@ internal static class ModelGltfResources
         if (material.SpecularColorTexture is { } specularColor) yield return specularColor;
         if (material.OcclusionTexture is { } occlusion) yield return occlusion;
         if (material.EmissiveTexture is { } emissive) yield return emissive;
+        if (material.TransmissionTexture is { } transmission) yield return transmission;
     }
 }

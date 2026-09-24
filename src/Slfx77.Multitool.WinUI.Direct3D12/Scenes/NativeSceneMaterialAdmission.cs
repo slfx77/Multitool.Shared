@@ -41,6 +41,8 @@ public static class NativeSceneMaterialAdmission
     /// <returns>A diagnostic feature description, or null for the implemented native profile.</returns>
     private static string? UnsupportedFeature(SceneMaterial material)
     {
+        if (material.TransmissionFactor != 0) return "surface transmission (TransmissionFactor)";
+        if (material.TransmissionTexture is not null) return "surface transmission texture mapping (TransmissionTexture)";
         if (material.LightingModel == SceneLightingModel.Lambert)
         {
             if (material.MetallicRoughnessTexture is not null) return "metallic-roughness texture mapping in the Lambert profile";

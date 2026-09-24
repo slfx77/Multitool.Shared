@@ -202,7 +202,7 @@ public sealed class ModelGltfMaterialTests
     /// <summary>Unimplemented layer, alpha, orientation and unlit paths cannot escape admission through source summary defaults.</summary>
     /// <param name="caseId">The independent unsupported input case.</param>
     [Theory]
-    [InlineData("additive")]
+    [InlineData("min-blend")]
     [InlineData("blend-test")]
     [InlineData("less")]
     [InlineData("front-cull")]
@@ -256,7 +256,11 @@ public sealed class ModelGltfMaterialTests
     /// <exception cref="ArgumentOutOfRangeException">The test case is undefined.</exception>
     private static SceneMaterial Unsupported(string caseId) => caseId switch
     {
-        "additive" => new SceneMaterial("additive", Vector4.One, alphaMode: SceneAlphaMode.Additive),
+        "min-blend" => new SceneMaterial("minimum", Vector4.One)
+        {
+            RenderState = new(new(new(SceneBlendTerm.One, SceneBlendTerm.One, SceneBlendOperation.Min), Replace()),
+                new(SceneCompareFunction.Always, 0, enabled: false))
+        },
         "blend-test" => new SceneMaterial("both", Vector4.One)
         {
             RenderState = new SceneRenderState(new SceneBlendState(Replace(), Replace()), new SceneAlphaTest(SceneCompareFunction.GreaterEqual, .5))

@@ -71,6 +71,8 @@ internal static class GlbNativePresentationReader
         {
             LightingModel = standard.LightingModel,
             IndexOfRefraction = standard.IndexOfRefraction,
+            TransmissionFactor = standard.TransmissionFactor,
+            TransmissionTexture = standard.TransmissionTexture,
             NormalTexture = standard.NormalTexture,
             NormalScale = standard.NormalScale,
             MetallicRoughnessTexture = standard.MetallicRoughnessTexture,

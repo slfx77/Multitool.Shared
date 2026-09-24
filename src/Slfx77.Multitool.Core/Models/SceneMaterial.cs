@@ -95,6 +95,12 @@ public sealed class SceneMaterial
     /// <remarks>The default 1.5 preserves ordinary glTF dielectric response. Zero does not describe a vacuum or remove reflection.</remarks>
     public float IndexOfRefraction { get; init; } = 1.5f;
 
+    /// <summary>The fraction of light transmitted through the surface, in [0,1]; zero disables this contribution.</summary>
+    /// <remarks>This is surface transmission, independent of alpha coverage and without an implied volume or thickness.</remarks>
+    public float TransmissionFactor { get; init; }
+    /// <summary>The linear transmission multiplier read from the red channel; other channels are ignored and an absent map supplies one.</summary>
+    public SceneTextureBinding? TransmissionTexture { get; init; }
+
     /// <summary>The specular strength binding, if any, read from the alpha channel as `KHR_materials_specular` defines.</summary>
     public SceneTextureBinding? SpecularTexture { get; init; }
     /// <summary>Specular strength multiplier.</summary>
@@ -120,9 +126,10 @@ public sealed class SceneMaterial
     /// <remarks>
     ///     An unlit surface has no lighting channels in the supported export path.
     ///     <see cref="SceneValidation.Validate"/> rejects these maps, active specular color, emission, nondefault emission strength
-    ///     and nondefault index of refraction on an unlit material to prevent silently discarding them.
+    ///     nonzero transmission and nondefault index of refraction on an unlit material to prevent silently discarding them.
     /// </remarks>
     public bool HasLightingMaps => NormalTexture is not null || MetallicRoughnessTexture is not null
+                                                             || TransmissionTexture is not null
                                                              || SpecularTexture is not null
                                                              || SpecularColorTexture is not null
                                                              || OcclusionTexture is not null

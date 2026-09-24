@@ -15,9 +15,11 @@ internal sealed class ModelGltfMaterialPlan
     /// <param name="requiresDocumentLightingApproximation">Whether lit Phong/Blinn-Phong requires the writer's one document lighting row.</param>
     /// <param name="fidelity">Owned fixed-key rows, including normal-map preparation evidence.</param>
     /// <param name="limitations">Owned blocking rows; degraded but admitted defaults need not block writing.</param>
+    /// <param name="blendPlan">Optional RGB blend recipe resolved separately for each primitive's color domain.</param>
     internal ModelGltfMaterialPlan(SceneMaterial source, int materialIndex, SceneMaterial portableMaterial,
         ModelGltfNormalMapPlan? normalMapPlan, bool requiresDocumentLightingApproximation,
-        IReadOnlyList<ModelFidelityRow> fidelity, IReadOnlyList<ModelFidelityRow> limitations)
+        IReadOnlyList<ModelFidelityRow> fidelity, IReadOnlyList<ModelFidelityRow> limitations,
+        ModelGltfBlendPlan? blendPlan = null)
     {
         Source = source;
         MaterialIndex = materialIndex;
@@ -26,6 +28,7 @@ internal sealed class ModelGltfMaterialPlan
         RequiresDocumentLightingApproximation = requiresDocumentLightingApproximation;
         Fidelity = fidelity;
         Limitations = limitations;
+        BlendPlan = blendPlan;
     }
 
     /// <summary>The original source material, retained without mutation or attached live resources.</summary>
@@ -36,6 +39,8 @@ internal sealed class ModelGltfMaterialPlan
     internal SceneMaterial PortableMaterial { get; }
     /// <summary>The optional normal recipe; downward green requires a prepared output image.</summary>
     internal ModelGltfNormalMapPlan? NormalMapPlan { get; }
+    /// <summary>The optional transmission/emission recipe; vertex-dependent preparation is still required.</summary>
+    internal ModelGltfBlendPlan? BlendPlan { get; }
     /// <summary>Whether the enclosing writer must account once for lit source Phong/Blinn-Phong becoming PBR.</summary>
     internal bool RequiresDocumentLightingApproximation { get; }
     /// <summary>Whether every required material conversion is implemented, apart from separately planned normal pixels.</summary>

@@ -17,6 +17,8 @@ internal enum GlbSourceLocation
     MetallicRoughness,
     /// <summary>A material's supported specular extension object.</summary>
     Specular,
-    /// <summary>One of the seven supported material texture-info objects.</summary>
+    /// <summary>A material's supported transmission extension object.</summary>
+    Transmission,
+    /// <summary>One of the supported material texture-info objects.</summary>
     TextureInfo
 }

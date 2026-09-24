@@ -59,9 +59,10 @@ internal static class ModelGltfMaterials
             }
         }
 
-        Alpha(original, materialIndex, rows, limitations, ref alphaMode, ref alphaCutoff);
+        var blendPlan = ModelGltfBlendPlan.TryCreate(original);
+        Alpha(original, materialIndex, rows, limitations, blendPlan, ref alphaMode, ref alphaCutoff);
         Raster(original, materialIndex, rows, limitations, ref doubleSided);
-        var portable = Clone(candidate, null, alphaMode, alphaCutoff, doubleSided, roughness, null, cancellationToken);
+        var portable = Clone(candidate, null, alphaMode, alphaCutoff, doubleSided, roughness, null, null, cancellationToken);
         ValidateOrdinary(source, portable, materialIndex, rows, limitations, cancellationToken);
         ModelGltfNormalMapPlan? normal = null;
         if (original.Source is not null && portable.NormalTexture is { } binding)
@@ -72,7 +73,7 @@ internal static class ModelGltfMaterials
         }
         var fidelity = new ModelFidelityReport(rows, cancellationToken).Rows;
         cancellationToken.ThrowIfCancellationRequested();
-        return new(original, materialIndex, portable, normal, documentLighting, fidelity, limitations.AsReadOnly());
+        return new(original, materialIndex, portable, normal, documentLighting, fidelity, limitations.AsReadOnly(), blendPlan);
     }
 
     /// <summary>Maps every admitted texture occurrence into the output graph and applies a separately prepared normal image.</summary>
@@ -101,12 +102,12 @@ internal static class ModelGltfMaterials
             throw new NotSupportedException("The material requires prepared normal-map pixels before application.");
         var source = plan.PortableMaterial;
         return Clone(source, remap, source.AlphaMode, source.AlphaCutoff, source.DoubleSided,
-            source.RoughnessFactor, preparedNormalImageIndex, cancellationToken);
+            source.RoughnessFactor, preparedNormalImageIndex, null, cancellationToken);
     }
 
     /// <summary>Remaps an already lowered material during final image/sampler compaction without repeating admission or normal conversion.</summary>
     /// <param name="source">An ordinary material whose source form and render-state declarations have already been lowered.</param>
-    /// <param name="remap">Maps all seven optional texture bindings into the final output domains.</param>
+    /// <param name="remap">Maps all optional texture bindings into the final output domains.</param>
     /// <param name="cancellationToken">Cancellation observed before and between binding remaps.</param>
     /// <returns>A new material retaining every ordinary factor and each remapped sampling identity.</returns>
     /// <exception cref="ArgumentNullException">The source or remapping function is null.</exception>
@@ -121,8 +122,17 @@ internal static class ModelGltfMaterials
         if (source.Source is not null || source.RenderState is not null)
             throw new ArgumentException("Final binding compaction requires an already lowered ordinary material.", nameof(source));
         return Clone(source, remap, source.AlphaMode, source.AlphaCutoff, source.DoubleSided,
-            source.RoughnessFactor, null, cancellationToken);
+            source.RoughnessFactor, null, null, cancellationToken);
     }
+
+    /// <summary>Retains the ordinary channels while selecting the explicitly degraded brightness-alpha fallback.</summary>
+    /// <param name="source">The prepared source-free material.</param>
+    /// <param name="texture">Its prepared brightness-alpha base texture, or null for an untextured surface.</param>
+    /// <param name="cancellationToken">Cancels before copying fields.</param>
+    /// <returns>A BLEND material; the caller must report the missing source blend algebra.</returns>
+    internal static SceneMaterial BrightnessAlphaFallback(SceneMaterial source, SceneTextureBinding? texture,
+        CancellationToken cancellationToken) => Clone(source, null, SceneAlphaMode.Blend, source.AlphaCutoff,
+            source.DoubleSided, source.RoughnessFactor, null, (source.BaseColor, texture), cancellationToken);
 
     /// <summary>Classifies source-summary limitations individually, excluding features handled by dedicated lowering below.</summary>
     /// <param name="original">The original material retaining exact source fields.</param>
@@ -170,11 +180,21 @@ internal static class ModelGltfMaterials
     /// <param name="index">The original material identity.</param>
     /// <param name="rows">The evidence destination.</param>
     /// <param name="limitations">The blocking rows destination.</param>
+    /// <param name="blendPlan">The recognized source RGB equation, if a transmission recipe is available.</param>
     /// <param name="mode">The candidate alpha mode, updated only for a supported mapping.</param>
     /// <param name="cutoff">The candidate mask threshold.</param>
     private static void Alpha(SceneMaterial source, int index, List<ModelFidelityRow> rows, List<ModelFidelityRow> limitations,
-        ref SceneAlphaMode mode, ref float cutoff)
+        ModelGltfBlendPlan? blendPlan, ref SceneAlphaMode mode, ref float cutoff)
     {
+        if (blendPlan is not null)
+        {
+            mode = SceneAlphaMode.Opaque;
+            Add(rows, index, "material/alpha", null, "material.blend-preparation-pending",
+                "The source RGB equation requires per-primitive emission/transmission preparation or an explicitly degraded brightness-alpha fallback.");
+            Add(rows, index, "render-state/framebuffer-alpha", ModelFidelityOutcome.Degraded, "material.framebuffer-alpha-unrepresented",
+                "Surface transmission represents an RGB contribution; the independent source framebuffer-alpha equation and engine compositing order are not reproduced.");
+            return;
+        }
         if (source.RenderState is null && source.Source is null)
         {
             if (mode == SceneAlphaMode.Additive)
@@ -312,12 +332,12 @@ internal static class ModelGltfMaterials
             Block(rows, limitations, index, "material/lighting-domain", "material.lighting-unlowered",
                 "An ordinary material still names an unlowered lighting model; only source-declared Phong/Blinn-Phong projection is available here.");
         if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != Vector3.Zero || material.EmissiveStrength != 1 ||
-            material.SpecularColorFactor != Vector3.One || material.IndexOfRefraction != 1.5f))
+            material.SpecularColorFactor != Vector3.One || material.IndexOfRefraction != 1.5f || material.TransmissionFactor != 0))
             Block(rows, limitations, index, "material/unlit-inputs", "material.unlit-folding-unavailable",
                 "The unlit material retains lighting maps, emission, specular color or nondefault IOR. Required folding is unavailable; these inputs cannot be discarded.");
         if (!Unit(material.BaseColor.X) || !Unit(material.BaseColor.Y) || !Unit(material.BaseColor.Z) || !Unit(material.BaseColor.W) ||
             !Unit(material.AlphaCutoff) || !Enum.IsDefined(material.AlphaMode) || !Unit(material.MetallicFactor) || !Unit(material.RoughnessFactor) ||
-            !Unit(material.SpecularFactor) || !Unit(material.OcclusionStrength) || !Unit(material.EmissiveFactor.X) ||
+            !Unit(material.SpecularFactor) || !Unit(material.TransmissionFactor) || !Unit(material.OcclusionStrength) || !Unit(material.EmissiveFactor.X) ||
             !Unit(material.EmissiveFactor.Y) || !Unit(material.EmissiveFactor.Z) || !float.IsFinite(material.NormalScale) ||
             !Nonnegative(material.SpecularColorFactor.X) || !Nonnegative(material.SpecularColorFactor.Y) ||
             !Nonnegative(material.SpecularColorFactor.Z) || !Nonnegative(material.EmissiveStrength) ||
@@ -328,7 +348,8 @@ internal static class ModelGltfMaterials
         [
             ("base-color", material.Texture), ("normal", material.NormalTexture), ("metallic-roughness", material.MetallicRoughnessTexture),
             ("specular", material.SpecularTexture), ("specular-color", material.SpecularColorTexture),
-            ("occlusion", material.OcclusionTexture), ("emissive", material.EmissiveTexture)
+            ("occlusion", material.OcclusionTexture), ("emissive", material.EmissiveTexture),
+            ("transmission", material.TransmissionTexture)
         ];
         foreach (var (key, binding) in bindings)
         {
@@ -357,7 +378,7 @@ internal static class ModelGltfMaterials
         }
     }
 
-    /// <summary>Copies every ordinary material field and independently remaps all seven map bindings.</summary>
+    /// <summary>Copies every ordinary material field and independently remaps its map bindings.</summary>
     /// <param name="source">The ordinary candidate; source form, render state and extras are deliberately excluded.</param>
     /// <param name="remap">Optional source-to-output binding mapping; null retains the source-domain bindings for planning.</param>
     /// <param name="alphaMode">The admitted alpha mode.</param>
@@ -366,11 +387,12 @@ internal static class ModelGltfMaterials
     /// <param name="roughness">The admitted roughness, including explicit gloss conversion.</param>
     /// <param name="preparedNormalImageIndex">Optional prepared normal image, also used by a specular binding sharing its original image.</param>
     /// <param name="cancellationToken">Cancellation observed before and between remapping calls.</param>
+    /// <param name="baseOverride">Optional already prepared base fields for the explicit alpha fallback.</param>
     /// <returns>A new source-free material with all standard channels retained.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     private static SceneMaterial Clone(SceneMaterial source, Func<SceneTextureBinding, SceneTextureBinding>? remap,
         SceneAlphaMode alphaMode, float alphaCutoff, bool doubleSided, float roughness, int? preparedNormalImageIndex,
-        CancellationToken cancellationToken)
+        (Vector4 Color, SceneTextureBinding? Texture)? baseOverride, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var normal = Map(source.NormalTexture, remap, cancellationToken);
@@ -381,7 +403,8 @@ internal static class ModelGltfMaterials
             if (source.SpecularTexture?.ImageIndex == source.NormalTexture?.ImageIndex && specular is { } mappedSpecular)
                 specular = mappedSpecular with { ImageIndex = prepared };
         }
-        var result = new SceneMaterial(source.Name, source.BaseColor, Map(source.Texture, remap, cancellationToken),
+        var result = new SceneMaterial(source.Name, baseOverride?.Color ?? source.BaseColor,
+            baseOverride is { } replacement ? replacement.Texture : Map(source.Texture, remap, cancellationToken),
             alphaMode, alphaCutoff, doubleSided, source.Unlit)
         {
             LightingModel = source.LightingModel,
@@ -389,6 +412,8 @@ internal static class ModelGltfMaterials
             MetallicRoughnessTexture = Map(source.MetallicRoughnessTexture, remap, cancellationToken),
             MetallicFactor = source.MetallicFactor, RoughnessFactor = roughness,
             IndexOfRefraction = source.IndexOfRefraction,
+            TransmissionFactor = source.TransmissionFactor,
+            TransmissionTexture = Map(source.TransmissionTexture, remap, cancellationToken),
             SpecularTexture = specular, SpecularFactor = source.SpecularFactor,
             SpecularColorTexture = Map(source.SpecularColorTexture, remap, cancellationToken), SpecularColorFactor = source.SpecularColorFactor,
             OcclusionTexture = Map(source.OcclusionTexture, remap, cancellationToken), OcclusionStrength = source.OcclusionStrength,
@@ -441,7 +466,7 @@ internal static class ModelGltfMaterials
     /// <param name="outcome">The established handling classification.</param>
     /// <param name="reason">The invariant reason code.</param>
     /// <param name="description">The concrete behavior and its limits.</param>
-    private static void Add(List<ModelFidelityRow> rows, int index, string feature, ModelFidelityOutcome outcome,
+    private static void Add(List<ModelFidelityRow> rows, int index, string feature, ModelFidelityOutcome? outcome,
         string reason, string description) => rows.Add(new(new(SceneElementKind.Material, index), feature, outcome, reason, description));
 
     /// <summary>Adds one blocking limitation to both the report and the executable-admission list.</summary>

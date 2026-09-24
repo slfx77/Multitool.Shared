@@ -131,6 +131,7 @@ public sealed class SceneMaterialSummary
         actual.NormalScale == expected.NormalScale && actual.MetallicRoughnessTexture == expected.MetallicRoughnessTexture &&
         actual.MetallicFactor == expected.MetallicFactor && actual.RoughnessFactor == expected.RoughnessFactor &&
         actual.IndexOfRefraction == expected.IndexOfRefraction && actual.SpecularTexture == expected.SpecularTexture &&
+        actual.TransmissionFactor == expected.TransmissionFactor && actual.TransmissionTexture == expected.TransmissionTexture &&
         actual.SpecularFactor == expected.SpecularFactor && actual.SpecularColorTexture == expected.SpecularColorTexture &&
         actual.SpecularColorFactor == expected.SpecularColorFactor && actual.OcclusionTexture == expected.OcclusionTexture &&
         actual.OcclusionStrength == expected.OcclusionStrength && actual.EmissiveTexture == expected.EmissiveTexture &&

@@ -86,6 +86,7 @@ public sealed class ModelBlendWriter : IModelWriter
     /// <exception cref="ArgumentException">The request's plan was not produced by this writer.</exception>
     /// <exception cref="InvalidOperationException">Blender was not located; nothing is staged.</exception>
     /// <exception cref="InvalidDataException">Blender exited with a nonzero code or produced no usable .blend file.</exception>
+    /// <exception cref="NotSupportedException">Ordinary transmission is combined with an unsupported material closure.</exception>
     /// <remarks>An existing no-overwrite destination skips before executable checks or preparation. No progress
     /// observer is invoked after publication, so its failure cannot change a committed output's outcome.</remarks>
     public async Task<ModelWriteResult> WriteAsync(ModelWriteRequest request, CancellationToken cancellationToken = default)
@@ -100,6 +101,7 @@ public sealed class ModelBlendWriter : IModelWriter
                 plan.Fidelity, "The planned output already exists.");
         if (environment.ExecutablePath is null) throw new InvalidOperationException(NotLocatedMessage);
         var resolved = BlendAdmission.Resolve(plan, environment);
+        BlendTransmission.RequireSupported(plan.Document, cancellationToken);
         var outputDirectory = Path.GetDirectoryName(request.OutputPath)
             ?? throw new ArgumentException("The output path has no directory.", nameof(request));
 

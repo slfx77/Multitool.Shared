@@ -29,12 +29,13 @@ internal static class ModelGltfLowering
             foreach (var row in images.Fidelity) fidelity.Replace(row);
             var materials = Materials(plan, images, fidelity, token);
             var meshes = Meshes(plan, images, fidelity, token);
+            ModelGltfBlendPreparation.Apply(plan, materials, meshes, images, fidelity, token);
             var skinMap = new int[source.Skins.Count];
             Array.Fill(skinMap, -1);
             var skins = Skins(plan, skinMap, token);
             var nodes = Nodes(layered, plan.Draw, skinMap, token);
             var resources = ModelGltfResources.Compact(materials, images.OutputImages, source.Samplers, token);
-            ResolveImageRetention(plan, images.OutputImages, resources.Images, fidelity, token);
+            ResolveImageRetention(plan, images, resources.Images, fidelity, token);
             var derived = new ModelDocument(source.SourceFormat, source.Name, Scenes(layered, token), nodes, meshes,
                 resources.Materials, resources.Images, resources.Samplers, Animations(source, token),
                 layered.DefaultSceneIndex, source.SourceIdentity, skins: skins,
@@ -51,11 +52,11 @@ internal static class ModelGltfLowering
 
     /// <summary>Accounts for original prepared PNGs replaced in every final sampled occurrence.</summary>
     /// <param name="plan">The exact original image domain and initial output mapping.</param>
-    /// <param name="prepared">The initial PNGs followed by material-specific replacements.</param>
+    /// <param name="prepared">The initial PNGs, material replacements and their source contribution records.</param>
     /// <param name="retained">The final sampled images whose immutable object identities remain unchanged.</param>
     /// <param name="fidelity">Receives a conversion row when no byte-identical initial PNG survives.</param>
     /// <param name="token">Cancels final image traversal.</param>
-    private static void ResolveImageRetention(ModelGlbPlan plan, IReadOnlyList<SceneImage> prepared,
+    private static void ResolveImageRetention(ModelGlbPlan plan, ModelGltfImageWorkspace prepared,
         IReadOnlyList<SceneImage> retained, ModelGltfFidelityResolution fidelity, CancellationToken token)
     {
         var remaining = new HashSet<SceneImage>(ReferenceEqualityComparer.Instance);
@@ -67,9 +68,13 @@ internal static class ModelGltfLowering
         foreach (var original in plan.Draw.UsedImageIndices)
         {
             token.ThrowIfCancellationRequested();
-            if (remaining.Contains(prepared[plan.Draw.ImageMap[original]])) continue;
-            fidelity.Replace(new(new(SceneElementKind.Image, original), "pixels", ModelFidelityOutcome.Converted,
-                "image.only-derived-output", "Every final sampled occurrence uses a material-specific prepared image. The initial PNG is omitted after resource compaction; byte-identical source PNG preservation is not claimed. Exact channel changes are reported on the consuming materials."));
+            if (remaining.Contains(prepared.OutputImages[plan.Draw.ImageMap[original]])) continue;
+            var derived = prepared.HasDerivedOutput(original);
+            fidelity.Replace(new(new(SceneElementKind.Image, original), "pixels",
+                derived ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Dropped,
+                derived ? "image.only-derived-output" : "image.eliminated-by-blend",
+                derived ? "Every final sampled occurrence uses a material-specific prepared image. The initial PNG is omitted after resource compaction; byte-identical source PNG preservation is not claimed. Exact channel changes are reported on the consuming materials."
+                    : "The prepared blend has no sampled contribution from this original image. Its pixels are omitted from the output, not represented by a derived replacement."));
         }
     }
 

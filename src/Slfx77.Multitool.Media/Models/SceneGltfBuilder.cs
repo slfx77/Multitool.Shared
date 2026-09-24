@@ -217,14 +217,24 @@ public static class SceneGltfBuilder
                 var hasSpecular = source.SpecularTexture is not null || source.SpecularColorTexture is not null ||
                     source.SpecularColorFactor != Vector3.One ||
                     source.LightingModel == SceneLightingModel.MetallicRoughness && source.SpecularFactor != 1;
-                if (!hasSpecular) material.InitializePBRMetallicRoughness();
-                else material.InitializePBRMetallicRoughness("Specular");
+                var hasTransmission = source.TransmissionFactor != 0 || source.TransmissionTexture is not null;
+                if (hasSpecular && hasTransmission) material.InitializePBRMetallicRoughness("Specular", "Transmission");
+                else if (hasSpecular) material.InitializePBRMetallicRoughness("Specular");
+                else if (hasTransmission) material.InitializePBRMetallicRoughness("Transmission");
+                else material.InitializePBRMetallicRoughness();
                 if (source.IndexOfRefraction != 1.5f) material.IndexOfRefraction = source.IndexOfRefraction;
                 var lighting = material.FindChannel("MetallicRoughness")!.Value;
                 lighting.SetFactor("MetallicFactor", source.MetallicFactor);
                 lighting.SetFactor("RoughnessFactor", source.RoughnessFactor);
                 if (source.MetallicRoughnessTexture is { } lightingBinding)
                     Bind(model, authoredImages, lighting, lightingBinding);
+                if (hasTransmission)
+                {
+                    var transmission = material.FindChannel("Transmission")!.Value;
+                    transmission.SetFactor("TransmissionFactor", source.TransmissionFactor);
+                    if (source.TransmissionTexture is { } transmissionBinding)
+                        Bind(model, authoredImages, transmission, transmissionBinding);
+                }
                 if (source.NormalTexture is { } normalBinding)
                 {
                     var normal = material.FindChannel("Normal")!.Value;
@@ -323,13 +333,14 @@ public static class SceneGltfBuilder
     }
 
     /// <summary>Requires transform-aware consumers whenever the encoded binding cannot use its untouched UVs alone.</summary>
-    /// <param name="material">The validated surface whose seven independent texture occurrences are inspected.</param>
+    /// <param name="material">The validated surface whose independent texture occurrences are inspected.</param>
     /// <returns>Whether SharpGLTF will emit at least one nondefault transform extension.</returns>
     /// <remarks>The pinned writer normalizes an explicit identity without an override to an absent extension.</remarks>
     private static bool RequiresTextureTransform(SceneMaterial material) =>
         EmitsTransform(material.Texture) || EmitsTransform(material.NormalTexture) || EmitsTransform(material.OcclusionTexture) ||
         EmitsTransform(material.MetallicRoughnessTexture) || EmitsTransform(material.SpecularTexture) ||
-        EmitsTransform(material.SpecularColorTexture) || EmitsTransform(material.EmissiveTexture);
+        EmitsTransform(material.SpecularColorTexture) || EmitsTransform(material.EmissiveTexture) ||
+        EmitsTransform(material.TransmissionTexture);
 
     /// <summary>Matches the pinned writer's identity normalization while preserving an explicit coordinate override.</summary>
     /// <param name="binding">One exact image/sampler occurrence, or an absent map.</param>

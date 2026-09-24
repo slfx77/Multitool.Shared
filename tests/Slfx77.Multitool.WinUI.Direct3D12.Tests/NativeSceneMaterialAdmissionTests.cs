@@ -29,6 +29,34 @@ public sealed class NativeSceneMaterialAdmissionTests
         Assert.Same(material, pose.Document.Materials[0]);
     }
 
+    /// <summary>Unsupported transmission is rejected only when its material enters the selected draw domain.</summary>
+    /// <param name="model">Either native lit profile.</param>
+    /// <param name="mapped">Whether the unsupported declaration is a binding with a zero factor.</param>
+    [Theory]
+    [InlineData(SceneLightingModel.Lambert, false)]
+    [InlineData(SceneLightingModel.Lambert, true)]
+    [InlineData(SceneLightingModel.MetallicRoughness, false)]
+    [InlineData(SceneLightingModel.MetallicRoughness, true)]
+    public void TransmissionRequiresImplementedNativeSupport(SceneLightingModel model, bool mapped)
+    {
+        var material = new SceneMaterial("transmission", Vector4.One, unlit: false)
+        {
+            LightingModel = model, TransmissionFactor = mapped ? 0 : .5f,
+            TransmissionTexture = mapped ? new SceneTextureBinding(0, 0) : null
+        };
+        var document = Document(new SceneMaterial("selected", Vector4.One), material);
+
+        NativeSceneMaterialAdmission.Validate(Workspace(document), TestContext.Current.CancellationToken);
+        var pose = Workspace(document, 1);
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken));
+
+        Assert.Contains(mapped ? "TransmissionTexture" : "TransmissionFactor", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("material 1 ('transmission')", failure.Message, StringComparison.Ordinal);
+        Assert.Same(material, pose.Document.Materials[1]);
+        Assert.False(pose.HasPose);
+    }
+
     /// <summary>Preserves the existing diffuse and Lambert/unlit alpha profiles without sampling a pose.</summary>
     /// <param name="unlit">Whether lighting is baked into the material.</param>
     /// <param name="alpha">One of the four implemented alpha modes.</param>

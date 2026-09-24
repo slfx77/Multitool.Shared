@@ -304,6 +304,13 @@ internal static class BlendAdmission
             cancellationToken.ThrowIfCancellationRequested();
             var material = document.Materials[index];
             var target = new SceneElementRef(SceneElementKind.Material, index);
+            if (BlendTransmission.IsDeclared(material))
+            {
+                var limitation = BlendTransmission.Limitation(material);
+                rows.Add(Row(target, "transmission", limitation is null ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Degraded,
+                    limitation is null ? BlendReasonCodes.OrdinaryTransmission : BlendReasonCodes.OrdinaryTransmissionUnsupported,
+                    limitation ?? "Ordinary transmission factor times the optional linear-red texture feeds Principled Transmission Weight. This is independent of source framebuffer blend algebra; complete rendered parity remains unverified."));
+            }
             if (material.Source is { } source)
                 rows.Add(Row(target, "source", ModelFidelityOutcome.Metadata, BlendReasonCodes.MaterialSource,
                     F($"Source values and {source.Layers.Count} layers of '{Clip(material.Name)}' carried verbatim as mt_material_source.")));
@@ -376,6 +383,8 @@ internal static class BlendAdmission
                 AddSlotRow(target, "textures/specularColor", material.SpecularColorTexture, "Specular Tint", rows);
                 AddSlotRow(target, "textures/occlusion", material.OcclusionTexture, "ambient occlusion multiply", rows);
                 AddSlotRow(target, "textures/emissive", material.EmissiveTexture, "Emission Color", rows);
+                if (BlendTransmission.Limitation(material) is null)
+                    AddSlotRow(target, "textures/transmission", material.TransmissionTexture, "Transmission Weight (linear red times factor)", rows);
             }
         }
         return Array.AsReadOnly(recipes);

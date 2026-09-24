@@ -68,7 +68,7 @@ public sealed class ExternalToolVersionProbeTests
     [Fact]
     public void WindowsCombinedProfileDoesNotFallBackFromMissingPeVersion()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Assert.Skip("PE version-resource probing requires Windows."); return; }
         using var tree = new ExternalToolTestTree();
         var executable = tree.CreateExecutable("installation");
         tree.CreateVersionDirectory(executable, "5.1");
@@ -83,7 +83,7 @@ public sealed class ExternalToolVersionProbeTests
     [Fact]
     public void WindowsPeVersionResourceIsReadWithoutStartingTheAssembly()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) { Assert.Skip("PE version-resource probing requires Windows."); return; }
         var assemblyPath = typeof(ExternalToolVersionProbe).Assembly.Location;
         var result = new ExternalToolVersionProbe().Read(assemblyPath,
             ExternalToolVersionReaderProfile.FileVersionResource);
@@ -109,7 +109,7 @@ public sealed class ExternalToolVersionProbeTests
     [Fact]
     public void UnixExecutableLinkUsesTheInstallationBesideItsTarget()
     {
-        if (OperatingSystem.IsWindows()) return;
+        if (OperatingSystem.IsWindows()) { Assert.Skip("Unix executable-link discovery requires a Unix host."); return; }
         using var tree = new ExternalToolTestTree();
         var executable = tree.CreateExecutable("installation", "tool");
         var resource = tree.CreateVersionDirectory(executable, "5.1");

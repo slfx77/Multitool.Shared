@@ -199,7 +199,7 @@ public sealed class ExternalToolLocatorTests
     [Fact]
     public void UnixCandidateWithoutExecutePermissionIsRejected()
     {
-        if (OperatingSystem.IsWindows()) return;
+        if (OperatingSystem.IsWindows()) { Assert.Skip("Unix executable permissions require a Unix host."); return; }
         using var tree = new ExternalToolTestTree();
         var candidate = tree.CreateExecutable("not-executable");
         File.SetUnixFileMode(candidate, UnixFileMode.UserRead | UnixFileMode.UserWrite);

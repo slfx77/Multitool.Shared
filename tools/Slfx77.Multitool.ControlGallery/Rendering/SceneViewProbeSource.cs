@@ -9,6 +9,7 @@ internal sealed class SceneViewProbeSource : IAsyncDisposable
     private readonly TaskCompletionSource _acquisition = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _release = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly Func<ModelDocument> _documentFactory;
     private Task? _disposal;
 
     /// <summary>Configures explicit latches without acquiring any source or native resource.</summary>
@@ -16,10 +17,12 @@ internal sealed class SceneViewProbeSource : IAsyncDisposable
     /// <param name="holdAcquisition">Whether the actual factory waits even after cancellation.</param>
     /// <param name="holdRelease">Whether actual source disposal must wait for explicit release.</param>
     /// <param name="failure">Exact expected managed cleanup failure, or null for successful release.</param>
+    /// <param name="documentFactory">Optional fresh document producer invoked inside the real acquisition.</param>
     internal SceneViewProbeSource(string name, bool holdAcquisition = false,
-        bool holdRelease = false, Exception? failure = null)
+        bool holdRelease = false, Exception? failure = null, Func<ModelDocument>? documentFactory = null)
     {
         Name = name; ExpectedFailure = failure;
+        _documentFactory = documentFactory ?? (() => SceneAtomicProbeInputs.Create(false));
         if (!holdAcquisition) _acquisition.SetResult();
         if (!holdRelease) _release.SetResult();
     }
@@ -49,7 +52,7 @@ internal sealed class SceneViewProbeSource : IAsyncDisposable
         AcquisitionToken = token;
         Acquisitions++;
         if (Acquisitions != 1) throw new InvalidOperationException("Fixture input was acquired twice.");
-        Document = SceneAtomicProbeInputs.Create(false);
+        Document = _documentFactory();
         await _acquisition.Task;
         return new NativeSceneInput(Document, 0, this);
     }

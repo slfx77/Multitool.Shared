@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Direct3D12;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -122,7 +123,11 @@ internal sealed class SceneViewProbe : IAsyncDisposable
             await SizeAsync(_main, 256);
             await PresentedAsync(_main, source);
             Capture(_main, "initial", "small-a");
-            if (_mode == "presentation") await new SceneViewProbePresentation(this).RunAsync(main, source);
+            if (_mode == "presentation")
+            {
+                await new SceneViewProbePresentation(this).RunAsync(main, source);
+                await new SceneViewProbeTimeline(this).RunAsync(secondary);
+            }
             else if (_mode == "ownership") await new SceneViewProbeOwnership(this).RunAsync(secondary);
             else if (_mode == "callbacks") await new SceneViewProbeCallbacks(this).RunAsync(secondary);
             else
@@ -173,11 +178,13 @@ internal sealed class SceneViewProbe : IAsyncDisposable
     /// <param name="holdAcquisition">Whether acquisition waits for an explicit release.</param>
     /// <param name="holdRelease">Whether source cleanup waits for an explicit release.</param>
     /// <param name="failure">Exact expected cleanup failure.</param>
+    /// <param name="documentFactory">Optional fresh document producer for a separately bounded source fixture.</param>
     /// <returns>The tracked source owner.</returns>
-    internal SceneViewProbeSource NewSource(string name, bool holdAcquisition = false, bool holdRelease = false, Exception? failure = null)
+    internal SceneViewProbeSource NewSource(string name, bool holdAcquisition = false, bool holdRelease = false,
+        Exception? failure = null, Func<ModelDocument>? documentFactory = null)
     {
         _lifetime.Token.ThrowIfCancellationRequested();
-        var source = new SceneViewProbeSource(name, holdAcquisition, holdRelease, failure);
+        var source = new SceneViewProbeSource(name, holdAcquisition, holdRelease, failure, documentFactory);
         _sources.Add(source);
         return source;
     }

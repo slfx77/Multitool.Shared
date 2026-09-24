@@ -79,6 +79,9 @@ public sealed class ModelDocument
     public string Name { get; }
     /// <summary>An optional caller-supplied exact source identity; never an inferred filename match.</summary>
     public string? SourceIdentity { get; }
+    /// <summary>Optional original model path and digest supplied by the reader, separate from opaque asset identity.</summary>
+    /// <remarks>Writers retain this explicit provenance without parsing SourceIdentity or rehashing prepared output.</remarks>
+    public SceneSourceProvenance? SourceProvenance { get; init; }
     /// <summary>Ordered scene definitions.</summary>
     public IReadOnlyList<SceneDefinition> Scenes { get; }
     /// <summary>Exact indexed nodes.</summary>

@@ -16,20 +16,24 @@ internal sealed class ModelGltfImagePlan
     /// <param name="width">Validated level-zero width, or zero for an unsupported plan.</param>
     /// <param name="height">Validated level-zero height, or zero for an unsupported plan.</param>
     /// <param name="requiredWorkingBytes">Conservative inclusive input/output memory admission.</param>
+    /// <param name="requiredPixelWorkingBytes">Separate admission for decoding and later re-encoding, including PNG copy recipes.</param>
     /// <param name="maximumPngBytes">The encoded PNG output allocation bound.</param>
     /// <param name="normal">The explicitly admitted unsigned normal-Z rule, if present.</param>
     /// <param name="dds">Selected DDS encoded metadata, if applicable.</param>
     /// <param name="limitationCode">A concrete unsupported reason, or null for a supported recipe.</param>
+    /// <param name="pixelLimitationCode">A limitation specific to RGBA8 preparation, independent of encoded preservation.</param>
     /// <param name="description">The bounded description of supported handling or its limitation.</param>
     /// <param name="fidelity">Small pending or resolved rows, copied independently of payload bytes.</param>
     internal ModelGltfImagePlan(SceneImage source, int sourceImageIndex, SceneImagePayload? payload,
-        string recipe, int width, int height, long requiredWorkingBytes, long maximumPngBytes,
-        SceneNormalZReconstruction? normal, DdsImageInfo? dds, string? limitationCode,
+        string recipe, int width, int height, long requiredWorkingBytes, long requiredPixelWorkingBytes, long maximumPngBytes,
+        SceneNormalZReconstruction? normal, DdsImageInfo? dds, string? limitationCode, string? pixelLimitationCode,
         string description, IEnumerable<ModelFidelityRow> fidelity)
     {
         Source = source; SourceImageIndex = sourceImageIndex; Payload = payload; Recipe = recipe;
-        Width = width; Height = height; RequiredWorkingBytes = requiredWorkingBytes; MaximumPngBytes = maximumPngBytes;
+        Width = width; Height = height; RequiredWorkingBytes = requiredWorkingBytes;
+        RequiredPixelWorkingBytes = requiredPixelWorkingBytes; MaximumPngBytes = maximumPngBytes;
         Normal = normal; Dds = dds; LimitationCode = limitationCode; Description = description;
+        PixelLimitationCode = pixelLimitationCode;
         Fidelity = Array.AsReadOnly(fidelity.ToArray());
     }
 
@@ -47,7 +51,9 @@ internal sealed class ModelGltfImagePlan
     internal int Height { get; }
     /// <summary>Conservative working-byte admission, including retained source payloads and simultaneously owned conversion buffers.</summary>
     internal long RequiredWorkingBytes { get; }
-    /// <summary>The conservative bound for the newly encoded PNG, or selected payload length for direct preservation.</summary>
+    /// <summary>Separate conservative decoding and later encoding admission; a PNG copy requires only RequiredWorkingBytes.</summary>
+    internal long RequiredPixelWorkingBytes { get; }
+    /// <summary>The conservative encoded-output bound, covering both a preserved PNG and a later RGBA8 re-encoding.</summary>
     internal long MaximumPngBytes { get; }
     /// <summary>The single explicitly admitted unsigned-RG normal reconstruction rule, if any.</summary>
     internal SceneNormalZReconstruction? Normal { get; }
@@ -55,6 +61,10 @@ internal sealed class ModelGltfImagePlan
     internal DdsImageInfo? Dds { get; }
     /// <summary>Whether Apply may execute this recipe; false never permits placeholder pixels.</summary>
     internal bool IsSupported => LimitationCode is null;
+    /// <summary>Whether the selected recipe admits RGBA8 preparation, independently of encoded preservation support.</summary>
+    internal bool CanPreparePixels => IsSupported && PixelLimitationCode is null;
+    /// <summary>An explicit higher-precision or allocation limitation for pixel preparation, or null.</summary>
+    internal string? PixelLimitationCode { get; }
     /// <summary>The exact unsupported-image reason, or null.</summary>
     internal string? LimitationCode { get; }
     /// <summary>The supported handling or concrete limitation.</summary>

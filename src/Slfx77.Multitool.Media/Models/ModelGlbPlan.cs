@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: 0BSD
+using System.Collections.ObjectModel;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Retains original source identities and metadata recipes without decoded pixels or output graphs.</summary>
+internal sealed class ModelGlbPlan : ModelWritePlan
+{
+    /// <summary>Freezes one GLB admission result under the common writer-plan identity checks.</summary>
+    /// <param name="document">The exact original document.</param>
+    /// <param name="environment">The issuing writer's environment.</param>
+    /// <param name="options">The immutable conversion options.</param>
+    /// <param name="coordinates">The source-unit and basis decision.</param>
+    /// <param name="layers">The exact static layer selection.</param>
+    /// <param name="draw">Drawn geometry and sampled-resource selection.</param>
+    /// <param name="materials">Metadata plans keyed by original used material index.</param>
+    /// <param name="images">Metadata plans keyed by original sampled image index.</param>
+    /// <param name="fidelity">The complete planned feature report.</param>
+    /// <param name="limitations">Concrete unsupported application reasons.</param>
+    /// <param name="cancellationToken">Cancels common identity validation.</param>
+    internal ModelGlbPlan(ModelDocument document, ModelGlbEnvironment environment, ModelConvertOptions options,
+        ModelGltfCoordinateResult coordinates, ModelGltfLayerPlan layers, ModelGltfDrawPlan draw,
+        IDictionary<int, ModelGltfMaterialPlan> materials, IDictionary<int, ModelGltfImagePlan> images,
+        ModelFidelityReport fidelity, IEnumerable<string> limitations, CancellationToken cancellationToken)
+        : base(document, environment, options, fidelity, cancellationToken)
+    {
+        Coordinates = coordinates; Layers = layers; Draw = draw;
+        Materials = new ReadOnlyDictionary<int, ModelGltfMaterialPlan>(new Dictionary<int, ModelGltfMaterialPlan>(materials));
+        Images = new ReadOnlyDictionary<int, ModelGltfImagePlan>(new Dictionary<int, ModelGltfImagePlan>(images));
+        Limitations = Array.AsReadOnly(limitations.Distinct(StringComparer.Ordinal).ToArray());
+    }
+
+    /// <summary>The exact source-coordinate preparation recipe.</summary>
+    internal ModelGltfCoordinateResult Coordinates { get; }
+    /// <summary>The source-bound scene and layer choices.</summary>
+    internal ModelGltfLayerPlan Layers { get; }
+    /// <summary>The original-to-output resource maps and retained primitive indices.</summary>
+    internal ModelGltfDrawPlan Draw { get; }
+    /// <summary>The source-indexed material recipes, including explicit limitations.</summary>
+    internal IReadOnlyDictionary<int, ModelGltfMaterialPlan> Materials { get; }
+    /// <summary>The source-indexed sampled image recipes.</summary>
+    internal IReadOnlyDictionary<int, ModelGltfImagePlan> Images { get; }
+    /// <summary>Reasons that prevent producing output without an unimplemented conversion.</summary>
+    internal IReadOnlyList<string> Limitations { get; }
+    /// <summary>Whether every metadata-only prerequisite is supported; pixel failures remain possible.</summary>
+    internal bool IsSupported => Limitations.Count == 0;
+}

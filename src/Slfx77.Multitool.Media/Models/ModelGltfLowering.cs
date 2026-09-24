@@ -1,0 +1,242 @@
+// SPDX-License-Identifier: 0BSD
+using System.Numerics;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Composes admitted source geometry, images and presentation into the strict builder's document.</summary>
+internal static class ModelGltfLowering
+{
+    /// <summary>Prepares selected content without changing source indices used by animation or mutating the input.</summary>
+    /// <param name="plan">The exact source-bound writer admission.</param>
+    /// <param name="maximumImageWorkingBytes">The aggregate source and image-processing budget.</param>
+    /// <param name="token">Cancels between conversions and source-copy iterations.</param>
+    /// <returns>A derived ordinary document and completely resolved original-index fidelity rows.</returns>
+    /// <exception cref="NotSupportedException">A required feature or pixel conversion is unsupported.</exception>
+    /// <exception cref="InvalidDataException">Content, memory admission or feature accounting fails.</exception>
+    internal static ModelGltfLoweringResult Apply(ModelGlbPlan plan, long maximumImageWorkingBytes, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!plan.IsSupported) throw new NotSupportedException(string.Join(" ", plan.Limitations));
+        var source = plan.Document;
+        var layered = ModelGltfLayers.Apply(source, plan.Layers, token);
+        var fidelity = new ModelGltfFidelityResolution(plan.Fidelity, token);
+        var images = new ModelGltfImageWorkspace(plan, maximumImageWorkingBytes, token);
+        try
+        {
+            images.PrepareImages(token);
+            foreach (var row in images.Fidelity) fidelity.Replace(row);
+            var materials = Materials(plan, images, fidelity, token);
+            var meshes = Meshes(plan, images, fidelity, token);
+            var skinMap = new int[source.Skins.Count];
+            Array.Fill(skinMap, -1);
+            var skins = Skins(plan, skinMap, token);
+            var nodes = Nodes(layered, plan.Draw, skinMap, token);
+            var resources = ModelGltfResources.Compact(materials, images.OutputImages, source.Samplers, token);
+            ResolveImageRetention(plan, images.OutputImages, resources.Images, fidelity, token);
+            var derived = new ModelDocument(source.SourceFormat, source.Name, Scenes(layered, token), nodes, meshes,
+                resources.Materials, resources.Images, resources.Samplers, Animations(source, token),
+                layered.DefaultSceneIndex, source.SourceIdentity, skins: skins,
+                units: source.Units, sourceBasis: source.SourceBasis) { SourceProvenance = source.SourceProvenance };
+            derived = ModelGltfCoordinates.Apply(derived, plan.Coordinates, token);
+            SceneValidation.Validate(derived, token);
+            return new(derived, fidelity.Complete(token));
+        }
+        finally
+        {
+            images.ReleasePixels();
+        }
+    }
+
+    /// <summary>Accounts for original prepared PNGs replaced in every final sampled occurrence.</summary>
+    /// <param name="plan">The exact original image domain and initial output mapping.</param>
+    /// <param name="prepared">The initial PNGs followed by material-specific replacements.</param>
+    /// <param name="retained">The final sampled images whose immutable object identities remain unchanged.</param>
+    /// <param name="fidelity">Receives a conversion row when no byte-identical initial PNG survives.</param>
+    /// <param name="token">Cancels final image traversal.</param>
+    private static void ResolveImageRetention(ModelGlbPlan plan, IReadOnlyList<SceneImage> prepared,
+        IReadOnlyList<SceneImage> retained, ModelGltfFidelityResolution fidelity, CancellationToken token)
+    {
+        var remaining = new HashSet<SceneImage>(ReferenceEqualityComparer.Instance);
+        foreach (var image in retained)
+        {
+            token.ThrowIfCancellationRequested();
+            remaining.Add(image);
+        }
+        foreach (var original in plan.Draw.UsedImageIndices)
+        {
+            token.ThrowIfCancellationRequested();
+            if (remaining.Contains(prepared[plan.Draw.ImageMap[original]])) continue;
+            fidelity.Replace(new(new(SceneElementKind.Image, original), "pixels", ModelFidelityOutcome.Converted,
+                "image.only-derived-output", "Every final sampled occurrence uses a material-specific prepared image. The initial PNG is omitted after resource compaction; byte-identical source PNG preservation is not claimed. Exact channel changes are reported on the consuming materials."));
+        }
+    }
+
+    /// <summary>Applies admitted materials and any required normal-image conversion once per original material.</summary>
+    /// <param name="plan">The original ordered material selection.</param>
+    /// <param name="images">The shared bounded image workspace.</param>
+    /// <param name="fidelity">Receives resolved normal-processing evidence.</param>
+    /// <param name="token">Cancels processing between materials.</param>
+    /// <returns>Portable materials in the draw plan's output order.</returns>
+    private static IReadOnlyList<SceneMaterial> Materials(ModelGlbPlan plan, ModelGltfImageWorkspace images,
+        ModelGltfFidelityResolution fidelity, CancellationToken token)
+    {
+        var result = new List<SceneMaterial>(plan.Draw.UsedMaterialIndices.Count);
+        foreach (var index in plan.Draw.UsedMaterialIndices)
+        {
+            token.ThrowIfCancellationRequested();
+            var material = plan.Materials[index];
+            int? normalIndex = null;
+            if (material.NormalMapPlan is { RequiresPixelChanges: true } normal)
+            {
+                var prepared = images.AddPreparedNormal(normal, token);
+                normalIndex = prepared.OutputImageIndex;
+                foreach (var row in prepared.Fidelity) fidelity.Replace(row);
+            }
+            result.Add(ModelGltfMaterials.Apply(material, images.ImageMapRemap, normalIndex, token));
+        }
+        return result;
+    }
+
+    /// <summary>Composes each selected primitive and remaps only its material identity.</summary>
+    /// <param name="plan">The source geometry and resource selection.</param>
+    /// <param name="images">Provides independently cached base-color pixels for stored-value measurements.</param>
+    /// <param name="fidelity">Receives exact source-feature results.</param>
+    /// <param name="token">Cancels per primitive and inside geometry conversion.</param>
+    /// <returns>Reusable meshes retaining morph domains and complete original influence buffers.</returns>
+    private static IReadOnlyList<SceneMesh> Meshes(ModelGlbPlan plan, ModelGltfImageWorkspace images,
+        ModelGltfFidelityResolution fidelity, CancellationToken token)
+    {
+        var result = new List<SceneMesh>(plan.Draw.UsedMeshIndices.Count);
+        foreach (var meshIndex in plan.Draw.UsedMeshIndices)
+        {
+            token.ThrowIfCancellationRequested();
+            var mesh = plan.Document.Meshes[meshIndex];
+            var primitives = new List<ScenePrimitive>();
+            foreach (var primitiveIndex in plan.Draw.KeptPrimitiveIndices[meshIndex])
+            {
+                token.ThrowIfCancellationRequested();
+                var original = mesh.Primitives[primitiveIndex];
+                var target = new SceneElementRef(SceneElementKind.Primitive, meshIndex, primitiveIndex);
+                var prepared = ModelGltfPrimitives.Apply(original, target, plan.Coordinates.RequestedFactor, token);
+                foreach (var row in prepared.Fidelity) fidelity.Replace(row);
+                var shading = Shading(original, target, plan, images, token);
+                if (shading is not null) fidelity.Replace(shading);
+                var value = prepared.Primitive;
+                var material = value.MaterialIndex is { } index ? (int?)plan.Draw.MaterialMap[index] : null;
+                primitives.Add(new ScenePrimitive(value.Name, value.Vertices, value.Indices, material,
+                    value.ColorEncoding, value.MorphTargets, skinInfluences: value.SkinInfluences,
+                    tangents: value.Tangents, additionalTextureCoordinates: value.AdditionalTextureCoordinates,
+                    normalMode: value.NormalMode));
+            }
+            result.Add(new SceneMesh(mesh.Name, primitives, morphWeights: mesh.MorphWeights));
+        }
+        return result;
+    }
+
+    /// <summary>Resolves stored-value color multiplication without substituting white for unavailable texture pixels.</summary>
+    /// <param name="primitive">The original primitive retaining its declared primary stream.</param>
+    /// <param name="target">Its exact source identity.</param>
+    /// <param name="plan">The source material and image metadata.</param>
+    /// <param name="images">The bounded pixel workspace.</param>
+    /// <param name="token">Cancels sampling and comparison.</param>
+    /// <returns>The scoped result, or null for legacy colors with no source transfer declaration.</returns>
+    private static ModelFidelityRow? Shading(ScenePrimitive primitive, SceneElementRef target, ModelGlbPlan plan,
+        ModelGltfImageWorkspace images, CancellationToken token)
+    {
+        if (primitive.PrimaryColorAttributeIndex is not { } colorIndex) return null;
+        if (primitive.Attributes[colorIndex].ColorSpace == SceneColorSpace.Linear)
+            return ModelGltfVertexShading.Apply(primitive, null, target, token);
+        var binding = primitive.MaterialIndex is { } materialIndex
+            ? plan.Materials[materialIndex].PortableMaterial.Texture : null;
+        if (binding is not { } texture) return ModelGltfVertexShading.Apply(primitive, null, target, token);
+        if (plan.Document.Images[texture.ImageIndex].Source is { } sourceImage &&
+            sourceImage.Descriptor.ColorSpace != SceneColorSpace.Srgb)
+            return new(target, ModelGltfVertexColors.ShadingFeatureId, ModelFidelityOutcome.Degraded,
+                "colors.shading-texture-space-unresolved",
+                "The original texture does not declare sRGB samples. No gamma-space multiplication measurement or texture-space equivalence is asserted.");
+        var pixels = images.GetPixels(texture.ImageIndex, token);
+        if (pixels is null)
+            return new(target, ModelGltfVertexColors.ShadingFeatureId, ModelFidelityOutcome.Degraded, "colors.shading-pixels-unavailable",
+                "The base-color image remains at its original encoded precision. Stored-value multiplication was not measured because RGBA8 preparation is unsupported; a white substitute is not used.");
+        return ModelGltfVertexShading.Apply(primitive, pixels, target, token);
+    }
+
+    /// <summary>Retains only palettes bound by selected draw nodes and makes joint-local identity binds explicit.</summary>
+    /// <param name="plan">The source and selected node meshes.</param>
+    /// <param name="map">Receives original-to-output skin indices; unbound skins retain minus one.</param>
+    /// <param name="token">Cancels node and palette traversal.</param>
+    /// <returns>Skins preserving joint node identities, palette order and authored matrices.</returns>
+    private static IReadOnlyList<SceneSkin> Skins(ModelGlbPlan plan, int[] map, CancellationToken token)
+    {
+        var used = new bool[map.Length];
+        for (var index = 0; index < plan.Document.Nodes.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (plan.Draw.NodeMeshIndices[index] is not null && plan.Document.Nodes[index].SkinIndex is { } skin)
+                used[skin] = true;
+        }
+        var result = new List<SceneSkin>();
+        for (var index = 0; index < map.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!used[index]) continue;
+            map[index] = result.Count;
+            var source = plan.Document.Skins[index];
+            IEnumerable<Matrix4x4> matrices = source.InverseBindMatrices;
+            if (source.BindMode == SceneSkinBindMode.JointLocalIdentity && source.InverseBindMatrices.Count == 0)
+                matrices = Enumerable.Repeat(Matrix4x4.Identity, source.JointNodeIndices.Count);
+            result.Add(new SceneSkin(source.Name, source.JointNodeIndices, matrices, source.SkeletonRootNodeIndex));
+        }
+        return result;
+    }
+
+    /// <summary>Copies static node presentation while retaining exact node indices and authored TRS versus matrix form.</summary>
+    /// <param name="layered">The source hierarchy after admitted visibility selection.</param>
+    /// <param name="draw">The compact output mesh bindings.</param>
+    /// <param name="skins">The compact output skin bindings.</param>
+    /// <param name="token">Cancels copying between nodes.</param>
+    /// <returns>Nodes without already-accounted source roles, presentation extensions or arbitrary extras.</returns>
+    private static IEnumerable<SceneNode> Nodes(ModelDocument layered, ModelGltfDrawPlan draw, int[] skins, CancellationToken token)
+    {
+        for (var index = 0; index < layered.Nodes.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var node = layered.Nodes[index];
+            var mesh = draw.NodeMeshIndices[index];
+            var skin = mesh is not null && node.SkinIndex is { } oldSkin ? (int?)skins[oldSkin] : null;
+            var weights = mesh is not null ? node.MorphWeights : null;
+            yield return node.LocalTrs is { } trs
+                ? new SceneNode(node.Name, trs, node.Children, mesh, skinIndex: skin, morphWeights: weights)
+                : new SceneNode(node.Name, node.LocalTransform, node.Children, mesh, skinIndex: skin, morphWeights: weights);
+        }
+    }
+
+    /// <summary>Copies scene names and selected roots without unbounded source metadata.</summary>
+    /// <param name="source">The selected scene definitions.</param>
+    /// <param name="token">Cancels scene traversal.</param>
+    /// <returns>The same ordered scene membership with ordinary metadata only.</returns>
+    private static IEnumerable<SceneDefinition> Scenes(ModelDocument source, CancellationToken token)
+    {
+        foreach (var scene in source.Scenes)
+        {
+            token.ThrowIfCancellationRequested();
+            yield return new SceneDefinition(scene.Name, scene.RootNodeIndices);
+        }
+    }
+
+    /// <summary>Retains admitted standard channels and authored durations without clip extras.</summary>
+    /// <param name="source">The original animation domain whose unsupported extensions were rejected in planning.</param>
+    /// <param name="token">Cancels clip copying.</param>
+    /// <returns>Clips sharing immutable channel payloads with unchanged node targets.</returns>
+    private static IEnumerable<SceneAnimation> Animations(ModelDocument source, CancellationToken token)
+    {
+        foreach (var animation in source.Animations)
+        {
+            token.ThrowIfCancellationRequested();
+            yield return new SceneAnimation(animation.Name, animation.MorphTracks,
+                transformTracks: animation.TransformTracks, durationSeconds: animation.DurationSeconds);
+        }
+    }
+}

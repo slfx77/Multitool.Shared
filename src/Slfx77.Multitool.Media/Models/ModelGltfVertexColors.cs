@@ -56,8 +56,7 @@ internal static class ModelGltfVertexColors
         for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var tuple = pointDomain ? primitive.PointIndices!.Values[vertex] : vertex;
-            var color = ReadColor(stream, tuple);
+            var color = ReadSourceColor(primitive, vertex);
             if (!UnitColor(color))
                 return Unsupported(index, target, "colors.out-of-range", "A visible primary color component is non-finite or outside [0,1]; no clamping is performed.");
         }
@@ -93,8 +92,7 @@ internal static class ModelGltfVertexColors
         for (var vertex = 0; vertex < colors.Length; vertex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var tuple = stream.Domain == SceneAttributeDomain.Point ? primitive.PointIndices!.Values[vertex] : vertex;
-            var color = ReadColor(stream, tuple);
+            var color = ReadSourceColor(primitive, vertex);
             colors[vertex] = stream.ColorSpace == SceneColorSpace.Srgb
                 ? new Vector4(ToLinear(color.X), ToLinear(color.Y), ToLinear(color.Z), color.W)
                 : color;
@@ -119,6 +117,20 @@ internal static class ModelGltfVertexColors
     private static ModelFidelityRow PendingShading(SceneElementRef target) =>
         new(target, ShadingFeatureId, null, "colors.shading-pending",
             "The source-space multiplication discrepancy requires the applicable material and decoded texture values; storage conversion does not establish a shading bound.");
+
+    /// <summary>Reads the selected admitted source tuple through its exact vertex or point mapping without converting its color space.</summary>
+    /// <param name="primitive">The immutable primitive whose primary stream has already passed Plan admission.</param>
+    /// <param name="vertex">An in-range visible vertex ordinal, independent of its source point identity.</param>
+    /// <returns>The same normalized source-space RGBA values consumed by FLOAT color emission.</returns>
+    /// <exception cref="InvalidOperationException">No primary source stream was selected.</exception>
+    /// <remarks>This internal reader requires admitted storage and ranges; it never substitutes legacy vertex colors.</remarks>
+    internal static Vector4 ReadSourceColor(ScenePrimitive primitive, int vertex)
+    {
+        var index = primitive.PrimaryColorAttributeIndex ?? throw new InvalidOperationException("No primary color stream was selected.");
+        var stream = primitive.Attributes[index];
+        var tuple = stream.Domain == SceneAttributeDomain.Point ? primitive.PointIndices!.Values[vertex] : vertex;
+        return ReadColor(stream, tuple);
+    }
 
     /// <summary>Reads one RGB/RGBA tuple using explicit scalar encoding, leaving absent alpha opaque.</summary>
     /// <param name="stream">The admitted RGB/RGBA source stream.</param>
@@ -162,6 +174,6 @@ internal static class ModelGltfVertexColors
     /// <summary>Applies the standard sRGB electro-optical transfer function to one admitted unit-range color sample.</summary>
     /// <param name="sample">The normalized source sRGB component; alpha never passes through this function.</param>
     /// <returns>The linear float32 component after the linear toe or power branch.</returns>
-    private static float ToLinear(float sample) =>
+    internal static float ToLinear(float sample) =>
         (float)(sample <= 0.04045f ? sample / 12.92d : Math.Pow((sample + 0.055d) / 1.055d, 2.4d));
 }

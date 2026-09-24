@@ -108,7 +108,8 @@ internal static class ModelGltfCoordinates
         var converted = new ModelDocument(document.SourceFormat, document.Name, scenes, nodes, document.Meshes,
             document.Materials, document.Images, document.Samplers, document.Animations, document.DefaultSceneIndex,
             document.SourceIdentity, document.ExtrasJson, document.Skins, document.Diagnostics,
-            nativeStates: document.NativeStates, layerSets: document.LayerSets);
+            nativeStates: document.NativeStates, layerSets: document.LayerSets)
+        { SourceProvenance = document.SourceProvenance };
         cancellationToken.ThrowIfCancellationRequested();
         return converted;
     }

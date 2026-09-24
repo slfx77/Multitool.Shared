@@ -1,5 +1,36 @@
 # glTF intermediate boundary
 
+`ModelGlbWriter` implements `IModelWriter` for registration in the existing
+`ModelWriterRegistry`. Preflight accepts no writer-specific options and opens no
+tools. Planning binds the original document, common options and environment;
+writing skips existing destinations before pixel processing, prepares selected
+content, then uses the existing `GltfExporter` for one atomic publication.
+The implementation and its focused checks are not yet compiled or executed;
+consumer adoption and full source-fidelity gates remain open.
+
+`ModelGltfAdmission` combines typed geometry/material limitations and metadata-only
+image recipes. `ModelGltfLowering` resolves the exact planned feature keys,
+retains original node identities for standard TRS/morph animation and skin
+palettes, and emits only selected geometry and sampled output images/samplers.
+Layer defaults, explicit selections and compatible per-layer scene alternatives
+are supported; conflicting internal hierarchy variants remain unsupported.
+
+The image workspace accounts for all retained input payloads, prepared PNG copies,
+cached RGBA and active conversions under a default 512 MiB image budget. This is
+separate from the operation's process-memory gate. Required DDS/TGA pixels are
+shared with normal conversion and color measurements; PNG decoding stays lazy.
+PNG channel rewriting supports up to eight bits per channel; sixteen-bit PNGs
+remain byte-preserved but cannot yet supply rewritten normal maps. Stored-value
+vertex/texture multiplication measurements do not establish complete lighting,
+filtering or rasterized interpolation parity.
+
+Bounded root carriers retain explicit `SceneSourceProvenance`, units, basis,
+source/selected layers, render limitations and fidelity. Arbitrary source extras,
+native payloads and opaque identities are excluded. Matrix/Granny animation,
+nonportable rest transforms, source layer baking, transmission, several alpha
+rules and known texture-transfer mismatches require further integration; the
+writer rejects them before publication. Existing viewer/capture paths remain.
+
 The internal `ModelGltf*` components prepare the exact `ModelDocument` source
 form for the model writer. They are separate from the legacy builder entry point:
 
@@ -29,9 +60,8 @@ form for the model writer. They are separate from the legacy builder entry point
 
 Preparation budgets include retained inputs and simultaneous output buffers;
 the operation's memory gate still covers the surrounding process. Cancellation
-returns no partial prepared result. These components do not yet form a registered
-`ModelGlbWriter`: material/layer/animation admission, output carriers, complete
-fidelity resolution and actual consumer integration remain outstanding. The
+returns no partial prepared result. The new writer composes these components;
+richer material/animation fidelity and actual consumer integration remain outstanding. The
 public `SceneGltfBuilder.Build` behavior remains unchanged. Current source and
 verification are recorded in [WORKING-STATE.md](../../../WORKING-STATE.md).
 

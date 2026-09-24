@@ -17,13 +17,31 @@ internal static class ModelGltfPrimitives
     /// <exception cref="InvalidDataException">The source geometry cannot be analyzed safely.</exception>
     /// <exception cref="OperationCanceledException">Planning is canceled.</exception>
     internal static IReadOnlyList<ModelFidelityRow> Plan(ScenePrimitive source, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, CancellationToken cancellationToken = default) =>
+        PlanDetailed(source, primitiveTarget, outputMetersPerUnit, cancellationToken).Fidelity;
+
+    /// <summary>Combines typed geometry and selected-color admission before image preparation can begin.</summary>
+    /// <param name="source">The immutable, structurally validated source primitive.</param>
+    /// <param name="primitiveTarget">The exact original mesh and primitive indices.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output multiplier used for geometry bounds.</param>
+    /// <param name="cancellationToken">Cancels the single geometry and color admission scans.</param>
+    /// <returns>Combined exact rows plus explicit executable support without reason-code inference.</returns>
+    /// <exception cref="ArgumentException">The source, target, or scale is invalid.</exception>
+    /// <exception cref="InvalidDataException">The source geometry cannot be analyzed safely.</exception>
+    internal static ModelGltfPrimitivePlan PlanDetailed(ScenePrimitive source, SceneElementRef primitiveTarget,
         double outputMetersPerUnit, CancellationToken cancellationToken = default)
     {
         ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
-        var geometry = ModelGltfGeometry.Plan(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
+        var geometry = ModelGltfGeometry.PlanDetailed(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
         var colors = ModelGltfVertexColors.Plan(source, primitiveTarget.Index!.Value,
             primitiveTarget.PrimitiveIndex!.Value, cancellationToken);
-        return Combine(geometry, colors.Fidelity, cancellationToken);
+        var limitation = geometry.Limitation;
+        if (!colors.IsSupported)
+        {
+            var colorLimitation = $"Primary vertex-color conversion is unavailable ({colors.LimitationCode}).";
+            limitation = limitation is null ? colorLimitation : limitation + " " + colorLimitation;
+        }
+        return new(Combine(geometry.Fidelity, colors.Fidelity, cancellationToken), limitation);
     }
 
     /// <summary>Consumes selected colors from the original source and composes them into separately lowered geometry.</summary>

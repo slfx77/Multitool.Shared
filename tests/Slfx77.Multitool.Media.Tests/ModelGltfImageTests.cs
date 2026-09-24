@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Runtime.InteropServices;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
@@ -57,6 +58,12 @@ public sealed class ModelGltfImageTests
         Assert.Equal(png, result.Image.CopyContent());
         Assert.Equal(png, image.Source!.Original!.CopyContent());
         Assert.Equal(ModelFidelityOutcome.Exact, Feature(result.Fidelity, "pixels").Outcome);
+        if (!indexed)
+        {
+            Assert.False(plan.CanPreparePixels);
+            Assert.Equal("image.png-higher-precision", plan.PixelLimitationCode);
+            Assert.Throws<NotSupportedException>(() => ModelGltfImages.PreparePixels(plan, plan.RequiredPixelWorkingBytes, TestContext.Current.CancellationToken));
+        }
     }
 
     /// <summary>A declared lossless PNG may replace proprietary tiled storage without mistaking the original layout for its own.</summary>
@@ -297,8 +304,91 @@ public sealed class ModelGltfImageTests
             }
         Assert.All(pixels.Fidelity, row => Assert.NotNull(row.Outcome));
         Assert.Equal("image.level-zero-rgba", Feature(pixels.Fidelity, "pixels").ReasonCode);
-        var preserve = ModelGltfImages.Plan(new SceneImage("png", Png()), 9, TestContext.Current.CancellationToken);
-        Assert.Throws<NotSupportedException>(() => ModelGltfImages.PreparePixels(preserve, preserve.RequiredWorkingBytes, TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>Admitted PNG storage expands palette, transparency and grayscale without reducing source channel precision.</summary>
+    /// <param name="colorType">The PNG stored channel organization.</param>
+    /// <param name="depth">The source sample depth or index width.</param>
+    /// <param name="red">The expected expanded red channel.</param>
+    /// <param name="green">The expected expanded green channel.</param>
+    /// <param name="blue">The expected expanded blue channel.</param>
+    /// <param name="alpha">The expected retained or synthesized opaque alpha.</param>
+    [Theory]
+    [InlineData(0, 2, 170, 170, 170, 255)]
+    [InlineData(0, 8, 73, 73, 73, 255)]
+    [InlineData(2, 8, 11, 22, 33, 255)]
+    [InlineData(3, 1, 44, 55, 66, 37)]
+    [InlineData(4, 8, 73, 73, 73, 19)]
+    [InlineData(6, 8, 11, 22, 33, 44)]
+    public void PngChannelsExpandLosslesslyToIndependentRgba8(byte colorType, byte depth,
+        byte red, byte green, byte blue, byte alpha)
+    {
+        var (channels, count) = colorType switch
+        {
+            0 => (SceneTextureChannels.Luminance, 1),
+            2 => (SceneTextureChannels.Rgb, 3),
+            3 => (SceneTextureChannels.Indexed, 1),
+            4 => (SceneTextureChannels.LuminanceAlpha, 2),
+            _ => (SceneTextureChannels.Rgba, 4)
+        };
+        byte[] row = colorType switch
+        {
+            0 => [0, depth == 2 ? (byte)0x80 : (byte)73],
+            2 => [0, 11, 22, 33],
+            3 => [0, 0x80],
+            4 => [0, 73, 19],
+            _ => [0, 11, 22, 33, 44]
+        };
+        var png = SpecializedPng(depth, colorType, row, colorType == 3 ? [11, 22, 33, 44, 55, 66] : null,
+            colorType == 3 ? [255, 37] : null);
+        var image = Original("PNG", png, new SceneTextureDescriptor(1, 1, channels: channels, bitsPerPixel: depth * count));
+        var plan = ModelGltfImages.Plan(image, 10, TestContext.Current.CancellationToken);
+
+        Assert.True(plan.CanPreparePixels);
+        var first = ModelGltfImages.PreparePixels(plan, plan.RequiredPixelWorkingBytes, TestContext.Current.CancellationToken);
+        var second = ModelGltfImages.PreparePixels(plan, plan.RequiredPixelWorkingBytes, TestContext.Current.CancellationToken);
+        Assert.Equal(new byte[] { red, green, blue, alpha }, first.Image.Pixels.ToArray());
+        Assert.True(MemoryMarshal.TryGetArray(first.Image.Pixels, out var firstStorage));
+        Assert.True(MemoryMarshal.TryGetArray(second.Image.Pixels, out var secondStorage));
+        Assert.NotSame(firstStorage.Array, secondStorage.Array);
+        firstStorage.Array![firstStorage.Offset] ^= 255;
+        Assert.Equal(new byte[] { red, green, blue, alpha }, second.Image.Pixels.ToArray());
+        Assert.Equal(png, image.Source!.Original!.CopyContent());
+        Assert.Equal(png, ModelGltfImages.Apply(plan, plan.RequiredWorkingBytes, TestContext.Current.CancellationToken).Image.CopyContent());
+        Assert.Equal(ModelFidelityOutcome.Converted, Feature(second.Fidelity, "pixels").Outcome);
+        Assert.Equal(ModelFidelityOutcome.Exact, Feature(plan.Fidelity, "pixels").Outcome);
+    }
+
+    /// <summary>PNG copying retains its small encoded-only budget while optional pixel work requires separate bounded admission.</summary>
+    [Fact]
+    public void PngPixelPreparationHasSeparateBudgetAndCancellation()
+    {
+        var png = Png();
+        var plan = ModelGltfImages.Plan(new SceneImage("legacy", png), 11, TestContext.Current.CancellationToken);
+        Assert.Equal(2L * png.Length, plan.RequiredWorkingBytes);
+        Assert.True(plan.RequiredPixelWorkingBytes > plan.RequiredWorkingBytes);
+        Assert.Equal(png, ModelGltfImages.Apply(plan, plan.RequiredWorkingBytes, TestContext.Current.CancellationToken).Image.CopyContent());
+        Assert.Throws<InvalidDataException>(() => ModelGltfImages.PreparePixels(plan, plan.RequiredWorkingBytes, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() => ModelGltfImages.PreparePixels(plan, plan.RequiredPixelWorkingBytes - 1, TestContext.Current.CancellationToken));
+        Assert.Equal(4, ModelGltfImages.PreparePixels(plan, plan.RequiredPixelWorkingBytes, TestContext.Current.CancellationToken).Image.Pixels.Length);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        Assert.Throws<OperationCanceledException>(() => ModelGltfImages.PreparePixels(plan, plan.RequiredPixelWorkingBytes, cancellation.Token));
+    }
+
+    /// <summary>Encoded PNG precision and stored channels cannot silently override a contradictory source descriptor.</summary>
+    [Fact]
+    public void PngPrecisionAndChannelContradictionsRemainInvalid()
+    {
+        var png = SpecializedPng(8, 6, [0, 1, 2, 3, 4], null);
+        SceneTextureDescriptor[] descriptors = [new(1, 1, bitsPerPixel: 64), new(1, 1, channels: SceneTextureChannels.Indexed)];
+        foreach (var descriptor in descriptors)
+        {
+            var plan = ModelGltfImages.Plan(Original("PNG", png, descriptor), 0, TestContext.Current.CancellationToken);
+            Assert.False(plan.IsSupported);
+            Assert.False(plan.CanPreparePixels);
+            Assert.Equal("image.invalid-source", plan.LimitationCode);
+        }
     }
 
     /// <summary>Finds exactly one planned/resolved feature so a duplicate row cannot conceal a missing result.</summary>
@@ -339,8 +429,9 @@ public sealed class ModelGltfImageTests
     /// <param name="color">The PNG color-type number.</param>
     /// <param name="scanline">A complete filtered row including its filter byte.</param>
     /// <param name="palette">Optional RGB palette entries.</param>
+    /// <param name="transparency">Optional PNG transparency chunk, including palette-entry alpha.</param>
     /// <returns>A single-image PNG container with independent chunk CRCs.</returns>
-    private static byte[] SpecializedPng(byte depth, byte color, byte[] scanline, byte[]? palette)
+    private static byte[] SpecializedPng(byte depth, byte color, byte[] scanline, byte[]? palette, byte[]? transparency = null)
     {
         using var stream = new MemoryStream();
         stream.Write(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
@@ -351,6 +442,7 @@ public sealed class ModelGltfImageTests
         header[9] = color;
         Chunk(stream, "IHDR"u8, header);
         if (palette is not null) Chunk(stream, "PLTE"u8, palette);
+        if (transparency is not null) Chunk(stream, "tRNS"u8, transparency);
         using var compressed = new MemoryStream();
         using (var zlib = new ZLibStream(compressed, CompressionLevel.Fastest, leaveOpen: true)) zlib.Write(scanline);
         Chunk(stream, "IDAT"u8, compressed.ToArray());

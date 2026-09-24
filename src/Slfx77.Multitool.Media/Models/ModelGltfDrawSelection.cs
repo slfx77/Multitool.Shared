@@ -1,0 +1,260 @@
+// SPDX-License-Identifier: 0BSD
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Selects actual ordinary draw resources from a layer plan without dispatching on application-native kinds.</summary>
+internal static class ModelGltfDrawSelection
+{
+    /// <summary>Resolves selected node instances, Render primitives, and only their sampled ordinary material bindings.</summary>
+    /// <param name="document">The immutable original source document.</param>
+    /// <param name="layers">The exact document-bound layer plan; this implementation does not change hierarchy visibility.</param>
+    /// <param name="cancellationToken">Cancels graph, primitive, binding, and evidence scans.</param>
+    /// <returns>Immutable source-to-output maps, with an explicit unsupported result for invalidated morph targets.</returns>
+    /// <exception cref="ArgumentException">The layer plan belongs to another source document.</exception>
+    /// <exception cref="InvalidDataException">A relevant source index, purpose, role, or fidelity budget is invalid.</exception>
+    /// <remarks>No vertex or pixel data is read. Source-only unprojected material layers remain material-admission
+    /// issues and do not cause their images to be embedded. Their images remain available in Source for preparation.</remarks>
+    internal static ModelGltfDrawPlan Plan(ModelDocument document, ModelGltfLayerPlan layers,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(layers);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!ReferenceEquals(document, layers.Source))
+            throw new ArgumentException("The draw selection requires a layer plan bound to this exact document.", nameof(layers));
+        var reachable = ReachableNodes(document, layers, cancellationToken);
+        var eligibleNodes = new bool[document.Nodes.Count];
+        var usedMeshes = new bool[document.Meshes.Count];
+        for (var index = 0; index < document.Nodes.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var node = document.Nodes[index];
+            if (node.Role is { } role && !Enum.IsDefined(role)) throw new InvalidDataException("Unknown source node role.");
+            if (node.MeshIndex is not { } mesh) continue;
+            RequireIndex(mesh, document.Meshes.Count, "node mesh");
+            eligibleNodes[index] = reachable[index] && layers.Nodes[index].KeepMesh && Ordinary(node.Role);
+            if (eligibleNodes[index]) usedMeshes[mesh] = true;
+        }
+        var primitives = new IReadOnlyList<int>[document.Meshes.Count];
+        var usedMaterials = new bool[document.Materials.Count];
+        for (var mesh = 0; mesh < document.Meshes.Count; mesh++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var selected = new List<int>();
+            for (var primitive = 0; primitive < document.Meshes[mesh].Primitives.Count; primitive++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var source = document.Meshes[mesh].Primitives[primitive];
+                if (!Enum.IsDefined(source.Purpose)) throw new InvalidDataException("Unknown source primitive purpose.");
+                if (!usedMeshes[mesh] || source.Purpose != ScenePrimitivePurpose.Render) continue;
+                selected.Add(primitive);
+                if (source.MaterialIndex is { } material)
+                {
+                    RequireIndex(material, usedMaterials.Length, "primitive material");
+                    usedMaterials[material] = true;
+                }
+            }
+            usedMeshes[mesh] = selected.Count != 0;
+            primitives[mesh] = selected.AsReadOnly();
+        }
+        var usedImages = new bool[document.Images.Count];
+        for (var material = 0; material < document.Materials.Count; material++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!usedMaterials[material]) continue;
+            var source = document.Materials[material];
+            Include(source.Texture, usedImages);
+            Include(source.NormalTexture, usedImages);
+            Include(source.MetallicRoughnessTexture, usedImages);
+            Include(source.SpecularTexture, usedImages);
+            Include(source.SpecularColorTexture, usedImages);
+            Include(source.OcclusionTexture, usedImages);
+            Include(source.EmissiveTexture, usedImages);
+        }
+        var meshMap = Map(usedMeshes, cancellationToken, out var meshIndices);
+        var materialMap = Map(usedMaterials, cancellationToken, out var materialIndices);
+        var imageMap = Map(usedImages, cancellationToken, out var imageIndices);
+        var nodeMeshes = new int?[document.Nodes.Count];
+        for (var node = 0; node < document.Nodes.Count; node++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (eligibleNodes[node] && document.Nodes[node].MeshIndex is { } mesh && meshMap[mesh] >= 0)
+                nodeMeshes[node] = meshMap[mesh];
+        }
+        string? limitation = layers.Limitation;
+        var rows = new List<ModelFidelityRow>();
+        if (limitation is not null)
+            Add(rows, new(new(SceneElementKind.Document), "draw/layer-selection", ModelFidelityOutcome.Degraded,
+                "draw.layer-selection-unsupported", limitation));
+        RecordOmissions(document, reachable, layers, primitives, meshMap, materialMap, imageMap, nodeMeshes, rows, cancellationToken);
+        for (var animation = 0; animation < document.Animations.Count; animation++)
+            for (var track = 0; track < document.Animations[animation].MorphTracks.Count; track++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var node = document.Animations[animation].MorphTracks[track].NodeIndex;
+                RequireIndex(node, nodeMeshes.Length, "morph track node");
+                if (nodeMeshes[node] is not null) continue;
+                limitation ??= "Suppressing a mesh would invalidate an existing morph animation target. Draw selection cannot silently drop or redirect that track.";
+                Add(rows, new(new(SceneElementKind.Animation, animation), "draw/morph-targets/" + track,
+                    ModelFidelityOutcome.Degraded, "draw.morph-target-suppressed",
+                    "This original morph track targets a node whose mesh is not retained. Keeping its original target index requires further lowering; the track is not removed or redirected."));
+            }
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(document, layers, meshMap, materialMap, imageMap, primitives, nodeMeshes,
+            meshIndices, materialIndices, imageIndices, limitation, rows.AsReadOnly());
+    }
+
+    /// <summary>Marks actual scene reachability through already selected roots and child edges, sharing repeated source nodes.</summary>
+    /// <param name="document">The original node domain.</param>
+    /// <param name="layers">The selected scene and child edges.</param>
+    /// <param name="token">Cancels every root and edge scan.</param>
+    /// <returns>One inclusion bit per original node index.</returns>
+    private static bool[] ReachableNodes(ModelDocument document, ModelGltfLayerPlan layers, CancellationToken token)
+    {
+        if (layers.Nodes.Count != document.Nodes.Count) throw new InvalidDataException("Layer node domain differs from its source.");
+        var reachable = new bool[document.Nodes.Count];
+        var queue = new Queue<int>();
+        foreach (var scene in layers.Scenes)
+            foreach (var root in scene.RootNodeIndices)
+            {
+                token.ThrowIfCancellationRequested();
+                RequireIndex(root, reachable.Length, "selected root");
+                if (reachable[root]) continue;
+                reachable[root] = true;
+                queue.Enqueue(root);
+            }
+        while (queue.TryDequeue(out var node))
+        {
+            token.ThrowIfCancellationRequested();
+            foreach (var child in layers.Nodes[node].Children)
+            {
+                token.ThrowIfCancellationRequested();
+                RequireIndex(child, reachable.Length, "selected child");
+                if (reachable[child]) continue;
+                reachable[child] = true;
+                queue.Enqueue(child);
+            }
+        }
+        return reachable;
+    }
+
+    /// <summary>Builds stable compact output indices in original source order.</summary>
+    /// <param name="used">The exact resource membership bits.</param>
+    /// <param name="token">Cancels resource enumeration.</param>
+    /// <param name="indices">Receives original resource indices in output order.</param>
+    /// <returns>The original-to-output map with minus one for every omitted resource.</returns>
+    private static int[] Map(bool[] used, CancellationToken token, out IReadOnlyList<int> indices)
+    {
+        var map = new int[used.Length];
+        Array.Fill(map, -1);
+        var selected = new List<int>();
+        for (var index = 0; index < used.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!used[index]) continue;
+            map[index] = selected.Count;
+            selected.Add(index);
+        }
+        indices = selected.AsReadOnly();
+        return map;
+    }
+
+    /// <summary>Marks a standard sampled image without interpreting source-only texture layers or derivation inputs as output bindings.</summary>
+    /// <param name="binding">The existing ordinary material binding.</param>
+    /// <param name="images">The source image membership domain.</param>
+    private static void Include(SceneTextureBinding? binding, bool[] images)
+    {
+        if (binding is not { } value) return;
+        RequireIndex(value.ImageIndex, images.Length, "sampled image");
+        images[value.ImageIndex] = true;
+    }
+
+    /// <summary>Classifies exact omissions without scanning vertices, image payloads, or application-native state.</summary>
+    /// <param name="document">Original resource identities and declared purposes.</param>
+    /// <param name="reachable">Selected scene reachability.</param>
+    /// <param name="layers">Own-mesh layer decisions.</param>
+    /// <param name="primitives">Retained original primitive indices by mesh.</param>
+    /// <param name="meshes">Original mesh to output map.</param>
+    /// <param name="materials">Original material to output map.</param>
+    /// <param name="images">Original image to output map.</param>
+    /// <param name="nodes">Output mesh bindings at original node indices.</param>
+    /// <param name="rows">Bounded exact-target evidence.</param>
+    /// <param name="token">Cancels every source domain scan.</param>
+    private static void RecordOmissions(ModelDocument document, bool[] reachable, ModelGltfLayerPlan layers,
+        IReadOnlyList<int>[] primitives, int[] meshes, int[] materials, int[] images, int?[] nodes,
+        List<ModelFidelityRow> rows, CancellationToken token)
+    {
+        for (var node = 0; node < nodes.Length; node++)
+        {
+            token.ThrowIfCancellationRequested();
+            var source = document.Nodes[node];
+            if (source.MeshIndex is null || nodes[node] is not null) continue;
+            var ordinary = Ordinary(source.Role);
+            Add(rows, new(new(SceneElementKind.Node, node), ordinary ? "draw/node-mesh" : "draw/node-role",
+                ModelFidelityOutcome.Dropped, !ordinary ? "draw.node-role-suppressed" : !reachable[node] || !layers.Nodes[node].KeepMesh
+                    ? "draw.node-layer-hidden" : "draw.node-without-render-primitives",
+                !ordinary ? "Source node role " + source.Role + " suppresses this node's own mesh. Child visibility remains solely the layer plan's decision."
+                    : !reachable[node] || !layers.Nodes[node].KeepMesh ? "This own-mesh binding is not drawn by the selected scene roots and layer child edges."
+                    : "This source mesh has no retained Render-purpose primitives, so its node mesh binding is omitted."));
+        }
+        for (var mesh = 0; mesh < meshes.Length; mesh++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (meshes[mesh] < 0)
+                Add(rows, new(new(SceneElementKind.Mesh, mesh), "draw/mesh", ModelFidelityOutcome.Dropped,
+                    "draw.mesh-unused", "No selected ordinary node instance retains a Render-purpose primitive from this source mesh."));
+            var retainedIndex = 0;
+            for (var primitive = 0; primitive < document.Meshes[mesh].Primitives.Count; primitive++)
+            {
+                token.ThrowIfCancellationRequested();
+                if (retainedIndex < primitives[mesh].Count && primitives[mesh][retainedIndex] == primitive)
+                { retainedIndex++; continue; }
+                var purpose = document.Meshes[mesh].Primitives[primitive].Purpose;
+                Add(rows, new(new(SceneElementKind.Primitive, mesh, primitive),
+                    purpose == ScenePrimitivePurpose.Render ? "draw/primitive" : "draw/primitive-purpose", ModelFidelityOutcome.Dropped,
+                    purpose == ScenePrimitivePurpose.Render ? "draw.primitive-unused" : "draw.primitive-purpose-suppressed",
+                    purpose == ScenePrimitivePurpose.Render ? "This Render-purpose primitive has no retained ordinary node instance."
+                        : "Source primitive purpose " + purpose + " is not ordinary Render geometry and is not converted into a visible surface."));
+            }
+        }
+        for (var material = 0; material < materials.Length; material++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (materials[material] < 0)
+                Add(rows, new(new(SceneElementKind.Material, material), "draw/material", ModelFidelityOutcome.Dropped,
+                    "draw.material-unused", "No retained Render-purpose primitive samples this material."));
+        }
+        for (var image = 0; image < images.Length; image++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (images[image] < 0)
+                Add(rows, new(new(SceneElementKind.Image, image), "draw/image", ModelFidelityOutcome.Dropped,
+                    "draw.image-unsampled", "No retained ordinary material binding samples this image. Unprojected source layers remain material-admission issues and their unsampled images are not embedded."));
+        }
+    }
+
+    /// <summary>Identifies ordinary own-mesh roles without applying visibility to their descendants.</summary>
+    /// <param name="role">The declared role, or the legacy ordinary-node default.</param>
+    /// <returns>Whether this role permits ordinary Render-purpose geometry.</returns>
+    private static bool Ordinary(SceneNodeRole? role) => role is null or SceneNodeRole.Transform or SceneNodeRole.Joint;
+
+    /// <summary>Adds one bounded fidelity row without allowing unbounded omission reports.</summary>
+    /// <param name="rows">The accumulated report.</param>
+    /// <param name="row">One exact original-target result.</param>
+    private static void Add(List<ModelFidelityRow> rows, ModelFidelityRow row)
+    {
+        if (rows.Count == 65536) throw new InvalidDataException("Draw selection exceeds the bounded fidelity row budget.");
+        rows.Add(row);
+    }
+
+    /// <summary>Validates relevant source indices without silently skipping malformed references.</summary>
+    /// <param name="index">The original index.</param>
+    /// <param name="count">Its exact source domain size.</param>
+    /// <param name="role">The reference role for diagnostics.</param>
+    private static void RequireIndex(int index, int count, string role)
+    {
+        if ((uint)index >= (uint)count) throw new InvalidDataException("Invalid draw-selection " + role + " index.");
+    }
+}

@@ -26,7 +26,23 @@ internal static class ModelGltfGeometry
     /// <exception cref="InvalidDataException">Input shape or evidence count is invalid.</exception>
     internal static IReadOnlyList<ModelFidelityRow> Plan(ScenePrimitive primitive, SceneElementRef primitiveTarget,
         double outputMetersPerUnit, CancellationToken cancellationToken = default) =>
-        Evaluate(primitive, primitiveTarget, outputMetersPerUnit, false, cancellationToken, out _);
+        PlanDetailed(primitive, primitiveTarget, outputMetersPerUnit, cancellationToken).Fidelity;
+
+    /// <summary>Measures geometry once and exposes executable support separately from descriptive fidelity classifications.</summary>
+    /// <param name="primitive">The immutable, structurally validated source primitive.</param>
+    /// <param name="primitiveTarget">The exact original mesh and primitive indices.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
+    /// <param name="cancellationToken">Cancels input scans without creating output geometry buffers.</param>
+    /// <returns>The same fidelity as Plan plus the explicit unsupported reason that Apply would reject.</returns>
+    /// <exception cref="ArgumentException">The target or scale is invalid.</exception>
+    /// <exception cref="InvalidDataException">Input shape or evidence count is invalid.</exception>
+    internal static ModelGltfGeometryPlan PlanDetailed(ScenePrimitive primitive, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, CancellationToken cancellationToken = default)
+    {
+        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, false, cancellationToken,
+            out _, out var limitation);
+        return new(rows, limitation);
+    }
 
     /// <summary>Creates a derived primitive while preserving source order, triangle indices, and all influence slots.</summary>
     /// <param name="primitive">The immutable, structurally validated source primitive.</param>
@@ -38,7 +54,7 @@ internal static class ModelGltfGeometry
     internal static ModelGltfGeometryResult Apply(ScenePrimitive primitive, SceneElementRef primitiveTarget,
         double outputMetersPerUnit, CancellationToken cancellationToken = default)
     {
-        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, true, cancellationToken, out var lowered);
+        var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, true, cancellationToken, out var lowered, out _);
         return new ModelGltfGeometryResult(lowered!, rows);
     }
 
@@ -49,9 +65,10 @@ internal static class ModelGltfGeometry
     /// <param name="apply">Whether derived geometry storage is permitted.</param>
     /// <param name="token">Cancellation for every bounded scan.</param>
     /// <param name="lowered">The derived primitive only when application succeeds.</param>
+    /// <param name="unsupported">Receives the explicit executable limitation independently of fidelity reason codes.</param>
     /// <returns>A read-only, bounded row collection.</returns>
     private static IReadOnlyList<ModelFidelityRow> Evaluate(ScenePrimitive source, SceneElementRef target,
-        double scale, bool apply, CancellationToken token, out ScenePrimitive? lowered)
+        double scale, bool apply, CancellationToken token, out ScenePrimitive? lowered, out string? unsupported)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
@@ -64,7 +81,7 @@ internal static class ModelGltfGeometry
         if (source.Vertices.Count == 0 || source.Indices.Count == 0 || source.Indices.Count % 3 != 0)
             throw new InvalidDataException("Geometry requires a nonempty vertex domain and complete triangle triples.");
         var rows = new List<ModelFidelityRow>();
-        string? unsupported = null;
+        unsupported = null;
         lowered = null;
         var vertices = NormalizeNormals(source, target, rows, apply, token, ref unsupported, out var normalsChanged);
         CheckTangents(source, target, rows, token, ref unsupported);

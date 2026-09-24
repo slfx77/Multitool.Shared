@@ -1,0 +1,186 @@
+// SPDX-License-Identifier: 0BSD
+using SharpGLTF.Transforms;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Composes metadata-only GLB recipes under the shared fidelity report's count and text limits.</summary>
+internal static class ModelGltfAdmission
+{
+    /// <summary>Validates source structure and admits each drawn feature before any pixel work or output creation.</summary>
+    /// <param name="source">The original owned source document.</param>
+    /// <param name="environment">The issuing writer's preparation policy.</param>
+    /// <param name="options">The common format, scale and layer choices.</param>
+    /// <param name="cancellationToken">Cancels all source scans and bounded report construction.</param>
+    /// <returns>A source-bound plan with explicit unsupported and pending features.</returns>
+    internal static ModelGlbPlan Plan(ModelDocument source, ModelGlbEnvironment environment,
+        ModelConvertOptions options, CancellationToken cancellationToken)
+    {
+        SceneValidation.ValidateStructure(source, cancellationToken);
+        var coordinates = ModelGltfCoordinates.Plan(source, options, cancellationToken);
+        var layers = ModelGltfLayers.Plan(source, options.Layers, cancellationToken);
+        var draw = ModelGltfDrawSelection.Plan(source, layers, cancellationToken);
+        var materials = new Dictionary<int, ModelGltfMaterialPlan>();
+        var images = new Dictionary<int, ModelGltfImagePlan>();
+        var limitations = new List<string>();
+        if (!coordinates.IsSupported) limitations.Add(coordinates.Description);
+        if (!layers.IsSupported) limitations.Add(layers.Limitation!);
+        if (!draw.IsSupported) limitations.Add(draw.Limitation!);
+        var rows = new ModelFidelityReport(Rows(source, coordinates, layers, draw, materials, images,
+            limitations, cancellationToken), cancellationToken);
+        return new(source, environment, options, coordinates, layers, draw, materials, images, rows,
+            limitations, cancellationToken);
+    }
+
+    /// <summary>Streams feature rows so the report stops oversized sources before an unbounded intermediate row list exists.</summary>
+    /// <param name="source">The original indexed document.</param>
+    /// <param name="coordinates">The output-coordinate recipe.</param>
+    /// <param name="layers">The scene/layer selection.</param>
+    /// <param name="draw">The drawn-resource maps.</param>
+    /// <param name="materials">Receives used material metadata plans.</param>
+    /// <param name="images">Receives sampled image metadata plans.</param>
+    /// <param name="limitations">Receives unsupported source behaviors.</param>
+    /// <param name="token">Cancels feature traversal.</param>
+    /// <returns>Original-indexed fixed feature keys, with pixel work explicitly pending.</returns>
+    private static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, ModelGltfCoordinateResult coordinates,
+        ModelGltfLayerPlan layers, ModelGltfDrawPlan draw, IDictionary<int, ModelGltfMaterialPlan> materials,
+        IDictionary<int, ModelGltfImagePlan> images, List<string> limitations, CancellationToken token)
+    {
+        foreach (var row in coordinates.Fidelity) yield return row;
+        foreach (var row in layers.Fidelity) yield return row;
+        foreach (var row in draw.Fidelity) yield return row;
+        foreach (var row in ModelGltfCarriers.Plan(source, token)) yield return row;
+        foreach (var meshIndex in draw.UsedMeshIndices)
+        {
+            token.ThrowIfCancellationRequested();
+            var mesh = source.Meshes[meshIndex];
+            foreach (var primitiveIndex in draw.KeptPrimitiveIndices[meshIndex])
+            {
+                var target = new SceneElementRef(SceneElementKind.Primitive, meshIndex, primitiveIndex);
+                var primitive = ModelGltfPrimitives.PlanDetailed(mesh.Primitives[primitiveIndex], target,
+                    coordinates.IsSupported ? coordinates.RequestedFactor : 1, token);
+                if (!primitive.IsSupported) limitations.Add(primitive.Limitation!);
+                foreach (var row in primitive.Fidelity) yield return row;
+            }
+        }
+        var sourceLighting = false;
+        foreach (var index in draw.UsedMaterialIndices)
+        {
+            token.ThrowIfCancellationRequested();
+            var material = ModelGltfMaterials.Plan(source, index, token);
+            materials.Add(index, material);
+            sourceLighting |= material.RequiresDocumentLightingApproximation;
+            foreach (var limitation in material.Limitations) limitations.Add(limitation.Description);
+            foreach (var row in material.Fidelity) yield return row;
+        }
+        if (sourceLighting)
+            yield return new(new(SceneElementKind.Document), "lighting/model", ModelFidelityOutcome.Degraded,
+                "lighting.blinn-phong-to-pbr", "The source Phong/Blinn-Phong lighting response has no established equivalent metallic-roughness response. Gloss-to-roughness conversion and retained maps do not establish lighting parity.");
+        foreach (var index in draw.UsedImageIndices)
+        {
+            token.ThrowIfCancellationRequested();
+            var image = ModelGltfImages.Plan(source.Images[index], index, token);
+            images.Add(index, image);
+            if (!image.IsSupported) limitations.Add(image.Description);
+            foreach (var row in image.Fidelity) yield return row;
+        }
+        foreach (var material in materials.Values)
+        {
+            token.ThrowIfCancellationRequested();
+            if (material.NormalMapPlan is { RequiresPixelChanges: true } normal &&
+                !images[normal.Normal.ImageIndex].CanPreparePixels)
+                limitations.Add("The normal-map conversion requires pixels at a precision this writer cannot yet prepare.");
+        }
+        for (var index = 0; index < source.Nodes.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var node = source.Nodes[index];
+            if (node.LocalTrs is null && !Matrix4x4Factory.IsValid(node.LocalTransform, Matrix4x4Factory.MatrixCheck.LocalTransform))
+            {
+                const string reason = "The authored local matrix requires a non-TRS extension that this GLB writer has not integrated.";
+                limitations.Add(reason);
+                yield return new(new(SceneElementKind.Node, index), "transform/matrix", ModelFidelityOutcome.Degraded,
+                    "transform.matrix-extension-unsupported", reason);
+            }
+            if (node.Billboard is not null || node.Presentation is { IsSky: true } ||
+                node.Presentation?.Billboard is not (null or SceneBillboardMode.None))
+                yield return new(new(SceneElementKind.Node, index), "presentation/static", ModelFidelityOutcome.Degraded,
+                    "presentation.static-source-pose", "The original rest transform is retained. Camera-facing billboard and camera-centered sky behavior is not reproduced by ordinary static GLB presentation.");
+            if (node.Presentation?.Flipbook is not null)
+            {
+                const string reason = "Flipbook visibility needs animation-pointer/visibility integration before model GLB export.";
+                limitations.Add(reason);
+                yield return new(new(SceneElementKind.Node, index), "presentation/flipbook", ModelFidelityOutcome.Degraded,
+                    "presentation.flipbook-unsupported", reason);
+            }
+        }
+        var usedSkins = new bool[source.Skins.Count];
+        for (var index = 0; index < source.Nodes.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (draw.NodeMeshIndices[index] is not null && source.Nodes[index].SkinIndex is { } skin) usedSkins[skin] = true;
+        }
+        for (var index = 0; index < source.Skins.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var skin = source.Skins[index];
+            if (!usedSkins[index])
+            {
+                yield return new(new(SceneElementKind.Skin, index), "skin/bind", ModelFidelityOutcome.Dropped,
+                    "skin.unbound-palette-omitted", "No selected draw node binds this palette, so its inverse-bind payload is excluded from GLB.");
+                continue;
+            }
+            yield return new(new(SceneElementKind.Skin, index), "skin/bind", skin.BindMode == SceneSkinBindMode.JointLocalIdentity
+                ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact, "skin.bind-preserved",
+                skin.BindMode == SceneSkinBindMode.JointLocalIdentity
+                    ? "Joint-local source positions use explicit identity inverse binds; every joint index and influence remains unchanged."
+                    : "Every authored inverse bind and joint index is retained in original order.");
+        }
+        for (var index = 0; index < source.Animations.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var animation = source.Animations[index];
+            var unsupported = animation.MatrixTracks.Count != 0 || animation.TransformBases.Count != 0 ||
+                animation.MorphTracks.Count + animation.TransformTracks.Count == 0;
+            if (unsupported) limitations.Add("Matrix, affine-basis and presentation-only animation require their admitted GLB extension integration.");
+            yield return new(new(SceneElementKind.Animation, index), "animation/channels",
+                unsupported ? ModelFidelityOutcome.Degraded : ModelFidelityOutcome.Exact,
+                unsupported ? "animation.extension-unsupported" : "animation.standard-channels",
+                unsupported ? "Matrix/basis/presentation channels are retained in the source but cannot be published by this writer yet; no keys are dropped or converted to guessed TRS."
+                    : "Original morph and TRS keys, interpolation, cubic tangents and exact target node indices are retained.");
+            if (animation.DurationSeconds is { } duration)
+            {
+                var end = LastKey(animation, token);
+                if (duration != end)
+                {
+                    limitations.Add("An authored clip duration differing from its last standard key requires explicit timeline lowering.");
+                    yield return new(new(SceneElementKind.Animation, index), "animation/duration", ModelFidelityOutcome.Degraded,
+                        "animation.duration-unsupported", "The authored clip interval differs from the standard key interval; no end keys or playback clock are invented.");
+                }
+            }
+        }
+        yield return new(new(SceneElementKind.Document), "source/opaque-metadata", ModelFidelityOutcome.Dropped,
+            "source.opaque-payloads-omitted", "Arbitrary source extras and native payloads remain in the input document and are excluded from GLB. Only admitted typed presentation and bounded root provenance/fidelity metadata are emitted.");
+    }
+
+    /// <summary>Finds the last already validated key while observing cancellation between channels.</summary>
+    /// <param name="animation">The source clip with strictly ordered key times.</param>
+    /// <param name="token">Cancels channel traversal.</param>
+    /// <returns>The final standard key time, or zero when no standard channels exist.</returns>
+    private static float LastKey(SceneAnimation animation, CancellationToken token)
+    {
+        var end = 0f;
+        foreach (var track in animation.MorphTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]);
+        }
+        foreach (var track in animation.TransformTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]);
+        }
+        return end;
+    }
+}

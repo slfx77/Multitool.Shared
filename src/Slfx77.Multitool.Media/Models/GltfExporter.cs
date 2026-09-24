@@ -67,7 +67,18 @@ public static class GltfExporter
     /// <remarks>The model operation owns skip classification. This method shares encoding and atomic publication
     /// with legacy Save callers; it does not create an additional exporter or a second complete encoded byte array.</remarks>
     public static string SaveToPath(GltfDocument document, string outputPath, bool overwrite = false,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        SaveToPathWithLength(document, outputPath, overwrite, cancellationToken).Path;
+
+    /// <summary>Records the encoded stage length before publication so successful output needs no later filesystem lookup.</summary>
+    /// <param name="document">The complete borrowed graph.</param>
+    /// <param name="outputPath">The absolute preplanned GLB filename.</param>
+    /// <param name="overwrite">Whether the final atomic move may replace existing output.</param>
+    /// <param name="cancellationToken">Cancels encoding and the move, with successful commit taking precedence.</param>
+    /// <returns>The committed path and actual byte length recorded from the owned stage.</returns>
+    /// <exception cref="IOException">Encoding, publication or owned-stage cleanup fails.</exception>
+    internal static (string Path, long BytesWritten) SaveToPathWithLength(GltfDocument document, string outputPath,
+        bool overwrite, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
@@ -76,8 +87,14 @@ public static class GltfExporter
             throw new ArgumentException("A planned GLB destination must be an absolute .glb filename.", nameof(outputPath));
         ValidateStem(Path.GetFileNameWithoutExtension(outputPath));
         var output = Path.GetFullPath(outputPath);
-        return PublishFile(output, Path.GetFileName(output), overwrite,
-            (stream, token) => Write(document, stream, leaveOpen: true, token), cancellationToken);
+        long bytes = 0;
+        var published = PublishFile(output, Path.GetFileName(output), overwrite,
+            (stream, token) =>
+            {
+                Write(document, stream, leaveOpen: true, token);
+                bytes = stream.Length;
+            }, cancellationToken);
+        return (published, bytes);
     }
 
     /// <summary>Atomically publishes already encoded GLB bytes without parsing, rewriting, or changing their export intent.</summary>

@@ -31,14 +31,23 @@ internal static class ModelGltfImages
         {
             var code = error is InvalidDataException ? "image.invalid-source" : "image.unsupported";
             var description = error.Message.Length <= 2048 ? error.Message : error.Message[..2048];
-            return new(image, sourceImageIndex, null, "unsupported", 0, 0, 0, 0, null, null, code, description,
+            return new(image, sourceImageIndex, null, "unsupported", 0, 0, 0, 0, 0, null, null, code, code, description,
                 [Row(sourceImageIndex, "pixels", ModelFidelityOutcome.Degraded, code, description)]);
         }
     }
 
+    /// <summary>Applies one admitted recipe without retaining intermediate pixels after PNG encoding.</summary>
+    /// <param name="plan">The exact immutable image recipe.</param>
+    /// <param name="maximumWorkingBytes">Inclusive source and conversion memory admission.</param>
+    /// <param name="cancellationToken">Cancels decoding and encoding before a complete result exists.</param>
+    /// <returns>The prepared PNG and its resolved original-image feature rows.</returns>
+    internal static ModelGltfImageResult Apply(ModelGltfImagePlan plan, long maximumWorkingBytes,
+        CancellationToken cancellationToken = default) => Apply(plan, maximumWorkingBytes, false, cancellationToken);
+
     /// <summary>Applies one admitted recipe and resolves its fidelity rows without mutating encoded source images.</summary>
     /// <param name="plan">The exact plan retaining its immutable source payload.</param>
     /// <param name="maximumWorkingBytes">Inclusive working-byte admission for source retention and conservative simultaneous allocations.</param>
+    /// <param name="retainPreparedPixels">Retains already decoded DDS/TGA pixels for another admitted consumer; never forces PNG-copy decoding.</param>
     /// <param name="cancellationToken">Cancels decoding, normalization and PNG encoding.</param>
     /// <returns>A PNG-only image with no native source object, unused mips or display rules.</returns>
     /// <exception cref="NotSupportedException">The plan describes unsupported source semantics.</exception>
@@ -47,7 +56,7 @@ internal static class ModelGltfImages
     /// output, decoder/encoder buffers and multiple simultaneous encoded copies. The shared process memory gate remains
     /// responsible for unrelated allocations and library pools. This helper does not claim a process-wide memory ceiling.</remarks>
     internal static ModelGltfImageResult Apply(ModelGltfImagePlan plan, long maximumWorkingBytes,
-        CancellationToken cancellationToken = default)
+        bool retainPreparedPixels, CancellationToken cancellationToken = default)
     {
         Admit(plan, maximumWorkingBytes, cancellationToken);
         if (plan.Recipe == "png-copy")
@@ -66,11 +75,11 @@ internal static class ModelGltfImages
             "image.level-zero-png", "Selected level-zero samples are encoded as PNG; shared integer component expansion is retained without color-space conversion."));
         var output = new SceneImage(plan.Source.Name, png);
         cancellationToken.ThrowIfCancellationRequested();
-        return new(output, rows);
+        return new(output, rows, retainPreparedPixels ? prepared.Image : null);
     }
 
-    /// <summary>Decodes admitted DDS/TGA level-zero pixels once for optional material-dependent processing before PNG encoding.</summary>
-    /// <param name="plan">The admitted image plan; PNG preservation recipes cannot be rewritten through this RGBA8 path.</param>
+    /// <summary>Decodes admitted PNG/DDS/TGA pixels once for optional material-dependent processing before PNG encoding.</summary>
+    /// <param name="plan">The admitted image plan; PNG samples above eight bits require a separate precision-preserving path.</param>
     /// <param name="maximumWorkingBytes">The inclusive byte budget for the complete preparation, including later encoding.</param>
     /// <param name="cancellationToken">Cancels admission, decoding and declared normal reconstruction.</param>
     /// <returns>Owned RGBA8 pixels and resolved preparation rows without another source owner or encoded output.</returns>
@@ -79,15 +88,13 @@ internal static class ModelGltfImages
     internal static ModelGltfPixelResult PreparePixels(ModelGltfImagePlan plan, long maximumWorkingBytes,
         CancellationToken cancellationToken = default)
     {
-        Admit(plan, maximumWorkingBytes, cancellationToken);
-        if (plan.Recipe == "png-copy")
-            throw new NotSupportedException("PNG channel rewriting requires an explicit precision-preserving material path.");
+        Admit(plan, maximumWorkingBytes, cancellationToken, preparingPixels: true);
         var rows = plan.Fidelity.ToArray();
 
         var pixelBytes = checked((long)plan.Width * plan.Height * 4);
         var decoded = plan.Recipe == "dds-to-png"
             ? DdsImageDecoder.Decode(plan.Content, pixelBytes, cancellationToken)
-            : DecodeTga(plan, cancellationToken);
+            : DecodeStandardImage(plan, cancellationToken);
         if (decoded.Width != plan.Width || decoded.Height != plan.Height)
             throw new InvalidDataException("Decoded image dimensions differ from the admitted header.");
         if (plan.Normal is { } normal)
@@ -101,7 +108,9 @@ internal static class ModelGltfImages
                 new ModelFidelityBounds("normalized-z-quantization", "normalized-channel", NormalZError, measured)));
         }
         ReplaceRow(rows, "pixels", Row(plan.SourceImageIndex, "pixels", ModelFidelityOutcome.Converted,
-            "image.level-zero-rgba", "Selected level-zero samples are decoded to RGBA8 through shared integer component expansion without color-space conversion; PNG encoding remains separate."));
+            "image.level-zero-rgba", plan.Recipe == "png-copy"
+                ? "PNG samples and palette transparency expand losslessly to RGBA8 without color-space conversion; integer sub-byte grayscale levels expand exactly and PNG encoding remains separate."
+                : "Selected level-zero samples are decoded to RGBA8 through shared integer component expansion without color-space conversion; PNG encoding remains separate."));
         cancellationToken.ThrowIfCancellationRequested();
         return new(decoded, rows);
     }
@@ -148,8 +157,15 @@ internal static class ModelGltfImages
             ? "dds-to-png" : IsContainer(container, "tga") ? "tga-to-png" :
                 throw new NotSupportedException("The image has no supported original or declared lossless PNG/DDS representation.");
         DdsImageInfo? dds = null;
+        string? pixelLimitationCode = null;
         (int Width, int Height) dimensions;
-        if (recipe == "png-copy") dimensions = ModelGltfImageHeaders.Png(bytes, cancellationToken);
+        if (recipe == "png-copy")
+        {
+            var png = ModelGltfImageHeaders.Png(bytes, cancellationToken);
+            dimensions = (png.Width, png.Height);
+            ValidatePngDescriptor(descriptor, png.BitDepth, png.ColorType);
+            if (png.BitDepth > 8) pixelLimitationCode = "image.png-higher-precision";
+        }
         else if (recipe == "tga-to-png") dimensions = ModelGltfImageHeaders.Tga(bytes, cancellationToken);
         else
         {
@@ -204,16 +220,20 @@ internal static class ModelGltfImages
                 new ModelFidelityBounds("normalized-z-quantization", "normalized-channel", NormalZError)));
         var retained = RetainedBytes(image);
         var rgbaBytes = checked((long)dimensions.Width * dimensions.Height * 4);
-        var maximumPng = recipe == "png-copy" ? bytes.Length : checked(rgbaBytes + dimensions.Height + rgbaBytes / 128 + 1024 * 1024);
-        if (recipe != "png-copy" && rgbaBytes > Array.MaxLength)
-            throw new NotSupportedException("Prepared RGBA pixels exceed the managed array limit.");
+        var maximumPng = checked(rgbaBytes + dimensions.Height + rgbaBytes / 128 + 1024 * 1024);
+        if (recipe == "png-copy") maximumPng = Math.Max(bytes.Length, maximumPng);
+        if (rgbaBytes > Array.MaxLength)
+        {
+            if (recipe != "png-copy") throw new NotSupportedException("Prepared RGBA pixels exceed the managed array limit.");
+            pixelLimitationCode ??= "image.pixel-array-limit";
+        }
         // Eight pixel-sized buffers cover decoder storage, normal output, filters and IDAT staging; six PNG-sized
         // buffers cover compressed staging, growing memory-stream capacities, returned bytes and SceneImage's copy.
-        var required = recipe == "png-copy" ? checked(retained + bytes.Length) :
-            checked(retained + bytes.Length + 8 * rgbaBytes + 6 * maximumPng + 8L * 1024 * 1024);
+        var requiredPixels = checked(retained + bytes.Length + 8 * rgbaBytes + 6 * maximumPng + 8L * 1024 * 1024);
+        var required = recipe == "png-copy" ? checked(retained + bytes.Length) : requiredPixels;
         cancellationToken.ThrowIfCancellationRequested();
-        return new(image, index, payload, recipe, dimensions.Width, dimensions.Height, required, maximumPng,
-            normal, dds, null, "Prepare the explicit selected level-zero image through shared PNG handling.", rows);
+        return new(image, index, payload, recipe, dimensions.Width, dimensions.Height, required, requiredPixels, maximumPng,
+            normal, dds, null, pixelLimitationCode, "Prepare the explicit selected level-zero image through shared PNG handling.", rows);
     }
 
     /// <summary>Rejects nonsurface, tiled and unsupported alpha declarations rather than reinterpreting native storage.</summary>
@@ -256,6 +276,27 @@ internal static class ModelGltfImages
             throw new InvalidDataException("The selected image descriptor contradicts the encoded level-zero dimensions or presence.");
     }
 
+    /// <summary>Checks known PNG precision and channel declarations against encoded metadata without guessing missing source values.</summary>
+    /// <param name="descriptor">The selected payload's independent descriptor, if present.</param>
+    /// <param name="bitDepth">The admitted PNG sample depth or palette-index width.</param>
+    /// <param name="colorType">The admitted PNG stored color organization.</param>
+    private static void ValidatePngDescriptor(SceneTextureDescriptor? descriptor, int bitDepth, int colorType)
+    {
+        if (descriptor is null) return;
+        var (channels, count) = colorType switch
+        {
+            0 => (SceneTextureChannels.Luminance, 1),
+            2 => (SceneTextureChannels.Rgb, 3),
+            3 => (SceneTextureChannels.Indexed, 1),
+            4 => (SceneTextureChannels.LuminanceAlpha, 2),
+            6 => (SceneTextureChannels.Rgba, 4),
+            _ => throw new InvalidDataException("PNG color metadata was not admitted.")
+        };
+        if (descriptor.BitsPerPixel is { } declaredBits && declaredBits != bitDepth * count ||
+            descriptor.Channels != SceneTextureChannels.Unknown && descriptor.Channels != channels)
+            throw new InvalidDataException("The selected PNG channel or precision declaration disagrees with its encoded header.");
+    }
+
     /// <summary>Recognizes only explicit standard container aliases; filenames and native recipe strings never choose a decoder.</summary>
     /// <param name="container">The declared payload container.</param>
     /// <param name="format">The supported lowercase format identity.</param>
@@ -268,7 +309,7 @@ internal static class ModelGltfImages
     /// <summary>Counts every retained encoded source and lower-level payload conservatively, including duplicate references.</summary>
     /// <param name="image">The retained immutable source whose payloads contribute to concurrent memory.</param>
     /// <returns>A checked sum of encoded payload sizes, without copying those payloads.</returns>
-    private static long RetainedBytes(SceneImage image)
+    internal static long RetainedBytes(SceneImage image)
     {
         long bytes = image.ByteLength;
         foreach (var mip in image.MipLevels) bytes = checked(bytes + mip.ByteLength);
@@ -278,17 +319,17 @@ internal static class ModelGltfImages
         return bytes;
     }
 
-    /// <summary>Uses the installed portable ImageSharp decoder for admitted true-color TGA and copies cancellable RGBA rows.</summary>
-    /// <param name="plan">The selected true-color TGA recipe.</param>
+    /// <summary>Uses one portable ImageSharp path for admitted PNG/TGA storage and copies cancellable RGBA rows.</summary>
+    /// <param name="plan">The selected PNG/TGA recipe already admitted for lossless RGBA8 preparation.</param>
     /// <param name="cancellationToken">Cancels library decoding and output-row copying.</param>
     /// <returns>Owned tightly packed RGBA8 in the decoded image's display orientation.</returns>
-    private static DecodedImage DecodeTga(ModelGltfImagePlan plan, CancellationToken cancellationToken)
+    private static DecodedImage DecodeStandardImage(ModelGltfImagePlan plan, CancellationToken cancellationToken)
     {
         using var stream = new MemoryStream(plan.Content.ToArray(), writable: false);
         using var decoded = Image.LoadAsync<Rgba32>(new DecoderOptions { SkipMetadata = true, MaxFrames = 1 },
             stream, cancellationToken).GetAwaiter().GetResult();
         if (decoded.Width != plan.Width || decoded.Height != plan.Height || decoded.Frames.Count != 1)
-            throw new InvalidDataException("TGA decoding changed the admitted dimensions or frame count.");
+            throw new InvalidDataException("Standard image decoding changed the admitted dimensions or frame count.");
         var pixels = new byte[checked(plan.Width * plan.Height * 4)];
         decoded.ProcessPixelRows(accessor =>
         {
@@ -351,13 +392,18 @@ internal static class ModelGltfImages
     /// <param name="plan">The exact immutable recipe.</param>
     /// <param name="maximumWorkingBytes">The caller's positive inclusive limit.</param>
     /// <param name="cancellationToken">Cancels before reading or allocating output state.</param>
-    private static void Admit(ModelGltfImagePlan plan, long maximumWorkingBytes, CancellationToken cancellationToken)
+    /// <param name="preparingPixels">Selects the separate RGBA8 support and working-byte requirement.</param>
+    private static void Admit(ModelGltfImagePlan plan, long maximumWorkingBytes, CancellationToken cancellationToken, bool preparingPixels = false)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
         cancellationToken.ThrowIfCancellationRequested();
         if (!plan.IsSupported) throw new NotSupportedException(plan.Description);
-        if (plan.RequiredWorkingBytes > maximumWorkingBytes)
+        if (preparingPixels && !plan.CanPreparePixels)
+            throw new NotSupportedException(plan.PixelLimitationCode == "image.png-higher-precision"
+                ? "Sixteen-bit PNG channel rewriting requires an explicit higher-precision path."
+                : "Prepared RGBA pixels exceed the managed array limit.");
+        if ((preparingPixels ? plan.RequiredPixelWorkingBytes : plan.RequiredWorkingBytes) > maximumWorkingBytes)
             throw new InvalidDataException("Image preparation exceeds the working-byte budget before pixel allocation.");
     }
 

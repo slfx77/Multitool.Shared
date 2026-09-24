@@ -12,10 +12,10 @@ internal static class ModelGltfImageHeaders
     /// <summary>Checks PNG chunk extents, CRCs, critical layout and a complete single-image container.</summary>
     /// <param name="bytes">The borrowed complete encoded PNG.</param>
     /// <param name="cancellationToken">Cancels chunk traversal and bounded CRC scans.</param>
-    /// <returns>The checked level-zero width and height.</returns>
+    /// <returns>The checked dimensions, sample/index bit depth and stored PNG color type, without decoding pixels.</returns>
     /// <remarks>IDAT compression is preserved byte-for-byte, not inflated during planning. Indexed and sixteen-bit
     /// PNGs remain valid preservation inputs. APNG is rejected because one glTF image cannot retain its animation.</remarks>
-    internal static (int Width, int Height) Png(ReadOnlySpan<byte> bytes, CancellationToken cancellationToken)
+    internal static (int Width, int Height, int BitDepth, int ColorType) Png(ReadOnlySpan<byte> bytes, CancellationToken cancellationToken)
     {
         if (!PngExporter.IsPng(bytes) || bytes.Length < 33 || Read(bytes, 8) != 13 || !bytes.Slice(12, 4).SequenceEqual("IHDR"u8))
             throw new InvalidDataException("PNG requires a complete IHDR header.");
@@ -67,7 +67,7 @@ internal static class ModelGltfImageHeaders
             {
                 if (length != 0 || !imageData || offset + 12 != bytes.Length)
                     throw new InvalidDataException("PNG image data or its final chunk is incomplete.");
-                return ((int)width, (int)height);
+                return ((int)width, (int)height, depth, color);
             }
             if ((tag[0] & 0x20) == 0 && !tag.SequenceEqual("IHDR"u8) && !tag.SequenceEqual("PLTE"u8) && !tag.SequenceEqual("IDAT"u8))
                 throw new NotSupportedException("PNG contains an unsupported critical chunk.");

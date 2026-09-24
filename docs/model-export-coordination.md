@@ -14,6 +14,19 @@ Current foundation source is canonical Shared `main` in
 `C:/dev/Multitool/Multitool.Shared`; AWE is in `C:/dev/Multitool/AweMultitool`.
 See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 
+## Current AWE integration
+
+Shared `763e299` adds native conversion options and compact billboard/normal
+provenance carriers. AWE `bc128fd` pins that implementation and connects Models
+source conversion to the existing export job owner and the same Shared operation
+used by the CLI. Bounded donor discovery preserves original geometry and reports
+provenance; derived donor appearance remains pending. Shared Media/30 focused
+checks, AWE portable/69 checks and Windows Release pass at the exact checkpoints
+in WORKING-STATE. GUI interaction, renderer fidelity and owner-run Blender gates
+remain open. The seven raw-data drops in the earlier ASE GLB smoke are deliberate
+exclusions under design sections 2.4 and 6.2; the eighth normal-provenance row is
+now retained as Metadata. No native payloads or per-vertex copies were embedded.
+
 ## Accepted ownership
 
 | Design rows | Owner | State and boundary |

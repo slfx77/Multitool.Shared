@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared implementation `63a5447`; AWE main-folder branch `migration/foundation-pin` at `fc06637`, exact Shared pin `63a5447`. Direct ASE source reader and shared mesh info/convert wired. Portable and Windows Release pass; 104 focused checks pass, 10 corpus checks skip. Built CLI JSON/GLB/skip smoke passes at `ab66d08`; lossless/rendered and GUI adoption gates remain open. All jobs terminal, serial/isolated/default 4 GiB. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared implementation `763e299`; AWE main-folder branch `migration/foundation-pin` at `bc128fd`, exact Shared pin `763e299`. Native Models source conversion uses Shared options/operations and retained export leases. Bounded donor discovery and compact GLB provenance integrated. Media/30 checks, AWE portable/69 checks and Windows Release pass at recorded checkpoints. Actual GUI interaction and fidelity/release gates remain open. All jobs terminal, serial/isolated/default 4 GiB. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,26 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **AWE native source-conversion checkpoint: Shared `763e299`, AWE `bc128fd`.**
+  Framework source is canonical main; AWE uses that exact pin in its main-folder
+  `migration/foundation-pin` branch. Shared ModelConversionOptionsControl supplies
+  native registered-format/scale/overwrite controls and an application options slot.
+  AWE Models uses the same conversion operation as mesh convert, preserving its
+  existing export owner and source lease through picker, job and cleanup. Donor
+  resolution now retains exact occurrence/provenance under bounded sibling/text
+  budgets; it does not replace original typed geometry. GLB retains compact typed
+  billboard and normal-provenance declarations. Seven original-data drops in the
+  earlier triangle smoke are intentional design exclusions; normal provenance is
+  the corrected eighth row, now Metadata. Media Release/30 checks pass at 763e299;
+  AWE portable Release/69 checks at 8755707; Windows Release at bc128fd passes with
+  23 existing warnings and no new conversion-control diagnostic. GUI-only cleanup
+  declares independent export cancellation explicitly. Actual Models interaction,
+  derived donor appearance, richer fidelity and owner-run Blender gates stay open.
+  WORKING-STATE names source files, exact receipts and next work. No BMT API action
+  is needed; your source, index, branch, pin and peer edits are untouched. All jobs
+  terminal, serial/isolated/one node/default 4 GiB; no public operation or backup.
+
 
 - **AWE direct-reader checkpoint: `fc0663760484bd4724b759b3128362b5225d559e`.**
   Main folder `C:/dev/Multitool/AweMultitool`, existing `migration/foundation-pin`

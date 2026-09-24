@@ -25,60 +25,75 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: AWE direct ASE model workflow
+## Current implementation: AWE source conversion in the native Models pane
 
-Main AWE folder `C:/dev/Multitool/AweMultitool`, existing branch
-`migration/foundation-pin`, contains source **36d0c2ddead3b4772070ba65c94e0a8382724248**
-and lock adoption **ab66d08**, with diagnostic cleanup **fc0663760484bd4724b759b3128362b5225d559e**
-and exact Shared pin **63a54472e1a8c7804ce338531fa92081cc946435**.
-Framework implementation remains authored in canonical Shared; the application
-submodule was advanced deliberately from the prior `90a83f0` pin. No other
-application branch, index or pin moved.
+Canonical Shared `main` implementation **763e29992a1d6ff816568ddc4cb8869d6cb1dad8**
+is deliberately pinned by AWE **bc128fd4154f113558be350d75d071df5a0f78b1**, following
+initial integration **7873335**, donor cleanup **8755707**, and explicit independent
+GUI cancellation in **bc128fd**. AWE's main folder is
+`C:/dev/Multitool/AweMultitool`, on its existing `migration/foundation-pin` branch.
+All framework edits were authored here; other application pins and peer edits
+remain unchanged.
 
-New AWE `Core/Formats/Mesh/Sources` files implement direct ASE 200 reading, an
-independent original-tag census, bounded encoded companions, source provenance,
-explicit unit assumptions and composition over Shared model operations. Strict
-parsing is opt-in; the existing ASE/mesh conversion routes remain. Original
-points, corner identities, UVW, object/material order, empty nodes and accepted
-frame ticks/absolute targets survive without welding. `mesh info` and
-`mesh convert` use Shared registries, writers, memory gate and formatting.
+- Shared `WinUI/Operations/ModelConversionOptionsControl` provides native writer,
+  scale and overwrite controls, live common localization and an application options
+  slot. AWE `ModelsTab.xaml` and `.xaml.cs` instantiate it for original ASE export.
+  Source units remain an explicit application assumption. GUI and CLI use the same
+  `ModelWorkflow`/Shared conversion operation; the existing pane job owner retains
+  source leases through the picker, execution and cleanup and reports per-item
+  outcomes. The old prepared exports remain available until parity passes.
+- AWE `AseModelDonorResolver` preserves the existing topology/class/prefix/area
+  rules under retained source ownership. It bounds siblings to 256 and scanned
+  text to 128 MiB, keeping only the best parsed donor plus the candidate being
+  examined. Known-class admission reserves another 1 GiB for donor working data.
+  `AseModelSourceReader` records exact donor path/occurrence/hash and explicit
+  outcomes without replacing original typed geometry. Derived reconstruction
+  remains unfinished; `geometryReconstructed` is false.
+- Shared `ModelGltfCarriers` now retains typed billboard declarations and exact
+  normal provenance/recipe. Normal provenance is Metadata, while camera-facing
+  behavior is still Degraded. Of the earlier triangle smoke's eight dropped rows,
+  seven are intentional GLB exclusions under design sections 2.4 and 6.2: native
+  payload, four original attribute streams, source face lists and source-point
+  mapping. The eighth, normal provenance, is now retained. The earlier report of
+  eight drops was accurate; interpreting all eight as missing required GLB data
+  was not. No forbidden native payload or per-vertex source copies were added.
 
-The new commands accept individual loose ASE files. No physical source scale is
-invented: inspection reports Unknown, conversion requires an explicit assumed
-meters-per-unit factor, and `--scale` remains an additional multiplier. Donors,
-OMT registration, full-game texture sources, richer materials and GUI/rendered
-parity remain outstanding. The [AWE workflow scope](../AweMultitool/docs/ase-shared-model-workflow.md)
-records supported boundaries and limits. Actual Blender and owner-run fidelity
-checks remain open.
+**Verified:** Shared Media Release and **30 focused GLB checks** pass at `763e299`.
+AWE portable Release and **69 affected checks** pass at `8755707`, with no failures
+or skips. New coverage exercises the actual source reader, unchanged original
+geometry/animation, donor identity, request snapshots, borrowed-source lifetime,
+non-model reporting and cancellation. Final portable compilation emitted 26
+existing warnings and no changed-file diagnostics; Shared emitted 97 existing
+warnings. Windows Release passes at `bc128fd`, with 23 existing warnings and no
+new conversion-control diagnostic. Existing ModelsTab diagnostics at lines 1259
+and 1548, Win2D platform warnings and unavailable NuGet vulnerability metadata
+remain visible. No new GUI interaction or publish is claimed.
 
-**Verified portable:** dependency restore and Release builds pass through the
-default 4 GiB gate. The exact lock update adds only Shared Processing/Blender
-project edges. Build01 at `ab66d08` emitted 93 warnings; cleanup `fc06637` passes
-Build02 with 26 existing emitted warnings and no changed-file diagnostic. Both
-scoped runs pass **104 checks**, with **10 explicit private-corpus skips** and
-zero failures. These are scoped results, not a full diagnostic or fixture census.
+Receipts under `TestOutput/archive-waveform-20260914/`:
+`AseConversionMediaBuild01`, `AseConversionMediaTests01`,
+`AseConversionAwtBuild01/02`, `AseConversionAwtTests01/02`,
+`AseConversionGuiBuild01/02`. The first GUI build passed; its two new cancellation
+argument diagnostics are resolved by `bc128fd`. Portable source is unchanged
+since its 69-check run, so those checks were not repeated for the GUI-only cleanup.
+The initial AWE source passed 68 checks; the follow-up adds the production-reader
+check and resolves its new analyzer warnings. Builds/tests are serial, isolated,
+one node and the unchanged 4 GiB admission floor. All jobs are terminal. No
+backups or public operations.
 
-The actual built CLI at `ab66d08` passes JSON inspection (`multitool.mesh-info/1`),
-GLB conversion and an existing-output skip with identical file hash. Direct GLB
-accessor/matrix readback shows original 100-unit coordinates beneath the expected
-0.01 meter/basis root. The writer reports eight dropped rows on that smoke;
-syntax and this coordinate check do not establish lossless or rendered parity.
-Blender 5.1.1 is located during pure inspection planning; it was not launched.
+The previous reader/CLI checkpoint `fc06637` / Shared `63a5447` remains verified:
+104 focused checks passed, ten private-corpus checks skipped, and Windows Release
+compiled. Its CLI JSON/GLB/existing-output smoke was at `ab66d08`; exact receipts
+remain `AseWorkflowRestore01`, `AseWorkflowBuild01/02`, `AseWorkflowTests01/02`,
+`AseWorkflowSmoke01` and `AseWorkflowGuiBuild01`. Blender 5.1.1 was located, not
+launched. These historical receipts are not evidence for the new GUI controls.
 
-Receipts under `TestOutput/archive-waveform-20260914/`: `AseWorkflowRestore01`,
-`AseWorkflowBuild01/02`, `AseWorkflowTests01/02`, `AseWorkflowSmoke01` (including
-binary hash and `glb-readback.json`). Windows Release compilation passes at
-`fc06637` as `AseWorkflowGuiBuild01`: 23 emitted warnings, zero errors and no
-changed-file diagnostics. Existing Win2D AnyCPU reference and unavailable NuGet
-vulnerability-metadata warnings remain visible; this is not a warning-free release
-claim. No new GUI interaction or publish is claimed. All jobs are terminal;
-execution was serial and isolated, with one node and the unchanged 4 GiB gate.
-
-Next implementation is AWE source fidelity and production integration: account
-for the GLB smoke's omitted rows, preserve donor/game texture resolution under
-leases, extend strict admission using actual supported assets, and connect the
-same operation to the model workflow. Those tasks remain part of the existing
-milestones and R1–R24 program, not a new plan. No public operation or backup ran.
+Next: actual Models interaction for direct conversion, including source replacement
+and cancellation; then donor-derived appearance and game texture fidelity, OMT
+registration and richer scene/material/animation integration. The new GUI controls
+currently require a successfully prepared ASE selection. Full native rendering,
+actual Blender round trips, owner-run fidelity and platform/release gates remain
+open. See the [AWE workflow scope](../AweMultitool/docs/ase-shared-model-workflow.md).
+The original six milestones and R1–R24 remain in place.
 
 ## Earlier checkpoint: transmission and source blend preparation
 

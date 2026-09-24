@@ -16,18 +16,19 @@ failure detection and fallback are integration work, not completed by an interfa
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
 **Current AWE model checkpoint:** main-folder branch `migration/foundation-pin`
-at `fc06637`, exact Shared submodule `63a5447`. The direct ASE reader and thin
-`mesh info` / `mesh convert` commands now invoke Shared operations and writers.
-Portable Release passes with no changed-file warnings; 104 selected checks pass
-and 10 private-corpus checks skip. The built CLI at preceding source `ab66d08`
-produces valid JSON and a GLB with the declared coordinate transform; an existing
-output is skipped without changing its hash. Original declaration retention and
-writer fidelity remain distinct: the small GLB smoke reports eight explicit
-dropped rows, so it is not a lossless or rendered-parity gate. Windows Release
-compilation also passes at `fc06637`; no new GUI adoption or interaction is claimed. Units require an
-explicit caller assumption until physical-scale evidence exists. Donors, OMT,
-game-wide texture sources, richer material/animation fidelity and platform/release
-checks remain outstanding. WORKING-STATE names the exact files and receipts.
+at `bc128fd`, exact Shared submodule `763e299`. Native shared conversion options
+are wired into Models and use the same source operation as `mesh convert`, under
+its existing export owner and retained source lease. The ASE reader now resolves
+bounded donor suggestions with exact provenance while preserving original geometry.
+GLB retains compact billboard and normal-provenance metadata; seven original-data
+omissions in the earlier smoke are required exclusions under the approved design.
+Shared Media Release/30 focused checks and AWE portable Release/69 checks pass.
+Windows Release passes at `bc128fd`; actual GUI interaction remains the next
+acceptance step. Existing prepared
+exports stay until parity passes. Derived donor reconstruction, OMT registration,
+game-wide textures, richer fidelity and platform/release checks remain outstanding.
+Units still require an explicit caller assumption. WORKING-STATE names exact files,
+receipts and the earlier built CLI smoke; no milestone is declared complete.
 
 **Earlier main-folder checkpoint:** Shared `90a83f0` and AWE `e33e63a` with that
 exact submodule pin. Shared retains original texture payloads, polygon faces, point

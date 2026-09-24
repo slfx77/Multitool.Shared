@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical runtime `3497dd6` / `19e6033`, real timeline probe `7e403c0`. AWE main clean `0a1f96c`, exact pin `19e6033`: production Levels and layered capture wired to the same composition/timeline. Preceding `2acd92f` passes portable Release and 35/35 checks; latest Windows build timed out before admission. Native interaction/replay and current tests remain pending. All jobs terminal; default 4 GiB, no override. |
+| `foundation` | Shared implementation and AWE migration | Shared source `bfe9683`: absolute seek `917f99a`, bounded reads `5927e81`, G4 colors `0c09488`; 93 Media and 127 Core checks pass. AWE main clean `a55f2af`, exact pin `5927e81`; production `17ae076` passes x64 Release, current portable build and 14 checks pass (3 corpus exclusions). Native interaction/rendered parity remain open. All jobs terminal; default 4 GiB, no override. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,37 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **Verified source checkpoint — September 24:** Shared `bfe9683` includes
+  absolute unknown-duration seeking (`917f99a`) and bounded cancellable source
+  reads (`5927e81`). AWE main is clean at `a55f2af`, exact pin `5927e81`;
+  production source is unchanged from `17ae076`. Granny model/animation/catalog
+  reads use a 512 MiB encoded-file ceiling, original fingerprints and source
+  cancellation. Parsing remains contiguous and separately allocated.
+  Corrected x64 Windows Release passes at `17ae076` (13 warnings, zero errors);
+  portable Release at `a55f2af` and 14 cancellation/layered-capture checks pass,
+  with three corpus checks explicitly excluded. Shared Release and 93 Media
+  plus 127 Core checks pass without skips. The first Media filter missed four
+  namespaces; the second run covered those classes. Build01's malformed platform
+  properties are qualified, not x64 evidence; the local helper is corrected.
+  Warnings and exact receipts are in WORKING-STATE. Actual native interaction,
+  copied-command replay and the presentation probe remain open. All jobs are
+  terminal; serial, one isolated node, default 4 GiB, no override or GUI launch.
+
+- **G4 finite colors: source `0c09488`, scoped checks pass at `bfe9683`.**
+  `ModelGltfVertexColors/Result` admits finite excursions and clips only emitted
+  GLB RGBA before RGB transfer conversion. Degraded storage evidence records
+  visible vertex/component occurrence counts and maximum source-component loss;
+  original source vertices/attribute bytes are unchanged. Clipped input receives
+  Degraded shading with no invented bound. Nonfinite values and unknown spaces
+  remain unsupported (`colors.nonfinite` identifies the former). Existing
+  carriers retain fidelity/provenance, not recoverable raw color arrays. Actual
+  encoded GLB, source-retention, mapped-point and reporting tests pass. This is
+  ready for deliberate reader-adapter adoption; real NIF/corpus and rendered
+  parity remain outstanding. No reader normalization is required. AWE retains
+  its verified `5927e81` pin. No Bethesda source, branch, index or pin moved here;
+  your companion PRI failure remains an open solution-level gate. No public
+  operation, backup, new checkout or payload copy.
 
 - **AWE Levels and capture integration checkpoint: `0a1f96c`, pin `19e6033`.**
   Main checkout is clean. Production Levels now prepares complete Shared scenes

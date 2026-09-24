@@ -25,7 +25,7 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active source work: timeline seeking and bounded Granny input
+## Current checkpoint: timeline seeking, bounded input and GLB colors
 
 Canonical Shared **917f99a** adds absolute-time entry for seekable timelines whose
 aggregate duration is unknown. It uses the existing `PlaybackController`, native
@@ -47,15 +47,17 @@ Granny models, explicitly selected animations and browser classification, with a
 512 MiB limit per encoded file. Folder scans now pass their source token to
 inspection. Existing synchronous parsing checks cancellation at its boundaries;
 parser internals and legacy classification/animation selection remain unchanged.
-Main checkout is now **17ae076**: direct-file and animation-picker inspection
-explicitly retain their independent lifetime rather than inheriting the previous
-preview cancellation token. No other application's pin or source was moved.
+Main checkout is now **a55f2af**, with unchanged production source from
+**17ae076**: direct-file and animation-picker inspection explicitly retain their
+independent lifetime rather than inheriting the previous preview cancellation
+token. The final commit passes the test lifetime into corpus inspection calls.
+No other application's pin or source was moved.
 
 Touched production files: Shared `Core/Playback/PlaybackController`, new
 `PlaybackPositionParser`, common strings, `WinUI/Playback/ExternalPlaybackTransport`
 and `Media/IO/SourceFileRead`; AWE `GrannyModelLoader` and `ModelsTab.xaml.cs`.
 New focused coverage: 33 parser cases, five controller cases, 23 bounded-read cases
-and one AWE cancellation case. They are committed but not yet executed.
+and one AWE cancellation case. These pass in the scoped runs below.
 `TimelineBoundedGuiBuild01` compiled **4d00a78 / 5927e81** with 35 warnings and
 zero errors, but did not establish the requested x64 configuration. The local
 runner unwrapped a single-item PowerShell array before appending platform
@@ -64,17 +66,52 @@ and `qualification.txt` preserve that finding. The helper now retains an array.
 `TimelineBoundedGuiBuild02` passed against **17ae076 / 5927e81** with corrected
 x64 properties, locked restore, one isolated node and the default 4 GiB floor:
 13 warnings, zero errors, clean consumer before/after. No override. This compiles
-the current Levels timeline and seek UI; actual GUI interaction is still pending. Older GUI/gallery runs using this helper require the same platform
-qualification; a GUI build label alone does not prove explicit x64.
+the current Levels timeline and seek UI; actual GUI interaction is still pending.
+Older GUI/gallery runs using this helper require the same platform qualification;
+a GUI build label alone does not prove explicit x64.
 
 Bethesda's latest G4 census supplies actual finite out-of-range primary colors
-from FO3/FNV NIF inputs. Raw reader values must remain unchanged. Foundation committed the Shared
-GLB follow-up at **0c09488** in `ModelGltfVertexColors/Result`, `ModelGltfVertexShading` and
+from FO3/FNV NIF inputs. Raw reader values remain unchanged. Foundation committed
+Shared GLB handling at **0c09488** in `ModelGltfVertexColors/Result`,
+`ModelGltfVertexShading` and
 focused Media tests: clamp emitted colors only, explicitly report Degraded
 storage and unmeasured shading, preserve the source. Original color arrays are
-not recoverable from existing GLB fidelity carriers. Focused color/writer and bounded-read execution is next. The peer also reports a whole-solution x64
-PRI merge failure for companion apps; per-project builds pass. This remains a
+not recoverable from existing GLB fidelity carriers. Focused tests pass, including
+an actual encoded GLB and retained-input assertions; real NIF/rendered parity
+remains open. Nonfinite input retains unsupported behavior with the more specific
+`colors.nonfinite` reason; finite clipping uses `colors.unit-range-clipped`.
+The peer also reports a whole-solution x64 PRI merge failure for companion apps;
+per-project builds pass. This remains a
 solution/package acceptance gap, not a change made by this foundation checkpoint.
+
+## Latest execution — September 24, 2026
+
+All receipts are in `TestOutput/archive-waveform-20260914/`. Each build/test ran
+serially through the maintained coordinator with one isolated build node, locked
+restore and the default 4 GiB admission floor. All jobs are terminal. No memory
+override, GUI launch, backup, payload copy or public operation occurred.
+
+| Receipt | Committed source | Result |
+| --- | --- | --- |
+| `TimelineBoundedGuiBuild02` | AWE `17ae076` / Shared `5927e81` | x64 Windows Release passes; 13 warnings, zero errors. |
+| `BoundedColorsMediaBuild01`, `BoundedColorsMediaTests01/02` | Shared `bfe9683` | Release passes; 89 warnings, zero errors. **93 tests pass**, no skips. |
+| `AbsoluteTimelineCoreBuild01/Tests01` | Shared `bfe9683` | Release passes; 22 warnings, zero errors. **127 tests pass**, no skips. |
+| `GrannyTimelineAweBuild01/Tests01` | AWE `a55f2af` / Shared `5927e81` | Portable Release passes; 24 warnings, zero errors. **14 tests pass**, three corpus checks explicitly filtered out. |
+
+Media Tests01 exercised 41 bounded-read/fingerprint/writer cases. Four other
+requested class names had an incorrect namespace and did not match; Tests02 used
+the actual namespaces and ran their 52 color/report/shading/carrier cases. No
+unmatched class is counted as verified. Core covers controller replacement and
+cancellation, the timestamp parser, independent timelines and layered/legacy
+capture states. AWE covers bounded-reader cancellation and capture admission,
+including all copied layer identities. Existing analyzer warnings remain quality
+work; none appeared in the newly changed runtime/test files in these Shared builds.
+
+Next acceptance: exercise actual Levels timeline transport and copied capture
+replay, build/run `SceneViewProbeTimeline`, and validate G4 through the real NIF
+reader and rendered output. The three excluded Granny corpus checks, WinUI/native
+clock tests and cross-platform/release gates remain open. The entire six-milestone
+program remains active; these scoped checks do not establish full migration.
 
 ## Previous source checkpoint: concurrent level animation and capture
 
@@ -116,8 +153,9 @@ Committed implementation and current acceptance:
   this preparation and its exact timeline, retaining camera, map and source
   ownership. Layered `--view-state` capture reconstructs the same composition;
   original v1/default capture uses its existing source path. Scenario/sky status
-  survives; missing layered clip identities fail before rendering. Native consumer
-  build, real interaction and copied-command replay are still unverified.
+  survives; missing layered clip identities fail before rendering. The subsequent
+  Windows consumer build and portable admission checks pass above; real interaction
+  and copied-command replay remain unverified.
 
 `SceneTimelineCoreBuild01` at **3497dd6** timed out at admission without starting
 the compiler or any tests. The 4 GiB default remained in force. After memory
@@ -131,15 +169,15 @@ waited for admission, then ran; they did not time out. The subsequent Windows
 admission gate. No Windows compilation or GUI execution occurred. All foundation
 jobs are terminal; there was no override or repeated admission retry.
 
-Next: finish the Windows consumer build, run current-source layered admission
-checks, and exercise Levels/capture using the built payload. Shared Core/WinUI/
-native timeline checks also remain queued. `SceneViewProbeTimeline` now extends
+The later Windows build and Core/layered admission checks pass above. Next,
+exercise Levels/capture using the built payload. WinUI/native timeline checks
+remain queued. `SceneViewProbeTimeline` now extends
 the actual presentation probe with valid independent clips, retained-pose checks,
 playback, capture, departure and replacement. It has not been built or run;
 portable surface tests cannot substitute for it. Full migration, encoding-3
 decoding, broader level corpus fidelity and release readiness remain open.
 
-## Latest completed execution — September 24, 2026
+## Earlier Levels composition execution — September 24, 2026
 
 Receipts are under `TestOutput/archive-waveform-20260914/`. All jobs used the
 maintained coordinator, one node, isolated builds and the default 4 GiB floor.

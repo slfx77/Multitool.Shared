@@ -15,19 +15,21 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** **17ae076**, exact Shared pin **5927e81**, in the main
-checkout. Granny model/animation reads and browser inspection now use the bounded,
-cancellable Shared reader; the catalog passes its source token. Shared absolute-time
-entry makes unknown-duration independent timelines seekable through the existing
-controller. Production Levels and layered capture remain integrated from
-**0a1f96c**. `TimelineBoundedGuiBuild01` compiled but used malformed platform
-properties, so it does not prove x64. The corrected `TimelineBoundedGuiBuild02`
-passes on the current source: x64 Release, 13 warnings, zero errors. New parser, controller, bounded-read and
-AWE cancellation checks have not yet run. The earlier
-**2acd92f / 19e6033** portable Release and **35/35** composition checks remain valid
-for that source. The prior Windows attempt timed out before compilation. Native
-interaction/replay and the real Shared timeline probe **7e403c0** remain pending.
-Exact files and results are in [WORKING-STATE](../WORKING-STATE.md).
+**Current AWE source:** **a55f2af**, exact Shared pin **5927e81**, clean in the
+main checkout. Production code is unchanged from **17ae076**; the last commit
+only propagates test cancellation. Granny inputs and catalog inspection use
+bounded, cancellable Shared reads. Unknown-duration timelines have absolute-time
+entry through the existing controller. Production Levels and layered capture
+retain the **0a1f96c** integration. Corrected `TimelineBoundedGuiBuild02` passes
+x64 Release at **17ae076 / 5927e81** (13 warnings, zero errors). Portable Release
+at **a55f2af / 5927e81** passes; 14 Granny cancellation/capture admission checks
+pass, with three corpus checks explicitly excluded. Canonical Shared **bfe9683**
+passes 93 source-read/color/writer checks and 127 playback/timeline/capture checks,
+including G4 finite color handling at **0c09488**. G4 remains unadopted in AWE's
+pin. Actual native interaction/replay, the real presentation probe **7e403c0**,
+NIF/rendered color parity and full migration remain open. The earlier malformed
+platform-property run remains qualified, not counted as x64 evidence. Exact files,
+receipts, warnings and next checks are in [WORKING-STATE](../WORKING-STATE.md).
 
 **Earlier GAM/Granny build/test source:** **6f2d9db**, exact Shared **71ad042**.
 The GAM parser now shares bounded span/stream logic across Levels, Scripts and

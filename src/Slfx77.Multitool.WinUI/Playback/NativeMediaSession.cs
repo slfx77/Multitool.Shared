@@ -197,6 +197,12 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <summary>The current independent waveform failure, kept separate from native playback availability.</summary>
     public Exception? WaveformFailure => _waveform?.Failure;
 
+    /// <summary>Whether the current waveform job finished its source cleanup and optional cache write.</summary>
+    public bool IsWaveformPreparationComplete => _waveform?.Completion.IsCompleted == true;
+
+    /// <summary>Why optional waveform persistence was unavailable, separately from decoding and playback failures.</summary>
+    public string? WaveformCacheUnavailableReason => _waveform?.CacheUnavailableReason;
+
     /// <summary>Reports unrecovered native or fallback failures with their structured error and retained cleanup diagnostics.</summary>
     /// <remarks>The existing Failed text event follows this event. Successful codec fallback is not a terminal failure.</remarks>
     public event EventHandler<Exception>? FailureReported;

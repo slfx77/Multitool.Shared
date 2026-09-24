@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -37,7 +38,11 @@ internal static class MfPcmAnalysisIdentity
         cancellationToken.ThrowIfCancellationRequested();
         try
         {
-            if (!IsSelfContained(input, track.CodecSubtype)) return null;
+            if (!IsSelfContained(input, track.CodecSubtype))
+            {
+                _ = Decline($"self-contained container not admitted; subtype={track.CodecSubtype:D}");
+                return null;
+            }
             var modules = new List<(string Role, string Path, byte[] Headers, uint MethodOffset)>();
             using (new MfComApartment())
                 if (!Capture(source, reader, track, modules)) return null;
@@ -53,10 +58,18 @@ internal static class MfPcmAnalysisIdentity
                     64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
                 var length = file.Length;
                 total = checked(total + length);
-                if (length < module.Headers.Length || length > MaximumModuleBytes || total > MaximumTotalBytes) return null;
+                if (length < module.Headers.Length || length > MaximumModuleBytes || total > MaximumTotalBytes)
+                {
+                    _ = Decline(FormattableString.Invariant($"module size bound; module={Path.GetFileName(module.Path)}; bytes={length}; total={total}"));
+                    return null;
+                }
                 var headers = new byte[module.Headers.Length];
                 await file.ReadExactlyAsync(headers, cancellationToken).ConfigureAwait(false);
-                if (!headers.AsSpan().SequenceEqual(module.Headers)) return null;
+                if (!headers.AsSpan().SequenceEqual(module.Headers))
+                {
+                    _ = Decline($"loaded/file PE header mismatch; module={Path.GetFileName(module.Path)}");
+                    return null;
+                }
                 file.Position = 0;
                 hashes.Add(module.Path, await SHA256.HashDataAsync(file, cancellationToken).ConfigureAwait(false));
             }
@@ -86,6 +99,7 @@ internal static class MfPcmAnalysisIdentity
             NotSupportedException or NotImplementedException or InvalidCastException)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            _ = Decline(FormattableString.Invariant($"identity inspection failed; type={error.GetType().Name}; HRESULT=0x{error.HResult:X8}"));
             return null;
         }
     }
@@ -97,8 +111,9 @@ internal static class MfPcmAnalysisIdentity
     {
         Span<byte> header = stackalloc byte[12];
         if (RandomAccess.Read(input.SafeFileHandle, header, 0) != header.Length) return false;
-        if (subtype == Pcm || subtype == MfNative.FloatSubtype)
-            return header[..4].SequenceEqual("RIFF"u8) && header[8..].SequenceEqual("WAVE"u8);
+        if (header[..4].SequenceEqual("RIFF"u8) && header[8..].SequenceEqual("WAVE"u8))
+            return subtype == Pcm || subtype == MfNative.FloatSubtype || subtype == Mp3 || subtype == Aac;
+        if (subtype == Pcm || subtype == MfNative.FloatSubtype) return false;
         if (header[..3].SequenceEqual("ID3"u8))
         {
             if (header[3] is < 2 or > 4 || ((header[6] | header[7] | header[8] | header[9]) & 0x80) != 0) return false;
@@ -118,10 +133,11 @@ internal static class MfPcmAnalysisIdentity
         List<(string Role, string Path, byte[] Headers, uint MethodOffset)> modules)
     {
         if (track.CodecSubtype != Pcm && track.CodecSubtype != MfNative.FloatSubtype &&
-            track.CodecSubtype != Aac && track.CodecSubtype != Mp3) return false;
+            track.CodecSubtype != Aac && track.CodecSubtype != Mp3) return Decline($"codec subtype not admitted; subtype={track.CodecSubtype:D}");
         if (!AddPair(source, 9, 10, "source-start-stop", modules, out var sourceName) ||
-            sourceName is not ("mf.dll" or "mfsrcsnk.dll" or "mfmp4srcsnk.dll" or "mfmpeg2srcsnk.dll")) return false;
-        if (!AddPair(reader, 9, 10, "reader-read-flush", modules, out var readerName) || readerName != "mfreadwrite.dll") return false;
+            sourceName is not ("mf.dll" or "mfsrcsnk.dll" or "mfmp4srcsnk.dll" or "mfmpeg2srcsnk.dll")) return Decline("source module not admitted");
+        if (!AddPair(reader, 9, 10, "reader-read-flush", modules, out var readerName) || readerName != "mfreadwrite.dll")
+            return Decline("reader module not admitted");
 
         var extended = MfNative.ExtendedSourceReader(reader);
         try
@@ -131,27 +147,28 @@ internal static class MfPcmAnalysisIdentity
                 var transform = MfNative.ReaderTransform(extended, (uint)track.SourceStreamIndex, index, out var category);
                 if (transform == 0)
                 {
-                    if (index == 0 && (track.CodecSubtype == Aac || track.CodecSubtype == Mp3)) return false;
+                    if (index == 0 && (track.CodecSubtype == Aac || track.CodecSubtype == Mp3)) return Decline("compressed source has no identified decoder transform");
                     return AddPipelineModules(modules);
                 }
                 try
                 {
                     if (index == MaximumTransforms || !AddPair(transform, 24, 25,
-                        FormattableString.Invariant($"transform:{index}:{category:D}"), modules, out var name)) return false;
+                        FormattableString.Invariant($"transform:{index}:{category:D}"), modules, out var name))
+                        return Decline(FormattableString.Invariant($"transform bound or direct-module evidence failed; index={index}"));
                     if (index == 0 && track.CodecSubtype == Aac)
                     {
-                        if (category != AudioDecoder || name != "msauddecmft.dll") return false;
+                        if (category != AudioDecoder || name != "msauddecmft.dll") return Decline("AAC decoder category/module not admitted");
                     }
                     else if (index == 0 && track.CodecSubtype == Mp3)
                     {
-                        if (category != AudioDecoder || name != "mp3dmod.dll") return false;
+                        if (category != AudioDecoder || name != "mp3dmod.dll") return Decline("MP3 decoder category/module not admitted");
                     }
                     else if ((category != AudioEffect && category != AudioDecoder) ||
-                        name is not ("resampledmo.dll" or "mfaudiocnv.dll")) return false;
+                        name is not ("resampledmo.dll" or "mfaudiocnv.dll")) return Decline("PCM converter category/module not admitted");
                 }
                 finally { MfNative.Release(transform); }
             }
-            return false;
+            return Decline("transform chain exceeded its admission bound");
         }
         finally { MfNative.Release(extended); }
     }
@@ -163,8 +180,11 @@ internal static class MfPcmAnalysisIdentity
         name = string.Empty;
         var first = MfNative.MethodModule(instance, firstSlot);
         var second = MfNative.MethodModule(instance, secondSlot);
+        ObserveModule(role + ":0", first);
+        ObserveModule(role + ":1", second);
         if (first is not { } a || second is not { } b || !IsSystemPath(a.Path) ||
-            !StringComparer.OrdinalIgnoreCase.Equals(a.Path, b.Path) || !a.Headers.AsSpan().SequenceEqual(b.Headers)) return false;
+            !StringComparer.OrdinalIgnoreCase.Equals(a.Path, b.Path) || !a.Headers.AsSpan().SequenceEqual(b.Headers))
+            return Decline("direct system-module pair unavailable or inconsistent; role=" + role);
         modules.Add((role + ":0", a.Path, a.Headers, a.MethodOffset));
         modules.Add((role + ":1", b.Path, b.Headers, b.MethodOffset));
         name = Path.GetFileName(a.Path).ToLowerInvariant();
@@ -177,12 +197,13 @@ internal static class MfPcmAnalysisIdentity
         foreach (var name in new[] { "mfplat.dll", "mfreadwrite.dll", "mf.dll", "mfcore.dll", "mfaudiocnv.dll", "resampledmo.dll" })
         {
             var loaded = MfNative.LoadedModule(name);
+            ObserveModule("pipeline:" + name, loaded);
             if (loaded is not { } module)
             {
-                if (name is "mfplat.dll" or "mfreadwrite.dll") return false;
+                if (name is "mfplat.dll" or "mfreadwrite.dll") return Decline("required pipeline module unavailable; module=" + name);
                 continue;
             }
-            if (!IsSystemPath(module.Path)) return false;
+            if (!IsSystemPath(module.Path)) return Decline("pipeline module is outside the system directory; module=" + name);
             modules.Add(("pipeline:" + name, module.Path, module.Headers, 0));
         }
         return true;
@@ -191,4 +212,19 @@ internal static class MfPcmAnalysisIdentity
     /// <summary>Admits only the process's Windows system directory, rejecting codec packages and local DLL shadows.</summary>
     private static bool IsSystemPath(string path) =>
         StringComparer.OrdinalIgnoreCase.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), Environment.SystemDirectory);
+
+    /// <summary>Records a concise cache-admission reason without converting unknown identity into a playback error.</summary>
+    private static bool Decline(string reason)
+    {
+        Trace.WriteLine("[NativePcmIdentity] declined: " + reason);
+        return false;
+    }
+
+    /// <summary>Records bounded module names, roles and method offsets; source paths and audio samples are omitted.</summary>
+    private static void ObserveModule(string role, (string Path, byte[] Headers, uint MethodOffset)? evidence)
+    {
+        Trace.WriteLine(evidence is { } module
+            ? FormattableString.Invariant($"[NativePcmIdentity] {role}={Path.GetFileName(module.Path)}+0x{module.MethodOffset:X}; headers={module.Headers.Length}")
+            : "[NativePcmIdentity] " + role + "=unavailable");
+    }
 }

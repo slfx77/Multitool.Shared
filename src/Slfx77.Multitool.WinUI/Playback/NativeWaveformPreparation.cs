@@ -38,6 +38,9 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
     /// <summary>True after a verified persistent hit, false after cache admission/miss, or null while lookup is pending.</summary>
     internal bool? CacheHit { get; private set; }
 
+    /// <summary>Optional persistence-admission failure, without changing waveform or playback availability.</summary>
+    internal string? CacheUnavailableReason { get; private set; }
+
     /// <summary>Cancels pending publication and drains even a decoder that ignores cooperative cancellation.</summary>
     public ValueTask DisposeAsync() => _job.DisposeAsync();
 
@@ -55,9 +58,11 @@ internal sealed class NativeWaveformPreparation : IAsyncDisposable
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
                 {
                     cacheRequest = null;
+                    CacheUnavailableReason = error.Message;
                 }
             }
             var cached = cacheRequest is null ? null : await cacheRequest.OpenAsync(token).ConfigureAwait(false);
+            CacheUnavailableReason ??= cacheRequest?.LastError;
             if (cached?.TryRead(token) is { } hit)
             {
                 // Identity may require native negotiation; even a cache hit drains that source before publishing.

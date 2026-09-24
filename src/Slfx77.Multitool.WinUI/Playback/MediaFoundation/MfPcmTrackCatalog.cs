@@ -45,6 +45,7 @@ internal static class MfPcmTrackCatalog
     /// <summary>Uses the current source type, or its sole offered type when the source has not selected one yet.</summary>
     /// <remarks>IMFMediaTypeHandler.GetCurrentMediaType documents MF_E_NOT_INITIALIZED when no type is set.
     /// The offered-type fallback does not select a format or infer a preferred index among alternatives.</remarks>
+    /// <param name="handler">The live source descriptor's borrowed media type handler.</param>
     /// <returns>An owned IMFMediaType. The caller retains responsibility for releasing it.</returns>
     /// <exception cref="NotSupportedException">An uninitialized source has no unique offered type.</exception>
     private static nint ReadOriginalType(nint handler)

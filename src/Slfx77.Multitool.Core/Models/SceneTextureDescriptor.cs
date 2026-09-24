@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Retains immutable source texture declarations without decoding, converting or filling unknown values.</summary>
@@ -122,7 +124,7 @@ public sealed class SceneTextureDescriptor
     /// <returns>An immutable snapshot retaining source row identities and gaps.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The producer supplies more than the supported number of rows.</exception>
     /// <exception cref="ArgumentException">A row is null, repeats or precedes an earlier index, contradicts the base dimensions, or increases a known dimension.</exception>
-    private static IReadOnlyList<SceneTextureMip> CopyMipLevels(IEnumerable<SceneTextureMip>? mipLevels,
+    private static ReadOnlyCollection<SceneTextureMip> CopyMipLevels(IEnumerable<SceneTextureMip>? mipLevels,
         int? width, int? height, int? depth)
     {
         var result = new List<SceneTextureMip>(MaximumMipLevels);

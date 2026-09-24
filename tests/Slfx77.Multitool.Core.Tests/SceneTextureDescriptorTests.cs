@@ -6,6 +6,7 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks exact texture metadata, aggregate mip declarations and bounded ownership without invoking a decoder.</summary>
 public sealed class SceneTextureDescriptorTests
 {
+    private static readonly int[] ExpectedMipIndices = [0, 3, 5, 7];
     /// <summary>Unknown declarations do not acquire a 2D layout, RGB interpretation, opacity, missing mip or linear color space.</summary>
     [Fact]
     public void UnknownFieldsRemainExplicitWithoutInferredTextureProperties()
@@ -80,7 +81,7 @@ public sealed class SceneTextureDescriptorTests
         var descriptor = new SceneTextureDescriptor(71, 53, 9, mipLevels: source);
         var authored = source[0];
         source.Clear();
-        Assert.Equal(new[] { 0, 3, 5, 7 }, descriptor.MipLevels.Select(row => row.Level).ToArray());
+        Assert.Equal(ExpectedMipIndices, descriptor.MipLevels.Select(row => row.Level).ToArray());
         Assert.Same(authored, descriptor.MipLevels[0]);
         Assert.Equal(SceneTextureMipPresence.Missing, descriptor.MipLevels[1].Presence);
         Assert.Null(descriptor.MipLevels[1].Depth);

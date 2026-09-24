@@ -6,6 +6,7 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks exact source-image ownership, declared conversions and the structural/legacy interpretation boundary.</summary>
 public sealed class SceneImageSourceTests
 {
+    private static readonly int[] RepeatedInputIndices = [0, 0];
     private static readonly byte[] Png = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGZkAAAAASUVORK5CYII=");
 
@@ -34,6 +35,8 @@ public sealed class SceneImageSourceTests
         Assert.Equal(SceneImageOrigin.PlatformCompanion, source.Origin);
         Assert.Equal(SceneTextureChannels.Rg, source.Descriptor.Channels);
         Assert.Equal("tiled", source.Descriptor.Layout);
+        Assert.NotNull(source.StandardPayload);
+        Assert.NotNull(source.Original);
         Assert.Equal("linear", source.StandardPayload.Descriptor.Layout);
         Assert.NotEqual(source.Original.Sha256, source.StandardPayload.Payload.Sha256);
     }
@@ -121,7 +124,7 @@ public sealed class SceneImageSourceTests
         inputs[0] = 999;
         var document = Document(SourceImage("PNG"), derived, SourceImage("PNG", new SceneImageDerivation("next", [1])));
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        Assert.Equal(new[] { 0, 0 }, derived.Source!.Derivation!.InputImageIndices);
+        Assert.Equal(RepeatedInputIndices, derived.Source!.Derivation!.InputImageIndices);
         Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(
             Document(SourceImage("PNG", new SceneImageDerivation("stale", [1]))), TestContext.Current.CancellationToken));
         Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(

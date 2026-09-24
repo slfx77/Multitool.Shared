@@ -124,9 +124,10 @@ public sealed class ModelGltfImageTests
     public async Task Bc5WithoutDisplayRuleRetainsRawChannelsAndReportsOmittedMips()
     {
         var dds = Bc5(128, 64);
-        Write(dds, 28, 4); // Only level zero exists; later declarations must not become fabricated pixels.
+        Write(dds, 28, 3); // A 4-by-4 image can declare 4-by-4, 2-by-2 and 1-by-1 levels; only level zero is present.
         var image = Original("DDS", dds, new SceneTextureDescriptor(4, 4));
         var plan = ModelGltfImages.Plan(image, 4, TestContext.Current.CancellationToken);
+        Assert.True(plan.IsSupported, plan.Description);
         Assert.Null(Feature(plan.Fidelity, "pixels").Outcome);
 
         var result = ModelGltfImages.Apply(plan, plan.RequiredWorkingBytes, TestContext.Current.CancellationToken);

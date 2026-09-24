@@ -229,10 +229,10 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
             { SourceProvenance = new("models/example.nif", new string('a', 64)) };
     }
 
-    /// <summary>Returns the existing independently encoded one-pixel fixture used by shared exporter tests.</summary>
+    /// <summary>Returns an independently encoded one-pixel PNG with verified chunk CRCs and zlib checksum.</summary>
     /// <returns>A complete valid RGBA8 PNG whose bytes should survive ordinary writer publication.</returns>
     private static byte[] Png() => Convert.FromBase64String(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==");
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==");
 
     /// <summary>Corrupts only compressed pixel data while preserving complete PNG structure and recomputing its chunk CRC.</summary>
     /// <returns>A metadata-admissible PNG whose zeroed IDAT cannot decode as zlib.</returns>

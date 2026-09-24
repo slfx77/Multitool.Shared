@@ -263,7 +263,7 @@ internal static class ModelGltfCarriers
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (member >= source.Nodes.Count) throw new ArgumentException("A layer member is outside the source document.", nameof(source));
-                members.Add(member);
+                members.Add(JsonValue.Create(member));
             }
             layers.Add(new JsonObject
             {
@@ -288,7 +288,7 @@ internal static class ModelGltfCarriers
         foreach (var id in plan.Selection.Ids)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            ids.Add(id);
+            ids.Add(JsonValue.Create(id));
         }
         var scenes = new JsonArray();
         for (var index = 0; index < plan.Scenes.Count; index++)
@@ -299,13 +299,13 @@ internal static class ModelGltfCarriers
             foreach (var id in scene.SelectedLayerIds)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                selected.Add(id);
+                selected.Add(JsonValue.Create(id));
             }
             var roots = new JsonArray();
             foreach (var root in scene.RootNodeIndices)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                roots.Add(root);
+                roots.Add(JsonValue.Create(root));
             }
             scenes.Add(new JsonObject
             {

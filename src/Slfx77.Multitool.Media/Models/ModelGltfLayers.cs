@@ -384,7 +384,7 @@ internal static class ModelGltfLayers
             token.ThrowIfCancellationRequested();
             var layer = document.LayerSets[index];
             rows.Add(new(target, "layers/source/" + index, ModelFidelityOutcome.Metadata, "layers.source-declaration",
-                "Source layer ID " + JsonSerializer.Serialize(layer.Id) + "; defaultOn=" + (layer.DefaultOn ? "true" : "false") +
+                "Source layer ID \"" + JsonEncodedText.Encode(layer.Id).ToString() + "\"; defaultOn=" + (layer.DefaultOn ? "true" : "false") +
                 ". Exact membership, label, source kind, and exclusive-group identity remain in the source-bound plan for writer metadata."));
         }
         return rows.AsReadOnly();

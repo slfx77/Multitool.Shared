@@ -24,9 +24,9 @@ internal static class ModelGltfVertexColors
     /// <exception cref="ArgumentNullException">The primitive is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A fidelity identity index is negative.</exception>
     /// <exception cref="OperationCanceledException">Planning is canceled.</exception>
-    /// <remarks>Only explicit vertex or point mappings are interpreted. Unknown space and out-of-range samples
-    /// return limitations instead of guessing, clamping or claiming exact fidelity. Metadata planning reads raw
-    /// components but performs no image decoding or proportional output allocation.</remarks>
+    /// <remarks>Only explicit vertex or point mappings are interpreted. Unknown space and nonfinite samples
+    /// remain unsupported. Finite out-of-range components require output clipping with explicit degraded evidence;
+    /// original source values remain unchanged. Planning performs no image decoding or proportional output allocation.</remarks>
     internal static ModelGltfVertexColorResult Plan(ScenePrimitive primitive, int meshIndex, int primitiveIndex,
         CancellationToken cancellationToken = default)
     {
@@ -53,21 +53,43 @@ internal static class ModelGltfVertexColors
             return Unsupported(index, target, "colors.space-unknown", "The primary color stream has no declared transfer function; linear or sRGB interpretation cannot be inferred.");
         if ((long)primitive.Vertices.Count * 16 > MaximumColorBytes)
             return Unsupported(index, target, "colors.output-budget", "The primary color output exceeds its 256 MiB per-primitive color-array budget.");
+        var clippedVertices = 0;
+        long clippedComponents = 0;
+        double maximumChange = 0;
         for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var color = ReadSourceColor(primitive, vertex);
-            if (!UnitColor(color))
-                return Unsupported(index, target, "colors.out-of-range", "A visible primary color component is non-finite or outside [0,1]; no clamping is performed.");
+            if (!FiniteColor(color))
+                return Unsupported(index, target, "colors.nonfinite", "A visible primary color component is nonfinite; no replacement value is invented.");
+            var clipped = Vector4.Clamp(color, Vector4.Zero, Vector4.One);
+            var changed = CountChangedComponents(color, clipped);
+            if (changed == 0) continue;
+            clippedVertices++;
+            clippedComponents += changed;
+            maximumChange = Math.Max(maximumChange, MaximumComponentChange(color, clipped));
         }
         cancellationToken.ThrowIfCancellationRequested();
         var description = FormattableString.Invariant($"Attribute {index}, {stream.Domain} domain, {stream.ComponentType}, {stream.ColorSpace} space ({stream.ColorSpaceProvenance} provenance). ") +
             (stream.ColorSpace == SceneColorSpace.Srgb
                 ? "RGB uses the sRGB EOTF and float32 storage; alpha is unchanged. Integer normalization and float32 rounding are explicit representation conversions."
                 : "Declared linear RGB and unchanged alpha use float32 storage; normalized integers are converted without interpreting them as sRGB.");
-        var storage = new ModelFidelityRow(target, StorageFeatureId, ModelFidelityOutcome.Converted,
-            stream.ColorSpace == SceneColorSpace.Srgb ? "colors.srgb-float32" : "colors.linear-float32", description);
-        return new(index, null, SceneColorEncoding.FloatingPoint, null, storage, PendingShading(target));
+        ModelFidelityRow storage;
+        if (clippedComponents > 0)
+        {
+            description = FormattableString.Invariant($"Attribute {index}, {stream.Domain} domain, {stream.ComponentType}, {stream.ColorSpace} space ({stream.ColorSpaceProvenance} provenance). ") +
+                FormattableString.Invariant($"Output RGBA is clipped to [0,1] before RGB transfer conversion: {clippedComponents} component occurrences across {clippedVertices} visible vertices; maximum absolute source-component change {maximumChange:R}. ") +
+                "Counts include repeated point tuples once per visible vertex. " +
+                (stream.ColorSpace == SceneColorSpace.Srgb ? "Clipped RGB then uses the sRGB EOTF; alpha has no transfer conversion. " : "Clipped linear RGB and alpha use float32 storage. ") +
+                "Original source vertices and attribute bytes remain unchanged in the input document; their raw layout and unclipped values are not preserved by GLB COLOR_0. This is storage loss, not a rendering-equivalence bound.";
+            storage = new(target, StorageFeatureId, ModelFidelityOutcome.Degraded, "colors.unit-range-clipped", description,
+                new("normalized source RGBA clipping", "source-component", 0, maximumChange));
+        }
+        else
+            storage = new(target, StorageFeatureId, ModelFidelityOutcome.Converted,
+                stream.ColorSpace == SceneColorSpace.Srgb ? "colors.srgb-float32" : "colors.linear-float32", description);
+        return new(index, null, SceneColorEncoding.FloatingPoint, null, storage, PendingShading(target),
+            clippedVertices, clippedComponents, maximumChange);
     }
 
     /// <summary>Produces owned vertex-major linear FLOAT colors from an admitted explicitly selected source stream.</summary>
@@ -92,13 +114,14 @@ internal static class ModelGltfVertexColors
         for (var vertex = 0; vertex < colors.Length; vertex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var color = ReadSourceColor(primitive, vertex);
+            var color = Vector4.Clamp(ReadSourceColor(primitive, vertex), Vector4.Zero, Vector4.One);
             colors[vertex] = stream.ColorSpace == SceneColorSpace.Srgb
                 ? new Vector4(ToLinear(color.X), ToLinear(color.Y), ToLinear(color.Z), color.W)
                 : color;
         }
         cancellationToken.ThrowIfCancellationRequested();
-        return new(index, colors, plan.ColorEncoding, null, plan.StorageFidelity, plan.ShadingFidelity);
+        return new(index, colors, plan.ColorEncoding, null, plan.StorageFidelity, plan.ShadingFidelity,
+            plan.ClippedVertexCount, plan.ClippedComponentCount, plan.MaximumSourceComponentChange);
     }
 
     /// <summary>Builds an explicit storage limitation while preserving separate unresolved shading evidence.</summary>
@@ -123,7 +146,7 @@ internal static class ModelGltfVertexColors
     /// <param name="vertex">An in-range visible vertex ordinal, independent of its source point identity.</param>
     /// <returns>The same normalized source-space RGBA values consumed by FLOAT color emission.</returns>
     /// <exception cref="InvalidOperationException">No primary source stream was selected.</exception>
-    /// <remarks>This internal reader requires admitted storage and ranges; it never substitutes legacy vertex colors.</remarks>
+    /// <remarks>This internal reader requires admitted storage and tuple mappings; it neither clips values nor substitutes legacy colors.</remarks>
     internal static Vector4 ReadSourceColor(ScenePrimitive primitive, int vertex)
     {
         var index = primitive.PrimaryColorAttributeIndex ?? throw new InvalidOperationException("No primary color stream was selected.");
@@ -164,12 +187,27 @@ internal static class ModelGltfVertexColors
         _ => throw new InvalidDataException("The primary color scalar type was not admitted.")
     };
 
-    /// <summary>Checks glTF's finite unit-range component requirement without clamping source values.</summary>
+    /// <summary>Rejects nonfinite source values before output clipping or transfer conversion.</summary>
     /// <param name="color">The normalized source-space tuple.</param>
-    /// <returns>True when every RGBA component is finite and within [0,1].</returns>
-    private static bool UnitColor(Vector4 color) =>
-        float.IsFinite(color.X) && color.X is >= 0 and <= 1 && float.IsFinite(color.Y) && color.Y is >= 0 and <= 1 &&
-        float.IsFinite(color.Z) && color.Z is >= 0 and <= 1 && float.IsFinite(color.W) && color.W is >= 0 and <= 1;
+    /// <returns>True when every RGBA component is finite.</returns>
+    private static bool FiniteColor(Vector4 color) =>
+        float.IsFinite(color.X) && float.IsFinite(color.Y) && float.IsFinite(color.Z) && float.IsFinite(color.W);
+
+    /// <summary>Counts component occurrences changed by unit-range clipping of one visible vertex.</summary>
+    /// <param name="source">The finite normalized source tuple.</param>
+    /// <param name="clipped">Its unit-range output tuple before RGB transfer conversion.</param>
+    /// <returns>The number of changed RGBA components, from zero through four.</returns>
+    private static int CountChangedComponents(Vector4 source, Vector4 clipped) =>
+        (source.X != clipped.X ? 1 : 0) + (source.Y != clipped.Y ? 1 : 0) +
+        (source.Z != clipped.Z ? 1 : 0) + (source.W != clipped.W ? 1 : 0);
+
+    /// <summary>Measures clipping in source-component units using double arithmetic for all finite float32 inputs.</summary>
+    /// <param name="source">The finite normalized source tuple.</param>
+    /// <param name="clipped">Its unit-range output tuple before RGB transfer conversion.</param>
+    /// <returns>The maximum absolute RGBA component change, excluding shading and transfer-function errors.</returns>
+    private static double MaximumComponentChange(Vector4 source, Vector4 clipped) =>
+        Math.Max(Math.Max(Math.Abs((double)source.X - clipped.X), Math.Abs((double)source.Y - clipped.Y)),
+            Math.Max(Math.Abs((double)source.Z - clipped.Z), Math.Abs((double)source.W - clipped.W)));
 
     /// <summary>Applies the standard sRGB electro-optical transfer function to one admitted unit-range color sample.</summary>
     /// <param name="sample">The normalized source sRGB component; alpha never passes through this function.</param>

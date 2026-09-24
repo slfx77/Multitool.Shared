@@ -43,6 +43,9 @@ internal static class ModelGltfVertexShading
         if (!admission.IsSupported)
             return Row(target, ModelFidelityOutcome.Degraded, "colors.shading-source-unsupported",
                 "Source color admission failed (" + admission.LimitationCode + "): " + admission.StorageFidelity!.Description, null);
+        if (admission.ClippedComponentCount > 0)
+            return Row(target, ModelFidelityOutcome.Degraded, "colors.shading-clipped-source",
+                "Finite source RGBA components were clipped for unit-range output. Source clipping order and its interaction with material operations are not established; no shading-error bound or rendering equivalence is asserted.", null);
         var stream = primitive.Attributes[primitive.PrimaryColorAttributeIndex.Value];
         if (stream.ColorSpace == SceneColorSpace.Linear)
             return Row(target, ModelFidelityOutcome.Metadata, "colors.shading-linear-source",

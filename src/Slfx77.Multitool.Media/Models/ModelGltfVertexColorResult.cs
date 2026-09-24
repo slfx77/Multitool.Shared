@@ -14,8 +14,12 @@ internal sealed class ModelGltfVertexColorResult
     /// <param name="limitationCode">An invariant unsupported-conversion reason, or null when supported.</param>
     /// <param name="storageFidelity">The independent storage conversion row, absent for legacy behavior.</param>
     /// <param name="shadingFidelity">The independently pending material/texture-dependent shading row.</param>
+    /// <param name="clippedVertexCount">Visible vertices with at least one finite source component clipped for output.</param>
+    /// <param name="clippedComponentCount">Clipped component occurrences, counting mapped point tuples once per visible vertex.</param>
+    /// <param name="maximumSourceComponentChange">Maximum absolute clipping change before any RGB transfer function.</param>
     internal ModelGltfVertexColorResult(int? sourceAttributeIndex, Vector4[]? colors, SceneColorEncoding colorEncoding,
-        string? limitationCode, ModelFidelityRow? storageFidelity, ModelFidelityRow? shadingFidelity)
+        string? limitationCode, ModelFidelityRow? storageFidelity, ModelFidelityRow? shadingFidelity,
+        int clippedVertexCount = 0, long clippedComponentCount = 0, double maximumSourceComponentChange = 0)
     {
         SourceAttributeIndex = sourceAttributeIndex;
         Colors = colors is null ? null : Array.AsReadOnly(colors);
@@ -23,12 +27,15 @@ internal sealed class ModelGltfVertexColorResult
         LimitationCode = limitationCode;
         StorageFidelity = storageFidelity;
         ShadingFidelity = shadingFidelity;
+        ClippedVertexCount = clippedVertexCount;
+        ClippedComponentCount = clippedComponentCount;
+        MaximumSourceComponentChange = maximumSourceComponentChange;
         Fidelity = Array.AsReadOnly(new[] { storageFidelity, shadingFidelity }.OfType<ModelFidelityRow>().ToArray());
     }
 
     /// <summary>The source attribute identity, independent of any name or semantic label.</summary>
     internal int? SourceAttributeIndex { get; }
-    /// <summary>Applied vertex-major linear RGB and unchanged alpha, or null when no output array has been produced.</summary>
+    /// <summary>Applied vertex-major linear RGB and unit-range alpha, or null when no output array has been produced.</summary>
     internal IReadOnlyList<Vector4>? Colors { get; }
     /// <summary>FloatingPoint for explicit primary colors, or the unchanged legacy encoding when no primary stream is selected.</summary>
     internal SceneColorEncoding ColorEncoding { get; }
@@ -40,6 +47,12 @@ internal sealed class ModelGltfVertexColorResult
     internal ModelFidelityRow? StorageFidelity { get; }
     /// <summary>The pending shading row that material lowering must resolve using actual texture and color values.</summary>
     internal ModelFidelityRow? ShadingFidelity { get; }
+    /// <summary>Visible vertices with one or more clipped source components; repeated point mappings count separately.</summary>
+    internal int ClippedVertexCount { get; }
+    /// <summary>Clipped normalized source-component occurrences across visible vertices, including alpha.</summary>
+    internal long ClippedComponentCount { get; }
+    /// <summary>The largest absolute source-space clipping change, excluding transfer-function conversion and shading.</summary>
+    internal double MaximumSourceComponentChange { get; }
     /// <summary>The fixed storage-then-shading row order, empty for unchanged legacy behavior.</summary>
     internal IReadOnlyList<ModelFidelityRow> Fidelity { get; }
 }

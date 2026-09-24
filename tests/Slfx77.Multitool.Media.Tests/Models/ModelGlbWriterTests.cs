@@ -76,6 +76,67 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
         Assert.Contains("stage", _phases);
     }
 
+    /// <summary>Finite out-of-range primary colors publish legal FLOAT colors with explicit loss and unchanged input data.</summary>
+    [Fact]
+    public async Task FinitePrimaryColorClippingPublishesDegradedEvidenceAndUnitRangeColors()
+    {
+        Vector4 raw = new(-0.125f, 16, 0.5f, 1.25f);
+        var bytes = new byte[3 * 16];
+        for (var vertex = 0; vertex < 3; vertex++)
+            for (var channel = 0; channel < 4; channel++)
+                BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(vertex * 16 + channel * 4), raw[channel]);
+        var attribute = new SceneAttributeStream("source raw color", "primary", SceneAttributeDomain.Vertex,
+            SceneAttributeComponentType.Float32, 4, 3, bytes,
+            colorSpace: SceneColorSpace.Srgb, colorSpaceProvenance: SceneValueProvenance.Assumed);
+        var source = Fixture(primaryColor: attribute);
+        var originalVertices = source.Meshes[0].Primitives[0].Vertices.ToArray();
+        var registry = new ModelWriterRegistry([new ModelGlbWriter()]);
+        var options = new ModelConvertOptions();
+        var environment = await registry.PreflightAsync(options, TestContext.Current.CancellationToken);
+        var plan = registry.Plan(source, environment, options, TestContext.Current.CancellationToken);
+        Assert.True(Assert.IsType<ModelGlbPlan>(plan).IsSupported);
+        var plannedStorage = Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "vertex-colors/storage");
+        Assert.Equal(ModelFidelityOutcome.Degraded, plannedStorage.Outcome);
+        Assert.Equal("colors.unit-range-clipped", plannedStorage.ReasonCode);
+        Assert.Equal(15, plannedStorage.Bounds!.ObservedError);
+        Assert.Contains("9 component occurrences across 3 visible vertices", plannedStorage.Description, StringComparison.Ordinal);
+
+        var output = Path.Combine(_directory, "clipped-colors.glb");
+        var result = await registry.WriteAsync(new(plan, output), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
+        Assert.Equal(0, result.Fidelity.PendingCount);
+        Assert.Equal(plannedStorage, Assert.Single(result.Fidelity.Rows, row => row.FeatureId == "vertex-colors/storage"));
+        var mapped = Assert.Single(result.Fidelity.Rows, row => row.FeatureId == "geometry/source-attributes/0");
+        Assert.Equal(ModelFidelityOutcome.Degraded, mapped.Outcome);
+        Assert.Equal(plannedStorage.Bounds, mapped.Bounds);
+        var shading = Assert.Single(result.Fidelity.Rows, row => row.FeatureId == "vertex-colors/shading");
+        Assert.Equal(ModelFidelityOutcome.Degraded, shading.Outcome);
+        Assert.Equal("colors.shading-clipped-source", shading.ReasonCode);
+        Assert.Null(shading.Bounds);
+        Assert.Equal(ModelFidelityOutcome.Dropped, Assert.Single(result.Fidelity.Rows,
+            row => row.FeatureId == "geometry/source-attributes/0/native-layout").Outcome);
+
+        var graph = ModelRoot.Load(output);
+        var primitive = Assert.Single(Assert.Single(graph.LogicalMeshes).Primitives);
+        var colors = primitive.GetVertexAccessor("COLOR_0");
+        Assert.Equal(EncodingType.FLOAT, colors.Encoding);
+        Assert.All(colors.AsVector4Array(), color =>
+            Assert.InRange(Vector4.Distance(new Vector4(0, 1, 0.21404114f, 1), color), 0, 0.0000001f));
+        Assert.DoesNotContain(primitive.VertexAccessors.Keys, static name => name.StartsWith('_'));
+        var extras = JsonNode.Parse(graph.GetJsonPreview())!["extras"]!;
+        var rows = extras["multitoolFidelity"]!["rows"]!.AsArray();
+        var stored = Assert.Single(rows, row => row!["featureId"]!.GetValue<string>() == "vertex-colors/storage")!;
+        Assert.Equal("Degraded", stored["outcome"]!.GetValue<string>());
+        Assert.Equal("colors.unit-range-clipped", stored["reasonCode"]!.GetValue<string>());
+        Assert.Equal(15, stored["bounds"]!["observedError"]!.GetValue<double>());
+        Assert.Equal("models/example.nif", extras["multitoolSource"]!["relativePath"]!.GetValue<string>());
+        Assert.Null(extras["opaqueNativePayload"]);
+        Assert.Equal(bytes, attribute.CopyContent());
+        Assert.Equal(raw, ModelGltfVertexColors.ReadSourceColor(source.Meshes[0].Primitives[0], 0));
+        Assert.Equal(originalVertices, source.Meshes[0].Primitives[0].Vertices);
+    }
+
     /// <summary>Existing output is skipped before pending pixel-dependent work, even when valid PNG chunks contain corrupt zlib data.</summary>
     [Fact]
     public async Task ExistingOutputSkipsBeforePixelDecoding()
@@ -199,20 +260,22 @@ public sealed class ModelGlbWriterTests : IDisposable, IProgress<ModelWriteProgr
     /// <param name="png">Optional encoded PNG bytes, including structurally valid corrupt compressed data.</param>
     /// <param name="skinned">Whether node one is a joint used by node zero's mesh.</param>
     /// <param name="sourceColors">Whether exact sRGB source colors require pixel-dependent shading evidence.</param>
+    /// <param name="primaryColor">Optional exact primary source stream replacing the default source-color fixture.</param>
     /// <returns>An immutable source whose ordinary data are accepted without fixture or external-tool dependencies.</returns>
     private static ModelDocument Fixture(SceneMaterial? material = null, byte[]? png = null,
-        bool skinned = false, bool sourceColors = false)
+        bool skinned = false, bool sourceColors = false, SceneAttributeStream? primaryColor = null)
     {
         SceneVertex[] vertices = [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
             new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)];
+        var selectedColor = primaryColor ?? (sourceColors ? new SceneAttributeStream("source-color", "primary", SceneAttributeDomain.Vertex,
+            SceneAttributeComponentType.UInt8, 4, 3, [128, 128, 128, 255, 128, 128, 128, 255, 128, 128, 128, 255],
+            normalized: true, colorSpace: SceneColorSpace.Srgb, colorSpaceProvenance: SceneValueProvenance.Authored) : null);
         var primitive = new ScenePrimitive("triangle", vertices, [0, 1, 2], materialIndex: 0,
             skinInfluences: skinned ? new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]) : null)
         {
-            Attributes = sourceColors ? [new SceneAttributeStream("source-color", "primary", SceneAttributeDomain.Vertex,
-                SceneAttributeComponentType.UInt8, 4, 3, [128, 128, 128, 255, 128, 128, 128, 255, 128, 128, 128, 255],
-                normalized: true, colorSpace: SceneColorSpace.Srgb, colorSpaceProvenance: SceneValueProvenance.Authored)] : [],
-            PrimaryColorAttributeIndex = sourceColors ? 0 : null
+            Attributes = selectedColor is null ? [] : [selectedColor],
+            PrimaryColorAttributeIndex = selectedColor is null ? null : 0
         };
         var nodes = new List<SceneNode>
         {

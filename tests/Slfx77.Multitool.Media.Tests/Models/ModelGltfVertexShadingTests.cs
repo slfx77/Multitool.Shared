@@ -123,6 +123,28 @@ public sealed class ModelGltfVertexShadingTests
         Assert.Contains("no gamma-space multiplication comparison applies", row.Description, StringComparison.Ordinal);
     }
 
+    /// <summary>Clipped output has no invented shading bound even when only alpha required clipping.</summary>
+    /// <param name="space">The declared source transfer function.</param>
+    /// <param name="alphaOnly">Whether RGB remains in range and only alpha requires output clipping.</param>
+    [Theory]
+    [InlineData(SceneColorSpace.Srgb, false)]
+    [InlineData(SceneColorSpace.Srgb, true)]
+    [InlineData(SceneColorSpace.Linear, false)]
+    [InlineData(SceneColorSpace.Linear, true)]
+    public void ClippedSourceHasExplicitUnmeasuredShadingLoss(SceneColorSpace space, bool alphaOnly)
+    {
+        var color = alphaOnly ? new Vector4(0.5f, 0.5f, 0.5f, -0.25f) : new Vector4(16, -0.01f, 0.5f, 1);
+        var primitive = Primitive([color, color, color], space);
+        var row = ModelGltfVertexShading.Apply(primitive,
+            new DecodedImage(1, 1, new byte[] { 26, 64, 128, 255 }), Target, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ModelFidelityOutcome.Degraded, row!.Outcome);
+        Assert.Equal("colors.shading-clipped-source", row.ReasonCode);
+        Assert.Null(row.Bounds);
+        Assert.False(row.IsPending);
+        Assert.Equal(color, ModelGltfVertexColors.ReadSourceColor(primitive, 0));
+    }
+
     /// <summary>Unknown space and unnormalized integer storage degrade explicitly instead of borrowing legacy placeholder colors.</summary>
     [Fact]
     public void UnsupportedSourceInterpretationsHaveNoFabricatedMeasurement()

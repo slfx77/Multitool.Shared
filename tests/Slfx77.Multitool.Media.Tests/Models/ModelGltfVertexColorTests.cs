@@ -128,34 +128,126 @@ public sealed class ModelGltfVertexColorTests
         Assert.Equal(SceneColorEncoding.UnsignedByteNormalized, result.ColorEncoding);
     }
 
-    /// <summary>Unrepresentable Float32 values are rejected without clamping into a plausible color.</summary>
-    /// <param name="red">A source red value that cannot be a finite glTF unit-range component.</param>
+    /// <summary>Nonfinite Float32 values remain unsupported rather than receiving a plausible replacement.</summary>
+    /// <param name="red">A nonfinite source red value.</param>
     [Theory]
-    [InlineData(-0.01f)]
-    [InlineData(1.01f)]
     [InlineData(float.NaN)]
     [InlineData(float.PositiveInfinity)]
-    public void OutOfRangeFloatColorsDoNotReceiveAFallback(float red)
+    [InlineData(float.NegativeInfinity)]
+    public void NonfiniteFloatColorsDoNotReceiveAFallback(float red)
     {
         var result = ModelGltfVertexColors.Apply(Primitive([Floats(new(red, 0, 0, 1), SceneColorSpace.Linear)]), 0, 0,
             TestContext.Current.CancellationToken);
 
         Assert.False(result.IsSupported);
-        Assert.Equal("colors.out-of-range", result.LimitationCode);
+        Assert.Equal("colors.nonfinite", result.LimitationCode);
         Assert.Null(result.Colors);
     }
 
-    /// <summary>Signed normalized storage preserves a negative source value for rejection rather than remapping it into unsigned colors.</summary>
+    /// <summary>Finite excursions are clipped only in emitted colors and recorded as measured storage loss.</summary>
+    /// <param name="red">The finite source red value outside the glTF unit range.</param>
+    /// <param name="expectedRed">The literal expected output value after clipping.</param>
+    [Theory]
+    [InlineData(-0.01f, 0f)]
+    [InlineData(1.01f, 1f)]
+    [InlineData(16f, 1f)]
+    [InlineData(float.MaxValue, 1f)]
+    public void FiniteExcursionsRetainRawSourceAndReportClipping(float red, float expectedRed)
+    {
+        var stream = Floats(new(red, 0.25f, 0.5f, 1), SceneColorSpace.Linear);
+        var bytes = stream.CopyContent();
+        var primitive = Primitive([stream]);
+        var plan = ModelGltfVertexColors.Plan(primitive, 0, 0, TestContext.Current.CancellationToken);
+        var result = ModelGltfVertexColors.Apply(primitive, 0, 0, TestContext.Current.CancellationToken);
+
+        Assert.True(plan.IsSupported);
+        Assert.Null(plan.Colors);
+        Assert.True(result.IsSupported);
+        Assert.Null(result.LimitationCode);
+        Assert.All(result.Colors!, color => Assert.Equal(new Vector4(expectedRed, 0.25f, 0.5f, 1), color));
+        Assert.Equal(3, result.ClippedVertexCount);
+        Assert.Equal(3, result.ClippedComponentCount);
+        Assert.Equal(Math.Abs((double)red - expectedRed), result.MaximumSourceComponentChange);
+        Assert.Equal(plan.Fidelity, result.Fidelity);
+        Assert.Equal(ModelFidelityOutcome.Degraded, result.StorageFidelity!.Outcome);
+        Assert.Equal("colors.unit-range-clipped", result.StorageFidelity.ReasonCode);
+        Assert.Equal(0, result.StorageFidelity.Bounds!.MaximumError);
+        Assert.Equal(result.MaximumSourceComponentChange, result.StorageFidelity.Bounds.ObservedError);
+        Assert.False(result.StorageFidelity.Bounds.IsWithinLimit);
+        Assert.Equal(bytes, stream.CopyContent());
+        Assert.Equal(red, ModelGltfVertexColors.ReadSourceColor(primitive, 0).X);
+        Assert.All(primitive.Vertices, vertex => Assert.Equal(Vector4.One, vertex.Color));
+    }
+
+    /// <summary>Clipping precedes sRGB conversion, includes alpha and leaves valid non-boundary RGB values subject to the transfer curve.</summary>
     [Fact]
-    public void NegativeSignedNormalizedColorsRemainUnsupported()
+    public void SrgbClippingUsesUnitRangeBeforeTransferAndPreservesAlphaSemantics()
+    {
+        var stream = Floats(new(16, -0.01f, 0.5f, 1.25f), SceneColorSpace.Srgb);
+        var primitive = Primitive([stream]);
+        var result = ModelGltfVertexColors.Apply(primitive, 0, 0, TestContext.Current.CancellationToken);
+
+        Assert.All(result.Colors!, color => Near(new(1, 0, 0.21404114f, 1), color));
+        Assert.Equal(3, result.ClippedVertexCount);
+        Assert.Equal(9, result.ClippedComponentCount);
+        Assert.Equal(15, result.MaximumSourceComponentChange);
+        Assert.Equal(new Vector4(16, -0.01f, 0.5f, 1.25f), ModelGltfVertexColors.ReadSourceColor(primitive, 0));
+    }
+
+    /// <summary>A later nonfinite tuple still rejects the entire conversion after an earlier finite value required clipping.</summary>
+    [Fact]
+    public void NonfiniteTupleAfterFiniteExcursionIsNotHidden()
+    {
+        var bytes = Floats(new(16, 0, 0, 1), SceneColorSpace.Srgb).CopyContent();
+        BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(16), float.NaN);
+        var stream = new SceneAttributeStream("source", "primary", SceneAttributeDomain.Vertex,
+            SceneAttributeComponentType.Float32, 4, 3, bytes, colorSpace: SceneColorSpace.Srgb);
+        var result = ModelGltfVertexColors.Apply(Primitive([stream]), 0, 0, TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsSupported);
+        Assert.Null(result.Colors);
+        Assert.Equal("colors.nonfinite", result.LimitationCode);
+        Assert.Equal(bytes, stream.CopyContent());
+    }
+
+    /// <summary>Only visible mapped point tuples affect clipping counts, including repeated visible occurrences.</summary>
+    [Fact]
+    public void ClippingCountsVisiblePointOccurrencesWithoutReadingUnusedValues()
+    {
+        var bytes = Floats(Vector4.One, SceneColorSpace.Srgb).CopyContent();
+        BinaryPrimitives.WriteSingleLittleEndian(bytes, 16);
+        BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(32), float.NaN);
+        var stream = new SceneAttributeStream("points", "primary", SceneAttributeDomain.Point,
+            SceneAttributeComponentType.Float32, 4, 3, bytes, colorSpace: SceneColorSpace.Srgb);
+        var primitive = new ScenePrimitive("point colors", Vertices(), [0, 1, 2])
+            { Attributes = [stream], PrimaryColorAttributeIndex = 0, PointIndices = new(3, [0, 0, 1]) };
+        var result = ModelGltfVertexColors.Apply(primitive, 0, 0, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSupported);
+        Assert.Equal(2, result.ClippedVertexCount);
+        Assert.Equal(2, result.ClippedComponentCount);
+        Assert.Equal(15, result.MaximumSourceComponentChange);
+        Assert.All(result.Colors!, color => Assert.Equal(Vector4.One, color));
+        Assert.Equal(bytes, stream.CopyContent());
+    }
+
+    /// <summary>Signed normalized negatives are clipped for output while their original signed representation remains unchanged.</summary>
+    [Fact]
+    public void NegativeSignedNormalizedColorsReportClipping()
     {
         var stream = new SceneAttributeStream("duplicate", "arbitrary", SceneAttributeDomain.Vertex,
             SceneAttributeComponentType.Int8, 3, 3, new byte[] { 128, 0, 0, 0, 0, 0, 0, 0, 0 },
             normalized: true, colorSpace: SceneColorSpace.Linear);
         var result = ModelGltfVertexColors.Apply(Primitive([stream]), 0, 0, TestContext.Current.CancellationToken);
 
-        Assert.Equal("colors.out-of-range", result.LimitationCode);
-        Assert.Null(result.Colors);
+        Assert.True(result.IsSupported);
+        Assert.Equal("colors.unit-range-clipped", result.StorageFidelity!.ReasonCode);
+        Assert.Equal(ModelFidelityOutcome.Degraded, result.StorageFidelity.Outcome);
+        Assert.Equal(1, result.ClippedVertexCount);
+        Assert.Equal(1, result.ClippedComponentCount);
+        Assert.Equal(1, result.MaximumSourceComponentChange);
+        Assert.All(result.Colors!, color => Assert.Equal(new Vector4(0, 0, 0, 1), color));
+        Assert.Equal(128, stream.CopyContent()[0]);
     }
 
     /// <summary>Unsigned 16-bit values are normalized from their actual storage and emitted as floating-point linear colors.</summary>

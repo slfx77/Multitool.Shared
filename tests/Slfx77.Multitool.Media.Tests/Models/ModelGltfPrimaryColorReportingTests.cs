@@ -75,7 +75,7 @@ public sealed class ModelGltfPrimaryColorReportingTests
     }
 
     /// <summary>Unsupported primary interpretation reports the actual color limitation and cannot fall back to legacy white placeholders.</summary>
-    /// <param name="unknownSpace">Whether the failure is missing transfer-function information or a negative visible component.</param>
+    /// <param name="unknownSpace">Whether the failure is missing transfer-function information or a nonfinite visible component.</param>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -84,7 +84,7 @@ public sealed class ModelGltfPrimaryColorReportingTests
         var bytes = new byte[3 * 4 * sizeof(float)];
         for (var tuple = 0; tuple < 3; tuple++)
         {
-            BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(tuple * 16), unknownSpace ? 0.5f : -0.25f);
+            BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(tuple * 16), unknownSpace ? 0.5f : float.NaN);
             BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(tuple * 16 + 12), 1);
         }
         var source = Primitive([new SceneAttributeStream("selected", "opaque", SceneAttributeDomain.Vertex,
@@ -96,7 +96,7 @@ public sealed class ModelGltfPrimaryColorReportingTests
         AssertMatchesStorage(plan.Fidelity, 0);
         var mapped = Row(plan.Fidelity, "geometry/source-attributes/0");
         Assert.Equal(ModelFidelityOutcome.Degraded, mapped.Outcome);
-        Assert.Equal(unknownSpace ? "colors.space-unknown" : "colors.out-of-range", mapped.ReasonCode);
+        Assert.Equal(unknownSpace ? "colors.space-unknown" : "colors.nonfinite", mapped.ReasonCode);
         Assert.Contains(Row(plan.Fidelity, ModelGltfVertexColors.StorageFeatureId).Description, mapped.Description, StringComparison.Ordinal);
         Assert.Throws<NotSupportedException>(() => ModelGltfPrimitives.Apply(source, Target, 1, token));
     }

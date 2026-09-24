@@ -65,7 +65,7 @@ public sealed class ModelInputItem
     /// <param name="physicalContainer">The physical container file; the output uses its basename without extension.</param>
     /// <param name="entryPath">Optional adapter-declared logical entry path; null uses the occurrence's virtual path.</param>
     /// <param name="explicitlyNamed">Whether an unsupported/non-model entry should make the run fail.</param>
-    /// <returns>A borrowed container-entry mapping; malformed destination names are reported during planning.</param>
+    /// <returns>A borrowed container-entry mapping; malformed destination names are reported during planning.</returns>
     public static ModelInputItem ContainerEntry(ModelSourceItem source, string physicalContainer,
         string? entryPath = null, bool explicitlyNamed = false)
     {

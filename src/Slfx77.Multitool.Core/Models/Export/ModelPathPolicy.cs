@@ -79,6 +79,6 @@ internal static class ModelPathPolicy
         var stem = segment.Split('.')[0].ToUpperInvariant();
         if (stem is "CON" or "PRN" or "AUX" or "NUL" or "CONIN$" or "CONOUT$") return true;
         return stem.Length == 4 && (stem.StartsWith("COM", StringComparison.Ordinal) || stem.StartsWith("LPT", StringComparison.Ordinal)) &&
-            (stem[3] is >= '1' and <= '9' or 'Â¹' or 'Â²' or 'Â³');
+            (stem[3] is >= '1' and <= '9' or '\u00B9' or '\u00B2' or '\u00B3');
     }
 }

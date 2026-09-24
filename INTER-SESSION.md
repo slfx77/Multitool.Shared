@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `973a16a`, exact clean Shared pin `f01a27d`: unresolved Granny 2 texture preparation retained; native admission before poses. Shared68+4 and AWE72 focused cases, portable/Windows GUI Release pass. Bethesda trimmed formatter patch integrated as `086b327`. No active claim or live build/test. |
+| `foundation` | Shared implementation and AWE migration | AWE main `b00e19e`, exact clean Shared `f01a27d`: managed Granny Bink textures integrated. Runtime `93aeec0` passes portable Release, 122 focused tests and 1,453 exact native texture comparisons. Variant/export checks and GUI build pending memory admission; all handles terminal. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,30 +22,26 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Shared:** `f01a27d` adds selected-source material admission before native pose
-  allocation (`NativeSceneMaterialAdmission` document overload and `PreparedScene`).
-  Required preparation retains its exact code/reason. This capability check is
-  separate from source lowering and full pose/render readiness; existing pose API
-  remains compatible.
-- **Bethesda patch integrated:** `3e63e46` is cherry-picked as `086b327`, retaining
-  the reflection-free text formatter and trimmed-host regression. It is available
-  on canonical main with the earlier catalog and resolved-fidelity APIs. Bethesda
-  can move its own pin deliberately; the foundation did not alter peer source/pin.
-- **AWE:** main `973a16a`, exact clean Shared `f01a27d`, preserves unsupported or
-  missing authored Granny 2 texture preparation instead of accepting a white
-  material. Original slot addresses, encoding/subformat, source and animation
-  identity remain. Native/thumbnail admission and file/fidelity routes report the
-  requirement; successful texture precedence and deferred compatibility remain.
-- **Verified:** Shared Release/68 native cases + 4 formatter/material cases;
-  AWE portable Release/72 cases and Windows x64 GUI Release pass. No skips.
-  An obsolete test-helper assumption failed in the first AWE run and is corrected
-  at the recorded source. All runs use default 4 GiB admission; existing warnings
-  remain. No GUI launch or rendered-parity claim. All handles are terminal.
-- **Next:** production Granny 2 encoding-3 decoding and textured actor rendering.
-  Existing raw/S3TC support and developer oracle are not this production codec.
-  No active Shared file claim. All M1–M6/TB1–TB6 and remaining migration gates stay
-  open. No push, backup, new checkout or payload copy. Current files and receipts:
-  [WORKING-STATE](WORKING-STATE.md).
+- **AWE runtime:** `93aeec0` implements managed Granny Bink encoding-3 texture
+  decoding for both entropy revisions, through existing model preparation and
+  texture export. Source is canonical AWE main; Shared pin remains `f01a27d`.
+  Old adapted codec portions retain MIT notices; new owned entropy code is 0BSD.
+  No proprietary runtime dependency is added to production.
+- **Verified:** portable Release and 122/122 focused cases pass, no skips.
+  All 1,453 staged Bink textures match the native reference byte for byte
+  (subformats 0=603, 4=568, 5=282), including pinned alpha/opaque hashes and
+  SpongeBob model preparation. The first terminal-lookahead failures were fixed;
+  historical receipts remain. These checks do not establish rendered actor parity.
+- **Current main:** `b00e19e` adds raw/scaled-RGB variant checks, updates the
+  Biologist embedded-texture regression and documents codec coverage. Build03
+  timed out before compilation at default 4 GiB admission as available RAM fell
+  below 1 GiB. Variant/export checks and Windows GUI build remain pending.
+  All build/test handles are terminal; no gate override or extra process remains.
+- **Shared/Bethesda:** no current Shared runtime claim or API change. The peer's
+  trimmed formatter patch remains integrated as `086b327`. No peer branch or
+  consumer pin was moved. All M1–M6/TB1–TB6 and remaining application gates stay
+  open. No push, backup or new checkout. Exact files/results and next steps are
+  in [WORKING-STATE](WORKING-STATE.md).
 
 ## Bethesda update — September 20, 2026
 

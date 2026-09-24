@@ -25,7 +25,47 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current verified increment: unresolved Granny 2 texture preparation
+## Current increment: managed Granny 2 Bink texture decoding
+
+AWE main **b00e19e**, exact clean Shared pin **f01a27d**, implements encoding-3
+texture decoding for both entropy revisions. The bounded managed codec lives in
+AWE `Core/Formats/Granny/Textures/`; `Gr2TextureDecoder` and
+`GrannyTextureExporter` use it for production model/texture preparation and every
+authored mip. External companions and explicit codec callbacks keep precedence.
+Unknown revisions still retain unresolved material requirements. No Shared
+runtime change or other consumer pin change is part of this increment.
+
+**Verified at 93aeec0:** portable Release and **122/122** focused cases, no skips.
+Every staged Bink texture matches the independent local Granny runtime byte for
+byte: **1,453 textures / 1,453 mips**, split into subformats 0=603, 4=568, 5=282.
+The pinned opaque/alpha hashes, production PNG output and SpongeBob's skinned
+model preparation pass. The first run at ab4b490 passed 118 cases, failed two
+terminal-lookahead cases and skipped the not-yet-built native oracle. 93aeec0
+bounds terminal lookahead to one zero word; the rerun passes without skips.
+The developer-only oracle also builds; its runtime and private fixtures are not
+production dependencies or distributed assets.
+
+**Active acceptance:** b00e19e adds scaled-RGB/raw variant checks, updates the
+Biologist companion-selection regression, and documents the production codec.
+Its portable build stopped before compilation after the default 4 GiB admission
+timed out; available physical memory fell below 1 GiB during the wait. Complete texture export/companion integration
+and the Windows GUI build remain pending. Main source includes the owned codec and
+its MIT upstream attribution; owned newer entropy code remains 0BSD. Imported
+notices are distributed explicitly. No broad license conversion is inferred.
+The initial raw-variant probe timed out at the default 4 GiB gate without
+executing; subsequent build/test admission succeeded at the same default.
+
+Receipts: `TestOutput/archive-waveform-20260914/Gr2BinkManagedBuild01`,
+`Gr2BinkManagedTests01` (historical failures), `Gr2BinkOracleBuild01`,
+`Gr2BinkManagedBuild02`, `Gr2BinkManagedTests02`,
+`Gr2BinkManagedBuild03` (terminal admission timeout at b00e19e). Build02 has 24 existing
+warnings and none in the new codec files. No GUI launch, rendered actor parity,
+platform-release gate, push, backup or new checkout is claimed. Textured native
+actor rendering remains the next integration step after pending acceptance;
+all build/test handles are terminal; all M1–M6/TB1–TB6 work stays
+tracked in the existing program.
+
+## Previous verified increment: unresolved Granny 2 texture preparation
 
 AWE main **973a16a**, exact clean Shared pin **f01a27d**, retains an explicit
 material-preparation requirement when authored Granny 2 textures have neither a

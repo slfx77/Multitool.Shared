@@ -21,8 +21,11 @@ preparation as `awt.gr2.material-preparation` instead of treating the material a
 plain white. Shared native admission runs before pose allocation; actual reader
 fidelity and file export reject unresolved preparation. Shared **086b327** also
 integrates Bethesda's reflection-free texture-name formatter. Native/68, Media/4
-and AWE/72 focused cases pass. Encoding-3 decoding and rendered parity remain
-unfinished; exact builds and receipts are in WORKING-STATE.
+and AWE/72 focused cases pass. The following AWE **93aeec0 / f01a27d** increment
+implements managed encoding-3 decoding for both revisions: 122 focused cases and
+all 1,453 native-reference texture comparisons pass. Export/GUI acceptance is in
+progress; rendered actor parity remains unfinished. Exact builds and receipts
+are in WORKING-STATE.
 
 Shared **30f1de5** supplies a bounded registry-backed format catalog and shared
 text/JSON formatting. Reader descriptions and static writer admission conditions

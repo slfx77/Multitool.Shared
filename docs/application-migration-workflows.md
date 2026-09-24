@@ -15,23 +15,19 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** main **973a16a**, exact clean Shared **f01a27d**, retains
-unresolved authored Granny 2 textures through the original reader, preview,
-thumbnail admission and writer fidelity. Native preparation rejects the actual
-requirement before pose allocation; successful companions/codecs and untextured
-materials retain existing behavior. The compatibility browser remains explicit.
+**Current AWE source:** main **b00e19e**, exact Shared **f01a27d**, implements
+managed Granny 2 Bink texture decoding in the existing preparation/export paths.
+Both entropy revisions match all 1,453 staged texture mips byte for byte against
+the local native reference. Portable Release and 122 focused cases pass, no skips.
+Raw/scaled-RGB variant checks, full texture-export/companion integration and the
+Windows GUI build are in progress. Native textured actor rendering and broader
+Models/Levels parity remain outstanding; texture-byte equality does not close them.
 
-**Verified integration:** Shared Release/68 native cases and 4 formatter/material
-cases; AWE portable Release/72 focused cases and Windows x64 GUI Release pass,
-no skips. All runs use the default 4 GiB gate; no GUI launch. The first AWE run's obsolete render-ready test assertion was corrected
-at 973a16a; its successful rerun is recorded separately. Current files and exact
-receipts are in [WORKING-STATE](../WORKING-STATE.md).
-
-Encoding-3 production decoding, textured actor rendering and wider native
-Models/Levels acceptance remain open. These admission changes do not supply the
-missing codec. The earlier **4fbacd4 / 30f1de5** catalog/validation commands,
-**97d2193 / 7c8c00b** resolved-fidelity work and **bee6a72 / 575891b** Granny/report
-checks remain preserved. No other application's pin moved.
+The previous **973a16a / f01a27d** unresolved-material requirements remain for
+unimplemented revisions/missing images. External/codec/embedded precedence and
+pixel-free inspection are preserved. Shared **086b327** includes Bethesda's
+trimmed-host formatter fix. No other application's pin moved. Exact current
+files, receipts and remaining acceptance are in [WORKING-STATE](../WORKING-STATE.md).
 
 **Previous AWE source:** main **182cb95**, exact clean Shared **575891b**, adds
 Granny 2 no-pixel inspection alongside Granny 1. Geometry, placements, rigs and

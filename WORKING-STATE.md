@@ -33,7 +33,9 @@ with explained estimates and observed usage. `Media.Processing/Models` supplies
 `ModelProcessMemoryObserver`, reusing the existing OS/process observations.
 Focused executor, report, memory-policy and platform-adapter tests are in
 `Core.Tests/Models/Export`. Core.Tests now has internal access for these checks.
-This implementation is awaiting its first committed-source build and test run.
+Implementation **`9e9a4be5eb8ef6dbde88abbaa2e09869978ddd3e`** compiled successfully;
+cleanup **`305734e4947ce4f90ddab1a336f0840de82c7ae9`** addresses its two new analyzer
+warnings. The cleanup build and test execution remain unverified.
 
 The executor preserves existing skips before full reads, uses one fresh cache
 and document at a time, reports individual failures, returns failed retirement
@@ -41,10 +43,25 @@ handles, and stops later work when memory or cleanup fails. Detailed coverage an
 fidelity stream into the optional report instead of accumulating in batch results.
 Windows/Linux/macOS execution and real writer/consumer fidelity are separate gates.
 
-Next acceptance step: scoped Release build and executor/report/memory tests.
-Next implementation: model inspection and user-facing result formatting, then the
-independent GLB writer and real consumer wiring. Bethesda owns Blender. AWE and
-all other consumer pins remain unchanged.
+Receipts under `TestOutput/archive-waveform-20260914`:
+
+- `ModelExecutionCoreBuild01` at `9e9a4be`: **49 warnings, zero errors**. The two new
+  warnings were a private token-parameter order and a TimeSpan argument guard;
+  `305734e` fixes them without changing the policy.
+- `ModelExecutionCoreBuild02` at `305734e`: **timed out before compilation** after
+  its two-minute admission wait. The most recent observed free memory during
+  that wait was 3.27 GiB, below the unchanged 4 GiB floor. No override or repeat
+  admission was attempted. All foundation jobs are terminal.
+- New executor, streamed-report, memory-policy and real host-observer checks are
+  authored and compile in Build01, but **have not run**. Their class filters are
+  `ModelConvertOperationTests`, `ModelConvertReportWriterTests`,
+  `ModelMemoryGateTests` and `ModelProcessMemoryObserverTests` in Core.Tests.
+
+Next acceptance step: rebuild cleanup and run those four scoped classes when
+admission permits. Next implementation: model inspection and user-facing result
+formatting, then the independent GLB writer and real consumer wiring. Bethesda
+owns Blender. AWE and all other consumer pins remain unchanged. Actual model
+fidelity, GUI/CLI integration and Linux/macOS execution remain unverified.
 
 ## Previous checkpoint: model batch destination and report planning
 

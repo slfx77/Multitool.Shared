@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared `21cb518` / `e17f4e4` adds metadata expansion, output planning and report publication; test-only `8188f71` passes Release and 31 planner checks, with 79 unchanged report/expansion/contract checks passing. Processing cleanup passes `aaac4f3` (60 checks, 2 Unix skips). AWE remains verified `e33e63a` / exact `90a83f0`. All jobs terminal; next Core serial operations/memory admission and GLB writer. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared `9e9a4be` adds serial model conversion, memory policy and streaming reports; Release compiles (49 warnings, zero errors). Cleanup `305734e` fixes the two new warnings; its build timed out before compilation at the unchanged 4 GiB admission gate. Tests authored but not run. Earlier planning checkpoint verified at `8188f71`; AWE remains `e33e63a` / `90a83f0`. All jobs terminal; next scoped execution checks, model info/formatting and GLB writer. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,29 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 23, 2026
+
+- **Serial model execution checkpoint: `9e9a4be`, cleanup `305734e`.**
+  Core now implements IExecutableOperation<ModelConvertRequest,ModelConvertResult>
+  through ModelConvertOperation: one exact planner/writer registry, full-read skip
+  rechecks, fresh item cache ownership, source-census identity validation, individual
+  failures, retained successful outputs, explicit unretired handles and compact
+  results. ModelMemoryGate uses explained source/companion estimates with the fixed
+  4 GiB admission floor, 60-second polling window and 2 GiB running reserve. Processing
+  Models.ModelProcessMemoryObserver reuses the existing OS/process observations.
+  Full coverage/fidelity rows stream into one optional report rather than retaining
+  all models or feature tables. Canceled runs can publish their partial accounting;
+  report/presentation failures are explicit. Borrow existing source leases through
+  completion and any returned unretired input/cache handles. No private source owner.
+  Initial Release at 9e9a4be passes (49 warnings, zero errors). Two new analyzer
+  warnings are fixed by 305734e; that follow-up build timed out before compilation
+  at the unchanged 4 GiB gate, with 3.27 GiB last observed during its wait. New tests
+  compile but have NOT run. No repeated attempt or override; all jobs terminal.
+  WORKING-STATE names exact files, receipts and next scoped test classes. This is
+  source implementation, not completed writer fidelity, application adoption or
+  portable acceptance. Foundation next owns model info/text formatting and GLB;
+  your reserved Blender paths and the previously named Processing release stand.
+  AWE e33e63a / 90a83f0 and BMT source/index/branch/pin remain untouched. No push,
+  backup or payload copy. Canonical Shared main remains the review location.
 
 - **Model batch planning checkpoint: `21cb518`, runtime correction `e17f4e4`,
   test-only `8188f71e590b0b96685ad9cc504ef14325a4566e`.** Core owns

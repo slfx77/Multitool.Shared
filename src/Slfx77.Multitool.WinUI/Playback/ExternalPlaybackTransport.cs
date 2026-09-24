@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Playback;
 using Slfx77.Multitool.WinUI.Localization;
@@ -22,6 +23,9 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
     private readonly Button _stop = new() { MinWidth = 40, Padding = new Thickness(8), Content = new FontIcon { Glyph = "\uE71A", FontSize = 14 } };
     private readonly FontIcon _playIcon = new() { Glyph = "\uE768", FontSize = 16 };
     private readonly Slider _position = new() { Minimum = 0, Maximum = 1000, IsThumbToolTipEnabled = false };
+    private readonly Grid _absolutePositionPanel = new() { ColumnSpacing = 8 };
+    private readonly TextBox _absolutePosition = new() { MaxLength = PlaybackPositionParser.MaximumTextLength, MinWidth = 100 };
+    private readonly Button _seekAbsolute = new();
     private readonly Slider _volume = new() { Minimum = 0, Maximum = 100, Width = 100, Value = 100, IsThumbToolTipEnabled = false };
     private readonly TextBlock _elapsed = new() { Text = "0:00", FontSize = 11 };
     private readonly TextBlock _duration = new() { Text = "0:00", FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right };
@@ -39,12 +43,19 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
     private bool _updating;
     private bool _disposed;
     private bool _showFractionalSeconds;
+    private bool _positionInputInvalid;
 
     /// <summary>Creates the external-backend fallback; native audio and video use stock MediaPlayerElement controls.</summary>
     public ExternalPlaybackTransport()
     {
         var panel = new StackPanel { Spacing = 4 };
         panel.Children.Add(_position);
+        _absolutePositionPanel.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        _absolutePositionPanel.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _absolutePositionPanel.Children.Add(_absolutePosition);
+        Grid.SetColumn(_seekAbsolute, 1);
+        _absolutePositionPanel.Children.Add(_seekAbsolute);
+        panel.Children.Add(_absolutePositionPanel);
         var times = new Grid();
         times.Children.Add(_elapsed);
         times.Children.Add(_duration);
@@ -56,10 +67,14 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         actions.Children.Add(_volume);
         panel.Children.Add(actions);
         panel.Children.Add(_error);
+        AutomationProperties.SetLiveSetting(_error, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
         Content = panel;
         _playPause.Click += OnPlayPause;
         _stop.Click += OnStop;
         _position.ValueChanged += OnSeek;
+        _absolutePosition.KeyDown += OnAbsolutePositionKeyDown;
+        _absolutePosition.TextChanged += OnAbsolutePositionTextChanged;
+        _seekAbsolute.Click += OnSeekAbsolute;
         _volume.ValueChanged += OnVolume;
         _controller.Changed += OnPlaybackChanged;
         Loaded += OnLoaded;
@@ -83,6 +98,8 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
             var version = ++_sessionVersion;
             _session = value;
             _commandError = null;
+            _positionInputInvalid = false;
+            _absolutePosition.Text = "";
             try { _timeline.CancelDrag(); }
             finally
             {
@@ -106,7 +123,7 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         }
     }
 
-    /// <summary>An invariant prefix for the child automation IDs PlayPause, Stop, Position and Volume.</summary>
+    /// <summary>An invariant prefix for child automation IDs, including AbsolutePosition and SeekAbsolute for unknown-duration sources.</summary>
     public string AutomationPrefix
     {
         get => _automationPrefix;
@@ -164,6 +181,9 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         {
             _playCancellation.Dispose();
             Loaded -= OnLoaded;
+            _absolutePosition.KeyDown -= OnAbsolutePositionKeyDown;
+            _absolutePosition.TextChanged -= OnAbsolutePositionTextChanged;
+            _seekAbsolute.Click -= OnSeekAbsolute;
             if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
             _localization = null;
             _controller.Changed -= OnPlaybackChanged;
@@ -214,6 +234,14 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         SetCommand(_playPause, state.Capabilities.HasFlag(action), playing ? "Playback.Pause" : "Playback.Play");
         SetCommand(_stop, state.Capabilities.HasFlag(PlaybackCapabilities.Stop), "Playback.Stop");
         SetCommand(_position, canSeek, "Playback.Position");
+        var canSeekAbsolute = state.Capabilities.HasFlag(PlaybackCapabilities.Seek) && state.Duration is null;
+        if (!canSeekAbsolute) _positionInputInvalid = false;
+        _absolutePositionPanel.Visibility = canSeekAbsolute ? Visibility.Visible : Visibility.Collapsed;
+        SetCommand(_absolutePosition, canSeekAbsolute, "Playback.AbsolutePosition");
+        SetCommand(_seekAbsolute, canSeekAbsolute, "Playback.SeekAbsolute");
+        _absolutePosition.PlaceholderText = _strings.GetString("Playback.PositionFormat");
+        AutomationProperties.SetHelpText(_absolutePosition, _strings.GetString("Playback.PositionFormat"));
+        _seekAbsolute.Content = _strings.GetString("Playback.SeekAbsolute");
         SetCommand(_volume, state.Capabilities.HasFlag(PlaybackCapabilities.Volume), "Playback.Volume");
         var wasUpdating = _updating;
         _updating = true;
@@ -236,7 +264,7 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
             _timeline.RefreshFormat();
         }
         AutomationProperties.SetName(_duration, state.Duration is null ? _strings.GetString("Playback.UnknownDuration") : _duration.Text);
-        var error = _commandError ?? state.ErrorMessage;
+        var error = _positionInputInvalid ? _strings.GetString("Playback.InvalidPosition") : _commandError ?? state.ErrorMessage;
         _error.Text = error is null ? "" : _strings.Format("Playback.Error", error);
         _error.Visibility = error is null ? Visibility.Collapsed : Visibility.Visible;
     }
@@ -257,6 +285,8 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         AutomationProperties.SetAutomationId(_playPause, _automationPrefix + ".PlayPause");
         AutomationProperties.SetAutomationId(_stop, _automationPrefix + ".Stop");
         AutomationProperties.SetAutomationId(_position, _automationPrefix + ".Position");
+        AutomationProperties.SetAutomationId(_absolutePosition, _automationPrefix + ".AbsolutePosition");
+        AutomationProperties.SetAutomationId(_seekAbsolute, _automationPrefix + ".SeekAbsolute");
         AutomationProperties.SetAutomationId(_volume, _automationPrefix + ".Volume");
         AutomationProperties.SetAutomationId(_elapsed, _automationPrefix + ".Elapsed");
         AutomationProperties.SetAutomationId(_duration, _automationPrefix + ".Duration");
@@ -332,6 +362,52 @@ public sealed partial class ExternalPlaybackTransport : UserControl, IDisposable
         var position = GetTimelinePosition(args.NewValue, duration);
         _elapsed.Text = PlaybackTimelinePresentation.FormatTime(position, _showFractionalSeconds);
         if (!IsCurrentSession(version, session) || !_activity.IsActive || _timeline.IsCancelingDrag) return;
+        var token = _playCancellation.Token;
+        await RunCommandAsync(() => _controller.SeekAsync(position, token), token);
+    }
+
+    /// <summary>Seeks an unbounded timeline after an explicit button gesture.</summary>
+    /// <param name="sender">The retained seek button.</param>
+    /// <param name="args">The native click event.</param>
+    private async void OnSeekAbsolute(object sender, RoutedEventArgs args) => await SeekAbsoluteAsync();
+
+    /// <summary>Commits an absolute position with Enter without submitting another pane's default command.</summary>
+    /// <param name="sender">The retained position entry.</param>
+    /// <param name="args">The native key event, handled only for Enter.</param>
+    private async void OnAbsolutePositionKeyDown(object sender, KeyRoutedEventArgs args)
+    {
+        if (args.Key != Windows.System.VirtualKey.Enter) return;
+        args.Handled = true;
+        await SeekAbsoluteAsync();
+    }
+
+    /// <summary>Clears validation feedback when the user revises the position without issuing a seek.</summary>
+    /// <param name="sender">The retained position entry.</param>
+    /// <param name="args">The native text change event.</param>
+    private void OnAbsolutePositionTextChanged(object sender, TextChangedEventArgs args)
+    {
+        if (!_positionInputInvalid) return;
+        _positionInputInvalid = false;
+        Refresh();
+    }
+
+    /// <summary>Validates one explicit absolute timestamp and routes it through the existing cancellable command owner.</summary>
+    /// <returns>A task completing when validation or the current source's seek has finished.</returns>
+    private async Task SeekAbsoluteAsync()
+    {
+        if (_disposed || !_activity.IsActive || _timeline.IsCancelingDrag) return;
+        var version = _sessionVersion;
+        var session = _session;
+        var state = _controller.Snapshot;
+        if (state.Duration is not null || !state.Capabilities.HasFlag(PlaybackCapabilities.Seek)) return;
+        if (!PlaybackPositionParser.TryParse(_absolutePosition.Text, out var position))
+        {
+            _positionInputInvalid = true;
+            Refresh();
+            return;
+        }
+        _positionInputInvalid = false;
+        if (!IsCurrentSession(version, session) || !_activity.IsActive) return;
         var token = _playCancellation.Token;
         await RunCommandAsync(() => _controller.SeekAsync(position, token), token);
     }

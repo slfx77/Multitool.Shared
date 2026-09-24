@@ -46,7 +46,7 @@ public sealed class PlaybackControllerTests
         Assert.Equal(3, source.Commands.Count);
     }
 
-    /// <summary>Does not advertise successful operations for an unsupported backend or an unknown timeline.</summary>
+    /// <summary>Does not advertise successful operations for a backend that lacks the required capability.</summary>
     [Fact]
     public async Task UnsupportedCommandsNeverReachTheBackend()
     {
@@ -61,6 +61,98 @@ public sealed class PlaybackControllerTests
         Assert.True(await controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken));
         Assert.False(await controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken));
         Assert.Single(source.Commands);
+    }
+
+    /// <summary>Preserves the absolute position and paused state when a seekable source has no aggregate duration.</summary>
+    [Fact]
+    public async Task UnknownDurationSeekPreservesAbsoluteTimeAndPlaybackState()
+    {
+        var source = new PlaybackTestSession();
+        source.Publish(source.Snapshot with { Duration = null, State = PlaybackState.Paused });
+        using var controller = new PlaybackController();
+        controller.SetSession(source);
+        Assert.True(await controller.SeekAsync(TimeSpan.FromSeconds(125.5), TestContext.Current.CancellationToken));
+        Assert.Equal(TimeSpan.FromSeconds(125.5), controller.Snapshot.Position);
+        Assert.True(await controller.SeekAsync(TimeSpan.MaxValue, TestContext.Current.CancellationToken));
+        Assert.Equal(TimeSpan.MaxValue, controller.Snapshot.Position);
+        Assert.True(await controller.SeekAsync(TimeSpan.MinValue, TestContext.Current.CancellationToken));
+        Assert.Equal(TimeSpan.Zero, controller.Snapshot.Position);
+        Assert.Equal(PlaybackState.Paused, controller.Snapshot.State);
+        Assert.Null(controller.Snapshot.Duration);
+    }
+
+    /// <summary>A known empty or invalid duration retains the existing unsupported-seek behavior.</summary>
+    /// <param name="ticks">A nonpositive explicitly known duration.</param>
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(-1L)]
+    public async Task KnownNonpositiveDurationCannotSeek(long ticks)
+    {
+        var source = new PlaybackTestSession();
+        source.Publish(source.Snapshot with { Duration = TimeSpan.FromTicks(ticks) });
+        using var controller = new PlaybackController();
+        controller.SetSession(source);
+        Assert.False(await controller.SeekAsync(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken));
+        Assert.Empty(source.Commands);
+    }
+
+    /// <summary>Retires active and queued absolute seeks without allowing an obsolete failure to affect the replacement source.</summary>
+    [Fact]
+    public async Task UnknownDurationSeekRejectsSourceReplacementCompletions()
+    {
+        var first = new PlaybackTestSession { HoldSeek = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+        first.Publish(first.Snapshot with { Duration = null });
+        var second = new PlaybackTestSession();
+        second.Publish(second.Snapshot with { Duration = null });
+        using var controller = new PlaybackController();
+        controller.SetSession(first);
+        var active = controller.SeekAsync(TimeSpan.FromSeconds(2.5), TestContext.Current.CancellationToken).AsTask();
+        await first.SeekStarted.Task;
+        var queued = controller.SeekAsync(TimeSpan.FromSeconds(100), TestContext.Current.CancellationToken).AsTask();
+        try
+        {
+            controller.SetSession(second);
+            Assert.True(first.CommandToken.IsCancellationRequested);
+            Assert.False(await queued);
+            Assert.True(await controller.SeekAsync(TimeSpan.FromSeconds(5.5), TestContext.Current.CancellationToken));
+            first.HoldSeek.SetException(new InvalidDataException("obsolete seek"));
+            Assert.False(await active);
+            Assert.Equal(second.Snapshot, controller.Snapshot);
+            Assert.Equal(TimeSpan.FromSeconds(5.5), controller.Snapshot.Position);
+            Assert.Single(first.Commands);
+            Assert.Equal(0, first.SubscriberCount);
+            Assert.False(first.Disposed);
+        }
+        finally
+        {
+            first.HoldSeek.TrySetResult();
+        }
+    }
+
+    /// <summary>Cancels a queued unknown-duration seek before decoder dispatch while preserving the active generation.</summary>
+    [Fact]
+    public async Task CallerCancellationRejectsQueuedUnknownDurationSeek()
+    {
+        var source = new PlaybackTestSession { HoldPlay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+        source.Publish(source.Snapshot with { Duration = null });
+        using var controller = new PlaybackController();
+        controller.SetSession(source);
+        var active = controller.TogglePlayPauseAsync(TestContext.Current.CancellationToken).AsTask();
+        await source.PlayStarted.Task;
+        using var cancellation = new CancellationTokenSource();
+        var queued = controller.SeekAsync(TimeSpan.FromSeconds(123), cancellation.Token).AsTask();
+        try
+        {
+            cancellation.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => queued);
+            Assert.Equal("play", Assert.Single(source.Commands));
+            Assert.False(source.CommandToken.IsCancellationRequested);
+        }
+        finally
+        {
+            source.HoldPlay.TrySetResult();
+            Assert.True(await active);
+        }
     }
 
     /// <summary>Retires queued and active commands while allowing a new source to play before an uncooperative old command finishes.</summary>

@@ -56,14 +56,14 @@ public sealed class PlaybackController : IDisposable
         ExecuteAsync((session, state, token) => InvokeSupported(state, PlaybackCapabilities.Stop,
             () => session.StopAsync(token)), cancellationToken);
 
-    /// <summary>Seeks within a known source duration; negative and over-end positions are clamped.</summary>
+    /// <summary>Seeks to a nonnegative absolute position, clamping to the end only when a positive duration is known.</summary>
     /// <param name="position">Requested absolute source time.</param>
     /// <param name="cancellationToken">Cancels this command independently of source replacement.</param>
     /// <returns>True if the current source completed a supported seek; false if unavailable or superseded.</returns>
     public ValueTask<bool> SeekAsync(TimeSpan position, CancellationToken cancellationToken = default) =>
-        ExecuteAsync((session, state, token) => state.Duration is { Ticks: > 0 } duration
+        ExecuteAsync((session, state, token) => state.Duration is null || state.Duration is { Ticks: > 0 }
             ? InvokeSupported(state, PlaybackCapabilities.Seek,
-                () => session.SeekAsync(TimeSpan.FromTicks(Math.Clamp(position.Ticks, 0, duration.Ticks)), token))
+                () => session.SeekAsync(TimeSpan.FromTicks(Math.Clamp(position.Ticks, 0, state.Duration?.Ticks ?? long.MaxValue)), token))
             : ValueTask.FromResult(false), cancellationToken);
 
     /// <summary>Changes volume when implemented; invalid values are rejected before dispatch.</summary>

@@ -13,10 +13,16 @@ internal sealed class PlaybackTestSession : IPlaybackSession, IDisposable
     /// <summary>Optional intentionally uncooperative command used to exercise source replacement.</summary>
     public TaskCompletionSource? HoldPlay { get; init; }
 
+    /// <summary>Optional intentionally uncooperative seek used to exercise cancellation and source replacement.</summary>
+    public TaskCompletionSource? HoldSeek { get; init; }
+
     /// <summary>Signals that the play command reached the backend.</summary>
     public TaskCompletionSource PlayStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    /// <summary>The token delivered to the latest play command.</summary>
+    /// <summary>Signals that an absolute seek reached the backend.</summary>
+    public TaskCompletionSource SeekStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>The token delivered to the latest play or seek command.</summary>
     public CancellationToken CommandToken { get; private set; }
 
     /// <summary>Whether the test owner explicitly disposed this backend.</summary>
@@ -73,13 +79,15 @@ internal sealed class PlaybackTestSession : IPlaybackSession, IDisposable
         return ValueTask.CompletedTask;
     }
 
-    /// <summary>Records the exact seek passed by the controller.</summary>
-    public ValueTask SeekAsync(TimeSpan position, CancellationToken cancellationToken = default)
+    /// <summary>Records the exact seek and optionally waits for the test to release an obsolete command.</summary>
+    public async ValueTask SeekAsync(TimeSpan position, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        CommandToken = cancellationToken;
         Commands.Add("seek");
+        SeekStarted.TrySetResult();
+        if (HoldSeek is not null) await HoldSeek.Task;
         Publish(Snapshot with { Position = position });
-        return ValueTask.CompletedTask;
     }
 
     /// <summary>Records the exact volume passed by the controller.</summary>

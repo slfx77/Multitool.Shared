@@ -15,7 +15,42 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE direct Granny 1 appearance checkpoint:** main-folder source `4908ed8`,
+**Current AWE direct Granny 2 appearance slice:** main-folder implementation
+`49d00a0`, corrections `8b24b6f`, current source `ba2abd6`, exact Shared pin
+`71ad042` unchanged.
+`Gr2PreparedModel` owns common multi-rig/instance, placement, geometry, material
+and animation preparation. `Gr2ModelAppearanceBuilder` composes Shared scenes
+directly for the production loader, Models, thumbnails and capture; admitted
+preparations have no initial legacy document. The lazy browser projection uses
+independent compatibility copies and a separate cache from full Shared exports.
+Granny versions reuse `GrannyPreparationCopy`; direct and legacy adaptation reuse
+geometry/material mapping, rig conversion, image registration and wrap behavior.
+Exact binds/shear, four stored skin lanes, sparse and quadratic animation,
+external-first art, proprietary-codec fallback and explicit unsupported diagnostics
+remain intact. Original encoded model/selected-animation sections, parsed fields
+and ordered relocation/marshalling tables are retained separately; unparsed file
+headers and gaps are not reconstructed. Geometry, image and animation preparation
+each have an independent 512 MiB allowance; retained source state has 64 MiB/row,
+128 MiB aggregate raw/UTF-16 metadata and 65,536-row limits. These are neither a
+total-peak measurement nor bounds on parser/resolver allocations.
+`Gr2AppearanceBuild01` passes with 29 warnings; `Gr2AppearanceTests01` passes
+330 portable checks with nine explicit exclusions, zero failures. The first
+corpus run passes one case and fails one incorrect track-count assertion: Shared
+has 54 separate tracks (27 translation, 27 rotation) across 28 bones. Corrected
+assertions retain both counts; the failed run is not acceptance. At `8b24b6f`,
+`Gr2AppearanceBuild02` passes with 26 warnings and zero errors after removing three
+diagnostics and updating the loop. `ba2abd6` corrects the remaining S3267 count projection and has
+not been rebuilt. `Gr2AppearanceFinalTests01` timed out at memory admission with
+no tests executed; the corrected corpus assertion remains unverified. Free
+RAM was 1.81 GiB during the wait and 1.33 GiB afterward against the unchanged 4 GiB floor, with no override; all jobs are
+terminal. Next are portable Build03, FinalTests02, Windows GuiBuild01 and the
+Granny2Idle native capture against that exact source. Original Granny 1/2 source
+reader/writer registration, full-format exports, Levels/entities, broader direct
+adoption, interactive GUI and remaining fidelity/release gates stay open.
+WORKING-STATE records the exact receipts and pending steps; the earlier Granny 1
+checkpoint remains the latest completed native-payload evidence.
+
+**Earlier AWE direct Granny 1 appearance checkpoint:** main-folder source `4908ed8`,
 initial implementation `34b9d88`, runtime corrections `170d4f5` and test corrections
 `fdafcde`; exact Shared pin `71ad042` unchanged. `GrnPreparedModel` supplies common
 parsing/material/geometry/rig/animation preparation to legacy callers and direct

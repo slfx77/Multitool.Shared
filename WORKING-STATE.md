@@ -25,9 +25,90 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
+## In progress: direct Granny 2 prepared appearance
+
+The active AWE main checkout is at **ba2abd6**. This slice begins at **49d00a0**
+over **4908ed8**, with corrections **8b24b6f** and exact Shared **71ad042**
+unchanged. Portable Release and affected portable checks have passed at the
+receipts below; corrected corpus, final Windows and native capture acceptance
+remain in progress. Granny 1 below
+remains the latest completed native-payload checkpoint.
+
+- `Gr2ModelBuilder.PrepareModel` now accumulates globally indexed nodes, multiple
+  rigs, mesh instances, exact placements/binds, materials and selected animation
+  into owned `Gr2PreparedModel`. The existing `Build` API creates its legacy
+  document from that preparation. `GrannyPreparationCopy` supplies independent
+  node, skin, mesh, material, image, scene and animation copies to both Granny
+  versions; `GrannyBindCompatibility` records bind provenance without requiring
+  a legacy document during preparation.
+- `Sources/Gr2ModelAppearanceBuilder` composes admitted content directly into
+  Shared `ModelDocument`, with `ModelPreviewPreparation.Document` null. It reuses
+  `ModelRigPreparation`, `ModelAppearanceGeometry`, `ModelAppearanceMaterials`,
+  prepared-image registration and wrap policy. Exact skeleton/placement shear,
+  four-byte skin-lane interpretation, sparse root transforms, quadratic matrix
+  animation and source-local geometry under the existing Z-up to Y-up parent
+  retain their established behavior. Physical units remain unknown.
+- `GrannyModelLoader` adopts the direct preparation for Models, thumbnails and
+  capture; thumbnail identity includes `awt-gr2-appearance-v1`. A requested
+  browser representation is produced lazily from independent compatibility
+  copies, with a cache separate from full Shared file export. Neither deferred
+  path retains parser trees, borrowed source buffers or resolver callbacks. Existing
+  singular-bind/native limitations keep the explicit legacy preparation instead
+  of claiming native support. External art remains first, then the application
+  proprietary decoder, then supported embedded decoding; missing codec support
+  retains `granny.texture.unsupported-encoding`. The separate
+  `awt.gr2.derived-appearance` diagnostic identifies prepared presentation.
+- `Gr2AppearanceMetadata` copies versioned `awt.gr2.appearance-container` and
+  `awt.gr2.appearance-section` rows in model-then-selected-animation order. These
+  retain parsed container fields, original encoded section bytes, descriptors,
+  relocation/marshalling table order and exact source identities. Unparsed
+  headers, magic, padding and gaps are not reconstructed. Semantic-only clip
+  inputs retain animation identity and prepared controls without claiming an
+  original animation container. Source data remains separate from presentation.
+
+**Initial verification at 49d00a0 / 71ad042:** `Gr2AppearanceBuild01` passes
+portable Release with **29 warnings, zero errors**. `Gr2AppearanceTests01` passes
+**330 portable checks**, with **nine explicit cases excluded** (339 total), zero
+failures. The checks cover multiple rigs/placements, bind shear, complete stored
+skin lanes, sparse/quadratic seek replay, actual GLB geometry/pixel readback,
+external/proprietary/embedded texture precedence, unsupported diagnostics,
+cancellation, retired caller buffers and retained source metadata.
+
+`Gr2AppearanceCorpus01` reports **one pass and one failure**. The failed assertion
+expected 28 combined translation/rotation records in Shared; its representation
+has **54 separate tracks: 27 translation and 27 rotation, across 28 bones**.
+The correction retains both the 54-track and 28-distinct-bone requirements;
+the failed run is not acceptance. **8b24b6f** also removes three scoped diagnostics
+and updates the loop projection. `Gr2AppearanceBuild02` passes with **26 warnings, zero errors**; its
+remaining S3267 finding is corrected by the three-line count projection in
+**ba2abd6**, which has not been rebuilt. Existing warnings are not waived.
+Receipts are under `TestOutput/archive-waveform-20260914/`.
+
+**Pending because of memory admission:** `Gr2AppearanceFinalTests01` terminated
+at **11:46:55 UTC** with an admission timeout; **no tests executed**. Measured
+free RAM was **1.81 GiB** during the wait and **1.33 GiB** afterward, below the unchanged **4 GiB** floor. No override or
+further heavy job was started; all jobs are terminal. The corrected 54-track /
+28-bone corpus assertion therefore has not passed, and **ba2abd6** is not a
+verified final payload. Once admission permits, the ordered checks are
+`Gr2AppearanceBuild03`, `Gr2AppearanceFinalTests02` (the three new classes with
+explicit cases enabled), `Gr2AppearanceGuiBuild01`, then native capture with
+`FixtureSet=Granny2Idle`, `ExpectedCommit=ba2abd6` and
+`BuildRun=Gr2AppearanceGuiBuild01`. Final Windows and capture evidence remain
+open; earlier receipts retain their actual source and failures.
+
+Budgets are independent: **512 MiB each** for prepared geometry, encoded images
+and animation; **64 MiB per native-state packet**, **128 MiB aggregate raw plus
+UTF-16 metadata**, and **65,536 retained rows**. These limits do not establish a
+total process peak or bound allocations in the existing container/parser or
+caller-supplied resolvers. Original-source Granny 1/2 reader and writer-operation
+registration, full export-format coverage, Levels/entities and broader direct
+adoption, interactive GUI behavior, richer rendering fidelity and platform/release
+gates remain open. Shared runtime, application pin and Bethesda-owned files remain
+unchanged; no milestone or release gate is completed by this slice alone.
+
 ## Latest verified checkpoint: direct Granny 1 prepared appearance
 
-AWE's existing main checkout is at **4908ed8** on `migration/foundation-pin`,
+The verified AWE source was **4908ed8** on `migration/foundation-pin`,
 with exact Shared runtime/pin **71ad042** unchanged. Initial implementation
 **34b9d88**, runtime/diagnostic corrections **170d4f5**, and test buffer/cancellation
 corrections **fdafcde** are committed. **4908ed8** changes only the source-record

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `4908ed8`, exact Shared pin `71ad042`. Direct ASE/OMT/Granny 1 prepared appearance integrated into Models, thumbnails and selected capture. Final Granny portable/Windows Release and 13 focused checks pass; preceding implementation has 310 portable and 13 targeted corpus passes. Two native Jimmy idle captures pass at the final built source. Interactive Models, direct Granny 2 and wider migration remain open. All jobs terminal, serial/isolated/default 4 GiB. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime `71ad042`; AWE main-folder branch `migration/foundation-pin` at `ba2abd6`, exact Shared pin `71ad042`. Direct Granny 2 preparation implemented over the verified ASE/OMT/Granny 1 paths. Initial portable build/330 checks pass; one corpus assertion was corrected to 54 channels across 28 bones. Final source, corpus retry, Windows build and native captures await memory admission. All jobs terminal; no override. Interactive Models and wider migration remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,30 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 24, 2026
+
+- **AWE direct Granny 2 source checkpoint: `ba2abd6`, exact Shared `71ad042`.**
+  Initial `49d00a0`, corrections `8b24b6f`. Gr2PreparedModel now owns common
+  instance/rig/placement/animation preparation; existing Build and direct Shared
+  composition reuse it. Models/thumbnails/capture adopt the direct scene. Both
+  Granny versions reuse compatibility copies; normal/material/rig helpers are
+  shared with the retained adapter. Encoded sections and parsed tables remain
+  separately bounded, with exact model/clip identities. External-first texture
+  precedence, matrix animation and explicit singular-bind fallback survive;
+  browser projection is lazy and separate from complete file exports.
+  Portable Release passes at 49d00a0 and 8b24b6f (29/26 warnings, zero errors);
+  330 affected portable checks pass at 49d00a0 with nine explicit exclusions.
+  Targeted corpus: rigid trashcan passes; biologist reached a wrong test assertion
+  expecting 28 combined channels instead of Shared's 54 separate translation/
+  rotation channels across 28 bones. The assertion is corrected without reducing
+  channel or bone coverage. FinalTests01 timed out at admission before executing
+  any tests; free RAM was 1.81 GiB, later 1.33 GiB. ba2abd6 fixes the remaining
+  S3267 count projection only and has not been rebuilt. Corrected corpus, final
+  Windows build and native biologist captures remain pending. WORKING-STATE names
+  exact files, receipts, budgets and next commands; no rendered acceptance claimed.
+  Original-source readers, Levels/entities, richer fidelity and migration/release
+  gates stay open. No Shared runtime/API or pin change; BMT source/index/branch/pin
+  and peer edits untouched. No peer action needed. All jobs terminal, default 4 GiB
+  admission retained; no override, public operation, backup or payload copy.
 
 - **AWE direct Granny 1 appearance checkpoint: `4908ed8`, exact Shared `71ad042`.**
   Initial `34b9d88`, corrections `170d4f5`/`fdafcde`. Common GrnPreparedModel

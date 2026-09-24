@@ -5,6 +5,77 @@ namespace Slfx77.Multitool.Media.IO;
 /// <summary>Reads decoder inputs once, optionally recording the exact raw bytes before interpretation.</summary>
 public static class SourceFileRead
 {
+    private const int ReadChunkBytes = 64 * 1024;
+
+    /// <summary>Reads a file within an explicit input budget, checking cancellation between bounded reads.</summary>
+    /// <param name="path">The exact source file, opened once for reading.</param>
+    /// <param name="maximumBytes">Maximum retained encoded input size; zero permits only an empty file.</param>
+    /// <param name="fingerprint">Optional transcript recording the same complete bytes returned to the decoder.</param>
+    /// <param name="cancellationToken">Cancels before allocation, between reads and around fingerprint recording.</param>
+    /// <returns>One owned contiguous input buffer; it does not include parser or decoded-output allocations.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The input budget is negative or exceeds the runtime array limit.</exception>
+    /// <exception cref="NotSupportedException">The file exceeds the explicit budget.</exception>
+    /// <exception cref="IOException">The file cannot be read or changes length during the read.</exception>
+    /// <exception cref="OperationCanceledException">The caller or fingerprint lifetime is canceled.</exception>
+    /// <remarks>The existing fingerprint framing is preserved. This does not promise a filesystem snapshot;
+    /// same-length external changes may still be observed on platforms that permit concurrent writers.</remarks>
+    public static byte[] ReadAllBytes(string path, int maximumBytes, SourceReadFingerprint? fingerprint = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumBytes, Array.MaxLength);
+        cancellationToken.ThrowIfCancellationRequested();
+        fingerprint?.ThrowIfCancellationRequested();
+        var fullPath = Path.GetFullPath(path);
+        using var input = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read,
+            bufferSize: 1, FileOptions.SequentialScan);
+        var bytes = ReadBoundedBytes(input, maximumBytes, fingerprint, cancellationToken);
+        fingerprint?.Record(fullPath, bytes);
+        cancellationToken.ThrowIfCancellationRequested();
+        fingerprint?.ThrowIfCancellationRequested();
+        return bytes;
+    }
+
+    /// <summary>Reads the known remaining extent once without retaining partially read content on failure.</summary>
+    /// <param name="input">Borrowed readable seekable input, consumed from its current position to EOF and left open.</param>
+    /// <param name="maximumBytes">The allocation ceiling, checked before allocating or reading payload bytes.</param>
+    /// <param name="fingerprint">Optional cancellation owner; this helper never records a partial transcript entry.</param>
+    /// <param name="cancellationToken">Operation cancellation checked between at most 64 KiB read requests.</param>
+    /// <returns>The complete remaining bytes after verifying the original extent and EOF.</returns>
+    /// <exception cref="IOException">The input is truncated or grows while being read.</exception>
+    internal static byte[] ReadBoundedBytes(Stream input, int maximumBytes, SourceReadFingerprint? fingerprint,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maximumBytes, Array.MaxLength);
+        cancellationToken.ThrowIfCancellationRequested();
+        fingerprint?.ThrowIfCancellationRequested();
+        if (!input.CanRead || !input.CanSeek)
+            throw new ArgumentException("Bounded source reads require readable, seekable input.", nameof(input));
+        var end = input.Length;
+        var start = input.Position;
+        if (start < 0 || end < start) throw new IOException("The source cursor is outside its declared extent.");
+        var length = end - start;
+        if (length > maximumBytes) throw new NotSupportedException("The encoded source exceeds the input byte budget.");
+        var bytes = GC.AllocateUninitializedArray<byte>((int)length);
+        for (var offset = 0; offset < bytes.Length;)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            fingerprint?.ThrowIfCancellationRequested();
+            var read = input.Read(bytes.AsSpan(offset, Math.Min(ReadChunkBytes, bytes.Length - offset)));
+            if (read == 0) throw new EndOfStreamException("The encoded source was truncated while reading.");
+            offset += read;
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        fingerprint?.ThrowIfCancellationRequested();
+        if (input.ReadByte() != -1 || input.Length != end)
+            throw new IOException("The encoded source changed length while reading.");
+        cancellationToken.ThrowIfCancellationRequested();
+        fingerprint?.ThrowIfCancellationRequested();
+        return bytes;
+    }
+
     /// <summary>Reads a complete file and optionally records its full path and the returned bytes.</summary>
     /// <param name="path">The source file to read using the normal <see cref="File.ReadAllBytes(string)"/> behavior.</param>
     /// <param name="fingerprint">The optional owning read transcript; null uses the normal file operation directly.</param>

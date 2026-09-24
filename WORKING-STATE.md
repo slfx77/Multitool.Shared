@@ -24,6 +24,17 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
+## Active edits: shared decoded posters and AWE Archive adoption
+
+Work remains in the canonical main folders listed below. Current uncommitted
+Shared edits add `IVideoAnalysisIdentityProvider`, reuse FFmpeg identity machinery,
+and add `DecodedMediaVideoPoster`, `DecodedVideoPosterCachePolicy` and
+`WindowsFirstMediaThumbnail` with focused tests. AWE adapts its existing
+`ArchiveThumbnailProducer`/`ArchiveTab` and common localization catalog; a narrow
+opt-in Archive probe is being added for actual thumbnail/source-retirement checks.
+No framework source is authored in submodule copies. These edits are not yet a
+verified consumer checkpoint; the last passing commits and results follow.
+
 ## Current checkpoint: compressed waveform caching in the main folders
 
 Shared runtime **`bd305f5cb11a023eb80296cc947fc0b23bc2bd81`** is committed in

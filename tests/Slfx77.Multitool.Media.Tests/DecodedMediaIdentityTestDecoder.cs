@@ -4,13 +4,19 @@ using Slfx77.Multitool.Core.Media;
 namespace Slfx77.Multitool.Media.Tests;
 
 /// <summary>Adds a controllable analysis identity operation to the existing decoder ownership fixture.</summary>
-internal sealed class DecodedMediaIdentityTestDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider
+internal sealed class DecodedMediaIdentityTestDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider, IVideoAnalysisIdentityProvider
 {
     private readonly DecodedMediaTestDecoder _inner = new();
     private int _activeIdentities;
 
     /// <summary>The identity operation under test, including deliberate noncooperation with cancellation.</summary>
     internal required Func<CancellationToken, ValueTask<AudioWaveformCacheKey?>> Identity { get; init; }
+    /// <summary>Optional pixel-decoder identity work using the same observed retirement boundary.</summary>
+    internal Func<CancellationToken, ValueTask<ThumbnailCacheKey?>>? VideoIdentity { get; init; }
+    /// <summary>The number of video identity calls that actually reached the adapter.</summary>
+    internal int VideoIdentityCalls { get; private set; }
+    /// <summary>The last video identity token, including source and generation cancellation.</summary>
+    internal CancellationToken VideoIdentityToken { get; private set; }
     /// <summary>The number of actual identity-provider calls forwarded by the session.</summary>
     internal int IdentityCalls { get; private set; }
     /// <summary>The last token supplied to identity work, for observing cancellation without completing the work.</summary>
@@ -37,6 +43,19 @@ internal sealed class DecodedMediaIdentityTestDecoder : IDecodedMediaDecoder, IA
             IdentityCalls++;
             IdentityToken = cancellationToken;
             return await Identity(cancellationToken).ConfigureAwait(false);
+        }
+        finally { Interlocked.Decrement(ref _activeIdentities); }
+    }
+
+    /// <summary>Observes complete video identity work without making the test adapter serialize concurrent calls itself.</summary>
+    public async ValueTask<ThumbnailCacheKey?> GetVideoAnalysisIdentityAsync(CancellationToken cancellationToken = default)
+    {
+        Interlocked.Increment(ref _activeIdentities);
+        try
+        {
+            VideoIdentityCalls++;
+            VideoIdentityToken = cancellationToken;
+            return VideoIdentity is null ? null : await VideoIdentity(cancellationToken).ConfigureAwait(false);
         }
         finally { Interlocked.Decrement(ref _activeIdentities); }
     }

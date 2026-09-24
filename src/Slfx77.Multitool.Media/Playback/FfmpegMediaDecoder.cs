@@ -10,7 +10,7 @@ namespace Slfx77.Multitool.Media.Playback;
 /// has its own bounded process pipe so an audio request cannot deadlock behind unread video. Repositioning replays
 /// the source and preserves original packet timestamps. Alternate occurrences are verified sequentially before
 /// exposure, and changing selection retains the source's original common timeline.</remarks>
-public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider
+public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider, IVideoAnalysisIdentityProvider
 {
     private const int MaximumVideoBytes = 64 * 1024 * 1024;
     private const int MaximumAudioBytes = 4 * 1024 * 1024;
@@ -36,7 +36,7 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
         _executable = executable;
         _inputPath = inputPath;
         _analysisFormatName = probe.FormatName;
-        _analysisExecutableStamp = FfmpegAudioAnalysisIdentity.CaptureExecutableStamp(executable);
+        _analysisExecutableStamp = FfmpegAnalysisIdentity.CaptureExecutableStamp(executable);
         Selection = new DecodedMediaTrackSelection(Id(Select(probe, DecodedMediaKind.Video)),
             Id(Select(probe, DecodedMediaKind.Audio)));
         Description = new DecodedMediaDescription([], TimeSpan.Zero, probe.Duration, DecodedMediaSeekKind.Replay);
@@ -58,6 +58,16 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
         cancellationToken.ThrowIfCancellationRequested();
         if (_disposed || !_ready || Selection.AudioTrackId is null) return ValueTask.FromResult<AudioWaveformCacheKey?>(null);
         return FfmpegAudioAnalysisIdentity.ReadAsync(_executable, _analysisFormatName, _analysisExecutableStamp, cancellationToken);
+    }
+
+    /// <summary>Identifies this selected video's actual admitted decoder and normalized RGBA conversion without reading frames.</summary>
+    /// <param name="cancellationToken">Cancels bounded executable hashing and runtime inspection while the session retains ownership.</param>
+    /// <returns>A complete pixel-decoder key, or null when optional persistence cannot be established.</returns>
+    public ValueTask<ThumbnailCacheKey?> GetVideoAnalysisIdentityAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (_disposed || !_ready || Selection.VideoTrackId is null) return ValueTask.FromResult<ThumbnailCacheKey?>(null);
+        return FfmpegVideoAnalysisIdentity.ReadAsync(_executable, _analysisFormatName, _analysisExecutableStamp, cancellationToken);
     }
 
     /// <summary>Verifies every candidate's decoded output before exposure; a required unavailable default permits provider fallback.</summary>

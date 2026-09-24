@@ -7,7 +7,7 @@ namespace Slfx77.Multitool.Media.Playback;
 /// <remarks>The surrounding <see cref="DecodedMediaSession"/> serializes decoder calls and drains them before disposal.
 /// This adapter adds ordered ownership only, without introducing another playback clock or decode queue.
 /// Failed retirement is retryable and never releases input while decoder disposal remains incomplete.</remarks>
-public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider
+public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIdentityProvider, IVideoAnalysisIdentityProvider
 {
     private readonly Lock _gate = new();
     private readonly IDecodedMediaDecoder _decoder;
@@ -40,6 +40,16 @@ public sealed class OwnedMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIden
         return _decoder is IAudioAnalysisIdentityProvider identity
             ? identity.GetAnalysisIdentityAsync(cancellationToken)
             : ValueTask.FromResult<AudioWaveformCacheKey?>(null);
+    }
+
+    /// <inheritdoc />
+    public ValueTask<ThumbnailCacheKey?> GetVideoAnalysisIdentityAsync(CancellationToken cancellationToken = default)
+    {
+        ThrowIfRetiring();
+        cancellationToken.ThrowIfCancellationRequested();
+        return _decoder is IVideoAnalysisIdentityProvider identity
+            ? identity.GetVideoAnalysisIdentityAsync(cancellationToken)
+            : ValueTask.FromResult<ThumbnailCacheKey?>(null);
     }
 
     /// <inheritdoc />

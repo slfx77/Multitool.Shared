@@ -17,18 +17,21 @@ internal sealed class ModelGlbPlan : ModelWritePlan
     /// <param name="draw">Drawn geometry and sampled-resource selection.</param>
     /// <param name="materials">Metadata plans keyed by original used material index.</param>
     /// <param name="images">Metadata plans keyed by original sampled image index.</param>
+    /// <param name="affineNodes">Static affine helper recipes keyed by original node index.</param>
     /// <param name="fidelity">The complete planned feature report.</param>
     /// <param name="limitations">Concrete unsupported application reasons.</param>
     /// <param name="cancellationToken">Cancels common identity validation.</param>
     internal ModelGlbPlan(ModelDocument document, ModelGlbEnvironment environment, ModelConvertOptions options,
         ModelGltfCoordinateResult coordinates, ModelGltfLayerPlan layers, ModelGltfDrawPlan draw,
         IDictionary<int, ModelGltfMaterialPlan> materials, IDictionary<int, ModelGltfImagePlan> images,
-        ModelFidelityReport fidelity, IEnumerable<string> limitations, CancellationToken cancellationToken)
+        IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes, ModelFidelityReport fidelity,
+        IEnumerable<string> limitations, CancellationToken cancellationToken)
         : base(document, environment, options, fidelity, cancellationToken)
     {
         Coordinates = coordinates; Layers = layers; Draw = draw;
         Materials = new ReadOnlyDictionary<int, ModelGltfMaterialPlan>(new Dictionary<int, ModelGltfMaterialPlan>(materials));
         Images = new ReadOnlyDictionary<int, ModelGltfImagePlan>(new Dictionary<int, ModelGltfImagePlan>(images));
+        AffineNodes = new ReadOnlyDictionary<int, ModelGltfAffineNode>(new Dictionary<int, ModelGltfAffineNode>(affineNodes));
         Limitations = Array.AsReadOnly(limitations.Distinct(StringComparer.Ordinal).ToArray());
     }
 
@@ -42,6 +45,8 @@ internal sealed class ModelGlbPlan : ModelWritePlan
     internal IReadOnlyDictionary<int, ModelGltfMaterialPlan> Materials { get; }
     /// <summary>The source-indexed sampled image recipes.</summary>
     internal IReadOnlyDictionary<int, ModelGltfImagePlan> Images { get; }
+    /// <summary>Static two-TRS recipes retaining original node and skin-palette identities.</summary>
+    internal IReadOnlyDictionary<int, ModelGltfAffineNode> AffineNodes { get; }
     /// <summary>Reasons that prevent producing output without an unimplemented conversion.</summary>
     internal IReadOnlyList<string> Limitations { get; }
     /// <summary>Whether every metadata-only prerequisite is supported; pixel failures remain possible.</summary>

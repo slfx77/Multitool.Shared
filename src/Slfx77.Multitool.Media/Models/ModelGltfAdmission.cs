@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: 0BSD
-using SharpGLTF.Transforms;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -27,9 +26,10 @@ internal static class ModelGltfAdmission
         if (!coordinates.IsSupported) limitations.Add(coordinates.Description);
         if (!layers.IsSupported) limitations.Add(layers.Limitation!);
         if (!draw.IsSupported) limitations.Add(draw.Limitation!);
+        var affineNodes = ModelGltfAffineLowering.Plan(source, limitations, cancellationToken);
         var rows = new ModelFidelityReport(Rows(source, coordinates, layers, draw, materials, images,
-            limitations, cancellationToken), cancellationToken);
-        return new(source, environment, options, coordinates, layers, draw, materials, images, rows,
+            affineNodes, options, limitations, cancellationToken), cancellationToken);
+        return new(source, environment, options, coordinates, layers, draw, materials, images, affineNodes, rows,
             limitations, cancellationToken);
     }
 
@@ -40,12 +40,15 @@ internal static class ModelGltfAdmission
     /// <param name="draw">The drawn-resource maps.</param>
     /// <param name="materials">Receives used material metadata plans.</param>
     /// <param name="images">Receives sampled image metadata plans.</param>
+    /// <param name="affineNodes">Measured static matrix factorization recipes.</param>
+    /// <param name="options">Output scaling used by the pending static position budget.</param>
     /// <param name="limitations">Receives unsupported source behaviors.</param>
     /// <param name="token">Cancels feature traversal.</param>
     /// <returns>Original-indexed fixed feature keys, with pixel work explicitly pending.</returns>
     private static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, ModelGltfCoordinateResult coordinates,
         ModelGltfLayerPlan layers, ModelGltfDrawPlan draw, IDictionary<int, ModelGltfMaterialPlan> materials,
-        Dictionary<int, ModelGltfImagePlan> images, List<string> limitations, CancellationToken token)
+        Dictionary<int, ModelGltfImagePlan> images, IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes,
+        ModelConvertOptions options, List<string> limitations, CancellationToken token)
     {
         foreach (var row in coordinates.Fidelity) yield return row;
         foreach (var row in layers.Fidelity) yield return row;
@@ -97,12 +100,10 @@ internal static class ModelGltfAdmission
         {
             token.ThrowIfCancellationRequested();
             var node = source.Nodes[index];
-            if (node.LocalTrs is null && !Matrix4x4Factory.IsValid(node.LocalTransform, Matrix4x4Factory.MatrixCheck.LocalTransform))
+            if (ModelGltfAffineLowering.RequiresLowering(node))
             {
-                const string reason = "The authored local matrix requires a non-TRS extension that this GLB writer has not integrated.";
-                limitations.Add(reason);
-                yield return new(new(SceneElementKind.Node, index), "transform/matrix", ModelFidelityOutcome.Degraded,
-                    "transform.matrix-extension-unsupported", reason);
+                affineNodes.TryGetValue(index, out var recipe);
+                yield return ModelGltfAffineLowering.NodeRow(index, recipe);
             }
             if (node.Billboard is not null || node.Presentation is { IsSky: true } ||
                 node.Presentation?.Billboard is not (null or SceneBillboardMode.None))
@@ -116,6 +117,7 @@ internal static class ModelGltfAdmission
                     "presentation.flipbook-unsupported", reason);
             }
         }
+        if (affineNodes.Count != 0) yield return ModelGltfAffineLowering.PositionRow(options);
         var usedSkins = new bool[source.Skins.Count];
         for (var index = 0; index < source.Nodes.Count; index++)
         {

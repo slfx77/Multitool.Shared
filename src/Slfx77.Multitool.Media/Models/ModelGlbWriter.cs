@@ -110,7 +110,7 @@ public sealed class ModelGlbWriter : IModelWriter
         request.Progress?.Report(new("lower", "models", 0, 1));
         var prepared = ModelGltfLowering.Apply(plan, environment.MaximumImageWorkingBytes, cancellationToken);
         var graph = SceneGltfBuilder.BuildForModelWriter(prepared.Document, GltfExportIntent.Interchange, cancellationToken);
-        ModelGltfCarriers.Apply(graph.Model, plan.Document, prepared.Fidelity.Rows, plan.Layers, cancellationToken);
+        ModelGltfCarriers.Apply(graph.Model, plan.Document, prepared.Fidelity.Rows, plan.Layers, plan.AffineNodes, cancellationToken);
         request.Progress?.Report(new("stage", "models", 0, 1));
         var published = GltfExporter.SaveToPathWithLength(graph, request.OutputPath, plan.Options.Overwrite, cancellationToken);
         var result = new ModelWriteResult(ModelItemOutcome.Converted, request.OutputPath,

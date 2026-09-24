@@ -47,7 +47,7 @@ internal static class ModelGltfCarriers
     /// <exception cref="NotSupportedException">The conservative metadata reservation or serialized extent exceeds four MiB.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before root extras are replaced.</exception>
     internal static void Apply(ModelRoot graph, ModelDocument source, IReadOnlyList<ModelFidelityRow> resolvedFidelity,
-        CancellationToken cancellationToken = default) => ApplyCore(graph, source, resolvedFidelity, null, cancellationToken);
+        CancellationToken cancellationToken = default) => ApplyCore(graph, source, resolvedFidelity, null, null, cancellationToken);
 
     /// <summary>Writes the approved carriers together with the actual layer selection and output-scene correspondence.</summary>
     /// <param name="graph">The prepared graph whose scene order matches the applied layer plan.</param>
@@ -63,7 +63,23 @@ internal static class ModelGltfCarriers
         ModelGltfLayerPlan layers, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(layers);
-        ApplyCore(graph, source, resolvedFidelity, layers, cancellationToken);
+        ApplyCore(graph, source, resolvedFidelity, layers, null, cancellationToken);
+    }
+
+    /// <summary>Retains original static affine matrices and exact helper correspondence alongside the applied layer plan.</summary>
+    /// <param name="graph">The completed ordinary graph, including coordinate parents.</param>
+    /// <param name="source">The original document with unchanged matrix and node identities.</param>
+    /// <param name="resolvedFidelity">Complete source-indexed measurement results.</param>
+    /// <param name="layers">The applied scene and layer selection.</param>
+    /// <param name="affineNodes">The static factorization recipes applied before coordinate wrapping.</param>
+    /// <param name="cancellationToken">Cancels bounded validation and metadata preparation.</param>
+    internal static void Apply(ModelRoot graph, ModelDocument source, IReadOnlyList<ModelFidelityRow> resolvedFidelity,
+        ModelGltfLayerPlan layers, IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(layers);
+        ArgumentNullException.ThrowIfNull(affineNodes);
+        ApplyCore(graph, source, resolvedFidelity, layers, affineNodes, cancellationToken);
     }
 
     /// <summary>Prepares both carrier profiles while keeping all validation and JSON allocation before graph mutation.</summary>
@@ -71,13 +87,15 @@ internal static class ModelGltfCarriers
     /// <param name="source">The original document supplying typed metadata.</param>
     /// <param name="resolvedFidelity">The complete source-indexed feature rows.</param>
     /// <param name="layers">Optional applied layer selection; absence emits only source declarations.</param>
+    /// <param name="affineNodes">Optional applied static affine recipes and their original matrices.</param>
     /// <param name="cancellationToken">Cancellation observed while preparing metadata.</param>
     /// <exception cref="ArgumentNullException">A required input is null.</exception>
     /// <exception cref="ArgumentException">The plan/source/graph correspondence or fidelity is invalid.</exception>
     /// <exception cref="NotSupportedException">The layer plan or bounded metadata is unsupported.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested before publication.</exception>
     private static void ApplyCore(ModelRoot graph, ModelDocument source, IReadOnlyList<ModelFidelityRow> resolvedFidelity,
-        ModelGltfLayerPlan? layers, CancellationToken cancellationToken)
+        ModelGltfLayerPlan? layers, IReadOnlyDictionary<int, ModelGltfAffineNode>? affineNodes,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentNullException.ThrowIfNull(source);
@@ -91,7 +109,7 @@ internal static class ModelGltfCarriers
             if (graph.LogicalScenes.Count != layers.Scenes.Count)
                 throw new ArgumentException("The output scene count does not match the applied layer plan.", nameof(graph));
         }
-        ReserveMetadata(source, resolvedFidelity, layers, cancellationToken);
+        ReserveMetadata(source, resolvedFidelity, layers, affineNodes, cancellationToken);
         var report = new ModelFidelityReport(resolvedFidelity, cancellationToken);
         var rows = report.Rows.OrderBy(row => row.Target.Kind).ThenBy(row => row.Target.Index)
             .ThenBy(row => row.Target.PrimitiveIndex).ThenBy(row => row.Target.MorphTargetIndex)
@@ -106,6 +124,8 @@ internal static class ModelGltfCarriers
         };
         if (Billboards(source, cancellationToken) is { } billboards)
             extras["multitoolBillboard"] = billboards;
+        if (affineNodes is { Count: > 0 })
+            extras["multitoolAffineTransforms"] = AffineTransforms(graph, source, affineNodes, cancellationToken);
         if (source.SourceProvenance is { } provenance)
             extras["multitoolSource"] = new JsonObject
             {
@@ -123,14 +143,16 @@ internal static class ModelGltfCarriers
     /// <param name="source">The original metadata source.</param>
     /// <param name="rows">Fidelity rows to reserve and validate.</param>
     /// <param name="layers">Optional actual output selection, including repeated per-scene layer IDs.</param>
+    /// <param name="affineNodes">Optional source matrices and helper identities with fixed numeric metadata.</param>
     /// <param name="cancellationToken">Cancellation observed for each row and layer.</param>
     /// <exception cref="ArgumentException">A fidelity row is null or targets a missing element.</exception>
     /// <exception cref="NotSupportedException">The conservative reservation exceeds the carrier budget.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     private static void ReserveMetadata(ModelDocument source, IReadOnlyList<ModelFidelityRow> rows, ModelGltfLayerPlan? layers,
-        CancellationToken cancellationToken)
+        IReadOnlyDictionary<int, ModelGltfAffineNode>? affineNodes, CancellationToken cancellationToken)
     {
         long reserved = 4096;
+        Reserve(ref reserved, (long)(affineNodes?.Count ?? 0) * 1024);
         ReserveText(ref reserved, source.Units?.Evidence);
         ReserveText(ref reserved, source.SourceBasis?.Evidence);
         ReserveText(ref reserved, source.SourceProvenance?.RelativePath);
@@ -190,6 +212,39 @@ internal static class ModelGltfCarriers
                 ReserveText(ref reserved, id);
             }
         }
+    }
+
+    /// <summary>Copies all sixteen original matrix values under exact source/output/helper indices.</summary>
+    /// <param name="graph">The prepared graph used to check helper-parent correspondence.</param>
+    /// <param name="source">The original matrix domain, never normalized in place.</param>
+    /// <param name="recipes">The already budgeted static lowering recipes.</param>
+    /// <param name="token">Cancels per node before root metadata publication.</param>
+    /// <returns>A versioned row-major carrier; ordinary transforms already provide the rendered geometry.</returns>
+    /// <exception cref="InvalidDataException">A helper or original node does not match the prepared graph.</exception>
+    private static JsonObject AffineTransforms(ModelRoot graph, ModelDocument source,
+        IReadOnlyDictionary<int, ModelGltfAffineNode> recipes, CancellationToken token)
+    {
+        var nodes = new JsonArray();
+        foreach (var (index, recipe) in recipes)
+        {
+            token.ThrowIfCancellationRequested();
+            if ((uint)index >= (uint)source.Nodes.Count || (uint)index >= (uint)graph.LogicalNodes.Count ||
+                (uint)recipe.HelperNodeIndex >= (uint)graph.LogicalNodes.Count ||
+                graph.LogicalNodes[index].VisualParent != graph.LogicalNodes[recipe.HelperNodeIndex] ||
+                graph.LogicalNodes[index].LocalMatrix != recipe.Child.ToMatrix() ||
+                graph.LogicalNodes[recipe.HelperNodeIndex].LocalMatrix != recipe.Parent.ToMatrix())
+                throw new InvalidDataException("The affine matrix carrier does not match its output helper hierarchy.");
+            var matrix = source.Nodes[index].LocalTransform;
+            nodes.Add(new JsonObject
+            {
+                ["sourceNode"] = index, ["outputNode"] = index, ["helperNode"] = recipe.HelperNodeIndex,
+                ["matrix"] = new JsonArray(matrix.M11, matrix.M12, matrix.M13, matrix.M14,
+                    matrix.M21, matrix.M22, matrix.M23, matrix.M24, matrix.M31, matrix.M32, matrix.M33, matrix.M34,
+                    matrix.M41, matrix.M42, matrix.M43, matrix.M44),
+                ["maximumElementError"] = recipe.MaximumElementError
+            });
+        }
+        return new JsonObject { ["version"] = 1, ["convention"] = "row-vector row-major", ["nodes"] = nodes };
     }
 
     /// <summary>Reserves six UTF-8 JSON bytes per UTF-16 code unit, including quoted-string overhead.</summary>

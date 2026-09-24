@@ -40,6 +40,16 @@ internal static class ModelGltfLowering
                 resources.Materials, resources.Images, resources.Samplers, Animations(source, token),
                 layered.DefaultSceneIndex, source.SourceIdentity, skins: skins,
                 units: source.Units, sourceBasis: source.SourceBasis) { SourceProvenance = source.SourceProvenance };
+            if (plan.AffineNodes.Count != 0)
+            {
+                var affine = ModelGltfAffineLowering.Apply(derived, plan.AffineNodes, token);
+                var error = ModelGltfAffineMeasurement.Measure(derived, affine,
+                    plan.Coordinates.RoundedFactor!.Value, token);
+                if (error > 0.0005 * plan.Options.Scale)
+                    throw new InvalidDataException("Affine helper rounding exceeds the static output-position budget.");
+                fidelity.Replace(ModelGltfAffineLowering.PositionRow(plan.Options, error));
+                derived = affine;
+            }
             derived = ModelGltfCoordinates.Apply(derived, plan.Coordinates, token);
             SceneValidation.Validate(derived, token);
             return new(derived, fidelity.Complete(token));

@@ -16,6 +16,20 @@ failure detection and fallback are integration work, not completed by an interfa
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
 **Current AWE model checkpoint:** main-folder branch `migration/foundation-pin`
+at `68c1478`, exact Shared submodule `763e299`. Opt-in OMT source readers now retain
+the original directory census/occurrences, shape geometry and declarations, exact
+material values and links, under bounded borrowed-source reads. Source conversion
+in Models is enabled from an ASE selection independently of successful preview
+preparation. Portable Release passes with no changed-file diagnostic. The corrected
+run passes 161 affected checks; six private-corpus carving checks skip. The initial
+84-check run's truncated-shape failure is fixed without weakening its assertion.
+Windows Release also passes at `68c1478`, with the unchanged 4 GiB admission floor.
+The earlier GUI startup check did not complete a source conversion. OMT is not yet
+registered in `ModelWorkflow`; exact selection/link resolution, canvas derivations,
+native/rendered fidelity and consumer/release acceptance remain open. WORKING-STATE
+names the files and receipts. No milestone is declared complete.
+
+**Earlier AWE model checkpoint:** main-folder branch `migration/foundation-pin`
 at `bc128fd`, exact Shared submodule `763e299`. Native shared conversion options
 are wired into Models and use the same source operation as `mesh convert`, under
 its existing export owner and retained source lease. The ASE reader now resolves

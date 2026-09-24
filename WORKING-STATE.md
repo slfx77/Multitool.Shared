@@ -25,7 +25,56 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: AWE source conversion in the native Models pane
+## Current implementation: original OMT model data and independent source conversion
+
+AWE's main-folder branch `migration/foundation-pin` is at
+**68c1478ff3b941e8208e9fc3e546996f2fc80bd2**, following source checkpoint `0208c8d`.
+Its exact Shared pin remains **763e29992a1d6ff816568ddc4cb8869d6cb1dad8**.
+The application source is committed and reviewable in `C:/dev/Multitool/AweMultitool`.
+No Shared runtime, other application pin or peer-owned source changed in this slice.
+
+- `Core/Formats/Omt/OmtFile.ReadStrict` retains original directory occurrences,
+  names, signed IDs, extents and an independent record census for `0MF2` containers.
+  Duplicate IDs remain separate; this reader does not invent unambiguous links.
+- `Core/Formats/Mesh/Omt/OmShapeFile.ParseSource` retains revision-two points,
+  normal pools, ordered polygon corners, bounding spheres, clipping, sorting and
+  flag fields, and exact material links. Original zero/nonfinite normal bits are
+  retained and counted; they are not silently replaced with generated directions.
+- `OmMaterialFile.ParseSource` retains revision-one types 0–2, exact inverse-alpha
+  bits, unsigned 16-bit colors, flags, texture links and complete trailer bytes.
+  All three opt-in APIs bound allocation, support cancellation and borrow streams.
+  Legacy entry points retain their interpretation and existing CLI behavior.
+- `ModelsTab.xaml.cs` enables original ASE conversion from the selected catalog
+  item independently of preview preparation. The animation path, options and source
+  ownership are captured before the destination picker. A failed preview therefore
+  does not disable the source-conversion action.
+
+**Verification:** portable Release at `68c1478` passes with 26 existing warnings,
+zero errors and no changed-file diagnostics. Initial source `0208c8d` passed 83 of
+84 focused checks; its truncated-shape test exposed an unchecked short signature.
+`68c1478` adds the required extent guard without weakening that test and resolves
+all ten new analyzer warnings. The corrected run passes **161 affected checks**,
+with six private-corpus carving checks explicitly skipped. Coverage includes the
+strict readers and existing scene, native admission, thumbnail, audio, carving and
+CLI paths. Windows Release at `68c1478` also passes with 23 existing warnings,
+zero errors and no new scoped diagnostic. Available memory briefly fell below
+4 GiB; execution resumed after recovery through the unchanged admission gate.
+
+Receipts: `TestOutput/archive-waveform-20260914/OmtSourceBuild01/02` and
+`OmtSourceTests01/02`, plus `OmtSourceGuiBuild01`. The earlier GUI check
+`AseConversionGuiInteraction01` rendered
+AWE at `bc128fd`, but its native folder picker could not be confirmed through the
+automation surface. No source was accepted or conversion exercised; the owned
+test process was terminated, so graceful GUI retirement is unverified. Startup
+evidence is limited to that earlier payload. No new GUI interaction is claimed.
+
+Next: implement OMT's `ModelWorkflow` reader/registration,
+exact shape selection and link resolution, material/canvas derivations and explicit
+coordinate/unit declarations. These parsers do not complete OMT integration or
+rendered fidelity. See the [OMT source scope](../AweMultitool/docs/omt-shared-model-workflow.md).
+All jobs are terminal; no backup, new checkout, payload copy or public operation.
+
+## Earlier checkpoint: AWE source conversion in the native Models pane
 
 Canonical Shared `main` implementation **763e29992a1d6ff816568ddc4cb8869d6cb1dad8**
 is deliberately pinned by AWE **bc128fd4154f113558be350d75d071df5a0f78b1**, following
@@ -90,7 +139,7 @@ launched. These historical receipts are not evidence for the new GUI controls.
 Next: actual Models interaction for direct conversion, including source replacement
 and cancellation; then donor-derived appearance and game texture fidelity, OMT
 registration and richer scene/material/animation integration. The new GUI controls
-currently require a successfully prepared ASE selection. Full native rendering,
+at this earlier checkpoint required a successfully prepared ASE selection. Full native rendering,
 actual Blender round trips, owner-run fidelity and platform/release gates remain
 open. See the [AWE workflow scope](../AweMultitool/docs/ase-shared-model-workflow.md).
 The original six milestones and R1–R24 remain in place.

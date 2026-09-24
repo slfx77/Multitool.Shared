@@ -32,7 +32,10 @@ public sealed class WindowsJobObjectTests
         Assert.Equal(0x2400U, uncapped.BasicLimitInformation.LimitFlags);
         Assert.Equal((nuint)0, uncapped.ProcessMemoryLimit);
         Assert.Equal((nuint)0, uncapped.JobMemoryLimit);
-        Assert.Throws<ArgumentOutOfRangeException>(() => WindowsJobObject.CreateLimits(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+        {
+            if (OperatingSystem.IsWindows()) WindowsJobObject.CreateLimits(0);
+        });
     }
 
     /// <summary>Closing the job kills its descendants even after the initial parent exited successfully.</summary>

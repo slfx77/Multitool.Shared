@@ -7,5 +7,5 @@ namespace Slfx77.Multitool.Media.Processing.Tools;
 public sealed record ExternalToolVersionResult(Version? Version, ExternalToolVersionEvidence Evidence, string Detail)
 {
     /// <summary>Gets whether the version was verified by launching the executable. Metadata probes always return false.</summary>
-    public bool IsRuntimeVerified => false;
+    public bool IsRuntimeVerified { get; }
 }

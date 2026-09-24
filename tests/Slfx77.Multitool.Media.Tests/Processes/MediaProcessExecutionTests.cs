@@ -105,7 +105,7 @@ public sealed class MediaProcessExecutionTests
 
         try
         {
-            await Assert.ThrowsAsync<TimeoutException>(() => operation.WaitAsync(TimeSpan.FromSeconds(12)));
+            await Assert.ThrowsAsync<TimeoutException>(() => operation.WaitAsync(TimeSpan.FromSeconds(12), TestContext.Current.CancellationToken));
             Assert.True(operation.IsCompleted, "The test watchdog expired before the execution deadline ended the runner.");
             Assert.True(fixture.IsReady, "The fixture did not start before the execution deadline.");
             Assert.InRange(elapsed.Elapsed.TotalSeconds, 3.5, 12);
@@ -131,7 +131,7 @@ public sealed class MediaProcessExecutionTests
             await cancellation.CancelAsync();
 
             var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-                operation.WaitAsync(TimeSpan.FromSeconds(8)));
+                operation.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken));
             Assert.Equal(cancellation.Token, error.CancellationToken);
             fixture.AssertExited();
         }
@@ -185,7 +185,7 @@ public sealed class MediaProcessExecutionTests
             await fixture.WaitReadyAsync();
             fixture.AssertAlive();
             fixture.Release();
-            await Assert.ThrowsAsync<TimeoutException>(() => operation.WaitAsync(TimeSpan.FromSeconds(8)));
+            await Assert.ThrowsAsync<TimeoutException>(() => operation.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken));
             Assert.True(operation.IsCompleted, "Inherited stdout escaped the runner's completion grace.");
             fixture.AssertExited();
         }

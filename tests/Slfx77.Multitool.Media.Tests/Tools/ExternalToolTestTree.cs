@@ -25,8 +25,13 @@ internal sealed class ExternalToolTestTree : IDisposable
     }
 
     /// <summary>Creates a numeric or deliberately invalid resource directory beside a fixture.</summary>
-    internal string CreateVersionDirectory(string executable, string version) =>
-        Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(executable)!, version)).FullName;
+    internal string CreateVersionDirectory(string executable, string version)
+    {
+        var relative = Path.GetRelativePath(Root, executable);
+        Assert.False(Path.IsPathRooted(relative));
+        Assert.False(relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal));
+        return Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(executable)!, version)).FullName;
+    }
 
     /// <summary>Removes only this instance's generated tree after verifying its temporary-root containment.</summary>
     public void Dispose()

@@ -128,11 +128,18 @@ internal sealed class SceneViewProbeTimeline
     private async Task RequireReplacementAsync(NativeSceneView view, SceneViewProbeSource source,
         NativeScenePlaybackSession transport, SceneAnimationTimeline timeline)
     {
+        // Acquisition uses a temporary preparation token, unlinked after adoption. Observe the
+        // renderer's retained request token to check cancellation of an already adopted source.
+        var requestToken = SceneBufferProbeReadback.Field<CancellationToken>(
+            SceneViewProbeCapture.Playback(view), "_sourceCancellation");
+        _probe.Require(requestToken.CanBeCanceled && !requestToken.IsCancellationRequested,
+            "adopted timeline retains a live request cancellation token");
         var replacement = _probe.NewSource("timeline-b", documentFactory: CreateDocument);
         _probe.Require(await _probe.OpenAsync(view, replacement), "timeline replacement attaches a fresh same-label document");
         await _probe.PresentedAsync(view, replacement);
+        _probe.Require(requestToken.IsCancellationRequested, "timeline replacement cancels the adopted renderer request");
         _probe.Require(source.Acquisitions == 1 && source.Releases == 1 && source.Released &&
-            source.AcquisitionToken.IsCancellationRequested && replacement.Acquisitions == 1 && replacement.Releases == 0 &&
+            replacement.Acquisitions == 1 && replacement.Releases == 0 &&
             !ReferenceEquals(source.Document, replacement.Document) && source.Document!.Name == replacement.Document!.Name,
             "timeline replacement retires the old exact source once despite duplicate document names");
         var current = view.Snapshot;

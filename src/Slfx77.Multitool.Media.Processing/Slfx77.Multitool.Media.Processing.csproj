@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Description>Portable external media process ownership and bounded output handling for Multitool applications.</Description>
+    <PackageLicenseExpression>0BSD AND MIT</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="**/LICENSE.*;**/NOTICE.md" Pack="true" PackagePath="notices/Media.Processing/%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Media.Processing/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

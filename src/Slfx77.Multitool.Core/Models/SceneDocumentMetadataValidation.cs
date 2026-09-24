@@ -35,7 +35,10 @@ internal static class SceneDocumentMetadataValidation
         (basis.Right is null || basis.Right == Vector3.UnitX) && basis.Handedness == SceneHandedness.RightHanded;
 
     /// <summary>Checks the complete nested domain without using display names or interpreting application kind strings.</summary>
-    private static void ValidateTarget(ModelDocument document, SceneElementRef target)
+    /// <param name="document">The document whose original domains supply index bounds.</param>
+    /// <param name="target">The exact reference used by native metadata or a writer fidelity row.</param>
+    /// <exception cref="InvalidDataException">A target index is outside its original domain.</exception>
+    internal static void ValidateTarget(ModelDocument document, SceneElementRef target)
     {
         if (target.Kind == SceneElementKind.Document) return;
         var count = target.Kind switch

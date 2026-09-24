@@ -16,6 +16,6 @@ bounded binary output capture. The runner uses platform process and pipe APIs;
 it contains no FFmpeg executable, codec implementation, game reader or output
 publisher. External decoder identification and distribution remain separate.
 
-The existing Media project notice rules copy these files into build, publish
+The Media.Processing project notice rules copy these files into build, publish
 and package output. The verbatim donor license includes a Blender distribution
 notice; this extraction contains no Blender binary or exporter helper.

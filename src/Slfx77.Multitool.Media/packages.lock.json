@@ -13,6 +13,12 @@
       },
       "slfx77.multitool.core": {
         "type": "Project"
+      },
+      "slfx77.multitool.media.processing": {
+        "type": "Project",
+        "dependencies": {
+          "Slfx77.Multitool.Core": "[0.1.0-preview.20260910.1, )"
+        }
       }
     }
   }

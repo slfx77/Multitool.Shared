@@ -84,7 +84,7 @@ public sealed class ModelGlbWindingTests : IDisposable
             Assert.Equal(expected, Assert.Single(result.Fidelity.Rows,
                 row => row.Target == target && row.FeatureId == "geometry/triangles").Outcome);
         }
-        Assert.Equal(source.Nodes.Count * 2, graph.LogicalNodes.Count);
+        Assert.Equal(source.Nodes.Count + source.Scenes[0].RootNodeIndices.Count, graph.LogicalNodes.Count);
         Assert.Equal(Matrix4x4.Identity, graph.LogicalNodes[0].LocalMatrix);
         var parent = graph.LogicalNodes[0].VisualParent;
         Assert.NotNull(parent);
@@ -164,7 +164,8 @@ public sealed class ModelGlbWindingTests : IDisposable
             Material("ccw", SceneFaceWinding.CounterClockwise, null)];
         var nodes = new List<SceneNode> { new("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0) };
         nodes.AddRange(Enumerable.Range(0, 5).Select(index => new SceneNode("joint" + index, Matrix4x4.Identity) { Role = SceneNodeRole.Joint }));
-        return new("fixture", "mixed winding", [new("scene", Enumerable.Range(0, nodes.Count))], nodes,
+        nodes.Add(new SceneNode("skeleton", Matrix4x4.Identity, [1, 2, 3, 4, 5]));
+        return new("fixture", "mixed winding", [new("scene", [0, 6])], nodes,
             [new("mesh", primitives, morphWeights: [.25f])], materials,
             skins: [new SceneSkin("five influences", [1, 2, 3, 4, 5], Enumerable.Repeat(Matrix4x4.Identity, 5))],
             units: new SceneUnits(1, SceneValueProvenance.Authored),

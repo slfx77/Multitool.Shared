@@ -25,7 +25,36 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Current implementation: full model inspection and result formatting
+## Current implementation: GLB texture and coordinate prerequisites
+
+Canonical Shared now contains bounded BC4/BC5 UNORM decoding, DDS level-zero
+inspection/decoding, coordinate planning/application, exact-path GLB publication,
+and an internal PNG-only model-writer profile in the existing SceneGltfBuilder.
+Active files are `Media/Images/Bc4Bc5Decoder`, `BcUnormChannelBlock`, `DdsImage*`
+and `DdsPixelLayout`; `Media/Models/ModelGltfCoordinates` / result;
+`GltfExporter`, `SceneGltfBuilder`, the Media test-access project entry and focused
+Media tests. BC3 now uses the extracted common channel interpolation without
+changing its arithmetic. The public builder retains its authored DDS mip behavior.
+
+Coordinate parents preserve each scene's membership and the original node, skin,
+animation and instance indices. Exact source unit/basis declarations remain in
+the plan for later output metadata. Unsupported axes or unrepresentable scales
+are explicit; unknown units/basis do not become verified meter/orientation claims.
+DDS metadata distinguishes encoded channels, DX10 alpha meaning, sRGB and unknown
+color space. It validates level zero only and does not claim lower-mip completeness.
+No normal-Z reconstruction, material lowering or complete writer registration is
+implied by these helpers. Source textures remain owned by the original document.
+
+The new source and tests await compilation and execution. Memory recovered above
+the unchanged 4 GiB floor after the earlier low-memory observation, allowing the
+next scoped committed-source check. No override or new backup was used. Next:
+Core build with the pending executor/inspection classes, followed by Media build
+and affected texture, coordinate, publication and legacy GLB checks. Full GLB
+admission/lowering/fidelity and application adoption remain incomplete. AWE stays
+`e33e63a` / `90a83f0`; Bethesda's reserved Blender paths and other peer edits are
+untouched. Exact results will be recorded after the checks finish.
+
+## Previous checkpoint: full model inspection and result formatting
 
 Canonical Shared **`505ca4d7f37c60505ef0af38e8399148aa322c77`** implements
 `Core/Models/Inspection/ModelInfoOperation` and invariant text/JSON output. The

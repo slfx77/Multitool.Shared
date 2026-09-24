@@ -76,7 +76,7 @@ public static class S3tcDecoder
                         DecodeBc2Alpha(block, alpha);
                         break;
                     case S3tcFormat.Bc3:
-                        DecodeBc3Alpha(block, alpha);
+                        BcUnormChannelBlock.Decode(block, alpha);
                         break;
                     default:
                         alpha.Fill(byte.MaxValue);
@@ -152,34 +152,6 @@ public static class S3tcDecoder
             var nibble = (block[pixel >> 1] >> ((pixel & 1) * 4)) & 0x0f;
             alpha[pixel] = (byte)(nibble * 17);
         }
-    }
-
-    /// <summary>Builds the endpoint-ordered BC3 alpha palette and unpacks its little-endian three-bit indices.</summary>
-    /// <param name="block">The complete sixteen-byte BC3 block, beginning with alpha endpoints and indices.</param>
-    /// <param name="alpha">Sixteen row-major alpha values.</param>
-    private static void DecodeBc3Alpha(ReadOnlySpan<byte> block, Span<byte> alpha)
-    {
-        Span<byte> palette = stackalloc byte[8];
-        palette[0] = block[0];
-        palette[1] = block[1];
-        if (palette[0] > palette[1])
-        {
-            for (var index = 1; index <= 6; index++)
-                palette[index + 1] = (byte)(((7 - index) * palette[0] + index * palette[1]) / 7);
-        }
-        else
-        {
-            for (var index = 1; index <= 4; index++)
-                palette[index + 1] = (byte)(((5 - index) * palette[0] + index * palette[1]) / 5);
-            palette[6] = 0;
-            palette[7] = byte.MaxValue;
-        }
-
-        ulong indices = 0;
-        for (var index = 0; index < 6; index++)
-            indices |= (ulong)block[index + 2] << (index * 8);
-        for (var pixel = 0; pixel < 16; pixel++)
-            alpha[pixel] = palette[(int)((indices >> (pixel * 3)) & 7)];
     }
 
     /// <summary>Expands RGB565 channels by bit replication while preserving red in the least significant output byte.</summary>

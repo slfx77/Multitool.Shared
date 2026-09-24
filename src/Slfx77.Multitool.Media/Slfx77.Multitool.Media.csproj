@@ -11,6 +11,7 @@
     <ProjectReference Include="../../third_party/SharpGLTF/SharpGLTF.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Slfx77.Multitool.Media.Tests" />
     <EmbeddedResource Include="../../tools/vendor/gltf-validator/gltf-validator.json" LogicalName="Slfx77.Multitool.Media.Validation.gltf-validator.json" />
   </ItemGroup>
   <ItemGroup>

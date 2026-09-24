@@ -36,6 +36,27 @@ public static class SceneGltfBuilder
     /// <exception cref="OperationCanceledException">Cancellation is observed before construction finishes.</exception>
     public static GltfDocument Build(ModelDocument document, GltfExportIntent intent,
         CancellationToken cancellationToken = default)
+        => BuildCore(document, intent, pngOnly: false, cancellationToken);
+
+    /// <summary>Builds a lowered model-writer graph using only its level-zero PNG images.</summary>
+    /// <param name="document">The already lowered graph; admission and fidelity accounting belong to the model writer.</param>
+    /// <param name="intent">The declared animation representation, validated by the same strict builder as legacy callers.</param>
+    /// <param name="cancellationToken">Cancels validation and graph construction.</param>
+    /// <returns>A graph without DDS mip alternatives; source PNG bytes and indexed bindings are preserved.</returns>
+    /// <remarks>This internal profile changes image representation only. The writer must remove unsampled source
+    /// content and account for omitted mip levels before calling it; it does not relax scene validation.</remarks>
+    internal static GltfDocument BuildForModelWriter(ModelDocument document, GltfExportIntent intent,
+        CancellationToken cancellationToken = default)
+        => BuildCore(document, intent, pngOnly: true, cancellationToken);
+
+    /// <summary>Shares all graph construction while allowing the model writer to exclude DDS mip alternatives.</summary>
+    /// <param name="document">The immutable normalized graph, validated before any output construction.</param>
+    /// <param name="intent">The supported animation representation.</param>
+    /// <param name="pngOnly">Whether authored lower mips are retained only in the source document.</param>
+    /// <param name="cancellationToken">Cancels validation and graph construction.</param>
+    /// <returns>The complete owned graph with unchanged source indices.</returns>
+    private static GltfDocument BuildCore(ModelDocument document, GltfExportIntent intent, bool pngOnly,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
         if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
@@ -44,7 +65,7 @@ public static class SceneGltfBuilder
             animation.MatrixTracks.Count > 0 || animation.TransformBases.Count > 0))
             throw new NotSupportedException("Full matrix animation and post-TRS transform bases require Viewer or explicit InterchangeWithMatrixSidecar intent; strict interchange has no declared fallback.");
         var model = CreateHierarchy(document, intent, cancellationToken);
-        AddMaterials(model, document, cancellationToken);
+        AddMaterials(model, document, pngOnly, cancellationToken);
         AddMeshes(model, document, cancellationToken);
         for (var index = 0; index < document.Nodes.Count; index++)
         {
@@ -170,8 +191,9 @@ public static class SceneGltfBuilder
     /// <summary>Copies encoded images and binds independent sampling policies without matching labels.</summary>
     /// <param name="model">The output graph, which receives source-ordered images and materials.</param>
     /// <param name="document">The validated source images, samplers and material bindings.</param>
+    /// <param name="pngOnly">Excludes optional DDS alternatives while preserving level-zero PNG indices.</param>
     /// <param name="cancellationToken">Cancellation checked between images and materials.</param>
-    private static void AddMaterials(ModelRoot model, ModelDocument document, CancellationToken cancellationToken)
+    private static void AddMaterials(ModelRoot model, ModelDocument document, bool pngOnly, CancellationToken cancellationToken)
     {
         foreach (var source in document.Images)
         {
@@ -181,7 +203,9 @@ public static class SceneGltfBuilder
             if (source.ExtrasJson is not null) image.Extras = CloneExtras(source.ExtrasJson);
         }
         // PNG image indices remain source ordered. DDS alternatives follow them and retain the original top PNG as fallback.
-        var authoredImages = AddAuthoredMipImages(model, document, cancellationToken);
+        var authoredImages = pngOnly
+            ? new SharpGLTF.Schema2.Image?[document.Images.Count]
+            : AddAuthoredMipImages(model, document, cancellationToken);
         foreach (var source in document.Materials)
         {
             cancellationToken.ThrowIfCancellationRequested();

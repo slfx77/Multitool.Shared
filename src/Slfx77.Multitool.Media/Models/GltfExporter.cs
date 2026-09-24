@@ -55,6 +55,31 @@ public static class GltfExporter
             (stream, token) => Write(document, stream, leaveOpen: true, token), cancellationToken);
     }
 
+    /// <summary>Publishes to the exact preplanned filename, preserving its extension spelling and shared model staging convention.</summary>
+    /// <param name="document">The complete stable glTF graph, borrowed through encoding.</param>
+    /// <param name="outputPath">An absolute final filename whose extension is .glb, compared without case folding the path itself.</param>
+    /// <param name="overwrite">Whether replacement is authorized at the final move.</param>
+    /// <param name="cancellationToken">Cancels before publication; a completed move remains successful.</param>
+    /// <returns>The exact normalized destination after its sibling stage is closed and moved.</returns>
+    /// <exception cref="ArgumentException">The destination is relative, has a different extension or contains a nonportable stem.</exception>
+    /// <exception cref="IOException">Encoding or publication fails, including an existing destination when replacement is disabled.</exception>
+    /// <exception cref="AggregateException">Both publication and cleanup of the owned stage fail.</exception>
+    /// <remarks>The model operation owns skip classification. This method shares encoding and atomic publication
+    /// with legacy Save callers; it does not create an additional exporter or a second complete encoded byte array.</remarks>
+    public static string SaveToPath(GltfDocument document, string outputPath, bool overwrite = false,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentException.ThrowIfNullOrWhiteSpace(outputPath);
+        if (!Path.IsPathFullyQualified(outputPath) ||
+            !StringComparer.OrdinalIgnoreCase.Equals(Path.GetExtension(outputPath), ".glb"))
+            throw new ArgumentException("A planned GLB destination must be an absolute .glb filename.", nameof(outputPath));
+        ValidateStem(Path.GetFileNameWithoutExtension(outputPath));
+        var output = Path.GetFullPath(outputPath);
+        return PublishFile(output, Path.GetFileName(output), overwrite,
+            (stream, token) => Write(document, stream, leaveOpen: true, token), cancellationToken);
+    }
+
     /// <summary>Atomically publishes already encoded GLB bytes without parsing, rewriting, or changing their export intent.</summary>
     /// <param name="encoded">The validated GLB payload; the caller retains stable memory until publication completes.</param>
     /// <param name="outputDirectory">The explicit directory in which the final file belongs.</param>
@@ -93,23 +118,54 @@ public static class GltfExporter
         cancellationToken.ThrowIfCancellationRequested();
         var directory = Path.GetFullPath(outputDirectory);
         var output = Path.Combine(directory, stem + ".glb");
+        return PublishFile(output, stem, overwrite, write, cancellationToken);
+    }
+
+    /// <summary>Owns one sibling staging file from successful creation through move or failure cleanup.</summary>
+    /// <param name="output">The validated absolute destination, preserved exactly.</param>
+    /// <param name="stageStem">The legacy stem or the new model planner's complete filename.</param>
+    /// <param name="overwrite">Whether the final move can replace a complete output.</param>
+    /// <param name="write">The common encoding or byte-copy implementation borrowing the stage.</param>
+    /// <param name="cancellationToken">Cancels IO and prevents publication before the final move.</param>
+    /// <returns>The committed absolute destination; later cancellation cannot relabel a successful move.</returns>
+    /// <exception cref="AggregateException">The operation and its owned stage cleanup both fail.</exception>
+    private static string PublishFile(string output, string stageStem, bool overwrite,
+        Action<Stream, CancellationToken> write, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var directory = Path.GetDirectoryName(output)!;
         Directory.CreateDirectory(directory);
-        var temporary = Path.Combine(directory, "." + stem + "." + Guid.NewGuid().ToString("N") + ".tmp");
+        var temporary = Path.Combine(directory, "." + stageStem + "." + Guid.NewGuid().ToString("N") + ".tmp");
+        var owned = false;
+        Exception? failure = null;
         try
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
+                owned = true;
                 write(stream, cancellationToken);
                 stream.Flush(flushToDisk: true);
             }
 
             cancellationToken.ThrowIfCancellationRequested();
             File.Move(temporary, output, overwrite);
+            owned = false;
             return output;
         }
+        catch (Exception error) { failure = error; throw; }
         finally
         {
-            if (File.Exists(temporary)) File.Delete(temporary);
+            if (owned)
+            {
+                try { File.Delete(temporary); }
+                catch (Exception cleanup) when (failure is not null &&
+                    cleanup is not (OutOfMemoryException or StackOverflowException or AccessViolationException))
+                {
+                    // Preserve an original fatal failure instead of disguising it as a recoverable aggregate.
+                    if (failure is not (OutOfMemoryException or StackOverflowException or AccessViolationException))
+                        throw new AggregateException("GLB publication and owned staging cleanup both failed.", failure, cleanup);
+                }
+            }
         }
     }
 

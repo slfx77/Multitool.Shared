@@ -5,6 +5,7 @@ using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Images;
+using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.Media.Models.Import;
 using Xunit;
 
@@ -13,6 +14,50 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks actual GLB DDS alternatives, independent bindings and preservation of deliberately nonfiltered authored levels.</summary>
 public sealed class SceneGltfAuthoredMipTests
 {
+    /// <summary>The model-writer profile preserves encoded base images and independent bindings without exporting DDS alternatives.</summary>
+    /// <param name="partial">Whether the original source contains only part of its lower mip chain.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ModelWriterUsesPngOnlyWithoutChangingLegacyMipExport(bool partial)
+    {
+        var source = Document(partial);
+        var token = TestContext.Current.CancellationToken;
+        var legacyBefore = GlbImportFixture.Encode(source);
+        var graph = ModelRoot.ParseGLB(GltfExporter.Encode(
+            SceneGltfBuilder.BuildForModelWriter(source, GltfExportIntent.Interchange, token), token));
+
+        Assert.DoesNotContain("MSFT_texture_dds", graph.ExtensionsUsed);
+        Assert.DoesNotContain("MSFT_texture_dds", graph.ExtensionsRequired);
+        Assert.Equal(2, graph.LogicalImages.Count);
+        for (var index = 0; index < source.Images.Count; index++)
+            Assert.Equal(source.Images[index].CopyContent(), graph.LogicalImages[index].Content.Content.ToArray());
+        var color = graph.LogicalMaterials[0].FindChannel("BaseColor")!.Value;
+        var emission = graph.LogicalMaterials[0].FindChannel("Emissive")!.Value;
+        Assert.Same(graph.LogicalImages[1], color.Texture!.PrimaryImage);
+        Assert.Null(color.Texture.FallbackImage);
+        Assert.Same(graph.LogicalImages[0], emission.Texture!.PrimaryImage);
+        Assert.Equal(1, color.TextureCoordinate);
+        Assert.Equal(TextureMipMapFilter.LINEAR_MIPMAP_LINEAR, color.TextureSampler!.MinFilter);
+        Assert.Equal(TextureWrapMode.CLAMP_TO_EDGE, color.TextureSampler.WrapS);
+
+        Assert.Equal(partial ? 1 : 2, source.Images[1].MipLevels.Count);
+        Assert.Equal(legacyBefore, GlbImportFixture.Encode(source));
+        var legacy = ModelRoot.ParseGLB(legacyBefore);
+        Assert.Contains("MSFT_texture_dds", legacy.ExtensionsUsed);
+        Assert.Equal(3, legacy.LogicalImages.Count);
+    }
+
+    /// <summary>Without authored lower levels the private profile and public builder produce the same serialized graph.</summary>
+    [Fact]
+    public void ModelWriterProfileDoesNotChangeOrdinaryPngBytes()
+    {
+        var source = Document(false, includeMips: false);
+        var token = TestContext.Current.CancellationToken;
+        Assert.Equal(GlbImportFixture.Encode(source), GltfExporter.Encode(
+            SceneGltfBuilder.BuildForModelWriter(source, GltfExportIntent.Interchange, token), token));
+    }
+
     /// <summary>Authored green/blue lower levels survive two full GLB passes while the original red PNG remains the fallback.</summary>
     /// <param name="partial">Whether the authored chain ends before one pixel.</param>
     [Theory]

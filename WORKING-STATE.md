@@ -27,7 +27,7 @@ milestones and acceptance requirements remain active.
 
 ## Active application checkpoint
 
-AWE main **ddc3106** pins **e0379b3**. Direct ASE and sprite Levels preparation,
+AWE main **0116271** pins **e0379b3**. Direct ASE and sprite Levels preparation,
 the texture-recipe cache repair, and bounded Granny input reads are committed in
 the main checkout; the tree is clean. `LevelsAseDirectBuild01` at **fbd9b75**
 timed out after 120 seconds at the default 4 GiB admission gate, before compilation.
@@ -74,6 +74,12 @@ Free RAM measured 2.90 GiB after the commit; no build/native process was started
 The next focused application run includes `LevelSiblingDiscoveryTests` and the
 existing `LevelBrowserCatalogTests` in addition to the pending Levels cases.
 
+**CLI adoption:** AWE **0116271** exposes the additive cancellable scenario
+selection overload and uses the existing CLI token at all four selection/listing
+calls in `MeshCommand` and `CaptureCommand`. Original overloads, options, messages
+and legacy export semantics are retained. A token-preservation test brings the
+focused sibling/scenario set to ten cases; execution remains pending.
+
 ## Current Shared increment: unused zero-normal slots
 
 Canonical Shared **8eaefd4** addresses BMT's new corpus finding at its **6c94992**
@@ -90,9 +96,14 @@ its strict default scratch policy are unchanged.
 and actual GLB normal readback cases. Tests cover unused coincident positions,
 mixed referenced reconstruction, retained vertex/UV/morph domains, source signed
 zero and the unchanged native rejection policy. **Build/test execution remains
-pending** alongside **20ef6db**; RAM measured 1.09 GiB, so no additional build or
-native process was started. BMT corpus acceptance of this new source is pending.
-Shared source claims are released.
+pending** alongside **20ef6db**. `TangentUnusedNormalMediaBuild01` attempted
+Release at documentation checkpoint **d8f4434** from 2026-09-25 00:56:35 to
+00:58:36 UTC and timed out at build admission (4 GiB default; no override).
+No compiler or test process started; source and the recorded peer-only changes
+were unchanged. Free RAM was about 2.92 GiB near termination. The root handle
+**75647** is terminal. BMT corpus acceptance remains pending; Shared source claims
+are released. Retry the build when admission can succeed, then run the affected
+geometry/writer tests before adopting this Shared increment in another consumer.
 
 ## Current AWE increment: direct sprite and flipbook preparation
 

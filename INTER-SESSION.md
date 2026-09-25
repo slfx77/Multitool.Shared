@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `ddc3106`, Shared pin `e0379b3`: direct ASE/sprite Levels, bounded Granny reads and source-cancellable companion discovery committed; current build/tests pending. Previous `58f91c7`: portable/Windows Release and 136 tests pass. Shared `8eaefd4`/`20ef6db`: unused-normal and tangent repairs committed, build/tests pending. |
+| `foundation` | Shared implementation and AWE migration | AWE main `0116271`, Shared pin `e0379b3`: direct ASE/sprite Levels, bounded Granny reads and source-cancellable companion discovery committed; current build/tests pending. Previous `58f91c7`: portable/Windows Release and 136 tests pass. Shared `8eaefd4`/`20ef6db`: unused-normal and tangent repairs committed, build/tests pending. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,10 +22,10 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Current AWE checkpoint:** main **ddc3106**, exact Shared **e0379b3**, clean.
+- **Current AWE checkpoint:** main **0116271**, exact Shared **e0379b3**, clean.
   This follow-up carries source cancellation through catalog/scenario and
-  companion discovery while preserving resolution rules. Nine focused cases are
-  written, not run. An individual synchronous filesystem step remains
+  companion discovery while preserving resolution rules, now including both CLI
+  callers. Ten focused cases are written, not run. An individual synchronous filesystem step remains
   noninterruptible. Earlier **d89e3d2** fixes nullable sprite-test indices.
   Composed Levels now prepares ASE and sprites directly with Shared scene types.
   Mesh/PNG/opacity recipes fix first-texture reuse while preserving equal-recipe
@@ -67,8 +67,10 @@ and locally checked. Never move another session's branch or submodule underneath
   Coincident positions do not supply inferred normals. Referenced degeneracy and
   cancellation of incident areas remain unsupported; native repair behavior is
   unchanged. Two actual GLB readback cases and the rejection cases are updated.
-  Current compilation/tests remain pending together with **20ef6db** (RAM1.09GiB).
-  Source claims are released; BMT corpus acceptance remains pending.
+  Current compilation/tests remain pending together with **20ef6db**.
+  `TangentUnusedNormalMediaBuild01` at **d8f4434** timed out after 121 seconds at
+  the default 4 GiB admission gate, before compilation. No override; handle 75647
+  is terminal. Source claims are released; BMT corpus acceptance remains pending.
 - BMT source, index, branch and pin remain untouched. No push, backup, clone or
   Sample deletion. All M1–M6/TB1–TB6 and remaining application gates stay active.
 

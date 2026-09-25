@@ -15,7 +15,18 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **a152e3e** (runtime **0a78e71**, extraction
+**Current AWE implementation:** main **5ed2dce** (tested source **8636fa3**,
+runtime **776c741**) keeps Shared **2acb03a**. Empty prepared PNGs now retain
+untextured compatibility appearance through the Shared GLB writer, with explicit
+source-indexed fallback provenance. Valid textures/mips, material policy, complete
+skin influences and supported animation survive. Native/original-source admission
+stays strict. Portable/Windows GUI Release and **113/113** selected cases pass;
+a test-only correction's **15/15** rerun also passes (overlapping counts). No new
+final diagnostics, no other consumer pin change. Full legacy-writer retirement,
+actual native interaction, G13 and migration/release gates remain open. See AWE
+`docs/neutral-scenes.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE implementation:** main **a152e3e** (runtime **0a78e71**, extraction
 **698a9cd**) pins canonical Shared **2acb03a**
 and adopts `ImageThumbnailFitter` in Textures and the loose/archive/OMT thumbnail
 producers. AWE's pixel-processing loops are removed; the canvas adapter preserves

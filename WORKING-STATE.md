@@ -27,7 +27,36 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current source — shared image thumbnail fitting.** Canonical Shared runtime
+**Current source — AWE prepared-texture export consolidation.** AWE main
+**5ed2dce** (tested source **8636fa3**, runtime **776c741**) retains canonical Shared runtime **2acb03a**.
+`AweExportTextures` projects only empty prepared PNG slots into the existing
+untextured compatibility appearance before the Shared GLB writer runs. Valid
+images and authored mip buffers are retained, material bindings are remapped,
+and `aweTextureFallback` records source texture/material indices and the omission
+policy. Source objects, repeated material aliases, factors, alpha, sampling,
+lighting and sidedness remain intact. There is no second writer or image decoder
+in this adapter, and native/original-source missing-texture refusal stays strict.
+
+**Scoped evidence:** `TestOutput/archive-waveform-20260914/EmptyTexture*`.
+Portable Release and **113/113** selected export/material/skin/animation cases
+pass at **92c937e**, with no skips. Windows GUI Release passes at the same source.
+The first build caught two missing names in new test fixtures; **92c937e** fixes
+them. Final portable/Windows counts remain **25/13 warnings**, zero errors and
+no changed-file diagnostics. **8636fa3** makes the malformed-image test call the
+exporter directly so a test-helper assertion cannot count as an export refusal;
+its portable Release build and **15/15** changed-class rerun pass. Counts overlap
+the earlier 113 cases. Runtime implementation is unchanged.
+Default **4 GiB** admission, isolated compilation, one node and locked restore
+remain in use. No Shared runtime, other consumer pin or BMT source changed.
+
+This advances M3's single-exporter adoption for ASE, OMT and Granny prepared
+models. Generic/remaining compatibility paths still use the retained application
+writer; this does not complete its retirement, native interaction, corpus fidelity,
+G13 or the full AWE migration. See AWE `docs/neutral-scenes.md` for the exact
+boundary. Main AWE is clean, all claimed files are released and no foundation
+build/test remains live. No backup, clone, worktree or payload copy was made.
+
+**Previous source — shared image thumbnail fitting.** Canonical Shared runtime
 **2acb03ae715428f82f0d02e4499cb813b62949ae** and AWE main **a152e3e** (runtime
 **0a78e71**, implementation **698a9cd**) extract the
 actual pixel-fitting implementation from `CanvasThumbnailer`. Shared Media owns

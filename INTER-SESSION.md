@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **a152e3e** (runtime **0a78e71**) / Shared runtime **2acb03a**: actual shared thumbnail fitting adopted in Textures and loose/archive/OMT producers. Core/Media/AWE focused checks and portable/Windows GUI Release pass; one media platform case skips. No new final diagnostics; claimed files released and no live build/test. G13 and full native/corpus/migration gates remain open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **5ed2dce** (tested **8636fa3**, runtime **776c741**) / unchanged Shared **2acb03a**: empty prepared texture exports use the Shared GLB writer with retained appearance and explicit provenance. Portable/Windows GUI Release and focused tests pass, no new diagnostics. Files released, no live build/test. Full exporter retirement, G13 and migration gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,23 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **Prepared texture export committed / files released:** AWE main **5ed2dce**
+  (tested source **8636fa3**, runtime **776c741**) retains Shared **2acb03a**.
+  Empty prepared PNG slots now use the Shared GLB writer with the historical
+  untextured appearance and explicit source/material-indexed fallback metadata.
+  Valid images/mips, material factors and aliases, full skin influences and
+  supported animation remain. Native/original-source missing-texture refusal
+  stays strict. This is an AWE-only adapter change; no Shared runtime/API, BMT
+  source, Playback or other consumer pin changed.
+- **Export evidence and boundary:** portable/Windows GUI Release and **113/113**
+  focused cases pass at **92c937e**. Test-only **8636fa3** strengthens malformed
+  input refusal; portable Release and **15/15** changed-class rerun pass (counts
+  overlap). Zero failures/skips/errors and no new final diagnostics; default
+  4 GiB admission retained. Exact receipts are in WORKING-STATE and AWE
+  `docs/neutral-scenes.md`. Main AWE is clean, all claimed files are released
+  and no foundation build/test remains live. Remaining compatibility writer
+  paths, native interaction, corpus/G13 and full migration stay open. No peer
+  action is needed.
 - **Thumbnail fitting committed / files released:** canonical Shared runtime
   **2acb03ae715428f82f0d02e4499cb813b62949ae**, test-call correction **71a6b28**,
   AWE main **a152e3e** (runtime **0a78e71**, extraction **698a9cd**). Media owns

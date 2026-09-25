@@ -15,7 +15,19 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **4f4796e**, Shared **a86ee74**, connects
+**Current AWE implementation:** main **5bede86**, Shared **c3f2134**, removes
+whole-file intermediate buffering from generation-4 definition/script CLI reads.
+Shared owns cancellable LF-byte enumeration; AWE retains encoding and grammar,
+computes script classification once and carries cancellation into text discovery.
+Core Release/15 cases pass. The runtime **9b1ac80** passes **50/50** affected
+cases, including all 529 Nighty Nightmare text inputs and unchanged export bytes.
+Current **5bede86** changes only test runner tokens and passes portable Release
+(25 baseline warnings, zero errors) plus the 25 affected tests. GUI metadata-export
+adoption and broader processing remain open. Last Windows GUI evidence remains
+**4f4796e / a86ee74**; this reader/CLI-only increment makes no new GUI claim.
+See AWE `docs/scene-entity-record-export.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE implementation:** main **4f4796e**, Shared **a86ee74**, connects
 native Models/Levels Open Source to the retained shared property inspector.
 Shared resolves exact original-node/placement identity and builds bounded source
 facts; AWE retains the existing source lifetime and viewport. It does not infer

@@ -27,20 +27,59 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **4f4796e**, exact Shared **a86ee74**, now opens picked native
-Models/Levels nodes in the shared source-record inspector. Windows GUI Release
-passes with 13 baseline warnings and zero errors. Portable Release and 47/47
-affected composition/export cases passed at **00fb7ae**; the only later change
-removes a redundant null-forgiving operator in the Windows-only bridge.
-Canonical Shared **d37a8e4** passes Core Release and 38/38 focused cases.
+AWE main **5bede86**, exact Shared **c3f2134**, now reads generation-4 definition
+and script files incrementally through Shared. Portable Release passes with 25
+baseline warnings, zero errors; the runtime at **9b1ac80** passes 50/50 affected
+cases, including the existing private text corpus. The only later changes fix
+runner-token use in tests, whose 25 affected cases also pass. Canonical Shared
+**c3f2134** passes Core Release and 15/15 byte-line reader cases.
 
-These checks use the maintained default 4 GiB admission requirement. AWE's main
-checkout is current and clean. No foundation build/test process remains live.
-Native GUI interaction and publishing remain outstanding; the computer-use pipe
-was unavailable in the last attempt. Earlier native captures retain too much of
-the body for portrait appearance acceptance. All M1–M6/TB1–TB6 work remains active.
+Checks use the maintained default 4 GiB admission requirement. AWE main is clean;
+no foundation process remains live. The last Windows GUI Release evidence remains
+**4f4796e / a86ee74**, before this portable reader/CLI-only change. GUI interaction,
+publishing, portrait appearance and all remaining M1–M6/TB1–TB6 gates remain open.
 
-## Current AWE increment: native original-source records
+## Current AWE increment: incremental generation-4 text input
+
+Runtime **9b1ac804976ae5db5846f7b493dc6e6a341e4488**, with test-only cleanup
+**5bede867b8484f8c0e6f4b4f7f2dae93a8fb9369**, pins canonical Shared
+**c3f213422bd7223841359df71de606ec69288279**. The entity CLI opens one source
+handle, incrementally decodes definitions/scripts, and closes the handle before
+reporting or staged export. It no longer holds a whole encoded file, a whole
+source string and a split-line array. Script classification is computed during
+parsing. Definition/script discovery now receives the command cancellation token.
+Existing byte-array/text entry points, Windows-1252 mapping, LF-only boundaries,
+raw CR/whitespace, duplicate-key policy, classification, outputs and exits remain.
+
+**Files:** Shared `Core/IO/ByteLineReader.cs` and its Core tests; AWE `EntityCommand`,
+`Gen4Catalog`, `DefFile`, `Gen4ScriptFile`, `Gen4TextLines`, five focused test files,
+and `docs/scene-entity-record-export.md`. The shared reader borrows nonseekable
+inputs, reads at most 4 KiB per request, returns owned line arrays and retires its
+pooled storage on completion, cancellation, read failure or early disposal.
+Scratch space is O(longest line + 4096), not constant total memory: parsed rows,
+strings and tokens still scale with the document. No format-specific line cap
+was introduced; individual synchronous filesystem calls remain noninterruptible.
+
+**Evidence:** `Gen4TextStreamCoreBuild01` passes (44 existing warnings, zero
+errors); `Gen4TextStreamCoreTests01` passes **15/15**, no skips.
+`Gen4TextStreamAwtTests01` passes **50/50**, no skips at **9b1ac80 / c3f2134**:
+exact CLI export bytes/paths/counters, canceled and denied sources, retained prior
+outputs, borrowed stream lifetime, long and short reads, all high encoding bytes,
+and the actual Nighty Nightmare text corpus. The census remains **269 definitions,
+4,387 entries, 145 keys, 38 duplicate-key files**, including the `click` button
+condition; **260 text files = 250 scripts + 7 prose + 3 empty**.
+`Gen4TextStreamAwtBuild02` passes current **5bede86 / c3f2134** portable Release
+with 25 baseline warnings and zero errors. Its **25/25** affected test-cleanup
+cases pass in `Gen4TextStreamAwtTests02`; unchanged corpus/export tests were not
+repeated. Initial test cancellation diagnostics were fixed without suppression.
+
+This completes the identified Gen4 input-buffering slice. GUI metadata-export
+adoption, broader reader/processing work and all release/platform acceptance stay
+open. This change adds no GUI layout or playback behavior, so no new GUI or
+published-binary acceptance is claimed. Other consumers and BMT's branch/index/pin
+are unchanged. No backups, clones, payload copies, corpus deletion or public push.
+
+## Previous AWE increment: native original-source records
 
 Runtime **00fb7aefbff77e7397c2e5fdf6464c41e033d8c0**, with the Windows diagnostic
 correction **4f4796e82d1e41f5ba02da2df6f9ebcbf2253cf8**, pins Shared

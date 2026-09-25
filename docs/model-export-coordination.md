@@ -41,7 +41,7 @@ including empty strings, CRLF and malformed UTF-16. Sampling does not dispatch
 game commands. Original encoded bytes remain the native-state responsibility;
 the exact dump preserves text code units without normalizing them.
 
-A subsequent source increment, with verification still pending, adds explicit
+Shared implementation **5ea3657** adds explicit
 `NotDriven`, `Constant` and `Keyed` transform channels. Keyed channels may retain
 an independent authored static fallback. Pose evaluation preserves the base
 component for NotDriven, applies constants without inventing source keys, and
@@ -85,7 +85,22 @@ in bounded metadata. NotDriven emits no playback channel; keyed fallbacks do not
 replace ordinary keys. Constant quaternion normalization applies only to derived
 output keys. B-spline tracks are explicitly refused until curve conversion is
 implemented; neither linear fallback nor synthetic sampled keys are substituted.
-These additions still require their focused build and acceptance checks.
+
+The retained Shared checkpoint is **3e74cb8**, following test corrections
+**b90b243 / b76c5b5** and the reflection-free GLB carrier repair in **3e74cb8**.
+Core, Media and Blender Release builds complete without changed-file diagnostics.
+The initial Core run passed **171/173**, including the new source, pose,
+composition and exact-dump cases. Its two old billboard/basis expectations were
+corrected, and the **16/16** targeted rerun passes. Final Media **80/80** and
+Blender **71/71** pass. These scoped counts overlap and are not a full-program
+acceptance claim. Receipts are under
+`TestOutput/archive-waveform-20260914/AnimationSource*`, including
+`AnimationSourceBlenderTests01/stdout.txt`.
+
+AWE **e5e92bb** (main **bb14b51**) pins **3e74cb8** and passes portable/Windows
+GUI Release plus **69** selected cases; **six explicit corpus tests were skipped**.
+That pin does not add application producers for these source curves or establish
+interactive GUI acceptance.
 
 Application producers for the new channel/curve declarations, remaining source
 curve families, property targets, clock lowering and GLB B-spline conversion

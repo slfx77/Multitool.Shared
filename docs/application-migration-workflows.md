@@ -15,7 +15,17 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **32a1727** (source **5f659ba**, initial
+**Current AWE compatibility checkpoint:** main **bb14b51** (runtime pin
+**e5e92bb**) pins canonical Shared
+**3e74cb8**. Shared owns source channel states/B-spline sampling, exact retention
+and GLB constant lowering; AWE's existing ASE/native/GLB/Granny paths retain
+compatibility. Portable Release and 69 selected cases pass; six explicit corpus
+cases remain skipped. Windows GUI Release passes at the same runtime pin.
+New source-form
+producers, remaining curves and writer/native/corpus parity remain outstanding.
+Pin adoption does not count as those adapters' implementation.
+
+**Previous AWE implementation:** main **32a1727** (source **5f659ba**, initial
 **1747cdd**) pins
 Shared **8286114**. The strict ASE model reader now passes authored FPS and
 provenance only when the source census identifies the exact scene declaration.
@@ -24,8 +34,8 @@ unchanged. Shared supplies the model contracts, sampling, composition, exact dum
 and indexed GLB metadata. Portable Release and 74 affected cases pass, with 31
 reader cases repeated after final formatting/analyzer corrections. Windows GUI Release passes at that final source. Exact
 receipts and wider acceptance are recorded in [WORKING-STATE](../WORKING-STATE.md).
-This is partial M4/G13 adoption. Source curve vocabulary, channel states and full
-writer animation conversion remain open; see AWE `docs/ase-shared-model-workflow.md`.
+This is partial M4/G13 adoption. The later Shared channel/curve increment above
+still needs reader adoption, remaining curve types and full writer conversion; see AWE `docs/ase-shared-model-workflow.md`.
 
 **Previous AWE implementation:** main **2c9ffe3** (implementation/native source
 **872b0ee**) pins canonical Shared **7685cab**. Archive Assets adopts shared native

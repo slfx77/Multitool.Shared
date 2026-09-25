@@ -42,8 +42,12 @@ Float32 controls retain their exact finite scalar values. Quantized controls are
 signed Int16 JSON numbers, including -32768; they are not replaced by dequantized
 floats. The inactive control list is empty, and bias/multiplier are null for the
 Float32 form. Both control lists use the existing bounded list serialization.
-This source-contract integration awaits its focused verification; it does not
-claim application reader coverage or GLB B-spline conversion.
+The source-state and exact-dump cases pass within the initial **171** successful
+Core cases retained at Shared **3e74cb8** (implementation **5ea3657**). That run
+also exposed two old billboard/basis expectations; their corrected
+**16/16** rerun is recorded in [model export coordination](model-export-coordination.md).
+These scoped checks do not claim application reader coverage or GLB B-spline
+conversion.
 
 Diagnostic messages preserve their raw/resource kind, original text or resource
 key, and tagged immutable arguments. Numeric diagnostic arguments retain type and

@@ -27,17 +27,56 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress: G13 source channel states and B-splines.** Canonical Shared adds
-explicit NotDriven/Constant/Keyed transform channels, exact keyed static fallbacks,
-and original Float32/Int16 open-uniform clamped spline controls. The source curve
-sampler follows the owned Bethesda reference, with no copied NifTools parser or
-Granny relabeling. Root wires actual single/layer pose behavior and validation;
-composition/dump and constant-channel GLB lowering use the existing implementations.
-Spline interchange conversion, other source curves, application readers and full
-G13 acceptance remain outstanding. No BMT source/pin or Playback changes. The
-verified timing checkpoint below remains authoritative while this code is built.
+**Current source — G13 channel states and source B-splines.** Canonical Shared
+**3e74cb89f785adff4c7512e806ffb61a7487b927** (implementation **5ea3657**)
+retains NotDriven/Constant/Keyed states, exact static fallbacks and original
+Float32/Int16 open-uniform clamped degree 0–3 controls. Single/layer pose sampling,
+validation, composition and exact dumps use these contracts. NotDriven supplies
+no layer weight; constants require no source keys; quaternion normalization only
+changes derived samples. The spline sampler follows the owned BMT reference,
+without importing NifTools parsing or relabeling Granny curves.
 
-**Current source — verified G13 timing increment.** Canonical Shared
+GLB converts clock-free constants to duration-preserving STEP keys and retains
+original state/interpolation/static values in bounded metadata. Undriven channels
+produce no playback channel; keyed fallbacks do not replace valid keys. Actual
+B-spline export remains explicitly unsupported until conversion is implemented.
+Blender names the unsupported declarations in its fidelity report.
+
+**Scoped evidence:** `TestOutput/archive-waveform-20260914/AnimationSource*`.
+
+- Core Release passes at **b90b243**. `CoreTests01` passes **171/173**, including
+  the new spline, pose, composition, validation and dump tests. The two failing
+  older billboard-basis cases still expected translation-only bases to be
+  rejected. **b76c5b5** corrects them to retain accepted translation support and
+  reject scale changes; `CoreBuild03` and **16/16** `CoreTests02` pass. Those
+  sixteen overlap the first run; counts are not added. The first build's nullable
+  test-fixture access was corrected in **b90b243**.
+- `MediaBuild02` / `MediaTests03` pass **80/80** at **3e74cb8**. Emitted GLB
+  readback covers constants, original metadata, keyed fallback, inert interpolation
+  labels and explicit curve refusal. Five initial metadata failures exposed
+  reflection-dependent `JsonArray.Add<float>`; explicit primitive JsonValue
+  creation fixes them. `MediaTests01` was a rejected runner filter, not a test run.
+- `BlenderBuild01` / `BlenderTests01` pass **71/71** at **3e74cb8**, retaining
+  source-indexed loss reporting and legacy admission.
+- Final builds have zero errors and no changed-file warnings. Existing Core 44,
+  Media 95 and Blender 1 diagnostics remain visible (counts include dependencies
+  and build scope); default **4 GiB** admission, isolated compilation and one node
+  remain in force. No routine payload copies or backups were made.
+
+**AWE compatibility adoption:** main **bb14b51** (runtime pin **e5e92bb**)
+deliberately pins **3e74cb8**.
+`AnimationSourceAwtBuild01` passes portable Release with 47 existing warnings,
+zero errors and no changed-file diagnostics. `AnimationSourceAwtTests01` passes
+**69** selected ASE/native/GLB/Granny cases with **6 explicit corpus tests skipped**.
+`AnimationSourceWindowsBuild01` passes Windows GUI Release at **e5e92bb**,
+with 13 existing warnings, zero errors and no changed-file diagnostics. AWE main
+is clean; all claimed files are released and no foundation build/test is live.
+This pin does not add a reader that
+produces the new channel states or spline form. Actual native interaction, source
+producer/corpus adoption and release/platform gates remain open. No BMT source,
+branch or pin was changed; no push or publication occurred.
+
+**Previous source — verified G13 timing increment.** Canonical Shared
 **828611496b56a4abdda5735b814062aff057a20b** (implementation **41ddfba**)
 adds authored clip/controller clocks, rate provenance and ordered opaque events
 to the existing animation model. Single/layer pose evaluation maps the clip clock
@@ -86,9 +125,9 @@ No interactive GUI, private-corpus, Linux/macOS or publication check was added.
 AWE [workflow](../AweMultitool/docs/ase-shared-model-workflow.md) records the adapter
 boundary and retained legacy behavior.
 
-**Next implementation / remaining:** G13 source curves (including quantized B-splines), explicit channel
-states/static fallback, property targets/constraints and actual writer clock/curve
-conversion remain required. Event storage does not dispatch game commands.
+**Next implementation / remaining:** application producers for the new channel
+states/source splines, remaining curve families, property targets/constraints and
+actual writer clock/curve conversion remain required. Event storage does not dispatch game commands.
 Native interaction, BMT adapters/corpus, other consumer adoption and platform/
 publish acceptance remain open. [G13 decisions](docs/model-export-coordination.md)
 record the measured Bethesda needs. The full six-milestone/TB1–TB6 program remains

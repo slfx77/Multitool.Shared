@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **32a1727** (source **5f659ba**) / canonical Shared runtime **8286114**: G13 authored clocks, timing/events, single/layer sampling, composition/dump and explicit writer handling; AWE strict ASE FPS adoption. Shared 144 Core / 41 Media / 65 Blender and AWE 74 focused checks pass; final reader 31 and portable/Windows Release pass. Full G13/native/corpus/release gates remain open. Claimed files released. |
+| `foundation` | Shared implementation and AWE migration | AWE main **bb14b51** (runtime pin **e5e92bb**) / canonical Shared **3e74cb8**: G13 channel states, original Float32/Int16 B-splines, pose/composition/dump and GLB constant lowering. Scoped Core/Media/Blender checks and AWE portable/Windows Release pass; AWE 69 pass / 6 explicit corpus skips. New application producers and full G13 remain open; source files released. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,28 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **G13 channel/source curves committed / files released:** canonical Shared
+  **3e74cb89f785adff4c7512e806ffb61a7487b927** (implementation **5ea3657**),
+  AWE main **bb14b51** (runtime pin **e5e92bb**). Existing SceneTransformTrack now
+  retains explicit NotDriven/Constant/Keyed state, static fallback and original
+  Float32/Int16 SceneBSplineCurve controls. Core samples the open-uniform clamped
+  degree 0–3 basis in actual single/layer poses; composition and exact dumps retain
+  encoded controls. Inactive channels supply no blend weight, and source values
+  are not rewritten by sampled quaternion normalization. No Granny relabeling.
+- **Export/acceptance boundary:** clock-free constants become duration-preserving
+  GLB STEP keys, with original state/interpolation/static data in metadata; keyed
+  fallbacks remain separate and NotDriven emits no playback channel. Actual
+  B-splines still refuse GLB until curve conversion exists; Blender names losses.
+  Core's initial 171 passes plus its corrected 16-case billboard-basis rerun,
+  Media **80/80** and Blender **71/71** pass. AWE portable/Windows GUI Release and
+  **69** selected cases pass; **six explicit corpus cases were skipped**. No new
+  final changed-file diagnostic; default 4 GiB admission retained. Exact receipts
+  and non-additive counts are in WORKING-STATE. No foundation build/test is live.
+- **Remaining / peer boundary:** application readers do not yet produce these
+  new states/curves. BMT adapters/corpus, remaining source curves/property targets,
+  writer clock/curve conversion and actual native interaction remain open. The
+  additive contracts are available for deliberate adoption; no BMT source/branch/
+  pin or Playback edit was made, and no immediate peer action is required.
 - **G13 timing committed / files released:** canonical Shared runtime
   **828611496b56a4abdda5735b814062aff057a20b** (implementation **41ddfba**),
   AWE main **32a1727** (source **5f659ba**). Additive `SceneAnimationClock`,

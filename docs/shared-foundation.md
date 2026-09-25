@@ -16,14 +16,25 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared **3e74cb8** adds original Float32/Int16 B-spline controls and explicit
+NotDriven/Constant/Keyed source channels, integrated with actual pose sampling,
+composition, exact dumps and writer admission. GLB converts constants and retains
+source state/fallback metadata; source B-spline conversion is still unsupported.
+Focused Core, Media and Blender checks pass as scoped in WORKING-STATE. AWE
+**e5e92bb** (main **bb14b51**) pins this checkpoint and passes portable/Windows
+GUI Release plus 69 selected cases (six explicit corpus skips); its readers
+still need to produce the new source forms. This extends the implementation,
+without claiming complete G13 or application/native/export fidelity.
+
 Shared **8286114** adds G13 clip/controller clocks, authored rate metadata and
 ordered opaque events to the existing scene model. Shared owns single/layer pose
 sampling, composition, exact dumps and writer fidelity handling; AWE source
 **5f659ba** adopts the exact pin and supplies census-proven ASE frame rates.
 Implementation and this consumer integration are present. Clocked GLB export is
 explicitly refused until lowering exists; timing/events have bounded indexed
-metadata, and Blender reports dropped declarations. Source curves, channel
-states, property targets and complete native/writer/corpus acceptance remain open.
+metadata, and Blender reports dropped declarations. The channel/source-curve increment above follows this checkpoint; remaining
+curve families, producer adoption, property targets and native/writer/corpus
+acceptance remain open.
 See [G13 scope](model-export-coordination.md#g13-timing-implementation-and-remaining-work)
 and [current builds and checks](../WORKING-STATE.md).
 

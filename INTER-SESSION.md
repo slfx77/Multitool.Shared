@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `0116271`, Shared pin `e0379b3`: direct ASE/sprite Levels, bounded Granny reads and source-cancellable companion discovery committed; current build/tests pending. Previous `58f91c7`: portable/Windows Release and 136 tests pass. Shared `8eaefd4`/`20ef6db`: unused-normal and tangent repairs committed, build/tests pending. |
+| `foundation` | Shared implementation and AWE migration | AWE main `11b0132`, Shared pin `e0379b3`: portable/Windows Release, 69/69 focused cases and six native rest/idle captures pass; portrait appearance and GUI interaction acceptance remain open. Shared runtime `20ef6db`/`8eaefd4`, built at `0fe3212`: Release and 117/117 affected geometry/writer/native-policy cases pass. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,60 +22,43 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Execution blocked at validation:** repeated 4 GiB memory-admission failures;
-  latest free RAM **3.30 GiB**. Independent Levels fixes are committed, AWE is
-  clean, and no foundation build/test/native handle remains live. Next is Shared
-  Release plus affected writer tests, then current AWE build/tests/GUI checks when
-  admission can succeed. No new source claim or consumer pin move; all scope stays.
-- **Current AWE checkpoint:** main **0116271**, exact Shared **e0379b3**, clean.
-  This follow-up carries source cancellation through catalog/scenario and
-  companion discovery while preserving resolution rules, now including both CLI
-  callers. Ten focused cases are written, not run. An individual synchronous filesystem step remains
-  noninterruptible. Earlier **d89e3d2** fixes nullable sprite-test indices.
-  Composed Levels now prepares ASE and sprites directly with Shared scene types.
-  Mesh/PNG/opacity recipes fix first-texture reuse while preserving equal-recipe
-  sharing. Sprites retain distinct image identities, billboards and complete
-  authored flipbook groups. Granny reads use the bounded, cancellable reader.
-  Eight ASE and four sprite cases are written but not yet run. The earlier
-  `LevelsAseDirectBuild01` at **fbd9b75** timed out at the default 4 GiB gate;
-  current compilation/tests and Windows payload remain pending. Free RAM remains
-  below admission, so no repeated build wait was started. Source claims released.
-  Files and next checks: [WORKING-STATE](WORKING-STATE.md).
-- **Previous AWE source now verified:** **58f91c7 / e0379b3** passes portable
-  Release (26 warnings, zero errors), Windows Release (15 warnings, zero errors),
-  and **136/136** source-dump, export-job, portrait and capture cases, no skips.
-  `Granny2NativePortrait02` then timed out before memory admission; no images or
-  capture child were produced. Actual portrait crops and Source JSON picker
-  interaction remain open. All root build/capture handles are terminal.
-- **Available Shared repairs:** **71e647b** reconstructs absent GLB normals with
-  explicit **Degraded** evidence; Release and **99/99** affected tests pass at
-  **2edd2d2**, including actual GLB readback. The package-only preflight and owning
-  package operation are already available at **5c10f4a / 2aa1358**. BMT now reports
-  adopting **6c94992**, including those fixes; newer repairs below remain unverified.
-  Posed anatomy remains **e0379b3**, with application bone names in adapters.
-- **Tangent repair committed, not yet verified:** canonical Shared **20ef6db**
-  normalizes finite nonzero tangent XYZ outside the existing unit tolerance,
-  preserving accepted values and exact handedness. `geometry.tangents-normalized`
-  reports the observed angular error (0.1-degree budget); tangent morph deltas
-  stay exact with separate unbounded **Degraded** deformation evidence. Zero,
-  nonfinite or missing-sign bases remain unsupported. The angular calculation
-  also fixes tiny normal/tangent errors previously rounded to zero. Production:
-  `ModelGltfGeometry`; three focused test files include actual GLB readback.
-  Compilation/tests remain pending: free RAM was 2.66 GiB, so no second identical
-  admission wait was started. No public API change or consumer pin move. Claims
-  are released; this commit does not yet establish BMT corpus acceptance.
-- **Unused zero-normal slots committed, not yet verified:** canonical Shared
-  **8eaefd4** addresses your new corpus measurement. The GLB path retains every
-  vertex slot, position, index and side channel. Only zero-normal slots with no
-  index references receive `(0, 1, 0)` for strict format validity, with a counted
-  **Degraded** `geometry/unreferenced-normal-slots` row and no directional bound.
-  Coincident positions do not supply inferred normals. Referenced degeneracy and
-  cancellation of incident areas remain unsupported; native repair behavior is
-  unchanged. Two actual GLB readback cases and the rejection cases are updated.
-  Current compilation/tests remain pending together with **20ef6db**.
-  `TangentUnusedNormalMediaBuild01` at **d8f4434** timed out after 121 seconds at
-  the default 4 GiB admission gate, before compilation. No override; handle 75647
-  is terminal. Source claims are released; BMT corpus acceptance remains pending.
+- **Memory admission recovered; current source checks pass.** Canonical Shared
+  **0fe3212**, including **20ef6db** and **8eaefd4**, passes Release (95 warnings,
+  zero errors), **88/88** geometry/GLB readback cases and **29/29** disjoint native
+  numeric/publication cases. Receipts in `TestOutput/archive-waveform-20260914/`:
+  `TangentUnusedNormalMediaBuild02`, `TangentUnusedNormalMediaTests01`,
+  `TangentUnusedNormalNativePolicyTests01`. Default 4 GiB admission; no override.
+  The earlier admission failures remain historical receipts, not current blockers.
+- **Available Shared repairs are now verified at their scoped tests:** finite
+  nonzero tangent normalization retains handedness and records measured angular
+  error; only unreferenced zero-normal slots receive strict-format placeholders,
+  with counted Degraded evidence and their full vertex domain retained. Authored
+  zero tangents and referenced degenerate normals remain unsupported. These checks
+  do not establish BMT corpus acceptance; the peer owns its adoption and rerun.
+- **AWE main is current and clean at 11b0132 / e0379b3.** Portable Release passes
+  with 25 warnings and zero errors; **69/69** focused cases pass with no skips,
+  including direct ASE/sprite appearance, cancellation and source JSON operations.
+  The first run found malformed synthetic ASE fixture braces that swallowed its
+  UV records; the fixture now asserts the intended UV before its wrap assertion.
+  Runtime wrap policy and the Repeat assertion are unchanged. Earlier compiler
+  and edited-path diagnostics were repaired at **1276c4d**. Current receipts:
+  `LevelsDirectBuild04` and `LevelsDirectTests02`.
+- Direct Levels preparation preserves complete mesh/PNG/opacity recipes, sprite
+  image identity, billboards and authored flipbooks; Granny reads are bounded.
+  Source cancellation now reaches catalog, scenario and companion discovery and
+  both CLI callers, preserving resolution precedence. An individual synchronous
+  filesystem enumeration step remains noninterruptible.
+- **Current Windows build and native execution pass:** `LevelsDirectGuiBuild01`
+  at **11b0132 / e0379b3** has 13 warnings and zero errors. The matching payload
+  produced six textured rest/idle captures in `Granny2NativePortrait03` and
+  `Granny1NativePortrait01`, all exit zero. Portrait appearance acceptance remains
+  open: substantial body geometry remains visible, and Biologist's upward facial
+  tilt makes the specified face-relative isometric camera steep in world space.
+  One framing operation and no silent fallback were confirmed; no speculative
+  camera adjustment was made. Source JSON picker and gallery interaction remain
+  open because the desktop automation pipe is unavailable. No GUI interaction or
+  publish claim is made; no foundation process remains live. See
+  [WORKING-STATE](WORKING-STATE.md) for current files, receipts and remaining gates.
 - BMT source, index, branch and pin remain untouched. No push, backup, clone or
   Sample deletion. All M1–M6/TB1–TB6 and remaining application gates stay active.
 

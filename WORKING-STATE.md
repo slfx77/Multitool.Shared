@@ -27,147 +27,133 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-The foundation goal is blocked at current-source validation by the maintained
-4 GiB free-memory admission requirement. This condition persisted across the last
-several turns; the latest observation was **3.30 GiB**. The independent Levels
-cancellation fixes are committed, AWE is clean, and no foundation build/test/native
-process remains running. Do not restart the terminal admission attempt as though
-it were still waiting. No memory override or consumer pin change was made.
+The earlier memory-admission blocker cleared without an override. Canonical
+Shared **0fe3212** now passes Release compilation (95 warnings, zero errors) and
+**117/117** focused cases: 88 geometry/export cases plus 29 disjoint native
+normal-policy cases, with no failures or skips. AWE main **11b0132**, still pinned
+to Shared **e0379b3**, passes portable Release (25 warnings, zero errors) and
+**69/69** affected Levels, catalog and source-dump cases, with no failures or skips.
+These checks used the maintained default 4 GiB admission requirement.
 
-Resume with the canonical Shared Release build and affected geometry/writer tests,
-then AWE **0116271** portable Release and the pending Levels/catalog tests, followed
-by its Windows build and outstanding GUI/portrait checks. The full M1-M6/TB1-TB6
-scope remains incomplete; this is an execution blocker, not a completed milestone.
+The matching AWE Windows GUI Release build also passes: `LevelsDirectGuiBuild01`
+has 13 warnings, zero errors and 74.10 seconds elapsed. `Granny2NativePortrait03`
+completed all three native captures. `Granny1NativePortrait01` also completes
+rest and two idle samples with the same built payload. The renders retain a large
+amount of the body, so portrait appearance acceptance remains open. Actual GUI
+interaction and publishing are also outstanding.
+The computer-use native pipe is unavailable, so interactive checks remain separate
+from offscreen capture. All M1–M6/TB1–TB6 work remains active and incomplete.
 
 ## Active application checkpoint
 
-AWE main **0116271** pins **e0379b3**. Direct ASE and sprite Levels preparation,
-the texture-recipe cache repair, and bounded Granny input reads are committed in
-the main checkout; the tree is clean. `LevelsAseDirectBuild01` at **fbd9b75**
-timed out after 120 seconds at the default 4 GiB admission gate, before compilation.
-Both Levels increments still require compilation and their focused tests; no
-current Windows payload or rendering acceptance is claimed.
+AWE main **11b01323256b9f4a3def514d582f9c485af71335** pins Shared
+**e0379b3e296f0655f85b622e1e8e2eeb8b1c7503**. Its source tree was clean before and
+after the checks. `LevelsDirectBuild04` passes with 25 warnings and zero errors;
+`LevelsDirectTests02` passes all **69/69** selected cases in 35.187 seconds.
+`LevelsDirectGuiBuild01` passes Windows GUI Release with 13 warnings, zero errors
+and 74.10 seconds elapsed at the same source and pin. Receipts are in `TestOutput/archive-waveform-20260914/` in canonical Shared.
+No Shared runtime or consumer pin changed during these application repairs.
 
-The previous **58f91c7 / e0379b3** passes portable Release (26 warnings, zero errors),
-Windows GUI Release (15 warnings, zero errors), and **136/136** affected cases,
-including source JSON export and staged Granny portrait/capture tests. Receipts:
-`AwtModelSourceJsonBuild02`, `AwtModelSourceJsonGuiBuild01`,
-`AwtModelSourceJsonTests01`. Source and pin were clean throughout those checks.
-`Granny2NativePortrait02` then timed out before execution at the default 4 GiB
-memory gate; no images were produced. GUI interaction and actual portrait crops
-remain pending. The current commit also removes the source JSON action's redundant
-Boolean test. No consumer/release gate is implied by these scoped checks.
+**Native capture:** `Granny2NativePortrait03` at **11b0132 / e0379b3** completes
+rest, idle-at-zero and idle-at-0.5-second runs with exit code zero. Each output is
+480×320 with 2,452 triangles. Reviewed PNGs show a recognizable textured actor and
+distinct animated poses, establishing current native execution. The camera looks
+steeply downward and includes the full body; this does not establish accepted
+head-and-shoulders presentation. Tracing confirms one framing operation and no
+silent full-model fallback. The recorded Biologist face tilts upward 12.8 degrees,
+so the specified face-relative isometric basis produces about 43.7 degrees of
+world elevation. The face remains centered, and the crop fits the measured region
+symmetrically, including the hat. No camera math change is justified by this
+observation alone. `Granny1NativePortrait01` also completes three textured Jimmy
+rest/idle captures with the same payload; its extended hair reaches beyond the
+crop and substantial body geometry remains visible. General portrait appearance
+and interactive gallery acceptance remain open. These receipts contain no
+peak-working-set measurement; no measured-memory claim is made.
 
-**Current files:** AWE `LevelAssembler`, `AseModelAppearanceBuilder`,
-`AseAppearanceMaterials`, new `AseAppearanceOptions` and `AseTemplateRecipeComparer`,
-`LevelAseAppearanceTests`, `ModelsTab.xaml.cs`, and `docs/levels-ase-appearance.md`.
-Composed ASE entities now use the same direct appearance builder as Models.
-Complete case-insensitive mesh/PNG/opacity recipes prevent a different `PNGFile`
-from inheriting the first placement's texture, while equal recipes retain sharing.
-Donor selection, class additive rules, poses, UV wrapping and the public legacy
-assembly route remain preserved. Eight new focused cases await execution.
-No Shared runtime file or consumer pin changed.
+**Implementation:** **fbd9b75** prepares composed ASE entities through the same
+direct appearance builder as Models. Complete case-insensitive mesh/PNG/opacity
+recipes prevent different `PNGFile` values from inheriting the first placement's
+texture while equal recipes retain sharing. Donor selection, class additive rules,
+poses, UV wrapping and the public legacy assembly route remain preserved.
+**6d0646b** builds sprite quads, materials, images, placements and axial billboards
+directly with Shared scene types. Equal recipes share geometry; different recipes
+retain independent image identities even when labels match. Complete eight-frame
+atom groups retain authored frame numbers and the `16384f / 20f` millisecond
+period through the existing Shared presentation clock. Incomplete groups remain
+unsupported. Granny Levels reads use the bounded 512 MiB source reader and token.
 
-## Current AWE increment: cancellation during companion discovery
+**Cancellation:** **ddc3106** carries the existing source token through catalog
+scenario discovery, assembly validation and Granny/ASE/sprite/sky companion lookup;
+**0116271** propagates it through the four CLI scenario selection/listing calls.
+Cancellation preserves its token. Direct-file precedence, extension patterns,
+first-match order, uncanceled I/O fallback, original overloads, CLI options and
+messages remain unchanged. An individual synchronous filesystem enumeration step
+is noninterruptible; cancellation is cooperative between results. The ten focused
+lookup/scenario cases, eight ASE cases and four sprite cases are included in the
+69-case passing selection.
 
-AWE **ddc3106** carries the existing source token through Levels catalog scenario
-discovery, assembly/scenario validation, sky lookup, and Granny/ASE/sprite companion
-searches. Canceled discovery throws with its token rather than returning a missing
-companion. Existing direct-file precedence, extension patterns, first-match order
-and uncanceled I/O fallback are preserved. The one-argument scenario API remains
-available for existing callers and method groups. Cancellation is cooperative
-between results; an individual synchronous filesystem enumeration step remains
-noninterruptible, including traversal through files with other extensions.
+**Current files:** AWE `LevelAssembler`, `LevelSceneComposition`,
+`LevelSpriteSceneBuilder`, `AseModelAppearanceBuilder`, `AseAppearanceMaterials`,
+`AseAppearanceOptions`, `AseTemplateRecipeComparer`, `LevelBrowserCatalog`,
+`MeshCommand`, `CaptureCommand`, their focused tests, and the Levels appearance
+documents. **1276c4d** fixes fixture compilation and preparation diagnostics;
+**11b0132** fixes a synthetic ASE face-list brace that caused its UV section to be
+consumed by line-based parsing. The fixture now asserts its intended `(2, 1)` UV
+before testing repeat wrapping. The runtime wrap policy and assertion remain
+unchanged; no production behavior was relaxed to make the test pass.
 
-**Files:** `Core/Browsing/LevelBrowserCatalog`, `LevelAssembler` and new
-`LevelSiblingDiscoveryTests`. Nine deterministic cases cover canceled direct,
-nested, absent and nonexistent-root inputs, direct-first lookup, nested basename
-matching and canceled scenario discovery. Source diff checks pass; compilation
-and test execution remain pending alongside the direct ASE/sprite increments.
-Free RAM measured 2.90 GiB after the commit; no build/native process was started.
-The next focused application run includes `LevelSiblingDiscoveryTests` and the
-existing `LevelBrowserCatalogTests` in addition to the pending Levels cases.
+**Historical attempts:** `LevelsAseDirectBuild01` at **fbd9b75** timed out before
+compilation at the 4 GiB gate. `LevelsDirectBuild02` at **0116271** failed on a
+fixture-local variable collision; **1276c4d** repairs it and its portable Build03
+passed. `LevelsDirectTests01` then passed 68/69, exposing the malformed ASE fixture
+corrected in **11b0132**. Build04 and Tests02 above supersede these failed attempts
+for current-source acceptance without erasing their receipts.
 
-**CLI adoption:** AWE **0116271** exposes the additive cancellable scenario
-selection overload and uses the existing CLI token at all four selection/listing
-calls in `MeshCommand` and `CaptureCommand`. Original overloads, options, messages
-and legacy export semantics are retained. A token-preservation test brings the
-focused sibling/scenario set to ten cases; execution remains pending.
+The previous **58f91c7 / e0379b3** passes portable Release (26 warnings, zero
+errors), Windows GUI Release (15 warnings, zero errors), and **136/136** affected
+cases, including source JSON export and staged Granny portrait/capture tests.
+Receipts: `AwtModelSourceJsonBuild02`, `AwtModelSourceJsonGuiBuild01`,
+`AwtModelSourceJsonTests01`. `Granny2NativePortrait02` timed out before execution
+at the default memory gate and produced no images. These historical Windows and
+test results do not establish accepted portrait framing, Source JSON GUI interaction
+or release readiness; the current Windows build and captures are recorded above.
 
-## Current Shared increment: unused zero-normal slots
+## Current Shared increments: tangent and unused-normal export repair
 
-Canonical Shared **8eaefd4** addresses BMT's new corpus finding at its **6c94992**
-pin: the remaining zero normals in `armor/combatarmor/m/go.nif` belong to vertices
-left unused after its reader drops repeated-index triangles. The GLB path now
-retains every vertex slot and side channel, and fills only unused zero-normal
-slots with `(0, 1, 0)` for strict unit-normal storage. It reports their count with
-**Degraded** `geometry/unreferenced-normal-slots` evidence, without claiming a
-reconstructed source direction or angular bound. Referenced degenerate or
-canceling zero normals remain unsupported. The native normal-repair API and
-its strict default scratch policy are unchanged.
+Canonical Shared **0fe32128baebce89f0c814da72cf1717adb205f6** contains runtime
+**20ef6db** (tangent normalization) and **8eaefd4** (unused zero-normal slots).
+`TangentUnusedNormalMediaBuild02` passes Release with 95 warnings and zero errors;
+`TangentUnusedNormalMediaTests01` passes **88/88** geometry/admission/writer and
+actual GLB readback cases. `TangentUnusedNormalNativePolicyTests01` separately
+passes **29/29** native numeric/publication cases. The two selections are disjoint,
+for **117/117** affected cases with no failures or skips. Recorded peer-only
+documentation/license changes were unchanged throughout; this is scoped runtime
+verification, not a clean publish claim or BMT corpus acceptance.
 
-**Files:** `SceneVertexNormals`, `ModelGltfGeometry`, primitive-admission tests
-and actual GLB normal readback cases. Tests cover unused coincident positions,
-mixed referenced reconstruction, retained vertex/UV/morph domains, source signed
-zero and the unchanged native rejection policy. **Build/test execution remains
-pending** alongside **20ef6db**. `TangentUnusedNormalMediaBuild01` attempted
-Release at documentation checkpoint **d8f4434** from 2026-09-25 00:56:35 to
-00:58:36 UTC and timed out at build admission (4 GiB default; no override).
-No compiler or test process started; source and the recorded peer-only changes
-were unchanged. Free RAM was about 2.92 GiB near termination. The root handle
-**75647** is terminal. BMT corpus acceptance remains pending; Shared source claims
-are released. Retry the build when admission can succeed, then run the affected
-geometry/writer tests before adopting this Shared increment in another consumer.
+Finite, nonzero tangent directions outside GLB's existing unit-length tolerance
+are normalized with the same double-precision operation in planning and writing.
+Already accepted lanes, exact handedness signs, vertex order and source documents
+remain unchanged. `geometry.tangents-normalized` reports measured angular error
+with a 0.1-degree budget; this does not establish complete shading fidelity.
+Zero/nonfinite directions and missing handedness remain unsupported. Tangent
+morph deltas stay exact, with separate **Degraded**
+`geometry/morph-tangent-deformation` evidence and no invented animation bound.
+Cross/dot `atan2` measurement detects the approximately `2.735010795e-7` degree
+change in the binary16 `(0.60009765625, 0.7998046875)` regression case.
 
-## Current AWE increment: direct sprite and flipbook preparation
+The zero-normal follow-up retains every vertex slot and side channel, filling only
+unused zero-normal slots with `(0, 1, 0)` for strict unit-normal GLB storage. It
+reports their count as **Degraded** `geometry/unreferenced-normal-slots` without
+claiming a source direction or angular bound. Referenced degenerate/canceling zero
+normals remain unsupported. Native repair APIs and their strict default scratch
+policy remain unchanged. Readback checks cover retained positions, UVs, morphs,
+indices and source bits as well as the unchanged native rejection policy.
 
-AWE **6d0646b** builds composed Levels sprite quads, materials, images, placements
-and billboards directly with Shared scene types. Equal resolved recipes share
-geometry; different recipes keep independent image identities even when labels
-match. Every eight-frame atom group retains its authored frame numbers and
-`16384f / 20f` millisecond period through the existing Shared presentation clock.
-Incomplete groups remain unsupported. The public legacy route is preserved.
-
-**Files:** `LevelAssembler`, `LevelSceneComposition`, new `LevelSpriteSceneBuilder`,
-`LevelSpriteCompositionTests` and `docs/levels-sprite-appearance.md`. Granny Levels
-reads now use `SourceFileRead` with the existing 512 MiB source limit and
-cancellation token. Four focused cases compare legacy geometry/material/billboard
-behavior, recipe identity, flipbook boundaries and reverse seeks, incomplete
-frames, image ownership and cancellation. They are written but **not executed**.
-**d89e3d2** fixes nullable material indices in the sprite parity tests after
-source review; it has no runtime change. The earlier eight ASE cases also await execution. RAM measured about 2 GiB after
-integration, so no repeated admission wait or native process was started.
-Source claims are released; the next application check is one portable Release
-build followed by the affected Levels cases, then the current Windows build.
-
-## Previous Shared increment: measured tangent normalization
-
-Canonical Shared **20ef6db** lowers finite, nonzero tangent directions that exceed
-GLB's existing unit-length tolerance instead of rejecting the whole primitive.
-Already accepted components, handedness signs, vertex order and source documents
-remain unchanged. Plan and application use the same double-precision normalization
-and report `geometry.tangents-normalized` with an observed angular error and a
-0.1-degree budget. This measures the change from stored source direction, not
-pre-quantization source data or complete shading fidelity. Zero/nonfinite
-vectors and missing handedness remain unsupported.
-
-Tangent morph deltas remain exact. A changed base receives separate **Degraded**
-`geometry/morph-tangent-deformation` evidence without an invented animation bound.
-The geometry evidence budget includes the extra row. Angular measurement now uses
-a double-precision cross/dot `atan2` calculation for both normals and tangents:
-the binary16 pair `(0.60009765625, 0.7998046875)` changes direction by about
-`2.735010795e-7` degrees after float32 normalization, while the earlier normalized-dot
-`acos` formula reported zero.
-
-**Files:** `ModelGltfGeometry`, existing geometry/primitive-admission tests, and
-new `ModelGlbTangentTests`. The new readback cases cover both handedness signs,
-unchanged vertex channels and signed zero, morph storage, fidelity serialization,
-and previously accepted tangent values. Unit cases include finite extreme values
-and malformed bases. **Compilation and test execution remain pending:** free
-RAM was 2.66 GiB after the commit, following the AWE build admission timeout;
-no additional identical admission wait was started. No consumer pin adopted it.
-All source claims are released; the next step is one Shared Release build and the
-affected geometry/writer tests when the default 4 GiB gate admits work.
+**Files:** `ModelGltfGeometry`, `SceneVertexNormals`, geometry/primitive-admission
+and GLB readback tests. BMT corpus validation and consumer/release acceptance remain
+separate. AWE retains **e0379b3**. The earlier `TangentUnusedNormalMediaBuild01` at
+**d8f4434** timed out at admission before compilation; its terminal receipt is
+historical and is superseded by Build02 for these Shared runtime increments.
 
 ## Recent shared implementation: explicit zero-normal export repair
 

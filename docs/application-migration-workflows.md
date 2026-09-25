@@ -15,21 +15,44 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **0116271**, exact Shared **e0379b3**,
+**Current AWE implementation:** main **11b0132**, exact Shared **e0379b3**,
 prepares composed ASE and sprite Levels directly with Shared scene types. The
 ASE cache distinguishes PNG fallback and class opacity while sharing equal
-recipes case-insensitively. Direct sprite preparation retains recipe/image
-identity, axial billboards and complete authored flipbook groups; Granny input
-reads use the bounded, cancellable source reader. The public legacy route remains.
-Eight ASE and four sprite cases are written. The portable build at **fbd9b75**
-timed out before compilation at the default 4 GiB gate; both increments still
-require build/test execution and a current Windows payload. Source is committed
-and clean in the main checkout. **ddc3106** also carries source cancellation through
-catalog/scenario and companion discovery without changing resolution precedence;
-**0116271** also wires both CLI callers. Ten focused cancellation/lookup cases
-are written, not run. See AWE
-`docs/levels-ase-appearance.md`, `docs/levels-sprite-appearance.md` and
-[WORKING-STATE](../WORKING-STATE.md).
+recipes case-insensitively. Sprite preparation retains recipe/image identity,
+axial billboards and complete authored flipbook groups; Granny reads are bounded
+and cancellable. **ddc3106** and **0116271** propagate source cancellation through
+catalog/scenario and companion discovery and both CLI callers. Resolution
+precedence, uncanceled I/O fallback, original APIs, CLI options and the public
+legacy route are preserved. Individual synchronous enumeration steps remain
+noninterruptible. `LevelsDirectBuild04` passes portable Release (25 warnings,
+zero errors); `LevelsDirectTests02` passes **69/69**, no failures or skips,
+including the eight ASE, four sprite and ten lookup/scenario cases. Both checks
+used clean **11b0132 / e0379b3** source and the default 4 GiB admission gate.
+**1276c4d** fixes fixture compilation/diagnostics; **11b0132** repairs a malformed
+synthetic ASE fixture and explicitly checks its UVs, retaining runtime wrap
+behavior. The earlier admission, compiler and single-test failures remain in
+historical receipts. `LevelsDirectGuiBuild01` also passes current Windows GUI
+Release at the same source and pin (13 warnings, zero errors, 74.10 seconds).
+`Granny2NativePortrait03` completes all three rest/idle captures (480×320,
+2,452 triangles each, exit zero). Reviewed PNGs show textures and changing poses,
+but the view retains much of the body, so portrait appearance acceptance remains
+open. The measured face tilt explains the steep world view: the specified
+face-relative isometric camera is used once, without a silent fallback.
+`Granny1NativePortrait01` also completes three textured rest/idle captures on the
+same payload. No peak-working-set measurement was captured.
+Actual GUI interaction and publish acceptance remain outstanding. The native
+computer-use pipe is unavailable; capture cannot replace GUI interaction. See AWE `docs/levels-ase-appearance.md`,
+`docs/levels-sprite-appearance.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Current Shared validation:** canonical **0fe3212**, containing tangent and
+unused-normal repairs **20ef6db / 8eaefd4**, passes Release (95 warnings, zero
+errors) and **117/117** affected cases: 88 geometry/export cases plus 29 disjoint
+native normal-policy cases, no failures or skips. Receipts are
+`TangentUnusedNormalMediaBuild02`, `TangentUnusedNormalMediaTests01` and
+`TangentUnusedNormalNativePolicyTests01`. The memory blocker has cleared without
+an override. These checks preserve existing accepted tangents and source data,
+explicitly report degraded repairs, and retain native policy; they do not complete
+BMT corpus acceptance, consumer pin adoption or publishing. AWE's pin is unchanged.
 
 **Previous verified AWE implementation:** **58f91c7 / e0379b3** adds
 Models > Export > Source JSON through the same Shared-backed dump as `mesh dump`.

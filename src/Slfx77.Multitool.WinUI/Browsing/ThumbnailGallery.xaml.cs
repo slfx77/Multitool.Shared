@@ -172,7 +172,17 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     private void OnCheckLoaded(object sender, RoutedEventArgs args)
     {
         if (sender is CheckBox checkBox)
-            checkBox.IsChecked = (bool?)CheckBoxState.GetValue(checkBox);
+            InitializeExportCheck(checkBox);
+    }
+
+    /// <summary>Initializes a custom list template's check using the same nullable state as built-in templates.</summary>
+    /// <param name="checkBox">The realized checkbox whose CheckBoxState binding supplies its display value.</param>
+    /// <exception cref="ArgumentNullException">The checkbox is null.</exception>
+    /// <remarks>Call from the custom template's Loaded handler on the owning UI thread.</remarks>
+    public void InitializeExportCheck(CheckBox checkBox)
+    {
+        ArgumentNullException.ThrowIfNull(checkBox);
+        if (!_disposed) checkBox.IsChecked = (bool?)CheckBoxState.GetValue(checkBox);
     }
 
     /// <summary>Forwards user activation once while source notifications remain display-only.</summary>
@@ -181,7 +191,17 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <remarks>Restore the committed state even when an adapter rejects a stale request or throws.</remarks>
     private void OnCheckClick(object sender, RoutedEventArgs args)
     {
-        if (sender is not CheckBox checkBox) return;
+        if (sender is CheckBox checkBox) ApplyExportCheck(checkBox);
+    }
+
+    /// <summary>Applies a custom list template's user check through current membership and recycled-container validation.</summary>
+    /// <param name="checkBox">The activating checkbox hosted beneath this gallery's current native item view.</param>
+    /// <exception cref="ArgumentNullException">The checkbox is null.</exception>
+    /// <remarks>Call from the custom template's Click handler. The captured adapter validates its source authority;
+    /// this gallery rejects obsolete visuals and restores committed state even when that adapter throws.</remarks>
+    public void ApplyExportCheck(CheckBox checkBox)
+    {
+        ArgumentNullException.ThrowIfNull(checkBox);
         try
         {
             if (_disposed || !IsCurrentCheckContainer(checkBox, out var container)) return;

@@ -13,6 +13,32 @@ public sealed class ModelGltfQuaternionSplineTests
     private static readonly float[] StepControls = [0, 0, 0, 2, 0, 0, 1, 1, 0, 0, 2, 0];
     private static readonly short[] CompactControls = [0, 0, 0, 32767, 0, 0, 12000, 26000];
 
+    /// <summary>A 170-degree source turn retains its normalized component path rather than becoming one endpoint slerp.</summary>
+    [Fact]
+    public void LargeTurnRespectsItsDeclaredAngularBound()
+    {
+        var z = (float)Math.Sin(42.5 * Math.PI / 180);
+        var w = (float)Math.Cos(42.5 * Math.PI / 180);
+        var curve = new SceneBSplineCurve(1, 4, 0, 1, [0, 0, -z, w, 0, 0, z, w]);
+        var analysis = ModelGltfQuaternionSpline.Analyze(curve, TestContext.Current.CancellationToken);
+        Assert.True(analysis.IsSupported, analysis.Reason);
+        var output = ModelGltfQuaternionSpline.Emit(curve, TestContext.Current.CancellationToken);
+        Assert.True(output.Times.Length > 2);
+        Assert.InRange(analysis.MaximumErrorDegrees, 0, 0.1);
+        var key = 0;
+        for (var index = 0; index <= 4096; index++)
+        {
+            var time = index / 4096d;
+            while (key + 2 < output.Times.Length && time > output.Times[key + 1]) key++;
+            var first = 2 * Math.Atan2(output.Values[key * 4 + 2], output.Values[key * 4 + 3]);
+            var last = 2 * Math.Atan2(output.Values[(key + 1) * 4 + 2], output.Values[(key + 1) * 4 + 3]);
+            var amount = (time - output.Times[key]) / ((double)output.Times[key + 1] - output.Times[key]);
+            var actual = first + amount * (last - first);
+            var expected = 2 * Math.Atan2(-z + 2d * z * time, w);
+            Assert.InRange(Math.Abs(actual - expected), 0, analysis.MaximumErrorRadians);
+        }
+    }
+
     /// <summary>Every emitted interval encloses the exact stationary errors of a normalized planar source line.</summary>
     /// <remarks>This oracle solves all extrema rather than checking only a time grid. With source
     /// (z,w)=(u,2-u), phi'(u)=2/(2u²-4u+4). Subtracting the emitted slerp's constant angular slope

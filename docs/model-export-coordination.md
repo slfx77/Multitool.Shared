@@ -160,7 +160,10 @@ Bezier controls for each implicit knot span analytically, with optional outward
 arithmetic enclosures; it does not replace source controls with sampled frames.
 GLB vector conversion uses STEP/LINEAR/CUBICSPLINE according to source degree.
 Continuous quaternion conversion adaptively derives spherical keys with a
-continuous 0.1-degree bound. Float32 time/value precision is included. Translation
+continuous 0.1-degree bound. Independent normalization of B-spline knot values
+would alter the original component polynomial when their magnitudes differ;
+the bounded spherical route handles that case instead of claiming an exact
+CUBICSPLINE conversion. Float32 time/value precision is included. Translation
 uses a 0.5 mm local-component budget after output-unit scaling; scale uses a
 1e-6 relative local-component budget against the largest analytic Bezier control
 magnitude (at least one). These local bounds do not prove downstream geometry or

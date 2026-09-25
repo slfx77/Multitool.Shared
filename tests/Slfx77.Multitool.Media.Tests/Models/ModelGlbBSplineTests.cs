@@ -191,7 +191,8 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
             _ => new SceneBSplineCurve(1, 4, 0, 1, SingularRotationControls)
         };
         var writer = new ModelGlbWriter();
-        var plan = await Plan(writer, Document(curve, property));
+        var source = Document(curve, property);
+        var plan = await Plan(writer, source);
         Assert.False(plan.IsSupported);
         Assert.Equal("animation.bspline-unrepresentable", SplineRow(plan).ReasonCode);
         var directory = Directory.CreateTempSubdirectory("multitool-spline-refusal-").FullName;
@@ -199,7 +200,15 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
         {
             var path = Path.Combine(directory, "existing.glb");
             await File.WriteAllTextAsync(path, "preserve existing output", TestContext.Current.CancellationToken);
-            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken));
+            var skipped = await writer.WriteAsync(new(plan, path), TestContext.Current.CancellationToken);
+            Assert.Equal(ModelItemOutcome.Skipped, skipped.Outcome);
+            Assert.Equal(0, skipped.BytesWritten);
+            Assert.Equal("preserve existing output", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
+            var absentPath = Path.Combine(directory, "not-published.glb");
+            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(plan, absentPath), TestContext.Current.CancellationToken));
+            Assert.False(File.Exists(absentPath));
+            var overwritePlan = await Plan(writer, source, overwrite: true);
+            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(overwritePlan, path), TestContext.Current.CancellationToken));
             Assert.Equal("preserve existing output", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
             Assert.Single(Directory.GetFiles(directory));
         }
@@ -318,10 +327,10 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
     }
 
     /// <summary>Evaluates actual serialized cubic tangents with the glTF interval multiplier absent from the vendor sampler.</summary>
-    private static Vector3 SampleCubic(IReadOnlyList<(float Key, (Vector3 TangentIn, Vector3 Value, Vector3 TangentOut) Value)> keys, float time)
+    private static Vector3 SampleCubic((float Key, (Vector3 TangentIn, Vector3 Value, Vector3 TangentOut) Value)[] keys, float time)
     {
         if (time <= keys[0].Key) return keys[0].Value.Value;
-        for (var index = 1; index < keys.Count; index++)
+        for (var index = 1; index < keys.Length; index++)
         {
             if (time > keys[index].Key) continue;
             var previous = keys[index - 1];
@@ -343,7 +352,7 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
     }
 
     /// <summary>Evaluates one component of a reloaded single GLB segment entirely in double precision, including its duration multiplier.</summary>
-    private static double SampleCubicComponent(IReadOnlyList<(float Key, (Vector3 TangentIn, Vector3 Value, Vector3 TangentOut) Value)> keys,
+    private static double SampleCubicComponent((float Key, (Vector3 TangentIn, Vector3 Value, Vector3 TangentOut) Value)[] keys,
         double time, int component)
     {
         var duration = (double)keys[1].Key - keys[0].Key;
@@ -357,10 +366,10 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
     }
 
     /// <summary>Evaluates actual serialized STEP or LINEAR vectors with right-continuous source jumps.</summary>
-    private static Vector3 SampleLinear(IReadOnlyList<(float Key, Vector3 Value)> keys, float time, bool step)
+    private static Vector3 SampleLinear((float Key, Vector3 Value)[] keys, float time, bool step)
     {
         if (time <= keys[0].Key) return keys[0].Value;
-        for (var index = 1; index < keys.Count; index++)
+        for (var index = 1; index < keys.Length; index++)
         {
             if (time >= keys[index].Key) continue;
             var previous = keys[index - 1];
@@ -370,10 +379,10 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
     }
 
     /// <summary>Evaluates GLB quaternion STEP or shortest-path LINEAR orientation without using the writer's evaluator.</summary>
-    private static Quaternion SampleRotation(IReadOnlyList<(float Key, Quaternion Value)> keys, float time, bool step)
+    private static Quaternion SampleRotation((float Key, Quaternion Value)[] keys, float time, bool step)
     {
         if (time <= keys[0].Key) return keys[0].Value;
-        for (var index = 1; index < keys.Count; index++)
+        for (var index = 1; index < keys.Length; index++)
         {
             if (time >= keys[index].Key) continue;
             var previous = keys[index - 1];
@@ -423,10 +432,13 @@ public sealed class ModelGlbBSplineTests : IProgress<ModelWriteProgress>
         row => row.Target == new SceneElementRef(SceneElementKind.Animation, 0) && row.FeatureId == "animation/transform-tracks/0/spline");
 
     /// <summary>Plans through the actual writer's preflight and source admission.</summary>
-    private static async Task<ModelGlbPlan> Plan(ModelGlbWriter writer, ModelDocument source)
+    /// <param name="writer">The issuing writer.</param>
+    /// <param name="source">The original spline document.</param>
+    /// <param name="overwrite">Whether writing may replace an existing destination.</param>
+    private static async Task<ModelGlbPlan> Plan(ModelGlbWriter writer, ModelDocument source, bool overwrite = false)
     {
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
-        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
+        return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(overwrite: overwrite), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Creates visible geometry with an authored identity TRS and units, without declaring a separate clip duration.</summary>

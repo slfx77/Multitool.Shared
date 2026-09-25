@@ -141,7 +141,9 @@ public sealed class ModelGlbChannelStateTests
         var row = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == "animation.bspline-converted");
         Assert.Equal(new SceneElementRef(SceneElementKind.Animation, 0), row.Target);
         Assert.Equal("animation/transform-tracks/0/spline", row.FeatureId);
-        Assert.Equal(ModelFidelityOutcome.Converted, row.Outcome);
+        Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
+        Assert.NotNull(row.Bounds);
+        Assert.True(row.Bounds.IsWithinLimit);
         var directory = Directory.CreateTempSubdirectory("multitool-spline-admission-").FullName;
         try
         {

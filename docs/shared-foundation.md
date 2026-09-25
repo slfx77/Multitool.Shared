@@ -16,6 +16,16 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared runtime **98a23ec** is a **pending native-media candidate**, not an adopted
+consumer checkpoint. **f22fb0e** adds request quiescence and explicit H.264 profile
+admission; **6bf4ff5** fixes selection-specific fault injection. At that test
+checkpoint, 68 policy and five probe-gate cases pass. An earlier full native run
+passed 56 checks, but a later corrected run reproduced a native retirement timeout.
+The newest custom-source detach change could not enter its build because free
+memory did not meet the unchanged 4 GiB gate. Implementation, native acceptance
+and AWE adoption remain separate; AWE still pins **9adba9c**. See
+[current evidence and next action](../WORKING-STATE.md).
+
 Shared **8edca2e** implements the SA7/SA8 portable declaration slice: original
 clip weight, per-track priority, exact/unresolved accumulation roots and node
 rest-pose provenance. Composition and exact diagnostic dumps preserve these values

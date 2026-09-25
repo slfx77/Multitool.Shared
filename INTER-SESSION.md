@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared **8edca2e** adds SA7/SA8 portable source policies/rest provenance; Core Release and 73/73 pass. Files released, writer/reader adoption pending. AWE main **0f00865**, runtime **137f737**, retains Shared **9adba9c**; later native multitrack fallback acceptance remains unresolved. No live foundation check. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime **98a23ec** is a pending native-retirement candidate; 68 policy + 5 probe-gate tests pass at **6bf4ff5**. Native closure remains unresolved; latest build admission timed out at unchanged 4 GiB. AWE main **d847779**, runtime **137f737**, retains Shared **9adba9c**. No live foundation check. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,34 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **Native playback checkpoint / source files released:** canonical Shared runtime
+  **98a23ec9ee06f6e98bfa441bb37e9ef3ad1f328c**, following **f22fb0e** and probe
+  correction **6bf4ff5**, contains request quiescence, guarded native detachment,
+  shared activation/replacement retirement, and explicit H.264 profile admission.
+  Original native statuses/errors remain; raw custom samples have no encoded
+  profile restriction. The latest custom-source detach-before-close change is
+  **unverified**, not ready for consumer adoption. Playback/helper, gallery and
+  policy/probe-test files are committed and released. No Core runtime or
+  Media/Models seam is claimed; SA7/SA8 declarations remain available below.
+- **Evidence / remaining native failure:** at **6bf4ff5**, Core Release and **5/5**
+  selection-specific probe-gate cases pass; WinUI policy Release and **68/68** pass
+  without warnings; Gallery Release passes. `TrackFallbackNative10` completed
+  **56** actual native/fallback/ownership checks at **f22fb0e**. A probe gate could
+  intercept a predecessor restore; **6bf4ff5** fixes that independently tested
+  flaw. It did not close the whole issue: `Native12` reaches the explicit 65-second
+  guard while retiring the audio-only bridge before the next decoder seek.
+  `Native11`'s small stack snapshot captures the worker in `MediaPlayer.Dispose`.
+  **98a23ec** addresses that closure sequence, but `TrackFallbackGalleryBuild10`
+  timed out waiting for **4 GiB build admission** before compilation. No override.
+  Exact receipts and historical failures remain in WORKING-STATE; one earlier
+  successful run does not complete the reproduced lifecycle gate.
+- **Consumer and next:** AWE main **d847779e25dbe7bc38c13789fda7a307638ba45f** is a
+  documentation checkpoint, runtime **137f737**, still pinned to **9adba9c**.
+  No other application source/pin moved. No build, probe or test remains live.
+  Next foundation work is building/verifying the decoded closure candidate, then
+  deliberate AWE adoption and actual consumer media checks. Broader A/V/corpus,
+  renderer/G13, migration and release gates remain open. No immediate peer action,
+  public push, routine backup or new payload copy is requested.
 - **SA7/SA8 portable declarations committed / files released:** canonical Shared
   **8edca2e6c7997679890db3511febaa5d0e3588ae** adds `SceneAnimation.SourcePolicy`
   (`SceneAnimationSourcePolicy`: optional finite original weight and exact/unresolved

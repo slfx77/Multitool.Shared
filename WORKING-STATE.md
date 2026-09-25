@@ -27,7 +27,56 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current source — SA7/SA8 portable source declarations.** Canonical Shared
+**Current runtime — native media retirement candidate.** Canonical Shared
+**98a23ec9ee06f6e98bfa441bb37e9ef3ad1f328c** follows runtime **f22fb0e** and probe
+correction **6bf4ff5**. `DecodedMediaStreamSource.QuiesceAsync` stops new requests,
+cancels accepted deferrals and drains them before native detachment. Source,
+decoder and input owners remain retained until native cleanup succeeds.
+`NativeMediaSession` shares this ordering with activation failures and overlapping
+replacements; partial constructor owners remain retained on failed cleanup.
+The latest, still-unverified change clears a drained custom source on the worker
+before closing its player. File-backed native players retain direct closure.
+
+Windows track admission now separately reports the documented H.264 minimum
+geometry constraint while preserving actual decoder statuses and original errors.
+Only established unsupported/profile failures reach the existing FFmpeg/BYOC
+chain; raw custom samples are not subject to encoded H.264 limits. The gallery
+uses the original small fixture to check this production fallback without changing
+its bytes, tracks, geometry or ownership assertions.
+
+**Focused evidence:** at **6bf4ff5**, Core Release and **5/5** probe-gate regression
+cases pass (`TrackProbeGateCoreBuild01` / `TrackProbeGateCoreTests01`, 44 existing
+warnings, no changed-file diagnostic). WinUI policy Release and **68/68** pass
+(`TrackProfileWinUIBuild02` / `TrackProfileWinUITests02`, zero warnings/errors).
+The one deliberate runtime-exception construction in a test has a narrow documented
+CA2201 exception. Gallery Release passes (`TrackFallbackGalleryBuild09`, 7 existing
+incremental-build warnings, zero errors). Counts retain their exact source scope.
+
+**Native acceptance is still open.** `TrackFallbackNative10` at **f22fb0e** completed
+all **56** checks and normal window/input/decoder retirement, including real native
+multitrack playback, selected French/alternate-video fallback and the original
+small-frame file through FFmpeg. Earlier `Native09` reached its watchdog. The
+probe could intercept a predecessor restore instead of the intended replacement;
+**6bf4ff5** fixes that exact-selection gate and its five deterministic tests pass.
+This did not resolve the entire lifecycle issue: `Native12` at **6bf4ff5** reached
+the explicit 65-second guard while retiring the audio-only bridge before the
+next replacement seek. `Native11` stopped earlier under its combined resource
+guard; its small dump captures `MediaPlayer.Dispose` on the retirement worker,
+not the earlier native Pause mentioned in the dump filename. The source-specific
+closure change in **98a23ec** therefore remains a candidate, not a verified fix.
+`TrackFallbackGalleryBuild10` timed out waiting for normal **4 GiB admission**;
+compilation did not start. No memory limit was bypassed.
+
+All receipts, progress logs and the bounded Native11 stack snapshot are under
+`TestOutput/archive-waveform-20260914/`; failed and successful historical runs
+remain separate. No foundation build, probe or test remains live. AWE main **d847779** is a
+documentation checkpoint, runtime **137f737**, Shared pin **9adba9c**; no application pin or Bethesda source
+changed. Next: build the current candidate, resolve and verify decoded native
+closure, then adopt it in AWE and run its actual media workflows. Do not treat the
+single successful earlier probe as approval to skip the reproduced failure.
+Broader A/V/rendered-fidelity, corpus, migration and release gates remain open.
+
+**Previous portable source checkpoint — SA7/SA8 declarations.** Canonical Shared
 runtime **8edca2e6c7997679890db3511febaa5d0e3588ae** retains optional clip weight,
 per-track priority, exact/unresolved accumulation roots and node rest-pose
 provenance. Existing composition preserves policies, rebases bound root indices

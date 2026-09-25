@@ -27,6 +27,13 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
+**In progress: shared native text/hex inspection.** Canonical Shared
+`Core/Documents/AssetContent*`, `WinUI/Documents/AssetContentView*`, common
+catalog keys and focused tests; AWE main `ArchiveTab`, resources and adapter tests.
+The existing BrowserSession supplies retained exact-record leases. Pages, search
+and forward-only replay are bounded; source replacement cancels old work.
+New code is being integrated; the verified checkpoint below remains authoritative.
+
 AWE main **9060c14** (final native source **14d14cd**, implementation **6cd0e6e**)
 pins unchanged Shared runtime **55308b70719dde5924cc7bd8e3da2ceb8e0207bd**.
 Direct OMT browsing uses the existing native archive workspace, checks, previews,

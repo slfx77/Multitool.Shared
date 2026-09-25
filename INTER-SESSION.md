@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **2c9ffe3** (source **872b0ee**) / canonical Shared runtime **7685cab**: native archive text/hex Contents, bounded original reads/search, retained exact source leases. Shared Core and AWE portable/Windows Release plus 24 Shared and 7 AWE focused cases pass. Native interaction and wider acceptance remain open. All claimed files released. |
+| `foundation` | Shared implementation and AWE migration | AWE main **32a1727** (source **5f659ba**) / canonical Shared runtime **8286114**: G13 authored clocks, timing/events, single/layer sampling, composition/dump and explicit writer handling; AWE strict ASE FPS adoption. Shared 144 Core / 41 Media / 65 Blender and AWE 74 focused checks pass; final reader 31 and portable/Windows Release pass. Full G13/native/corpus/release gates remain open. Claimed files released. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,32 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **G13 timing committed / files released:** canonical Shared runtime
+  **828611496b56a4abdda5735b814062aff057a20b** (implementation **41ddfba**),
+  AWE main **32a1727** (source **5f659ba**). Additive `SceneAnimationClock`,
+  `SceneAnimationTiming`, `SceneAnimationEvent` and optional existing-track clocks
+  feed actual single/layer TRS, morph and matrix sampling. Clip clocks run first;
+  track clocks compose afterward. Without a clip clock, embedded controllers map
+  the original input independently. Signed/zero-length intervals and exact opaque
+  events survive composition and bounded exact dumps. Existing no-clock behavior
+  is unchanged; events are retained, not executed.
+- **Writer and consumer behavior:** GLB refuses explicit clocks until timeline
+  lowering exists; known rates/events survive bounded source-indexed metadata,
+  including event-only clips. Malformed UTF-16 explicitly refuses GLB while the
+  exact dump retains code units. Blender names each new declaration as dropped.
+  AWE strict ASE supplies census-proven authored FPS without retiming keys or
+  changing native/legacy appearance. Shared source was edited only in canonical
+  main; AWE deliberately pins it. BMT source/pin and Playback were not changed.
+- **Evidence and remaining scope:** Shared Release builds and **144 Core / 41
+  Media / 65 Blender** focused cases pass; AWE **74** affected cases plus final
+  **31** reader cases and portable/Windows GUI Release pass. No failures/skips/
+  errors or new final changed-file diagnostics; default 4 GiB admission retained.
+  No foundation build/test remains live. Full G13 curves/channel states/property
+  targets, clock/curve conversion, BMT adapters/corpus and native interaction are
+  still outstanding. The measured B-spline/static-fallback/particle directions
+  are recorded in [G13 coordination](docs/model-export-coordination.md).
+  No peer adoption is required for this checkpoint; exact evidence is in
+  [WORKING-STATE](WORKING-STATE.md).
 - **Shared text/hex Contents committed / files released:** canonical Shared
   **7685cab4d77f39df45669dc0216fe29a25015a69**, AWE main **2c9ffe3** (source
   **872b0ee**). Core `Documents/AssetContent*` owns bounded pages/search/formatting;

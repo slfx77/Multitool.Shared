@@ -27,16 +27,64 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress: G13 animation timing.** Canonical Shared adds authored clip and
-controller clocks, rate provenance and exact events to the existing animation
-model. Root owns validation and single/layer sampling; composition, exact dump,
-writer metadata/admission and focused tests are being integrated in the same
-repository. Track clocks compose after the clip clock; grouped embedded
-controllers remain independent when no clip clock is supplied. No BMT source or
-pin edits. Curves/channel states/property targets and writer clock conversion
-remain outstanding G13 work. The verified checkpoint below remains authoritative.
+**Current source — verified G13 timing increment.** Canonical Shared
+**828611496b56a4abdda5735b814062aff057a20b** (implementation **41ddfba**)
+adds authored clip/controller clocks, rate provenance and ordered opaque events
+to the existing animation model. Single/layer pose evaluation maps the clip clock
+then each track clock; signed source intervals and zero-length holds are retained.
+Composition, exact dumps, GLB metadata/admission and Blender loss reporting use
+the same contracts. All Shared source/test files are committed and released.
 
-**Current source:** AWE main **2c9ffe3** (implementation/native source **872b0ee**)
+AWE main **32a1727** (runtime source **5f659ba**, implementation **1747cdd**)
+pins this runtime. The strict ASE
+reader attaches authored FPS only when the source census proves the exact scene
+tag exists. Native lexical data, existing key times and legacy/native appearance
+playback are preserved. Portable Release and the 74 affected checks pass; 31 reader cases also pass
+after final corrections. Final Windows GUI Release compilation passes at the same source. AWE main is
+clean; claimed files are released, and no foundation build/test is live.
+No BMT source/pin edits; no release or push.
+
+**Scoped Shared evidence:** all receipts are under
+`TestOutput/archive-waveform-20260914/` in this canonical checkout.
+
+- `AnimationTimingCoreBuild01` and `AnimationTimingCoreTests01`: **144/144**
+  at **41ddfba**, covering clock mapping, seek/replay, signed keys, composition,
+  exact dumps, existing layers, timelines and matrix sampling. A new test-array
+  analyzer warning was fixed in **8286114**; `AnimationTimingCoreBuild02` and
+  `AnimationTimingCoreTests02` pass the two changed composition cases.
+- `AnimationTimingMediaBuild02` / `AnimationTimingMediaTests02`: **41/41**
+  at **8286114**, including emitted GLB readback of timing/events, event-only
+  clips, duplicate identities and explicit clock/malformed-text refusal. The
+  first run exposed eight new direct-builder fixtures using nonlegacy source
+  coordinates; corrected fixtures retain the existing coordinate guard.
+- `AnimationTimingBlenderBuild01` / `AnimationTimingBlenderTests01`: **65/65**
+  at **8286114**, including source-indexed dropped rows and unchanged legacy rows.
+- All final checks have zero failures/skips/errors, no new final changed-file
+  diagnostics, and the default **4 GiB** admission check. Existing dependency,
+  test and source-generator diagnostics remain visible. NU1900 records unavailable
+  package vulnerability metadata; these checks do not establish clean publication.
+
+**AWE evidence:** `AnimationTimingAwtBuild04` and
+`AnimationTimingWindowsBuild02` pass at **5f659ba / 8286114**, retaining the prior
+25 portable and 13 Windows warnings with zero errors and no new changed-file
+diagnostics. `AnimationTimingAwtTests01` passes **74/74** at **40b8cf8**; the final
+`AnimationTimingAwtTests03` passes all **31/31** reader cases at **5f659ba**, including
+emitted metadata, unknown rates, exact tag scope and existing source coverage.
+Earlier runs exposed an internal plan type referenced by a new application test,
+then four test diagnostics and one evidence-formatting diagnostic; all were fixed.
+No interactive GUI, private-corpus, Linux/macOS or publication check was added.
+AWE [workflow](../AweMultitool/docs/ase-shared-model-workflow.md) records the adapter
+boundary and retained legacy behavior.
+
+**Next implementation / remaining:** G13 source curves (including quantized B-splines), explicit channel
+states/static fallback, property targets/constraints and actual writer clock/curve
+conversion remain required. Event storage does not dispatch game commands.
+Native interaction, BMT adapters/corpus, other consumer adoption and platform/
+publish acceptance remain open. [G13 decisions](docs/model-export-coordination.md)
+record the measured Bethesda needs. The full six-milestone/TB1–TB6 program remains
+incomplete.
+
+**Previous source — native Contents:** AWE main **2c9ffe3** (implementation/native source **872b0ee**)
 adopts canonical Shared runtime
 **7685cab4d77f39df45669dc0216fe29a25015a69**. Shared owns bounded original-byte
 reading, search, formatting and the native text/hex control; AWE supplies its

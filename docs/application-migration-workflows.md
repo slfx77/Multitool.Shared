@@ -15,7 +15,19 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **2c9ffe3** (implementation/native source
+**Current AWE implementation:** main **32a1727** (source **5f659ba**, initial
+**1747cdd**) pins
+Shared **8286114**. The strict ASE model reader now passes authored FPS and
+provenance only when the source census identifies the exact scene declaration.
+Absent tags stay unknown; existing key timing and native/legacy appearance remain
+unchanged. Shared supplies the model contracts, sampling, composition, exact dump
+and indexed GLB metadata. Portable Release and 74 affected cases pass, with 31
+reader cases repeated after final formatting/analyzer corrections. Windows GUI Release passes at that final source. Exact
+receipts and wider acceptance are recorded in [WORKING-STATE](../WORKING-STATE.md).
+This is partial M4/G13 adoption. Source curve vocabulary, channel states and full
+writer animation conversion remain open; see AWE `docs/ase-shared-model-workflow.md`.
+
+**Previous AWE implementation:** main **2c9ffe3** (implementation/native source
 **872b0ee**) pins canonical Shared **7685cab**. Archive Assets adopts shared native
 `AssetContentView` and `AssetContentReader` for explicit text/hex Contents, using
 exact original references and existing BrowserSession leases. Shared owns bounded

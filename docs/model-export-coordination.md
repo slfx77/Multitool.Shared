@@ -20,8 +20,12 @@ September 25, 2026: the current source adds `SceneAnimationClock`,
 `SceneAnimationTiming` and ordered `SceneAnimationEvent` metadata to the existing
 clip/track contracts. Composition preserves these values and budgets copied event
 references; the exact JSON dump retains them through its bounded converters.
-Current build, consumer and acceptance results are still pending for this slice.
-It does not complete G13 or cut 1b.
+Shared implementation **41ddfba**, test-fixture/analyzer correction **8286114**:
+Core, Media and Blender Release builds pass. The affected checks pass: **144 Core**,
+**41 Media** and **65 Blender**; the two Core composition cases also pass after
+its test-only analyzer correction. AWE source **5f659ba** pins **8286114** and supplies census-proven ASE FPS through
+the strict model reader, preserving absent-rate and legacy behavior. Current receipts
+and consumer results are in WORKING-STATE. This does not complete G13 or cut 1b.
 
 Portable pose sampling applies the clip clock first, then each track's clock to
 that result. With no clip clock, independent embedded-controller clocks receive
@@ -51,6 +55,13 @@ The resulting direction for the next source-vocabulary work is:
 - Keep particle parameter tracks **NativeOnly** for cut 1b, with their original
   state and an explicit coverage reason; do not silently drop them or present
   them as implemented portable property tracks.
+
+GLB currently refuses explicit clip/controller clocks rather than writing unchanged
+keys as if they preserved playback. Its bounded `multitoolAnimationMetadata`
+carrier preserves known rates and ordered text events by original clip index;
+event-only clips have no invented GLB channel. Malformed UTF-16 blocks GLB export
+explicitly, while the exact dump still retains its code units. Blender reports
+these new declarations as dropped alongside its existing animation limitation.
 
 Clock lowering for interchange writers, source curve forms and channel states,
 property targets, application readers, and corresponding native/writer fidelity

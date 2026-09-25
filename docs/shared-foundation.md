@@ -16,6 +16,17 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared **8286114** adds G13 clip/controller clocks, authored rate metadata and
+ordered opaque events to the existing scene model. Shared owns single/layer pose
+sampling, composition, exact dumps and writer fidelity handling; AWE source
+**5f659ba** adopts the exact pin and supplies census-proven ASE frame rates.
+Implementation and this consumer integration are present. Clocked GLB export is
+explicitly refused until lowering exists; timing/events have bounded indexed
+metadata, and Blender reports dropped declarations. Source curves, channel
+states, property targets and complete native/writer/corpus acceptance remain open.
+See [G13 scope](model-export-coordination.md#g13-timing-implementation-and-remaining-work)
+and [current builds and checks](../WORKING-STATE.md).
+
 Shared **7685cab** owns bounded original-byte reading/search/formatting and native
 `AssetContentView` with live-localized text/hex controls. AWE **2c9ffe3** (source
 **872b0ee**) adopts it in Archive Assets through exact source leases, without a

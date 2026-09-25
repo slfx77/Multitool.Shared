@@ -24,6 +24,12 @@ Valid UTF-16 strings become normal JSON strings. A string containing an isolated
 surrogate uses `{"encoding":"utf16le","codeUnits":"..."}` with exact little-endian
 code units in base64 instead of silently replacing them during UTF-8 encoding.
 
+Animation clips retain optional `clock`, `timing` and ordered `events`; transform,
+morph and matrix tracks retain their optional controller `clock`. Missing clocks
+and rate evidence remain null. Signed source times, zero-length intervals, duplicate
+events and exact text survive without retiming, sorting or executing event commands.
+The same exact-string encoding above applies to event text and timing evidence.
+
 Diagnostic messages preserve their raw/resource kind, original text or resource
 key, and tagged immutable arguments. Numeric diagnostic arguments retain type and
 value; floating-point arguments also retain IEEE bits, including NaN payloads.

@@ -10,6 +10,7 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks all-stream identity and timing without an installed media decoder or process invocation.</summary>
 public sealed class FfmpegMediaProbeTests
 {
+    private static readonly int[] OriginalStreamIndices = [1, 9, 12, 14, 16, 18];
     /// <summary>Retains exact optional demuxer evidence without inventing it from a codec, filename or alias.</summary>
     [Fact]
     public void ContainerEvidenceRemainsExactAndOptional()
@@ -91,7 +92,7 @@ public sealed class FfmpegMediaProbeTests
               {"index":16,"id":"N/A","tags":{"language":"N/A"}},
               {"index":18,"tags":{"language":null}}]}
             """).Tracks;
-        Assert.Equal(new[] { 1, 9, 12, 14, 16, 18 }, tracks.Select(track => track.StreamIndex));
+        Assert.Equal(OriginalStreamIndices, tracks.Select(track => track.StreamIndex));
         Assert.Equal("0x1", tracks[0].NativeId);
         Assert.Equal("0x1", tracks[1].NativeId);
         Assert.Equal("eng", tracks[0].Language);

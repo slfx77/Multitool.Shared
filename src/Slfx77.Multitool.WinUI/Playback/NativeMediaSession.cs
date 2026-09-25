@@ -26,6 +26,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private NativeMediaTrackSupport? _trackSupport;
     private NativeMediaTrackCatalog? _trackCatalog;
     private NativeMediaTrackCatalogSnapshot? _trackSnapshot;
+    private NativeMediaFallbackSelection? _nativeFallbackSelection;
     private NativeMediaRecoveryState? _recoveryState;
     private CancellationToken _sourceLifetime;
     private NativeWaveformPreparation? _waveform;
@@ -144,9 +145,18 @@ public sealed class NativeMediaSession : IAsyncDisposable
         var audioChanged = _trackSnapshot is { Selection.AudioTrackId: not null } prior &&
             prior.Selection.AudioTrackId != snapshot.Selection.AudioTrackId;
         _trackSnapshot = snapshot;
+        RememberNativeSelection(snapshot);
         if (_input?.HasNativeWaveformSource == true) _ = RefreshNativeWaveformAsync();
         else if (audioChanged && _waveform is not null) _ = StopWaveformAsync();
         PublishTracks();
+    }
+
+    /// <summary>Retains the last complete selection if a native failure later clears the failed item's track lists.</summary>
+    /// <param name="snapshot">An observation from the current playback item; source retirement clears the retained choice.</param>
+    private void RememberNativeSelection(NativeMediaTrackCatalogSnapshot snapshot)
+    {
+        if (snapshot.Error is null && (snapshot.Selection.AudioTrackId is not null || snapshot.Selection.VideoTrackId is not null))
+            _nativeFallbackSelection = new NativeMediaFallbackSelection(snapshot.Tracks, snapshot.Selection);
     }
 
     /// <summary>Retires optional audio scanning before changing its track, retaining failures for source shutdown.</summary>
@@ -490,6 +500,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
                     if (ReferenceEquals(player, _player)) ApplyTrackSnapshot(snapshot);
                 }));
                 _trackSnapshot = _trackCatalog.Snapshot;
+                RememberNativeSelection(_trackSnapshot);
                 player.Source = item;
             }
             else player.Source = input.Source;
@@ -515,6 +526,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
             _trackSupport = null;
             _trackCatalog = null;
             _trackSnapshot = null;
+            _nativeFallbackSelection = null;
             _recoveryState = null;
             // A catalog constructor can retain native subscriptions when its own partial cleanup failed.
             // Preserve its error (and the owner in error.Data) before deciding the input can be released.
@@ -955,11 +967,9 @@ public sealed class NativeMediaSession : IAsyncDisposable
             if (failure is NativeMediaUnsupportedException)
             {
                 var observed = _trackCatalog?.Refresh();
-                if (observed?.Error is { } observationFailure) throw observationFailure;
-                var selection = observed is not null &&
-                    (observed.Selection.AudioTrackId is not null || observed.Selection.VideoTrackId is not null)
-                    ? new NativeMediaFallbackSelection(observed.Tracks, observed.Selection) : null;
-                request = _input?.TryCreateFallbackRequest(selection);
+                if (observed is not null) RememberNativeSelection(observed);
+                if (_nativeFallbackSelection is null && observed?.Error is { } observationFailure) throw observationFailure;
+                request = _input?.TryCreateFallbackRequest(_nativeFallbackSelection);
             }
         }
         catch (Exception preparationFailure) { ReportFailure(new AggregateException(failure, preparationFailure)); return; }
@@ -1097,6 +1107,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         _trackSupport = null;
         _trackCatalog = null;
         _trackSnapshot = null;
+        _nativeFallbackSelection = null;
         _recoveryState = null;
         Exception? failure = null;
         try { tracks?.Dispose(); }

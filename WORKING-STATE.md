@@ -70,6 +70,15 @@ evidence, superseded only for the corrected affected cases. Default 4 GiB
 admission, locked restore, isolated compilation and one node remained in force.
 No push, backup or private corpus copy was made.
 
+**Current desktop check:** native computer-use initialization and app discovery now
+work. `AweTimelineDesktop01` timed out after 120 seconds at the default 4 GiB
+admission gate before AWE launched; available RAM was about 3.1 GiB at the end.
+The coordinator released its owner and no handle remains live. A bounded source
+read found no concrete Models source-replacement, language or deactivation defect
+to patch; the next useful evidence is actual interaction with the built consumer.
+The successful build/export/capture evidence above is unchanged. Resume the
+native Models timeline/source-switch check when memory admission succeeds.
+
 **Next acceptance / remaining implementation:** exercise actual native Models/
 Levels interaction, source replacement, language changes and playback/camera
 continuity on these composed scenes. Retained browser duplicate-matrix-label

@@ -27,7 +27,7 @@ milestones and acceptance requirements remain active.
 
 ## Active application checkpoint
 
-AWE main **d89e3d2** (runtime **6d0646b**) pins **e0379b3**. Direct ASE and sprite Levels preparation,
+AWE main **ddc3106** pins **e0379b3**. Direct ASE and sprite Levels preparation,
 the texture-recipe cache repair, and bounded Granny input reads are committed in
 the main checkout; the tree is clean. `LevelsAseDirectBuild01` at **fbd9b75**
 timed out after 120 seconds at the default 4 GiB admission gate, before compilation.
@@ -53,6 +53,26 @@ from inheriting the first placement's texture, while equal recipes retain sharin
 Donor selection, class additive rules, poses, UV wrapping and the public legacy
 assembly route remain preserved. Eight new focused cases await execution.
 No Shared runtime file or consumer pin changed.
+
+## Current AWE increment: cancellation during companion discovery
+
+AWE **ddc3106** carries the existing source token through Levels catalog scenario
+discovery, assembly/scenario validation, sky lookup, and Granny/ASE/sprite companion
+searches. Canceled discovery throws with its token rather than returning a missing
+companion. Existing direct-file precedence, extension patterns, first-match order
+and uncanceled I/O fallback are preserved. The one-argument scenario API remains
+available for existing callers and method groups. Cancellation is cooperative
+between results; an individual synchronous filesystem enumeration step remains
+noninterruptible, including traversal through files with other extensions.
+
+**Files:** `Core/Browsing/LevelBrowserCatalog`, `LevelAssembler` and new
+`LevelSiblingDiscoveryTests`. Nine deterministic cases cover canceled direct,
+nested, absent and nonexistent-root inputs, direct-first lookup, nested basename
+matching and canceled scenario discovery. Source diff checks pass; compilation
+and test execution remain pending alongside the direct ASE/sprite increments.
+Free RAM measured 2.90 GiB after the commit; no build/native process was started.
+The next focused application run includes `LevelSiblingDiscoveryTests` and the
+existing `LevelBrowserCatalogTests` in addition to the pending Levels cases.
 
 ## Current Shared increment: unused zero-normal slots
 

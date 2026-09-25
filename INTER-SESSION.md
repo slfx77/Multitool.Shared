@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `d89e3d2` (runtime `6d0646b`), Shared pin `e0379b3`: direct ASE/sprite Levels and bounded Granny reads committed; current build/tests pending. Previous `58f91c7`: portable/Windows Release and 136 tests pass. Shared `8eaefd4`/`20ef6db`: unused-normal and tangent repairs committed, build/tests pending. |
+| `foundation` | Shared implementation and AWE migration | AWE main `ddc3106`, Shared pin `e0379b3`: direct ASE/sprite Levels, bounded Granny reads and source-cancellable companion discovery committed; current build/tests pending. Previous `58f91c7`: portable/Windows Release and 136 tests pass. Shared `8eaefd4`/`20ef6db`: unused-normal and tangent repairs committed, build/tests pending. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,8 +22,11 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Current AWE checkpoint:** main **d89e3d2** (runtime **6d0646b**), exact Shared
-  **e0379b3**, clean. The follow-up fixes nullable indices in the new parity tests.
+- **Current AWE checkpoint:** main **ddc3106**, exact Shared **e0379b3**, clean.
+  This follow-up carries source cancellation through catalog/scenario and
+  companion discovery while preserving resolution rules. Nine focused cases are
+  written, not run. An individual synchronous filesystem step remains
+  noninterruptible. Earlier **d89e3d2** fixes nullable sprite-test indices.
   Composed Levels now prepares ASE and sprites directly with Shared scene types.
   Mesh/PNG/opacity recipes fix first-texture reuse while preserving equal-recipe
   sharing. Sprites retain distinct image identities, billboards and complete

@@ -15,7 +15,7 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **d89e3d2** (runtime **6d0646b**), exact Shared **e0379b3**,
+**Current AWE implementation:** main **ddc3106**, exact Shared **e0379b3**,
 prepares composed ASE and sprite Levels directly with Shared scene types. The
 ASE cache distinguishes PNG fallback and class opacity while sharing equal
 recipes case-insensitively. Direct sprite preparation retains recipe/image
@@ -24,8 +24,11 @@ reads use the bounded, cancellable source reader. The public legacy route remain
 Eight ASE and four sprite cases are written. The portable build at **fbd9b75**
 timed out before compilation at the default 4 GiB gate; both increments still
 require build/test execution and a current Windows payload. Source is committed
-and clean in the main checkout. See AWE `docs/levels-ase-appearance.md` and
-`docs/levels-sprite-appearance.md`.
+and clean in the main checkout. **ddc3106** also carries source cancellation through
+catalog/scenario and companion discovery without changing resolution precedence;
+nine focused cancellation/lookup cases are written, not run. See AWE
+`docs/levels-ase-appearance.md`, `docs/levels-sprite-appearance.md` and
+[WORKING-STATE](../WORKING-STATE.md).
 
 **Previous verified AWE implementation:** **58f91c7 / e0379b3** adds
 Models > Export > Source JSON through the same Shared-backed dump as `mesh dump`.

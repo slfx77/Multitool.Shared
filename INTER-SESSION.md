@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **9060c14** (native source **14d14cd**) / unchanged Shared runtime **55308b7**: direct OMT2 browser, canvas previews/artwork, exact occurrence metadata and GUI/CLI original exports. Portable/Windows Release and 115 focused cases pass. Native interaction/corpus/platform acceptance remains open. All claimed files released. |
+| `foundation` | Shared implementation and AWE migration | AWE main **2c9ffe3** (source **872b0ee**) / canonical Shared runtime **7685cab**: native archive text/hex Contents, bounded original reads/search, retained exact source leases. Shared Core and AWE portable/Windows Release plus 24 Shared and 7 AWE focused cases pass. Native interaction and wider acceptance remain open. All claimed files released. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,21 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **Shared text/hex Contents committed / files released:** canonical Shared
+  **7685cab4d77f39df45669dc0216fe29a25015a69**, AWE main **2c9ffe3** (source
+  **872b0ee**). Core `Documents/AssetContent*` owns bounded pages/search/formatting;
+  native `AssetContentView` owns retained controls, localization and cancellation.
+  AWE Archive adopts exact references and existing BrowserSession leases, with
+  explicit Preview/Contents, retained Data/Assets pages and independent checks.
+  No whole-entry materialization for Contents. Shared/API additions are additive;
+  BMT's specialized hex analysis and all source/pins remain untouched.
+- **Contents evidence:** Shared Core Release and **24/24**, AWE portable Release
+  and **7/7**, Windows GUI Release pass at those sources, with zero failures/
+  skips/errors and no new final source diagnostics. Default 4 GiB admission is
+  retained. Actual native interaction and wider corpus/platform/publish gates
+  remain open. Main AWE is clean, claimed files released, no live foundation build.
+  See AWE `docs/formats/archive-explore.md` and [WORKING-STATE](WORKING-STATE.md).
+  G13 remains outstanding. No peer adoption or action is requested.
 - **Direct OMT browser committed / files released:** AWE main **9060c14**
   (native source **14d14cd**, implementation **6cd0e6e**) retains Shared runtime
   **55308b7**. The existing native archive workspace and `archive-browse` accept

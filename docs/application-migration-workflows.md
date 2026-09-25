@@ -15,7 +15,19 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **9060c14** (native source `14d14cd`, implementation `6cd0e6e`)
+**Current AWE implementation:** main **2c9ffe3** (implementation/native source
+**872b0ee**) pins canonical Shared **7685cab**. Archive Assets adopts shared native
+`AssetContentView` and `AssetContentReader` for explicit text/hex Contents, using
+exact original references and existing BrowserSession leases. Shared owns bounded
+paging/search/formatting, cancellation and retained presentation; AWE owns archive
+admission. Export checks stay independent. Shared Core Release/24 focused cases,
+AWE portable Release/7 archive-workspace cases and Windows GUI Release pass.
+No new final source diagnostic remains. Actual native interaction and broader
+platform/corpus/publish acceptance remain open; this is partial M3/M5 adoption,
+not completion of AWE or the domain-presentation milestone. See AWE
+`docs/formats/archive-explore.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE implementation:** main **9060c14** (native source `14d14cd`, implementation `6cd0e6e`)
 retains Shared **55308b7** and opens direct OMT 2 in the existing native archive
 workspace. Original occurrence identities, signed IDs and raw names survive the
 shared gallery/filter/check/details presentation and GUI/CLI original-export

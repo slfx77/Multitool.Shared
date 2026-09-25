@@ -27,26 +27,59 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress: shared native text/hex inspection.** Canonical Shared
-`Core/Documents/AssetContent*`, `WinUI/Documents/AssetContentView*`, common
-catalog keys and focused tests; AWE main `ArchiveTab`, resources and adapter tests.
-The existing BrowserSession supplies retained exact-record leases. Pages, search
-and forward-only replay are bounded; source replacement cancels old work.
-New code is being integrated; the verified checkpoint below remains authoritative.
+**Current source:** AWE main **2c9ffe3** (implementation/native source **872b0ee**)
+adopts canonical Shared runtime
+**7685cab4d77f39df45669dc0216fe29a25015a69**. Shared owns bounded original-byte
+reading, search, formatting and the native text/hex control; AWE supplies its
+existing archive references and leases. AWE main is clean; all claimed files are
+released, and no foundation build/test remains live. BMT source/pin is unchanged.
+The full six-milestone/TB1-TB6 program remains incomplete.
 
-AWE main **9060c14** (final native source **14d14cd**, implementation **6cd0e6e**)
-pins unchanged Shared runtime **55308b70719dde5924cc7bd8e3da2ceb8e0207bd**.
-Direct OMT browsing uses the existing native archive workspace, checks, previews,
-cache and GUI/CLI original-export jobs. Shared runtime and BMT files/pins are
-unchanged. AWE main is clean; all claimed files are released, and no foundation
-build/test remains live. The full completion program remains incomplete.
+**Verified:** Shared Core Release and **24/24** focused reader/formatting cases
+at **7685cab**; AWE portable Release and **7/7** archive/workspace cases at
+**872b0ee**, plus its Windows GUI Release build. Zero failures/skips/errors.
+These checks do not establish native
+interaction or release readiness. Locked restore, isolated one-node compilation
+and the default 4 GiB admission check remain.
 
-**Verified:** portable Release and **115/115** affected archive/CLI cases at
-**851de79**; Windows GUI Release at **14d14cd**. Zero failures/skips/errors,
-with the existing 25 portable and 13 Windows warnings and no new final diagnostic.
-Locked restore, isolated one-node builds and default 4 GiB admission remain.
+## Current AWE increment: shared native text/hex inspection
 
-## Current AWE increment: direct OMT archive browsing
+- Assets has an explicit Preview/Contents choice. Contents reads original bytes
+  through Shared `AssetContentReader` and presents them in native
+  `AssetContentView`, without materializing a whole archive entry. Media keeps
+  its existing preparation/player path.
+- Pages are 4 KiB with complete-character lookahead; UTF-8, UTF-16 LE/BE and Latin-1,
+  decimal/hex offsets, literal/hex search and selectable text are supported.
+  Search/replay use bounded reads; exact occurrence identity and source leases
+  survive until pending work drains. Replacement cancels stale presentation.
+- Data/Assets navigation retains the same focused content page. Focus/source
+  changes retire it; language changes update retained captions only. Export
+  checks remain independent. The archive adapter's 256 MiB original limit stays;
+  Contents does not inherit the 64 MiB materialized-media limit.
+- **Files released:** Shared `Core/Documents/AssetContent*`, common catalog,
+  `WinUI/Documents/AssetContentView`, focused tests; AWE `ArchiveTab`, resources,
+  adapter tests and `docs/formats/archive-explore.md`. All source edits are in
+  canonical Shared and AWE's main checkout; BMT source/pin remains unchanged.
+
+**Evidence:** canonical `TestOutput/archive-waveform-20260914/` receipts
+`ContentCoreBuild02`, `ContentCoreTests01`, `ContentAwtBuild01`,
+`ContentAwtTests01`, `ContentWindowsBuild01`. The first Core build's byte-span
+inference error was fixed. The final builds emitted 44 Shared portable, 47 AWE
+portable and 13 Windows warnings, all existing dependency/analyzer diagnostics
+or unavailable NuGet vulnerability metadata. No new source diagnostic remains.
+
+**Next acceptance:** actual native Contents mode switching, paging,
+search, keyboard access, resizing, localization and source retirement. Native
+desktop interaction is unavailable here; broader corpus/platform/publish gates
+remain open. G13 animation vocabulary and all other outstanding scope remain.
+No public push or release.
+
+## Previous AWE increment: direct OMT archive browsing
+
+AWE **9060c14** (native source **14d14cd**, implementation **6cd0e6e**) retained
+Shared **55308b7**. Portable Release and **115/115** affected archive/CLI cases
+passed at **851de79**; Windows GUI Release passed at **14d14cd**. These are the
+historical OMT evidence boundaries, not reruns at the current source.
 
 - The native source picker and `archive-browse` CLI accept strict OMT revision 2.
   AWE supplies the format adapter to the same Shared-backed gallery/filter/check,

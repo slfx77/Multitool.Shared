@@ -15,7 +15,19 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **ba79003** (docs after native source
+**Current AWE implementation:** main **e802a86** (docs after native source
+**c19c72f**, implementation **fa58e03**), unchanged Shared **9aefa5d**, adds an
+independent native Game setup pane for `fix`. Shared layouts/jobs/localization
+and structured results present one registered application operation used by GUI
+and CLI. Preview/apply/restore, explicit local components, step/force choices,
+protected backups and partial outcomes retain existing behavior. Cancellation now
+stops between file actions; earlier support-file outcomes survive later failure.
+All 36 affected cases pass at `fa58e03`, and 14 new cases pass after test cleanup
+at `6b66823`; portable Release passes there, and Windows GUI Release passes at
+`c19c72f`. No new final diagnostics. Actual native interaction and broader gates
+remain open. See AWE `docs/game-setup-workflow.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE implementation:** main **ba79003** (docs after native source
 **ca2493e**, implementation **8a0f2a8**), exact Shared **9aefa5d**, adds native
 Models > Source checks. Shared owns complete bounded metadata pages and native
 presentation; AWE invokes the existing inspection/validation/fidelity operation

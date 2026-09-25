@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **ba79003** (native source **ca2493e**, implementation **8a0f2a8**), Shared **9aefa5d**: native Models source inspection, validation and writer fidelity through Shared paged controls/operations. Shared 25 and AWE 32 focused cases, portable and Windows Release builds pass. Actual GUI interaction and broader gates remain open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **e802a86** (native source **c19c72f**, implementation **fa58e03**), unchanged Shared **9aefa5d**: independent native Game setup reuses the common `fix` operation and Shared layouts/jobs. 36 focused cases and portable/Windows Release builds pass at recorded boundaries. Native interaction and broader gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,20 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **Independent Game setup committed / files released:** AWE main **e802a86**
+  (docs after native source **c19c72f**, implementation **fa58e03**), unchanged
+  Shared **9aefa5d**. The native pane and `fix` CLI invoke one registered operation;
+  Shared layouts/jobs present captured independent inputs, dry run/apply/restore,
+  optional supplied components, protected backups and partial outcomes.
+  Cancellation is between complete file actions. No BMT, Playback, renderer,
+  Shared runtime or pin edits; no installed game modified during tests.
+- **Game setup evidence:** **36/36** affected cases at `fa58e03`, then **14/14**
+  new cases and portable Release at `6b66823`; Windows GUI Release at `c19c72f`.
+  Zero failures/skips/errors and no new final source diagnostics. Default 4 GiB
+  admission remains. Main is clean, no foundation build/test process is live.
+  Actual native interaction and wider gates remain open. See AWE
+  `docs/game-setup-workflow.md` and [WORKING-STATE](WORKING-STATE.md).
+  All claimed files are released; no peer action required.
 - **Native Models source checks committed / files released:** AWE main
   **ba79003** (docs after native source **ca2493e**, implementation **8a0f2a8**),
   canonical Shared **9aefa5d3112c469d885a2f9b9a6b822c50418027**. Shared owns paged

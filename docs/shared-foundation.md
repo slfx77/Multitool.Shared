@@ -16,6 +16,14 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE **e802a86** (native source `c19c72f`, implementation `fa58e03`) reuses the
+unchanged Shared **9aefa5d** layouts/jobs/localization/structured details for an
+independent Game setup pane. The existing `fix` orchestration is now one registered
+application operation invoked by GUI and CLI. Implementation/adoption are present;
+36 focused cases and both Release builds pass at recorded source boundaries.
+Interactive and broader release gates remain open. Exact receipts and files are in
+[WORKING-STATE](../WORKING-STATE.md) and AWE `docs/game-setup-workflow.md`.
+
 Shared **9aefa5d** owns paged model assessment metadata and a native result
 control; AWE **ba79003** (native source **ca2493e**, implementation **8a0f2a8**)
 adopts them in Models > Source checks through the existing inspection operation.

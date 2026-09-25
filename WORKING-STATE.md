@@ -27,22 +27,55 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **ba79003** (documentation after native source **ca2493e**, implementation
-**8a0f2a8**) pins canonical Shared **9aefa5d3112c469d885a2f9b9a6b822c50418027**.
-Native Models > Source checks now exposes original-source inspection, validation
-and selected-writer fidelity using the existing Shared operation. Main is clean;
-no foundation build/test process remains live. BMT source/index/branch/pin remain
-untouched. The full program remains incomplete.
+AWE main **e802a86** (docs after native source **c19c72f**, implementation
+**fa58e03**) retains Shared **9aefa5d3112c469d885a2f9b9a6b822c50418027**.
+The existing `fix` workflow now has an independent native Game setup pane and one
+registered operation used by GUI and CLI. Main is clean; no foundation build/test
+process remains live. Shared runtime and all BMT source/index/branch/pin state are
+untouched. The six-milestone program remains incomplete.
 
-**Verified:** Shared Core Release and **25/25** presentation cases at `9aefa5d`;
-AWE portable Release and **32/32** affected operation/CLI cases at `8a0f2a8`;
-Windows GUI Release at `ca2493e`. Zero test failures/skips and zero build errors.
-The final native build has 13 existing warnings and no new source diagnostic.
-The portable build has 47 warnings, including the rebuilt dependency diagnostics;
-NuGet vulnerability data was unavailable. Locked restore, isolated one-node
-compilation and default 4 GiB admission remain. Actual native interaction is open.
+**Verified:** all **36/36** setup/installer/CLI/capability cases at `fa58e03`, then
+**14/14** new operation/CLI cases at `6b66823` after fixture cleanup. Portable
+Release passes at `6b66823` with 25 existing warnings; Windows GUI Release passes
+at `c19c72f` with 13 existing warnings. Zero failures/skips/errors and no new final
+source diagnostics. Locked restore, isolated one-node compilation and default
+4 GiB admission remain. Actual native interaction is still open.
 
-## Current AWE increment: native model source checks
+## Current AWE increment: independent game setup
+
+Game setup reuses Shared layouts, jobs, localization and structured details. The
+application retains its patch, launcher, supplied wrapper/hook and restoration
+rules in `game.setup`. Inputs/options are captured independently of Explore.
+Preview is read-only; Apply/Restore is explicit. Complete setup is the default,
+with contextual narrower step choices and explicit force. Backups remain protected.
+Restore names all support files it removes, including edited/pre-existing copies.
+
+GUI and CLI now execute the same operation. File-level outcomes survive later
+failure and cancellation; cancellation stops between complete file actions.
+No rollback is implied. CLI flags/defaults/exit/text conventions remain, with the
+deliberate improvements of between-file cancellation and retained partial
+support-file reporting. No component downloads or automatic game launch occur.
+
+**Files released:** AWE `Core/Install/GameSetup*`, narrow `LauncherAssets`
+iteration, `AweOperations`, `FixCommand`, native GameSetup pane/presentation/job
+adapter, MainWindow registration/resources and focused tests. Shared requires no
+runtime edit or pin advance. No installed game is modified by implementation tests.
+
+**Evidence:** canonical `TestOutput/archive-waveform-20260914/` receipts
+`GameSetupAwtBuild02`, `GameSetupAwtTests01`, `GameSetupAwtTests02`,
+`GameSetupWindowsBuild04`. Earlier receipts retain corrected analyzer and XAML
+findings. Details: AWE `docs/game-setup-workflow.md`.
+
+**Next acceptance:** actual native pickers, keyboard/pseudo-localization,
+preview/apply/restore result presentation, navigation during work and shutdown.
+Native desktop interaction is unavailable in this session. Broader M1-M6/TB1-TB6,
+platform/publish and rendering gates remain open; no public push or release occurred.
+
+## Previous AWE increment: native model source checks
+
+AWE **ba79003** (native source `ca2493e`, implementation `8a0f2a8`) / Shared
+`9aefa5d`: Shared Release/25 cases, AWE portable Release/32 cases and Windows GUI
+Release passed. Actual native interaction remains open.
 
 Shared owns paged `ModelInfoPresentation` and native `ModelInfoView`, using
 existing structured documents, localization and inspection results. Complete

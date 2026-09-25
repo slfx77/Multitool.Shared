@@ -6,6 +6,13 @@ The companion [machine-readable inventory](routes-awt.json) records product regi
 
 AWE `c697730` adds an independent **Recovery > OMT carving** destination, with scan-only input, kind/duplicate/silence options, findings/details and selected/all export. `59b51b4` clarifies cleanup contracts. It shares per-container scanning/filtering with `carve` and reuses Shared layouts, preparation, jobs and writers at unchanged pin `43d0789`. This additive route does not replace Explore or change CLI conventions; its current acceptance is recorded in the workflow above. The tables below remain tied to their original baseline, including their earlier native-viewer gaps.
 
+AWE `e802a86` (native source `c19c72f`, implementation `fa58e03`) additionally
+exposes independent **Game setup**, preserving the `fix` command's input/options
+through registered `game.setup`. Both invoke the same application operation;
+Shared owns native composition, jobs, localization and structured presentation.
+Explore source replacement does not retarget setup. Current implementation and
+acceptance are recorded in the workflow above; the baseline tables remain historical.
+
 ## Existing destinations
 
 | Route | Composition and adapter boundary |

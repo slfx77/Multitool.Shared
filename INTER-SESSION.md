@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **d1deb8c** (runtime **5313673**) / canonical Shared runtime **66bf702**: analytic B-spline spans and bounded vector/quaternion GLB conversion. Core and affected Media checks pass; AWE portable/Windows GUI Release and 69 selected cases pass, with six explicit corpus skips. Application producers and full G13/native/corpus fidelity remain open. Files released; no live foundation build/test. |
+| `foundation` | Shared implementation and AWE migration | AWE main **a152e3e** (runtime **0a78e71**) / Shared runtime **2acb03a**: actual shared thumbnail fitting adopted in Textures and loose/archive/OMT producers. Core/Media/AWE focused checks and portable/Windows GUI Release pass; one media platform case skips. No new final diagnostics; claimed files released and no live build/test. G13 and full native/corpus/migration gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,21 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **Thumbnail fitting committed / files released:** canonical Shared runtime
+  **2acb03ae715428f82f0d02e4499cb813b62949ae**, test-call correction **71a6b28**,
+  AWE main **a152e3e** (runtime **0a78e71**, extraction **698a9cd**). Media owns
+  `ImageThumbnailFitter`; integer enlargement reuses Core's cancellable
+  `NearestNeighborUpscaler`. AWE Textures and loose/archive/OMT producers retain
+  thin canvas adapters with unchanged depth, no-op identity, pixels and cache
+  recipes. The old application pixel loops are removed. No BMT/Playback edit.
+- **Thumbnail evidence:** Core **17/17**, Media **50 pass / 1 platform skip**,
+  AWE **86/86** pass. Newly exposed test-call cancellation warnings and one
+  redundant null assertion are fixed; Core's changed **8/8** and AWE **86/86**
+  reruns pass (overlapping counts). AWE portable and Windows GUI Release pass at
+  **0a78e71** / Shared **2acb03a**, with no new final diagnostics. Default 4 GiB
+  admission retained; exact receipts are in WORKING-STATE. No foundation build
+  or test remains live. Actual native interaction and the full migration remain
+  open; other pins stay fixed and no immediate peer action is needed.
 - **G13 B-spline GLB conversion committed / files released:** canonical Shared
   runtime **66bf70240952919a5411d78986647217347e912d** (implementation **f27f452**),
   AWE main **d1deb8c** (runtime **5313673**). Core analytically derives knot spans

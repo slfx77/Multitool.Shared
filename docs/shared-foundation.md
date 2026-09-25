@@ -16,8 +16,8 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Shared **2acb03a** owns the actual pixel-art thumbnail fitter; AWE **698a9cd**
-uses it in Textures and its loose/archive/OMT producers. The application retains
+Shared **2acb03a** owns the actual pixel-art thumbnail fitter; AWE **0a78e71**
+(main **a152e3e**, extraction **698a9cd**) uses it in Textures and its loose/archive/OMT producers. The application retains
 only canvas/decoder/cache policy. Integer enlargement reuses Core's common pixel
 replicator, and alpha-weighted reduction preserves the existing visible edges.
 Both observe cancellation during pixel work. Scoped tests/builds are recorded in

@@ -101,7 +101,17 @@ public sealed class NativeMediaSession : IAsyncDisposable
         {
             if (audio != selection.AudioTrackId) await StopWaveformAsync();
             if (_disposed || version != _version || !ReferenceEquals(catalog, _trackCatalog)) return;
-            ApplyTrackSnapshot(catalog.ApplySelection(selection));
+            var player = _player;
+            // Retire only the borrowed video surface while Windows changes its video topology.
+            // The source, player, clock and transport intent remain owned by this session.
+            var detachSurface = TrackSelection.VideoTrackId is not null && selection.VideoTrackId is null;
+            if (detachSurface) _preview.SetPlayer(null);
+            try { ApplyTrackSnapshot(catalog.ApplySelection(selection)); }
+            finally
+            {
+                if (detachSurface && !_disposed && version == _version && ReferenceEquals(player, _player))
+                    _preview.SetPlayer(player);
+            }
         }
         finally
         {

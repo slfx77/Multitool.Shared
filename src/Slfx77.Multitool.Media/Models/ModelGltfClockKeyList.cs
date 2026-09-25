@@ -65,46 +65,54 @@ internal sealed class ModelGltfClockKeyList
         Append(exact, time, value, incoming, outgoing, inserted);
     }
 
-    /// <summary>Ends a repeating STEP channel with a key at the window end, so the output clip spans the whole window.</summary>
-    /// <param name="window">The output window end.</param>
-    internal void Close(double window)
-    {
-        if (_times.Count == 0 || !((float)window > _times[^1])) return;
-        Push(window, (double[])_values[^1].Clone(), null, null, true);
-    }
-
     /// <summary>Removes leading and trailing keys that only repeat a held value, which a glTF sampler holds anyway.</summary>
-    internal void TrimHolds()
+    /// <param name="token">Cancels the scan before the collected keys are changed.</param>
+    internal void TrimHolds(CancellationToken token)
     {
-        while (_times.Count >= 2 && SameFloat(_values[0], _values[1]) && IsZero(_outgoing[0]) && IsZero(_incoming[1]))
-            RemoveAt(0);
-        while (_times.Count >= 2 && SameFloat(_values[^1], _values[^2]) && IsZero(_incoming[^1]) && IsZero(_outgoing[^2]))
-            RemoveAt(_times.Count - 1);
+        token.ThrowIfCancellationRequested();
+        var first = 0;
+        var end = _times.Count;
+        while (end - first >= 2 && SameFloat(_values[first], _values[first + 1], token)
+            && IsZero(_outgoing[first], token) && IsZero(_incoming[first + 1], token))
+            first++;
+        while (end - first >= 2 && SameFloat(_values[end - 1], _values[end - 2], token)
+            && IsZero(_incoming[end - 1], token) && IsZero(_outgoing[end - 2], token))
+            end--;
+        token.ThrowIfCancellationRequested();
+        // Remove each range once: repeatedly removing the first key shifts every remaining list entry.
+        RemoveRange(end, _times.Count - end);
+        RemoveRange(0, first);
     }
 
     /// <summary>Produces the channel's key arrays and the largest key-time displacement.</summary>
     /// <param name="rotation">Whether values are quaternions.</param>
     /// <param name="unitTolerance">How far a CUBICSPLINE rotation key inserted at a boundary may be from unit length.</param>
+    /// <param name="token">Cancels before allocation and while copying keys and their components.</param>
     /// <returns>Output times, key-major values (in/value/out triples for CUBICSPLINE) and the displacement in ulp.</returns>
     /// <exception cref="NotSupportedException">A value is not a finite Float32, or a CUBICSPLINE rotation would need a non-unit inserted key.</exception>
-    internal (float[] Times, float[] Values, double ErrorUlp) ToArrays(bool rotation, double unitTolerance)
+    internal (float[] Times, float[] Values, double ErrorUlp) ToArrays(bool rotation, double unitTolerance, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         var parts = _cubic ? 3 : 1;
+        var times = new float[_times.Count];
         var values = new float[_times.Count * _width * parts];
         for (var key = 0; key < _times.Count; key++)
         {
+            token.ThrowIfCancellationRequested();
+            times[key] = _times[key];
             var offset = key * _width * parts;
             if (_cubic)
             {
-                Write(values, offset, _incoming[key]);
-                Write(values, offset + _width, _values[key]);
-                Write(values, offset + 2 * _width, _outgoing[key]);
+                Write(values, offset, _incoming[key], token);
+                Write(values, offset + _width, _values[key], token);
+                Write(values, offset + 2 * _width, _outgoing[key], token);
                 if (rotation && _inserted[key] && Math.Abs(Length(_values[key]) - 1) > unitTolerance)
                     throw new NotSupportedException("A CUBICSPLINE rotation cannot be divided at a clock boundary without a non-unit key value.");
             }
-            else Write(values, offset, _values[key]);
+            else Write(values, offset, _values[key], token);
         }
-        return (_times.ToArray(), values, _errorUlp);
+        token.ThrowIfCancellationRequested();
+        return (times, values, _errorUlp);
     }
 
     /// <summary>Adds a key and its displacement.</summary>
@@ -119,15 +127,16 @@ internal sealed class ModelGltfClockKeyList
         Note(Ulp(time, exact));
     }
 
-    /// <summary>Removes one key from every parallel list.</summary>
-    private void RemoveAt(int index)
+    /// <summary>Removes one contiguous range from every parallel list with a single shift per list.</summary>
+    private void RemoveRange(int index, int count)
     {
-        _exact.RemoveAt(index);
-        _times.RemoveAt(index);
-        _values.RemoveAt(index);
-        _incoming.RemoveAt(index);
-        _outgoing.RemoveAt(index);
-        _inserted.RemoveAt(index);
+        if (count == 0) return;
+        _exact.RemoveRange(index, count);
+        _times.RemoveRange(index, count);
+        _values.RemoveRange(index, count);
+        _incoming.RemoveRange(index, count);
+        _outgoing.RemoveRange(index, count);
+        _inserted.RemoveRange(index, count);
     }
 
     /// <summary>Raises the recorded displacement.</summary>
@@ -146,19 +155,25 @@ internal sealed class ModelGltfClockKeyList
     }
 
     /// <summary>Whether two values round to the same Float32 components.</summary>
-    private static bool SameFloat(double[] left, double[] right)
+    private static bool SameFloat(double[] left, double[] right, CancellationToken token = default)
     {
         for (var component = 0; component < left.Length; component++)
+        {
+            if ((component & 1023) == 0) token.ThrowIfCancellationRequested();
             if (BitConverter.SingleToInt32Bits((float)left[component]) != BitConverter.SingleToInt32Bits((float)right[component])) return false;
+        }
         return true;
     }
 
     /// <summary>Whether a tangent is absent or rounds to zero in every component.</summary>
-    private static bool IsZero(double[]? tangent)
+    private static bool IsZero(double[]? tangent, CancellationToken token)
     {
         if (tangent is null) return true;
-        foreach (var component in tangent)
-            if (BitConverter.SingleToInt32Bits(MathF.Abs((float)component)) != 0) return false;
+        for (var component = 0; component < tangent.Length; component++)
+        {
+            if ((component & 1023) == 0) token.ThrowIfCancellationRequested();
+            if (BitConverter.SingleToInt32Bits(MathF.Abs((float)tangent[component])) != 0) return false;
+        }
         return true;
     }
 
@@ -171,10 +186,11 @@ internal sealed class ModelGltfClockKeyList
     }
 
     /// <summary>Writes one value or tangent as Float32 components, zeros when absent.</summary>
-    private void Write(float[] destination, int offset, double[]? source)
+    private void Write(float[] destination, int offset, double[]? source, CancellationToken token)
     {
         for (var component = 0; component < _width; component++)
         {
+            if ((component & 1023) == 0) token.ThrowIfCancellationRequested();
             var value = source is null ? 0f : (float)source[component];
             if (!float.IsFinite(value)) throw new NotSupportedException("A retimed key value is not a finite Float32 value.");
             destination[offset + component] = value;

@@ -230,7 +230,10 @@ internal static class ModelGltfClockLowering
         var pieces = ModelGltfClockMap.Enumerate(clipClock, trackClock, window.Seconds, ModelGltfSplineBudget.MaximumKeys, token);
         if ((long)pieces.Count * (curve.Count + 2) > ModelGltfSplineBudget.MaximumKeys)
             throw new NotSupportedException(ModelGltfClockMap.BudgetMessage);
-        return Emit(curve, pieces, window.Repeats, rotation, token);
+        var outputEnd = (float)window.Seconds;
+        var clipEnd = clipClock?.Map(outputEnd) ?? outputEnd;
+        var sourceEnd = trackClock?.Map(clipEnd) ?? clipEnd;
+        return Emit(curve, pieces, window.Repeats, rotation, sourceEnd, token);
     }
 
     /// <summary>Plans one retimed channel, charging its extra keys and folding its result into the clip totals.</summary>
@@ -271,7 +274,7 @@ internal static class ModelGltfClockLowering
     /// takes over at that instant. Values are one-sided in the direction time runs, so a STEP span played backwards
     /// holds the key before each authored key, and CUBICSPLINE tangents are the slope times the source derivative.</remarks>
     private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation) Emit(ModelGltfLoweredCurve curve,
-        List<ModelGltfClockPiece> pieces, bool repeats, bool rotation, CancellationToken token)
+        List<ModelGltfClockPiece> pieces, bool repeats, bool rotation, float sourceEnd, CancellationToken token)
     {
         var width = curve.Width;
         var step = curve.Interpolation == SceneInterpolation.Step;
@@ -325,16 +328,16 @@ internal static class ModelGltfClockLowering
                 keys.Push(piece.OutputStop, Value(curve, piece.SourceStop, rising),
                     cubic ? Scaled(curve, piece.SourceStop, rising, slope) : null, null, true);
         }
-        if (step && pieces.Count != 0)
+        if (pieces.Count != 0)
         {
-            // STEP pieces have no end key. A repeating window ends on the held value; a holding one ends on the value
-            // the source keeps from the window end on, which is the key at or before the final source time.
+            // A piece ends at a one-sided limit. An inner loop can wrap exactly when an outer clamp starts
+            // holding, so the final value must come from the actual composed clocks at emitted output time.
+            // Push preserves the preceding limit within the existing key-time bound when values differ.
             var final = pieces[^1];
-            if (repeats) keys.Close(final.OutputStop);
-            else keys.Push(final.OutputStop, Value(curve, final.SourceStop, false), null, null, true);
+            keys.Push(final.OutputStop, Value(curve, sourceEnd, false), null, null, true);
         }
-        if (!repeats) keys.TrimHolds();
-        var arrays = keys.ToArrays(rotation, UnitTolerance);
+        if (!repeats) keys.TrimHolds(token);
+        var arrays = keys.ToArrays(rotation, UnitTolerance, token);
         if (!cubic || arrays.Times.Length != 1) return (arrays.Times, arrays.Values, arrays.ErrorUlp, curve.Interpolation);
         // One key is a hold. glTF and document validation both need two keys for CUBICSPLINE, and a hold has no
         // tangents to keep, so the value is written as a STEP key.

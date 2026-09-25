@@ -15,7 +15,18 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **9e16f07** (docs after runtime **cceb71a**),
+**Current AWE implementation:** main **fc91c58** (docs after runtime **c4c8e21**),
+unchanged Shared **d3e1a1a**, adds a verified default-idle portrait for the LCP
+Biologist. Local executable revision, unique NPCX/ANIM scene evidence and the
+measured rig authorize the initial `idle1`; filenames alone do not. The existing
+Shared capture/cache/pose pipeline is reused, with exact evidence in the fingerprint.
+Missing or incompatible optional clips retain rest artwork; explicit choices remain.
+Portable Release, 195 focused/corpus cases (zero skips/failures) and Windows GUI
+Release pass at **c4c8e21 / d3e1a1a** with no new source diagnostic. Actual gallery
+interaction, other GR2 actor profiles and full TB4 acceptance remain open.
+See AWE `docs/granny2-idle-evidence.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE implementation:** main **9e16f07** (docs after runtime **cceb71a**),
 exact Shared **d3e1a1a**. Models uses Shared recursive check rules, mixed gallery
 state and independent-catalog retirement. Unopened OMT descendants participate;
 original directory ordinals distinguish duplicates. Checks survive filtering and

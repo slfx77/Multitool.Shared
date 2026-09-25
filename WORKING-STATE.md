@@ -27,20 +27,52 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **9e16f07** (documentation after runtime **cceb71a**) pins canonical
-Shared **d3e1a1ad01227c35b8976ebbf013d23ba89d3f86**. Models recursive export checks
-and collision-safe batch destinations are implemented. AWE main is clean; BMT's
-source and pin are unchanged. No foundation build/test process remains live.
-The six-milestone program remains incomplete.
+AWE main **fc91c58** (documentation after runtime **c4c8e21**, implementation
+**6adb687**) pins unchanged canonical Shared **d3e1a1ad01227c35b8976ebbf013d23ba89d3f86**.
+Verified default-idle portraits are implemented for the measured LCP Biologist.
+AWE main is clean; no foundation build/test process remains live. BMT source,
+index, branch and pin remain untouched. The full program is incomplete.
 
-**Verified:** Shared Core Release and 44 focused selection cases pass at
-**2aa25da**; **d3e1a1a** adds only reusable WinUI check methods afterward. AWE
-**cceb71a / d3e1a1a** passes portable Release, **67/67** focused cases and Windows
-GUI Release (13 existing warnings, zero errors). Default 4 GiB admission,
-isolated one-node compilation and locked restore remain. Actual native GUI
-interaction, private-corpus export fidelity and broader release gates are open.
+**Verified at c4c8e21 / d3e1a1a:** portable Release, **195/195** focused cases
+(including private-corpus execution, zero skips/failures), and Windows GUI Release.
+Builds have 25 portable / 13 Windows existing warnings, zero errors; no new source
+diagnostic remains. Default 4 GiB admission, isolated one-node compilation and
+locked restore remain. Actual native gallery interaction and broader gates stay open.
 
-## Current AWE increment: recursive Models export checks
+## Current AWE increment: verified Granny 2 default-idle portraits
+
+The initial NPC `idle1` is established by the exact LCP executable instructions,
+the installation-local Biologist NPCX scene declaration with no animation override
+tuples, and the existing measured Winthorp rig. Unknown revisions, ambiguous or
+incomplete scene declarations and other model profiles cannot authorize a clip.
+This is a stable default-pose representative; gameplay transitions are not simulated.
+
+Existing thumbnail preparation now carries format-independent application idle
+evidence, retaining GAM registrations. Missing/corrupt/incompatible optional clips
+preserve usable rest geometry and explain the fallback; explicit selection keeps
+its existing failure policy. Shared owns unchanged pose evaluation, native capture,
+caches and lifetime. Executable and scene bytes join model/clip/companion fingerprints;
+scene parsing uses the same bytes and supports cancellation. The cache recipe is v14.
+
+**Files released:** AWE `Gr2ModelIdleBinding`, `ModelIdleBinding`,
+`ModelPreviewBuilder`, `ModelThumbnailPreparation`, `ModelThumbnailSource`,
+`ModelThumbnailStringCatalog`, `SceneFile`'s cancellable memory overload, captions,
+focused tests and AWE `docs/granny2-idle-evidence.md`. No Shared runtime/pin change.
+
+**Evidence:** canonical `TestOutput/archive-waveform-20260914/`:
+`Gr2DefaultIdleAwtBuild02`, `Gr2DefaultIdleAwtTests02`,
+`Gr2DefaultIdleWindowsBuild01`. Tests compare automatic/explicit posed world
+geometry, preserve older Granny 1 behavior, exercise source evidence changes with
+unchanged length/timestamp and remove/corrupt only tiny temporary test copies.
+The earlier `6adb687` run passed 168 cases; new cancellation/XML diagnostics were
+corrected in `c4c8e21`. NuGet vulnerability-data lookup was unavailable.
+
+No native window/game was launched. Actual cached gallery interaction, other
+Granny 2 actor profiles, complete TB4, current publish/platform checks and wider
+M1–M6/TB1–TB6 acceptance remain open. Native desktop interaction is unavailable
+in this session. No routine backups or payload generations were created.
+
+## Previous AWE increment: recursive Models export checks
 
 List and thumbnail modes expose independent leaf/container checks, mixed state,
 visible-leaf checking, clearing, counts and checked export. Checking an unopened

@@ -144,11 +144,12 @@ internal static class ModelGltfAdmission
                     ? "Joint-local source positions use explicit identity inverse binds; every joint index and influence remains unchanged."
                     : "Every authored inverse bind and joint index is retained in original order.");
         }
+        var splineBudget = new ModelGltfSplineBudget();
         for (var index = 0; index < source.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var animation = source.Animations[index];
-            foreach (var row in ModelGltfAnimationMetadata.Plan(animation, index, limitations, token)) yield return row;
+            foreach (var row in ModelGltfAnimationMetadata.Plan(animation, index, coordinates.IsSupported ? coordinates.RequestedFactor : 1, splineBudget, limitations, token)) yield return row;
             var declaredChannels = ModelGltfAnimationMetadata.HasChannelMetadata(animation, token);
             var playback = ModelGltfTransformChannels.HasPlayback(animation, token);
             var metadataOnly = animation.Clock is null && (animation.Events.Count != 0 || declaredChannels) &&
@@ -160,7 +161,7 @@ internal static class ModelGltfAdmission
                 unsupported ? "animation.extension-unsupported" : metadataOnly ? "animation.metadata-only" : declaredChannels ? "animation.channels-lowered" : "animation.standard-channels",
                 unsupported ? "Matrix/basis/presentation channels are retained in the source but cannot be published by this writer yet; no keys are dropped or converted to guessed TRS."
                     : metadataOnly ? "The nonplaying source clip is retained by original index, name and optional duration in root metadata; no standard animation channel is invented."
-                    : declaredChannels ? "Ordinary keys remain unchanged. Source Hermite/TBC tangents use explicit derivative conversion, constants use duration-preserving STEP keys, and NotDriven channels are omitted. Source interpolation, state, fallback and supplied TBC declarations remain indexed metadata."
+                    : declaredChannels ? "Ordinary keys remain unchanged. Source Hermite/TBC tangents use explicit derivative conversion, B-splines use bounded analytic-span conversion, constants use duration-preserving STEP keys, and NotDriven channels are omitted. Source interpolation, state, fallback and supplied TBC declarations remain indexed metadata."
                     : "Original morph and TRS keys, interpolation, cubic tangents and exact target node indices are retained.");
             if (animation.DurationSeconds is { } duration)
             {
@@ -205,6 +206,7 @@ internal static class ModelGltfAdmission
         {
             token.ThrowIfCancellationRequested();
             if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]);
+            if (track.Spline is { } spline) end = Math.Max(end, spline.StopSeconds);
         }
         return end;
     }

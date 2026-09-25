@@ -180,7 +180,7 @@ public sealed class SceneBSplineCurve
     /// <summary>Reads one original scalar, decoding only the requested compact value when necessary.</summary>
     /// <param name="index">The validated flattened control index.</param>
     /// <returns>The exact stored Float32 value or specified Float32 compact decode.</returns>
-    private float ReadControl(int index) => IsQuantized
+    internal float ReadControl(int index) => IsQuantized
         ? Decode(_quantizedControlPoints[index], Bias!.Value, Multiplier!.Value) : _controlPoints[index];
 
     /// <summary>Applies the original signed-short decoder order without saturating its negative endpoint.</summary>

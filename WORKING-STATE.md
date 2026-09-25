@@ -27,6 +27,15 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
+**In progress: G13 B-spline GLB conversion.** Foundation is editing canonical
+Shared's `SceneBSplineSegments` analytic basis conversion and error enclosure,
+`ModelGltfBSpline` / `ModelGltfQuaternionSpline`, transform-channel admission,
+metadata and focused tests. Source Float32/Int16 controls remain immutable.
+Continuous conversion must bound time/value precision; degree-zero jumps require
+exact representable times. Document-wide expansion is capped before allocation.
+No BMT source, branch, pin or Playback edit is claimed. Builds for this increment
+have not run; the verified runtime below remains authoritative.
+
 **Current source — G13 Hermite and explicit-boundary component TBC.** Canonical
 Shared **328608f06ff7effa449fbe98a0e720fde28e3398** (implementation **941acb3**,
 diagnostics **d118143**) extends existing transform/morph tracks and actual

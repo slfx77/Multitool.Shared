@@ -15,9 +15,11 @@ internal static class ModelGltfAnimationMetadata
     /// <summary>Reports each unsupported clock and each exactly retained nonvisual metadata collection.</summary>
     /// <param name="clip">The immutable source clip.</param>
     /// <param name="index">Its original document ordinal, independent of its display name.</param>
+    /// <param name="splineBudget">Shared document-wide derived-key accounting.</param>
+    /// <param name="outputFactor">Source-unit and requested output-scale factor for local curve bounds.</param>
     /// <param name="limitations">Receives reasons that prevent publication rather than silently changing playback.</param>
     /// <param name="token">Cancels traversal of track declarations.</param>
-    internal static IEnumerable<ModelFidelityRow> Plan(SceneAnimation clip, int index, List<string> limitations,
+    internal static IEnumerable<ModelFidelityRow> Plan(SceneAnimation clip, int index, double outputFactor, ModelGltfSplineBudget splineBudget, List<string> limitations,
         CancellationToken token)
     {
         var target = new SceneElementRef(SceneElementKind.Animation, index);
@@ -25,7 +27,7 @@ internal static class ModelGltfAnimationMetadata
         for (var track = 0; track < clip.TransformTracks.Count; track++)
         {
             token.ThrowIfCancellationRequested();
-            foreach (var row in ModelGltfTransformChannels.Plan(clip.TransformTracks[track], index, track, limitations, token)) yield return row;
+            foreach (var row in ModelGltfTransformChannels.Plan(clip.TransformTracks[track], index, track, outputFactor, splineBudget, limitations, token)) yield return row;
             if (clip.TransformTracks[track].Clock is not null)
                 yield return ClockRow(target, "animation/transform-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
         }

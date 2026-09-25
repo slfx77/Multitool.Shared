@@ -155,6 +155,22 @@ remain open, alongside corresponding native/writer fidelity. This increment does
 not complete G13; source storage and sampling do not substitute for application
 integration, export conversion or their fixture checks.
 
+**B-spline writer increment in progress:** `SceneBSplineSegments` derives cubic
+Bezier controls for each implicit knot span analytically, with optional outward
+arithmetic enclosures; it does not replace source controls with sampled frames.
+GLB vector conversion uses STEP/LINEAR/CUBICSPLINE according to source degree.
+Continuous quaternion conversion adaptively derives spherical keys with a
+continuous 0.1-degree bound. Float32 time/value precision is included. Translation
+uses a 0.5 mm local-component budget after output-unit scaling; scale uses a
+1e-6 relative local-component budget against the largest analytic Bezier control
+magnitude (at least one). These local bounds do not prove downstream geometry or
+parent-transform error. Engine-specific rotation semantics remain a reader gate.
+Negative timelines, unrepresentable discontinuities, collapsed times, ill-conditioned
+quaternion normalization and exhausted subdivision/key budgets are refused.
+Metadata retains only the source descriptor, while the exact dump retains controls.
+Document-wide spline expansion is capped at 2,097,152 keys; individual rotations
+also cap depth, total analytic work and output keys. Verification is pending.
+
 ## Zero-normal GLB repair implementation
 
 Shared **71e647b** reconstructs only absent vertex-normal directions from indexed

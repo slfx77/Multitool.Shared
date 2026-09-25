@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Checks emitted constant channels, source-only state/fallback retention and explicit B-spline refusal.</summary>
+/// <summary>Checks emitted constant channels, source-only state/fallback retention and explicit B-spline conversion.</summary>
 public sealed class ModelGlbChannelStateTests
 {
     private static readonly float[] StaticTranslation = [3, 4, 5];
@@ -128,7 +128,7 @@ public sealed class ModelGlbChannelStateTests
             TestContext.Current.CancellationToken));
     }
 
-    /// <summary>A valid source B-spline is refused before publication rather than approximated with invented linear keys.</summary>
+    /// <summary>The model writer converts a cubic source explicitly while the legacy builder still refuses that declaration.</summary>
     [Fact]
     public async Task SourceSplineRequiresExplicitConversion()
     {
@@ -137,17 +137,25 @@ public sealed class ModelGlbChannelStateTests
         var source = Fixture(new SceneAnimation("spline", [], transformTracks: [track]));
         var writer = new ModelGlbWriter();
         var plan = await Plan(writer, source);
-        Assert.False(plan.IsSupported);
-        var row = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == "animation.bspline-unsupported");
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        var row = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == "animation.bspline-converted");
         Assert.Equal(new SceneElementRef(SceneElementKind.Animation, 0), row.Target);
         Assert.Equal("animation/transform-tracks/0/spline", row.FeatureId);
-        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
+        Assert.Equal(ModelFidelityOutcome.Converted, row.Outcome);
         var directory = Directory.CreateTempSubdirectory("multitool-spline-admission-").FullName;
         try
         {
-            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(plan, Path.Combine(directory, "spline.glb")),
-                TestContext.Current.CancellationToken));
-            Assert.Empty(Directory.GetFiles(directory));
+            var output = Path.Combine(directory, "spline.glb");
+            await writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken);
+            var graph = ModelRoot.Load(output);
+            var sampler = Assert.Single(graph.LogicalAnimations).FindTranslationChannel(graph.LogicalNodes[0]).GetTranslationSampler();
+            Assert.Equal(AnimationInterpolationMode.CUBICSPLINE, sampler.InterpolationMode);
+            var keys = sampler.GetCubicKeys().ToArray();
+            Assert.Equal(2, keys.Length);
+            Assert.Equal((0f, Vector3.Zero), (keys[0].Key, keys[0].Value.Value));
+            Assert.Equal((1f, new Vector3(8, 0, 0)), (keys[1].Key, keys[1].Value.Value));
+            Assert.Equal(Vector3.Zero, keys[0].Value.TangentOut);
+            Assert.Equal(new Vector3(24, 0, 0), keys[1].Value.TangentIn);
         }
         finally { Directory.Delete(directory, recursive: true); }
         Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(Legacy(source), GltfExportIntent.Interchange,

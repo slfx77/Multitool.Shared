@@ -35,7 +35,8 @@ warp is one cubic over the whole source segment:
 `[0, (1+k)/3, (2-k)/3, 1]`. `SceneGamebryoSegments` shares the sampler's actual
 Float32 coefficient calculation and derives quaternion controls with outward
 double arithmetic enclosures. Original signs, keys and nonuniform intervals stay
-unchanged. Signed or declared controller clocks require separate clock lowering.
+unchanged. Declared clip and controller clocks, including signed source times, are
+retimed afterwards by the [clock lowering stage](scene-animation-clock-lowering.md).
 
 The **0.1-degree** continuous certificate includes analytic arithmetic, output
 quaternion rounding, shortest-path Slerp and Float32 key-time displacement. For

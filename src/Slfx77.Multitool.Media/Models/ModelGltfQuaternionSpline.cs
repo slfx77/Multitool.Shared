@@ -117,9 +117,10 @@ internal static class ModelGltfQuaternionSpline
         ArgumentNullException.ThrowIfNull(curve);
         if (curve.SpanCount <= 0 || curve.SpanCount >= MaximumKeys)
             throw new NotSupportedException("Quaternion reference spans exceed the supported key-count domain.");
-        if (!float.IsFinite(curve.StartSeconds) || !float.IsFinite(curve.StopSeconds) ||
-            curve.StartSeconds < 0 || !(curve.StopSeconds > curve.StartSeconds))
-            throw new NotSupportedException("Quaternion conversion requires a finite increasing nonnegative timeline.");
+        // Signed source timelines are allowed: only clocked channels present them, and the clock stage retimes the
+        // emitted keys into nonnegative GLB time.
+        if (!float.IsFinite(curve.StartSeconds) || !float.IsFinite(curve.StopSeconds) || !(curve.StopSeconds > curve.StartSeconds))
+            throw new NotSupportedException("Quaternion conversion requires a finite increasing timeline.");
         if (!double.IsFinite(curve.SourceRoundingRadius) || curve.SourceRoundingRadius < 0 ||
             !double.IsFinite(curve.NormalizedRoundingErrorRadians) || curve.NormalizedRoundingErrorRadians < 0)
             throw new NotSupportedException("Quaternion source-rounding allowances must be finite and nonnegative.");

@@ -150,9 +150,10 @@ internal static class ModelGltfAdmission
             token.ThrowIfCancellationRequested();
             var animation = source.Animations[index];
             foreach (var row in ModelGltfAnimationMetadata.Plan(animation, index, coordinates.IsSupported ? coordinates.RequestedFactor : 1, splineBudget, limitations, token)) yield return row;
-            var declaredChannels = ModelGltfAnimationMetadata.HasChannelMetadata(animation, token);
+            var clocked = ModelGltfClockLowering.HasClock(animation, token);
+            var declaredChannels = ModelGltfAnimationMetadata.HasChannelMetadata(animation, token) || animation.Clock is not null;
             var playback = ModelGltfTransformChannels.HasPlayback(animation, token);
-            var metadataOnly = animation.Clock is null && (animation.Events.Count != 0 || declaredChannels) &&
+            var metadataOnly = (animation.Clock is not null || animation.Events.Count != 0 || declaredChannels) &&
                 animation.MatrixTracks.Count == 0 && animation.TransformBases.Count == 0 && !playback;
             var unsupported = animation.MatrixTracks.Count != 0 || animation.TransformBases.Count != 0 || !playback && !metadataOnly;
             if (unsupported) limitations.Add("Matrix, affine-basis and presentation-only animation require their admitted GLB extension integration.");
@@ -161,9 +162,10 @@ internal static class ModelGltfAdmission
                 unsupported ? "animation.extension-unsupported" : metadataOnly ? "animation.metadata-only" : declaredChannels ? "animation.channels-lowered" : "animation.standard-channels",
                 unsupported ? "Matrix/basis/presentation channels are retained in the source but cannot be published by this writer yet; no keys are dropped or converted to guessed TRS."
                     : metadataOnly ? "The nonplaying source clip is retained by original index, name and optional duration in root metadata; no standard animation channel is invented."
-                    : declaredChannels ? "Ordinary keys remain unchanged. Source Hermite/TBC tangents use explicit derivative conversion, B-splines use bounded analytic-span conversion, constants use duration-preserving STEP keys, and NotDriven channels are omitted. Source interpolation, state, fallback and supplied TBC declarations remain indexed metadata."
+                    : declaredChannels ? "Ordinary keys remain unchanged unless a clock retimes them. Source Hermite/TBC tangents use explicit derivative conversion, B-splines use bounded analytic-span conversion, constants use duration-preserving STEP keys, NotDriven channels are omitted, and declared clip and track clocks are lowered as their clock rows state. Source interpolation, state, fallback, supplied TBC declarations and clocks remain indexed metadata."
                     : "Original morph and TRS keys, interpolation, cubic tangents and exact target node indices are retained.");
-            if (animation.DurationSeconds is { } duration)
+            // A clocked clip's interval is the clock's; the clock stage refuses a competing authored duration.
+            if (animation.DurationSeconds is { } duration && (!clocked || metadataOnly))
             {
                 if (metadataOnly)
                 {

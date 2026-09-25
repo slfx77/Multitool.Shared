@@ -10,7 +10,8 @@ internal sealed class ModelGltfGamebryoCurve : IModelGltfQuaternionCurve
     private readonly SceneTransformTrack _track;
 
     /// <summary>Retains the immutable source without constructing sampled or sign-aligned replacement keys.</summary>
-    /// <param name="track">A clock-free multi-key Gamebryo rotation with nonnegative GLB times.</param>
+    /// <param name="track">A clock-free multi-key Gamebryo rotation. Its times may be signed only when a clock applies,
+    /// which document validation enforces; the clock stage then retimes the emitted keys.</param>
     /// <exception cref="NotSupportedException">The track requires clock lowering or has no valid multi-key domain.</exception>
     internal ModelGltfGamebryoCurve(SceneTransformTrack track)
     {
@@ -18,9 +19,9 @@ internal sealed class ModelGltfGamebryoCurve : IModelGltfQuaternionCurve
         if (track.Clock is not null || track.State != SceneAnimationChannelState.Keyed ||
             track.Property != SceneTransformProperty.Rotation || track.Interpolation != SceneInterpolation.GamebryoCounterWarpedNlerp ||
             track.Times.Count < 2 || (long)track.Times.Count * 4 != track.Values.Count ||
-            !float.IsFinite(track.Times[0]) || track.Times[0] < 0 ||
+            !float.IsFinite(track.Times[0]) ||
             !float.IsFinite(track.Times[^1]) || track.Times[^1] <= track.Times[0])
-            throw new NotSupportedException("Gamebryo GLB conversion requires a valid clock-free nonnegative keyed rotation domain.");
+            throw new NotSupportedException("Gamebryo GLB conversion requires a valid clock-free keyed rotation domain.");
         _track = track;
     }
 

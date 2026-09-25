@@ -7,11 +7,14 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Converts implicit rational spline boundaries to Float32 seconds with explicit rounding evidence.</summary>
 internal static class ModelGltfSplineTimeline
 {
-    /// <summary>Rejects signed timelines until the writer has an explicit common-clock lowering policy.</summary>
+    /// <summary>Accepts a signed spline domain, which only a clocked channel can present here.</summary>
+    /// <remarks>A clock-free channel with a negative spline start is refused by <see cref="ModelGltfTransformChannels"/>
+    /// before conversion; a clocked one is converted in its signed source time and then retimed into nonnegative output
+    /// time by <see cref="ModelGltfClockLowering"/>. The endpoints are already validated finite and increasing.</remarks>
     internal static void RequireDomain(SceneBSplineCurve curve)
     {
-        if (curve.StartSeconds < 0)
-            throw new NotSupportedException("A negative spline start requires explicit GLB timeline lowering.");
+        if (!float.IsFinite(curve.StartSeconds) || !(curve.StopSeconds > curve.StartSeconds))
+            throw new NotSupportedException("A spline timeline requires a finite increasing domain.");
     }
 
     /// <summary>Returns one rounded boundary without accumulating successive interval additions.</summary>

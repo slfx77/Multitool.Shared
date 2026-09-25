@@ -111,7 +111,6 @@ public sealed class ModelGltfQuaternionSplineTests
     /// <param name="failure">The independent admission condition.</param>
     [Theory]
     [InlineData("zero crossing")]
-    [InlineData("negative time")]
     [InlineData("rounded jump")]
     [InlineData("collapsed time")]
     public void UnsupportedDomainsRefuseBeforeEmission(string failure)
@@ -119,7 +118,6 @@ public sealed class ModelGltfQuaternionSplineTests
         var curve = failure switch
         {
             "zero crossing" => new SceneBSplineCurve(1, 4, 0, 1, SingularControls),
-            "negative time" => new SceneBSplineCurve(1, 4, -1, 1, LinearControls),
             "rounded jump" => new SceneBSplineCurve(0, 4, 0, 1, StepControls),
             _ => new SceneBSplineCurve(1, 4, 1, MathF.BitIncrement(1), LinearControls)
         };
@@ -127,6 +125,21 @@ public sealed class ModelGltfQuaternionSplineTests
         Assert.False(analysis.IsSupported);
         Assert.False(string.IsNullOrWhiteSpace(analysis.Reason));
         Assert.Throws<NotSupportedException>(() => ModelGltfQuaternionSpline.Emit(curve, TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>A signed domain converts in its own source time. Only a clocked channel can present one, because
+    /// document validation rejects signed times without a clock, and the clock stage retimes these keys afterwards.</summary>
+    [Fact]
+    public void SignedDomainEmitsKeysInItsOwnSourceTime()
+    {
+        var curve = new SceneBSplineCurve(1, 4, -1, 1, LinearControls);
+        var analysis = ModelGltfQuaternionSpline.Analyze(curve, TestContext.Current.CancellationToken);
+        Assert.True(analysis.IsSupported, analysis.Reason);
+        var output = ModelGltfQuaternionSpline.Emit(curve, TestContext.Current.CancellationToken);
+        Assert.Equal(-1f, output.Times[0]);
+        Assert.Equal(1f, output.Times[^1]);
+        Assert.Equal(analysis.KeyCount, output.Times.Length);
+        for (var index = 1; index < output.Times.Length; index++) Assert.True(output.Times[index] > output.Times[index - 1]);
     }
 
     /// <summary>Cancellation is not relabeled as an unsupported source curve.</summary>

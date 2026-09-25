@@ -27,20 +27,46 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **f3c43b7** (adoption `fcef81c`) pins canonical Shared
-**81161a7a3b1980ddac5fca5496c521ca0c99f606**. Native billboard translation is
-implemented in Shared and adopted through the existing AWE viewer adapter.
-Main is clean; no foundation build/test process remains live. BMT's source,
-index, branch and pin remain untouched. The six-milestone program is incomplete.
+AWE main **14d3809** (documentation after native source **b5614ee**, implementation
+**f3d0018**) pins canonical Shared **81161a7a3b1980ddac5fca5496c521ca0c99f606**.
+Native Levels now exposes GLB export through the same captured-source operation
+as merged `mesh` CLI export. Main is clean; no foundation build/test remains live.
+BMT's source, index, branch and pin remain untouched. The program is incomplete.
 
-**Verified:** Shared Core Release and **66/66** focused presentation/inspection
-cases at `81161a7`; AWE portable and Windows GUI Release builds plus **45/45**
-adapter cases at `f3c43b7`. Zero failures, skips or errors. Final AWE builds retain
-25 portable-test and 13 GUI warnings, with no new source diagnostics. Shared's
-Core build has 44 existing warnings and none in the changed files. Locked restore,
-isolated one-node compilation and default 4 GiB admission remain.
+**Verified:** AWE portable Release and **48/48** affected operation/CLI/preview
+cases at **aa6070d**; Windows GUI Release at **b5614ee**. Zero failures, skips or
+errors. Final builds retain 25 portable-test and 13 GUI warnings, with no new
+changed-code diagnostics. Locked restore, isolated one-node compilation and the
+default 4 GiB admission remain. Shared runtime is unchanged in this increment.
 
-## Current AWE increment: native billboard translation
+## Current AWE increment: native Levels export
+
+AWE `level.export-glb` owns game-specific assembly; GUI and merged CLI invoke
+that implementation, reusing Shared jobs, native layout/localization, structured
+results and atomic GLB publication. The GUI captures source/scenario/prop
+occurrence, layers, story progress and overwrite policy before destination picking.
+A source lease spans picking through retirement. Preview changes do not alter an
+admitted export; reload/source replacement cancels it and prevents stale results.
+GUI replacement defaults off; CLI naming, defaults, reports and exit accounting
+remain. Empty geometry and assembly warnings stay distinct from written output.
+
+**Files released:** AWE `Core/Operations/LevelExport*`, `AweOperations`,
+`ModelExportRequest`/`ModelExportOperation`, `GltfModelExporter`,
+`LevelPreviewBuilder`, `CLI/MeshCommand`, `LevelsTab` XAML/code/export partial,
+resources and focused tests. No Shared runtime, Playback or BMT edit.
+
+**Evidence:** canonical `TestOutput/archive-waveform-20260914/` receipts
+`LevelExportAwtBuild02`, `LevelExportAwtTests02`, `LevelExportWindowsBuild02`.
+Earlier failed fixture-count assertions and new analyzer warnings were corrected;
+the first receipts are retained. AWE `docs/level-export-workflow.md` documents the
+behavior, exact source boundaries and established interchange limitations.
+
+**Next acceptance:** actual native export/picker/cancel/source replacement,
+localization/resizing and identified game scenario/sky/effect fidelity. Native
+desktop interaction is unavailable here. All broader M1-M6/TB1-TB6, platform and
+publish gates remain open. No public push or release.
+
+## Previous AWE increment: native billboard translation
 
 The shared presentation gate now admits translation component tracks,
 translation-only clip post-transforms, and PreviousKey/NextKey/LinearClamped

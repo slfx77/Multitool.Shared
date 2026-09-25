@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **f3c43b7** / Shared **81161a7**: translation-only native billboard animation now uses the sampled pivot, retaining basis restrictions and source identities. 66 Shared + 45 AWE focused cases and portable/Windows Release builds pass; actual rendered/game-fixture acceptance remains open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **14d3809** (native source **b5614ee**) / unchanged Shared **81161a7**: native Levels GLB export shares captured-source assembly with the merged CLI. 48 focused cases and portable/Windows Release builds pass; native interaction and real scenario/effect fidelity remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,21 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **AWE Levels export committed / files released:** main **14d3809** (native
+  source **b5614ee**, implementation **f3d0018**), unchanged Shared **81161a7**.
+  Native Levels and merged `mesh` CLI share `level.export-glb` assembly and the
+  existing Shared-backed publisher. GUI captures source/scenario/prop occurrence,
+  layers/story/overwrite before picking and retains its lease through retirement.
+  Reload cancels and revokes stale presentation; later preview changes do not
+  alter the job. GUI replacement defaults off; CLI conventions stay unchanged.
+- **Level-export evidence:** portable Release and **48/48** affected cases at
+  **aa6070d**; Windows GUI Release at **b5614ee**. Zero failures/skips/errors,
+  no new final diagnostics; default 4 GiB admission retained. All claimed AWE
+  operation/CLI/pane/resource/test files are released; no live foundation process.
+  Canonical Shared runtime and BMT files/pins are unchanged. Actual native
+  interaction and game scenario/effect fidelity remain open. See AWE
+  `docs/level-export-workflow.md` and [WORKING-STATE](WORKING-STATE.md).
+  No peer action required.
 - **Native billboard translation committed / files released:** canonical Shared
   **81161a7a3b1980ddac5fca5496c521ca0c99f606**, AWE main **f3c43b7** (adoption
   `fcef81c`). Core admits only translation component/post-transform animation and

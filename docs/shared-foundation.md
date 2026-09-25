@@ -16,6 +16,15 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE **14d3809** (native source **b5614ee**) reuses unchanged Shared **81161a7**
+jobs, native layouts/localization, structured results and GLB publication for
+Levels export. Application-owned `level.export-glb` assembles captured source,
+scenario/prop occurrence and options for both GUI and merged CLI. Implementation
+and consumer adoption are present: 48 affected cases, portable Release and Windows
+GUI Release pass at their recorded sources with no new final diagnostics. Actual
+native interaction and game scenario/effect fidelity remain open. See AWE
+`docs/level-export-workflow.md` and [WORKING-STATE](../WORKING-STATE.md).
+
 Shared **81161a7** owns translation-only native billboard admission using the
 current sampled pivot; AWE **f3c43b7** adopts the exact pin through its existing
 adapter. Implementation and consumer integration are present. Shared's 66 focused

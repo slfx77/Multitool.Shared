@@ -27,21 +27,61 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **8867c1133d5c9599e1ba16f57f54d4cbe79e3e61** (documentation only
-after verified runtime **311ab4ee1d07186538441f4778f4269db2affccc**) pins Shared
-**4dd62811eb24f2bb6425625b4f8d6a1daa2e7301**. Generation-4 definitions and
-recognized scripts now use the existing native Scripts browser, shared filters,
-structured details and export jobs. Windows GUI Release passes with 13 baseline
-warnings and zero errors. Portable Release passes with 25 baseline warnings and
-zero errors. Runtime **779d47b** passes 69/69 affected cases; the six affected
-presentation cases pass again at **311ab4e** after diagnostic cleanup.
+AWE main **5439fca69a1e2d11c18ef679a88810aae07521d7** (documentation only
+following runtime **f9e925c5c3de9e3ad110f46942b19c901fdef4eb**) pins Shared
+**4dd62811eb24f2bb6425625b4f8d6a1daa2e7301**. Chapter indexes now use the
+existing native Scenes browser, shared filters/details and recoverable exports.
+Portable Release passes with 25 baseline warnings; Windows GUI Release passes
+with 13 baseline warnings; both have zero errors. The initial implementation
+passes 76/76 affected cases, and 30/30 pass after diagnostic cleanup.
 
 Default 4 GiB admission retained. AWE main is clean; no foundation build or test
-process remains live. Interactive GUI acceptance, published binaries
-and the remaining M1–M6/TB1–TB6 gates remain open. Shared runtime and other
-application source, staging and pins are unchanged.
+process remains live. Interactive GUI acceptance, published binaries and the
+remaining M1–M6/TB1–TB6 gates remain open. Shared runtime and other application
+source, staging and pins are unchanged.
 
-## Current AWE increment: native definitions and scripts
+## Current AWE increment: native chapter browsing and export
+
+The Scenes catalog streams chapter indexes alongside the existing scene scan.
+Search includes authored reference paths; a Chapters category uses the existing
+shared filter control. Native structured details preserve ordered occurrences,
+duplicate references and start markers. Read failures retain their source paths.
+Resolved links open the original scene object; missing, ambiguous, invalid and
+outside-root references remain visible without navigation. Resolution prefers the
+nearest matching ancestor within the selected root, then a unique complete-path
+suffix. It does not replace an authored directory path with a basename guess.
+
+Selected/all exports reuse the existing scene/chapter serializers and Shared
+recoverable jobs. Chapters use relative `.loc.txt` paths, distinct from same-stem
+scene metadata, regardless of the scene PNG/text/JSON option. Export all captures
+the complete catalog independently of visibility filters. Jobs retain their source
+lease through cancellation/drain; replacement clears stale rows, rejects picker
+results and invalidates navigation. Existing scene rendering and CLI outputs stay
+unchanged. Switching chapter/scene presentation retains native control instances
+and restores the scene inspector selection.
+
+**Files:** AWE `SceneBrowser{Catalog,CatalogResult,Item}`, `Chapter{Source,ReadFailure}`,
+`ChapterPresentation`, `ChapterSceneResolution`, `SceneBrowserExport{Request,Operation}`,
+`SceneCatalog`, `SceneCommand`, `ScenesTab*`, captions and focused tests. Shared's
+existing controls, source ownership and operations are reused; no Shared runtime
+change or consumer pin update was needed. AWE `docs/scene-entity-record-export.md`
+describes the workflow and resolution policy.
+
+**Evidence:** initial runtime **50d7b47 / 4dd6281** passes **76/76** focused cases
+in `ChapterGuiAwtTests01`. Corpus checks retain 38 chapters and 501 authored rows:
+Movie 172 resolved / 27 missing; LightsCameraPants 244 resolved / 58 missing.
+No ambiguous or invalid authored rows occur in these staged corpora; synthetic
+cases cover those states, stale identities, cancellation and partial failures.
+At final runtime **f9e925c**, `ChapterGuiAwtBuild02` passes portable Release
+(25 baseline warnings, zero errors), `ChapterGuiAwtTests02` passes **30/30** changed
+cases, and `ChapterGuiWindowsBuild02` passes Windows GUI Release (13 baseline
+warnings, zero errors; 69.30 seconds compiler time). Receipts live under
+`TestOutput/archive-waveform-20260914`. New diagnostics from the initial builds
+were repaired without suppression. AWE **5439fca** changes documentation only.
+Interactive chapter navigation, keyboard access, localization and source-replacement
+GUI checks remain outstanding; these builds do not establish release readiness.
+
+## Previous AWE increment: native definitions and scripts
 
 The existing streamed readers supply every `.def` and recognized nonempty script
 in stable source-path order. Prose and empty `.txt` files keep their existing

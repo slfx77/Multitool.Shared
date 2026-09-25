@@ -15,7 +15,23 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **8867c11** (docs after runtime **311ab4e**),
+**Current AWE implementation:** main **5439fca** (docs after runtime **f9e925c**),
+exact Shared **4dd6281**, adopts chapter indexes in the existing native Scenes
+browser. Shared search/category filters and structured details preserve authored
+reference order, duplicate rows and start markers. Unique resolved links open the
+original scene; missing/ambiguous/invalid references stay explicit. Selected/all
+exports reuse the CLI chapter serializer and recoverable jobs, retaining relative
+`.loc.txt` paths, per-item failures and source leases through cancellation/drain.
+The scene PNG/text/JSON option and existing CLI paths/bytes remain unchanged.
+At **50d7b47**, 76/76 focused cases pass, including all 38 chapters / 501 references
+in Movie and LightsCameraPants (416 resolved, 85 missing). At **f9e925c**, portable
+Release passes (25 baseline warnings), 30/30 changed cases pass, and Windows GUI
+Release passes (13 baseline warnings); both builds have zero errors. Interactive
+chapter navigation, keyboard/localization/source-replacement checks and broader
+M1–M6/TB1–TB6 release gates remain open. Exact files and receipts are in
+[WORKING-STATE](../WORKING-STATE.md) and AWE `docs/scene-entity-record-export.md`.
+
+**Previous AWE implementation:** main **8867c11** (docs after runtime **311ab4e**),
 unchanged Shared **4dd6281**,
 adopts generation-4 definitions and scripts in the existing native Scripts
 browser. It reuses shared search/type filters, structured details, localization

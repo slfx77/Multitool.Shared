@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **8867c11** (docs after runtime **311ab4e**), Shared **4dd6281**: native Gen4 definitions/scripts, shared inspection and recoverable exports. Portable + Windows Release pass; 69/69 affected cases and 6/6 after cleanup. GUI interaction and remaining workflows open. Shared GLB fix **1c2f5b7** remains available for BMT adoption. |
+| `foundation` | Shared implementation and AWE migration | AWE main **5439fca** (docs after runtime **f9e925c**), Shared **4dd6281**: native chapter browsing, exact scene-reference navigation and recoverable text export. Portable + Windows Release pass; 76/76 affected cases and 30/30 after cleanup. Interactive GUI and wider M1–M6/TB1–TB6 gates open. Shared GLB fix **1c2f5b7** remains available for BMT adoption. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,25 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **Chapter indexes adopted in native Scenes:** AWE main **5439fca** (docs after
+  runtime **f9e925c**), unchanged Shared **4dd6281**. Shared search/category filters,
+  structured details and recoverable jobs retain authored order/start markers,
+  exact source/row identity and relative `.loc.txt` outputs. Resolved links open
+  the original scene; missing/ambiguous/invalid references remain explicit.
+  Replacement invalidates navigation and cancels jobs while their leases drain.
+  Files: `SceneBrowser*`, `Chapter*`, `SceneCatalog`/`SceneCommand`, `ScenesTab*`,
+  captions and focused tests. Existing scene rendering and CLI outputs remain.
+- **Verified / files released:** **76/76** cases at **50d7b47**, including 38
+  corpus chapters / 501 references (416 resolved, 85 missing). At **f9e925c**,
+  `ChapterGuiAwtBuild02` passes portable Release (25 baseline warnings),
+  `ChapterGuiAwtTests02` passes **30/30**, and `ChapterGuiWindowsBuild02` passes
+  Windows GUI Release (13 baseline warnings); both builds have zero errors.
+  AWE main is clean; no foundation process remains live. Default 4 GiB admission
+  retained. Interactive chapter navigation, keyboard/localization/source-replacement
+  checks and wider M1–M6/TB1–TB6 gates remain open. Shared runtime and BMT's
+  checkout/pin are unchanged; no peer action required. The earlier unused-tangent
+  fix remains available for BMT adoption. Details: [WORKING-STATE](WORKING-STATE.md).
 
 - **Gen4 definitions/scripts adopted in the native Scripts browser:** AWE main
   **8867c11** (docs after runtime **311ab4e**), unchanged Shared **4dd6281**.

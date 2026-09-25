@@ -9,7 +9,7 @@ internal static class ModelCompositionAnimation
     /// <param name="nodeOffset">The nonnegative first output index of the appended source node domain.</param>
     /// <param name="cancellationToken">Cancels between tracks and before returning the completed clip.</param>
     /// <returns>A clip preserving source order, name, duration, clocks, timing provenance, events, extras,
-    /// interpolation, matrix values and shared key buffers.</returns>
+    /// interpolation, matrix values, source policies and shared key buffers, with resolved accumulation roots rebased.</returns>
     /// <exception cref="ArgumentNullException">The source clip is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The node offset or a resulting node index is negative.</exception>
     /// <exception cref="OverflowException">A rebased node index cannot be represented by an Int32.</exception>
@@ -51,7 +51,7 @@ internal static class ModelCompositionAnimation
         }
         cancellationToken.ThrowIfCancellationRequested();
         var result = new SceneAnimation(source.Name, morphs, source.ExtrasJson, transforms, matrices,
-            source.DurationSeconds, bases, source.Clock, source.Timing, source.Events);
+            source.DurationSeconds, bases, source.Clock, source.Timing, source.Events, source.SourcePolicy?.WithNodeOffset(nodeOffset));
         cancellationToken.ThrowIfCancellationRequested();
         return result;
     }

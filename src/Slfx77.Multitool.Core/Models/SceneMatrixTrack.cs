@@ -14,8 +14,10 @@ public sealed class SceneMatrixTrack
     /// <param name="curveDurationSeconds">Granny 2's finite nonnegative source duration, independent of playback duration.
     /// Zero uses the final source knot. Other interpolation policies require zero.</param>
     /// <param name="clock">Optional source controller clock, composed after the containing clip clock.</param>
+    /// <param name="sourcePolicy">Optional original priority and evidence; sampling does not infer priority arbitration.</param>
     public SceneMatrixTrack(int nodeIndex, IEnumerable<float> times, IEnumerable<Matrix4x4> matrices,
-        SceneMatrixInterpolation interpolation, float curveDurationSeconds = 0, SceneAnimationClock? clock = null)
+        SceneMatrixInterpolation interpolation, float curveDurationSeconds = 0, SceneAnimationClock? clock = null,
+        SceneAnimationTrackSourcePolicy? sourcePolicy = null)
     {
         NodeIndex = nodeIndex;
         Times = SceneCollections.Copy(times);
@@ -23,6 +25,7 @@ public sealed class SceneMatrixTrack
         Interpolation = interpolation;
         Clock = clock;
         CurveDurationSeconds = curveDurationSeconds;
+        SourcePolicy = sourcePolicy;
     }
 
     /// <summary>Shares immutable source keys while retaining the exact matrix sampler and source curve duration.</summary>
@@ -36,6 +39,7 @@ public sealed class SceneMatrixTrack
         Interpolation = source.Interpolation;
         Clock = source.Clock;
         CurveDurationSeconds = source.CurveDurationSeconds;
+        SourcePolicy = source.SourcePolicy;
     }
 
     /// <summary>Retargets a matrix channel without copying keys, changing interpolation, or decomposing authored transforms.</summary>
@@ -60,5 +64,7 @@ public sealed class SceneMatrixTrack
     public float CurveDurationSeconds { get; }
     /// <summary>The optional controller clock applied after the containing clip clock, or directly when no clip clock exists.</summary>
     public SceneAnimationClock? Clock { get; }
+    /// <summary>The exact original track policy, retained without changing matrix interpolation or layer blending.</summary>
+    public SceneAnimationTrackSourcePolicy? SourcePolicy { get; }
 
 }

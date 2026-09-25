@@ -12,9 +12,11 @@ public sealed class SceneMorphTrack
     /// <param name="clock">Optional controller clock, composed after the containing clip clock.</param>
     /// <param name="tbcParameters">Named original TBC parameters, one per key; null for every other interpolation policy.</param>
     /// <param name="tbcEndpoints">Explicit normalized-segment boundary tangents for a multi-key TBC curve; no engine endpoint rule is inferred.</param>
+    /// <param name="sourcePolicy">Optional original priority and evidence; sampling does not infer priority arbitration.</param>
     public SceneMorphTrack(int nodeIndex, int targetCount, IEnumerable<float> times,
         IEnumerable<float> weights, SceneInterpolation interpolation = SceneInterpolation.Linear, SceneAnimationClock? clock = null,
-        IEnumerable<SceneTbcParameters>? tbcParameters = null, SceneTbcEndpointTangents? tbcEndpoints = null)
+        IEnumerable<SceneTbcParameters>? tbcParameters = null, SceneTbcEndpointTangents? tbcEndpoints = null,
+        SceneAnimationTrackSourcePolicy? sourcePolicy = null)
     {
         NodeIndex = nodeIndex;
         TargetCount = targetCount;
@@ -24,6 +26,7 @@ public sealed class SceneMorphTrack
         Clock = clock;
         TbcParameters = tbcParameters is null ? null : SceneCollections.Copy(tbcParameters);
         TbcEndpoints = tbcEndpoints;
+        SourcePolicy = sourcePolicy;
     }
 
     /// <summary>Shares already owned immutable key buffers while retaining every field except the target node.</summary>
@@ -39,6 +42,7 @@ public sealed class SceneMorphTrack
         Clock = source.Clock;
         TbcParameters = source.TbcParameters;
         TbcEndpoints = source.TbcEndpoints;
+        SourcePolicy = source.SourcePolicy;
     }
 
     /// <summary>Retargets this track without copying key times, morph values, or cubic tangents.</summary>
@@ -68,5 +72,7 @@ public sealed class SceneMorphTrack
     public IReadOnlyList<SceneTbcParameters>? TbcParameters { get; }
     /// <summary>Caller-supplied first outgoing and last incoming normalized-segment tangents; these do not imply a particular game's endpoint policy.</summary>
     public SceneTbcEndpointTangents? TbcEndpoints { get; }
+    /// <summary>The exact original track policy, retained without changing the sampled target weights.</summary>
+    public SceneAnimationTrackSourcePolicy? SourcePolicy { get; }
 
 }

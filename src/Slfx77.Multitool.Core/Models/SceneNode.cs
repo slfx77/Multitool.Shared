@@ -57,6 +57,10 @@ public sealed class SceneNode
     public Matrix4x4 LocalTransform { get; }
     /// <summary>Explicit authored components, or null for a matrix-only node.</summary>
     public SceneTrs? LocalTrs { get; }
+    /// <summary>Optional evidence for the local rest transform, including invented or assumed source data.</summary>
+    /// <remarks>Null means unreported provenance. This declaration neither changes the transform nor establishes
+    /// a skin bind pose; consumers must disclose assumptions instead of treating them as authored data.</remarks>
+    public SceneRestPoseProvenance? RestPoseProvenance { get; init; }
     /// <summary>Exact child node indices, in source order.</summary>
     public IReadOnlyList<int> Children { get; }
     /// <summary>The reusable mesh index, or no geometry.</summary>

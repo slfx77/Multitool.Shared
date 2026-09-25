@@ -14,6 +14,7 @@ public sealed class SceneAnimation
     /// <param name="clock">Optional authored clock applied to clip-local input before individual track clocks.</param>
     /// <param name="timing">Optional source frame-rate interpretation and its evidence; it does not rescale existing seconds.</param>
     /// <param name="events">Ordered original event times and opaque text; null supplies none. Events are retained, not dispatched.</param>
+    /// <param name="sourcePolicy">Optional original weight and accumulation-root declarations, independent of runtime layer weights.</param>
     /// <remarks>Channel domains, conflicts and numeric values are checked by <see cref="SceneValidation.Validate"/>.
     /// A channel-free clip requires an explicit clock, events, or positive duration with typed flipbook content.
     /// It retains source timing without inventing geometry channels. The presentation workspace validates selected groups.</remarks>
@@ -24,7 +25,7 @@ public sealed class SceneAnimation
         IEnumerable<SceneTransformTrack>? transformTracks = null, IEnumerable<SceneMatrixTrack>? matrixTracks = null,
         float? durationSeconds = null, IEnumerable<SceneTransformBasis>? transformBases = null,
         SceneAnimationClock? clock = null, SceneAnimationTiming? timing = null,
-        IEnumerable<SceneAnimationEvent>? events = null)
+        IEnumerable<SceneAnimationEvent>? events = null, SceneAnimationSourcePolicy? sourcePolicy = null)
     {
         ArgumentNullException.ThrowIfNull(name);
         Name = name;
@@ -36,6 +37,7 @@ public sealed class SceneAnimation
         Clock = clock;
         Timing = timing;
         Events = SceneCollections.Copy(events ?? []);
+        SourcePolicy = sourcePolicy;
         ExtrasJson = SceneCollections.Extras(extrasJson);
     }
 
@@ -57,6 +59,8 @@ public sealed class SceneAnimation
     public SceneAnimationTiming? Timing { get; }
     /// <summary>Original ordered event times/text, including duplicates and empty strings; sampling does not execute game events.</summary>
     public IReadOnlyList<SceneAnimationEvent> Events { get; }
+    /// <summary>Original source weight and accumulation-root policy, retained without implicit blending or root motion.</summary>
+    public SceneAnimationSourcePolicy? SourcePolicy { get; }
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 }

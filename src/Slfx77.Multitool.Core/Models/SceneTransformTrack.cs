@@ -15,11 +15,12 @@ public sealed class SceneTransformTrack
     /// <param name="spline">The owned source B-spline payload, used only by a keyed BSpline track with empty key arrays.</param>
     /// <param name="tbcParameters">Named original TBC parameters, one per key; null for every other interpolation policy.</param>
     /// <param name="tbcEndpoints">Explicit normalized-segment boundary tangents for a multi-key TBC curve; no engine endpoint rule is inferred.</param>
+    /// <param name="sourcePolicy">Optional original priority and evidence; sampling does not infer priority arbitration.</param>
     public SceneTransformTrack(int nodeIndex, SceneTransformProperty property, IEnumerable<float> times,
         IEnumerable<float> values, SceneInterpolation interpolation = SceneInterpolation.Linear, SceneAnimationClock? clock = null,
         SceneAnimationChannelState state = SceneAnimationChannelState.Keyed, IEnumerable<float>? staticValue = null,
         SceneBSplineCurve? spline = null, IEnumerable<SceneTbcParameters>? tbcParameters = null,
-        SceneTbcEndpointTangents? tbcEndpoints = null)
+        SceneTbcEndpointTangents? tbcEndpoints = null, SceneAnimationTrackSourcePolicy? sourcePolicy = null)
     {
         NodeIndex = nodeIndex;
         Property = property;
@@ -32,6 +33,7 @@ public sealed class SceneTransformTrack
         Spline = spline;
         TbcParameters = tbcParameters is null ? null : SceneCollections.Copy(tbcParameters);
         TbcEndpoints = tbcEndpoints;
+        SourcePolicy = sourcePolicy;
     }
 
     /// <summary>Shares the owned immutable key buffers while retaining the component and interpolation declarations.</summary>
@@ -50,6 +52,7 @@ public sealed class SceneTransformTrack
         State = source.State;
         StaticValue = source.StaticValue;
         Spline = source.Spline;
+        SourcePolicy = source.SourcePolicy;
     }
 
     /// <summary>Retargets a component channel without copying its key times, values, or cubic tangents.</summary>
@@ -85,5 +88,7 @@ public sealed class SceneTransformTrack
     public IReadOnlyList<SceneTbcParameters>? TbcParameters { get; }
     /// <summary>Caller-supplied first outgoing and last incoming normalized-segment tangents; these do not imply a particular game's endpoint policy.</summary>
     public SceneTbcEndpointTangents? TbcEndpoints { get; }
+    /// <summary>The exact original track policy, retained independently from runtime animation-layer weights.</summary>
+    public SceneAnimationTrackSourcePolicy? SourcePolicy { get; }
 
 }

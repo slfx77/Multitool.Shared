@@ -27,6 +27,8 @@ internal static class SceneAnimationValidation
                 Fail("Animation clips require channels, source events, an explicit clock, or timed flipbook content.");
             if (animation.DurationSeconds is { } duration && (!float.IsFinite(duration) || duration < 0))
                 Fail("An authored clip duration must be finite and nonnegative.");
+            if (animation.SourcePolicy?.AccumulationRoot?.NodeIndex is { } accumulationRoot)
+                RequireIndex(accumulationRoot, document.Nodes.Count, "animation accumulation root");
             var morphNodes = new HashSet<int>();
             foreach (var track in animation.MorphTracks)
             {

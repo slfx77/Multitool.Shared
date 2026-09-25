@@ -200,7 +200,7 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         {
             checkBox.IsChecked = checkBox.DataContext switch
             {
-                ThumbnailTile tile => tile.IsChecked,
+                ThumbnailTile tile => tile.ExportCheckState,
                 ThumbnailGroup group => group.IsChecked,
                 _ => (bool?)CheckBoxState.GetValue(checkBox)
             };

@@ -17,6 +17,8 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
 {
     private readonly AssetSelection _selection;
     private readonly AssetReferenceComparer _identityComparer;
+    private readonly StringComparer _pathComparer;
+    private readonly CancellationToken _cancellationToken;
     private readonly List<TGroup> _groups = [];
     private readonly Dictionary<TGroup, string> _paths = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<TGroup, Dictionary<TItem, AssetReference>> _references = new(ReferenceEqualityComparer.Instance);
@@ -32,15 +34,35 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
     /// <exception cref="OperationCanceledException">The source opening retires before attachment completes.</exception>
     public AssetSelectionCatalog(BrowserSnapshot snapshot, IEnumerable<TGroup> groups,
         Func<TGroup, string> groupPath, Func<TGroup, IEnumerable<KeyValuePair<TItem, AssetReference>>> items)
+        : this((snapshot ?? throw new ArgumentNullException(nameof(snapshot))).Source.Id,
+            snapshot.Source.PathComparer, groups, groupPath, items, snapshot.CancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(snapshot);
+        Snapshot = snapshot;
+    }
+
+    /// <summary>Attaches checks to an independently owned input without creating another browser or source owner.</summary>
+    /// <param name="sourceId">The immutable source identity shared by every registered occurrence.</param>
+    /// <param name="pathComparer">The input owner's source-path equality policy.</param>
+    /// <param name="groups">Ordered exact group handles, each supplied once.</param>
+    /// <param name="groupPath">The recursive-selection path for each group.</param>
+    /// <param name="items">Complete current occurrence references beneath each group path.</param>
+    /// <param name="cancellationToken">The caller-owned input lifetime; retirement rejects new commands and captures.</param>
+    /// <exception cref="ArgumentException">The source or any handle/reference mapping is invalid.</exception>
+    /// <exception cref="OperationCanceledException">The input retires during attachment.</exception>
+    /// <remarks>The caller retains all source ownership, cancels retirement and drains already admitted exports.
+    /// Catalog identity and selection behavior are identical to the BrowserSnapshot overload.</remarks>
+    public AssetSelectionCatalog(string sourceId, StringComparer pathComparer, IEnumerable<TGroup> groups,
+        Func<TGroup, string> groupPath, Func<TGroup, IEnumerable<KeyValuePair<TItem, AssetReference>>> items,
+        CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(groups);
         ArgumentNullException.ThrowIfNull(groupPath);
         ArgumentNullException.ThrowIfNull(items);
-        Snapshot = snapshot;
+        _pathComparer = pathComparer;
+        _cancellationToken = cancellationToken;
         EnsureCurrent();
-        _selection = new AssetSelection(snapshot.Source.Id, snapshot.Source.PathComparer);
-        _identityComparer = new AssetReferenceComparer(snapshot.Source.PathComparer);
+        _selection = new AssetSelection(sourceId, pathComparer);
+        _identityComparer = new AssetReferenceComparer(pathComparer);
         foreach (var group in groups)
         {
             EnsureCurrent();
@@ -54,8 +76,8 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
         EnsureCurrent();
     }
 
-    /// <summary>The borrowed source opening; this controller never acquires or retires a lease.</summary>
-    public BrowserSnapshot Snapshot { get; }
+    /// <summary>The borrowed browser opening, or null for an independently owned input; no lease is acquired.</summary>
+    public BrowserSnapshot? Snapshot { get; }
 
     /// <summary>The cached deduplicated checked count, including registered items hidden by presentation filters.</summary>
     public int SelectedCount => _selected.Count;
@@ -85,7 +107,7 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
     /// <param name="item">The item carried by that event.</param>
     /// <returns>Whether both handles remain registered in the unretired source opening.</returns>
     public bool Contains(TGroup group, TItem item) =>
-        !Snapshot.CancellationToken.IsCancellationRequested && group is not null && item is not null &&
+        !_cancellationToken.IsCancellationRequested && group is not null && item is not null &&
         _references.TryGetValue(group, out var references) && references.ContainsKey(item);
 
     /// <summary>Reads an exact registered occurrence's override or nearest recursive path rule.</summary>
@@ -205,8 +227,8 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
             EnsureCurrent();
             ArgumentNullException.ThrowIfNull(pair.Key);
             ArgumentNullException.ThrowIfNull(pair.Value);
-            if (!StringComparer.Ordinal.Equals(pair.Value.SourceId, Snapshot.Source.Id) ||
-                !AssetPath.IsWithin(pair.Value.Path, path, Snapshot.Source.PathComparer))
+            if (!StringComparer.Ordinal.Equals(pair.Value.SourceId, _selection.SourceId) ||
+                !AssetPath.IsWithin(pair.Value.Path, path, _pathComparer))
                 throw new ArgumentException("An item must belong to this source and lie within its group path.", nameof(items));
             if (!registered.TryAdd(pair.Key, pair.Value) && !_identityComparer.Equals(registered[pair.Key], pair.Value))
                 throw new ArgumentException("An item handle cannot identify two different source occurrences.", nameof(items));
@@ -263,5 +285,5 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
     }
 
     /// <summary>Rejects retired source openings without acquiring source ownership.</summary>
-    private void EnsureCurrent() => Snapshot.CancellationToken.ThrowIfCancellationRequested();
+    private void EnsureCurrent() => _cancellationToken.ThrowIfCancellationRequested();
 }

@@ -73,7 +73,7 @@
                                Width="{x:Bind ThumbnailWidth, Mode=OneWay}"
                                Height="{x:Bind ThumbnailHeight, Mode=OneWay}"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <CheckBox controls:CheckBoxState.Value="{x:Bind IsChecked, Mode=OneWay}"
+                        <CheckBox controls:CheckBoxState.Value="{x:Bind ExportCheckState, Mode=OneWay}"
                                   Loaded="OnCheckLoaded" Click="OnCheckClick"
                                   Visibility="{x:Bind CheckVisibility, Mode=OneWay}"
                                   Width="32" MinWidth="0" Padding="0"
@@ -116,7 +116,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <CheckBox controls:CheckBoxState.Value="{x:Bind IsChecked, Mode=OneWay}"
+                    <CheckBox controls:CheckBoxState.Value="{x:Bind ExportCheckState, Mode=OneWay}"
                               Loaded="OnCheckLoaded" Click="OnCheckClick"
                               Visibility="{x:Bind CheckVisibility, Mode=OneWay}"
                               Width="32" MinWidth="0" Padding="0" Margin="0,0,8,0"

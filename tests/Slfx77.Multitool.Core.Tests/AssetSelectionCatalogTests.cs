@@ -8,6 +8,84 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks dynamic membership, source occurrence identity, atomic commands and retained export captures.</summary>
 public sealed class AssetSelectionCatalogTests
 {
+    /// <summary>An independent input retains recursive exclusions and deduplicates aliases without a browser owner.</summary>
+    [Fact]
+    public void IndependentInputSharesOccurrenceAndGroupRules()
+    {
+        var group = Tuple.Create("bank");
+        var alias = Tuple.Create("BANK");
+        var first = Tuple.Create("first");
+        var same = Tuple.Create("same occurrence");
+        var second = Tuple.Create("second");
+        var selection = new AssetSelectionCatalog<Handle, Handle>("source", StringComparer.OrdinalIgnoreCase,
+            [group, alias], handle => handle.Item1, handle => ReferenceEquals(handle, group)
+                ? [Member(first, "bank/model", "0"), Member(second, "bank/model", "1")]
+                : [Member(same, "BANK/MODEL", "0")], TestContext.Current.CancellationToken);
+
+        Assert.Null(selection.Snapshot);
+        selection.SetChecked(group, true);
+        Assert.Equal(2, selection.SelectedCount);
+        selection.SetChecked(group, second, false);
+        Assert.Null(selection.GetState(group));
+        Assert.True(selection.GetState(alias));
+        var captured = selection.CaptureSelected();
+        Assert.Same(first, Assert.Single(captured));
+        selection.Clear();
+        Assert.Empty(selection.CaptureSelected());
+        Assert.Same(first, Assert.Single(captured));
+    }
+
+    /// <summary>A caller's retirement token rejects stale handles while previously captured export inputs remain immutable.</summary>
+    [Fact]
+    public void IndependentRetirementRejectsCommandsAndPreservesCapturedItems()
+    {
+        using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var group = Tuple.Create("bank");
+        var item = Tuple.Create("model");
+        var selection = new AssetSelectionCatalog<Handle, Handle>("source", StringComparer.Ordinal,
+            [group], handle => handle.Item1, _ => [Member(item, "bank/model")], lifetime.Token);
+        selection.SetChecked(group, true);
+        var captured = selection.CaptureSelected();
+
+        lifetime.Cancel();
+
+        Assert.False(selection.Contains(group, item));
+        Assert.Throws<OperationCanceledException>(() => selection.SetChecked(group, true));
+        Assert.Throws<OperationCanceledException>(() => selection.SetChecked(group, item, false));
+        Assert.Throws<OperationCanceledException>(() => selection.GetState(group));
+        Assert.Throws<OperationCanceledException>(() => selection.ReplaceItems(group, []));
+        Assert.Throws<OperationCanceledException>(() => selection.CaptureSelected());
+        Assert.Same(item, Assert.Single(captured));
+    }
+
+    /// <summary>Independent catalogs preserve the exact source comparer and reject foreign occurrence identities.</summary>
+    [Fact]
+    public void IndependentInputValidatesSourceAndCaseSensitiveContainment()
+    {
+        var group = Tuple.Create("bank");
+        var item = Tuple.Create("model");
+        Assert.Throws<ArgumentException>(() => new AssetSelectionCatalog<Handle, Handle>("source",
+            StringComparer.Ordinal, [group], handle => handle.Item1,
+            _ => [Member(item, "BANK/model")], TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() => new AssetSelectionCatalog<Handle, Handle>("source",
+            StringComparer.Ordinal, [group], handle => handle.Item1,
+            _ => [new(item, new AssetReference("other-source", "bank/model"))], TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>Already retired independent inputs never invoke metadata discovery callbacks.</summary>
+    [Fact]
+    public void IndependentPreCancellationDoesNotEnumerateMembers()
+    {
+        using var lifetime = new CancellationTokenSource();
+        lifetime.Cancel();
+        var group = Tuple.Create("bank");
+        var visited = false;
+        Assert.Throws<OperationCanceledException>(() => new AssetSelectionCatalog<Handle, Handle>("source",
+            StringComparer.Ordinal, [group], handle => handle.Item1,
+            _ => { visited = true; return []; }, lifetime.Token));
+        Assert.False(visited);
+    }
+
     /// <summary>Rediscovery replaces object handles while preserving both recursive inclusion and exact exclusions.</summary>
     [Fact]
     public async Task ReplacementsRetireHandlesAndPreserveExcludedRediscovery()

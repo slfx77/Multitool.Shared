@@ -15,7 +15,7 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     private bool _broken;
     private bool _isRealized;
     private bool _isChecked;
-    private Func<bool>? _readExportCheck;
+    private Func<bool?>? _readExportCheck;
     private Action<bool>? _writeExportCheck;
     private ImageSource? _thumbnail;
     private object? _requestIdentity;
@@ -49,15 +49,18 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <remarks>On the owning UI thread, forwards bound state to the existing selection owner; otherwise retains standalone state. The gallery never selects a preview here.</remarks>
     public virtual bool IsChecked
     {
-        get => _readExportCheck?.Invoke() ?? _isChecked;
+        get => _readExportCheck is { } read ? read() == true : _isChecked;
         set
         {
-            if (IsChecked == value) return;
+            if (ExportCheckState == value) return;
             if (_writeExportCheck is { } write) write(value);
             else _isChecked = value;
             NotifyCheckStateChanged();
         }
     }
+    /// <summary>The native nullable check state; mixed recursive groups remain distinct from unchecked leaves.</summary>
+    /// <remarks>Unbound adapters retain their existing IsChecked overrides. Reading does not change preview focus.</remarks>
+    public virtual bool? ExportCheckState => _readExportCheck is { } read ? read() : IsChecked;
     /// <summary>Shows an optional native check control without reserving space for unsupported adapters.</summary>
     public Visibility CheckVisibility => CanCheck ? Visibility.Visible : Visibility.Collapsed;
     /// <summary>The format's intentional no-artwork marker, before any actual decoding failure.</summary>
@@ -125,6 +128,17 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     public void BindExportCheck(Func<bool> read, Action<bool> write)
     {
         ArgumentNullException.ThrowIfNull(read);
+        BindExportGroupCheck(() => read(), write);
+    }
+
+    /// <summary>Binds a recursive group whose current descendants may have mixed export checks.</summary>
+    /// <param name="read">Returns true for all checked, false for none, or null for mixed descendants.</param>
+    /// <param name="write">Applies the explicit check or clear command through the caller's existing selection owner.</param>
+    /// <exception cref="ArgumentNullException">Either callback is null.</exception>
+    /// <remarks>Call on the owning UI thread. Clearing bindings retires both callbacks; no selection rules are copied.</remarks>
+    public void BindExportGroupCheck(Func<bool?> read, Action<bool> write)
+    {
+        ArgumentNullException.ThrowIfNull(read);
         ArgumentNullException.ThrowIfNull(write);
         _readExportCheck = read;
         _writeExportCheck = write;
@@ -175,7 +189,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
 
     /// <summary>Refreshes native check bindings after the existing operation owner changes its state.</summary>
     /// <remarks>Call on the owning UI thread. This does not change source, gallery selection, artwork or playback.</remarks>
-    protected void NotifyCheckStateChanged() => OnPropertyChanged(nameof(IsChecked));
+    protected void NotifyCheckStateChanged()
+    {
+        OnPropertyChanged(nameof(IsChecked));
+        OnPropertyChanged(nameof(ExportCheckState));
+    }
 
     /// <summary>Publishes one decoded bitmap while preserving device pixel geometry.</summary>
     internal void SetThumbnail(WriteableBitmap? source, double deviceScale, IReadOnlyList<DocumentText>? diagnostics = null,

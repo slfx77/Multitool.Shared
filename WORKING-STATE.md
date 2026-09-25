@@ -27,7 +27,41 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current source — G13 B-spline GLB conversion.** Canonical Shared runtime
+**Current source — shared image thumbnail fitting.** Canonical Shared runtime
+**2acb03ae715428f82f0d02e4499cb813b62949ae** and AWE **698a9cd** extract the
+actual pixel-fitting implementation from `CanvasThumbnailer`. Shared Media owns
+square-cell sizing and alpha-weighted box reduction; its existing Core integer
+upscaler now accepts cancellation during preparation. AWE Textures, loose files,
+archives and OMT use that implementation through a thin canvas adapter, preserving
+source depth, exact-fit identity, round-to-even sizing and original RGBA pixels.
+The superseded AWE pixel loops and redundant normalized wrappers are removed.
+
+The helper uses one checked output buffer, no source-sized copy and bounded
+cancellation checks. Transparent key colors remain excluded from reduced visible
+edges; enlargement retains straight alpha and original hidden RGB. Existing
+cache recipe versions are unchanged because the fitting pixels are unchanged.
+The owned arithmetic is under root 0BSD with scoped source provenance; no copied
+application license was added. Other application pins and Playback are unchanged.
+
+**Evidence in progress:** `TestOutput/archive-waveform-20260914/ThumbnailFit*`.
+Core Release and **17/17** upscaler/presentation cases pass. Media Release and
+**50** selected pixel/poster cases pass, with **one expected non-Windows snapshot
+case skipped**. AWE portable Release and **86/86** canvas/loose/archive/OMT
+producer cases pass, including persistent hits, duplicate identities and
+cancellation. Windows GUI Release also passes. The new cancellable overloads
+exposed nine Core and seventeen AWE test-call analyzer warnings; those callers
+now pass the runner token. An unnecessary null-forgiving operator in the canvas
+adapter is removed. These corrections await focused rebuilds; pixel algorithms
+and test expectations are unchanged. Default **4 GiB**
+admission, isolated compilation, one build node and locked restore remain in use.
+No new backup, clone, worktree or payload copy was made.
+
+This advances M3 shared processing and TB2 image-thumbnail adoption; broader
+native interaction, remaining AWE migration work, G13 and the full program remain
+open. Active work is the AWE consumer acceptance and this checkpoint record;
+implementation source files are released.
+
+**Previous source — G13 B-spline GLB conversion.** Canonical Shared runtime
 **66bf70240952919a5411d78986647217347e912d** (implementation **f27f452**) adds
 analytic knot-span extraction with outward arithmetic enclosures. Degree-zero,
 linear, quadratic and cubic source transforms retain their original Float32/Int16

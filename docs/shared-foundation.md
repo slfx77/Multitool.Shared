@@ -16,6 +16,13 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared **2acb03a** owns the actual pixel-art thumbnail fitter; AWE **698a9cd**
+uses it in Textures and its loose/archive/OMT producers. The application retains
+only canvas/decoder/cache policy. Integer enlargement reuses Core's common pixel
+replicator, and alpha-weighted reduction preserves the existing visible edges.
+Both observe cancellation during pixel work. Scoped tests/builds are recorded in
+WORKING-STATE; native interaction and the full migration remain open.
+
 Shared **66bf702** (implementation **f27f452**) adds analytic B-spline span
 conversion with precision enclosures, vector GLB curves and bounded adaptive
 quaternion keys. Core **30/30** and the corrected Media **39/39** affected cases

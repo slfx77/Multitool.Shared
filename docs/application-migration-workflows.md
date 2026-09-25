@@ -15,7 +15,17 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE compatibility checkpoint:** main **d1deb8c** (runtime **5313673**)
+**Current AWE implementation:** **698a9cd** pins canonical Shared **2acb03a**
+and adopts `ImageThumbnailFitter` in Textures and the loose/archive/OMT thumbnail
+producers. AWE's pixel-processing loops are removed; the canvas adapter preserves
+source depth, no-resize identity and existing cache recipes. Shared owns integer
+enlargement, alpha-weighted reduction, checked output size and cancellation inside
+pixel processing. Core **17/17**, Media **50 pass / 1 platform skip** and AWE
+**86/86** affected cases pass. Consumer builds and exact receipts are in
+[WORKING-STATE](../WORKING-STATE.md); broader interaction and migration gates remain
+open.
+
+**Previous AWE compatibility checkpoint:** main **d1deb8c** (runtime **5313673**)
 pins canonical Shared **66bf702** for bounded B-spline GLB conversion. Portable
 and Windows GUI Release and 69 selected tests pass (six explicit corpus skips);
 exact evidence is in [WORKING-STATE](../WORKING-STATE.md).

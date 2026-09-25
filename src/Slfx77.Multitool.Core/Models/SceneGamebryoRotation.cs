@@ -13,16 +13,25 @@ internal static class SceneGamebryoRotation
     /// <returns>The unnormalized counter-warped component vector; this is not FNV FastNormalize output.</returns>
     internal static Quaternion InterpolateComponents(Quaternion first, Quaternion second, float amount)
     {
-        // RE-17's interpolation dot order is W, X, Y, Z, distinct from its reader sign-chain dot order.
-        var dot = ((first.W * second.W + first.X * second.X) + first.Y * second.Y) + first.Z * second.Z;
-        var attenuation = 1f - 0.8227969f * dot;
-        var correction = 0.5854922f * (attenuation * attenuation);
+        var correction = GetCorrection(first, second);
         var warped = amount <= 0.5f ? CounterWarp(amount, correction) : 1f - CounterWarp(1f - amount, correction);
         return new Quaternion(
             first.X + warped * (second.X - first.X),
             first.Y + warped * (second.Y - first.Y),
             first.Z + warped * (second.Z - first.Z),
             first.W + warped * (second.W - first.W));
+    }
+
+    /// <summary>Computes the shared Float32 coefficient used by sampling and analytic export.</summary>
+    /// <param name="first">The first validated unit key, with its source sign.</param>
+    /// <param name="second">The second validated unit key, without sign substitution.</param>
+    /// <returns>The rounded coefficient; no source component is normalized or replaced.</returns>
+    internal static float GetCorrection(Quaternion first, Quaternion second)
+    {
+        // RE-17's interpolation dot order is W, X, Y, Z, distinct from its reader sign-chain dot order.
+        var dot = ((first.W * second.W + first.X * second.X) + first.Y * second.Y) + first.Z * second.Z;
+        var attenuation = 1f - 0.8227969f * dot;
+        return 0.5854922f * (attenuation * attenuation);
     }
 
     /// <summary>Evaluates the first half of the symmetric counter-warp with the verified Float32 operation grouping.</summary>

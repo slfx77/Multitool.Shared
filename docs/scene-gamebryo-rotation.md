@@ -29,16 +29,49 @@ engine controllers whose approximate normalization changes matrix amplitude
 require separate declared handling. Those effects are not silently represented
 by this unit-quaternion mode.
 
-GLB planning reports `animation.gamebryo-rotation-unrepresentable` at the exact
-source clip/track. Both planned publication and direct scene graph construction
-refuse the curve until bounded lowering is implemented. It must never fall
-through to glTF STEP or Slerp. Blender's existing cut-1a policy still explicitly
-drops complete animation clips; this change supplies no Blender animation
-implementation. Export lowering, reader adoption, consumer/native evidence and
-Bethesda cut-1b acceptance remain outstanding.
+GLB planning now uses the existing bounded quaternion converter. The reference
+warp is one cubic over the whole source segment:
+`(1+k)t - 3kt² + 2kt³`, with scalar Bernstein controls
+`[0, (1+k)/3, (2-k)/3, 1]`. `SceneGamebryoSegments` shares the sampler's actual
+Float32 coefficient calculation and derives quaternion controls with outward
+double arithmetic enclosures. Original signs, keys and nonuniform intervals stay
+unchanged. Signed or declared controller clocks require separate clock lowering.
+
+The **0.1-degree** continuous certificate includes analytic arithmetic, output
+quaternion rounding, shortest-path Slerp and Float32 key-time displacement. For
+Gamebryo it also includes a separate raw source-rounding vector radius **2^-16**
+and normalized-direction allowance **2^-19 radians**. With Float32 unit roundoff
+`u=2^-24`, time rounding contributes less than `2u`; the reference derivative is
+at most 3 for the admitted `0 <= k <= 2`. Counter-warp and reflection arithmetic
+give a conservative total warp error of `40u`. Source component subtraction,
+product and addition stay below `128u` per component, or `256u` in four-dimensional
+norm, including gradual underflow. The final double-length/Float32 normalization
+is covered separately by the angular allowance.
+
+The converter proves a global reference norm lower bound `m` and adds
+`2E/(m-E) + 2^-19` radians for `E=2^-16`, using outward arithmetic. Source rounding
+is not differentiated or treated as a continuous velocity. The global bound is
+needed because rounded output times can cross neighboring source segments.
+Single keys become STEP holds at their original times with a normalization-only
+bound. Unsafe conditioning, insufficient Float32 time resolution, unresolved
+clocks, cancellation and expansion/work limits never result in silently reduced
+fidelity. Unsupported plans retain `animation.gamebryo-rotation-unrepresentable`
+at the exact clip/track; admitted plans report
+`animation.gamebryo-rotation-converted` with an Approximated fidelity bound.
+Original policy descriptors remain in GLB metadata; exact keys remain in the
+source document and exact dump. Direct graph construction still refuses an
+unlowered Gamebryo mode.
+
+The generalized converter preserves its existing B-spline reference-curve
+certificate. The Gamebryo Float32 allowance does not establish an equivalent
+B-spline runtime-arithmetic bound; that remains a separate quality follow-up.
+Blender's existing cut-1a policy still explicitly drops complete animation clips;
+this change supplies no Blender animation implementation. Reader adoption,
+consumer/native evidence and Bethesda cut-1b acceptance remain outstanding.
 
 At **c5cbab5**, Core Release and **27** focused rotation cases pass; Media Release
 and **46** focused writer/curve/channel cases pass. Exact receipts and the initial
 build/test corrections are recorded in [WORKING-STATE.md](../WORKING-STATE.md).
-These checks establish the portable sampler and refusal behavior, not application
-adoption, bounded export conversion or rendered engine parity.
+Those historical checks establish the portable sampler and refusal behavior.
+The new bounded converter requires its own source and actual GLB readback checks;
+it does not establish application adoption or rendered engine parity.

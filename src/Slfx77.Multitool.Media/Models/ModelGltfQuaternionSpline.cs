@@ -5,10 +5,11 @@ using Bound = Slfx77.Multitool.Media.Models.ModelGltfQuaternionInterval;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Converts component B-splines followed by quaternion normalization into bounded glTF rotation keys.</summary>
+/// <summary>Converts analytic quaternion reference curves into bounded glTF rotation keys.</summary>
 /// <remarks>Continuous spans use analytic Bézier subdivision, not an FPS grid. Each accepted span has a
-/// continuous angular certificate covering source basis arithmetic, normalization, Float32 quaternions,
-/// shortest-path slerp and Float32 key-time displacement. Admission retains only depth-bounded scratch.
+/// continuous angular certificate covering reference-control uncertainty, Float32 output quaternions,
+/// shortest-path slerp and Float32 key-time displacement, plus any separately declared runtime rounding allowance.
+/// The B-spline adapter retains its existing reference-curve scope. Admission retains only depth-bounded scratch.
 /// The bound is conservative: near-zero curves or an inconclusive certificate are refused, never sampled
 /// optimistically. The maximum angular error is one tenth of a degree.</remarks>
 internal static class ModelGltfQuaternionSpline
@@ -25,6 +26,21 @@ internal static class ModelGltfQuaternionSpline
     /// <param name="token">Cancels extraction, subdivision and key counting.</param>
     /// <returns>A conservative continuous error bound, or an explicit representation failure.</returns>
     internal static ModelGltfQuaternionSplineAnalysis Analyze(SceneBSplineCurve curve, CancellationToken token)
+    {
+        try
+        {
+            var output = Traverse(curve, null, null, token);
+            return new(true, output.Count, output.MaximumErrorRadians, null);
+        }
+        catch (NotSupportedException exception) { return new(false, 0, 0, exception.Message); }
+        catch (ArithmeticException exception) { return new(false, 0, 0, exception.Message); }
+    }
+
+    /// <summary>Counts continuously certified keys without allocating output-sized buffers.</summary>
+    /// <param name="curve">The immutable continuous reference and its independent source-rounding allowances.</param>
+    /// <param name="token">Cancels reference extraction, proof and key counting.</param>
+    /// <returns>A conservative angular bound including the declared source arithmetic, or an explicit refusal.</returns>
+    internal static ModelGltfQuaternionSplineAnalysis Analyze(IModelGltfQuaternionCurve curve, CancellationToken token)
     {
         try
         {
@@ -54,6 +70,25 @@ internal static class ModelGltfQuaternionSpline
         return (curve.Degree == 0 ? SceneInterpolation.Step : SceneInterpolation.Linear, times, values);
     }
 
+    /// <summary>Allocates exactly the admitted continuous keys and repeats the deterministic proof traversal.</summary>
+    /// <param name="curve">The unchanged reference spans and source-arithmetic allowances.</param>
+    /// <param name="token">Cancels before allocation or during unpublished output construction.</param>
+    /// <returns>LINEAR quaternion keys interpreted using glTF shortest-path slerp.</returns>
+    /// <exception cref="NotSupportedException">The angular, conditioning, timeline or work bound cannot be established.</exception>
+    internal static (SceneInterpolation Interpolation, float[] Times, float[] Values) Emit(
+        IModelGltfQuaternionCurve curve, CancellationToken token)
+    {
+        var analysis = Analyze(curve, token);
+        if (!analysis.IsSupported) throw new NotSupportedException(analysis.Reason);
+        token.ThrowIfCancellationRequested();
+        var times = new float[analysis.KeyCount];
+        var values = new float[checked(analysis.KeyCount * 4)];
+        var output = Traverse(curve, times, values, token);
+        if (output.Count != analysis.KeyCount)
+            throw new InvalidDataException("Quaternion curve admission and emission produced different key counts.");
+        return (SceneInterpolation.Linear, times, values);
+    }
+
     /// <summary>Walks immutable source spans with one common admission/publication implementation.</summary>
     private static ModelGltfQuaternionSplineOutput Traverse(SceneBSplineCurve curve, float[]? times,
         float[]? values, CancellationToken token)
@@ -63,28 +98,73 @@ internal static class ModelGltfQuaternionSpline
         ModelGltfSplineTimeline.RequireDomain(curve);
         if (curve.ComponentCount != 4)
             throw new NotSupportedException("Quaternion spline conversion requires four source components.");
+        if (curve.Degree != 0) return Traverse(new ModelGltfBSplineQuaternionCurve(curve), times, values, token);
         var output = new ModelGltfQuaternionSplineOutput(times, values);
-        if (curve.Degree == 0) { Step(curve, output, token); return output; }
+        Step(curve, output, token);
+        return output;
+    }
 
-        var spanCount = curve.ControlPointCount - curve.Degree;
+    /// <summary>Proves global reference speed and conditioning before counting or emitting adaptive keys.</summary>
+    /// <param name="curve">Continuous reference spans with a global runtime-rounding allowance.</param>
+    /// <param name="times">Optional exactly sized publication storage; null performs admission only.</param>
+    /// <param name="values">Optional exactly sized XYZW publication storage.</param>
+    /// <param name="token">Cancels both proof passes and publication.</param>
+    /// <returns>The counted or emitted keys and their maximum outward-rounded angular certificate.</returns>
+    private static ModelGltfQuaternionSplineOutput Traverse(IModelGltfQuaternionCurve curve, float[]? times,
+        float[]? values, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(curve);
+        if (curve.SpanCount <= 0 || curve.SpanCount >= MaximumKeys)
+            throw new NotSupportedException("Quaternion reference spans exceed the supported key-count domain.");
+        if (!float.IsFinite(curve.StartSeconds) || !float.IsFinite(curve.StopSeconds) ||
+            curve.StartSeconds < 0 || !(curve.StopSeconds > curve.StartSeconds))
+            throw new NotSupportedException("Quaternion conversion requires a finite increasing nonnegative timeline.");
+        if (!double.IsFinite(curve.SourceRoundingRadius) || curve.SourceRoundingRadius < 0 ||
+            !double.IsFinite(curve.NormalizedRoundingErrorRadians) || curve.NormalizedRoundingErrorRadians < 0)
+            throw new NotSupportedException("Quaternion source-rounding allowances must be finite and nonnegative.");
+        var output = new ModelGltfQuaternionSplineOutput(times, values);
+        var spanCount = curve.SpanCount;
         Span<Bound> controls = stackalloc Bound[16];
         var maximumSpeed = 0d;
+        var minimumNorm = double.PositiveInfinity;
         var certificateNodes = 0;
         for (var span = 0; span < spanCount; span++)
         {
-            ReadControls(curve, span, controls, token);
+            token.ThrowIfCancellationRequested();
+            curve.ReadControls(span, controls, token);
             var floor = NormFloor(controls);
-            maximumSpeed = Math.Max(maximumSpeed, Speed(controls, Boundary(curve, span, spanCount),
-                Boundary(curve, span + 1, spanCount), floor, 0, ref certificateNodes, token));
+            maximumSpeed = Math.Max(maximumSpeed, Speed(controls, curve.Boundary(span),
+                curve.Boundary(span + 1), floor, 0, ref minimumNorm, ref certificateNodes, token));
         }
+        var sourceError = SourceError(curve.SourceRoundingRadius, curve.NormalizedRoundingErrorRadians, minimumNorm);
         for (var span = 0; span < spanCount; span++)
         {
-            ReadControls(curve, span, controls, token);
+            token.ThrowIfCancellationRequested();
+            curve.ReadControls(span, controls, token);
             if (span == 0) output.Add(curve.StartSeconds, RoundQuaternion(controls[..4]));
-            EmitSpan(controls, Boundary(curve, span, spanCount), Boundary(curve, span + 1, spanCount),
-                maximumSpeed, NormFloor(controls), 0, output, ref certificateNodes, token);
+            EmitSpan(controls, curve.Boundary(span), curve.Boundary(span + 1),
+                maximumSpeed, sourceError, NormFloor(controls), 0, output, ref certificateNodes, token);
         }
         return output;
+    }
+
+    /// <summary>Bounds runtime direction error independently from the continuous reference and its angular speed.</summary>
+    /// <param name="radius">Global raw-component Euclidean rounding radius, retained unchanged under subdivision.</param>
+    /// <param name="normalizationError">Global additional normalization direction error in SO(3) radians.</param>
+    /// <param name="minimumNorm">The smallest proved reference norm over all covering proof leaves.</param>
+    /// <returns>An outward-rounded allowance valid even when rounded key times enter neighboring source spans.</returns>
+    /// <exception cref="NotSupportedException">Rounding reaches a possible zero quaternion or exhausts the angular budget.</exception>
+    private static double SourceError(double radius, double normalizationError, double minimumNorm)
+    {
+        if (radius == 0 && normalizationError == 0) return 0;
+        if (!(minimumNorm > radius))
+            throw new NotSupportedException("Quaternion source rounding reaches an unproved or zero norm.");
+        var error = Bound.Exact(normalizationError);
+        if (radius != 0)
+            error += Bound.Exact(2) * Bound.Exact(radius) / (Bound.Exact(minimumNorm) - Bound.Exact(radius));
+        RequireError(error.High);
+        return error.High;
     }
 
     /// <summary>Preserves every degree-zero discontinuity at an exactly representable source time.</summary>
@@ -97,7 +177,7 @@ internal static class ModelGltfQuaternionSpline
         var count = curve.ControlPointCount;
         for (var span = 0; span < count; span++)
         {
-            ReadControls(curve, span, controls, token);
+            ModelGltfBSplineQuaternionCurve.ReadControls(curve, span, controls, token);
             var time = ModelGltfSplineTimeline.Time(curve, span, count);
             if (!ModelGltfSplineTimeline.IsExact(curve, time, span, count))
                 throw new NotSupportedException("A degree-zero quaternion discontinuity is not an exact Float32 key time.");
@@ -115,24 +195,6 @@ internal static class ModelGltfQuaternionSpline
         output.Add(curve.StopSeconds, output.LastValue);
     }
 
-    /// <summary>Derives certified exact-real Bézier control enclosures from the existing source kernel.</summary>
-    private static void ReadControls(SceneBSplineCurve curve, int span, Span<Bound> destination, CancellationToken token)
-    {
-        Span<double> centers = stackalloc double[16];
-        Span<double> errors = stackalloc double[16];
-        SceneBSplineSegments.GetCubicBezierSpan(curve, span, centers, errors, token);
-        for (var i = 0; i < 16; i++) destination[i] = Bound.Around(centers[i], errors[i]);
-    }
-
-    /// <summary>Encloses a rational knot directly from exact Float32 endpoints, without accumulated time steps.</summary>
-    private static Bound Boundary(SceneBSplineCurve curve, int index, int count)
-    {
-        if (index == 0) return Bound.Exact(curve.StartSeconds);
-        if (index == count) return Bound.Exact(curve.StopSeconds);
-        return (Bound.Exact(curve.StartSeconds) * Bound.Exact(count - index)
-            + Bound.Exact(curve.StopSeconds) * Bound.Exact(index)) / Bound.Exact(count);
-    }
-
     /// <summary>Sets a scale-relative lower-norm admission floor that remains fixed while subdividing a source span.</summary>
     private static double NormFloor(ReadOnlySpan<Bound> controls)
     {
@@ -143,12 +205,21 @@ internal static class ModelGltfQuaternionSpline
         return (Bound.Exact(scale) * Bound.Exact(RelativeNormFloor)).High;
     }
 
-    /// <summary>Bounds global source angular speed using Bernstein derivative controls and positive projection norms.</summary>
-    /// <remarks>The source is continuous for positive degree. The maximum of these covering local bounds
-    /// therefore also bounds motion across source knots and into endpoint holds. This closes Float32 key-time
+    /// <summary>Bounds reference angular speed and retains the minimum norm over covering proof leaves.</summary>
+    /// <remarks>The exact reference is continuous; runtime rounding is a separate allowance, never a speed term.
+    /// The maximum of these covering local bounds also bounds motion across source knots and into endpoint holds. This closes Float32 key-time
     /// displacement even when a rounded output interval extends into a neighboring source span.</remarks>
+    /// <param name="controls">Sixteen exact-real component enclosures for the current reference span.</param>
+    /// <param name="start">Enclosure of its exact starting time.</param>
+    /// <param name="stop">Enclosure of its exact stopping time.</param>
+    /// <param name="floor">Fixed scale-relative conditioning threshold for the original span.</param>
+    /// <param name="depth">Current depth within the bounded subdivision tree.</param>
+    /// <param name="minimumNorm">Accumulates the smallest proved norm over all covering leaves, including other source spans.</param>
+    /// <param name="certificateNodes">Shared proof-work count across admission and key emission.</param>
+    /// <param name="token">Cancels each proof node.</param>
+    /// <returns>A conservative angular speed bound for the complete supplied reference span.</returns>
     private static double Speed(ReadOnlySpan<Bound> controls, Bound start, Bound stop, double floor,
-        int depth, ref int certificateNodes, CancellationToken token)
+        int depth, ref double minimumNorm, ref int certificateNodes, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         AdmitNode(ref certificateNodes);
@@ -160,6 +231,7 @@ internal static class ModelGltfQuaternionSpline
         var minimum = ProjectionMinimum(controls, reference);
         if (minimum > floor)
         {
+            minimumNorm = Math.Min(minimumNorm, minimum);
             Span<Bound> derivative = stackalloc Bound[4];
             var largest = 0d;
             for (var i = 0; i < 3; i++)
@@ -175,12 +247,22 @@ internal static class ModelGltfQuaternionSpline
         Span<Bound> left = stackalloc Bound[16]; Span<Bound> right = stackalloc Bound[16];
         Split(controls, left, right);
         var middle = (start + stop) / Bound.Exact(2);
-        return Math.Max(Speed(left, start, middle, floor, depth + 1, ref certificateNodes, token),
-            Speed(right, middle, stop, floor, depth + 1, ref certificateNodes, token));
+        return Math.Max(Speed(left, start, middle, floor, depth + 1, ref minimumNorm, ref certificateNodes, token),
+            Speed(right, middle, stop, floor, depth + 1, ref minimumNorm, ref certificateNodes, token));
     }
 
     /// <summary>Accepts one continuously certified interval or subdivides its exact-real polynomial enclosure.</summary>
-    private static void EmitSpan(ReadOnlySpan<Bound> controls, Bound start, Bound stop, double maximumSpeed,
+    /// <param name="controls">The current reference span's sixteen component enclosures.</param>
+    /// <param name="start">Its exact starting-time enclosure.</param>
+    /// <param name="stop">Its exact stopping-time enclosure.</param>
+    /// <param name="maximumSpeed">Global reference angular speed covering rounded boundary displacement.</param>
+    /// <param name="sourceError">Global runtime rounding direction allowance, unchanged by subdivision.</param>
+    /// <param name="floor">Fixed original-span conditioning threshold.</param>
+    /// <param name="depth">Current depth within the bounded subdivision tree.</param>
+    /// <param name="output">Common counting or unpublished emission sink.</param>
+    /// <param name="certificateNodes">Shared total proof-work budget.</param>
+    /// <param name="token">Cancels each proof node and output step.</param>
+    private static void EmitSpan(ReadOnlySpan<Bound> controls, Bound start, Bound stop, double maximumSpeed, double sourceError,
         double floor, int depth, ModelGltfQuaternionSplineOutput output, ref int certificateNodes, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -195,6 +277,7 @@ internal static class ModelGltfQuaternionSpline
         var temporalError = (Bound.Exact(maximumSpeed) * Bound.Exact(displacement)).High;
         var angularError = GeometryError(controls, output.LastValue, endpoint, floor);
         var total = (Bound.Exact(angularError) + Bound.Exact(temporalError)).High;
+        if (sourceError != 0) total = (Bound.Exact(total) + Bound.Exact(sourceError)).High;
         if (double.IsFinite(total) && total <= AllowedRadians)
         {
             output.MaximumErrorRadians = Math.Max(output.MaximumErrorRadians, total);
@@ -205,8 +288,8 @@ internal static class ModelGltfQuaternionSpline
         Span<Bound> left = stackalloc Bound[16]; Span<Bound> right = stackalloc Bound[16];
         Split(controls, left, right);
         var middle = (start + stop) / Bound.Exact(2);
-        EmitSpan(left, start, middle, maximumSpeed, floor, depth + 1, output, ref certificateNodes, token);
-        EmitSpan(right, middle, stop, maximumSpeed, floor, depth + 1, output, ref certificateNodes, token);
+        EmitSpan(left, start, middle, maximumSpeed, sourceError, floor, depth + 1, output, ref certificateNodes, token);
+        EmitSpan(right, middle, stop, maximumSpeed, sourceError, floor, depth + 1, output, ref certificateNodes, token);
     }
 
     /// <summary>Bounds source normalization against shortest-path slerp for every parameter in one interval.</summary>

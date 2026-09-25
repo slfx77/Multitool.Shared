@@ -27,7 +27,27 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current Shared source — SA12 rotation sampling and guarded export.**
+**Active implementation — bounded SA12 GLB conversion.** Core now derives analytic
+Gamebryo segment controls from the sampler's shared coefficient. Media adapts the
+existing quaternion certificate for continuous references with a separate source
+rounding allowance, then emits bounded LINEAR rotation keys or single-key STEP
+holds. The same aggregate key budget applies to splines and Gamebryo curves.
+Original signs, intervals, source arrays and metadata remain; unsafe curves and
+unresolved clocks refuse. Focused Core and actual GLB tests are being prepared;
+this source is not yet a verified conversion checkpoint.
+
+Active files: Core `SceneGamebryoRotation` / `SceneGamebryoSegments`; Media
+`IModelGltfQuaternionCurve`, B-spline/Gamebryo adapters, `ModelGltfQuaternionSpline`,
+`ModelGltfGamebryoRotation`, `ModelGltfTransformChannels`, `ModelGltfSplineBudget`;
+Core segment and Media curve/writer tests. The arithmetic assumptions and narrow
+B-spline runtime-rounding follow-up are in
+[rotation contracts and limits](docs/scene-gamebryo-rotation.md). Bethesda's clock,
+Blender, reader files and pin remain peer-owned. AWE remains **79b58df**, pinned
+**c35bceb**; this portable export change does not move any consumer.
+
+The sampler/playback records below retain their historical source scope.
+
+**Verified prior Shared source — SA12 rotation sampling and guarded export.**
 Canonical Shared **c5cbab58939288070681c6359ad5722f72e32819** (runtime
 **98a3c4d**, implementation **e00e4cc**) adds
 `SceneInterpolation.GamebryoCounterWarpedNlerp`. Existing transform validation

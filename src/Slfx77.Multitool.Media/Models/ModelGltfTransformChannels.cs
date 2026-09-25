@@ -13,7 +13,8 @@ internal static class ModelGltfTransformChannels
     /// <param name="track">The original source channel.</param>
     /// <returns>Whether its explicit state or static data differs from the legacy keyed contract.</returns>
     internal static bool HasMetadata(SceneTransformTrack track) =>
-        track.State != SceneAnimationChannelState.Keyed || track.StaticValue is not null || track.Spline is not null || ModelGltfSourceCurves.IsSource(track.Interpolation);
+        track.State != SceneAnimationChannelState.Keyed || track.StaticValue is not null || track.Spline is not null ||
+        ModelGltfSourceCurves.IsSource(track.Interpolation) || track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp;
 
     /// <summary>Identifies clips with source channel declarations to preserve independently of playable output.</summary>
     /// <param name="clip">The source clip with original transform-track order.</param>
@@ -72,6 +73,13 @@ internal static class ModelGltfTransformChannels
     {
         var target = new SceneElementRef(SceneElementKind.Animation, clipIndex);
         var prefix = "animation/transform-tracks/" + trackIndex.ToString(CultureInfo.InvariantCulture);
+        if (track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp)
+        {
+            const string reason = "Gamebryo counter-warped rotation requires bounded GLB timeline lowering; ordinary LINEAR Slerp or STEP would change the declared curve.";
+            limitations.Add(reason);
+            yield return new(target, prefix + "/interpolation", ModelFidelityOutcome.Unsupported,
+                "animation.gamebryo-rotation-unrepresentable", reason);
+        }
         if (track.State == SceneAnimationChannelState.NotDriven)
             yield return new(target, prefix + "/state", ModelFidelityOutcome.Metadata, "animation.not-driven-metadata",
                 "The explicit NotDriven state, original interpolation and target/property remain in root metadata. No playback channel is emitted, so the authored base component remains active.");
@@ -98,6 +106,8 @@ internal static class ModelGltfTransformChannels
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
+            if (track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp)
+                throw new NotSupportedException("Gamebryo counter-warped rotation requires explicit bounded GLB lowering.");
             if (track.Clock is not null)
                 throw new NotSupportedException("Declared transform clocks require explicit GLB timeline lowering.");
             if (track.State == SceneAnimationChannelState.NotDriven) continue;

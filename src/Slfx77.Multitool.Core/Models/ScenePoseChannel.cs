@@ -135,7 +135,7 @@ internal static class ScenePoseChannel
         }
     }
 
-    /// <summary>Uses shortest-path spherical linear interpolation for ordinary linear keys and normalizes other sampled source components.</summary>
+    /// <summary>Uses the declared quaternion interpolation, retaining Gamebryo signs and ordinary linear shortest-path Slerp.</summary>
     /// <param name="track">A validated four-component rotation channel.</param>
     /// <param name="seconds">Finite absolute sample time.</param>
     /// <param name="cancellationToken">Cancellation observed while sampling.</param>
@@ -143,15 +143,24 @@ internal static class ScenePoseChannel
     /// <exception cref="ArithmeticException">The sampled quaternion is zero or non-finite.</exception>
     internal static Quaternion SampleRotation(SceneTransformTrack track, float seconds, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var upper = UpperBound(track.Times, seconds);
         Quaternion result;
-        if (track.State == SceneAnimationChannelState.Keyed && track.Interpolation == SceneInterpolation.Linear &&
+        if (track.State == SceneAnimationChannelState.Keyed &&
+            (track.Interpolation is SceneInterpolation.Linear or SceneInterpolation.GamebryoCounterWarpedNlerp) &&
             upper > 0 && upper < track.Times.Count)
         {
             var lower = upper - 1;
             var amount = (float)(((double)seconds - track.Times[lower]) / ((double)track.Times[upper] - track.Times[lower]));
-            result = Quaternion.Slerp(ReadRotation(track.Values, lower * 4), ReadRotation(track.Values, upper * 4), amount);
+            var first = ReadRotation(track.Values, lower * 4);
+            var second = ReadRotation(track.Values, upper * 4);
+            result = track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp
+                ? SceneGamebryoRotation.InterpolateComponents(first, second, amount)
+                : Quaternion.Slerp(first, second, amount);
         }
+        else if (track.State == SceneAnimationChannelState.Keyed &&
+            track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp)
+            result = ReadRotation(track.Values, Math.Max(0, upper - 1) * 4);
         else
         {
             Span<float> vector = stackalloc float[4];
@@ -161,6 +170,7 @@ internal static class ScenePoseChannel
         var length = Math.Sqrt((double)result.X * result.X + (double)result.Y * result.Y +
             (double)result.Z * result.Z + (double)result.W * result.W);
         if (!double.IsFinite(length) || length == 0) throw new ArithmeticException("Animation sampling produced an undefined rotation.");
+        cancellationToken.ThrowIfCancellationRequested();
         return new Quaternion((float)(result.X / length), (float)(result.Y / length), (float)(result.Z / length), (float)(result.W / length));
     }
 

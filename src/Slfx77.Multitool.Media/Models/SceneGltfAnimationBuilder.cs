@@ -83,6 +83,8 @@ internal static class SceneGltfAnimationBuilder
     private static void AddTransform(Animation animation, Node node, SceneTransformTrack track,
         CancellationToken cancellationToken)
     {
+        if (track.Interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline))
+            throw new NotSupportedException("Source transform interpolation must be lowered explicitly before creating a glTF channel.");
         var cubic = track.Interpolation == SceneInterpolation.CubicSpline;
         if (track.Property == SceneTransformProperty.Rotation)
         {

@@ -16,6 +16,9 @@ internal static class SceneTransformChannelValidation
         cancellationToken.ThrowIfCancellationRequested();
         if (!Enum.IsDefined(track.State)) Fail("Unknown animation channel state.");
         if (!Enum.IsDefined(track.Interpolation)) Fail("Unsupported transform interpolation.");
+        if (track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp &&
+            (track.Property != SceneTransformProperty.Rotation || track.State != SceneAnimationChannelState.Keyed))
+            Fail("Gamebryo counter-warped interpolation requires a keyed quaternion rotation channel.");
         var width = track.Property == SceneTransformProperty.Rotation ? 4 : 3;
         if (track.StaticValue is { } value) ValidateStatic(value, width);
         if (track.State != SceneAnimationChannelState.Keyed)
@@ -40,7 +43,10 @@ internal static class SceneTransformChannelValidation
             return;
         }
         if (track.Spline is not null) Fail("Only keyed B-spline interpolation can carry B-spline controls.");
-        SceneAnimationValidation.ValidateValues(track.Times, track.Values, width, track.Interpolation,
+        // Its ordinary key-major layout is shared with linear keys, but its quaternion sampling policy is not.
+        var componentLayout = track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp
+            ? SceneInterpolation.Linear : track.Interpolation;
+        SceneAnimationValidation.ValidateValues(track.Times, track.Values, width, componentLayout,
             allowSignedTimes, cancellationToken);
         if (track.Property == SceneTransformProperty.Rotation)
             SceneAnimationValidation.ValidateRotations(track, cancellationToken);

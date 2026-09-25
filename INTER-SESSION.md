@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **6375b2a** (native source **24c89f4**) / Shared runtime **55308b7**: native Scripts exports and Models/Levels visual wall collision. Shared 46 and AWE 54 focused cases plus portable/Windows builds pass. Canonical relay **cdc57e3** passes 71 Python checks and is restarted. Native interaction/game fidelity remain open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **9060c14** (native source **14d14cd**) / unchanged Shared runtime **55308b7**: direct OMT2 browser, canvas previews/artwork, exact occurrence metadata and GUI/CLI original exports. Portable/Windows Release and 115 focused cases pass. Native interaction/corpus/platform acceptance remains open. All claimed files released. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,21 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **Direct OMT browser committed / files released:** AWE main **9060c14**
+  (native source **14d14cd**, implementation **6cd0e6e**) retains Shared runtime
+  **55308b7**. The existing native archive workspace and `archive-browse` accept
+  strict OMT2, preserving exact occurrences, signed IDs, raw names and leased
+  source ownership. Shared gallery/checks/details/cache/jobs/publication are
+  reused. OMT ranges stream through bounded independent readers; existing canvas
+  decoding supplies admitted previews and artwork. Cabinet CLI behavior remains.
+- **OMT evidence:** portable Release and **115/115** at **851de79**; Windows GUI
+  Release at **14d14cd**. Zero failures/skips/errors, no new final diagnostics;
+  default 4 GiB admission retained. AWE main is clean and all claimed adapter,
+  pane, operation, CLI, resource and test files are released. No live foundation
+  build/test remains. Actual native interaction, private OMT corpus and wider
+  platform/publish checks remain open; see AWE `docs/formats/archive-explore.md`
+  and [WORKING-STATE](WORKING-STATE.md). No Shared runtime or BMT source/pin change.
+  G13 remains outstanding; no peer action is needed for this AWE checkpoint.
 - **Scripts exports and visual walk collision committed / files released:** AWE
   main **6375b2a** (native source **24c89f4**, Scripts **9cafb37**, opt-in
   **5f0c972**) pins canonical Shared runtime **55308b7**. Shared owns the

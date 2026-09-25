@@ -27,22 +27,51 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **6375b2a** (final native source **24c89f4**, Scripts implementation
-**9cafb37**, collision adoption **5f0c972**) pins canonical Shared runtime
-**55308b70719dde5924cc7bd8e3da2ceb8e0207bd**. Canonical Shared **cdc57e3** also
-repairs mailbox executable discovery and error retention; that tooling change
-requires no application adoption. Main AWE is clean, claimed source files are
-released, and no foundation build/test remains live. BMT files/pins are untouched.
-The full program is incomplete.
+AWE main **9060c14** (final native source **14d14cd**, implementation **6cd0e6e**)
+pins unchanged Shared runtime **55308b70719dde5924cc7bd8e3da2ceb8e0207bd**.
+Direct OMT browsing uses the existing native archive workspace, checks, previews,
+cache and GUI/CLI original-export jobs. Shared runtime and BMT files/pins are
+unchanged. AWE main is clean; all claimed files are released, and no foundation
+build/test remains live. The full completion program remains incomplete.
 
-**Verified:** Shared Core Release and **46/46** geometry/camera cases at
-**55308b7**; AWE portable Release and **54/54** affected operation/CLI cases at
-**56d107c**; Windows GUI Release at **24c89f4**. Zero failures/skips/errors, no new
-final source diagnostics. Existing warning counts: Core 44, AWE portable 25,
-Windows GUI 13; NuGet vulnerability data was unavailable. Locked restore,
-isolated one-node builds and default 4 GiB admission remain.
+**Verified:** portable Release and **115/115** affected archive/CLI cases at
+**851de79**; Windows GUI Release at **14d14cd**. Zero failures/skips/errors,
+with the existing 25 portable and 13 Windows warnings and no new final diagnostic.
+Locked restore, isolated one-node builds and default 4 GiB admission remain.
 
-## Current AWE increment: Scripts exports and visual walk collision
+## Current AWE increment: direct OMT archive browsing
+
+- The native source picker and `archive-browse` CLI accept strict OMT revision 2.
+  AWE supplies the format adapter to the same Shared-backed gallery/filter/check,
+  details, thumbnail and job presentation used by cabinets. There is one common
+  archive preview/export path, without an OMT-specific duplicate pane.
+- Original directory occurrences, signed IDs, raw/empty names and source leases
+  stay distinct from safe export names. OMT ranges own independent file handles
+  and bounded reads. Existing OmCv/OmMC decoding provides admitted image previews
+  and cached artwork, with header allocation checks before decoding.
+- **Files released:** AWE `Core/Browsing` archive adapters/helpers,
+  `Core/Formats/Canvas/ArchiveCanvasAdmission`, archive preview/export operations,
+  `ArchiveTab`/gallery/thumbnail adapters, source picker/resources, archive details,
+  CLI and focused tests. Source and documentation are in AWE's main checkout.
+
+**Evidence:** canonical `TestOutput/archive-waveform-20260914/` receipts
+`OmtBrowserAwtBuild03`, `OmtBrowserAwtTests02`, `OmtBrowserWindowsBuild02`.
+Earlier receipts retain the corrected test-helper mismatch, analyzer diagnostics
+and incorrectly encoded palette fixture; production canvas limits were retained.
+Details and exact bounds: AWE `docs/formats/archive-explore.md`.
+
+**Next acceptance:** actual native OMT opening, filters/checks, image/audio
+preview and export interaction, private-corpus OMT checks and wider platform/
+publish gates. Native desktop interaction is unavailable here. Other M1-M6 and
+TB1-TB6 requirements remain open, including the recorded G13 animation vocabulary.
+No public push or release.
+
+## Previous AWE increment: Scripts exports and visual walk collision
+
+Prior verification remains Shared Core Release/46 cases at **55308b7**, AWE
+portable Release/54 cases at **56d107c**, and Windows GUI Release at **24c89f4**,
+with zero failures/skips/errors and no new final diagnostics at those sources.
+
 
 - Shared owns the continuous wall sweep and sliding over the current posed
   geometry, explicit body dimensions and slope-filtered ground support. It

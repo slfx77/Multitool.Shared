@@ -15,7 +15,18 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **6375b2a** (native source **24c89f4**)
+**Current AWE implementation:** main **9060c14** (native source `14d14cd`, implementation `6cd0e6e`)
+retains Shared **55308b7** and opens direct OMT 2 in the existing native archive
+workspace. Original occurrence identities, signed IDs and raw names survive the
+shared gallery/filter/check/details presentation and GUI/CLI original-export
+jobs. Existing canvas decoding supplies bounded previews and cached artwork;
+OMT source reads use independent bounded streams. Portable Release and 115/115
+focused cases pass at `851de79`; Windows GUI Release passes at `14d14cd`, with
+no new final diagnostics. Actual native interaction,
+private OMT corpus acceptance and wider platform/publish gates remain open.
+See AWE `docs/formats/archive-explore.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE implementation:** main **6375b2a** (native source **24c89f4**)
 pins Shared runtime **55308b7**. Shared owns continuous visual wall sweeps and
 sliding; AWE Models/Levels opt in. Native Scripts adds text/JSON, streamed merged
 TSV and uniquely matched voice export through Shared jobs, with captured-source

@@ -16,6 +16,17 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+AWE **9060c14** (native source **14d14cd**) reuses unchanged Shared **55308b7** browsing, gallery/checks,
+structured details, thumbnail cache, jobs and original-byte publication for
+direct OMT 2 archives. AWE owns format admission, exact directory occurrences,
+streaming ranges and canvas decoding. Existing cabinet adapters share the same
+presentation and export implementation rather than gaining a second OMT pane.
+Implementation and consumer integration are present; portable Release and 115/115
+focused cases pass at **851de79**, and Windows GUI Release passes at **14d14cd**,
+with no new final diagnostics. Actual native interaction and
+broader platform/corpus/publish acceptance remain open. See AWE
+`docs/formats/archive-explore.md` and [WORKING-STATE](../WORKING-STATE.md).
+
 Shared **55308b7** owns continuous visual wall collision over the existing
 posed-scene query, explicit body dimensions and slope-filtered floor support.
 AWE **6375b2a** (native source **24c89f4**) adopts it for Models/Levels and reuses

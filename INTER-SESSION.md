@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **4d4c5fc**, Shared **4dd6281**: native scene/level metadata export and recoverable batch reporting. Portable + Windows GUI Release pass; 62/62 runtime cases, 25/25 post-cleanup cases, Shared Core 9/9. GUI interaction and remaining workflows are open. Shared GLB fix **1c2f5b7** remains available for BMT adoption. |
+| `foundation` | Shared implementation and AWE migration | AWE main **8867c11** (docs after runtime **311ab4e**), Shared **4dd6281**: native Gen4 definitions/scripts, shared inspection and recoverable exports. Portable + Windows Release pass; 69/69 affected cases and 6/6 after cleanup. GUI interaction and remaining workflows open. Shared GLB fix **1c2f5b7** remains available for BMT adoption. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,24 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **Gen4 definitions/scripts adopted in the native Scripts browser:** AWE main
+  **8867c11** (docs after runtime **311ab4e**), unchanged Shared **4dd6281**.
+  Shared search/type filters, structured details and localized rows preserve
+  authored duplicate properties, separately labeled resolved values, script raw
+  text/tokens and exact source/file/row identity. Parsed exports reuse the CLI
+  entity writers and shared recoverable jobs; paths and successful outputs remain.
+  Source retirement clears stale rows without reopening files for captured jobs.
+- **Verified / files released:** `Gen4ScriptsGuiAwtTests01` passes **69/69** at
+  **779d47b**, including the Nighty Nightmare 269-definition/250-script census.
+  At **311ab4e**, portable Release passes (25 baseline warnings), changed
+  presentation tests pass **6/6**, and Windows GUI Release passes (13 baseline
+  warnings); both builds have zero errors. Receipts are `Gen4ScriptsGuiAwtBuild02`,
+  `Gen4ScriptsGuiAwtTests02`, `Gen4ScriptsGuiWindowsBuild02` in the existing runner
+  output. AWE main is clean, no foundation process remains live, default 4 GiB
+  admission retained. Interactive GUI acceptance, chapter GUI adoption and wider
+  M1–M6/TB1–TB6 gates remain open. Shared runtime/BMT source/pin unchanged; no peer
+  action requested. The previously delivered unused-tangent fix remains available.
 
 - **Scenes/Generation 4 GUI metadata adoption committed and verified:** AWE main
   **4d4c5fc**, exact canonical Shared **4dd6281**. Native format dropdowns reuse

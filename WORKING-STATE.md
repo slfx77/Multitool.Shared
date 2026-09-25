@@ -27,18 +27,59 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **4d4c5fc94c2b063cec3df3357c653160ea1d6171** pins canonical Shared
-**4dd62811eb24f2bb6425625b4f8d6a1daa2e7301**. Scenes and Generation 4 now offer
-PNG, decoded text and JSON in their existing native export panels. Portable and
-Windows GUI Release builds pass. Shared Core passes Release and **9/9** focused
-cases; AWE passes **62/62** affected operation/CLI cases at runtime **a451b8d**,
-then **25/25** affected cases after test-only cleanup at current main.
+AWE main **8867c1133d5c9599e1ba16f57f54d4cbe79e3e61** (documentation only
+after verified runtime **311ab4ee1d07186538441f4778f4269db2affccc**) pins Shared
+**4dd62811eb24f2bb6425625b4f8d6a1daa2e7301**. Generation-4 definitions and
+recognized scripts now use the existing native Scripts browser, shared filters,
+structured details and export jobs. Windows GUI Release passes with 13 baseline
+warnings and zero errors. Portable Release passes with 25 baseline warnings and
+zero errors. Runtime **779d47b** passes 69/69 affected cases; the six affected
+presentation cases pass again at **311ab4e** after diagnostic cleanup.
 
-Default 4 GiB admission retained. AWE main is clean and no foundation process
-remains live. GUI interaction, published binaries and all remaining M1–M6/TB1–TB6
-acceptance remain open. Other application source, staging and pins are untouched.
+Default 4 GiB admission retained. AWE main is clean; no foundation build or test
+process remains live. Interactive GUI acceptance, published binaries
+and the remaining M1–M6/TB1–TB6 gates remain open. Shared runtime and other
+application source, staging and pins are unchanged.
 
-## Current AWE increment: native scene and level metadata exports
+## Current AWE increment: native definitions and scripts
+
+The existing streamed readers supply every `.def` and recognized nonempty script
+in stable source-path order. Prose and empty `.txt` files keep their existing
+classification. Definitions show authored duplicate rows and separately labeled,
+case-insensitive last-assignment resolution; scripts preserve raw text, tokens,
+labels and parsed-row indices without inventing physical line numbers or links.
+File and row search use shared native controls, with localized type filters and
+retained selection. Source retirement clears stale rows and disables new exports.
+
+Selected/all actions capture parsed inputs and original relative paths before
+picking an output folder. They delegate to the existing entity serializers,
+retaining `.def.txt` and `.script.txt` suffixes to distinguish same-stem inputs.
+Parsed exports can finish after source replacement without reopening retired
+files. Shared recoverable jobs report each failed path and preserve successful
+outputs. Discovery read failures remain visible in a native expandable panel.
+No new Shared implementation or consumer pin was needed.
+
+**Files:** AWE `ScriptBrowserCatalog`, `Gen4Text{Source,Failure,Presentation}`,
+`ScriptExport{Request,Operation}`, `ScriptsTab*`, two Gen4 row adapters, localized
+captions and three focused test files. Shared's existing browse/detail controls,
+source identities, localization and typed operation presenter are reused.
+
+**Evidence:** `Gen4ScriptsGuiAwtBuild01` passes at **779d47b** (27 warnings,
+including two new diagnostics since repaired); `Gen4ScriptsGuiAwtTests01` passes
+**69/69**, zero skips. This includes 269 definitions, 250 recognized scripts and
+4,387 authored properties from the existing Nighty Nightmare corpus; exact output
+bytes, duplicate names/keys, source-handle release, cancellation, partial failure,
+source identities and pseudo-localization also pass. `Gen4ScriptsGuiWindowsBuild02`
+passes at current **311ab4e**, 13 baseline warnings, zero errors. The first Windows
+attempt identified a missing typed-presenter success callback, now supplied.
+`Gen4ScriptsGuiAwtBuild02` passes at **311ab4e** with 25 baseline warnings and
+zero errors; `Gen4ScriptsGuiAwtTests02` passes 6/6 changed presentation cases,
+zero skips. AWE **8867c11** changes only the workflow documentation. These are
+compiler/portable checks,
+not interactive keyboard, focus, source replacement or localization acceptance.
+Chapter-index GUI adoption and wider scripts/records work remain open.
+
+## Previous AWE increment: native scene and level metadata exports
 
 The format dropdown defaults to PNG. Metadata uses the same SceneRecord and
 EntityRecord serialization as the CLI, without requiring drawable art or marked

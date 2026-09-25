@@ -15,7 +15,22 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **4d4c5fc**, Shared **4dd6281**, adds native
+**Current AWE implementation:** main **8867c11** (docs after runtime **311ab4e**),
+unchanged Shared **4dd6281**,
+adopts generation-4 definitions and scripts in the existing native Scripts
+browser. It reuses shared search/type filters, structured details, localization
+and recoverable jobs. Authored duplicate properties and resolved values remain
+separate; script rows retain raw text/tokens and exact occurrence identity.
+Selected/all exports delegate to the CLI entity serializers with relative paths
+and distinct `.def.txt`/`.script.txt` names. Captured parsed inputs remain usable
+after source retirement; stale browser rows are cleared. Windows GUI Release
+passes with 13 baseline warnings and zero errors. Runtime **779d47b** passes
+69/69 affected cases, including the existing Nighty Nightmare census. Current
+portable Release passes with 25 baseline warnings and zero errors; six affected
+presentation cases pass after diagnostic cleanup. Interactive acceptance,
+chapter-index GUI adoption and the remaining release gates stay open.
+
+**Previous AWE implementation:** main **4d4c5fc**, Shared **4dd6281**, adds native
 PNG/Text/JSON selection to Scenes and Generation 4. Both reuse the CLI metadata
 serializers and the shared owned job/presenter, with captured source/format,
 retained leases and per-item recoverable failure reporting. Metadata needs neither

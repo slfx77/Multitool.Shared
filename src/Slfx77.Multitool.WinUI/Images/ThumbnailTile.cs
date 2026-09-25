@@ -15,6 +15,8 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     private bool _broken;
     private bool _isRealized;
     private bool _isChecked;
+    private Func<bool>? _readExportCheck;
+    private Action<bool>? _writeExportCheck;
     private ImageSource? _thumbnail;
     private object? _requestIdentity;
     private object? _sessionIdentity;
@@ -41,17 +43,18 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <remarks>Return false when artwork is intentionally unavailable; this is not a decoding failure.</remarks>
     public virtual bool CanRequestThumbnail => true;
     /// <summary>Whether this adapter exposes an export check independently of preview focus.</summary>
-    /// <remarks>Existing image and audio adapters remain unchecked presentations unless they opt in.</remarks>
-    public virtual bool CanCheck => false;
+    /// <remarks>Bind an existing selection owner with <see cref="BindExportCheck"/>, or override this property for a specialized adapter.</remarks>
+    public virtual bool CanCheck => _readExportCheck is not null;
     /// <summary>The adapter's export check, retained when the tile is filtered, recycled or changes layout.</summary>
-    /// <remarks>Override both accessors to forward an existing operation owner's check state; the gallery never selects a preview here.</remarks>
+    /// <remarks>On the owning UI thread, forwards bound state to the existing selection owner; otherwise retains standalone state. The gallery never selects a preview here.</remarks>
     public virtual bool IsChecked
     {
-        get => _isChecked;
+        get => _readExportCheck?.Invoke() ?? _isChecked;
         set
         {
-            if (_isChecked == value) return;
-            _isChecked = value;
+            if (IsChecked == value) return;
+            if (_writeExportCheck is { } write) write(value);
+            else _isChecked = value;
             NotifyCheckStateChanged();
         }
     }
@@ -113,6 +116,36 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     public double ThumbnailHeight { get; private set; }
     /// <summary>Notifies the existing template that visual state changed.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>Binds export checks to an existing selection owner without copying its state or changing preview focus.</summary>
+    /// <param name="read">Reads the exact occurrence's current check state.</param>
+    /// <param name="write">Applies a user check after validating the occurrence and its source generation.</param>
+    /// <exception cref="ArgumentNullException">Either callback is null.</exception>
+    /// <remarks>Call on the owning UI thread. Callbacks run synchronously on that thread and remain retained until replaced or cleared.</remarks>
+    public void BindExportCheck(Func<bool> read, Action<bool> write)
+    {
+        ArgumentNullException.ThrowIfNull(read);
+        ArgumentNullException.ThrowIfNull(write);
+        _readExportCheck = read;
+        _writeExportCheck = write;
+        RefreshMetadata();
+        RefreshExportCheck();
+    }
+
+    /// <summary>Refreshes retained list and thumbnail checks after their existing selection owner changes.</summary>
+    /// <remarks>Call on the owning UI thread. This does not write check state or change artwork, source ownership or preview focus.</remarks>
+    public void RefreshExportCheck() => NotifyCheckStateChanged();
+
+    /// <summary>Releases selection callbacks and clears standalone check state when an occurrence retires.</summary>
+    /// <remarks>Call on the owning UI thread before releasing the selection owner. Later check events cannot invoke the retired callbacks.</remarks>
+    public void ClearExportCheck()
+    {
+        _readExportCheck = null;
+        _writeExportCheck = null;
+        _isChecked = false;
+        RefreshMetadata();
+        RefreshExportCheck();
+    }
 
     /// <summary>Refreshes display-only metadata after a language change without discarding decoded artwork.</summary>
     /// <remarks>Call on the owning UI thread after replacing the adapter's display catalog.</remarks>

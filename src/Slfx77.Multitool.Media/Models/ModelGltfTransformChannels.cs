@@ -11,10 +11,11 @@ internal static class ModelGltfTransformChannels
 {
     /// <summary>Identifies channel state or static-value declarations requiring the source-indexed metadata carrier.</summary>
     /// <param name="track">The original source channel.</param>
-    /// <returns>Whether its explicit state or static data differs from the legacy keyed contract.</returns>
+    /// <returns>Whether its explicit state, static data or clock differs from the legacy keyed contract.</returns>
     internal static bool HasMetadata(SceneTransformTrack track) =>
         track.State != SceneAnimationChannelState.Keyed || track.StaticValue is not null || track.Spline is not null ||
-        ModelGltfSourceCurves.IsSource(track.Interpolation) || track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp;
+        ModelGltfSourceCurves.IsSource(track.Interpolation) || track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp ||
+        track.Clock is not null;
 
     /// <summary>Identifies clips with source channel declarations to preserve independently of playable output.</summary>
     /// <param name="clip">The source clip with original transform-track order.</param>
@@ -62,17 +63,20 @@ internal static class ModelGltfTransformChannels
 
     /// <summary>Reports exact original track identities and refuses unsupported curve conversion before output allocation.</summary>
     /// <param name="track">The structurally validated source transform channel.</param>
+    /// <param name="clocked">Whether a clip or track clock applies, in which case signed source times are retimed by
+    /// <see cref="ModelGltfClockLowering"/> and the curve stages receive a clock-free view.</param>
     /// <param name="clipIndex">Its original clip index.</param>
     /// <param name="trackIndex">Its original transform-track ordinal.</param>
     /// <param name="splineBudget">Shared document-wide derived-key accounting.</param>
     /// <param name="outputFactor">The source-unit and requested output-scale factor for local translation bounds.</param>
     /// <param name="limitations">Receives unsupported source-curve reasons.</param>
     /// <param name="token">Cancels conversion admission between keys and components.</param>
-    internal static IEnumerable<ModelFidelityRow> Plan(SceneTransformTrack track, int clipIndex, int trackIndex,
+    internal static IEnumerable<ModelFidelityRow> Plan(SceneTransformTrack track, bool clocked, int clipIndex, int trackIndex,
         double outputFactor, ModelGltfSplineBudget splineBudget, List<string> limitations, CancellationToken token)
     {
         var target = new SceneElementRef(SceneElementKind.Animation, clipIndex);
         var prefix = "animation/transform-tracks/" + trackIndex.ToString(CultureInfo.InvariantCulture);
+        track = ModelGltfClockLowering.WithoutClock(track);
         if (track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp)
             yield return ModelGltfGamebryoRotation.Plan(track, clipIndex, trackIndex, splineBudget, limitations, token);
         if (track.State == SceneAnimationChannelState.NotDriven)
@@ -88,57 +92,84 @@ internal static class ModelGltfTransformChannels
             yield return ModelGltfSourceCurves.Plan(track.Times, track.Values,
                 track.Property == SceneTransformProperty.Rotation ? 4 : 3, track.Interpolation,
                 track.TbcParameters, track.TbcEndpoints, clipIndex, trackIndex, "transform-tracks", limitations, token);
-        if (track.Spline is not null)
+        if (track.Spline is { StartSeconds: < 0 } && !clocked)
+        {
+            // Validation admits a signed spline domain; only a clock can move it into nonnegative GLB time.
+            const string reason = "A negative spline start requires a clip or track clock; clock-free GLB key times must be nonnegative.";
+            limitations.Add(reason);
+            yield return new(target, prefix + "/spline", ModelFidelityOutcome.Degraded, "animation.bspline-unrepresentable", reason);
+        }
+        else if (track.Spline is not null)
             yield return ModelGltfBSpline.Plan(track, clipIndex, trackIndex, outputFactor, splineBudget, limitations, token);
     }
 
     /// <summary>Emits only admitted playback channels, preserving old payloads when no new declaration requires stripping.</summary>
-    /// <param name="clip">The clock-free source clip admitted by the model writer.</param>
+    /// <param name="clip">The source clip admitted by the model writer, with its clocks classified by <see cref="ModelGltfClockLowering"/>.</param>
     /// <param name="token">Cancels per-channel work.</param>
-    /// <returns>Constant keys, untouched ordinary keys, and no channel for explicit NotDriven state.</returns>
+    /// <returns>Constant keys, untouched ordinary keys, retimed keys under a clip or track clock, and no channel for explicit NotDriven state.</returns>
     internal static IEnumerable<SceneTransformTrack> Lower(SceneAnimation clip, CancellationToken token)
     {
+        (double Seconds, bool Repeats, bool Commensurate)? window =
+            ModelGltfClockLowering.HasClock(clip, token) ? ModelGltfClockLowering.Window(clip, token) : null;
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp)
-            {
-                yield return ModelGltfGamebryoRotation.Lower(track, token);
-                continue;
-            }
-            if (track.Clock is not null)
-                throw new NotSupportedException("Declared transform clocks require explicit GLB timeline lowering.");
             if (track.State == SceneAnimationChannelState.NotDriven) continue;
             if (track.State == SceneAnimationChannelState.Constant)
             {
-                var value = track.StaticValue!;
-                var times = clip.DurationSeconds is > 0 ? new[] { 0f, clip.DurationSeconds.Value } : [0f];
-                var values = new float[value.Count * times.Length];
-                var divisor = 1d;
-                if (track.Property == SceneTransformProperty.Rotation)
-                {
-                    double squared = 0;
-                    foreach (var component in value) squared += (double)component * component;
-                    divisor = Math.Sqrt(squared);
-                }
-                for (var key = 0; key < times.Length; key++)
-                    for (var component = 0; component < value.Count; component++)
-                        values[key * value.Count + component] = (float)(value[component] / divisor);
-                yield return new(track.NodeIndex, track.Property, times, values, SceneInterpolation.Step);
+                yield return Constant(track, clip.DurationSeconds);
+                continue;
             }
-            else if (track.Spline is not null)
-                yield return ModelGltfBSpline.Lower(track, token);
-            else if (ModelGltfSourceCurves.IsSource(track.Interpolation))
-            {
-                var result = ModelGltfSourceCurves.Lower(track.Times, track.Values,
-                    track.Property == SceneTransformProperty.Rotation ? 4 : 3, track.Interpolation,
-                    track.TbcParameters, track.TbcEndpoints, token);
-                yield return new(track.NodeIndex, track.Property, track.Times, result.Values, result.Interpolation);
-            }
-            else if (track.StaticValue is not null)
-                yield return new(track.NodeIndex, track.Property, track.Times, track.Values, track.Interpolation);
-            else yield return track;
+            var lowered = LowerKeyed(ModelGltfClockLowering.WithoutClock(track), token);
+            yield return window is { } timeline && (clip.Clock is not null || track.Clock is not null)
+                ? ModelGltfClockLowering.Retime(lowered, clip, track, timeline, token)
+                : lowered;
         }
+    }
+
+    /// <summary>Lowers one clock-free keyed channel to LINEAR, STEP or CUBICSPLINE keys in its own source time.</summary>
+    /// <param name="track">A keyed channel without a clock; clocks are applied afterwards by <see cref="ModelGltfClockLowering"/>.</param>
+    /// <param name="token">Cancels curve conversion.</param>
+    /// <returns>The original track when nothing needs lowering, otherwise a derived track.</returns>
+    /// <exception cref="NotSupportedException">The track still declares a clock.</exception>
+    internal static SceneTransformTrack LowerKeyed(SceneTransformTrack track, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (track.Clock is not null)
+            throw new NotSupportedException("Declared transform clocks require explicit GLB timeline lowering.");
+        if (track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp) return ModelGltfGamebryoRotation.Lower(track, token);
+        if (track.Spline is not null) return ModelGltfBSpline.Lower(track, token);
+        if (ModelGltfSourceCurves.IsSource(track.Interpolation))
+        {
+            var result = ModelGltfSourceCurves.Lower(track.Times, track.Values,
+                track.Property == SceneTransformProperty.Rotation ? 4 : 3, track.Interpolation,
+                track.TbcParameters, track.TbcEndpoints, token);
+            return new(track.NodeIndex, track.Property, track.Times, result.Values, result.Interpolation);
+        }
+        if (track.StaticValue is not null) return new(track.NodeIndex, track.Property, track.Times, track.Values, track.Interpolation);
+        return track;
+    }
+
+    /// <summary>Turns an exact static component into STEP keys at zero and a positive authored duration.</summary>
+    /// <param name="track">A Constant channel; its clock, if any, has no effect on a value that does not vary.</param>
+    /// <param name="duration">The clip's authored duration, or null.</param>
+    /// <returns>One or two derived STEP keys; rotations are normalized in the derived keys only.</returns>
+    private static SceneTransformTrack Constant(SceneTransformTrack track, float? duration)
+    {
+        var value = track.StaticValue!;
+        var times = duration is > 0 ? new[] { 0f, duration.Value } : [0f];
+        var values = new float[value.Count * times.Length];
+        var divisor = 1d;
+        if (track.Property == SceneTransformProperty.Rotation)
+        {
+            double squared = 0;
+            foreach (var component in value) squared += (double)component * component;
+            divisor = Math.Sqrt(squared);
+        }
+        for (var key = 0; key < times.Length; key++)
+            for (var component = 0; component < value.Count; component++)
+                values[key * value.Count + component] = (float)(value[component] / divisor);
+        return new(track.NodeIndex, track.Property, times, values, SceneInterpolation.Step);
     }
 
     /// <summary>Reserves an upper bound for each retained declaration before its JSON tree is allocated.</summary>
@@ -160,7 +191,7 @@ internal static class ModelGltfTransformChannels
         return bytes;
     }
 
-    /// <summary>Retains explicit source state, interpolation, target and static values without fabricating source keys.</summary>
+    /// <summary>Retains explicit source state, interpolation, target, static values and clock without fabricating source keys.</summary>
     /// <param name="clip">The original clip, whose channel indices precede omission or conversion.</param>
     /// <param name="token">Cancels per-channel and component traversal.</param>
     /// <returns>Only declared state/fallback rows, in original transform-track order.</returns>
@@ -190,6 +221,7 @@ internal static class ModelGltfTransformChannels
             }
             ModelGltfSourceCurves.AppendMetadata(row, track.TbcParameters, track.TbcEndpoints, token);
             if (track.Spline is { } spline) row["spline"] = ModelGltfBSpline.Descriptor(spline);
+            if (track.Clock is { } clock) row["clock"] = ModelGltfClockLowering.Descriptor(clock);
             result.Add(row);
         }
         return result;

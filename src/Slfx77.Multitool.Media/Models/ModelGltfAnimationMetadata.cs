@@ -6,13 +6,13 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Admits declared animation clocks explicitly and carries nonvisual timing and text events by original clip index.</summary>
+/// <summary>Admits declared animation clocks explicitly and carries clocks, nonvisual timing and text events by original clip index.</summary>
 internal static class ModelGltfAnimationMetadata
 {
     /// <summary>The versioned root carrier for source animation timing and ordered text events.</summary>
     internal const string ExtrasName = "multitoolAnimationMetadata";
 
-    /// <summary>Reports each unsupported clock and each exactly retained nonvisual metadata collection.</summary>
+    /// <summary>Reports each lowered or unsupported clock and each exactly retained nonvisual metadata collection.</summary>
     /// <param name="clip">The immutable source clip.</param>
     /// <param name="index">Its original document ordinal, independent of its display name.</param>
     /// <param name="splineBudget">Shared document-wide derived-key accounting.</param>
@@ -23,13 +23,12 @@ internal static class ModelGltfAnimationMetadata
         CancellationToken token)
     {
         var target = new SceneElementRef(SceneElementKind.Animation, index);
-        if (clip.Clock is not null) yield return ClockRow(target, "animation/clock", limitations);
         for (var track = 0; track < clip.TransformTracks.Count; track++)
         {
             token.ThrowIfCancellationRequested();
-            foreach (var row in ModelGltfTransformChannels.Plan(clip.TransformTracks[track], index, track, outputFactor, splineBudget, limitations, token)) yield return row;
-            if (clip.TransformTracks[track].Clock is not null)
-                yield return ClockRow(target, "animation/transform-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
+            var channel = clip.TransformTracks[track];
+            var clocked = clip.Clock is not null || channel.Clock is not null;
+            foreach (var row in ModelGltfTransformChannels.Plan(channel, clocked, index, track, outputFactor, splineBudget, limitations, token)) yield return row;
         }
         for (var track = 0; track < clip.MorphTracks.Count; track++)
         {
@@ -38,16 +37,15 @@ internal static class ModelGltfAnimationMetadata
             if (ModelGltfSourceCurves.IsSource(morph.Interpolation))
                 yield return ModelGltfSourceCurves.Plan(morph.Times, morph.Weights, morph.TargetCount, morph.Interpolation,
                     morph.TbcParameters, morph.TbcEndpoints, index, track, "morph-tracks", limitations, token);
-            if (clip.MorphTracks[track].Clock is not null)
-                yield return ClockRow(target, "animation/morph-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
         }
+        foreach (var row in ModelGltfClockLowering.Plan(clip, index, splineBudget, limitations, token)) yield return row;
         for (var track = 0; track < clip.MatrixTracks.Count; track++)
         {
             token.ThrowIfCancellationRequested();
             if (clip.MatrixTracks[track].Clock is not null)
-                yield return ClockRow(target, "animation/matrix-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
+                yield return MatrixClockRow(target, "animation/matrix-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
         }
-        if (clip.Timing is not null || clip.Events.Count != 0 || HasChannelMetadata(clip, token))
+        if (clip.Timing is not null || clip.Events.Count != 0 || clip.Clock is not null || HasChannelMetadata(clip, token))
         {
             if (!IsUnicodeText(clip.Name, token))
                 yield return InvalidTextRow(target, "animation/name", limitations);
@@ -75,10 +73,10 @@ internal static class ModelGltfAnimationMetadata
     internal static bool HasChannelMetadata(SceneAnimation clip, CancellationToken token) =>
         ModelGltfTransformChannels.HasMetadata(clip, token) || ModelGltfMorphChannels.HasMetadata(clip, token);
 
-    /// <summary>Blocks publication until clip or track clock lowering can preserve frequency, phase, signed interval and cycle.</summary>
-    private static ModelFidelityRow ClockRow(SceneElementRef target, string feature, List<string> limitations)
+    /// <summary>Blocks publication of a matrix-track clock, which the clock stage does not lower.</summary>
+    private static ModelFidelityRow MatrixClockRow(SceneElementRef target, string feature, List<string> limitations)
     {
-        const string reason = "Declared animation clocks require explicit timeline lowering; unchanged source keys would not preserve their playback behavior.";
+        const string reason = "Declared matrix-track clocks require explicit timeline lowering, which this writer does not provide for matrix channels; unchanged source keys would not preserve their playback behavior.";
         limitations.Add(reason);
         return new(target, feature, ModelFidelityOutcome.Degraded, "animation.clock-unsupported", reason);
     }
@@ -166,8 +164,9 @@ internal static class ModelGltfAnimationMetadata
         foreach (var clip in source.Animations)
         {
             token.ThrowIfCancellationRequested();
-            if (clip.Timing is null && clip.Events.Count == 0 && !HasChannelMetadata(clip, token)) continue;
+            if (clip.Timing is null && clip.Events.Count == 0 && clip.Clock is null && !HasChannelMetadata(clip, token)) continue;
             Add(ref bytes, 512);
+            if (ModelGltfClockLowering.HasClock(clip, token)) Add(ref bytes, 512);
             Add(ref bytes, ModelGltfTransformChannels.Reservation(clip, token));
             Add(ref bytes, ModelGltfMorphChannels.Reservation(clip, token));
             Add(ref bytes, 4 + (long)clip.Name.Length * 6);
@@ -198,8 +197,8 @@ internal static class ModelGltfAnimationMetadata
         bytes += amount;
     }
 
-    /// <summary>Copies rate declarations and every event exactly, preserving duplicate names and equal-time event order.</summary>
-    /// <param name="source">The original document whose clock-free standard channels were admitted separately.</param>
+    /// <summary>Copies clocks, rate declarations and every event exactly, preserving duplicate names and equal-time event order.</summary>
+    /// <param name="source">The original document whose standard channels were admitted and retimed separately.</param>
     /// <param name="token">Cancels per clip and event before carrier publication.</param>
     /// <returns>A versioned source-indexed carrier, or null for legacy documents without the new metadata.</returns>
     internal static JsonObject? Create(ModelDocument source, CancellationToken token)
@@ -211,12 +210,15 @@ internal static class ModelGltfAnimationMetadata
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[index];
             int? outputAnimation = ModelGltfTransformChannels.HasPlayback(clip, token) ? outputIndex++ : null;
-            if (clip.Timing is null && clip.Events.Count == 0 && !HasChannelMetadata(clip, token)) continue;
+            if (clip.Timing is null && clip.Events.Count == 0 && clip.Clock is null && !HasChannelMetadata(clip, token)) continue;
             var row = new JsonObject
             {
                 ["sourceAnimation"] = index, ["outputAnimation"] = outputAnimation,
                 ["name"] = clip.Name, ["durationSeconds"] = clip.DurationSeconds
             };
+            if (clip.Clock is { } clock) row["clock"] = ModelGltfClockLowering.Descriptor(clock);
+            if (outputAnimation is not null && ModelGltfClockLowering.HasClock(clip, token))
+                row["outputWindowSeconds"] = ModelGltfClockLowering.Window(clip, token).Seconds;
             if (clip.Timing is { } timing)
                 row["timing"] = new JsonObject
                 {

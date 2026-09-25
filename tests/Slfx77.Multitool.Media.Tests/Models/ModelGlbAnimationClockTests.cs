@@ -9,17 +9,18 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Prevents clock loss and verifies exact timing and text-event metadata in emitted GLB files.</summary>
+/// <summary>Verifies clock admission, clock metadata, and exact timing and text-event metadata in emitted GLB files.</summary>
 public sealed class ModelGlbAnimationClockTests
 {
-    /// <summary>Every declared clock blocks both GLB paths with an exact clip and ordered-track identity.</summary>
+    /// <summary>The model writer lowers clip, transform and morph clocks and refuses only matrix-track clocks, while the
+    /// direct scene path, which has no admission report, still refuses every declared clock.</summary>
     /// <param name="kind">The clip or track carrying the source clock.</param>
     [Theory]
     [InlineData("clip")]
     [InlineData("transform")]
     [InlineData("morph")]
     [InlineData("matrix")]
-    public async Task DeclaredClocksBlockModelAndDirectWriters(string kind)
+    public async Task ModelWriterLowersClocksAndDirectPathStillRefuses(string kind)
     {
         var clock = new SceneAnimationClock(-2, 0.25f, -1, 2, SceneAnimationCycle.Reverse);
         var clip = kind switch
@@ -34,38 +35,81 @@ public sealed class ModelGlbAnimationClockTests
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
-        Assert.False(plan.IsSupported);
-        var row = Assert.Single(plan.Fidelity.Rows, candidate => candidate.ReasonCode == "animation.clock-unsupported");
-        Assert.Equal(new SceneElementRef(SceneElementKind.Animation, 1), row.Target);
-        Assert.Equal(kind == "clip" ? "animation/clock" : $"animation/{kind}-tracks/0/clock", row.FeatureId);
-        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
-        Assert.DoesNotContain(plan.Fidelity.Rows, candidate => candidate.Target.Index == 0 && candidate.ReasonCode == row.ReasonCode);
         foreach (var intent in Enum.GetValues<GltfExportIntent>())
             Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(LegacyCoordinates(source), intent, TestContext.Current.CancellationToken));
         var directory = Directory.CreateTempSubdirectory("multitool-clock-admission-").FullName;
         try
         {
-            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(plan, Path.Combine(directory, "clock.glb")),
-                TestContext.Current.CancellationToken));
-            Assert.Empty(Directory.GetFiles(directory));
+            if (kind == "matrix")
+            {
+                Assert.False(plan.IsSupported);
+                var row = Assert.Single(plan.Fidelity.Rows, candidate => candidate.ReasonCode == "animation.clock-unsupported");
+                Assert.Equal(new SceneElementRef(SceneElementKind.Animation, 1), row.Target);
+                Assert.Equal("animation/matrix-tracks/0/clock", row.FeatureId);
+                Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
+                await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(plan, Path.Combine(directory, "clock.glb")),
+                    TestContext.Current.CancellationToken));
+                Assert.Empty(Directory.GetFiles(directory));
+            }
+            else
+            {
+                Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+                Assert.DoesNotContain(plan.Fidelity.Rows, candidate => candidate.ReasonCode == "animation.clock-unsupported");
+                var feature = kind == "clip" ? "animation/clock" : "animation/" + kind + "-tracks/0/clock";
+                var row = Assert.Single(plan.Fidelity.Rows, candidate =>
+                    candidate.Target == new SceneElementRef(SceneElementKind.Animation, 1) && candidate.FeatureId == feature);
+                Assert.Equal(ModelFidelityOutcome.Converted, row.Outcome);
+                Assert.Equal("animation.clock-retimed", row.ReasonCode);
+                Assert.Equal(ModelFidelityOutcome.Metadata, Assert.Single(plan.Fidelity.Rows,
+                    candidate => candidate.Target.Index == 1 && candidate.FeatureId == "animation/cycle").Outcome);
+                Assert.DoesNotContain(plan.Fidelity.Rows, candidate => candidate.Target.Index == 0 &&
+                    candidate.FeatureId.EndsWith("clock", StringComparison.Ordinal));
+                var output = Path.Combine(directory, "clock.glb");
+                var result = await writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken);
+                Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
+                var graph = ModelRoot.Load(output);
+                Assert.Equal(2, graph.LogicalAnimations.Count);
+                var clipRow = Assert.Single(JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!["clips"]!.AsArray(),
+                    candidate => candidate!["sourceAnimation"]!.GetValue<int>() == 1)!;
+                Assert.Equal(1, clipRow["outputAnimation"]!.GetValue<int>());
+                // Reverse with frequency -2 over a three-second interval: out and back takes three seconds.
+                Assert.Equal(3, clipRow["outputWindowSeconds"]!.GetValue<double>(), 12);
+            }
         }
         finally { Directory.Delete(directory, recursive: true); }
         Assert.Same(clip, source.Animations[1]);
     }
 
-    /// <summary>An identity-looking declared clock on a channel-free clip still requires explicit lowering.</summary>
+    /// <summary>A clock on a channel-free clip is retained as metadata and never acquires an invented animation.</summary>
     [Fact]
-    public async Task ClockOnlyClipCannotAcquireAnInventedAnimation()
+    public async Task ClockOnlyClipIsMetadataWithoutAnInventedAnimation()
     {
-        var source = Fixture(new SceneAnimation("clock only", [],
-            clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp)));
+        var clock = new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp);
+        var source = Fixture(new SceneAnimation("clock only", [], clock: clock));
         var writer = new ModelGlbWriter();
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
-        Assert.False(plan.IsSupported);
-        Assert.Contains(plan.Fidelity.Rows, row => row.FeatureId == "animation/clock" && row.ReasonCode == "animation.clock-unsupported");
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        var row = Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "animation/clock");
+        Assert.Equal(ModelFidelityOutcome.Metadata, row.Outcome);
+        Assert.Equal("animation.clock-metadata", row.ReasonCode);
+        Assert.Equal(ModelFidelityOutcome.Metadata, Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "animation/channels").Outcome);
         Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(LegacyCoordinates(source), GltfExportIntent.Viewer,
             TestContext.Current.CancellationToken));
+        var directory = Directory.CreateTempSubdirectory("multitool-clock-only-").FullName;
+        try
+        {
+            var output = Path.Combine(directory, "clock.glb");
+            await writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken);
+            var graph = ModelRoot.Load(output);
+            Assert.Empty(graph.LogicalAnimations);
+            var clipRow = Assert.Single(JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!["clips"]!.AsArray())!;
+            Assert.Null(clipRow["outputAnimation"]);
+            Assert.Null(clipRow["outputWindowSeconds"]);
+            Assert.Equal("Clamp", clipRow["clock"]!["cycle"]!.GetValue<string>());
+            Assert.Equal(1f, clipRow["clock"]!["stopSeconds"]!.GetValue<float>());
+        }
+        finally { Directory.Delete(directory, recursive: true); }
     }
 
     /// <summary>GLB readback retains exact rate evidence and duplicate events without renumbering event-only source clips.</summary>

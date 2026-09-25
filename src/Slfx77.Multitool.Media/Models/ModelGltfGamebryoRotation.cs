@@ -71,7 +71,7 @@ internal static class ModelGltfGamebryoRotation
     }
 
     /// <summary>Normalizes a single held unit key without fabricating neighbors or altering its authored sign.</summary>
-    /// <param name="track">A single-key source rotation with a nonnegative, already lowered time.</param>
+    /// <param name="track">A single-key source rotation; its time may be signed only under a clock, which the clock stage retimes.</param>
     /// <param name="token">Cancels before allocating the four output components.</param>
     /// <returns>The normalized derived X, Y, Z and W components.</returns>
     /// <exception cref="NotSupportedException">The source requires clock conversion or is not a valid unit hold.</exception>
@@ -80,8 +80,8 @@ internal static class ModelGltfGamebryoRotation
         token.ThrowIfCancellationRequested();
         if (track.Clock is not null || track.State != SceneAnimationChannelState.Keyed || track.Property != SceneTransformProperty.Rotation ||
             track.Interpolation != SceneInterpolation.GamebryoCounterWarpedNlerp || track.Times.Count != 1 || track.Values.Count != 4 ||
-            !float.IsFinite(track.Times[0]) || track.Times[0] < 0)
-            throw new NotSupportedException("A held Gamebryo rotation requires one clock-free nonnegative source key.");
+            !float.IsFinite(track.Times[0]))
+            throw new NotSupportedException("A held Gamebryo rotation requires one clock-free finite source key.");
         double squared = 0;
         foreach (var value in track.Values) squared += (double)value * value;
         if (!double.IsFinite(squared) || Math.Abs(squared - 1) > 0.0001)

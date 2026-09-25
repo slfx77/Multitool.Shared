@@ -41,3 +41,16 @@ component normalization from the same AWE donor path at
 The scoped ownership review in the linked licensing ledger covers these loops
 under the root 0BSD license. Reflected Granny layout/mip policy and DDS container
 or mask interpretation are not included in this helper.
+## Thumbnail image fitting
+
+`ImageThumbnailFitter.cs` adapts the owned alpha-weighted integer-box reduction
+and square-cell sizing in AWE's
+`src/AweMultitool/Core/Formats/Canvas/CanvasThumbnailer.cs` at
+`d1deb8c` (source SHA-256
+`d54b2aa36278a7c2096d23a860a389b9918331752ce175de92af37592d0c7028`).
+Integer enlargement delegates to Shared's existing `NearestNeighborUpscaler`.
+The extracted arithmetic contains no image decoder or imported implementation;
+new cancellation and checked-size handling are authored Shared code. This scope
+uses the repository root 0BSD license under the owner's permissive-licensing
+authorization; the scoped review is in the linked owned-source licensing ledger.
+Source canvas depth, file formats and cache identity remain application adapters.

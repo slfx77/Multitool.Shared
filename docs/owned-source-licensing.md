@@ -426,3 +426,18 @@ checkpoints. They were preserved as historical outputs. The current 0BSD Core
 scopes and separately licensed imports still need clean publish/package notice
 validation for the merged payload; source and project
 XML checks do not supply that evidence.
+
+## AWE thumbnail fitting extraction — September 25, 2026
+
+The owned `CanvasThumbnailer` square-cell sizing and alpha-weighted box arithmetic
+at AWE `d1deb8c` (SHA-256
+`d54b2aa36278a7c2096d23a860a389b9918331752ce175de92af37592d0c7028`)
+move to Media's `Images/ImageThumbnailFitter.cs`. The inspected source contains
+simple RGBA integer replication/reduction and no decoder, vendor implementation
+or separate attribution. Its AWE path history includes the owned rename in
+`224f548` and source preservation in `787d466`; this is not a third-party import.
+The owner has authorized permissive licensing of eligible owned helpers.
+The extracted arithmetic and new Shared validation/cancellation use root 0BSD;
+AWE keeps only a domain adapter. The existing Core nearest-neighbor implementation
+is reused for enlargement. No donor application license is copied or imposed on
+this helper, and unrelated imported dependencies keep their existing terms.

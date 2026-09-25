@@ -45,6 +45,22 @@ public static class NearestNeighborUpscaler
     /// <exception cref="ArgumentException">A buffer length does not match the dimensions.</exception>
     /// <exception cref="OverflowException">The scaled buffer would not fit a 64-bit byte count.</exception>
     public static void Upscale(ReadOnlySpan<byte> rgba, int width, int height, int scale, Span<byte> destination, bool swapRedBlue)
+        => Upscale(rgba, width, height, scale, destination, swapRedBlue, CancellationToken.None);
+
+    /// <summary>Replicates complete pixels while allowing obsolete preparation work to stop within the pixel loops.</summary>
+    /// <param name="rgba">Exactly width times height times four bytes of unchanged straight-alpha pixels.</param>
+    /// <param name="width">The positive source pixel width.</param>
+    /// <param name="height">The positive source pixel height.</param>
+    /// <param name="scale">The positive whole enlargement factor.</param>
+    /// <param name="destination">Exactly <see cref="ScaledByteCount"/> bytes; cancellation can leave partial output.</param>
+    /// <param name="swapRedBlue">Whether to exchange channels zero and two without premultiplying alpha.</param>
+    /// <param name="cancellationToken">Checked before writing, every 1024 output pixels, between row copies and on completion.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A dimension or scale is not positive.</exception>
+    /// <exception cref="ArgumentException">A buffer length does not match its dimensions.</exception>
+    /// <exception cref="OverflowException">The enlarged byte count cannot fit a 64-bit integer.</exception>
+    /// <exception cref="OperationCanceledException">Preparation is canceled; the caller must discard partial destination pixels.</exception>
+    public static void Upscale(ReadOnlySpan<byte> rgba, int width, int height, int scale,
+        Span<byte> destination, bool swapRedBlue, CancellationToken cancellationToken)
     {
         var scaledLength = ScaledByteCount(width, height, scale);
 
@@ -60,21 +76,26 @@ public static class NearestNeighborUpscaler
             throw new ArgumentException("The destination does not match the scaled image size.", nameof(destination));
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
+
         // Both buffers are spans, so every row and block offset below fits an int.
         var sourceRowBytes = width * BytesPerPixel;
         var targetRowBytes = sourceRowBytes * scale;
         var blockBytes = targetRowBytes * scale;
         for (var y = 0; y < height; y++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var source = rgba.Slice(y * sourceRowBytes, sourceRowBytes);
             var block = destination.Slice(y * blockBytes, blockBytes);
             var row = block[..targetRowBytes];
-            ReplicateRow(source, row, scale, swapRedBlue);
+            ReplicateRow(source, row, scale, swapRedBlue, cancellationToken);
             for (var copy = 1; copy < scale; copy++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 row.CopyTo(block.Slice(copy * targetRowBytes, targetRowBytes));
             }
         }
+        cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>Writes one source row into a destination row, repeating each pixel scale times horizontally.</summary>
@@ -82,7 +103,9 @@ public static class NearestNeighborUpscaler
     /// <param name="row">The destination row, scale times as long as the source row.</param>
     /// <param name="scale">The positive whole enlargement factor.</param>
     /// <param name="swapRedBlue">True to exchange bytes zero and two of every pixel.</param>
-    private static void ReplicateRow(ReadOnlySpan<byte> source, Span<byte> row, int scale, bool swapRedBlue)
+    /// <param name="cancellationToken">Checked after at most 1024 output pixels.</param>
+    private static void ReplicateRow(ReadOnlySpan<byte> source, Span<byte> row, int scale, bool swapRedBlue,
+        CancellationToken cancellationToken)
     {
         var target = 0;
         for (var offset = 0; offset < source.Length; offset += BytesPerPixel)
@@ -98,6 +121,7 @@ public static class NearestNeighborUpscaler
 
             for (var copy = 0; copy < scale; copy++)
             {
+                if ((target & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
                 row[target] = first;
                 row[target + 1] = second;
                 row[target + 2] = third;

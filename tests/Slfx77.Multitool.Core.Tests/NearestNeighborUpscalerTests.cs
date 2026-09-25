@@ -6,6 +6,21 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Pins the whole-factor pixel replication the native video bridge applies before handing frames to the player.</summary>
 public sealed class NearestNeighborUpscalerTests
 {
+    /// <summary>A canceled preparation leaves the caller's destination untouched, including the scale-one copy path.</summary>
+    /// <param name="scale">The requested whole enlargement factor.</param>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void CancellationBeforeWritingPreservesDestination(int scale)
+    {
+        byte[] source = [1, 2, 3, 4];
+        var destination = Enumerable.Repeat((byte)37, 4 * scale * scale).ToArray();
+        Assert.Throws<OperationCanceledException>(() => NearestNeighborUpscaler.Upscale(
+            source, 1, 1, scale, destination, false, new CancellationToken(true)));
+        Assert.All(destination, value => Assert.Equal(37, value));
+        Assert.Equal(new byte[] { 1, 2, 3, 4 }, source);
+    }
+
     /// <summary>Scale one is a plain copy, exchanging the first and third channels only when the caller asks.</summary>
     [Fact]
     public void ScaleOneCopiesPixelsAndSwapsRedBlueOnlyWhenAsked()

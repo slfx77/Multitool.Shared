@@ -79,6 +79,7 @@
   "Operation.Export.Preparing": "Preparing to export {0} item(s)…",
   "Operation.Export.Progress": "Exporting: {0} of {1} item(s) processed…",
   "Operation.Export.Completed": "Exported {0} of {1} item(s).",
+  "Operation.Export.ItemFailures": "{0}\nFailed items: {1}\n{2}",
   "Operation.Export.Canceled": "Canceled after exporting {0} of {1} item(s).",
   "Operation.Export.Failed": "Export failed after exporting {0} of {1} item(s): {2}",
   "Selection.All": "Select all",

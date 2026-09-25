@@ -127,7 +127,10 @@ boundary and retained legacy behavior.
 
 **Next implementation / remaining:** application producers for the new channel
 states/source splines, remaining curve families, property targets/constraints and
-actual writer clock/curve conversion remain required. Event storage does not dispatch game commands.
+actual writer clock/curve conversion remain required. Bethesda peer **f3ecc8f2**
+adds measured TBC storage order **tension, continuity, bias**; the pending contract
+must use named parameters and preserve the receipt's FO3/quaternion limitations.
+See [G13 evidence](docs/model-export-coordination.md). Event storage does not dispatch game commands.
 Native interaction, BMT adapters/corpus, other consumer adoption and platform/
 publish acceptance remain open. [G13 decisions](docs/model-export-coordination.md)
 record the measured Bethesda needs. The full six-milestone/TB1–TB6 program remains

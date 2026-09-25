@@ -102,6 +102,19 @@ GUI Release plus **69** selected cases; **six explicit corpus tests were skipped
 That pin does not add application producers for these source curves or establish
 interactive GUI acceptance.
 
+**Bethesda TBC evidence, September 25:** peer **f3ecc8f2** reports the stored
+parameter order as **tension, continuity, bias**, contrary to the cited nif.xml
+labels. Its read-only receipt is
+`C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/TestOutput/probe-payloads-20260925/tbc_engine_oracle.json`.
+FO4 getter names and scalar/vector tangent emulation, plus scalar emulation for
+Skyrim and the FNV runtime/GECK, support that order. FO3 has no matched executable
+in this receipt; quaternion read order is measured, but quaternion tangent
+calculation is not emulated. Do not extend the scalar result into a verified
+quaternion evaluation claim. The remaining portable TBC contract must name
+Tension, Continuity and Bias explicitly; adapters map their actual source order.
+Sampling/conversion checks must distinguish unequal bias/continuity and unequal
+key intervals. This updates the pending G13 requirements, not completed support.
+
 Application producers for the new channel/curve declarations, remaining source
 curve families, property targets, clock lowering and GLB B-spline conversion
 remain open, alongside corresponding native/writer fidelity. This increment does

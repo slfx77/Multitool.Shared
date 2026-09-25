@@ -175,7 +175,7 @@ internal static class NativeMediaLateFallbackProbe
     /// <summary>Invokes only the existing private production failure handler, without adding a test-only playback entry point.</summary>
     /// <param name="session">The real owning native session.</param><param name="player">The exact original or stale native player.</param>
     /// <param name="failure">The explicitly injected structured error.</param>
-    private static void Inject(NativeMediaSession session, MediaPlayer player, Exception failure)
+    internal static void Inject(NativeMediaSession session, MediaPlayer player, Exception failure)
     {
         try { HandleMediaFailure.Invoke(session, [player, failure]); }
         catch (TargetInvocationException error) when (error.InnerException is { } inner)

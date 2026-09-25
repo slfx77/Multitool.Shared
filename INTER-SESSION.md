@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **abecd14** (runtime **7cc86d0**, implementation **492dcc2**) / unchanged Shared **2acb03a**: remaining prepared GLB graph writer retired; rigid/skinned output delegates to Shared. Portable/Windows Release, **386** focused cases and final **21/21** including the 254-file ASE corpus pass; no new final diagnostics. Files released, no live foundation build/test. Next: shared AWE codec registration; G13 and migration/release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **51d30f6**, runtime **f82da2f**, unchanged Shared **2acb03a**: one window codec registration supplies Audio/Scripts/Archive/posters; Windows-first, optional FFmpeg, then application providers. Windows GUI Release passes, 13 unchanged warnings and zero errors. Files released, no live foundation build/test. No new codec or interactive acceptance claimed; G13 and migration/release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,20 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **AWE codec registration committed / files released:** main **51d30f6**, runtime
+  **f82da2f**, retains Shared **2acb03a**. MainWindow owns one existing provider
+  chain; WindowWorkflowContext supplies Audio, Scripts dialogue, Archive playback
+  and posters. Three local FFmpeg-only chains are removed. Windows admission still
+  runs first, followed by optional Shared FFmpeg and registered application codecs.
+  Preparation captures registration before input ownership transfer. No Shared
+  runtime/API, BMT source/pin, Playback or other consumer changed.
+- **Evidence / boundary:** `CodecRegistrationWindowsBuild01` passes Windows GUI
+  Release at **f82da2f**, with zero errors and 13 unchanged diagnostics. Default
+  4 GiB admission, isolated compilation, one node and locked restore remain.
+  This is registration wiring, not new codec coverage or interactive acceptance.
+  AWE main is clean, all five source files are released, and no foundation build/
+  test remains live. Existing media/native/G13/migration gates stay open; SA1/SA9
+  ownership below stands. No peer action is required.
 - **Prepared GLB graph writer retired / files released:** AWE main **abecd14**,
   runtime **7cc86d0** (implementation **492dcc2**) retains Shared **2acb03a**.
   Remaining rigid SceneBuilder, mesh/material and morph-channel construction is

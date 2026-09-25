@@ -27,7 +27,31 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current source — AWE prepared GLB graph writer retired.** Main **abecd14**
+**Current source — AWE window codec registration.** Main **51d30f6**, runtime
+**f82da2f**, retains Shared **2acb03a**. `MainWindow` constructs one existing
+`DecodedMediaProviderChain`; `WindowWorkflowContext` injects it into Audio,
+Scripts dialogue, Archive playback and archive posters. Three local FFmpeg-only
+chains are removed. Native Windows admission remains first, optional Shared
+FFmpeg second and registered application decoders next. Registration is lazy;
+providers return independent decoders, and preparation captures the borrowed
+chain before transferring input ownership. No Shared runtime or other pin changed.
+
+**Scoped evidence:** `CodecRegistrationWindowsBuild01` in
+`TestOutput/archive-waveform-20260914/` passes Windows GUI Release at **f82da2f**:
+zero errors and the same 13 diagnostics as `RigidRetirementWindowsBuild01`
+(normalized for changed line numbers). Default 4 GiB admission, isolated
+compilation, one node and locked restore remain. AWE main is clean, the five
+source files are released and no foundation build/test remains live. This wiring
+adds no game codec and does not establish interactive playback acceptance.
+See AWE `docs/media-jobs-and-loose-thumbnails.md`.
+
+**Remaining:** native alternate-track controls/selection continuity and broader
+A/V lifecycle acceptance remain in the existing media workflow; richer native
+scene/rendering parity, G13 and the full migration/release gates remain open.
+SA1 clock lowering and SA9 remain with Bethesda under live mailbox ownership;
+foundation has no Shared runtime file claim. No routine backup or payload copy.
+
+**Previous source — AWE prepared GLB graph writer retired.** Main **abecd14**
 (runtime **7cc86d0**, implementation **492dcc2**) retains Shared **2acb03a**. `GltfModelExporter` now
 prepares application policy and delegates every successful graph to Shared. The
 remaining SceneBuilder, mesh/material construction and morph-channel code is gone.
@@ -54,15 +78,6 @@ Final receipts: `RigidRetirementAwtBuild02`, `RigidRetirementAwtTests02` and
 and no foundation build/test remains live. This is actual application adoption,
 not a claim of native-rendered/engine fidelity, complete AWE migration or release.
 Default **4 GiB** admission, isolated compilation, one node and locked restore remain.
-
-**Next implementation:** AWE Audio, Scripts and Archive currently create separate
-FFmpeg-only fallback chains. Windows-first admission is already integrated.
-Compose the existing ordered provider chain once through workflow context and
-share it with previews/posters, retaining FFmpeg then registered application
-codecs. No second codec framework or player is needed. SA1 clock lowering and
-SA9 remain with Bethesda under the live mailbox ownership; foundation has no
-Shared runtime file claim. Other application pins, Playback and BMT source are
-unchanged. No routine backup, clone, worktree or payload copy was made.
 
 **Previous source — skinned graph retirement.** AWE main **482616e**, runtime
 **dde84de**, implementation **3e42c73** retained Shared **2acb03a**. The separate

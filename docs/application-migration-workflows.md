@@ -15,7 +15,20 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **abecd14** (runtime **7cc86d0**,
+**Current AWE implementation:** main **51d30f6**, runtime **f82da2f**, retains
+Shared **2acb03a**. One window-owned codec provider chain is injected through the
+existing workflow context into Audio, Scripts dialogue, Archive playback and
+posters. Native Windows admission remains first, Shared FFmpeg second and
+registered application decoders next. Three pane-local chains are removed;
+source/session retirement remains owned by the existing player and prepared input.
+Windows GUI Release passes with zero errors and 13 unchanged diagnostics.
+Receipt: `CodecRegistrationWindowsBuild01` in [WORKING-STATE](../WORKING-STATE.md).
+No new codec or interactive acceptance is claimed. Source files are released,
+AWE main is clean and no foundation build/test remains live. Native alternate-track
+controls/selection continuity, broader A/V checks, renderer fidelity, G13 and
+full migration/release gates remain open. Other consumer pins are unchanged.
+
+**Previous AWE implementation:** main **abecd14** (runtime **7cc86d0**,
 implementation **492dcc2**)
 retains Shared **2acb03a**. The application-owned prepared GLB graph writer is
 retired: rigid and skinned output both use Shared after existing adapters apply
@@ -27,12 +40,6 @@ sweeps were initially excluded. The affected final **21/21** run includes the
 (overlapping counts). Windows GUI Release passes at the final source with no new diagnostics.
 Main AWE is clean, files are released and no foundation build/test remains live. Exact evidence is in AWE
 `docs/neutral-scenes.md` and [WORKING-STATE](../WORKING-STATE.md).
-
-Next, compose AWE's existing Windows-first/FFmpeg/application codec provider chain
-once through workflow context so Audio, Scripts, Archive and posters can use the
-same registered game codecs. Windows-first fallback itself is already present.
-Native/engine fidelity, remaining corpus/platform checks, G13 and full migration/
-release gates remain open. Other consumer pins are unchanged.
 
 **Previous AWE implementation:** main **5ed2dce** (tested source **8636fa3**,
 runtime **776c741**) keeps Shared **2acb03a**. Empty prepared PNGs now retain

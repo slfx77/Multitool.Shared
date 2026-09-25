@@ -28,6 +28,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     private readonly CancellationTokenSource _shutdown = new(TimeSpan.FromSeconds(45));
     private readonly JsonArray _checks = [];
     private readonly JsonArray _nativeTracks = [];
+    private readonly JsonArray _nativePlaybackObservations = [];
     private readonly List<string> _failures = [];
     private readonly ConsoleTraceListener _diagnostics = new(useErrorStream: true);
     private readonly TaskCompletionSource _timelineEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -133,15 +134,18 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         Check("native-video-disable-refused-before-mutation", rejected && ReferenceEquals(original, _media.Player) &&
             _media.TrackSelection == initialSelection);
         var video = nativeTracks.Single(track => track.Kind == DecodedMediaKind.Video && track.Id != initialSelection.VideoTrackId);
-        await _media.SelectTracksAsync(new DecodedMediaTrackSelection(video.Id, french.Id));
+        var nativeSelection = new DecodedMediaTrackSelection(video.Id, french.Id);
+        RecordProgress("Selecting native French audio and alternate video before fallback");
+        await _media.SelectTracksAsync(nativeSelection);
+        await CheckNativePlaybackAsync(original, nativeSelection, "fallback-native-selected");
         var nativeWaveform = await WaitForFinalWaveformAsync(previousWaveform, "Native French waveform before fallback");
         CheckNativeWaveform("fallback-native-french-waveform", nativeWaveform, -0.136357f, 0.136061f);
-        _media.Pause();
+        RecordProgress("Seeking acknowledged paused native French playback to one second before fallback");
         _media.Seek(TimeSpan.FromSeconds(1));
-        await WaitForAsync(() => original.PlaybackSession.PlaybackState == MediaPlaybackState.Paused &&
-            Math.Abs((original.PlaybackSession.Position - TimeSpan.FromSeconds(1)).TotalMilliseconds) <= 30,
+        await WaitForAsync(() => ObserveNative("Native seek: playback state", () => original.PlaybackSession.PlaybackState) == MediaPlaybackState.Paused &&
+            Math.Abs((ObserveNative("Native seek: position", () => original.PlaybackSession.Position) - TimeSpan.FromSeconds(1)).TotalMilliseconds) <= 30,
             "Paused native French seek before fallback");
-        var position = original.PlaybackSession.Position;
+        var position = ObserveNative("Native paused seek checkpoint: position", () => original.PlaybackSession.Position);
         Check("fallback-windows-first-selected-audio-and-video", provider.Calls == 0 && owner.Disposals == 0 &&
             _media.TrackSelection == new DecodedMediaTrackSelection(video.Id, french.Id));
         var unsupported = NativeMediaUnsupportedException.TryCreate(4,
@@ -157,11 +161,12 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         _fallbackObservation["nativeSelectedVideoWidth"] = video.Video!.StoredWidth;
         _fallbackObservation["nativeSelectedVideoHeight"] = video.Video.StoredHeight;
         _fallbackObservation["nativePositionTicks"] = position.Ticks;
+        RecordProgress("Injecting codec failure after selected native playback and acknowledged paused seek");
         NativeMediaLateFallbackProbe.Inject(_media, original, unsupported);
         NativeMediaLateFallbackProbe.Inject(_media, original, unsupported);
         await WaitForAsync(() => _media.Player is { } replacement && !ReferenceEquals(original, replacement) &&
-            replacement.PlaybackSession.PlaybackState == MediaPlaybackState.Paused &&
-            Math.Abs((replacement.PlaybackSession.Position - position).TotalMilliseconds) <= 30,
+            ObserveNative("Decoded fallback restore: playback state", () => replacement.PlaybackSession.PlaybackState) == MediaPlaybackState.Paused &&
+            Math.Abs((ObserveNative("Decoded fallback restore: position", () => replacement.PlaybackSession.Position) - position).TotalMilliseconds) <= 30,
             "Decoded fallback restored paused native position");
         var decodedPlayer = _media.Player!;
         var selected = _media.Tracks.Single(track => track.Id == _media.TrackSelection.AudioTrackId);
@@ -174,17 +179,18 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             nativeTracks.Any(native => native.Id == track.Id)) && selected.Id != french.Id);
         var decodedWaveform = await WaitForFinalWaveformAsync(nativeWaveform, "Independent fallback French waveform");
         CheckNativeWaveform("fallback-decoded-french-waveform", decodedWaveform, -0.136357f, 0.136061f);
+        var decodedState = ObserveNative("Fallback waveform checkpoint: playback state", () => decodedPlayer.PlaybackSession.PlaybackState);
+        var decodedPosition = ObserveNative("Fallback waveform checkpoint: position", () => decodedPlayer.PlaybackSession.Position);
         Check("fallback-waveform-retains-paused-playback", provider.Calls >= 2 && owner.Disposals == 0 &&
             ReferenceEquals(decodedPlayer, _media.Player) && _media.TrackSelection == new DecodedMediaTrackSelection(selectedVideo.Id, selected.Id) &&
-            decodedPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Paused &&
-            Math.Abs((decodedPlayer.PlaybackSession.Position - position).TotalMilliseconds) <= 30);
+            decodedState == MediaPlaybackState.Paused && Math.Abs((decodedPosition - position).TotalMilliseconds) <= 30);
         _fallbackObservation["decodedSelectedId"] = selected.Id;
         _fallbackObservation["decodedSelectedLanguage"] = selected.Language;
         _fallbackObservation["decodedSelectedVideoId"] = selectedVideo.Id;
         _fallbackObservation["decodedSelectedVideoWidth"] = selectedVideo.Video!.StoredWidth;
         _fallbackObservation["decodedSelectedVideoHeight"] = selectedVideo.Video.StoredHeight;
-        _fallbackObservation["decodedPositionTicks"] = decodedPlayer.PlaybackSession.Position.Ticks;
-        _fallbackObservation["decodedState"] = decodedPlayer.PlaybackSession.PlaybackState.ToString();
+        _fallbackObservation["decodedPositionTicks"] = decodedPosition.Ticks;
+        _fallbackObservation["decodedState"] = decodedState.ToString();
         _fallbackObservation["providerCallsAfterWaveform"] = provider.Calls;
         var providerCalls = provider.Calls;
         NativeMediaLateFallbackProbe.Inject(_media, original, unsupported);
@@ -204,8 +210,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     private async Task CheckNativeAsync()
     {
         await OpenNativeAsync();
-        await WaitForAsync(() => _media.Tracks.Count == 4 && _media.Player?.PlaybackSession.NaturalDuration > TimeSpan.Zero,
-            "All native audio/video tracks");
+        var opened = await WaitForNativeReadyAsync("All native audio/video tracks");
         var tracks = _media.Tracks.ToArray();
         foreach (var track in tracks)
             _nativeTracks.Add(new JsonObject
@@ -226,10 +231,12 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         if (oldSelection.AudioTrackId != english.Id)
         {
             beforeEnglish = _preview.AudioWaveform.Envelope;
+            RecordProgress("Selecting native English audio before independent waveform validation");
             await _media.SelectTracksAsync(new DecodedMediaTrackSelection(oldSelection.VideoTrackId, english.Id));
             oldSelection = _media.TrackSelection;
         }
         Check("native-audio-identities-match-fixture", oldSelection.AudioTrackId == english.Id);
+        await CheckNativePlaybackAsync(opened, oldSelection, "native-english");
         _nativePcmDiagnosticOwner = new MediaInputOwner(File.Open(_nativePath, FileMode.Open, FileAccess.Read, FileShare.Read));
         try
         {
@@ -256,9 +263,11 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         var selected = new DecodedMediaTrackSelection(
             tracks.Single(track => track.Kind == DecodedMediaKind.Video && track.Id != oldSelection.VideoTrackId).Id,
             french.Id);
-        var player = _media.Player;
+        var player = _media.Player!;
+        RecordProgress("Selecting native French audio and alternate video");
         await _media.SelectTracksAsync(selected);
         Check("native-selection-retains-player", ReferenceEquals(player, _media.Player) && _media.TrackSelection == selected);
+        await CheckNativePlaybackAsync(player, selected, "native-selected");
         var selectedWaveform = await WaitForFinalWaveformAsync(originalWaveform, "Changed native AAC waveform");
         CheckNativeWaveform("native-selected-waveform", selectedWaveform, -0.136357f, 0.136061f);
         var peakDifference = PeakDifference(originalWaveform, selectedWaveform);
@@ -266,8 +275,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             _media.TrackSelection.AudioTrackId == french.Id && peakDifference > 0.000001f);
         _waveformObservations.Add(new JsonObject { ["nativePeakDifference"] = peakDifference });
         await OpenNativeAsync();
-        await WaitForAsync(() => _media.Tracks.Count == 4 && _media.Player?.PlaybackSession.NaturalDuration > TimeSpan.Zero,
-            "Replacement native item tracks");
+        await WaitForNativeReadyAsync("Replacement native item tracks");
         Check("native-item-identities-are-distinct", !_media.Tracks.Any(track => tracks.Any(old => old.Id == track.Id)));
         var replacement = _media.Player;
         var rejected = false;
@@ -386,8 +394,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         Check("source-cancellation-retires-selection", decoder.CanceledSeeks == 1 && decoder.LateCalls == 0);
         var retiredReads = decoder.VideoReads + decoder.AudioReads;
         await OpenNativeAsync();
-        await WaitForAsync(() => _media.Tracks.Count == 4 && _media.Player?.PlaybackSession.NaturalDuration > TimeSpan.Zero,
-            "Native input after canceled decoded selection");
+        await WaitForNativeReadyAsync("Native input after canceled decoded selection");
         Check("retired-decoder-cannot-change-replacement", decoder.VideoReads + decoder.AudioReads == retiredReads &&
             decoder.LateCalls == 0 && _media.Tracks.All(track => track.Id.StartsWith("native-item:", StringComparison.Ordinal)));
         Check("decoded-selections-reuse-independent-timeline", Volatile.Read(ref _timelineFactoryCalls) == 1 &&
@@ -558,6 +565,80 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             owner, providers, token);
     }, cancellationToken: _shutdown.Token);
 
+    /// <summary>Requires owner-admitted native opening, the complete fixture catalog and an acknowledged paused player.</summary>
+    /// <param name="description">The opening checkpoint recorded before each native observation.</param>
+    /// <returns>The exact opened player that later selection assertions must retain.</returns>
+    private async Task<MediaPlayer> WaitForNativeReadyAsync(string description)
+    {
+        await WaitForAsync(() => _media.CanSelectTracks && _media.Tracks.Count == 4,
+            description + ": owner admitted native opening");
+        var player = _media.Player ?? throw new InvalidOperationException("The admitted native player is unavailable.");
+        var duration = TimeSpan.Zero;
+        await WaitForAsync(() => ReferenceEquals(player, _media.Player) &&
+            (duration = ObserveNative(description + ": natural duration", () => player.PlaybackSession.NaturalDuration)) > TimeSpan.Zero &&
+            ObserveNative(description + ": playback state", () => player.PlaybackSession.PlaybackState) == MediaPlaybackState.Paused,
+            description + ": positive duration and paused state");
+        _nativePlaybackObservations.Add(new JsonObject
+        {
+            ["checkpoint"] = description, ["state"] = MediaPlaybackState.Paused.ToString(),
+            ["durationTicks"] = duration.Ticks, ["audioTrackId"] = _media.TrackSelection.AudioTrackId,
+            ["videoTrackId"] = _media.TrackSelection.VideoTrackId
+        });
+        return player;
+    }
+
+    /// <summary>Proves selected native playback advances before requesting and acknowledging pause.</summary>
+    /// <param name="player">The already opened player that selection must retain.</param>
+    /// <param name="selection">The exact audio and video occurrences whose playback is being exercised.</param>
+    /// <param name="description">The stable checkpoint prefix for progress, pause and recorded clock evidence.</param>
+    /// <returns>Completion only after Playing, at least 100 milliseconds of native clock advancement, and Paused.</returns>
+    private async Task CheckNativePlaybackAsync(MediaPlayer player, DecodedMediaTrackSelection selection, string description)
+    {
+        Check(description + "-selection-before-playback", ReferenceEquals(player, _media.Player) && _media.TrackSelection == selection);
+        RecordProgress(description + ": requesting native Play");
+        _media.Play();
+        await WaitForAsync(() => ReferenceEquals(player, _media.Player) &&
+            ObserveNative(description + ": playback state after Play", () => player.PlaybackSession.PlaybackState) == MediaPlaybackState.Playing,
+            description + ": acknowledged Playing");
+        var firstPosition = ObserveNative(description + ": first playing position", () => player.PlaybackSession.Position);
+        var progressedPosition = firstPosition;
+        await WaitForAsync(() => ReferenceEquals(player, _media.Player) && _media.TrackSelection == selection &&
+            ObserveNative(description + ": playback state during progress", () => player.PlaybackSession.PlaybackState) == MediaPlaybackState.Playing &&
+            (progressedPosition = ObserveNative(description + ": advancing position", () => player.PlaybackSession.Position)) - firstPosition >= TimeSpan.FromMilliseconds(100),
+            description + ": selected native clock advances");
+        _nativePlaybackObservations.Add(new JsonObject
+        {
+            ["checkpoint"] = description + "-playing", ["state"] = MediaPlaybackState.Playing.ToString(),
+            ["firstPositionTicks"] = firstPosition.Ticks, ["positionTicks"] = progressedPosition.Ticks,
+            ["audioTrackId"] = selection.AudioTrackId, ["videoTrackId"] = selection.VideoTrackId
+        });
+        RecordProgress(description + ": requesting native Pause");
+        _media.Pause();
+        await WaitForAsync(() => ReferenceEquals(player, _media.Player) &&
+            ObserveNative(description + ": playback state after Pause", () => player.PlaybackSession.PlaybackState) == MediaPlaybackState.Paused,
+            description + ": acknowledged Paused");
+        var pausedPosition = ObserveNative(description + ": acknowledged paused position", () => player.PlaybackSession.Position);
+        _nativePlaybackObservations.Add(new JsonObject
+        {
+            ["checkpoint"] = description + "-paused", ["state"] = MediaPlaybackState.Paused.ToString(),
+            ["positionTicks"] = pausedPosition.Ticks, ["audioTrackId"] = selection.AudioTrackId,
+            ["videoTrackId"] = selection.VideoTrackId
+        });
+        Check(description + "-playback-and-pause", ReferenceEquals(player, _media.Player) && _media.TrackSelection == selection &&
+            progressedPosition - firstPosition >= TimeSpan.FromMilliseconds(100) && pausedPosition >= progressedPosition);
+    }
+
+    /// <summary>Identifies an intentional native checkpoint before entering a synchronous WinRT getter.</summary>
+    /// <typeparam name="T">The observed native value type.</typeparam>
+    /// <param name="description">The exact getter stage retained even if native code does not return.</param>
+    /// <param name="observation">The getter needed for this explicit playback assertion.</param>
+    /// <returns>The actual native value without changing playback or substituting diagnostic estimates.</returns>
+    private T ObserveNative<T>(string description, Func<T> observation)
+    {
+        RecordProgress("Observing: " + description);
+        return observation();
+    }
+
     /// <summary>Polls actual native observations with an independent bounded deadline and no presentation-time advancement.</summary>
     /// <param name="ready">The read-only state predicate.</param><param name="description">The expected native state.</param>
     private async Task WaitForAsync(Func<bool> ready, string description)
@@ -568,18 +649,17 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         {
             if (_failures.Count != 0) throw new InvalidOperationException(_failures[^1]);
             if (elapsed.Elapsed > TimeSpan.FromSeconds(10))
-                throw new TimeoutException($"{description}; tracks={_media.Tracks.Count}, state={_media.Player?.PlaybackSession.PlaybackState}, position={_media.Player?.PlaybackSession.Position}.");
+                throw new TimeoutException($"{description}; tracks={_media.Tracks.Count}.");
             await Task.Delay(25, _shutdown.Token);
         }
     }
 
-    /// <summary>Records a real observed condition and makes any failed assertion prevent acceptance.</summary>
+    /// <summary>Records an already observed condition without incidental native getters and makes failed assertions prevent acceptance.</summary>
     /// <param name="name">Stable check identity.</param><param name="passed">The observed result.</param>
     private void Check(string name, bool passed)
     {
         RecordProgress($"Check: {name} = {passed}");
-        _checks.Add(new JsonObject { ["name"] = name, ["passed"] = passed,
-            ["positionTicks"] = _media.Player?.PlaybackSession.Position.Ticks });
+        _checks.Add(new JsonObject { ["name"] = name, ["passed"] = passed });
         if (!passed) throw new InvalidOperationException("Native track selection check failed: " + name);
     }
 
@@ -643,6 +723,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             ["probe"] = "native-media-track-selection", ["completed"] = _completed, ["released"] = _released,
             ["windowClosed"] = true, ["passed"] = _completed && _released && _failures.Count == 0,
             ["nativeFixture"] = _nativePath, ["decodedFixture"] = _decodedPath, ["nativeTracks"] = _nativeTracks,
+            ["nativePlayback"] = _nativePlaybackObservations,
             ["checks"] = _checks, ["decoderDisposeCalls"] = _decoder?.DisposeCalls,
             ["decoderLateCalls"] = _decoder?.LateCalls, ["canceledSeeks"] = _decoder?.CanceledSeeks,
             ["timeline"] = _timelineObservation,

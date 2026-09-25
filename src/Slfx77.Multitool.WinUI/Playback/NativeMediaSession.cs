@@ -43,6 +43,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private bool _presentationObserved;
     private bool _replanOnArrange;
     private bool _representing;
+    private bool _nativeTracksReady;
     private bool _disposed;
     private Task? _shutdown;
 
@@ -71,11 +72,17 @@ public sealed class NativeMediaSession : IAsyncDisposable
     public DecodedMediaTrackSelection TrackSelection => _decoded?.Session.Selection ??
         _input?.DecodedStream?.Selection ?? _trackSnapshot?.Selection ?? new(null, null);
 
+    /// <summary>Whether the current presentation has admitted track changes and no other bridge change is running.</summary>
+    /// <remarks>Read on the preview dispatcher. A native catalog can arrive before MediaOpened; its presence
+    /// alone does not admit selection. Decoded inputs retain their existing seek and ownership requirements.</remarks>
+    public bool CanSelectTracks => !_disposed && !_representing && _player is not null &&
+        (_trackCatalog is not null ? _nativeTracksReady : _decoded is not null && _input?.DecodedStream?.CanSeek == true);
+
     /// <summary>Selects supported occurrences through the existing native player or owning decoded session.</summary>
     /// <param name="selection">Current same-kind identities, keeping at least one audio or video track selected.</param>
     /// <returns>Completion after native selection or decoded bridge replacement. Source replacement cancels obsolete work.</returns>
     /// <exception cref="ArgumentException">A requested identity is stale, unsupported, of the wrong kind, or both kinds are absent.</exception>
-    /// <exception cref="InvalidOperationException">Another bridge change is running or no player is active.</exception>
+    /// <exception cref="InvalidOperationException">Another bridge change is running, no player is active, or native opening is incomplete.</exception>
     /// <exception cref="NotSupportedException">The backend cannot disable selected video or preserve position across a different selection.</exception>
     public async Task SelectTracksAsync(DecodedMediaTrackSelection selection)
     {
@@ -83,6 +90,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
         VerifyAccess();
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_representing || _player is null) throw new InvalidOperationException("No idle playback presentation is available.");
+        if (_trackCatalog is not null && !_nativeTracksReady)
+            throw new InvalidOperationException("The native media source has not finished opening.");
         ValidateTrackSelection(selection);
         if (selection == TrackSelection) return;
         if (_trackCatalog is not null && TrackSelection.VideoTrackId is not null && selection.VideoTrackId is null)
@@ -133,8 +142,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private void PublishTracks()
     {
         var selection = TrackSelection;
-        _preview.SetTracks(Tracks, selection, _player is not null && (_trackCatalog is not null ||
-            _decoded is not null && _input?.DecodedStream?.CanSeek == true), _representing,
+        _preview.SetTracks(Tracks, selection, CanSelectTracks, _representing,
             canDisableVideo: _trackCatalog is null);
         if (selection.VideoTrackId is not null || selection.AudioTrackId is not null)
             _preview.IsAudioOnly = selection.VideoTrackId is null;
@@ -529,6 +537,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
             _trackSupport = null;
             _trackCatalog = null;
             _trackSnapshot = null;
+            _nativeTracksReady = false;
             _nativeFallbackSelection = null;
             _recoveryState = null;
             // A catalog constructor can retain native subscriptions when its own partial cleanup failed.
@@ -935,6 +944,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         try
         {
             _trackSupport?.Activate();
+            _nativeTracksReady = _trackCatalog is not null;
             if (_trackCatalog is { } catalog) ApplyTrackSnapshot(catalog.Refresh());
         }
         catch (Exception failure) { HandleMediaFailure(sender, failure); }
@@ -1110,6 +1120,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         _trackSupport = null;
         _trackCatalog = null;
         _trackSnapshot = null;
+        _nativeTracksReady = false;
         _nativeFallbackSelection = null;
         _recoveryState = null;
         Exception? failure = null;

@@ -15,7 +15,21 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **a40d4ee** (docs after runtime **29ce23c**), unchanged Shared **43d0789**,
+**Current AWE implementation:** main **9e16f07** (docs after runtime **cceb71a**),
+exact Shared **d3e1a1a**. Models uses Shared recursive check rules, mixed gallery
+state and independent-catalog retirement. Unopened OMT descendants participate;
+original directory ordinals distinguish duplicates. Checks survive filtering and
+collapse without changing preview focus. Captured jobs retain requests/folder
+leases and reserve all embedded/loose output names together. Existing Export all
+scope, selected-preview options and CLI behavior remain.
+
+Shared Core Release and 44 selection cases pass at **2aa25da**. AWE portable
+Release, 67 focused cases and Windows GUI Release pass at **cceb71a / d3e1a1a**,
+with no new source diagnostics. Actual GUI selection/keyboard/localization and
+source-replacement/export interaction, corpus fidelity and broader gates remain
+open. See AWE `docs/model-export-checks.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE implementation:** main **a40d4ee** (docs after runtime **29ce23c**), unchanged Shared **43d0789**,
 adds native Recovery > OMT carving with independent file/folder input, options,
 destination and jobs. Wave, Canvas and Shape findings retain provenance,
 duplicate/silence counts and per-source errors. Scans retain file handles for

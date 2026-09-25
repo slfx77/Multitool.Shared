@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **a40d4ee** (docs after runtime **29ce23c**), unchanged Shared **43d0789**: independent native OMT Recovery using shared layouts/jobs/writers. Portable Release and 50 checks pass; one explicit corpus case unrun. Current Windows Release passes. Actual interaction and broader gates remain open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **9e16f07** (docs after runtime **cceb71a**), Shared **d3e1a1a**: Models recursive export checks and collision-safe batch destinations. Shared 44/44 and consumer 67/67 focused cases pass; portable and Windows Release pass. Actual native interaction and broader gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,26 +22,31 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
-- **Independent native AWE Recovery committed:** main **a40d4ee** (docs after
-  runtime **29ce23c**), unchanged Shared **43d0789**. Recovery > OMT carving has
-  independent inputs/options/output, Wave/Canvas/Shape findings, provenance,
-  duplicate/silence flags, source errors and selected/all export. Retained file
-  handles preserve scanned occurrences; relative destinations prevent container
-  collisions. Scans are read-only; Explore is unchanged. Shared native layouts,
-  filters/details, preparation/jobs and staged writers are reused. CLI carve
-  shares per-container scan/filter logic while keeping its established behavior.
-- **Verified / files released:** at **c2b724c / 43d0789**, portable Release passes
-  (25 existing warnings) and **50 tests pass**, zero failures; one explicit private
-  corpus case was not run. Final **29ce23c / 43d0789** passes
-  `RecoveryGuiWindowsBuild04` (13 existing warnings, zero errors). Later changes
-  affect native presentation only. Default 4 GiB admission retained. AWE main is
-  clean; no foundation process remains live. Actual native interaction, current
-  cross-platform/publish checks and wider M1–M6/TB1–TB6 gates remain open.
-- **Files:** AWE `Core/Operations/Carve*`, registry/CLI/tests, `App/Tabs/RecoveryTab*`,
-  `RecoveryAssetRow`, MainWindow and captions. Details and next checks:
-  [WORKING-STATE](WORKING-STATE.md), AWE `docs/omt-recovery-workflow.md`.
-  Shared runtime and BMT's source/index/branch/pin are untouched; no peer action
-  required. Previous dynamic selection/Textures checks and all accepted work remain.
+- **Models export checks committed / files released:** AWE main **9e16f07**
+  (docs after runtime **cceb71a**), exact Shared **d3e1a1a**. List/thumbnail
+  leaf and mixed container checks include unopened OMT descendants while keeping
+  preview focus separate. Initial metadata retains original directory ordinals;
+  checking/expanding performs no model payload reads. Exclusions survive filters
+  and collapse. Captured requests/leases flow through existing serialized jobs;
+  embedded and loose output destinations are reserved together without collisions.
+  Legacy Export all scope and selected-preview options remain unchanged.
+- **Shared API:** `AssetSelectionCatalog` has an additive independent-input
+  constructor with caller retirement; existing snapshot behavior remains.
+  `ThumbnailTile.ExportCheckState` / `BindExportGroupCheck` and gallery methods
+  `InitializeExportCheck` / `ApplyExportCheck` reuse mixed-state command handling
+  in custom native templates. Shared source/tests and AWE Models adapters/UI/tests
+  are released; no Playback, renderer or BMT source/index/branch/pin change.
+- **Verified:** Shared Core Release and **44/44** selection cases at **2aa25da**;
+  **d3e1a1a** subsequently changes WinUI only. AWE **cceb71a / d3e1a1a** passes
+  portable Release, **67/67** affected cases and Windows GUI Release (13 existing
+  warnings, zero errors). Default 4 GiB admission retained. No foundation process
+  remains live. Actual GUI interaction, corpus fidelity and wider M1–M6/TB1–TB6
+  gates remain open. AWE main is clean. Details: [WORKING-STATE](WORKING-STATE.md)
+  and AWE `docs/model-export-checks.md`. No peer action required.
+- **Prior independent OMT Recovery remains:** AWE **29ce23c / 43d0789** supplies
+  native Recovery with retained scan handles, independent inputs/jobs and shared
+  layouts/writers. Portable/Windows builds and 50 tests passed; actual interaction
+  and one explicit corpus case remain open. AWE `docs/omt-recovery-workflow.md`.
 - **Unused tangent fix remains available for BMT adoption:** canonical Shared
   **1c2f5b7cb7e1a71ef1b5fc5ee089c16a9c219c84** fills only finite zero XYZ with
   authored +/-1 W on vertices no index references, using `(1, 0, 0, W)` and explicit

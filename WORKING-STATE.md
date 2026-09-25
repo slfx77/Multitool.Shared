@@ -27,20 +27,53 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **a40d4eeebbb32fb7421ab7df2256a0e1b0362703** (documentation after runtime
-**29ce23c155b97f21f9b39d9799d9434e72597266**) pins unchanged canonical Shared
-**43d07892e6e95da5f755eb09b8ebda07b04f9c11**. Independent native OMT Recovery is
-implemented. AWE main is clean; BMT source and pin are unchanged. No foundation
-build/test process remains live. The six-milestone program remains incomplete.
+AWE main **9e16f07** (documentation after runtime **cceb71a**) pins canonical
+Shared **d3e1a1ad01227c35b8976ebbf013d23ba89d3f86**. Models recursive export checks
+and collision-safe batch destinations are implemented. AWE main is clean; BMT's
+source and pin are unchanged. No foundation build/test process remains live.
+The six-milestone program remains incomplete.
 
-**Verified:** portable Release and 50 affected cases pass at **c2b724c / 43d0789**;
-one explicit private-corpus case was not run. The final Windows GUI Release at
-**29ce23c / 43d0789** passes with 13 existing warnings and zero errors. Actual GUI
-interaction, publishing, current Linux/macOS checks and wider M1-M6/TB1-TB6 gates
-remain open. Native desktop automation is unavailable in this session; no actual
-interaction pass or alternative focus-stealing automation is claimed.
+**Verified:** Shared Core Release and 44 focused selection cases pass at
+**2aa25da**; **d3e1a1a** adds only reusable WinUI check methods afterward. AWE
+**cceb71a / d3e1a1a** passes portable Release, **67/67** focused cases and Windows
+GUI Release (13 existing warnings, zero errors). Default 4 GiB admission,
+isolated one-node compilation and locked restore remain. Actual native GUI
+interaction, private-corpus export fidelity and broader release gates are open.
 
-## Current AWE increment: independent native OMT recovery
+## Current AWE increment: recursive Models export checks
+
+List and thumbnail modes expose independent leaf/container checks, mixed state,
+visible-leaf checking, clearing, counts and checked export. Checking an unopened
+OMT includes all scanned model descendants; exclusions survive filtering and
+collapse. Initial metadata scanning retains original all-entry directory ordinals,
+so duplicate names/IDs remain distinct and no payload is reread on expansion/check.
+
+Shared owns existing recursive rules/captures, independent catalog lifetimes and
+nullable tile state/restoration. AWE supplies provenance and source retirement.
+Checked requests and the folder lease are captured before the picker. Checked
+and existing all exports use the same serialized operation; batch defaults and
+legacy standalone-only Export all scope remain. The portable naming planner
+reserves shape and loose-model destinations together to prevent collisions.
+
+**Files released:** Shared `AssetSelectionCatalog`, `ThumbnailTile`,
+`ThumbnailGallery` and focused tests; AWE `Core/Browsing/ModelCheck*`,
+`Core/Operations/ModelBatchExport*`, `ModelsTab*`, `ModelThumbnailTile`,
+`ContainerEntry`, captions and tests. Full behavior and acceptance checklist:
+AWE `docs/model-export-checks.md`.
+
+**Receipts:** `TestOutput/archive-waveform-20260914/ModelChecksCoreBuild01`,
+`ModelChecksCoreTests01`, `ModelChecksAwtBuild02`, `ModelChecksAwtTests01`,
+`ModelChecksWindowsBuild02`. All pass. Portable warnings include unavailable
+NuGet vulnerability data; no new source diagnostic remains. The initial adapter
+iterator warning was repaired by eager metadata registration (`c049146`).
+
+Next acceptance covers actual mixed-state/keyboard/localization/preview retention,
+source replacement during picker/export and partial failures. Native desktop
+interaction is unavailable in this session. Verified automatic Granny 2 idle
+portrait bindings remain separate unfinished work; current checks do not change
+animation or rendering. Other consumers retain their pins.
+
+## Previous AWE increment: independent native OMT recovery
 
 Recovery > OMT carving owns file/folder input, kind and duplicate/silence options,
 output, scan results and selected/all jobs. Scanning writes nothing and does not

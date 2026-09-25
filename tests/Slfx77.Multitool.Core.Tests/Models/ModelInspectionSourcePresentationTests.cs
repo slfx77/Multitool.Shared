@@ -163,7 +163,7 @@ public sealed class ModelInspectionSourcePresentationTests
         var source = new ModelInspectionSource(model, 0, null, 0);
         var domain = Domain(model);
         Assert.Throws<ArgumentException>(() => ModelInspectionSourcePresentation.Create(source, domain,
-            new InspectionTarget(Domain(model), 0)));
+            new InspectionTarget(Domain(model), 0), TestContext.Current.CancellationToken));
         Assert.Throws<OperationCanceledException>(() => ModelInspectionSourcePresentation.Create(source, domain,
             new InspectionTarget(domain, 0), new CancellationToken(canceled: true)));
     }

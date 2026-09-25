@@ -61,6 +61,7 @@ public static class SceneGltfBuilder
         ArgumentNullException.ThrowIfNull(document);
         if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
         SceneValidation.Validate(document, cancellationToken);
+        ModelGltfAnimationMetadata.RequireLegacyAdmission(document, cancellationToken);
         if (intent == GltfExportIntent.Interchange && document.Animations.Any(static animation =>
             animation.MatrixTracks.Count > 0 || animation.TransformBases.Count > 0))
             throw new NotSupportedException("Full matrix animation and post-TRS transform bases require Viewer or explicit InterchangeWithMatrixSidecar intent; strict interchange has no declared fallback.");

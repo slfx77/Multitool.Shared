@@ -6,7 +6,7 @@ namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Prepares an immutable scene for absolute rest/clip sampling and complete position deformation.</summary>
 /// <remarks>
-/// No implicit looping, name lookup, matrix decomposition, skin-weight normalization or normal
+/// Only explicitly authored clip/controller clocks alter sample time. No implicit looping, name lookup, matrix decomposition, skin-weight normalization or normal
 /// transformation is performed. Layer evaluation mixes each animated property independently unless
 /// a contributing transform basis requires complete affine local-matrix blending for that node.
 /// Use this evaluator and its workspaces sequentially. Each workspace
@@ -57,7 +57,7 @@ public sealed class ScenePoseEvaluator
             var tracks = document.Animations[clip].MatrixTracks;
             _matrixCurves[clip] = new SceneMatrixCurve[tracks.Count];
             for (var track = 0; track < tracks.Count; track++)
-                _matrixCurves[clip][track] = new SceneMatrixCurve(tracks[track], cancellationToken);
+                _matrixCurves[clip][track] = new SceneMatrixCurve(tracks[track], document.Animations[clip].Clock is not null, cancellationToken);
         }
     }
 
@@ -145,7 +145,7 @@ public sealed class ScenePoseEvaluator
     /// <summary>Samples one exact clip at a finite nonnegative absolute time, without implicit looping or duration clamping.</summary>
     /// <param name="workspace">Workspace created by this exact evaluator.</param>
     /// <param name="clipIndex">Original animation index; duplicate display names are immaterial.</param>
-    /// <param name="absoluteSeconds">Absolute time; standard channels hold endpoints while matrix channels retain their explicit policy.</param>
+    /// <param name="absoluteSeconds">Clip-local input before explicit clip/controller clocks; standard channels hold endpoints and matrix policies remain explicit.</param>
     /// <param name="cancellationToken">Cancellation checked throughout sampling and immediately before publication.</param>
     /// <exception cref="ArgumentOutOfRangeException">The clip index or time is invalid.</exception>
     /// <exception cref="ArgumentException">The workspace belongs to another evaluator.</exception>
@@ -348,16 +348,18 @@ public sealed class ScenePoseEvaluator
     private void ApplyClip(ScenePoseState state, int clipIndex, float seconds, CancellationToken cancellationToken)
     {
         var clip = Document.Animations[clipIndex];
+        var clipSeconds = clip.Clock?.Map(seconds) ?? seconds;
         Span<float> vector = stackalloc float[3];
         foreach (var track in clip.TransformTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var components = state.Components[track.NodeIndex];
+            var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
             if (track.Property == SceneTransformProperty.Rotation)
-                components = components with { Rotation = ScenePoseChannel.SampleRotation(track, seconds, cancellationToken) };
+                components = components with { Rotation = ScenePoseChannel.SampleRotation(track, trackSeconds, cancellationToken) };
             else
             {
-                ScenePoseChannel.Sample(track.Times, track.Values, track.Interpolation, seconds, vector, cancellationToken);
+                ScenePoseChannel.Sample(track.Times, track.Values, track.Interpolation, trackSeconds, vector, cancellationToken);
                 var value = new Vector3(vector[0], vector[1], vector[2]);
                 components = track.Property == SceneTransformProperty.Translation
                     ? components with { Translation = value } : components with { Scale = value };
@@ -373,12 +375,15 @@ public sealed class ScenePoseEvaluator
         for (var track = 0; track < clip.MatrixTracks.Count; track++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            state.LocalMatrices[clip.MatrixTracks[track].NodeIndex] = _matrixCurves[clipIndex][track].Sample(seconds);
+            var channel = clip.MatrixTracks[track];
+            var trackSeconds = channel.Clock?.Map(clipSeconds) ?? clipSeconds;
+            state.LocalMatrices[channel.NodeIndex] = _matrixCurves[clipIndex][track].Sample(trackSeconds);
         }
         foreach (var track in clip.MorphTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            ScenePoseChannel.Sample(track.Times, track.Weights, track.Interpolation, seconds,
+            var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
+            ScenePoseChannel.Sample(track.Times, track.Weights, track.Interpolation, trackSeconds,
                 state.MorphWeights[track.NodeIndex], cancellationToken);
         }
     }

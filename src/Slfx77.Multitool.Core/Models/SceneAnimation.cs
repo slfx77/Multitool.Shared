@@ -11,15 +11,20 @@ public sealed class SceneAnimation
     /// <param name="matrixTracks">Full local-matrix channels with explicit interpolation policies; null supplies none.</param>
     /// <param name="durationSeconds">Optional authored duration, retained independently from channel key times.</param>
     /// <param name="transformBases">Constant post-transforms for sampled local components; null supplies none.</param>
+    /// <param name="clock">Optional authored clock applied to clip-local input before individual track clocks.</param>
+    /// <param name="timing">Optional source frame-rate interpretation and its evidence; it does not rescale existing seconds.</param>
+    /// <param name="events">Ordered original event times and opaque text; null supplies none. Events are retained, not dispatched.</param>
     /// <remarks>Channel domains, conflicts and numeric values are checked by <see cref="SceneValidation.Validate"/>.
-    /// A clip with no channels or transform bases requires a positive explicit duration and typed flipbook content; it supplies
-    /// the existing scene clock without inventing a geometry channel. The presentation workspace validates its selected groups.</remarks>
+    /// A channel-free clip requires an explicit clock, events, or positive duration with typed flipbook content.
+    /// It retains source timing without inventing geometry channels. The presentation workspace validates selected groups.</remarks>
     /// <exception cref="ArgumentNullException">The name or required channel sequence is null.</exception>
-    /// <exception cref="ArgumentException">A channel or transform basis is null, or metadata is not a JSON object.</exception>
+    /// <exception cref="ArgumentException">A channel, transform basis or event is null, or metadata is not a JSON object.</exception>
     /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
     public SceneAnimation(string name, IEnumerable<SceneMorphTrack> morphTracks, string? extrasJson = null,
         IEnumerable<SceneTransformTrack>? transformTracks = null, IEnumerable<SceneMatrixTrack>? matrixTracks = null,
-        float? durationSeconds = null, IEnumerable<SceneTransformBasis>? transformBases = null)
+        float? durationSeconds = null, IEnumerable<SceneTransformBasis>? transformBases = null,
+        SceneAnimationClock? clock = null, SceneAnimationTiming? timing = null,
+        IEnumerable<SceneAnimationEvent>? events = null)
     {
         ArgumentNullException.ThrowIfNull(name);
         Name = name;
@@ -28,6 +33,9 @@ public sealed class SceneAnimation
         MatrixTracks = SceneCollections.Copy(matrixTracks ?? []);
         TransformBases = SceneCollections.Copy(transformBases ?? []);
         DurationSeconds = durationSeconds;
+        Clock = clock;
+        Timing = timing;
+        Events = SceneCollections.Copy(events ?? []);
         ExtrasJson = SceneCollections.Extras(extrasJson);
     }
 
@@ -43,6 +51,12 @@ public sealed class SceneAnimation
     public IReadOnlyList<SceneTransformBasis> TransformBases { get; }
     /// <summary>An optional authored playback duration, retained separately from the last channel key.</summary>
     public float? DurationSeconds { get; }
+    /// <summary>The explicit clip clock, applied once before optional track clocks; null preserves legacy sampling.</summary>
+    public SceneAnimationClock? Clock { get; }
+    /// <summary>Source rate interpretation with provenance; null preserves an unknown rate without inventing FPS.</summary>
+    public SceneAnimationTiming? Timing { get; }
+    /// <summary>Original ordered event times/text, including duplicates and empty strings; sampling does not execute game events.</summary>
+    public IReadOnlyList<SceneAnimationEvent> Events { get; }
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 }

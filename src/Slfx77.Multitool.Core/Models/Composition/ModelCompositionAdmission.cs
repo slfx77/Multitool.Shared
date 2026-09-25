@@ -64,6 +64,7 @@ internal sealed class ModelCompositionAdmission
             {
                 token.ThrowIfCancellationRequested();
                 Rows((long)clip.MorphTracks.Count + clip.TransformTracks.Count + clip.MatrixTracks.Count + clip.TransformBases.Count);
+                References(clip.Events.Count);
                 Metadata(clip.ExtrasJson);
             }
             foreach (var scene in source.Scenes)

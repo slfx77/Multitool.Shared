@@ -23,22 +23,30 @@ internal static class ScenePoseLayerMixer
             var layer = state.AnimationLayers[layerIndex];
             if (layer.Weight == 0) continue;
             var clip = document.Animations[layer.ClipIndex];
+            var clipSeconds = clip.Clock?.Map(layer.TimeSeconds) ?? layer.TimeSeconds;
             foreach (var track in clip.TransformTracks)
             {
+                var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
                 if ((state.LayerTargets[track.NodeIndex] & ScenePoseLayerValidation.TransformBasis) != 0)
-                    SampleLayerTransform(document, state, track, layer.TimeSeconds, cancellationToken);
-                else ApplyTransform(state, track, layer, cancellationToken);
+                    SampleLayerTransform(document, state, track, trackSeconds, cancellationToken);
+                else ApplyTransform(state, track, trackSeconds, layer.Weight, cancellationToken);
             }
             if (state.LayerComponents.Length != 0)
                 CompleteLayerTransforms(document, state, clip, layer.Weight, cancellationToken);
             for (var index = 0; index < clip.MatrixTracks.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var node = clip.MatrixTracks[index].NodeIndex;
-                var sample = curves[layer.ClipIndex][index].Sample(layer.TimeSeconds);
+                var track = clip.MatrixTracks[index];
+                var node = track.NodeIndex;
+                var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
+                var sample = curves[layer.ClipIndex][index].Sample(trackSeconds);
                 AccumulateMatrix(state, node, sample, layer.Weight);
             }
-            foreach (var track in clip.MorphTracks) ApplyMorph(state, track, layer, cancellationToken);
+            foreach (var track in clip.MorphTracks)
+            {
+                var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
+                ApplyMorph(state, track, trackSeconds, layer.Weight, cancellationToken);
+            }
         }
         Complete(document, state, cancellationToken);
     }
@@ -126,9 +134,10 @@ internal static class ScenePoseLayerMixer
     /// <summary>Samples one existing component channel and mixes only that component's accumulated weight.</summary>
     /// <param name="state">Reset, unpublished components and weights.</param>
     /// <param name="track">The exact validated transform channel.</param>
-    /// <param name="layer">Its independent clip time and positive weight.</param>
+    /// <param name="seconds">Signed source time after explicit clip/controller clocks.</param>
+    /// <param name="contribution">The positive normal layer weight.</param>
     /// <param name="cancellationToken">Cancellation passed through to the existing sampler.</param>
-    private static void ApplyTransform(ScenePoseState state, SceneTransformTrack track, SceneAnimationLayer layer,
+    private static void ApplyTransform(ScenePoseState state, SceneTransformTrack track, float seconds, float contribution,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -137,52 +146,53 @@ internal static class ScenePoseLayerMixer
         ref var weights = ref state.BlendWeights[node];
         if (track.Property == SceneTransformProperty.Rotation)
         {
-            var sample = ScenePoseChannel.SampleRotation(track, layer.TimeSeconds, cancellationToken);
+            var sample = ScenePoseChannel.SampleRotation(track, seconds, cancellationToken);
             var result = weights.Rotation == 0 ? sample
-                : BlendRotation(components.Rotation, sample, layer.Weight / (weights.Rotation + layer.Weight));
+                : BlendRotation(components.Rotation, sample, contribution / (weights.Rotation + contribution));
             state.Components[node] = components with { Rotation = result };
-            weights.Rotation += layer.Weight;
+            weights.Rotation += contribution;
             return;
         }
         Span<float> vector = stackalloc float[3];
-        ScenePoseChannel.Sample(track.Times, track.Values, track.Interpolation, layer.TimeSeconds, vector, cancellationToken);
+        ScenePoseChannel.Sample(track.Times, track.Values, track.Interpolation, seconds, vector, cancellationToken);
         var value = new Vector3(vector[0], vector[1], vector[2]);
         if (track.Property == SceneTransformProperty.Translation)
         {
             var result = weights.Translation == 0 ? value
-                : BlendVector(components.Translation, value, layer.Weight / (weights.Translation + layer.Weight));
+                : BlendVector(components.Translation, value, contribution / (weights.Translation + contribution));
             state.Components[node] = components with { Translation = result };
-            weights.Translation += layer.Weight;
+            weights.Translation += contribution;
         }
         else
         {
             var result = weights.Scale == 0 ? value
-                : BlendVector(components.Scale, value, layer.Weight / (weights.Scale + layer.Weight));
+                : BlendVector(components.Scale, value, contribution / (weights.Scale + contribution));
             state.Components[node] = components with { Scale = result };
-            weights.Scale += layer.Weight;
+            weights.Scale += contribution;
         }
     }
 
     /// <summary>Samples and mixes the complete node-targeted morph vector without truncation or weight clamping.</summary>
     /// <param name="state">Unpublished morph output and its maximum-width sampling scratch.</param>
     /// <param name="track">The validated complete morph channel.</param>
-    /// <param name="layer">Independent clip time and positive contribution.</param>
+    /// <param name="seconds">Signed source time after explicit clip/controller clocks.</param>
+    /// <param name="contribution">The positive normal layer weight.</param>
     /// <param name="cancellationToken">Cancellation observed throughout large vectors.</param>
-    private static void ApplyMorph(ScenePoseState state, SceneMorphTrack track, SceneAnimationLayer layer,
+    private static void ApplyMorph(ScenePoseState state, SceneMorphTrack track, float seconds, float contribution,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var sample = state.MorphScratch.AsSpan(0, track.TargetCount);
-        ScenePoseChannel.Sample(track.Times, track.Weights, track.Interpolation, layer.TimeSeconds, sample, cancellationToken);
+        ScenePoseChannel.Sample(track.Times, track.Weights, track.Interpolation, seconds, sample, cancellationToken);
         var destination = state.MorphWeights[track.NodeIndex];
         ref var weight = ref state.BlendWeights[track.NodeIndex].Morph;
-        var amount = layer.Weight / (weight + layer.Weight);
+        var amount = contribution / (weight + contribution);
         for (var target = 0; target < destination.Length; target++)
         {
             if ((target & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
             destination[target] = weight == 0 ? sample[target] : BlendScalar(destination[target], sample[target], amount);
         }
-        weight += layer.Weight;
+        weight += contribution;
     }
 
     /// <summary>Retains untouched authored matrices and blends each underweight property with its own rest value.</summary>

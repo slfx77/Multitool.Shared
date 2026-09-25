@@ -41,6 +41,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
         typeof(ModelDumpListJsonConverter<SceneImage>),
         typeof(ModelDumpListJsonConverter<SceneSampler>),
         typeof(ModelDumpListJsonConverter<SceneAnimation>),
+        typeof(ModelDumpListJsonConverter<SceneAnimationEvent>),
         typeof(ModelDumpListJsonConverter<SceneSkin>),
         typeof(ModelDumpListJsonConverter<SceneDiagnostic>),
         typeof(ModelDumpListJsonConverter<SceneNativeState>),
@@ -81,6 +82,9 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(SceneImage))]
 [JsonSerializable(typeof(SceneSampler))]
 [JsonSerializable(typeof(SceneAnimation))]
+[JsonSerializable(typeof(SceneAnimationClock))]
+[JsonSerializable(typeof(SceneAnimationTiming))]
+[JsonSerializable(typeof(SceneAnimationEvent))]
 [JsonSerializable(typeof(SceneSkin))]
 [JsonSerializable(typeof(SceneDiagnostic))]
 [JsonSerializable(typeof(SceneNativeState))]
@@ -111,6 +115,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(IReadOnlyList<SceneImage>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneSampler>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneAnimation>))]
+[JsonSerializable(typeof(IReadOnlyList<SceneAnimationEvent>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneSkin>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneDiagnostic>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneNativeState>))]

@@ -4,14 +4,21 @@ namespace Slfx77.Multitool.Core.Models;
 public sealed class SceneMorphTrack
 {
     /// <summary>Copies key times and key-major weights for one node's mesh targets.</summary>
+    /// <param name="nodeIndex">The exact target node.</param>
+    /// <param name="targetCount">Complete target count at each key.</param>
+    /// <param name="times">Strictly increasing source seconds; signed values require an explicit clock.</param>
+    /// <param name="weights">Key-major vectors, including both tangents for cubic interpolation.</param>
+    /// <param name="interpolation">The declared source interpolation policy.</param>
+    /// <param name="clock">Optional controller clock, composed after the containing clip clock.</param>
     public SceneMorphTrack(int nodeIndex, int targetCount, IEnumerable<float> times,
-        IEnumerable<float> weights, SceneInterpolation interpolation = SceneInterpolation.Linear)
+        IEnumerable<float> weights, SceneInterpolation interpolation = SceneInterpolation.Linear, SceneAnimationClock? clock = null)
     {
         NodeIndex = nodeIndex;
         TargetCount = targetCount;
         Times = SceneCollections.Copy(times);
         Weights = SceneCollections.Copy(weights);
         Interpolation = interpolation;
+        Clock = clock;
     }
 
     /// <summary>Shares already owned immutable key buffers while retaining every field except the target node.</summary>
@@ -24,6 +31,7 @@ public sealed class SceneMorphTrack
         Times = source.Times;
         Weights = source.Weights;
         Interpolation = source.Interpolation;
+        Clock = source.Clock;
     }
 
     /// <summary>Retargets this track without copying key times, morph values, or cubic tangents.</summary>
@@ -40,10 +48,13 @@ public sealed class SceneMorphTrack
     public int NodeIndex { get; }
     /// <summary>The number of targets in each key.</summary>
     public int TargetCount { get; }
-    /// <summary>Finite, nonnegative, strictly increasing seconds.</summary>
+    /// <summary>Finite strictly increasing source seconds; negative times require an explicit clip or track clock.</summary>
     public IReadOnlyList<float> Times { get; }
     /// <summary>Key-major weights; cubic keys contain complete incoming-tangent, value and outgoing-tangent vectors.</summary>
     public IReadOnlyList<float> Weights { get; }
     /// <summary>Explicit interpolation, including authored cubic tangents without resampling.</summary>
     public SceneInterpolation Interpolation { get; }
+    /// <summary>The optional controller clock applied after the containing clip clock, or directly when no clip clock exists.</summary>
+    public SceneAnimationClock? Clock { get; }
+
 }

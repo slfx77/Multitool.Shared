@@ -13,9 +13,18 @@ public sealed class SceneMatrixCurve
     /// <exception cref="ArgumentNullException">The track is null.</exception>
     /// <exception cref="InvalidDataException">The times, matrices or interpolation are invalid.</exception>
     public SceneMatrixCurve(SceneMatrixTrack track, CancellationToken cancellationToken = default)
+        : this(track, false, cancellationToken)
+    {
+    }
+
+    /// <summary>Validates a source curve with the containing clip's explicit signed-time context.</summary>
+    /// <param name="track">Owned source keys; this sampler receives source time and does not apply clocks itself.</param>
+    /// <param name="hasClipClock">Whether the containing clip admits signed source times.</param>
+    /// <param name="cancellationToken">Cancellation observed during validation.</param>
+    internal SceneMatrixCurve(SceneMatrixTrack track, bool hasClipClock, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(track);
-        SceneAnimationValidation.ValidateMatrixTrack(track, cancellationToken);
+        SceneAnimationValidation.ValidateMatrixTrack(track, hasClipClock || track.Clock is not null, cancellationToken);
         _track = track;
     }
 

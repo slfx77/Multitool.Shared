@@ -14,6 +14,49 @@ Current foundation source is canonical Shared `main` in
 `C:/dev/Multitool/Multitool.Shared`; AWE is in `C:/dev/Multitool/AweMultitool`.
 See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 
+## G13 timing implementation and remaining work
+
+September 25, 2026: the current source adds `SceneAnimationClock`,
+`SceneAnimationTiming` and ordered `SceneAnimationEvent` metadata to the existing
+clip/track contracts. Composition preserves these values and budgets copied event
+references; the exact JSON dump retains them through its bounded converters.
+Current build, consumer and acceptance results are still pending for this slice.
+It does not complete G13 or cut 1b.
+
+Portable pose sampling applies the clip clock first, then each track's clock to
+that result. With no clip clock, independent embedded-controller clocks receive
+the caller's time directly. Finite signed intervals, zero-length held intervals,
+frequency and phase remain explicit, with Loop, Reverse and Clamp semantics.
+The measured `(+FLT_MAX, -FLT_MAX)` unset sentinel is represented by an absent
+typed clock, with the original controller fields retained in native state; it is
+not a reversed playback interval. Declared FPS, raw rate, unit and evidence remain
+metadata and never implicitly retime source keys.
+
+Events retain signed times, source order, duplicates and exact opaque text,
+including empty strings, CRLF and malformed UTF-16. Sampling does not dispatch
+game commands. Original encoded bytes remain the native-state responsibility;
+the exact dump preserves text code units without normalizing them.
+
+The Bethesda measurement basis is its
+`TestOutput/cut1b-prep-20260925/animation-vocabulary-needs.md` handoff, including the
+widened cut-1b census; its counts and scope remain attached to those receipts.
+The resulting direction for the next source-vocabulary work is:
+
+- Preserve quantized B-spline controls with their original signed 16-bit values,
+  bias, multiplier and channel identity. Any dequantization or writer conversion
+  must have an explicit rule and measured fidelity.
+- Distinguish not-driven, constant and keyed channels. Preserve an authored
+  static fallback even when keys exist, instead of inferring absence from an
+  unset static-value sentinel alone.
+- Keep particle parameter tracks **NativeOnly** for cut 1b, with their original
+  state and an explicit coverage reason; do not silently drop them or present
+  them as implemented portable property tracks.
+
+Clock lowering for interchange writers, source curve forms and channel states,
+property targets, application readers, and corresponding native/writer fidelity
+remain open. Timing storage and clock sampling do not substitute for those
+implementations or their fixture checks.
+
 ## Zero-normal GLB repair implementation
 
 Shared **71e647b** reconstructs only absent vertex-normal directions from indexed

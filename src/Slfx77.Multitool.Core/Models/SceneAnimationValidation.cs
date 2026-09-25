@@ -22,9 +22,9 @@ internal static class SceneAnimationValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (animation.MorphTracks.Count == 0 && animation.TransformTracks.Count == 0 && animation.MatrixTracks.Count == 0 &&
-                animation.TransformBases.Count == 0 &&
+                animation.TransformBases.Count == 0 && animation.Clock is null && animation.Events.Count == 0 &&
                 !(hasFlipbook && animation.DurationSeconds is > 0))
-                Fail("Animation clips require at least one channel.");
+                Fail("Animation clips require channels, source events, an explicit clock, or timed flipbook content.");
             if (animation.DurationSeconds is { } duration && (!float.IsFinite(duration) || duration < 0))
                 Fail("An authored clip duration must be finite and nonnegative.");
             var morphNodes = new HashSet<int>();
@@ -35,7 +35,8 @@ internal static class SceneAnimationValidation
                 if (document.Nodes[track.NodeIndex].MeshIndex is not { } mesh ||
                     track.TargetCount <= 0 || targetCounts[mesh] != track.TargetCount)
                     Fail("A morph channel must match the target node's exact mesh target domain.");
-                ValidateValues(track.Times, track.Weights, track.TargetCount, track.Interpolation, cancellationToken);
+                ValidateValues(track.Times, track.Weights, track.TargetCount, track.Interpolation,
+                    animation.Clock is not null || track.Clock is not null, cancellationToken);
             }
             var components = new HashSet<(int Node, SceneTransformProperty Property)>();
             foreach (var track in animation.TransformTracks)
@@ -46,7 +47,8 @@ internal static class SceneAnimationValidation
                 if (document.Nodes[track.NodeIndex].LocalTrs is null)
                     Fail("Transform channels require explicit authored base components; matrix decomposition is not implicit.");
                 var stride = track.Property == SceneTransformProperty.Rotation ? 4 : 3;
-                ValidateValues(track.Times, track.Values, stride, track.Interpolation, cancellationToken);
+                ValidateValues(track.Times, track.Values, stride, track.Interpolation,
+                    animation.Clock is not null || track.Clock is not null, cancellationToken);
                 if (track.Property == SceneTransformProperty.Rotation) ValidateRotations(track, cancellationToken);
             }
             var matrixNodes = new HashSet<int>();
@@ -54,7 +56,7 @@ internal static class SceneAnimationValidation
             {
                 RequireIndex(track.NodeIndex, document.Nodes.Count, "matrix animation node");
                 if (!matrixNodes.Add(track.NodeIndex)) Fail("A clip cannot repeat a node's matrix channel.");
-                ValidateMatrixTrack(track, cancellationToken);
+                ValidateMatrixTrack(track, animation.Clock is not null || track.Clock is not null, cancellationToken);
             }
             foreach (var (node, _) in components)
             {
@@ -78,8 +80,9 @@ internal static class SceneAnimationValidation
 
     /// <summary>Checks one immutable matrix curve before its sampler or writer uses it.</summary>
     /// <param name="track">The exact-node authored matrix channel.</param>
+    /// <param name="allowSignedTimes">Whether an explicit containing clip or controller clock admits signed source times.</param>
     /// <param name="cancellationToken">Cancellation checked throughout key validation.</param>
-    internal static void ValidateMatrixTrack(SceneMatrixTrack track, CancellationToken cancellationToken)
+    internal static void ValidateMatrixTrack(SceneMatrixTrack track, bool allowSignedTimes, CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(track.Interpolation)) Fail("Unknown matrix interpolation policy.");
         if (!float.IsFinite(track.CurveDurationSeconds) || track.CurveDurationSeconds < 0 ||
@@ -89,7 +92,7 @@ internal static class SceneAnimationValidation
             SceneMatrixInterpolation.QuadraticGranny2)
             ValidateNativeMatrixTimes(track.Times, cancellationToken);
         else
-            ValidateTimes(track.Times, false, cancellationToken);
+            ValidateTimes(track.Times, false, allowSignedTimes, cancellationToken);
         if (track.Matrices.Count != track.Times.Count) Fail("A matrix channel requires one complete matrix per key time.");
         foreach (var matrix in track.Matrices)
         {
@@ -125,13 +128,14 @@ internal static class SceneAnimationValidation
     /// <param name="values">Owned component values and optional tangents.</param>
     /// <param name="stride">Components per value vector.</param>
     /// <param name="interpolation">The explicit interpolation policy.</param>
+    /// <param name="allowSignedTimes">Whether an explicit clock preserves signed authored key times.</param>
     /// <param name="cancellationToken">Cancellation checked while validating values.</param>
     private static void ValidateValues(IReadOnlyList<float> times, IReadOnlyList<float> values, int stride,
-        SceneInterpolation interpolation, CancellationToken cancellationToken)
+        SceneInterpolation interpolation, bool allowSignedTimes, CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(interpolation)) Fail("Unsupported animation interpolation.");
         var cubic = interpolation == SceneInterpolation.CubicSpline;
-        ValidateTimes(times, cubic, cancellationToken);
+        ValidateTimes(times, cubic, allowSignedTimes, cancellationToken);
         var parts = cubic ? 3 : 1;
         if (values.Count % parts != 0 || (long)times.Count * stride != values.Count / parts)
             Fail("Animation values must contain complete vectors and all declared cubic tangents.");
@@ -145,16 +149,17 @@ internal static class SceneAnimationValidation
     /// <summary>Checks strict increasing time order and the minimum key count for the interpolation mode.</summary>
     /// <param name="times">Source key times.</param>
     /// <param name="cubic">Whether at least two keys are required.</param>
+    /// <param name="allowSignedTimes">Whether source times may precede zero under an explicit clock.</param>
     /// <param name="cancellationToken">Cancellation checked during time traversal.</param>
-    private static void ValidateTimes(IReadOnlyList<float> times, bool cubic, CancellationToken cancellationToken)
+    private static void ValidateTimes(IReadOnlyList<float> times, bool cubic, bool allowSignedTimes, CancellationToken cancellationToken)
     {
         if (times.Count < (cubic ? 2 : 1)) Fail("Animation channels require keys; cubic interpolation requires at least two.");
         for (var index = 0; index < times.Count; index++)
         {
             if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
             var time = times[index];
-            if (!float.IsFinite(time) || time < 0 || (index > 0 && time <= times[index - 1]))
-                Fail("Animation times must be finite, nonnegative and strictly increasing.");
+            if (!float.IsFinite(time) || (!allowSignedTimes && time < 0) || (index > 0 && time <= times[index - 1]))
+                Fail("Animation times must be finite and strictly increasing; negative source times require an explicit clock.");
         }
     }
 

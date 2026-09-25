@@ -1,0 +1,208 @@
+// SPDX-License-Identifier: 0BSD
+using System.Numerics;
+using System.Text.Json.Nodes;
+using SharpGLTF.Schema2;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Models;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Tests.Models;
+
+/// <summary>Prevents clock loss and verifies exact timing and text-event metadata in emitted GLB files.</summary>
+public sealed class ModelGlbAnimationClockTests
+{
+    /// <summary>Every declared clock blocks both GLB paths with an exact clip and ordered-track identity.</summary>
+    /// <param name="kind">The clip or track carrying the source clock.</param>
+    [Theory]
+    [InlineData("clip")]
+    [InlineData("transform")]
+    [InlineData("morph")]
+    [InlineData("matrix")]
+    public async Task DeclaredClocksBlockModelAndDirectWriters(string kind)
+    {
+        var clock = new SceneAnimationClock(-2, 0.25f, -1, 2, SceneAnimationCycle.Reverse);
+        var clip = kind switch
+        {
+            "transform" => new SceneAnimation("same", [], transformTracks: [Translation(clock)]),
+            "morph" => new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 1], clock: clock)]),
+            "matrix" => new SceneAnimation("same", [], matrixTracks: [new SceneMatrixTrack(0, [0, 1],
+                [Matrix4x4.Identity, Matrix4x4.CreateTranslation(1, 0, 0)], SceneMatrixInterpolation.LinearClamped, clock: clock)]),
+            _ => new SceneAnimation("same", [], transformTracks: [Translation()], clock: clock)
+        };
+        var source = Fixture(new SceneAnimation("same", [], transformTracks: [Translation()]), clip);
+        var writer = new ModelGlbWriter();
+        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
+        Assert.False(plan.IsSupported);
+        var row = Assert.Single(plan.Fidelity.Rows, candidate => candidate.ReasonCode == "animation.clock-unsupported");
+        Assert.Equal(new SceneElementRef(SceneElementKind.Animation, 1), row.Target);
+        Assert.Equal(kind == "clip" ? "animation/clock" : $"animation/{kind}-tracks/0/clock", row.FeatureId);
+        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
+        Assert.DoesNotContain(plan.Fidelity.Rows, candidate => candidate.Target.Index == 0 && candidate.ReasonCode == row.ReasonCode);
+        foreach (var intent in Enum.GetValues<GltfExportIntent>())
+            Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken));
+        var directory = Directory.CreateTempSubdirectory("multitool-clock-admission-").FullName;
+        try
+        {
+            await Assert.ThrowsAsync<NotSupportedException>(() => writer.WriteAsync(new(plan, Path.Combine(directory, "clock.glb")),
+                TestContext.Current.CancellationToken));
+            Assert.Empty(Directory.GetFiles(directory));
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+        Assert.Same(clip, source.Animations[1]);
+    }
+
+    /// <summary>An identity-looking declared clock on a channel-free clip still requires explicit lowering.</summary>
+    [Fact]
+    public async Task ClockOnlyClipCannotAcquireAnInventedAnimation()
+    {
+        var source = Fixture(new SceneAnimation("clock only", [],
+            clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp)));
+        var writer = new ModelGlbWriter();
+        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
+        Assert.False(plan.IsSupported);
+        Assert.Contains(plan.Fidelity.Rows, row => row.FeatureId == "animation/clock" && row.ReasonCode == "animation.clock-unsupported");
+        Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, GltfExportIntent.Viewer,
+            TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>GLB readback retains exact rate evidence and duplicate events without renumbering event-only source clips.</summary>
+    /// <param name="eventOnly">Whether the first clip has no channels and remains metadata only.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TimingAndEventsSurviveEmittedGlb(bool eventOnly)
+    {
+        var timing = new SceneAnimationTiming(30000d / 1001, 4800, "source ticks / second",
+            SceneValueProvenance.ReverseEngineered, "fixture \"rate\" — exact evidence");
+        SceneAnimationEvent[] events = [new(-0.5f, "start\nvoice"), new(0.25f, "same \U0001F3B5"), new(0.25f, "same \U0001F3B5"), new(0.75f, "")];
+        var first = new SceneAnimation("same", [], transformTracks: eventOnly ? [] : [Translation()],
+            durationSeconds: eventOnly ? 7 : 1, timing: timing, events: events);
+        var second = new SceneAnimation("same", [], transformTracks: [Translation()], events: [new(1, "end")]);
+        var source = Fixture(first, second);
+        var writer = new ModelGlbWriter();
+        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        Assert.Equal(ModelFidelityOutcome.Metadata, Assert.Single(plan.Fidelity.Rows,
+            row => row.Target == new SceneElementRef(SceneElementKind.Animation, 0) && row.FeatureId == "animation/timing").Outcome);
+        Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, GltfExportIntent.Interchange,
+            TestContext.Current.CancellationToken));
+        var directory = Directory.CreateTempSubdirectory("multitool-animation-metadata-").FullName;
+        try
+        {
+            var output = Path.Combine(directory, "metadata.glb");
+            var result = await writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken);
+            Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
+            var graph = ModelRoot.Load(output);
+            Assert.Equal(eventOnly ? 1 : 2, graph.LogicalAnimations.Count);
+            var rows = JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!["clips"]!.AsArray();
+            Assert.Equal(2, rows.Count);
+            var item = rows[0]!;
+            Assert.Equal(0, item["sourceAnimation"]!.GetValue<int>());
+            Assert.Equal("same", item["name"]!.GetValue<string>());
+            Assert.Equal(eventOnly ? 7f : 1f, item["durationSeconds"]!.GetValue<float>());
+            if (eventOnly) Assert.Null(item["outputAnimation"]);
+            else Assert.Equal(0, item["outputAnimation"]!.GetValue<int>());
+            Assert.Equal(1, rows[1]!["sourceAnimation"]!.GetValue<int>());
+            Assert.Equal(eventOnly ? 0 : 1, rows[1]!["outputAnimation"]!.GetValue<int>());
+            Assert.Equal(timing.FramesPerSecond!.Value, item["timing"]!["framesPerSecond"]!.GetValue<double>());
+            Assert.Equal(timing.RawRate!.Value, item["timing"]!["rawRate"]!.GetValue<double>());
+            Assert.Equal(timing.RawRateUnit, item["timing"]!["rawRateUnit"]!.GetValue<string>());
+            Assert.Equal(timing.Provenance.ToString(), item["timing"]!["provenance"]!.GetValue<string>());
+            Assert.Equal(timing.Evidence, item["timing"]!["evidence"]!.GetValue<string>());
+            var stored = item["events"]!.AsArray();
+            Assert.Equal(events.Length, stored.Count);
+            for (var index = 0; index < events.Length; index++)
+            {
+                Assert.Equal(index, stored[index]!["ordinal"]!.GetValue<int>());
+                Assert.Equal(events[index].TimeSeconds, stored[index]!["timeSeconds"]!.GetValue<float>());
+                Assert.Equal(events[index].Text, stored[index]!["text"]!.GetValue<string>());
+            }
+            var keys = graph.LogicalAnimations[^1].FindTranslationChannel(graph.LogicalNodes[0]).GetTranslationSampler().GetLinearKeys();
+            Assert.Equal(new float[] { 0, 1 }, keys.Select(key => key.Key));
+            Assert.Equal(new Vector3(1, 2, 3), keys.Last().Value);
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+        Assert.Equal(events, source.Animations[0].Events);
+    }
+
+    /// <summary>Oversized event text is rejected before replacing existing extras.</summary>
+    [Fact]
+    public void OversizedEventMetadataCannotPartiallyReplaceCarriers()
+    {
+        var source = Fixture(new SceneAnimation("large", [], transformTracks: [Translation()],
+            events: [new(0, new string('x', ModelGltfCarriers.MaximumMetadataBytes / 6 + 1))]));
+        var graph = ModelRoot.CreateModel();
+        graph.Extras = new JsonObject { ["sentinel"] = "retained" };
+        Assert.Throws<NotSupportedException>(() => ModelGltfCarriers.Apply(graph, source, [], TestContext.Current.CancellationToken));
+        Assert.Equal("retained", graph.Extras!["sentinel"]!.GetValue<string>());
+    }
+
+    /// <summary>Malformed UTF-16 is disclosed and rejected instead of silently replaced in JSON.</summary>
+    /// <param name="field">The metadata field containing an unpaired surrogate.</param>
+    [Theory]
+    [InlineData("name")]
+    [InlineData("unit")]
+    [InlineData("evidence")]
+    [InlineData("event-high")]
+    [InlineData("event-low")]
+    public async Task UnpairedUtf16CannotClaimExactMetadata(string field)
+    {
+        const string high = "before\uD800after";
+        const string low = "before\uDC00after";
+        var timing = new SceneAnimationTiming(rawRateUnit: field == "unit" ? high : "ticks",
+            evidence: field == "evidence" ? low : "measured");
+        var source = Fixture(new SceneAnimation(field == "name" ? high : "valid", [],
+            transformTracks: [Translation()], timing: timing,
+            events: [new(0, field == "event-high" ? high : field == "event-low" ? low : "valid")]));
+        var writer = new ModelGlbWriter();
+        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
+        Assert.False(plan.IsSupported);
+        var row = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == "animation.text-unsupported");
+        Assert.Equal(new SceneElementRef(SceneElementKind.Animation, 0), row.Target);
+        Assert.Equal(field == "name" ? "animation/name" : field.StartsWith("event", StringComparison.Ordinal)
+            ? "animation/events" : "animation/timing", row.FeatureId);
+        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
+        var graph = ModelRoot.CreateModel();
+        graph.Extras = new JsonObject { ["sentinel"] = "retained" };
+        Assert.Throws<NotSupportedException>(() => ModelGltfCarriers.Apply(graph, source, [], TestContext.Current.CancellationToken));
+        Assert.Equal("retained", graph.Extras!["sentinel"]!.GetValue<string>());
+    }
+
+    /// <summary>Old animation fields keep their channel behavior and produce no new metadata carrier.</summary>
+    [Fact]
+    public async Task LegacyAnimationHasNoNewMetadataOrAdmissionRows()
+    {
+        var source = Fixture(new SceneAnimation("legacy", [], transformTracks: [Translation()]));
+        var writer = new ModelGlbWriter();
+        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.ReasonCode is "animation.clock-unsupported" or "animation.events-metadata" or "animation.timing-metadata");
+        Assert.Null(ModelGltfAnimationMetadata.Create(source, TestContext.Current.CancellationToken));
+        _ = SceneGltfBuilder.Build(source, GltfExportIntent.Interchange, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Creates an explicit component channel with an optional source clock.</summary>
+    private static SceneTransformTrack Translation(SceneAnimationClock? clock = null) =>
+        new(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 2, 3], clock: clock);
+
+    /// <summary>Provides authored TRS, coordinates and complete morph data for every declared track location.</summary>
+    private static ModelDocument Fixture(params SceneAnimation[] animations)
+    {
+        SceneVertex[] vertices = [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)];
+        return new ModelDocument("synthetic", "animation declarations", [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
+            [new SceneMesh("mesh", [new ScenePrimitive("triangle", vertices, [0, 1, 2],
+                morphTargets: [new SceneMorphTarget("shape", [Vector3.Zero, Vector3.Zero, Vector3.Zero])])], morphWeights: [0])],
+            [], [], [], animations, units: new SceneUnits(1, SceneValueProvenance.Authored),
+            sourceBasis: new SceneSourceBasis(Vector3.UnitY, -Vector3.UnitZ, SceneHandedness.RightHanded,
+                provenance: SceneValueProvenance.Authored));
+    }
+}

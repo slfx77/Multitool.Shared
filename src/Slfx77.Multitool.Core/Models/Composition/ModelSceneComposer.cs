@@ -11,7 +11,7 @@ public static class ModelSceneComposer
     public const int MaximumPlacements = 4096;
     /// <summary>The aggregate ceiling on newly retained indexed rows, including helper nodes and resource rows.</summary>
     public const int MaximumRows = 65536;
-    /// <summary>The aggregate ceiling on copied graph, skin, layer, channel and weight references.</summary>
+    /// <summary>The aggregate ceiling on copied graph, skin, layer, channel, event and weight references.</summary>
     public const int MaximumReferences = 16 * 1024 * 1024;
 
     /// <summary>Validates, composes and publishes one complete source-independent scene.</summary>

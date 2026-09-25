@@ -148,16 +148,27 @@ internal static class ModelGltfAdmission
         {
             token.ThrowIfCancellationRequested();
             var animation = source.Animations[index];
-            var unsupported = animation.MatrixTracks.Count != 0 || animation.TransformBases.Count != 0 ||
+            foreach (var row in ModelGltfAnimationMetadata.Plan(animation, index, limitations, token)) yield return row;
+            var metadataOnly = animation.Clock is null && animation.Events.Count != 0 &&
+                animation.MatrixTracks.Count == 0 && animation.TransformBases.Count == 0 &&
                 animation.MorphTracks.Count + animation.TransformTracks.Count == 0;
+            var unsupported = animation.MatrixTracks.Count != 0 || animation.TransformBases.Count != 0 ||
+                animation.MorphTracks.Count + animation.TransformTracks.Count == 0 && !metadataOnly;
             if (unsupported) limitations.Add("Matrix, affine-basis and presentation-only animation require their admitted GLB extension integration.");
             yield return new(new(SceneElementKind.Animation, index), "animation/channels",
-                unsupported ? ModelFidelityOutcome.Degraded : ModelFidelityOutcome.Exact,
-                unsupported ? "animation.extension-unsupported" : "animation.standard-channels",
+                unsupported ? ModelFidelityOutcome.Degraded : metadataOnly ? ModelFidelityOutcome.Metadata : ModelFidelityOutcome.Exact,
+                unsupported ? "animation.extension-unsupported" : metadataOnly ? "animation.metadata-only" : "animation.standard-channels",
                 unsupported ? "Matrix/basis/presentation channels are retained in the source but cannot be published by this writer yet; no keys are dropped or converted to guessed TRS."
+                    : metadataOnly ? "The event-only source clip is retained by original index, name and optional duration in root metadata; no standard animation channel is invented."
                     : "Original morph and TRS keys, interpolation, cubic tangents and exact target node indices are retained.");
             if (animation.DurationSeconds is { } duration)
             {
+                if (metadataOnly)
+                {
+                    yield return new(new(SceneElementKind.Animation, index), "animation/duration", ModelFidelityOutcome.Metadata,
+                        "animation.duration-metadata", "The event-only clip's authored duration is retained without creating playback channels or end keys.");
+                    continue;
+                }
                 var end = LastKey(animation, token);
                 if (duration != end)
                 {

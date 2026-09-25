@@ -797,8 +797,38 @@ internal static class BlendAdmission
             rows.Add(Row(new SceneElementRef(SceneElementKind.Animation, index), "clip", ModelFidelityOutcome.Dropped,
                 BlendReasonCodes.LaterCut1b,
                 F($"Clip '{Clip(clip.Name)}' ({clip.MorphTracks.Count} morph, {clip.TransformTracks.Count} transform, {clip.MatrixTracks.Count} matrix tracks) is not written in cut 1a.")));
+            var target = new SceneElementRef(SceneElementKind.Animation, index);
+            if (clip.Clock is not null) rows.Add(DroppedAnimationDeclaration(target, "animation/clock"));
+            if (clip.Timing is not null) rows.Add(DroppedAnimationDeclaration(target, "animation/timing"));
+            if (clip.Events.Count != 0) rows.Add(DroppedAnimationDeclaration(target, "animation/events"));
+            for (var track = 0; track < clip.TransformTracks.Count; track++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (clip.TransformTracks[track].Clock is not null)
+                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/transform-tracks/{track}/clock")));
+            }
+            for (var track = 0; track < clip.MorphTracks.Count; track++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (clip.MorphTracks[track].Clock is not null)
+                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/morph-tracks/{track}/clock")));
+            }
+            for (var track = 0; track < clip.MatrixTracks.Count; track++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (clip.MatrixTracks[track].Clock is not null)
+                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/matrix-tracks/{track}/clock")));
+            }
         }
     }
+
+    /// <summary>Discloses a declared clock, rate or event collection that the current Blender package does not serialize.</summary>
+    /// <param name="target">The original clip index, independent of duplicate labels.</param>
+    /// <param name="feature">The exact clip or ordered-track declaration being omitted.</param>
+    /// <returns>A dropped row without implying an NLA clock, frame-rate conversion or text-marker implementation.</returns>
+    private static ModelFidelityRow DroppedAnimationDeclaration(SceneElementRef target, string feature) =>
+        Row(target, feature, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b,
+            "This declared animation clock, source timing or ordered text-event collection is not serialized by the current Blender package; no action, NLA timing or event markers are created.");
 
     private static string Describe(SceneBlendEquation equation) =>
         F($"{Describe(equation.SourceFactor)}/{Describe(equation.DestinationFactor)} {equation.Operation}{(equation.Clamp ? " clamped" : "")}");

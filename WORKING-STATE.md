@@ -27,6 +27,15 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
+**In progress: G13 animation timing.** Canonical Shared adds authored clip and
+controller clocks, rate provenance and exact events to the existing animation
+model. Root owns validation and single/layer sampling; composition, exact dump,
+writer metadata/admission and focused tests are being integrated in the same
+repository. Track clocks compose after the clip clock; grouped embedded
+controllers remain independent when no clip clock is supplied. No BMT source or
+pin edits. Curves/channel states/property targets and writer clock conversion
+remain outstanding G13 work. The verified checkpoint below remains authoritative.
+
 **Current source:** AWE main **2c9ffe3** (implementation/native source **872b0ee**)
 adopts canonical Shared runtime
 **7685cab4d77f39df45669dc0216fe29a25015a69**. Shared owns bounded original-byte

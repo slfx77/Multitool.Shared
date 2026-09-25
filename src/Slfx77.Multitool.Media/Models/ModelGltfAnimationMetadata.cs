@@ -1,0 +1,223 @@
+// SPDX-License-Identifier: 0BSD
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Admits declared animation clocks explicitly and carries nonvisual timing and text events by original clip index.</summary>
+internal static class ModelGltfAnimationMetadata
+{
+    /// <summary>The versioned root carrier for source animation timing and ordered text events.</summary>
+    internal const string ExtrasName = "multitoolAnimationMetadata";
+
+    /// <summary>Reports each unsupported clock and each exactly retained nonvisual metadata collection.</summary>
+    /// <param name="clip">The immutable source clip.</param>
+    /// <param name="index">Its original document ordinal, independent of its display name.</param>
+    /// <param name="limitations">Receives reasons that prevent publication rather than silently changing playback.</param>
+    /// <param name="token">Cancels traversal of track declarations.</param>
+    internal static IEnumerable<ModelFidelityRow> Plan(SceneAnimation clip, int index, List<string> limitations,
+        CancellationToken token)
+    {
+        var target = new SceneElementRef(SceneElementKind.Animation, index);
+        if (clip.Clock is not null) yield return ClockRow(target, "animation/clock", limitations);
+        for (var track = 0; track < clip.TransformTracks.Count; track++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (clip.TransformTracks[track].Clock is not null)
+                yield return ClockRow(target, "animation/transform-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
+        }
+        for (var track = 0; track < clip.MorphTracks.Count; track++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (clip.MorphTracks[track].Clock is not null)
+                yield return ClockRow(target, "animation/morph-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
+        }
+        for (var track = 0; track < clip.MatrixTracks.Count; track++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (clip.MatrixTracks[track].Clock is not null)
+                yield return ClockRow(target, "animation/matrix-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
+        }
+        if (clip.Timing is not null || clip.Events.Count != 0)
+        {
+            if (!IsUnicodeText(clip.Name, token))
+                yield return InvalidTextRow(target, "animation/name", limitations);
+        }
+        if (clip.Timing is { } timing)
+            yield return !IsUnicodeText(timing.RawRateUnit, token) || !IsUnicodeText(timing.Evidence, token)
+                ? InvalidTextRow(target, "animation/timing", limitations)
+                : new(target, "animation/timing", ModelFidelityOutcome.Metadata, "animation.timing-metadata",
+                    "The declared frame rate, original rate/unit, provenance and evidence are retained in source-indexed root metadata. They do not change standard GLB key times.");
+        if (clip.Events.Count != 0)
+        {
+            var valid = true;
+            foreach (var item in clip.Events)
+            {
+                token.ThrowIfCancellationRequested();
+                valid &= IsUnicodeText(item.Text, token);
+            }
+            yield return !valid ? InvalidTextRow(target, "animation/events", limitations)
+                : new(target, "animation/events", ModelFidelityOutcome.Metadata, "animation.events-metadata",
+                    "Every text event retains its original ordinal, source time and text in root metadata. Standard GLB playback does not execute these events.");
+        }
+    }
+
+    /// <summary>Blocks publication until clip or track clock lowering can preserve frequency, phase, signed interval and cycle.</summary>
+    private static ModelFidelityRow ClockRow(SceneElementRef target, string feature, List<string> limitations)
+    {
+        const string reason = "Declared animation clocks require explicit timeline lowering; unchanged source keys would not preserve their playback behavior.";
+        limitations.Add(reason);
+        return new(target, feature, ModelFidelityOutcome.Degraded, "animation.clock-unsupported", reason);
+    }
+
+    /// <summary>Reports source text that ordinary JSON cannot preserve without replacing an unpaired UTF-16 code unit.</summary>
+    private static ModelFidelityRow InvalidTextRow(SceneElementRef target, string feature, List<string> limitations)
+    {
+        const string reason = "Animation metadata contains unpaired UTF-16 code units. The GLB JSON carrier cannot retain those units exactly and does not replace them silently.";
+        limitations.Add(reason);
+        return new(target, feature, ModelFidelityOutcome.Degraded, "animation.text-unsupported", reason);
+    }
+
+    /// <summary>Checks paired UTF-16 without normalization or replacement, accepting null as an absent optional field.</summary>
+    /// <param name="text">The original source field.</param>
+    /// <param name="token">Cancels bounded intervals of long-text traversal.</param>
+    /// <returns>True when every surrogate belongs to a valid high/low pair.</returns>
+    private static bool IsUnicodeText(string? text, CancellationToken token)
+    {
+        if (text is null) return true;
+        for (var index = 0; index < text.Length; index++)
+        {
+            if ((index & 1023) <= 1) token.ThrowIfCancellationRequested();
+            if (!char.IsSurrogate(text[index])) continue;
+            if (!char.IsHighSurrogate(text[index]) || index + 1 == text.Length || !char.IsLowSurrogate(text[index + 1]))
+                return false;
+            index++;
+        }
+        return true;
+    }
+
+    /// <summary>Prevents direct carrier creation from replacing malformed source text after admission was bypassed.</summary>
+    private static void RequireUnicodeText(string? text, CancellationToken token)
+    {
+        if (!IsUnicodeText(text, token))
+            throw new NotSupportedException("The GLB animation metadata carrier cannot preserve unpaired UTF-16 code units.");
+    }
+
+    /// <summary>Rejects newly declared behavior or metadata on the legacy path that has no model-writer carrier.</summary>
+    /// <param name="source">The original document, or an admitted model writer's already lowered document.</param>
+    /// <param name="token">Cancels checks before graph allocation.</param>
+    internal static void RequireLegacyAdmission(ModelDocument source, CancellationToken token)
+    {
+        for (var index = 0; index < source.Animations.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var clip = source.Animations[index];
+            if (clip.Clock is not null || clip.Timing is not null || clip.Events.Count != 0)
+                throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                    $"Animation {index} declares a clock, timing or text events that the direct scene GLB path cannot preserve. Use the model writer's explicit admission report."));
+            foreach (var track in clip.TransformTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                if (track.Clock is not null) throw UnsupportedTrackClock(index);
+            }
+            foreach (var track in clip.MorphTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                if (track.Clock is not null) throw UnsupportedTrackClock(index);
+            }
+            foreach (var track in clip.MatrixTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                if (track.Clock is not null) throw UnsupportedTrackClock(index);
+            }
+        }
+    }
+
+    /// <summary>Identifies the original clip when direct export would discard a declared per-track playback clock.</summary>
+    private static NotSupportedException UnsupportedTrackClock(int index) => new(string.Create(CultureInfo.InvariantCulture,
+        $"Animation {index} has a track clock that requires explicit GLB timeline lowering; unchanged keys cannot be written."));
+
+    /// <summary>Conservatively reserves every metadata byte before allocating the JSON tree, without truncating text.</summary>
+    /// <param name="source">The original immutable animation declarations.</param>
+    /// <param name="token">Cancels per clip and event.</param>
+    /// <returns>A bounded reservation for the root carrier, zero when no metadata is declared.</returns>
+    internal static long Reservation(ModelDocument source, CancellationToken token)
+    {
+        long bytes = 0;
+        foreach (var clip in source.Animations)
+        {
+            token.ThrowIfCancellationRequested();
+            if (clip.Timing is null && clip.Events.Count == 0) continue;
+            Add(ref bytes, 512);
+            Add(ref bytes, 4 + (long)clip.Name.Length * 6);
+            RequireUnicodeText(clip.Name, token);
+            if (clip.Timing is { } timing)
+            {
+                Add(ref bytes, 512);
+                Add(ref bytes, 4 + (long)(timing.RawRateUnit?.Length ?? 0) * 6);
+                Add(ref bytes, 4 + (long)(timing.Evidence?.Length ?? 0) * 6);
+                RequireUnicodeText(timing.RawRateUnit, token);
+                RequireUnicodeText(timing.Evidence, token);
+            }
+            foreach (var item in clip.Events)
+            {
+                token.ThrowIfCancellationRequested();
+                Add(ref bytes, 128 + (long)item.Text.Length * 6);
+                RequireUnicodeText(item.Text, token);
+            }
+        }
+        return bytes == 0 ? 0 : bytes + 128;
+    }
+
+    /// <summary>Accumulates bounded metadata reservations without permitting integer overflow or oversized JSON allocation.</summary>
+    private static void Add(ref long bytes, long amount)
+    {
+        if (amount > ModelGltfCarriers.MaximumMetadataBytes - bytes)
+            throw new NotSupportedException("The GLB animation metadata exceeds the four MiB carrier budget.");
+        bytes += amount;
+    }
+
+    /// <summary>Copies rate declarations and every event exactly, preserving duplicate names and equal-time event order.</summary>
+    /// <param name="source">The original document whose clock-free standard channels were admitted separately.</param>
+    /// <param name="token">Cancels per clip and event before carrier publication.</param>
+    /// <returns>A versioned source-indexed carrier, or null for legacy documents without the new metadata.</returns>
+    internal static JsonObject? Create(ModelDocument source, CancellationToken token)
+    {
+        var clips = new JsonArray();
+        var outputIndex = 0;
+        for (var index = 0; index < source.Animations.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var clip = source.Animations[index];
+            int? outputAnimation = clip.TransformTracks.Count + clip.MorphTracks.Count > 0 ? outputIndex++ : null;
+            if (clip.Timing is null && clip.Events.Count == 0) continue;
+            var row = new JsonObject
+            {
+                ["sourceAnimation"] = index, ["outputAnimation"] = outputAnimation,
+                ["name"] = clip.Name, ["durationSeconds"] = clip.DurationSeconds
+            };
+            if (clip.Timing is { } timing)
+                row["timing"] = new JsonObject
+                {
+                    ["framesPerSecond"] = timing.FramesPerSecond, ["rawRate"] = timing.RawRate,
+                    ["rawRateUnit"] = timing.RawRateUnit, ["provenance"] = timing.Provenance.ToString(),
+                    ["evidence"] = timing.Evidence
+                };
+            if (clip.Events.Count != 0)
+            {
+                var events = new JsonArray();
+                for (var ordinal = 0; ordinal < clip.Events.Count; ordinal++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var item = clip.Events[ordinal];
+                    events.Add(new JsonObject { ["ordinal"] = ordinal, ["timeSeconds"] = item.TimeSeconds, ["text"] = item.Text });
+                }
+                row["events"] = events;
+            }
+            clips.Add(row);
+        }
+        return clips.Count == 0 ? null : new JsonObject { ["version"] = 1, ["clips"] = clips };
+    }
+}

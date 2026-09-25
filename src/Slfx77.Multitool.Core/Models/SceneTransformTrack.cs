@@ -6,17 +6,19 @@ public sealed class SceneTransformTrack
     /// <summary>Copies key times and component values without baking or changing interpolation.</summary>
     /// <param name="nodeIndex">The exact target node, including a specific placement.</param>
     /// <param name="property">The translation, rotation or scale component.</param>
-    /// <param name="times">Finite nonnegative, strictly increasing seconds.</param>
+    /// <param name="times">Finite strictly increasing source seconds; negative times require an explicit clip or track clock.</param>
     /// <param name="values">Key-major components; cubic keys contain incoming tangent, value, then outgoing tangent.</param>
     /// <param name="interpolation">The exact supported interpolation policy.</param>
+    /// <param name="clock">Optional source controller clock, composed after the containing clip clock.</param>
     public SceneTransformTrack(int nodeIndex, SceneTransformProperty property, IEnumerable<float> times,
-        IEnumerable<float> values, SceneInterpolation interpolation = SceneInterpolation.Linear)
+        IEnumerable<float> values, SceneInterpolation interpolation = SceneInterpolation.Linear, SceneAnimationClock? clock = null)
     {
         NodeIndex = nodeIndex;
         Property = property;
         Times = SceneCollections.Copy(times);
         Values = SceneCollections.Copy(values);
         Interpolation = interpolation;
+        Clock = clock;
     }
 
     /// <summary>Shares the owned immutable key buffers while retaining the component and interpolation declarations.</summary>
@@ -29,6 +31,7 @@ public sealed class SceneTransformTrack
         Times = source.Times;
         Values = source.Values;
         Interpolation = source.Interpolation;
+        Clock = source.Clock;
     }
 
     /// <summary>Retargets a component channel without copying its key times, values, or cubic tangents.</summary>
@@ -51,4 +54,7 @@ public sealed class SceneTransformTrack
     public IReadOnlyList<float> Values { get; }
     /// <summary>The interpolation policy; no fallback to linear is permitted.</summary>
     public SceneInterpolation Interpolation { get; }
+    /// <summary>The optional controller clock applied after the containing clip clock, or directly when no clip clock exists.</summary>
+    public SceneAnimationClock? Clock { get; }
+
 }

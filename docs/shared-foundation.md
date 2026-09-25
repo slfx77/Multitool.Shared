@@ -16,6 +16,14 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared **81161a7** owns translation-only native billboard admission using the
+current sampled pivot; AWE **f3c43b7** adopts the exact pin through its existing
+adapter. Implementation and consumer integration are present. Shared's 66 focused
+presentation/picking cases, AWE's 45 adapter cases and both consumer Release builds
+pass. Basis-changing animations and other unsupported effects retain explicit
+fallback. Actual window/capture/game-fixture acceptance remains open. See
+[native billboard translation](native-billboard-translation.md).
+
 AWE **e802a86** (native source `c19c72f`, implementation `fa58e03`) reuses the
 unchanged Shared **9aefa5d** layouts/jobs/localization/structured details for an
 independent Game setup pane. The existing `fix` orchestration is now one registered

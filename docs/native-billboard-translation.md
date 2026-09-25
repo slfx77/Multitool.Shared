@@ -29,3 +29,9 @@ These authored fixtures define the scoped behavior. They do not establish
 private-game fidelity or native window interaction. The retained browser's
 load-time billboard anchor is not used as an animated-pivot oracle. Exact build,
 test and application-pin evidence is recorded in `WORKING-STATE.md` after execution.
+
+Validation at Shared `81161a7` and AWE `f3c43b7`: 66 Shared presentation/inspection
+cases and 45 AWE adapter cases pass with no failures or skips. Core, portable
+consumer and Windows GUI Release builds pass with no new final diagnostics.
+The main AWE checkout pins `81161a7`; other consumers retain their prior pins.
+Actual native interaction and identified game-fixture captures remain open.

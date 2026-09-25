@@ -15,7 +15,17 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **e802a86** (docs after native source
+**Current AWE implementation:** main **f3c43b7** (adoption `fcef81c`) pins
+Shared **81161a7**. Shared owns native translation-only billboard admission and
+current-pivot presentation; AWE's actual adapter admits constant/moving NextKey
+sprite fixtures without rewriting their geometry or animation. Basis-changing
+and other unsupported transforms retain fallback. Shared's 66 focused cases,
+AWE's 45 adapter cases, and portable/Windows Release builds pass. No new final
+source diagnostics. Actual rendered/game-fixture acceptance remains open; this
+does not complete native migration. See [the scoped behavior](native-billboard-translation.md)
+and [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE implementation:** main **e802a86** (docs after native source
 **c19c72f**, implementation **fa58e03**), unchanged Shared **9aefa5d**, adds an
 independent native Game setup pane for `fix`. Shared layouts/jobs/localization
 and structured results present one registered application operation used by GUI

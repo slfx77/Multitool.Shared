@@ -27,21 +27,50 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **e802a86** (docs after native source **c19c72f**, implementation
-**fa58e03**) retains Shared **9aefa5d3112c469d885a2f9b9a6b822c50418027**.
-The existing `fix` workflow now has an independent native Game setup pane and one
-registered operation used by GUI and CLI. Main is clean; no foundation build/test
-process remains live. Shared runtime and all BMT source/index/branch/pin state are
-untouched. The six-milestone program remains incomplete.
+AWE main **f3c43b7** (adoption `fcef81c`) pins canonical Shared
+**81161a7a3b1980ddac5fca5496c521ca0c99f606**. Native billboard translation is
+implemented in Shared and adopted through the existing AWE viewer adapter.
+Main is clean; no foundation build/test process remains live. BMT's source,
+index, branch and pin remain untouched. The six-milestone program is incomplete.
 
-**Verified:** all **36/36** setup/installer/CLI/capability cases at `fa58e03`, then
-**14/14** new operation/CLI cases at `6b66823` after fixture cleanup. Portable
-Release passes at `6b66823` with 25 existing warnings; Windows GUI Release passes
-at `c19c72f` with 13 existing warnings. Zero failures/skips/errors and no new final
-source diagnostics. Locked restore, isolated one-node compilation and default
-4 GiB admission remain. Actual native interaction is still open.
+**Verified:** Shared Core Release and **66/66** focused presentation/inspection
+cases at `81161a7`; AWE portable and Windows GUI Release builds plus **45/45**
+adapter cases at `f3c43b7`. Zero failures, skips or errors. Final AWE builds retain
+25 portable-test and 13 GUI warnings, with no new source diagnostics. Shared's
+Core build has 44 existing warnings and none in the changed files. Locked restore,
+isolated one-node compilation and default 4 GiB admission remain.
 
-## Current AWE increment: independent game setup
+## Current AWE increment: native billboard translation
+
+The shared presentation gate now admits translation component tracks,
+translation-only clip post-transforms, and PreviousKey/NextKey/LinearClamped
+matrix tracks whose nontranslation lanes exactly match the rest basis. Facing
+uses the current sampled pivot. Existing pose, geometry, hierarchy, key policy
+and source identities remain unchanged; backward seeking does not accumulate
+camera corrections. Basis-changing tracks, extrapolated/quadratic matrices,
+unsupported signed/sheared/singular bases and camera-presented skins remain
+explicit fallbacks. AWE's formerly rejected constant matrix sprite and moving
+NextKey sprite now use the shared native path.
+
+**Files released:** Shared `ScenePresentationWorkspace`, new
+`SceneBillboardAnimationAdmission`, their focused tests, and AWE
+`ModelNativePresentationTests`. All runtime edits are in canonical Shared;
+AWE consumes the exact recorded submodule commit. No Playback or BMT edit.
+
+**Evidence:** canonical `TestOutput/archive-waveform-20260914/` receipts
+`BillboardTranslationCoreBuild01`, `BillboardTranslationCoreTests01`,
+`BillboardTranslationAwtBuild02`, `BillboardTranslationAwtTests01`, and
+`BillboardTranslationWindowsBuild01`. The first AWE build retains two new
+test-only warnings, corrected before final verification. Details:
+[native billboard translation](docs/native-billboard-translation.md).
+
+**Next acceptance:** actual moving-sprite window/capture behavior and identified
+private-game fixtures. Native desktop interaction is unavailable here. Authored
+geometry/picking checks and a GUI build do not establish rendered parity; the
+retained browser's load-time billboard anchor is not the motion oracle. Broader
+M1-M6/TB1-TB6 and platform/publish gates stay open. No public push or release.
+
+## Previous AWE increment: independent game setup
 
 Game setup reuses Shared layouts, jobs, localization and structured details. The
 application retains its patch, launcher, supplied wrapper/hook and restoration

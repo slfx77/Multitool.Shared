@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **e802a86** (native source **c19c72f**, implementation **fa58e03**), unchanged Shared **9aefa5d**: independent native Game setup reuses the common `fix` operation and Shared layouts/jobs. 36 focused cases and portable/Windows Release builds pass at recorded boundaries. Native interaction and broader gates remain open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **f3c43b7** / Shared **81161a7**: translation-only native billboard animation now uses the sampled pivot, retaining basis restrictions and source identities. 66 Shared + 45 AWE focused cases and portable/Windows Release builds pass; actual rendered/game-fixture acceptance remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,20 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **Native billboard translation committed / files released:** canonical Shared
+  **81161a7a3b1980ddac5fca5496c521ca0c99f606**, AWE main **f3c43b7** (adoption
+  `fcef81c`). Core admits only translation component/post-transform animation and
+  PreviousKey/NextKey/LinearClamped matrices with exact rest bases. Facing follows
+  the current sampled pivot; pose/geometry/identity and seek policy are retained.
+  Unsupported basis changes and skin restrictions remain. Existing AWE native
+  adapters consume the implementation; no BMT or Playback changes.
+- **Evidence and ownership:** Shared Core Release + **66/66**, AWE portable and
+  Windows GUI Release + **45/45** pass, zero failures/skips/errors and no new final
+  diagnostics. Default 4 GiB admission retained. All claimed Core/presentation
+  and AWE test files are released; no live foundation build/test. Actual native
+  interaction/captures and identified game fixtures remain open. See
+  [native billboard translation](docs/native-billboard-translation.md) and
+  [WORKING-STATE](WORKING-STATE.md). No BMT adoption is requested.
 - **Independent Game setup committed / files released:** AWE main **e802a86**
   (docs after native source **c19c72f**, implementation **fa58e03**), unchanged
   Shared **9aefa5d**. The native pane and `fix` CLI invoke one registered operation;

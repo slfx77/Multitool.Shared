@@ -52,6 +52,35 @@ Donor selection, class additive rules, poses, UV wrapping and the public legacy
 assembly route remain preserved. Eight new focused cases await execution.
 No Shared runtime file or consumer pin changed.
 
+## Current Shared increment: measured tangent normalization
+
+Canonical Shared **20ef6db** lowers finite, nonzero tangent directions that exceed
+GLB's existing unit-length tolerance instead of rejecting the whole primitive.
+Already accepted components, handedness signs, vertex order and source documents
+remain unchanged. Plan and application use the same double-precision normalization
+and report `geometry.tangents-normalized` with an observed angular error and a
+0.1-degree budget. This measures the change from stored source direction, not
+pre-quantization source data or complete shading fidelity. Zero/nonfinite
+vectors and missing handedness remain unsupported.
+
+Tangent morph deltas remain exact. A changed base receives separate **Degraded**
+`geometry/morph-tangent-deformation` evidence without an invented animation bound.
+The geometry evidence budget includes the extra row. Angular measurement now uses
+a double-precision cross/dot `atan2` calculation for both normals and tangents:
+the binary16 pair `(0.60009765625, 0.7998046875)` changes direction by about
+`2.735010795e-7` degrees after float32 normalization, while the earlier normalized-dot
+`acos` formula reported zero.
+
+**Files:** `ModelGltfGeometry`, existing geometry/primitive-admission tests, and
+new `ModelGlbTangentTests`. The new readback cases cover both handedness signs,
+unchanged vertex channels and signed zero, morph storage, fidelity serialization,
+and previously accepted tangent values. Unit cases include finite extreme values
+and malformed bases. **Compilation and test execution remain pending:** free
+RAM was 2.66 GiB after the commit, following the AWE build admission timeout;
+no additional identical admission wait was started. No consumer pin adopted it.
+All source claims are released; the next step is one Shared Release build and the
+affected geometry/writer tests when the default 4 GiB gate admits work.
+
 ## Recent shared implementation: explicit zero-normal export repair
 
 Shared **71e647b** addresses the Bethesda-reported GLB refusal for zero-length

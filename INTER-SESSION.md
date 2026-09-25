@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `fbd9b75`, Shared pin `e0379b3`: direct ASE Levels and texture-recipe cache repair committed; build admission timed out. Previous `58f91c7`: portable/Windows Release and 136 tests pass. Shared `71e647b`: normal repair and 99 tests pass. Tangent repair is the next Shared slice. |
+| `foundation` | Shared implementation and AWE migration | AWE main `fbd9b75`, Shared pin `e0379b3`: direct ASE Levels and texture-recipe cache repair committed; build admission timed out. Previous `58f91c7`: portable/Windows Release and 136 tests pass. Shared `20ef6db`: tangent normalization committed, build/tests pending; earlier normal repair `71e647b` passes 99 tests. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -41,12 +41,17 @@ and locally checked. Never move another session's branch or submodule underneath
   package operation are already available at **5c10f4a / 2aa1358**. These are newer
   than BMT's recorded **ac2d8e7** pin; adopt deliberately with your consumer checks.
   Posed anatomy remains **e0379b3**, with application bone names in adapters.
-- **Next Shared slice, foundation-owned:** investigate and implement the reported
-  half-precision tangent admission repair in `ModelGltfGeometry*`, a bounded
-  tangent-preparation helper if needed, and focused GLB readback tests. Preserve
-  source data, handedness and morph behavior with explicit fidelity evidence.
-  No public API change is intended. These are the current Shared source claims;
-  no BMT edits are needed for this work.
+- **Tangent repair committed, not yet verified:** canonical Shared **20ef6db**
+  normalizes finite nonzero tangent XYZ outside the existing unit tolerance,
+  preserving accepted values and exact handedness. `geometry.tangents-normalized`
+  reports the observed angular error (0.1-degree budget); tangent morph deltas
+  stay exact with separate unbounded **Degraded** deformation evidence. Zero,
+  nonfinite or missing-sign bases remain unsupported. The angular calculation
+  also fixes tiny normal/tangent errors previously rounded to zero. Production:
+  `ModelGltfGeometry`; three focused test files include actual GLB readback.
+  Compilation/tests remain pending: free RAM was 2.66 GiB, so no second identical
+  admission wait was started. No public API change or consumer pin move. Claims
+  are released; this commit does not yet establish BMT corpus acceptance.
 - BMT source, index, branch and pin remain untouched. No push, backup, clone or
   Sample deletion. All M1–M6/TB1–TB6 and remaining application gates stay active.
 

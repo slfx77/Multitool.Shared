@@ -1136,12 +1136,10 @@ public sealed class NativeMediaSession : IAsyncDisposable
             try { _preview.ApplyVideoPresentation(null); }
             catch (Exception ex) { failure = Combine(failure, ex); }
         }
-        if (player is not null)
-        {
-            try { ReleasePlayer(player); }
-            catch (Exception ex) { failure = Combine(failure, ex); }
-        }
-        var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure, timeline);
+        // MediaPlayer is agile. Native topology shutdown can wait for dispatcher work,
+        // so close the detached player on a worker while retaining every prerequisite.
+        var nativeRetirement = player is null ? null : Task.Run(() => ReleasePlayer(player));
+        var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure, timeline, nativeRetirement);
         if (presentation is not null && input?.DecodedStream is not null) presentation.TrackRetirement(cleanup);
         if (decoded is not null) cleanup = ReleaseDecodedAsync(cleanup, decoded);
         _retired.Add(cleanup, (player, input, waveform, timeline, commands, tracks, catalog, recovery, decoded));

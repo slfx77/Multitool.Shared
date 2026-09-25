@@ -6,6 +6,44 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Executes the actual prepared-input release ordering without requiring native player construction.</summary>
 public sealed class NativeMediaInputRetirementTests
 {
+    /// <summary>Pending native shutdown drains independent scans but retains their source until the player actually closes.</summary>
+    [Fact]
+    public async Task PreparedInputWaitsForAsynchronousNativeRetirement()
+    {
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var waveform = new NativeMediaRetirementTestResource();
+        var timeline = new NativeMediaRetirementTestResource();
+        var input = new NativeMediaRetirementTestResource();
+        var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, null, timeline, release.Task);
+        try
+        {
+            Assert.False(cleanup.IsCompleted);
+            Assert.Equal(1, waveform.DisposeCalls);
+            Assert.Equal(1, timeline.DisposeCalls);
+            Assert.Equal(0, input.DisposeCalls);
+        }
+        finally { release.TrySetResult(); }
+        await cleanup.WaitAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(1, input.DisposeCalls);
+    }
+
+    /// <summary>A failed asynchronous native close remains primary after independent scans drain, with input still owned.</summary>
+    [Fact]
+    public async Task AsynchronousNativeFailurePreservesPreparedInput()
+    {
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var failure = new IOException("Native close failed after detachment.");
+        var waveform = new NativeMediaRetirementTestResource();
+        var timeline = new NativeMediaRetirementTestResource();
+        var input = new NativeMediaRetirementTestResource();
+        var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, null, timeline, release.Task);
+        release.SetException(failure);
+        Assert.Same(failure, await Assert.ThrowsAsync<IOException>(() => cleanup));
+        Assert.Equal(1, waveform.DisposeCalls);
+        Assert.Equal(1, timeline.DisposeCalls);
+        Assert.Equal(0, input.DisposeCalls);
+    }
+
     /// <summary>A failed decoder retirement cannot release the file or source lease on which it may still depend.</summary>
     [Fact]
     public async Task DecoderRetirementFailurePreservesPreparedInput()

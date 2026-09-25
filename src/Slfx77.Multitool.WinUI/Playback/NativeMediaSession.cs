@@ -1148,7 +1148,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         if (player is null) return;
         _preview.DetachPlayer(player);
         // MediaPlayer is agile. Keep the dispatcher available while native topology shutdown finishes.
-        await Task.Run(() => ReleasePlayer(player));
+        await Task.Run(() => ReleasePlayer(player, detachDecodedSource: bridge is not null));
     }
 
     /// <summary>Disposes the owned decoded session only after the bridge that read from it has released its input.</summary>
@@ -1164,17 +1164,28 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private void TrackRetirement() => _ = RetireCurrentAsync(retainDecoded: false);
 
     /// <summary>Releases the player before any prepared file can be deleted.</summary>
-    private void ReleasePlayer(MediaPlayer player)
+    /// <param name="player">The detached native player whose source owners remain retained.</param>
+    /// <param name="detachDecodedSource">Whether decoded requests have drained and a pending native seek must be detached before closure.</param>
+    private void ReleasePlayer(MediaPlayer player, bool detachDecodedSource)
     {
         Exception? failure = null;
         try { player.MediaFailed -= OnMediaFailed; }
         catch (Exception error) { failure = error; }
         try { player.MediaOpened -= OnMediaOpened; }
         catch (Exception error) { failure = Combine(failure, error); }
-        // Close the retired player directly. Resetting Source first asks Windows to
-        // rebuild an empty topology and can stall indefinitely after a video seek.
+        if (detachDecodedSource)
+        {
+            // Retiring an opening decoded seek requires detaching its source before closing the player.
+            // Every custom deferral has drained; input disposal still waits for native closure below.
+            System.Diagnostics.Trace.WriteLine("NativeMedia retirement: detaching drained decoded source");
+            try { player.Source = null; }
+            catch (Exception error) { failure = Combine(failure, error); }
+        }
+        // File-backed topology remains on the direct-close path; no decoded deferrals belong to it.
+        System.Diagnostics.Trace.WriteLine("NativeMedia retirement: closing detached player");
         try { player.Dispose(); }
         catch (Exception error) { failure = Combine(failure, error); }
+        System.Diagnostics.Trace.WriteLine("NativeMedia retirement: player closure returned");
         if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
     }
 

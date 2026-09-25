@@ -9,6 +9,9 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Discloses omitted source clock, timing and event declarations by exact animation and track identity.</summary>
 public sealed class BlendAnimationDeclarationTests
 {
+    private static readonly string[] ClockFeatures = ["clip", "animation/clock"];
+    private static readonly string[] EventFeatures = ["clip", "animation/events"];
+
     /// <summary>Every declared clock and metadata collection remains dropped until Blender animation export exists.</summary>
     /// <param name="kind">The clock location on the second, identically named animation.</param>
     [Theory]
@@ -53,8 +56,8 @@ public sealed class BlendAnimationDeclarationTests
         var source = Fixture(new SceneAnimation("same", [], clock: new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp)),
             new SceneAnimation("same", [], events: [new(0, "sound")], durationSeconds: 2));
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        Assert.Equal(new[] { "clip", "animation/clock" }, BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)).Select(row => row.FeatureId));
-        Assert.Equal(new[] { "clip", "animation/events" }, BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(1)).Select(row => row.FeatureId));
+        Assert.Equal(ClockFeatures, BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)).Select(row => row.FeatureId));
+        Assert.Equal(EventFeatures, BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(1)).Select(row => row.FeatureId));
         Assert.All(plan.Fidelity.Rows.Where(row => row.Target.Kind == SceneElementKind.Animation),
             row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
     }

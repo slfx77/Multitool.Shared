@@ -41,7 +41,7 @@ public sealed class ModelGlbAnimationClockTests
         Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
         Assert.DoesNotContain(plan.Fidelity.Rows, candidate => candidate.Target.Index == 0 && candidate.ReasonCode == row.ReasonCode);
         foreach (var intent in Enum.GetValues<GltfExportIntent>())
-            Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, intent, TestContext.Current.CancellationToken));
+            Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(LegacyCoordinates(source), intent, TestContext.Current.CancellationToken));
         var directory = Directory.CreateTempSubdirectory("multitool-clock-admission-").FullName;
         try
         {
@@ -64,7 +64,7 @@ public sealed class ModelGlbAnimationClockTests
         var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
         Assert.False(plan.IsSupported);
         Assert.Contains(plan.Fidelity.Rows, row => row.FeatureId == "animation/clock" && row.ReasonCode == "animation.clock-unsupported");
-        Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, GltfExportIntent.Viewer,
+        Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(LegacyCoordinates(source), GltfExportIntent.Viewer,
             TestContext.Current.CancellationToken));
     }
 
@@ -88,8 +88,6 @@ public sealed class ModelGlbAnimationClockTests
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
         Assert.Equal(ModelFidelityOutcome.Metadata, Assert.Single(plan.Fidelity.Rows,
             row => row.Target == new SceneElementRef(SceneElementKind.Animation, 0) && row.FeatureId == "animation/timing").Outcome);
-        Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, GltfExportIntent.Interchange,
-            TestContext.Current.CancellationToken));
         var directory = Directory.CreateTempSubdirectory("multitool-animation-metadata-").FullName;
         try
         {
@@ -127,6 +125,8 @@ public sealed class ModelGlbAnimationClockTests
         }
         finally { Directory.Delete(directory, recursive: true); }
         Assert.Equal(events, source.Animations[0].Events);
+        Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(LegacyCoordinates(source), GltfExportIntent.Interchange,
+            TestContext.Current.CancellationToken));
     }
 
     /// <summary>Oversized event text is rejected before replacing existing extras.</summary>
@@ -184,8 +184,16 @@ public sealed class ModelGlbAnimationClockTests
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
         Assert.DoesNotContain(plan.Fidelity.Rows, row => row.ReasonCode is "animation.clock-unsupported" or "animation.events-metadata" or "animation.timing-metadata");
         Assert.Null(ModelGltfAnimationMetadata.Create(source, TestContext.Current.CancellationToken));
-        _ = SceneGltfBuilder.Build(source, GltfExportIntent.Interchange, TestContext.Current.CancellationToken);
+        _ = SceneGltfBuilder.Build(LegacyCoordinates(source), GltfExportIntent.Interchange, TestContext.Current.CancellationToken);
     }
+
+    /// <summary>Retains the fixture's geometry and animation declarations in the direct builder's legacy coordinate convention.</summary>
+    /// <param name="source">The strict model-writer fixture; its declared units and basis remain unchanged.</param>
+    /// <returns>An independent document wrapper without source-coordinate metadata requiring writer lowering.</returns>
+    private static ModelDocument LegacyCoordinates(ModelDocument source) =>
+        new(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes,
+            source.Materials, source.Images, source.Samplers, source.Animations,
+            defaultSceneIndex: source.DefaultSceneIndex);
 
     /// <summary>Creates an explicit component channel with an optional source clock.</summary>
     private static SceneTransformTrack Translation(SceneAnimationClock? clock = null) =>

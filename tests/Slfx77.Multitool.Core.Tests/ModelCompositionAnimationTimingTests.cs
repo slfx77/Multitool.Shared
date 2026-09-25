@@ -10,6 +10,9 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks that placement composition retains source clocks, timing evidence and exact event order within its budget.</summary>
 public sealed class ModelCompositionAnimationTimingTests
 {
+    private static readonly float[] EventTimes = [2f, -.5f, 2f, -0f, 1f];
+    private static readonly string[] EventTexts = ["step\r\n", "start", "step\r\n", "", "A\uD800B"];
+
     /// <summary>Rebasing exact targets preserves independent clocks and shared immutable metadata without resampling keys or events.</summary>
     [Fact]
     public void ComposedPlacementsRetainClipAndTrackTimingMetadata()
@@ -46,8 +49,8 @@ public sealed class ModelCompositionAnimationTimingTests
             Assert.Same(original.TransformTracks[0].Values, transform.Values);
             Assert.Same(original.MatrixTracks[0].Matrices, matrix.Matrices);
         }
-        Assert.Equal(new[] { 2f, -.5f, 2f, -0f, 1f }, original.Events.Select(item => item.TimeSeconds));
-        Assert.Equal(new[] { "step\r\n", "start", "step\r\n", "", "A\uD800B" }, original.Events.Select(item => item.Text));
+        Assert.Equal(EventTimes, original.Events.Select(item => item.TimeSeconds));
+        Assert.Equal(EventTexts, original.Events.Select(item => item.Text));
         Assert.Equal(0, original.MorphTracks[0].NodeIndex);
         Assert.Equal(1, original.TransformTracks[0].NodeIndex);
         Assert.Equal(2, original.MatrixTracks[0].NodeIndex);

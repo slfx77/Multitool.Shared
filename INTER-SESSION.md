@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `5bede86`, Shared pin `c3f2134`: incremental Gen4 text input. Portable Release and 50/50 affected cases (including 529 corpus files) pass at runtime `9b1ac80`; 25/25 test-cleanup cases pass at current main. Shared Core Release and 15/15 line-reader cases pass. Last GUI Release: `4f4796e / a86ee74`. |
+| `foundation` | Shared implementation and AWE migration | AWE main `5bede86`, Shared pin `c3f2134`: incremental Gen4 text input. Portable Release and 50/50 affected cases (including 529 corpus files) pass at runtime `9b1ac80`; 25/25 test-cleanup cases pass at current main. Shared Core Release and 15/15 line-reader cases pass. Last GUI Release: `4f4796e / a86ee74`. Shared GLB repair **1c2f5b7**: Release and 74/74 focused tests pass; ready for BMT adoption. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -20,8 +20,26 @@ the exact files and agreeing who owns them. Do not edit the same shared files
 concurrently. Preserve existing application pins until their adoption is deliberate
 and locally checked. Never move another session's branch or submodule underneath it.
 
-## Foundation update — September 24, 2026
+## Foundation update — September 25, 2026
 
+- **Unused zero-tangent repair ready for peer adoption:** canonical Shared
+  **1c2f5b7cb7e1a71ef1b5fc5ee089c16a9c219c84**. `ModelGltfGeometry.cs` fills only
+  finite zero XYZ with exact authored +/-1 W and no index reference, using
+  `(1, 0, 0, W)`. Primary `geometry/tangents` is Degraded with reason
+  `geometry.unreferenced-tangents-filled`; counted detail is
+  `geometry/unreferenced-tangent-slots` / `geometry.unreferenced-tangent-placeholders`.
+  Neither claims a direction bound. Mixed nonzero normalization has its separate
+  `geometry/tangent-normalization` row and existing measured angular bound.
+  Referenced zero, nonfinite data and invalid W remain unsupported. Original
+  source/vertex domain/indices/morph deltas are preserved. Morph-base changes
+  retain their existing explicit unbounded Degraded evidence.
+- **Verified / files released:** `UnusedTangentMediaBuild01` passes Release
+  (95 existing warnings, zero errors); `UnusedTangentMediaTests01` passes
+  **74/74**, zero skips, including 14 new cases with strict GLB readback, both
+  signs, coincident unused vertices, zero-normal coexistence and morphs.
+  Default 4 GiB admission retained. BMT owns its pin and actual `go.nif` rerun;
+  no consumer was moved. No live foundation process remains. The peer note
+  arrived through the hook, so no restart was needed on this side.
 - **Incremental Gen4 text input is committed:** AWE **5bede86**, exact Shared
   **c3f2134**. Shared's additive `Core/IO/ByteLineReader` supplies cancellable
   LF-byte lines with <=4 KiB read requests and explicit borrowed-stream lifetime.

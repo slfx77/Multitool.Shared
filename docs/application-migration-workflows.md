@@ -96,6 +96,15 @@ Actual GUI interaction and publish acceptance remain outstanding. The native
 computer-use pipe is unavailable; capture cannot replace GUI interaction. See AWE `docs/levels-ase-appearance.md`,
 `docs/levels-sprite-appearance.md` and [WORKING-STATE](../WORKING-STATE.md).
 
+**Current Shared geometry repair:** **1c2f5b7** extends the disclosed unused-slot
+policy to finite zero tangents with authored +/-1 handedness and no index
+references. Original vertices/indices/morphs remain; referenced zero tangents
+and invalid values stay unsupported. Release passes (95 existing warnings, zero
+errors), and **74/74** focused cases pass, including actual GLB readback. Receipts:
+`UnusedTangentMediaBuild01` and `UnusedTangentMediaTests01`. BMT owns its adoption
+and `go.nif` corpus rerun; AWE remains at **5bede86 / c3f2134**. This repair does not
+complete an application migration or release gate.
+
 **Previous Shared geometry validation:** canonical **0fe3212**, containing tangent and
 unused-normal repairs **20ef6db / 8eaefd4**, passes Release (95 warnings, zero
 errors) and **117/117** affected cases: 88 geometry/export cases plus 29 disjoint

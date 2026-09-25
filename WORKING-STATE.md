@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated September 24, 2026. The completion program remains incomplete. All six milestones,
+Updated September 25, 2026. The completion program remains incomplete. All six milestones,
 original requirement identifiers and TB1–TB6 remain in scope. AWE is the active
 application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoints.
 
@@ -26,6 +26,24 @@ The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
 ## Execution status
+
+Canonical Shared **1c2f5b7cb7e1a71ef1b5fc5ee089c16a9c219c84** adds the
+peer-requested GLB policy for unused zero tangents. `ModelGltfGeometry.cs` fills
+only finite zero XYZ slots with exact authored +/-1 handedness and no index
+references, using UnitX and a counted, unbounded Degraded fidelity row. Referenced
+zero tangents, nonfinite values and invalid signs remain unsupported. Original
+vertex identity, indices, source bits and morph deltas are retained; mixed
+nonzero normalization keeps its separate measured angular bound. Reference-mask
+scratch is O(vertices), with one additional O(indices) scan when needed.
+
+**Validation:** `UnusedTangentMediaBuild01` passes Release (95 existing warnings,
+zero errors; no new diagnostic names either changed file).
+`UnusedTangentMediaTests01` passes **74/74**, zero skips, including 14 new unused
+slot/GLB readback cases and affected geometry admission/normal/tangent tests.
+Both receipts identify this exact committed source and default 4 GiB admission.
+BMT's actual `go.nif` adoption/corpus rerun belongs to its peer session and remains
+pending; no consumer pin changed. New coverage is in
+`tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbUnusedTangentTests.cs`.
 
 AWE main **5bede86**, exact Shared **c3f2134**, now reads generation-4 definition
 and script files incrementally through Shared. Portable Release passes with 25

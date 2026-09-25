@@ -30,12 +30,14 @@ milestones and acceptance requirements remain active.
 The earlier memory-admission blocker cleared without an override. Canonical
 Shared **0fe3212** now passes Release compilation (95 warnings, zero errors) and
 **117/117** focused cases: 88 geometry/export cases plus 29 disjoint native
-normal-policy cases, with no failures or skips. AWE main **11b0132**, still pinned
-to Shared **e0379b3**, passes portable Release (25 warnings, zero errors) and
-**69/69** affected Levels, catalog and source-dump cases, with no failures or skips.
+normal-policy cases, with no failures or skips. AWE main **a0b44a2**, still pinned
+to Shared **e0379b3**, adds registered idle playback for placed Granny actors.
+Portable Release (25 warnings, zero errors) and **26/26** affected cases pass,
+including the actual composed Negatron level. Windows GUI Release also passes
+with 13 baseline warnings and zero errors.
 These checks used the maintained default 4 GiB admission requirement.
 
-The matching AWE Windows GUI Release build also passes: `LevelsDirectGuiBuild01`
+The previous **11b0132** Windows GUI Release build passes: `LevelsDirectGuiBuild01`
 has 13 warnings, zero errors and 74.10 seconds elapsed. `Granny2NativePortrait03`
 completed all three native captures. `Granny1NativePortrait01` also completes
 rest and two idle samples with the same built payload. The renders retain a large
@@ -44,7 +46,41 @@ interaction and publishing are also outstanding.
 The computer-use native pipe is unavailable, so interactive checks remain separate
 from offscreen capture. All M1–M6/TB1–TB6 work remains active and incomplete.
 
-## Active application checkpoint
+## Current AWE increment: registered Granny idles in Levels
+
+AWE main **a0b44a2d34a1aebe0074dfb8bc81a3b91d367c0d** pins unchanged Shared
+**e0379b3**. Composed native Levels now supplies the verified installation-local
+IDLE clip for placed Granny 1 actors, reusing Models' authored membership and
+executable-revision evidence. Geometry, materials, texture resolution and rig stay
+with the selected model; complete matching animation and both source identities
+flow into the existing shared simultaneous timeline. Equal model references reuse
+one immutable template per preparation, while placement node/skin/clip domains
+remain separate. Ground lift continues to use the rest pose.
+
+No registration means rest, with no guessed neighboring clip. An unusable verified
+clip retains rest and reports its filename and failure. Cancellation is propagated,
+and an invalid model still fails. Public legacy assembly and CLI export retain
+their static behavior. The now-unreachable legacy-to-shared template adaptation
+helper is removed; all composed source families already have direct producers.
+
+**Files:** `LevelGrannySceneBuilder`, `LevelAssembler`, `LevelSceneComposition`,
+`LevelGrannySceneBuilderTests`, `LevelGrannyIdleCompositionTests`, and AWE
+`docs/levels-granny-idle.md`. `LevelsGrannyIdleBuild01` passes portable Release
+with 25 baseline warnings and zero errors. `LevelsGrannyIdleTests01` passes
+**26/26**, no failures/skips: exact registered Jimmy/Cindy channels and appearance,
+unverified evidence, cancellation, invalid bodies, missing/corrupt/channel-less
+idle fallback, retained source data, composition timelines, and the real level3c
+route. That route verifies changed posed rigs, loop membership, original source
+identities and skin mappings, then unchanged legacy population and static clips.
+
+`LevelsGrannyIdleGuiBuild01` passes against the same commit and pin with 13
+baseline warnings, zero errors and 65.69 seconds elapsed. Source and pin stayed
+clean throughout all three checks. Actual interactive Levels playback and broader
+rendered acceptance remain open; the
+native computer-use pipe is unavailable. Existing portrait appearance gaps remain
+separate. No Shared runtime or other consumer pin changed.
+
+## Previous accepted application checkpoint
 
 AWE main **11b01323256b9f4a3def514d582f9c485af71335** pins Shared
 **e0379b3e296f0655f85b622e1e8e2eeb8b1c7503**. Its source tree was clean before and

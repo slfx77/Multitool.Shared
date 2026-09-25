@@ -15,7 +15,21 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **11b0132**, exact Shared **e0379b3**,
+**Current AWE implementation:** main **a0b44a2**, exact Shared **e0379b3**,
+adds verified registered Granny 1 idles to placed actors in composed Levels.
+The original model retains its geometry, art and rig; complete external clip
+channels and provenance join the existing shared simultaneous timeline. Missing
+registration keeps rest without guessing; unusable verified clips keep rest with
+an explicit warning. Cancellation and model failures still propagate. Ground
+placement and the public legacy assembly/export behavior remain unchanged.
+The obsolete legacy-to-shared template adapter is removed. Portable Release passes
+with 25 baseline warnings and zero errors; **26/26** targeted cases pass, including
+real level3c pose advancement and unchanged legacy population. Windows GUI Release
+`LevelsGrannyIdleGuiBuild01` passes at the same clean source and pin (13 baseline
+warnings, zero errors). Actual interactive/rendered level gates
+remain open. See AWE `docs/levels-granny-idle.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE implementation:** main **11b0132**, exact Shared **e0379b3**,
 prepares composed ASE and sprite Levels directly with Shared scene types. The
 ASE cache distinguishes PNG fallback and class opacity while sharing equal
 recipes case-insensitively. Sprite preparation retains recipe/image identity,

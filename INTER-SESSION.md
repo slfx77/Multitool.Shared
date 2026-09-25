@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `11b0132`, Shared pin `e0379b3`: portable/Windows Release, 69/69 focused cases and six native rest/idle captures pass; portrait appearance and GUI interaction acceptance remain open. Shared runtime `20ef6db`/`8eaefd4`, built at `0fe3212`: Release and 117/117 affected geometry/writer/native-policy cases pass. |
+| `foundation` | Shared implementation and AWE migration | AWE main `a0b44a2`, Shared pin `e0379b3`: registered actor idles in native Levels; portable/Windows Release and 26/26 targeted cases pass, including real composed level playback poses and unchanged legacy assembly. Shared runtime `20ef6db`/`8eaefd4`, built at `0fe3212`: Release and 117/117 affected cases pass. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,22 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
+- **AWE native Levels now prepares registered actor idles:** main **a0b44a2**,
+  unchanged Shared **e0379b3**. `LevelGrannySceneBuilder` reuses authored model
+  membership and executable revision verification, preserving model art, rig,
+  full clip channels and both identities. Repeated placements use the existing
+  shared simultaneous clock. Unverified registration retains rest; an unusable
+  verified clip retains rest with a warning. Cancellation and model errors still
+  propagate. Public legacy assembly/export stays static. The dead template
+  adaptation branch was removed; no Shared API/runtime or peer pin changed.
+- **Current AWE verification:** `LevelsGrannyIdleBuild01` passes portable Release
+  (25 baseline warnings, zero errors), `LevelsGrannyIdleTests01` passes **26/26**
+  with no skips, and `LevelsGrannyIdleGuiBuild01` passes Windows GUI Release
+  (13 baseline warnings, zero errors). Actual level3c preparation verifies posed
+  rig advancement, loops, source identities, skin mappings and unchanged legacy
+  population/static output. Source and pin stayed clean. GUI interaction and
+  rendered level acceptance remain open; no foundation process remains live.
+  Files and scoped results: [WORKING-STATE](WORKING-STATE.md).
 - **Memory admission recovered; current source checks pass.** Canonical Shared
   **0fe3212**, including **20ef6db** and **8eaefd4**, passes Release (95 warnings,
   zero errors), **88/88** geometry/GLB readback cases and **29/29** disjoint native
@@ -35,7 +51,7 @@ and locally checked. Never move another session's branch or submodule underneath
   with counted Degraded evidence and their full vertex domain retained. Authored
   zero tangents and referenced degenerate normals remain unsupported. These checks
   do not establish BMT corpus acceptance; the peer owns its adoption and rerun.
-- **AWE main is current and clean at 11b0132 / e0379b3.** Portable Release passes
+- **Previous AWE checkpoint 11b0132 / e0379b3:** portable Release passes
   with 25 warnings and zero errors; **69/69** focused cases pass with no skips,
   including direct ASE/sprite appearance, cancellation and source JSON operations.
   The first run found malformed synthetic ASE fixture braces that swallowed its
@@ -48,7 +64,7 @@ and locally checked. Never move another session's branch or submodule underneath
   Source cancellation now reaches catalog, scenario and companion discovery and
   both CLI callers, preserving resolution precedence. An individual synchronous
   filesystem enumeration step remains noninterruptible.
-- **Current Windows build and native execution pass:** `LevelsDirectGuiBuild01`
+- **Previous Windows build and native execution pass:** `LevelsDirectGuiBuild01`
   at **11b0132 / e0379b3** has 13 warnings and zero errors. The matching payload
   produced six textured rest/idle captures in `Granny2NativePortrait03` and
   `Granny1NativePortrait01`, all exit zero. Portrait appearance acceptance remains

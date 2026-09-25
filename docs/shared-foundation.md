@@ -16,6 +16,17 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared **66bf702** (implementation **f27f452**) adds analytic B-spline span
+conversion with precision enclosures, vector GLB curves and bounded adaptive
+quaternion keys. Core **30/30** and the corrected Media **39/39** affected cases
+pass; the initial **58/66** run and test corrections are scoped in WORKING-STATE.
+Translation/scale bounds are local, and source controls remain immutable.
+AWE main **d1deb8c** (runtime **5313673**) pins this implementation. Portable
+and Windows GUI Release pass, with **69** selected cases passing and **six explicit
+corpus skips**. Source-reader producers, controller-clock conversion, Blender
+animation and native/corpus fidelity remain open; this does not complete G13 or
+a consumer migration gate.
+
 Shared **328608f** implements normalized-segment Hermite and explicit-boundary
 component TBC on existing transform/morph tracks, actual pose/layer sampling,
 composition, exact dumps and GLB derivative conversion. Core **108/108**, corrected

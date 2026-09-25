@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **307c7f6** (runtime pin **8f05ae0**) / canonical Shared **328608f**: G13 Hermite and explicit-boundary component TBC, actual pose/layer sampling, exact dump/composition and GLB derivative conversion. Scoped Core/Media/Blender checks and AWE portable/Windows Release pass; AWE 69 pass / 6 explicit corpus skips. Application producers, engine endpoint/Squad fidelity and full G13 remain open; source files released. |
+| `foundation` | Shared implementation and AWE migration | AWE main **d1deb8c** (runtime **5313673**) / canonical Shared runtime **66bf702**: analytic B-spline spans and bounded vector/quaternion GLB conversion. Core and affected Media checks pass; AWE portable/Windows GUI Release and 69 selected cases pass, with six explicit corpus skips. Application producers and full G13/native/corpus fidelity remain open. Files released; no live foundation build/test. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,26 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **G13 B-spline GLB conversion committed / files released:** canonical Shared
+  runtime **66bf70240952919a5411d78986647217347e912d** (implementation **f27f452**),
+  AWE main **d1deb8c** (runtime **5313673**). Core analytically derives knot spans
+  with arithmetic enclosures; Media emits vector STEP/LINEAR/CUBICSPLINE and
+  bounded adaptive quaternion keys. Original Float32/Int16 controls are unchanged.
+  Local translation/scale and continuous 0.1-degree rotation bounds include
+  value/time precision. Unrepresentable curves refuse; expansion/work are capped.
+- **Spline evidence:** Core **30/30** passes. Initial Media **58/66** exposed eight
+  new-test assumptions about existing no-overwrite behavior and conservative
+  fidelity classification; corrected affected **39/39** passes, including a
+  170-degree rotation and actual GLB readback. Counts overlap. AWE portable and
+  Windows GUI Release pass with **69** selected cases and **six explicit corpus
+  skips**. Final builds have zero errors and no changed-file diagnostics; default
+  4 GiB admission retained. Exact receipts are in WORKING-STATE.
+- **Spline adoption boundary:** application readers still need to produce these
+  forms. Remaining G13 declarations, controller clocks, Blender animation and
+  actual native/engine/corpus fidelity remain open. No BMT source, branch, pin or
+  Playback edit was made. Claimed files are released; no foundation build/test
+  remains live. The additive APIs are available for deliberate peer adoption;
+  no immediate action is needed.
 - **G13 Hermite/TBC committed / files released:** canonical Shared runtime
   **328608f06ff7effa449fbe98a0e720fde28e3398** (implementation **941acb3**,
   diagnostics **d118143**), AWE main **307c7f6** (runtime pin **8f05ae0**).

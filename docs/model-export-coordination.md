@@ -155,7 +155,7 @@ remain open, alongside corresponding native/writer fidelity. This increment does
 not complete G13; source storage and sampling do not substitute for application
 integration, export conversion or their fixture checks.
 
-**B-spline writer increment in progress:** `SceneBSplineSegments` derives cubic
+**B-spline writer checkpoint 66bf702 (implementation f27f452):** `SceneBSplineSegments` derives cubic
 Bezier controls for each implicit knot span analytically, with optional outward
 arithmetic enclosures; it does not replace source controls with sampled frames.
 GLB vector conversion uses STEP/LINEAR/CUBICSPLINE according to source degree.
@@ -172,7 +172,15 @@ Negative timelines, unrepresentable discontinuities, collapsed times, ill-condit
 quaternion normalization and exhausted subdivision/key budgets are refused.
 Metadata retains only the source descriptor, while the exact dump retains controls.
 Document-wide spline expansion is capped at 2,097,152 keys; individual rotations
-also cap depth, total analytic work and output keys. Verification is pending.
+also cap depth, total analytic work and output keys. Core **30/30** checks pass.
+Initial Media **58/66** included eight incorrect new-test assumptions about output
+skipping and conservative fidelity classification; corrected **39/39** affected
+cases pass, including a 170-degree turn and actual GLB readback. Counts overlap.
+Final builds have no changed-file diagnostics. AWE main **d1deb8c** (runtime
+**5313673**, Shared pin **66bf702**) passes portable/Windows GUI Release and
+69 selected cases, with six explicit corpus skips. This compatibility adoption
+adds no application reader producer. Exact receipts are in WORKING-STATE; full
+G13 and native/engine/corpus parity remain open.
 
 ## Zero-normal GLB repair implementation
 

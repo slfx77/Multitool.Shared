@@ -27,16 +27,62 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress: G13 B-spline GLB conversion.** Foundation is editing canonical
-Shared's `SceneBSplineSegments` analytic basis conversion and error enclosure,
-`ModelGltfBSpline` / `ModelGltfQuaternionSpline`, transform-channel admission,
-metadata and focused tests. Source Float32/Int16 controls remain immutable.
-Continuous conversion must bound time/value precision; degree-zero jumps require
-exact representable times. Document-wide expansion is capped before allocation.
-No BMT source, branch, pin or Playback edit is claimed. Builds for this increment
-have not run; the verified runtime below remains authoritative.
+**Current source — G13 B-spline GLB conversion.** Canonical Shared runtime
+**66bf70240952919a5411d78986647217347e912d** (implementation **f27f452**) adds
+analytic knot-span extraction with outward arithmetic enclosures. Degree-zero,
+linear, quadratic and cubic source transforms retain their original Float32/Int16
+controls. GLB emits STEP/LINEAR/CUBICSPLINE for vector channels and adaptive
+spherical keys for continuous rotations, accounting for value and timestamp
+precision. Quaternion knot normalization alone would change the source polynomial;
+the implemented route instead proves a continuous **0.1-degree** bound.
 
-**Current source — G13 Hermite and explicit-boundary component TBC.** Canonical
+Translation bounds apply to local components after output-unit scale (**0.5 mm**).
+Scale uses **1e-6** relative local-component error against the largest analytic
+Bezier control magnitude (at least one). Parent-transform/geometry amplification
+and actual engine interpolation are separate fidelity gates. Negative timelines,
+nonrepresentable jump times, collapsed keys, derivative overflow/underflow and
+unprovable near-zero quaternion normalization refuse conversion. Admission caps
+aggregate derived keys at **2,097,152**, individual rotation keys at **1,048,576**,
+subdivision depth at **32** and analytic traversal nodes at **4,194,304**.
+GLB metadata retains bounded source descriptors; exact dumps retain controls.
+
+**Scoped evidence:** `TestOutput/archive-waveform-20260914/BSplineGlb*`.
+
+- `CoreBuild01` / `CoreTests01` at **f27f452** pass **30/30**, including analytic
+  basis conversion, exact-rational enclosure checks, source sampling and pose
+  compatibility. The Core build has 44 existing warnings and no changed-file
+  diagnostic.
+- `MediaBuild01` / `MediaTests01` at **f27f452** pass **58/66**. The eight
+  failures were new-test assumptions: no-overwrite returns Skipped before refusal,
+  and a nonzero conservative error enclosure is Approximated. **66bf702** preserves
+  those behaviors and verifies no-overwrite, absent-output and overwrite failure
+  paths separately. The actual curve, rotation and certificate checks already
+  passed. Four private test parameter diagnostics are also fixed.
+- `MediaBuild02` / `MediaTests02` at **66bf702** pass the affected **39/39**,
+  including the added **170-degree** rotation control. These overlap the first
+  run; counts are not summed. Actual emitted GLB curves are reloaded, the reported
+  translation bound is checked without an added epsilon, and a planar quaternion
+  control checks analytic error extrema. Final Media build: 95 existing warnings,
+  zero errors and no changed-file diagnostics.
+- Default **4 GiB** admission, isolated compilation, one build node and locked
+  restore remain in force. No routine backup, clone or payload copy was made.
+
+**AWE adoption:** main **d1deb8c** (runtime checkpoint **5313673**) pins
+**66bf702**. `BSplineGlbAwtBuild01` and `BSplineGlbWindowsBuild01` pass portable
+and Windows GUI Release. `BSplineGlbAwtTests01` passes **69** selected cases,
+with **six explicit corpus skips**. The builds retain **47** portable and **13**
+Windows warnings, zero errors and no changed-file diagnostics. No new application
+source reader is claimed by this compatibility pin. BMT source, branch, pin and
+Playback remain untouched; source-specific reader integration, actual native
+interaction and engine fidelity stay open.
+
+**Next work:** source adapters, remaining G13 curve/property declarations,
+controller-clock conversion, Blender animation writing, and native/corpus fidelity.
+The full six-milestone program remains incomplete. Claimed source files are
+released; no foundation build/test remains live. AWE main is current and clean;
+Shared retains separately owned peer changes after the documentation checkpoint.
+
+**Previous source — G13 Hermite and explicit-boundary component TBC.** Canonical
 Shared **328608f06ff7effa449fbe98a0e720fde28e3398** (implementation **941acb3**,
 diagnostics **d118143**) extends existing transform/morph tracks and actual
 single/layer poses. Hermite retains normalized-segment tangent triples. TBC

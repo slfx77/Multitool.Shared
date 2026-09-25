@@ -15,7 +15,16 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE compatibility checkpoint:** runtime **8f05ae0** pins canonical
+**Current AWE compatibility checkpoint:** main **d1deb8c** (runtime **5313673**)
+pins canonical Shared **66bf702** for bounded B-spline GLB conversion. Portable
+and Windows GUI Release and 69 selected tests pass (six explicit corpus skips);
+exact evidence is in [WORKING-STATE](../WORKING-STATE.md).
+Shared owns analytic spans, precision
+bounds, conversion and expansion limits. AWE's source readers do not yet produce
+these new spline forms, so this is compatibility adoption, not reader parity.
+Remaining G13 contracts, clocks, Blender animation and native/corpus gates stay open.
+
+**Previous AWE compatibility checkpoint:** runtime **8f05ae0** pins canonical
 Shared **328608f**. Shared adds Hermite/component TBC source preservation,
 pose/layer sampling and GLB derivative conversion; AWE's existing ASE/native/GLB/
 Granny paths retain compatibility. Portable Release and **69** selected cases

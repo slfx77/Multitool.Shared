@@ -15,7 +15,17 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **5ed2dce** (tested source **8636fa3**,
+**Current AWE implementation:** main **36ba205** (runtime **731276f**) retains
+Shared **2acb03a**. Prepared Granny exports with known native limitations now use
+the Shared writer with exact partial-fidelity disclosure, preserving supported
+channels, legacy browser/CLI clock/order, and complete generated-file influences.
+Native/default source admission remains strict. Portable/Windows GUI Release and
+**69/69** cases pass with no new diagnostics; actual native interaction, engine/
+corpus fidelity, missing source channels and remaining writer retirement stay open.
+The real Granny fixture and exact receipts are in AWE `docs/neutral-scenes.md`
+and [WORKING-STATE](../WORKING-STATE.md). No other consumer pin changed.
+
+**Previous AWE implementation:** main **5ed2dce** (tested source **8636fa3**,
 runtime **776c741**) keeps Shared **2acb03a**. Empty prepared PNGs now retain
 untextured compatibility appearance through the Shared GLB writer, with explicit
 source-indexed fallback provenance. Valid textures/mips, material policy, complete

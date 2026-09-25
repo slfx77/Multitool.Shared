@@ -27,7 +27,35 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current source — AWE prepared-texture export consolidation.** AWE main
+**Current source — AWE partial prepared animation export.** Main **36ba205**
+(runtime **731276f**) retains canonical Shared runtime **2acb03a**. Existing
+prepared exports carrying producer limitations now use the Shared GLB writer.
+The opt-in adapter preserves their partial channels and records exact ordered
+messages in `aweExportLimitations` (version 1, `legacy-prepared-channels`,
+`nativeFidelity: false`). It does not erase source limitations or admit the source
+for native rendering. Browser/CLI output keeps historical clip/component order
+and emitted-key duration; generated files keep complete skin influences.
+
+**Scoped evidence:** `TestOutput/archive-waveform-20260914/LimitedExportAwtBuild01`,
+`LimitedExportAwtTests01` and `LimitedExportWindowsBuild01`, all at **731276f**.
+Portable/Windows GUI Release and **69/69** selected cases pass, zero skips/errors,
+with 25/13 existing warnings and no changed-file diagnostics. A real-layout
+Granny 1 degree-2 fixture runs the production decoder and proves supported RT,
+skin, emitted-key duration and exact limitation disclosure. Independent legacy
+output comparisons retain matrix/standard deformation between keys; full-skin,
+metadata collision, cancellation and existing root-placement failure tests pass.
+Default **4 GiB** admission, isolated compilation, one node and locked restore
+remain. No Shared runtime, Playback, BMT source or other application pin changed.
+
+This advances M3 exporter consolidation; it does not implement missing higher-order
+Granny channels, retire the entire writer or prove native/engine/corpus fidelity.
+AWE `docs/neutral-scenes.md` records the remaining Generic/custom, morph-clock,
+material-reference, empty-document and validation routes. Main AWE is clean, all
+claimed files released, and no foundation build/test remains live. G13 and the
+full six-milestone/TB1–TB6 program remain incomplete. No new backup, clone, worktree
+or payload copy was made.
+
+**Previous source — AWE prepared-texture export consolidation.** AWE main
 **5ed2dce** (tested source **8636fa3**, runtime **776c741**) retains canonical Shared runtime **2acb03a**.
 `AweExportTextures` projects only empty prepared PNG slots into the existing
 untextured compatibility appearance before the Shared GLB writer runs. Valid

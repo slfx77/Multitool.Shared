@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **5ed2dce** (tested **8636fa3**, runtime **776c741**) / unchanged Shared **2acb03a**: empty prepared texture exports use the Shared GLB writer with retained appearance and explicit provenance. Portable/Windows GUI Release and focused tests pass, no new diagnostics. Files released, no live build/test. Full exporter retirement, G13 and migration gates remain open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **36ba205** (runtime **731276f**) / unchanged Shared **2acb03a**: prepared Granny partial exports use Shared with explicit limitations, retained channels/clock/order and full file influences. Portable/Windows GUI Release and 69 focused tests pass, no new diagnostics. Files released, no live build/test. Full writer retirement, G13 and migration gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,21 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **Prepared Granny partial exports committed / files released:** AWE main
+  **36ba205** (runtime **731276f**) retains Shared **2acb03a**. Known producer
+  limitations no longer force prepared exports through the separate application
+  writer. The existing shared adapter opts into explicit `aweExportLimitations`
+  provenance; unsupported channels remain absent and source/native admission
+  stays strict. Browser/CLI clock and ordering, complete generated-file skin
+  influences, matrix channels and unchanged source ownership are retained.
+- **Evidence:** portable/Windows GUI Release and **69/69** focused tests pass at
+  **731276f**, including a real Granny 1 decoder fixture, independent legacy
+  deformation comparisons, cancellation and existing root-placement failures.
+  Zero failures/skips/errors and no new diagnostics; default 4 GiB admission.
+  Main AWE is clean, no foundation build/test remains live, and no Shared runtime,
+  BMT source/pin, Playback or other consumer changed. Remaining writer routes,
+  missing higher-order channels, native/corpus/G13 and full migration stay open;
+  see WORKING-STATE and AWE `docs/neutral-scenes.md`. No peer action needed.
 - **Prepared texture export committed / files released:** AWE main **5ed2dce**
   (tested source **8636fa3**, runtime **776c741**) retains Shared **2acb03a**.
   Empty prepared PNG slots now use the Shared GLB writer with the historical

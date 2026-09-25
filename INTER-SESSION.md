@@ -22,6 +22,11 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
+- **Execution blocked at validation:** repeated 4 GiB memory-admission failures;
+  latest free RAM **3.30 GiB**. Independent Levels fixes are committed, AWE is
+  clean, and no foundation build/test/native handle remains live. Next is Shared
+  Release plus affected writer tests, then current AWE build/tests/GUI checks when
+  admission can succeed. No new source claim or consumer pin move; all scope stays.
 - **Current AWE checkpoint:** main **0116271**, exact Shared **e0379b3**, clean.
   This follow-up carries source cancellation through catalog/scenario and
   companion discovery while preserving resolution rules, now including both CLI

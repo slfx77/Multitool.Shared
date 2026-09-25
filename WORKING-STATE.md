@@ -25,6 +25,20 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
+## Execution status
+
+The foundation goal is blocked at current-source validation by the maintained
+4 GiB free-memory admission requirement. This condition persisted across the last
+several turns; the latest observation was **3.30 GiB**. The independent Levels
+cancellation fixes are committed, AWE is clean, and no foundation build/test/native
+process remains running. Do not restart the terminal admission attempt as though
+it were still waiting. No memory override or consumer pin change was made.
+
+Resume with the canonical Shared Release build and affected geometry/writer tests,
+then AWE **0116271** portable Release and the pending Levels/catalog tests, followed
+by its Windows build and outstanding GUI/portrait checks. The full M1-M6/TB1-TB6
+scope remains incomplete; this is an execution blocker, not a completed milestone.
+
 ## Active application checkpoint
 
 AWE main **0116271** pins **e0379b3**. Direct ASE and sprite Levels preparation,

@@ -9,7 +9,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Lowers source primitive geometry without welding, pruning influences, or guessing attribute semantics.</summary>
 /// <remarks>Callers perform document structural validation and separately lower primary colors and materials.
 /// Planning scans input with bounded evidence storage and creates no output geometry buffers. Missing-normal
-/// reconstruction uses O(vertices) scratch storage and O(vertices + triangles) work, shared with native preparation.</remarks>
+/// reconstruction uses O(vertices) scratch storage and O(vertices + triangles) work, shared with native preparation.
+/// Zero tangents additionally require an O(vertices) reference mask and an O(indices) scan.</remarks>
 internal static class ModelGltfGeometry
 {
     private const double MaximumNormalDegrees = 0.1;
@@ -239,15 +240,15 @@ internal static class ModelGltfGeometry
         return vertices;
     }
 
-    /// <summary>Preserves accepted tangent bases and normalizes other finite nonzero directions without changing handedness.</summary>
+    /// <summary>Preserves accepted tangent bases, normalizes nonzero directions, and fills only unused zero-direction slots.</summary>
     /// <param name="source">The source primitive.</param>
     /// <param name="target">Its exact identity.</param>
     /// <param name="rows">Bounded evidence output.</param>
     /// <param name="apply">Whether a changed tangent buffer may be allocated.</param>
-    /// <param name="token">Cancels tangent scanning.</param>
+    /// <param name="token">Cancels tangent and index scanning.</param>
     /// <param name="unsupported">Receives an unsupported basis reason.</param>
-    /// <param name="changed">Whether any base tangent direction needs normalization.</param>
-    /// <returns>The original tangent domain, or normalized directions when application was requested.</returns>
+    /// <param name="changed">Whether a base tangent needs normalization or an unused zero-direction placeholder.</param>
+    /// <returns>The original tangent domain, or derived directions with unchanged handedness when application was requested.</returns>
     private static SceneTangents? NormalizeTangents(ScenePrimitive source, SceneElementRef target, List<ModelFidelityRow> rows,
         bool apply, CancellationToken token, ref string? unsupported, out bool changed)
     {
@@ -256,7 +257,10 @@ internal static class ModelGltfGeometry
         if (tangents.Values.Count != source.Vertices.Count)
             throw new InvalidDataException("Tangent count must match the original vertex domain.");
         Vector4[]? values = null;
+        bool[]? referenced = null;
         var invalid = false;
+        var normalizedCount = 0;
+        var unreferencedCount = 0;
         double maximumDegrees = 0;
         for (var index = 0; index < tangents.Values.Count; index++)
         {
@@ -265,10 +269,23 @@ internal static class ModelGltfGeometry
             var direction = new Vector3(value.X, value.Y, value.Z);
             if (!Finite(direction) || value.W is not (1f or -1f)) { invalid = true; continue; }
             var squared = LengthSquared(direction);
-            if (squared == 0) { invalid = true; continue; }
+            if (squared == 0)
+            {
+                referenced ??= ReferencedVertices(source, token);
+                if (referenced[index]) { invalid = true; continue; }
+                unreferencedCount++;
+                changed = true;
+                if (apply)
+                {
+                    values ??= tangents.Values.ToArray();
+                    values[index] = new Vector4(1, 0, 0, value.W);
+                }
+                continue;
+            }
             // Retain the exact float32 tolerance used by strict scene validation and earlier exports.
             if (MathF.Abs(direction.LengthSquared() - 1) <= 0.0001f) continue;
             changed = true;
+            normalizedCount++;
             var length = Math.Sqrt(squared);
             var normalized = new Vector3((float)(direction.X / length),
                 (float)(direction.Y / length), (float)(direction.Z / length));
@@ -281,20 +298,50 @@ internal static class ModelGltfGeometry
         }
         if (invalid)
         {
-            unsupported ??= "Zero or nonfinite tangent directions or absent handedness cannot produce a strict tangent basis without inventing source data.";
+            unsupported ??= "Referenced zero tangent directions, nonfinite directions, or absent handedness cannot produce a strict tangent basis without inventing source data.";
             rows.Add(new(target, "geometry/tangents", ModelFidelityOutcome.Degraded, "geometry.tangent-basis-unsupported",
-                "A source tangent basis has a zero or nonfinite direction, or lacks an exact handedness sign. No tangent direction or sign is invented; application is unsupported."));
+                "A referenced tangent has a zero direction, or a tangent has a nonfinite direction or lacks an exact handedness sign. No direction is invented for drawn geometry and no sign is invented; application is unsupported."));
         }
-        else if (changed)
-            rows.Add(new(target, "geometry/tangents", maximumDegrees <= MaximumTangentDegrees
+        else if (unreferencedCount > 0)
+            rows.Add(new(target, "geometry/tangents", ModelFidelityOutcome.Degraded,
+                "geometry.unreferenced-tangents-filled",
+                FormattableString.Invariant($"Filled {unreferencedCount} unused zero-tangent slots with UnitX solely for strict GLB validation, retaining authored handedness. Finite nonzero directions outside unit-length tolerance are normalized separately. Zero lanes have no source direction, so no overall angular error bound is claimed.")));
+        else if (normalizedCount == 0)
+            rows.Add(new(target, "geometry/tangents", ModelFidelityOutcome.Exact, "geometry.tangents-preserved",
+                "All authored tangent components and handedness signs are retained in vertex order."));
+        if (unreferencedCount > 0)
+            rows.Add(new(target, "geometry/unreferenced-tangent-slots", ModelFidelityOutcome.Degraded,
+                "geometry.unreferenced-tangent-placeholders",
+                FormattableString.Invariant($"Exactly {unreferencedCount} zero-tangent vertex slot(s) have no index references and receive (1, 0, 0) with their authored +/-1 handedness only for strict unit-tangent storage. They do not participate in drawn triangles. Vertex count, order, positions, indices and side channels are retained; no coincident vertex supplies an inferred tangent.")));
+        if (normalizedCount > 0 && !invalid)
+            rows.Add(new(target, unreferencedCount > 0 ? "geometry/tangent-normalization" : "geometry/tangents",
+                maximumDegrees <= MaximumTangentDegrees
                     ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded,
                 "geometry.tangents-normalized", "Tangent directions outside the strict unit-length tolerance are normalized; accepted components and every handedness sign are retained exactly. The maximum source-to-output direction change is measured after float32 rounding. Source shading may have depended on length.",
                 new("tangent direction", "degrees", MaximumTangentDegrees, maximumDegrees)));
-        else
-            rows.Add(new(target, "geometry/tangents", ModelFidelityOutcome.Exact, "geometry.tangents-preserved",
-                "All authored tangent components and handedness signs are retained in vertex order."));
         token.ThrowIfCancellationRequested();
         return values is null ? tangents : new SceneTangents(values);
+    }
+
+    /// <summary>Marks original vertex indices without inferring connections from coincident positions.</summary>
+    /// <param name="source">The primitive whose complete index domain determines whether a slot is used.</param>
+    /// <param name="token">Cancels the index scan.</param>
+    /// <returns>One flag per vertex, using O(vertices) storage and O(vertices + indices) work.</returns>
+    /// <exception cref="InvalidDataException">An index lies outside the original vertex domain.</exception>
+    private static bool[] ReferencedVertices(ScenePrimitive source, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var referenced = new bool[source.Vertices.Count];
+        for (var index = 0; index < source.Indices.Count; index++)
+        {
+            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            var vertex = source.Indices[index];
+            if ((uint)vertex >= (uint)referenced.Length)
+                throw new InvalidDataException("A triangle index is outside its original vertex domain.");
+            referenced[vertex] = true;
+        }
+        token.ThrowIfCancellationRequested();
+        return referenced;
     }
 
     /// <summary>Normalizes nonnegative sums without pruning slots or merging duplicate positive contributions.</summary>
@@ -371,7 +418,7 @@ internal static class ModelGltfGeometry
     /// <param name="rows">Bounded evidence output.</param>
     /// <param name="apply">Whether target buffers may be created.</param>
     /// <param name="normalsChanged">Whether the base normal domain was normalized or reconstructed.</param>
-    /// <param name="tangentsChanged">Whether the base tangent domain was normalized.</param>
+    /// <param name="tangentsChanged">Whether the base tangent domain was normalized or its unused zero slots filled.</param>
     /// <param name="token">Cancels every target and vertex scan.</param>
     /// <param name="unsupported">Receives a reason when float32 deltas cannot be represented.</param>
     /// <returns>Derived targets only when application was requested.</returns>
@@ -391,7 +438,7 @@ internal static class ModelGltfGeometry
             if (tangentsChanged && morph.TangentDeltas is not null)
                 rows.Add(new(identity, "geometry/morph-tangent-deformation", ModelFidelityOutcome.Degraded,
                     "geometry.normalized-base-tangent-morph-unbounded",
-                    "Relative tangent deltas are retained exactly, but normalizing the base changes weighted tangent deformation. An arbitrary animation-weight range has no established direction bound."));
+                    "Relative tangent deltas are retained exactly, but base tangent directions changed through normalization or unused-slot substitution. Unused slots remain outside drawn triangles; no direction bound is established across the complete domain for an arbitrary animation-weight range."));
             if (morph.AbsolutePositions is not { } absolute)
             {
                 rows.Add(new(identity, "geometry/morph-positions", ModelFidelityOutcome.Exact, "geometry.relative-morph-preserved",

@@ -15,7 +15,24 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **f78bab6** (docs after GUI repair
+**Current AWE implementation:** main **a40d4ee** (docs after runtime **29ce23c**), unchanged Shared **43d0789**,
+adds native Recovery > OMT carving with independent file/folder input, options,
+destination and jobs. Wave, Canvas and Shape findings retain provenance,
+duplicate/silence counts and per-source errors. Scans retain file handles for
+selected/all exports and preserve relative paths with collision-safe destinations.
+The pane uses Shared layouts, filters, details, preparation/job ownership and
+writers; OMT interpretation remains in AWE. The CLI reuses the per-container
+scan/filter implementation while preserving its existing conventions.
+
+Portable Release and 50 focused checks pass at **c2b724c**; one explicit corpus
+case was not run. Current **29ce23c** changes native presentation only and passes
+Windows GUI Release with 13 existing warnings and zero errors. Default 4 GiB
+admission remains. No Recovery GUI interaction or release claim is made; actual
+source-replacement/cancellation, keyboard/localization and job interaction remain
+open. See AWE `docs/omt-recovery-workflow.md` and [WORKING-STATE](../WORKING-STATE.md).
+All remaining M1–M6 and TB1–TB6 gates stay open.
+
+**Previous AWE implementation:** main **f78bab6** (docs after GUI repair
 **f841c7c**, runtime **5c534c4**), Shared **43d0789**. Shared now owns dynamic
 catalog membership/capture and reusable thumbnail check binding. AWE Audio is a
 thin adapter, and Textures exposes independent source/leaf checks, visible-only
@@ -2355,7 +2372,7 @@ not automatically duplication to remove.
 | Added audio waveform | Archive passes native rendering/clock/retirement checks at `8e0aadc8`; Scripts passes scoped rendering, seeking and retirement at `59d7bfa` / `9376195`. Complete the other paths and remaining TB5 acceptance through the existing session | Reuse the same waveform and session clock without delaying audio readiness | Reuse the same waveform for supported audio paths and retain source-bound dialogue ownership | Reuse supported waveform paths; include explicit sound-bank inputs in MIDI cache identity and report unavailable cases |
 | Models, maps and inspection | Shared native Models/Levels and raster maps have scoped accepted increments; finish actual OMT/GAM plan-map/focus acceptance, remaining fidelity and portraits before retiring affected browser paths | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
 | Domain presentation | Scripts, Models and map inspection adopt native shared details through portable adapters; map-inspector and scoped Scripts waveform GUI acceptance pass. Finish remaining tables, characters and dialogue controls | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
-| Operations and cleanup | GUI/CLI dialogue preparation/export use the same registered operation and shared verified writer; finish remaining executable-operation adoption and remove migrated copies | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
+| Operations and cleanup | GUI/CLI dialogue preparation/export use the same registered operation and shared verified writer. AWE `29ce23c` / Shared `43d0789` adds independent native OMT Recovery using Shared layouts/jobs/writers and the same per-container scan/filter logic as CLI; portable/Windows Release and 50 checks pass, one explicit corpus case was not run and actual GUI interaction remains open. Finish remaining executable-operation adoption and remove migrated copies | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
 
 For every media caller, leaving its pane stops playback, resets position and
 dismisses transient controls. Returning retains the selected source and volume,

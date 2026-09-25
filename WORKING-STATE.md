@@ -27,23 +27,59 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **f78bab6ad7bafd8e6e891c5d265762972d193d93** (documentation after
-GUI handler repair **f841c7c**, runtime **5c534c4**) pins canonical Shared runtime
-**43d07892e6e95da5f755eb09b8ebda07b04f9c11**. Textures now has independent source
-and image export checks through the shared dynamic selection catalog. Audio uses
-the same shared implementation. AWE main is clean; BMT source and pin are unchanged.
-No foundation build/test process remains live. The six-milestone program is incomplete.
+AWE main **a40d4eeebbb32fb7421ab7df2256a0e1b0362703** (documentation after runtime
+**29ce23c155b97f21f9b39d9799d9434e72597266**) pins unchanged canonical Shared
+**43d07892e6e95da5f755eb09b8ebda07b04f9c11**. Independent native OMT Recovery is
+implemented. AWE main is clean; BMT source and pin are unchanged. No foundation
+build/test process remains live. The six-milestone program remains incomplete.
 
-**Verified:** Shared selection **48/48** at **e00bd7a**; AWE portable Release and
-**57/57** at **5c534c4 / 43d0789**; current Windows GUI Release at **f841c7c / 43d0789**
-(13 existing warnings, zero errors). GUI interaction, publishing and the wider
-M1–M6/TB1–TB6 gates remain open. Next acceptance is the actual Textures/Audio
-checkbox interaction: mixed states, focus/check independence, hidden selections,
-recovery rediscovery, source retirement, keyboard access and live language changes.
-Native desktop automation is unavailable in this session, so no interaction pass
-is claimed and no alternative focus-stealing automation was started.
+**Verified:** portable Release and 50 affected cases pass at **c2b724c / 43d0789**;
+one explicit private-corpus case was not run. The final Windows GUI Release at
+**29ce23c / 43d0789** passes with 13 existing warnings and zero errors. Actual GUI
+interaction, publishing, current Linux/macOS checks and wider M1-M6/TB1-TB6 gates
+remain open. Native desktop automation is unavailable in this session; no actual
+interaction pass or alternative focus-stealing automation is claimed.
 
-## Current AWE increment: shared dynamic catalog and texture export checks
+## Current AWE increment: independent native OMT recovery
+
+Recovery > OMT carving owns file/folder input, kind and duplicate/silence options,
+output, scan results and selected/all jobs. Scanning writes nothing and does not
+change Explore. Native Shared layout, search, metadata, owned preparation,
+recoverable jobs and staged raw/PNG writers are reused. AWE retains OMT rules.
+The CLI shares per-container measurement/filtering while retaining its options,
+counts, flat paths and failure boundaries; existing carving assertions are unchanged.
+
+Findings retain original handles, kind/offset/length, free-block/gap provenance,
+duplicate/silence flags and expected source failures. Filename replacement cannot
+retarget export. Relative output folders disambiguate sanitized collisions.
+Search does not narrow Export all. Navigation/language changes retain independent
+jobs; closure cancels and drains jobs before releasing source handles. Raw Shape
+export does not imply a preview capability.
+
+**Files:** AWE `Core/Operations/Carve*`, `AweOperations`, `CLI/CarveCommand`,
+`App/Tabs/RecoveryTab{.xaml,.xaml.cs}`, `RecoveryAssetRow`, `MainWindow`, captions
+and focused tests. Shared runtime and consumer pin are unchanged. Full behavior,
+known limits and next interaction checks: AWE `docs/omt-recovery-workflow.md`.
+
+**Evidence:** canonical runner `TestOutput/archive-waveform-20260914/`:
+`RecoveryGuiAwtBuild02` at **c2b724c** passes with 25 existing warnings, zero errors;
+`RecoveryGuiAwtTests01` passes 50, fails zero, leaves one explicit corpus case
+unrun. Eighteen cases are new; unchanged CLI/carver/export cases also pass.
+`RecoveryGuiWindowsBuild04` at **29ce23c** passes with 13 existing warnings and
+zero errors. Changes after **c2b724c** are native presentation only. Locked restore,
+isolated one-node compilation and the default 4 GiB admission gate apply throughout.
+Earlier receipts retain their actual results: initial portable findings addressed;
+WindowsBuild01 failed on Grid.IsEnabled, repaired with ContentControl; Build02/03
+passed with presentation diagnostics repaired in the final source. S3877 on
+CarveScanResult.Dispose has a narrow documented exception so all releases are
+attempted before cleanup failures reach the owner.
+
+Next acceptance is actual recovery scan/export cancellation, source replacement,
+independent Explore changes, hidden selection, partial output failures, keyboard,
+resizing, live language and window shutdown. Previous Textures/Audio checkbox
+interaction and all broader feature/quality/release gates remain open.
+
+## Previous AWE increment: shared dynamic catalog and texture export checks
 
 Shared `AssetSelectionCatalog<TGroup,TItem>` composes existing `AssetSelection`
 rules with dynamic membership, exact-handle admission and cached immutable export

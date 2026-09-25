@@ -2,7 +2,9 @@
 
 Source `8e0aadc8d4690b6257564651eedeb07504abeeb1`; Shared `6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a`.
 
-The companion [machine-readable inventory](routes-awt.json) records every current product registration, option spelling, source hash and auxiliary tool file. This is static coverage; historical native and CLI results retain their own commits.
+The companion [machine-readable inventory](routes-awt.json) records product registrations, option spellings, source hashes and auxiliary tool files at the source above. This is a historical static baseline; native and CLI results retain their own commits. Later native viewer, domain and recovery adoption is recorded in the [current application workflow](../application-migration-workflows.md) and [working state](../../WORKING-STATE.md).
+
+AWE `c697730` adds an independent **Recovery > OMT carving** destination, with scan-only input, kind/duplicate/silence options, findings/details and selected/all export. `59b51b4` clarifies cleanup contracts. It shares per-container scanning/filtering with `carve` and reuses Shared layouts, preparation, jobs and writers at unchanged pin `43d0789`. This additive route does not replace Explore or change CLI conventions; its current acceptance is recorded in the workflow above. The tables below remain tied to their original baseline, including their earlier native-viewer gaps.
 
 ## Existing destinations
 

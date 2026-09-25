@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **f78bab6** (docs after GUI repair **f841c7c**, runtime **5c534c4**), Shared **43d0789**: shared dynamic catalog checks, thin Audio adapter and independent Textures source/leaf export checks. Shared 48/48, AWE 57/57, portable and current Windows Release pass. Actual GUI interaction and broader program gates remain open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **a40d4ee** (docs after runtime **29ce23c**), unchanged Shared **43d0789**: independent native OMT Recovery using shared layouts/jobs/writers. Portable Release and 50 checks pass; one explicit corpus case unrun. Current Windows Release passes. Actual interaction and broader gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,127 +22,32 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
-- **Shared catalog checks and AWE Textures adoption committed:** AWE main
-  **f78bab6** (docs after GUI repair **f841c7c**, runtime **5c534c4**) pins canonical
-  Shared **43d0789**. Shared `AssetSelectionCatalog<TGroup,TItem>` composes existing
-  `AssetSelection` rules with replaceable handles, exclusions and deduplicated
-  immutable captures; fixed-tree `AssetCheckSelection` is untouched. `ThumbnailTile`
-  owns reusable check binding/retirement. Audio removes its copied common behavior;
-  Textures adds native source/leaf checks and checked export independently of focus.
-- **Evidence / files released:** `DynamicChecksCoreTests01` passes **48/48** at
-  **e00bd7a**; **43d0789** removes the new private-helper warning. AWE **5c534c4**
-  passes portable Release and **57/57** affected cases. Current **f841c7c / 43d0789**
-  passes `DynamicChecksWindowsBuild03` (13 existing warnings, zero errors), after
-  repairing an unsuccessful static XAML handler cleanup. All checks use the default
-  4 GiB gate. AWE main is clean; no foundation process remains live. Actual checkbox,
-  keyboard/localization/source-retirement interaction and wider gates stay open.
-  Details: [WORKING-STATE](WORKING-STATE.md), AWE `docs/texture-export-checks.md`.
-- **Previous media/cache verification closed:** at **d449bf8 / 4dd6281**,
-  `MediaRecoveryLooseCacheAwtBuild02` passes (25 existing warnings), `AwtTests02`
-  passes **18/18**, and `WindowsBuild02` passes (13 existing warnings), zero errors.
-  The original **92/92** run and earlier admission timeout retain their recorded
-  source/environment. Native interaction and release acceptance are still open.
-- Shared edits were made only in canonical main; AWE adopted an exact committed
-  pin. BMT's checkout/source/index/branch/pin are untouched, no peer action required.
-  The previously announced unused-tangent fix remains available for BMT adoption.
-
-- **Chapter indexes adopted in native Scenes:** AWE main **5439fca** (docs after
-  runtime **f9e925c**), unchanged Shared **4dd6281**. Shared search/category filters,
-  structured details and recoverable jobs retain authored order/start markers,
-  exact source/row identity and relative `.loc.txt` outputs. Resolved links open
-  the original scene; missing/ambiguous/invalid references remain explicit.
-  Replacement invalidates navigation and cancels jobs while their leases drain.
-  Files: `SceneBrowser*`, `Chapter*`, `SceneCatalog`/`SceneCommand`, `ScenesTab*`,
-  captions and focused tests. Existing scene rendering and CLI outputs remain.
-- **Verified / files released:** **76/76** cases at **50d7b47**, including 38
-  corpus chapters / 501 references (416 resolved, 85 missing). At **f9e925c**,
-  `ChapterGuiAwtBuild02` passes portable Release (25 baseline warnings),
-  `ChapterGuiAwtTests02` passes **30/30**, and `ChapterGuiWindowsBuild02` passes
-  Windows GUI Release (13 baseline warnings); both builds have zero errors.
-  AWE main is clean; no foundation process remains live. Default 4 GiB admission
-  retained. Interactive chapter navigation, keyboard/localization/source-replacement
-  checks and wider M1–M6/TB1–TB6 gates remain open. Shared runtime and BMT's
-  checkout/pin are unchanged; no peer action required. The earlier unused-tangent
-  fix remains available for BMT adoption. Details: [WORKING-STATE](WORKING-STATE.md).
-
-- **Gen4 definitions/scripts adopted in the native Scripts browser:** AWE main
-  **8867c11** (docs after runtime **311ab4e**), unchanged Shared **4dd6281**.
-  Shared search/type filters, structured details and localized rows preserve
-  authored duplicate properties, separately labeled resolved values, script raw
-  text/tokens and exact source/file/row identity. Parsed exports reuse the CLI
-  entity writers and shared recoverable jobs; paths and successful outputs remain.
-  Source retirement clears stale rows without reopening files for captured jobs.
-- **Verified / files released:** `Gen4ScriptsGuiAwtTests01` passes **69/69** at
-  **779d47b**, including the Nighty Nightmare 269-definition/250-script census.
-  At **311ab4e**, portable Release passes (25 baseline warnings), changed
-  presentation tests pass **6/6**, and Windows GUI Release passes (13 baseline
-  warnings); both builds have zero errors. Receipts are `Gen4ScriptsGuiAwtBuild02`,
-  `Gen4ScriptsGuiAwtTests02`, `Gen4ScriptsGuiWindowsBuild02` in the existing runner
-  output. AWE main is clean, no foundation process remains live, default 4 GiB
-  admission retained. Interactive GUI acceptance, chapter GUI adoption and wider
-  M1–M6/TB1–TB6 gates remain open. Shared runtime/BMT source/pin unchanged; no peer
-  action requested. The previously delivered unused-tangent fix remains available.
-
-- **Scenes/Generation 4 GUI metadata adoption committed and verified:** AWE main
-  **4d4c5fc**, exact canonical Shared **4dd6281**. Native format dropdowns reuse
-  the CLI text/JSON serializers and existing PNG exporters. Jobs capture format,
-  source and relative identity before picking a destination; source leases survive
-  cancellation/drain and metadata owns its read instead of borrowing the preview.
-- Shared `RecoverableOperation` / `OperationAttempt` retain expected per-item
-  errors without adding another job owner. `OperationAttemptText` and
-  `RecoverableExportStatus` report failed relative paths while later items run.
-  Cancellation and unexpected faults still stop; completed outputs remain.
-- **Evidence / files released:** Shared `MetadataGuiCoreBuild03` / `CoreTests03`
-  pass (44 baseline warnings, zero errors, **9/9**). AWE runtime **a451b8d** passes
-  **62/62** affected operation/CLI cases. Current **4d4c5fc** changes test async
-  calls only; portable Release passes (25 baseline warnings), **25/25** affected
-  tests pass, and `MetadataGuiWindowsBuild01` passes Windows GUI Release with
-  13 baseline warnings and zero errors. Actual GUI interaction and chapter,
-  definition and script GUI export remain open. Default 4 GiB admission retained;
-  AWE main is clean, no foundation process remains live, no BMT source/pin moved.
-- **Unused zero-tangent repair ready for peer adoption:** canonical Shared
-  **1c2f5b7cb7e1a71ef1b5fc5ee089c16a9c219c84**. `ModelGltfGeometry.cs` fills only
-  finite zero XYZ with exact authored +/-1 W and no index reference, using
-  `(1, 0, 0, W)`. Primary `geometry/tangents` is Degraded with reason
-  `geometry.unreferenced-tangents-filled`; counted detail is
-  `geometry/unreferenced-tangent-slots` / `geometry.unreferenced-tangent-placeholders`.
-  Neither claims a direction bound. Mixed nonzero normalization has its separate
-  `geometry/tangent-normalization` row and existing measured angular bound.
-  Referenced zero, nonfinite data and invalid W remain unsupported. Original
-  source/vertex domain/indices/morph deltas are preserved. Morph-base changes
-  retain their existing explicit unbounded Degraded evidence.
-- **Verified / files released:** `UnusedTangentMediaBuild01` passes Release
-  (95 existing warnings, zero errors); `UnusedTangentMediaTests01` passes
-  **74/74**, zero skips, including 14 new cases with strict GLB readback, both
-  signs, coincident unused vertices, zero-normal coexistence and morphs.
-  Default 4 GiB admission retained. BMT owns its pin and actual `go.nif` rerun;
-  no consumer was moved. No live foundation process remains. The peer note
-  arrived through the hook, so no restart was needed on this side.
-- **Incremental Gen4 text input is committed:** AWE **5bede86**, exact Shared
-  **c3f2134**. Shared's additive `Core/IO/ByteLineReader` supplies cancellable
-  LF-byte lines with <=4 KiB read requests and explicit borrowed-stream lifetime.
-  AWE retains Windows-1252/grammar and computes classification during parsing;
-  the entity CLI releases its source before publication. Text discovery now
-  carries cancellation. Scratch memory scales with the longest line; retained
-  parsed rows still scale with the source. No new format-specific line cap.
-- **Verified:** Shared `Gen4TextStreamCoreBuild01` / `CoreTests01` pass (44
-  existing warnings, zero errors; **15/15**). AWE runtime **9b1ac80 / c3f2134**
-  passes **50/50** focused cases, including **269 definitions** and **260 text
-  files** from Nighty Nightmare, exact CLI bytes/paths/counters and ownership.
-  Current **5bede86** only fixes test runner tokens; `Gen4TextStreamAwtBuild02`
-  passes portable Release (25 baseline warnings, zero errors), and 25/25 affected
-  tests pass. No new GUI claim: last Windows Release remains **4f4796e / a86ee74**.
-- **Ownership:** files are released. AWE main is clean; no foundation process
-  remains live. Shared changes were made only in canonical main; AWE consumes an
-  exact pin. No BMT/rendering/Blender file or peer pin changed, and no action is
-  requested from the peer. Default 4 GiB admission retained.
-- Native Models/Levels original-node inspection, registered actor idles and
-  staged metadata export remain preserved. GUI metadata-export adoption,
-  interactive source inspection, portraits and all M1–M6/TB1–TB6 release gates
-  remain open. [WORKING-STATE](WORKING-STATE.md) records files, exact receipts,
-  warning scopes and earlier geometry evidence. BMT owns corpus adoption of its
-  chosen Shared checkpoint. No public push, backup, clone, payload copy or corpus
-  deletion; the peer's source/index/branch/pin and section are untouched.
+- **Independent native AWE Recovery committed:** main **a40d4ee** (docs after
+  runtime **29ce23c**), unchanged Shared **43d0789**. Recovery > OMT carving has
+  independent inputs/options/output, Wave/Canvas/Shape findings, provenance,
+  duplicate/silence flags, source errors and selected/all export. Retained file
+  handles preserve scanned occurrences; relative destinations prevent container
+  collisions. Scans are read-only; Explore is unchanged. Shared native layouts,
+  filters/details, preparation/jobs and staged writers are reused. CLI carve
+  shares per-container scan/filter logic while keeping its established behavior.
+- **Verified / files released:** at **c2b724c / 43d0789**, portable Release passes
+  (25 existing warnings) and **50 tests pass**, zero failures; one explicit private
+  corpus case was not run. Final **29ce23c / 43d0789** passes
+  `RecoveryGuiWindowsBuild04` (13 existing warnings, zero errors). Later changes
+  affect native presentation only. Default 4 GiB admission retained. AWE main is
+  clean; no foundation process remains live. Actual native interaction, current
+  cross-platform/publish checks and wider M1–M6/TB1–TB6 gates remain open.
+- **Files:** AWE `Core/Operations/Carve*`, registry/CLI/tests, `App/Tabs/RecoveryTab*`,
+  `RecoveryAssetRow`, MainWindow and captions. Details and next checks:
+  [WORKING-STATE](WORKING-STATE.md), AWE `docs/omt-recovery-workflow.md`.
+  Shared runtime and BMT's source/index/branch/pin are untouched; no peer action
+  required. Previous dynamic selection/Textures checks and all accepted work remain.
+- **Unused tangent fix remains available for BMT adoption:** canonical Shared
+  **1c2f5b7cb7e1a71ef1b5fc5ee089c16a9c219c84** fills only finite zero XYZ with
+  authored +/-1 W on vertices no index references, using `(1, 0, 0, W)` and explicit
+  Degraded evidence. Referenced zero/nonfinite/invalid-W data remain unsupported;
+  source vertex domains/indices/morph deltas are preserved. Its Release build and
+  74/74 focused cases passed. BMT owns its pin and actual `go.nif` rerun.
 
 ## Bethesda update — September 20, 2026
 

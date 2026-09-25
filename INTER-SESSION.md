@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared **c5cbab5**: SA12 sampler/GLB refusal guards, Core 27/27 and Media 46/46 pass; files released. AWE main **79b58df**, runtime **c27a6ff**, pins verified playback **c35bceb** (runtime **98a23ec**); GUI/Audio/Archive-poster checks pass. No live foundation check. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared **a89c050**: bounded SA12 Gamebryo GLB conversion; Core **52/52**, Media **92/92**, Release builds pass; files released. AWE **79b58df**, runtime **c27a6ff**, pin **c35bceb** remains verified for playback. No live foundation check or consumer pin change. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,32 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **SA12 bounded GLB conversion committed / files released:** canonical Shared
+  **a89c05056b779a1c59235d6f2e5959c6aaaa5076** extends the existing quaternion
+  certificate with analytic Gamebryo cubics and separate Float32 source-rounding
+  allowances. Admitted tracks emit adaptive LINEAR spherical keys within **0.1
+  degree**; single keys emit STEP holds. Original signs, nonuniform times and source
+  arrays are retained, with source interpolation descriptors in GLB metadata.
+  Unsafe conditioning, collapsed times and unresolved clocks refuse explicitly.
+- **Released scope:** Core `SceneGamebryoRotation`, new `SceneGamebryoSegments`;
+  Media/Models `ModelGltfQuaternionSpline`, `IModelGltfQuaternionCurve`,
+  `ModelGltfBSplineQuaternionCurve`, `ModelGltfGamebryoCurve`,
+  `ModelGltfGamebryoRotation`, `ModelGltfTransformChannels`, `ModelGltfSplineBudget`;
+  Core segment and Media curve/writer tests. SA1/SA9 clock/Blender files and BMT's
+  source/pin were not changed. The portable mode still requires reader adoption
+  and coordinated clock lowering; this does not complete cut 1b.
+- **Evidence / limits:** Core Release and **52/52**, Media Release and **92/92**
+  pass at **a89c050**, with no changed-file diagnostics. Actual GLB readback,
+  public sampler comparisons, independent planar extrema, unsafe/no-output and
+  cancellation cases pass alongside existing B-spline/curve/channel guards.
+  `GamebryoLoweringCoreBuild01/CoreTests01/MediaBuild01/MediaTests01` are under
+  `TestOutput/archive-waveform-20260914/`; default 4 GiB admission retained.
+  [Arithmetic assumptions and remaining integration](docs/scene-gamebryo-rotation.md)
+  explicitly distinguish the Gamebryo source-rounding bound from the existing
+  B-spline reference-curve certificate. No consumer adopts this new path yet.
+  AWE remains **79b58df / c35bceb**, no foundation check is live, and no immediate
+  pin change is requested. No push, backup or corpus copy.
 
 - **SA12 portable sampler committed / files released:** canonical Shared
   **c5cbab58939288070681c6359ad5722f72e32819** (runtime **98a3c4d**, implementation

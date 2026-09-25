@@ -73,5 +73,11 @@ At **c5cbab5**, Core Release and **27** focused rotation cases pass; Media Relea
 and **46** focused writer/curve/channel cases pass. Exact receipts and the initial
 build/test corrections are recorded in [WORKING-STATE.md](../WORKING-STATE.md).
 Those historical checks establish the portable sampler and refusal behavior.
-The new bounded converter requires its own source and actual GLB readback checks;
-it does not establish application adoption or rendered engine parity.
+At **a89c050**, Core Release and **52/52** affected cases pass; Media Release and
+**92/92** cases pass. Coverage includes independent continuous planar extrema,
+actual GLB playback against public pose evaluation, source sign/metadata retention,
+unequal intervals, single-key holds, unsafe/collapsed-time refusal, cancellation
+and the existing B-spline/curve/channel/direct-builder paths. No changed-file
+compiler/analyzer diagnostics were reported. See `GamebryoLowering*` receipts in
+WORKING-STATE. These checks establish portable conversion; reader adoption,
+application behavior and rendered engine parity remain separate acceptance gates.

@@ -27,23 +27,42 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Active implementation — bounded SA12 GLB conversion.** Core now derives analytic
-Gamebryo segment controls from the sampler's shared coefficient. Media adapts the
-existing quaternion certificate for continuous references with a separate source
-rounding allowance, then emits bounded LINEAR rotation keys or single-key STEP
-holds. The same aggregate key budget applies to splines and Gamebryo curves.
-Original signs, intervals, source arrays and metadata remain; unsafe curves and
-unresolved clocks refuse. Focused Core and actual GLB tests are being prepared;
-this source is not yet a verified conversion checkpoint.
+**Verified Shared implementation — bounded SA12 GLB conversion.** Canonical
+Shared **a89c05056b779a1c59235d6f2e5959c6aaaa5076** derives analytic Gamebryo
+segment controls from the sampler's shared coefficient. Media extends the existing
+quaternion certificate with separate source-rounding allowances, then emits
+bounded LINEAR rotation keys or single-key STEP holds. The same aggregate key
+budget applies to splines and Gamebryo curves. Original signs, nonuniform times,
+source arrays and interpolation descriptors remain; unsafe curves and unresolved
+clocks refuse. No output is created for unsupported or canceled publication.
 
-Active files: Core `SceneGamebryoRotation` / `SceneGamebryoSegments`; Media
+**Focused evidence at a89c050:** Core Release and **52/52** cases pass;
+Media Release and **92/92** cases pass, with zero failures or skips. The actual
+GLB tests cover half turns, unequal intervals, long authored arcs, single-key
+holds, public sampler comparison, source metadata and cancellation. An independent
+planar polynomial oracle checks continuous extrema; existing B-spline, source
+curve, channel-state and direct-builder cases also pass. Build totals are **44/73
+existing warnings**, zero errors, and no changed-file diagnostics. Receipts:
+`GamebryoLoweringCoreBuild01/CoreTests01/MediaBuild01/MediaTests01` under
+`TestOutput/archive-waveform-20260914/`. Default 4 GiB admission, isolated
+compilation, one build node and locked restore were retained. No GUI rerun or
+application adoption is claimed for this portable export change.
+
+Released files: Core `SceneGamebryoRotation` / `SceneGamebryoSegments`; Media
 `IModelGltfQuaternionCurve`, B-spline/Gamebryo adapters, `ModelGltfQuaternionSpline`,
 `ModelGltfGamebryoRotation`, `ModelGltfTransformChannels`, `ModelGltfSplineBudget`;
-Core segment and Media curve/writer tests. The arithmetic assumptions and narrow
+Core segment and Media curve/writer tests. Arithmetic assumptions and the narrow
 B-spline runtime-rounding follow-up are in
 [rotation contracts and limits](docs/scene-gamebryo-rotation.md). Bethesda's clock,
-Blender, reader files and pin remain peer-owned. AWE remains **79b58df**, pinned
-**c35bceb**; this portable export change does not move any consumer.
+Blender and reader work remain peer-owned; its source and pin were untouched.
+AWE remains **79b58df**, pinned **c35bceb**, clean and reviewable. No build/test is
+live, and no consumer pin, publication, backup or corpus copy changed.
+
+**Next integration:** Bethesda can use the released SA12 sampler and GLB path in
+its coordinated cut-1b readers/clock lowering. SA1/SA9, other prerequisite animation
+forms, Blender behavior, actual consumer/native/engine fidelity and release
+acceptance remain open. Shared implementation does not complete reader adoption
+or the six-milestone program.
 
 The sampler/playback records below retain their historical source scope.
 

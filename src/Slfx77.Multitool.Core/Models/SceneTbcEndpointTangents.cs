@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: 0BSD
+using System.Collections.ObjectModel;
+
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Owns explicit component TBC boundary tangents without guessing missing neighbors or an engine endpoint convention.</summary>
@@ -33,7 +35,7 @@ public sealed class SceneTbcEndpointTangents
     /// <summary>Rejects nonfinite caller-supplied component tangents before publishing either vector.</summary>
     /// <param name="values">The privately owned values.</param>
     /// <param name="name">The caller-visible parameter name.</param>
-    private static void ValidateFinite(IReadOnlyList<float> values, string name)
+    private static void ValidateFinite(ReadOnlyCollection<float> values, string name)
     {
         for (var i = 0; i < values.Count; i++)
             if (!float.IsFinite(values[i])) throw new ArgumentException("TBC boundary tangents must be finite.", name);

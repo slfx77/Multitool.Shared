@@ -27,7 +27,7 @@ internal static class SceneTbcTrackValidation
         }
         if (parameters is null || parameters.Count != keyCount)
             Fail("A TBC curve requires exactly one named parameter set per key.");
-        foreach (var parameter in parameters)
+        foreach (var parameter in parameters!)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (parameter is null) Fail("A TBC key is missing its named parameters.");

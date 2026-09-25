@@ -71,7 +71,7 @@ public sealed class ModelCompositionAnimationSourceCurveTests
             Assert.Equal(1, output[2].Values[0]);
         }
         Assert.Equal(0, source.Animations[0].TransformTracks[0].NodeIndex);
-        Assert.Equal(new Vector3(4, 5, 6), source.Nodes[0].LocalTrs!.Translation);
+        Assert.Equal(new Vector3(4, 5, 6), source.Nodes[0].LocalTrs!.Value.Translation);
     }
 
     /// <summary>Undriven tracks still occupy retained rows, so their absence of key payloads cannot bypass composition admission.</summary>

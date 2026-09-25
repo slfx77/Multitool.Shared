@@ -27,48 +27,51 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current source — AWE skinned export uses Shared.** AWE main **482616e**
-(runtime **dde84de**, implementation **3e42c73**) retains canonical Shared runtime **2acb03a**.
-`GltfModelExporter` no longer constructs a separate skinned graph, writes skin
-attributes, wires skeletal channels or emits matrix accessors. Existing preparation
-and the Shared graph writer own those routes, including Generic/custom skinned
-callers. The application adapter retains first-visit hierarchy, four-slot browser
-bindings, inherited sky, paired-key handling, ignored targets/durations, empty
-geometry ordering and established validation failures. Source/native admission
-and complete-influence generated-file behavior stay unchanged. Original hierarchy
-choices and ignored skin roots are disclosed in `aweSkinnedHierarchyProjection`.
+**Current source — AWE prepared GLB graph writer retired.** Main **abecd14**
+(runtime **7cc86d0**, implementation **492dcc2**) retains Shared **2acb03a**. `GltfModelExporter` now
+prepares application policy and delegates every successful graph to Shared. The
+remaining SceneBuilder, mesh/material construction and morph-channel code is gone.
+`AweRigidExportProjection` retains custom rigid callers, raw composed world
+matrices, first-visit placement/sky, ignored standard clips/bindings, unreachable
+malformed input and no-output/error ordering. Existing appearance mapping records
+spherical/opaque fallbacks and raw unsupported flipbook tags, including exact
+ignored float bits. Already admitted source/native paths remain strict.
 
-**Scoped evidence:** canonical `TestOutput/archive-waveform-20260914/SkinnedRetirement*`.
-Baseline source **66e7c47** captured **67 synthetic GLBs (183,332 bytes)** before
-writer removal; **261/261** selected capture cases passed. The checked-in fixture
-manifest identifies exact source/exporter hashes. The permanent helper only reads
-frozen references; no capture switch or second test writer remains. Initial
-capture attempts failed on the filter and helper serialization and remain recorded.
-At **3e42c73**, portable Release passed but **330/333** cases exposed inherited-sky
-and two matrix-error compatibility failures. **dde84de** fixes these and the one
-new analyzer warning: portable Release and the same **333/333** focused cases pass,
-with 25 existing warnings, zero errors/skips and no changed-file diagnostics.
-Counts overlap. Windows GUI Release also passes at **dde84de**, with 13 existing
-warnings, zero errors and no changed-file diagnostics. Exact final receipts are
-`SkinnedRetirementAwtBuild02`, `SkinnedRetirementAwtTests02` and
-`SkinnedRetirementWindowsBuild01`. All claimed application source files are
-released; the main checkout is clean and no foundation build/test remains live.
-Tests compare emitted geometry, skin influences, actual sampled deformation,
-material/animation behavior, malformed inputs and immutable source models.
+**Scoped evidence:** `TestOutput/archive-waveform-20260914/RigidRetirement*`.
+Portable Release and **386 passed / 3 explicit corpus sweeps not run** at
+**492dcc2**. Twenty new browser/disk cases use source geometry and analytic poses;
+the corpus test now uses authored keys instead of comparing two calls that would
+both use Shared. Existing 67 frozen synthetic GLBs remain unchanged. **7cc86d0**
+removes a redundant null assertion and narrowly documents exact timestamp lookup
+(S1244): a tolerance would merge distinct keys. Final portable Release passes with 25 existing warnings and no changed-file
+diagnostics. The affected **21/21** run includes the 254-file ASE corpus, checking
+73,447 triangles and 171 animated files against independent source expectations;
+counts overlap the earlier run. No corpus assets were copied. Windows GUI Release
+also passes at **7cc86d0**, with 13 existing warnings, zero errors and no
+changed-file diagnostics. The other two broad corpus sweeps were not run.
+Final receipts: `RigidRetirementAwtBuild02`, `RigidRetirementAwtTests02` and
+`RigidRetirementWindowsBuild01`. Main AWE is clean, all claimed files released
+and no foundation build/test remains live. This is actual application adoption,
+not a claim of native-rendered/engine fidelity, complete AWE migration or release.
 Default **4 GiB** admission, isolated compilation, one node and locked restore remain.
 
-**Next:** remove the remaining rigid graph writer through existing
-`AweRigidExportProjection` and prepared-export admission. Preserve custom Generic
-callers, first-visit/world placement, presentation tags, ignored unused data and
-no-output/error ordering; keep original-source/native admission strict. Replace
-the corpus test's Generic-copy writer oracle with direct independent source
-assertions before that route also uses Shared. No full writer retirement, native
-interaction, engine/private-corpus parity, G13 completion or migration/release
-acceptance is claimed. No Shared runtime, Playback, BMT source or other consumer
-pin changed. No backup, clone, worktree or payload copy was made; the tiny checked-in
-synthetic GLBs are comparison fixtures. AWE source is in its main checkout.
-Bethesda may implement SA1 clock lowering in canonical Shared under an explicit
-file claim; its SA9 ownership and other G13 needs remain in the live mailbox.
+**Next implementation:** AWE Audio, Scripts and Archive currently create separate
+FFmpeg-only fallback chains. Windows-first admission is already integrated.
+Compose the existing ordered provider chain once through workflow context and
+share it with previews/posters, retaining FFmpeg then registered application
+codecs. No second codec framework or player is needed. SA1 clock lowering and
+SA9 remain with Bethesda under the live mailbox ownership; foundation has no
+Shared runtime file claim. Other application pins, Playback and BMT source are
+unchanged. No routine backup, clone, worktree or payload copy was made.
+
+**Previous source — skinned graph retirement.** AWE main **482616e**, runtime
+**dde84de**, implementation **3e42c73** retained Shared **2acb03a**. The separate
+skinned graph/attributes/animation writer was removed. Portable/Windows Release
+and **333/333** focused cases passed after repairing three established
+compatibility cases; 25/13 existing warnings, no new final diagnostics. Before
+removal, **66e7c47** captured 67 synthetic GLBs totaling 183,332 bytes with
+**261/261** capture cases passing. Exact hashes, initial failed capture attempts
+and runtime receipts remain in `SkinnedRetirement*` and AWE `docs/neutral-scenes.md`.
 
 **Previous source — AWE prepared morph/material export.** Main **52f3e7f**,
 runtime **87f4778**, implementation **a45a05f** retain Shared **2acb03a**. Irregular

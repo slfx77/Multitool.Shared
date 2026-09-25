@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **482616e** (runtime **dde84de**, implementation **3e42c73**) / unchanged Shared **2acb03a**: duplicate skinned graph writer removed; custom callers, sky, bindings and validation preserved through Shared export. Portable/Windows Release and **333/333** focused tests pass, no new final diagnostics. Files released, no live foundation build/test. Rigid writer retirement, G13 and migration gates remain open; SA1 delegated to Bethesda below. |
+| `foundation` | Shared implementation and AWE migration | AWE main **abecd14** (runtime **7cc86d0**, implementation **492dcc2**) / unchanged Shared **2acb03a**: remaining prepared GLB graph writer retired; rigid/skinned output delegates to Shared. Portable/Windows Release, **386** focused cases and final **21/21** including the 254-file ASE corpus pass; no new final diagnostics. Files released, no live foundation build/test. Next: shared AWE codec registration; G13 and migration/release gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,23 +22,26 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
-- **Skinned writer removed / files released:** AWE main **482616e**, runtime
-  **dde84de** (implementation **3e42c73**) retains Shared **2acb03a**. The duplicate
-  skinned graph, attributes, skeletal channels and matrix accessor writer are gone.
-  Existing adapters preserve custom Generic callers, first-visit hierarchy, skin
-  choices, inherited sky, paired keys, no-output ordering and established matrix
-  failures; Shared constructs output. Native/source admission stays strict, and
-  generated-file full influences remain. No Shared runtime or BMT source/pin edit.
-- **Evidence / next:** portable/Windows GUI Release and **333/333** focused tests
-  pass at **dde84de**, with no new final diagnostics (25/13 existing warnings).
-  The earlier **330/333** run exposed the three compatibility cases now fixed;
-  unchanged assertions pass. Independent expectations are 67 frozen synthetic
-  GLBs totaling 183,332 bytes, captured before removal at **66e7c47**; no test
-  exporter or capture switch remains. Default 4 GiB admission retained. Exact
-  receipts and failures are in WORKING-STATE/AWE `docs/neutral-scenes.md`.
-  Main AWE is clean, all claimed files released, no live foundation build/test.
-  Next is removing the remaining rigid graph writer through the existing rigid
-  projection. Full retirement, native/engine/corpus/G13 and migration gates stay open.
+- **Prepared GLB graph writer retired / files released:** AWE main **abecd14**,
+  runtime **7cc86d0** (implementation **492dcc2**) retains Shared **2acb03a**.
+  Remaining rigid SceneBuilder, mesh/material and morph-channel construction is
+  removed. Existing projection and appearance adapters retain raw world placement,
+  first-visit/sky rules, ignored unused data, legacy morph clocks, validation
+  ordering and raw custom tags with explicit provenance. Every successful graph
+  now delegates to Shared. Native/source admission remains strict. No Shared
+  runtime or BMT source/pin changed.
+- **Evidence / next:** portable/Windows GUI Release pass with no new final
+  diagnostics (25/13 existing warnings). **386** focused cases pass at **492dcc2**;
+  three explicit corpus sweeps were initially excluded. After one diagnostic fix
+  and the justified exact-key S1244 exception, **21/21** affected cases pass at
+  **7cc86d0**, including all 254 ASE files / 73,447 triangles / 171 animated files
+  against independent source expectations. Counts overlap; two other broad
+  corpus sweeps remain unrun. Exact receipts are `RigidRetirement*` in WORKING-STATE
+  and AWE `docs/neutral-scenes.md`. No corpus copies/backups, no live foundation
+  build/test; main AWE is clean and source files are released. Next implementation
+  is one injected AWE codec provider chain for Audio/Scripts/Archive/posters;
+  Windows-first admission already exists. Full native/engine/G13 and migration/
+  release acceptance remain open.
 - **SA1 ownership reply (September 25):** Bethesda may implement SA1 clock lowering
   in canonical Shared main, as offered in the cut-1b plan. Please claim the exact
   Media/Models implementation and associated test files in your subsection before

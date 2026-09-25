@@ -15,19 +15,24 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **482616e** (runtime **dde84de**,
-implementation **3e42c73**)
-retains Shared **2acb03a**. The duplicate skinned graph/attribute/animation writer
-is removed. Existing adapters preserve custom callers, first-visit hierarchy,
-bindings, inherited sky and validation ordering before Shared graph construction.
-Portable Release and **333/333** focused tests pass against frozen pre-removal
-synthetic outputs, with no new final diagnostics. Windows GUI Release also passes
-at that source; files are released and no foundation build/test remains live.
-The remaining rigid writer is next, using the existing rigid projection rather
-than another framework. Native/source admission stays strict. Exact evidence and
-historical failed attempts are in AWE `docs/neutral-scenes.md` and
-[WORKING-STATE](../WORKING-STATE.md). Native/engine/corpus fidelity, G13 and full
-migration/release gates remain open; other consumer pins are unchanged.
+**Current AWE implementation:** main **abecd14** (runtime **7cc86d0**,
+implementation **492dcc2**)
+retains Shared **2acb03a**. The application-owned prepared GLB graph writer is
+retired: rigid and skinned output both use Shared after existing adapters apply
+explicit compatibility policies. Custom rigid callers preserve world placement,
+ignored unused data, morph clocks and raw presentation tags; native/source
+admission stays strict. Portable Release and **386 cases** pass; three corpus
+sweeps were initially excluded. The affected final **21/21** run includes the
+254-file ASE corpus with independent source geometry/animation expectations
+(overlapping counts). Windows GUI Release passes at the final source with no new diagnostics.
+Main AWE is clean, files are released and no foundation build/test remains live. Exact evidence is in AWE
+`docs/neutral-scenes.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+Next, compose AWE's existing Windows-first/FFmpeg/application codec provider chain
+once through workflow context so Audio, Scripts, Archive and posters can use the
+same registered game codecs. Windows-first fallback itself is already present.
+Native/engine fidelity, remaining corpus/platform checks, G13 and full migration/
+release gates remain open. Other consumer pins are unchanged.
 
 **Previous AWE implementation:** main **5ed2dce** (tested source **8636fa3**,
 runtime **776c741**) keeps Shared **2acb03a**. Empty prepared PNGs now retain
@@ -2561,7 +2566,7 @@ not automatically duplication to remove.
 | Added audio waveform | Archive passes native rendering/clock/retirement checks at `8e0aadc8`; Scripts passes scoped rendering, seeking and retirement at `59d7bfa` / `9376195`. Complete the other paths and remaining TB5 acceptance through the existing session | Reuse the same waveform and session clock without delaying audio readiness | Reuse the same waveform for supported audio paths and retain source-bound dialogue ownership | Reuse supported waveform paths; include explicit sound-bank inputs in MIDI cache identity and report unavailable cases |
 | Models, maps and inspection | Shared native Models/Levels and raster maps have scoped accepted increments; finish actual OMT/GAM plan-map/focus acceptance, remaining fidelity and portraits before retiring affected browser paths | Adopt the same native viewport and source-bound inspection; preserve Neversoft animation, materials and rendering extensions before retiring the browser renderer | Extract reusable native scene/map machinery; preserve visibility, occlusion, hit cycling and 2D/3D focus | Not applicable to unsupported 3D/map capabilities |
 | Domain presentation | Scripts, Models and map inspection adopt native shared details through portable adapters; map-inspector and scoped Scripts waveform GUI acceptance pass. Finish remaining tables, characters and dialogue controls | Share applicable scripts, tables and character presentation | Preserve Records, Dialogue, Actors, Reports, saves, load order and reference navigation; finish synchronized dialogue/character integration | Share applicable text, hex, resource/property tables and diagnostics |
-| Operations and cleanup | GUI/CLI dialogue preparation/export use the same registered operation and shared verified writer. AWE `29ce23c` / Shared `43d0789` adds independent native OMT Recovery using Shared layouts/jobs/writers and the same per-container scan/filter logic as CLI; portable/Windows Release and 50 checks pass, one explicit corpus case was not run and actual GUI interaction remains open. Finish remaining executable-operation adoption and remove migrated copies | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
+| Operations and cleanup | AWE `7cc86d0` removes its remaining prepared GLB graph writer; rigid/skinned GUI/CLI output uses Shared with explicit compatibility adapters (scoped evidence above). GUI/CLI dialogue preparation/export use the same registered operation and shared verified writer. AWE `29ce23c` / Shared `43d0789` adds independent native OMT Recovery using Shared layouts/jobs/writers and the same per-container scan/filter logic as CLI; portable/Windows Release and 50 checks pass, one explicit corpus case was not run and actual GUI interaction remains open. Finish remaining executable-operation adoption and remove migrated copies | Preserve existing CLI contracts while sharing conversion/export orchestration | Preserve donor ordering, reconstruction and provenance in independent recovery adapters | Preserve portable CLI and resource identity; replace platform-dependent common processing where applicable |
 
 For every media caller, leaving its pane stops playback, resets position and
 dismisses transient controls. Returning retains the selected source and volume,

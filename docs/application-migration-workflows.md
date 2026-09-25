@@ -15,7 +15,19 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **fc91c58** (docs after runtime **c4c8e21**),
+**Current AWE implementation:** main **7926531** (docs after verified source
+**4132bbd**, feature **2c9934a**), unchanged Shared **d3e1a1a**, exposes native
+Blender package preparation in Models > Export. The existing Shared operation
+and job retain focused source identity/lease, exact OMT ordinal, units, scale,
+replacement and explicit animation choices through the picker and cleanup.
+Localized status and the invariant report distinguish publication, skips,
+cancellation and cleanup failures. No Blender discovery or process is required.
+Portable Release, 38 focused package/job/adjacent CLI cases and Windows GUI
+Release pass at **4132bbd / d3e1a1a**, with no new source diagnostics. Native
+interaction, Blender import/rendering and the wider gates remain open. See AWE
+`docs/model-package-workflow.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE implementation:** main **fc91c58** (docs after runtime **c4c8e21**),
 unchanged Shared **d3e1a1a**, adds a verified default-idle portrait for the LCP
 Biologist. Local executable revision, unique NPCX/ANIM scene evidence and the
 measured rig authorize the initial `idle1`; filenames alone do not. The existing

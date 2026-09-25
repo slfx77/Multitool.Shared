@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **fc91c58** (docs after runtime **c4c8e21**), unchanged Shared **d3e1a1a**: measured LCP Biologist default-idle portraits via executable/scene evidence. Portable and Windows Release plus 195 focused/corpus cases pass. Actual new gallery interaction and broader gates remain open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **7926531** (docs after verified source **4132bbd**, feature **2c9934a**), unchanged Shared **d3e1a1a**: native Models Blender packages through the existing Shared operation. Portable and Windows Release plus 38 focused cases pass. Actual GUI interaction, Blender import/rendering and broader gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,29 +22,25 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
-- **Verified LCP default-idle portrait committed / files released:** AWE main
-  **fc91c58** (docs after runtime **c4c8e21**, implementation **6adb687**), unchanged
-  Shared **d3e1a1a**. The measured Biologist resolves initial NPC `idle1` through
-  exact local executable revision, unique NPCX/ANIM scene evidence and the existing
-  measured rig. This is a repeatable default-pose representative; gameplay
-  transitions/overrides and other profiles are not claimed. Missing or incompatible
-  optional clips retain rest artwork; explicit choices preserve their prior policy.
-- **Ownership:** AWE `Gr2ModelIdleBinding`, generic thumbnail `ModelIdleBinding`,
-  preparation/cache/localization, cancellable SceneFile memory parsing and tests.
-  Existing GAM registrations and Shared pose/capture/cache/lifetime are reused.
-  Actual executable/scene/clip bytes enter the same-read fingerprint; recipe v14.
-  No Shared runtime, Playback, renderer, or BMT source/index/branch/pin edit.
-- **Verified at c4c8e21 / d3e1a1a:** portable Release, **195/195** focused/corpus
-  cases (zero skips/failures), Windows GUI Release (13 existing warnings, zero
-  errors). Default 4 GiB admission retained. Main is clean and no foundation
-  process remains live. Actual native gallery interaction, other GR2 profiles,
-  complete TB4 and wider program gates remain open. No window/game was launched.
-  Details: AWE `docs/granny2-idle-evidence.md` and [WORKING-STATE](WORKING-STATE.md).
+- **Native Models package action committed / files released:** AWE main
+  **7926531** (docs after verified source **4132bbd**, feature **2c9934a**), unchanged
+  Shared **d3e1a1a**. Models > Export > Prepare Blender package uses the same Shared
+  operation as the CLI, retaining the exact focused source, OMT ordinal, units,
+  scale, replacement and explicit animation choices through picker/job cleanup.
+  Publication, skips, cancellation and cleanup failures remain distinct. No Blender
+  process, Shared runtime, Playback, renderer or BMT source/index/branch/pin edit.
+- **Verified at 4132bbd / d3e1a1a:** portable Release, **38/38** affected cases
+  (zero skips/failures), Windows GUI Release. Default 4 GiB admission retained;
+  25 portable / 13 Windows existing warnings, zero errors, no new source diagnostic.
+  Main is clean; no foundation process remains live. Actual native interaction,
+  Blender import/rendering and wider gates remain open. Details: AWE
+  `docs/model-package-workflow.md` and [WORKING-STATE](WORKING-STATE.md).
   No peer action required.
-- **Previous Models checks remain:** AWE **cceb71a / d3e1a1a** implements recursive
-  unopened OMT selection and collision-safe captured exports. Shared owns mixed
-  check presentation and independent catalog retirement. Its Core 44/44 and
-  consumer 67/67 checks plus portable/Windows builds passed. Files are released.
+- **Previous portrait/check adoption retained:** AWE **c4c8e21 / d3e1a1a** adds
+  measured LCP Biologist default-idle portraits, preserving explicit/rest policy;
+  195 focused/corpus cases and both Release builds passed. Earlier Models checks
+  preserve unopened OMT selection and collision-safe captured exports. Broader
+  actor profiles, actual gallery interaction and complete TB4 remain open.
 - **Unused tangent fix remains available for BMT adoption:** canonical Shared
   **1c2f5b7cb7e1a71ef1b5fc5ee089c16a9c219c84** fills only finite zero XYZ with
   authored +/-1 W on vertices no index references, using `(1, 0, 0, W)` and explicit

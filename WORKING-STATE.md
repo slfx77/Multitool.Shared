@@ -27,19 +27,49 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **fc91c58** (documentation after runtime **c4c8e21**, implementation
-**6adb687**) pins unchanged canonical Shared **d3e1a1ad01227c35b8976ebbf013d23ba89d3f86**.
-Verified default-idle portraits are implemented for the measured LCP Biologist.
-AWE main is clean; no foundation build/test process remains live. BMT source,
-index, branch and pin remain untouched. The full program is incomplete.
+AWE main **7926531** (documentation after verified source **4132bbd**, feature
+**2c9934a**) pins unchanged canonical Shared **d3e1a1ad01227c35b8976ebbf013d23ba89d3f86**.
+Models now exposes native Blender import-package preparation through the existing
+Shared operation. Main is clean; no foundation build/test process remains live.
+BMT source, index, branch and pin remain untouched. The full program is incomplete.
 
-**Verified at c4c8e21 / d3e1a1a:** portable Release, **195/195** focused cases
-(including private-corpus execution, zero skips/failures), and Windows GUI Release.
-Builds have 25 portable / 13 Windows existing warnings, zero errors; no new source
-diagnostic remains. Default 4 GiB admission, isolated one-node compilation and
-locked restore remain. Actual native gallery interaction and broader gates stay open.
+**Verified at 4132bbd / d3e1a1a:** portable Release, **38/38** package/job and
+adjacent JSON/CLI cases (zero skips/failures), and Windows GUI Release. Builds
+retain 25 portable / 13 Windows existing warnings, zero errors and no new source
+diagnostic. Default 4 GiB admission, isolated one-node compilation and locked
+restore remain. Actual native interaction and Blender import/rendered parity stay open.
 
-## Current AWE increment: verified Granny 2 default-idle portraits
+## Current AWE increment: native Blender import packages
+
+Models > Export > Prepare Blender package reuses the CLI's Shared package
+operation through the existing export job. Before the picker it captures the
+focused original source/lease, exact OMT ordinal, physical units, scale,
+replacement and explicit Granny animation choices. Packaging always uses the
+Blender writer policy; it does not discover or launch Blender. Source JSON,
+conversion, checked batches and previews retain their existing behavior.
+
+**Files released:** AWE `ModelsTab.xaml(.cs)`, `ModelExportJobRequest`,
+`ModelExportJobOperation`, package-job tests and application strings. The report
+preserves publication, skips, cancellation and cleanup failures separately;
+returned input resources are retried even if the result observer throws.
+No Shared runtime or submodule pin change was needed.
+
+**Evidence:** canonical `TestOutput/archive-waveform-20260914/`:
+`NativePackageAwtBuild02`, `NativePackageAwtTests01`,
+`NativePackageWindowsBuild01`. The six new tests run actual Shared packaging with
+the AWE ASE reader over a tiny checked-in fixture. Earlier build-only test warnings
+were corrected in `4132bbd`. Details: AWE `docs/model-package-workflow.md`.
+
+**Next acceptance:** actual native selection/source replacement during the picker,
+cancel/retry, keyboard/localization and result presentation. Native desktop
+interaction is unavailable in this session. Blender import, rendered parity and
+broader M1–M6/TB1–TB6 gates remain open; no public push or release occurred.
+
+## Previous AWE increment: verified Granny 2 default-idle portraits
+
+AWE **fc91c58** (docs after runtime **c4c8e21**, feature **6adb687**), unchanged
+Shared **d3e1a1a**: portable Release, 195 focused/corpus cases and Windows GUI
+Release passed, with zero failures/skips and no new source diagnostic.
 
 The initial NPC `idle1` is established by the exact LCP executable instructions,
 the installation-local Biologist NPCX scene declaration with no animation override

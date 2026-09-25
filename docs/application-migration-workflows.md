@@ -15,7 +15,19 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **5bede86**, Shared **c3f2134**, removes
+**Current AWE implementation:** main **4d4c5fc**, Shared **4dd6281**, adds native
+PNG/Text/JSON selection to Scenes and Generation 4. Both reuse the CLI metadata
+serializers and the shared owned job/presenter, with captured source/format,
+retained leases and per-item recoverable failure reporting. Metadata needs neither
+scene art nor a marked grid. Core Release/9 cases pass; AWE passes 62 affected
+cases at runtime **a451b8d**, then 25 affected cases after test-only cleanup at
+current main. Current portable Release (25 baseline warnings) and Windows GUI
+Release (13 baseline warnings) pass with zero errors. Interactive controls,
+localization/source-replacement GUI acceptance, chapter/definition/script GUI
+exports and release gates remain open. See AWE `docs/scene-entity-record-export.md`
+and [WORKING-STATE](../WORKING-STATE.md) for exact receipts and files.
+
+**Previous AWE implementation:** main **5bede86**, Shared **c3f2134**, removes
 whole-file intermediate buffering from generation-4 definition/script CLI reads.
 Shared owns cancellable LF-byte enumeration; AWE retains encoding and grammar,
 computes script classification once and carries cancellation into text discovery.

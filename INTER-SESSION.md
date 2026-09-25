@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `5bede86`, Shared pin `c3f2134`: incremental Gen4 text input. Portable Release and 50/50 affected cases (including 529 corpus files) pass at runtime `9b1ac80`; 25/25 test-cleanup cases pass at current main. Shared Core Release and 15/15 line-reader cases pass. Last GUI Release: `4f4796e / a86ee74`. Shared GLB repair **1c2f5b7**: Release and 74/74 focused tests pass; ready for BMT adoption. |
+| `foundation` | Shared implementation and AWE migration | AWE main **4d4c5fc**, Shared **4dd6281**: native scene/level metadata export and recoverable batch reporting. Portable + Windows GUI Release pass; 62/62 runtime cases, 25/25 post-cleanup cases, Shared Core 9/9. GUI interaction and remaining workflows are open. Shared GLB fix **1c2f5b7** remains available for BMT adoption. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,23 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **Scenes/Generation 4 GUI metadata adoption committed and verified:** AWE main
+  **4d4c5fc**, exact canonical Shared **4dd6281**. Native format dropdowns reuse
+  the CLI text/JSON serializers and existing PNG exporters. Jobs capture format,
+  source and relative identity before picking a destination; source leases survive
+  cancellation/drain and metadata owns its read instead of borrowing the preview.
+- Shared `RecoverableOperation` / `OperationAttempt` retain expected per-item
+  errors without adding another job owner. `OperationAttemptText` and
+  `RecoverableExportStatus` report failed relative paths while later items run.
+  Cancellation and unexpected faults still stop; completed outputs remain.
+- **Evidence / files released:** Shared `MetadataGuiCoreBuild03` / `CoreTests03`
+  pass (44 baseline warnings, zero errors, **9/9**). AWE runtime **a451b8d** passes
+  **62/62** affected operation/CLI cases. Current **4d4c5fc** changes test async
+  calls only; portable Release passes (25 baseline warnings), **25/25** affected
+  tests pass, and `MetadataGuiWindowsBuild01` passes Windows GUI Release with
+  13 baseline warnings and zero errors. Actual GUI interaction and chapter,
+  definition and script GUI export remain open. Default 4 GiB admission retained;
+  AWE main is clean, no foundation process remains live, no BMT source/pin moved.
 - **Unused zero-tangent repair ready for peer adoption:** canonical Shared
   **1c2f5b7cb7e1a71ef1b5fc5ee089c16a9c219c84**. `ModelGltfGeometry.cs` fills only
   finite zero XYZ with exact authored +/-1 W and no index reference, using

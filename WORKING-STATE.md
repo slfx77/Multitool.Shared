@@ -27,6 +27,61 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
+AWE main **4d4c5fc94c2b063cec3df3357c653160ea1d6171** pins canonical Shared
+**4dd62811eb24f2bb6425625b4f8d6a1daa2e7301**. Scenes and Generation 4 now offer
+PNG, decoded text and JSON in their existing native export panels. Portable and
+Windows GUI Release builds pass. Shared Core passes Release and **9/9** focused
+cases; AWE passes **62/62** affected operation/CLI cases at runtime **a451b8d**,
+then **25/25** affected cases after test-only cleanup at current main.
+
+Default 4 GiB admission retained. AWE main is clean and no foundation process
+remains live. GUI interaction, published binaries and all remaining M1–M6/TB1–TB6
+acceptance remain open. Other application source, staging and pins are untouched.
+
+## Current AWE increment: native scene and level metadata exports
+
+The format dropdown defaults to PNG. Metadata uses the same SceneRecord and
+EntityRecord serialization as the CLI, without requiring drawable art or marked
+grids. A job captures the format and source before its folder picker; metadata
+opens its own source rather than borrowing a preview that selection may retire.
+Source replacement cancels the job while its existing lease survives retirement.
+
+Shared `RecoverableOperation` wraps the existing handler without adding another
+scheduler or source owner. The existing typed presenter retains expected failures
+and continues later items, showing each failed relative path and original error.
+Confirmed outputs remain; empty PNGs retain their prior skip rules. GUI PNG I/O
+failures are now reported rather than silently counted as skips. Cancellation,
+unexpected failures and cleanup faults keep the established job behavior. Language
+changes resolve retained captions and terminal messages without restarting work.
+CLI commands, options, paths, byte formats and exit behavior are unchanged.
+
+**Files:** AWE ScenesTab/Gen4Tab XAML and export/lifecycle bindings,
+`SceneExport{Format,Request,Operation}`, `Gen4LevelExport{Request,Operation}`,
+app captions and the two new metadata job test files. Shared owns
+`Core/Operations/{OperationAttempt,RecoverableOperation,OperationAttemptText}`,
+`WinUI/Operations/RecoverableExportStatus`, common status text and Core tests.
+See AWE `docs/scene-entity-record-export.md` for behavior and remaining workflows.
+
+**Evidence:** Shared `MetadataGuiCoreBuild03` / `MetadataGuiCoreTests03` pass
+exact **4dd6281** (44 baseline warnings, zero errors; **9/9**, zero skips).
+AWE `MetadataGuiAwtTests01` passes **62/62** at **a451b8d / 4dd6281**, including
+exact text/JSON parity, PNG raster parity, no-art/no-grid metadata, source disposal,
+cancellation, safe relative paths and a real success/failure/success batch.
+Current **4d4c5fc** only changes asynchronous test reads/disposal:
+`MetadataGuiAwtBuild03` passes portable Release (25 baseline warnings, zero
+errors), and `MetadataGuiAwtTests03` passes **25/25**, zero skips.
+`MetadataGuiWindowsBuild01` passes Windows GUI Release at the same clean
+source/pin (13 baseline warnings, zero errors; 76.92 seconds compiler time).
+Initial new diagnostic/test-signature findings were corrected without suppression;
+earlier receipts remain historical. No unaffected suite or corpus was rerun.
+
+Interactive format selection, keyboard/localization/source replacement and release
+publishing remain open. Chapter indexes, class definitions and decoded script GUI
+exports still need their applicable presentation. The six-milestone program is not
+complete. No public push, backup, clone, payload copy or corpus deletion occurred.
+
+## Earlier Shared and AWE checkpoint evidence
+
 Canonical Shared **1c2f5b7cb7e1a71ef1b5fc5ee089c16a9c219c84** adds the
 peer-requested GLB policy for unused zero tangents. `ModelGltfGeometry.cs` fills
 only finite zero XYZ slots with exact authored +/-1 handedness and no index
@@ -57,7 +112,7 @@ no foundation process remains live. The last Windows GUI Release evidence remain
 **4f4796e / a86ee74**, before this portable reader/CLI-only change. GUI interaction,
 publishing, portrait appearance and all remaining M1–M6/TB1–TB6 gates remain open.
 
-## Current AWE increment: incremental generation-4 text input
+## Previous AWE increment: incremental generation-4 text input
 
 Runtime **9b1ac804976ae5db5846f7b493dc6e6a341e4488**, with test-only cleanup
 **5bede867b8484f8c0e6f4b4f7f2dae93a8fb9369**, pins canonical Shared

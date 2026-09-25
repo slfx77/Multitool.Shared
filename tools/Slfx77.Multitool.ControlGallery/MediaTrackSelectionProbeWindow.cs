@@ -562,6 +562,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     /// <param name="ready">The read-only state predicate.</param><param name="description">The expected native state.</param>
     private async Task WaitForAsync(Func<bool> ready, string description)
     {
+        RecordProgress("Waiting: " + description);
         var elapsed = Stopwatch.StartNew();
         while (!ready())
         {
@@ -576,6 +577,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     /// <param name="name">Stable check identity.</param><param name="passed">The observed result.</param>
     private void Check(string name, bool passed)
     {
+        RecordProgress($"Check: {name} = {passed}");
         _checks.Add(new JsonObject { ["name"] = name, ["passed"] = passed,
             ["positionTicks"] = _media.Player?.PlaybackSession.Position.Ticks });
         if (!passed) throw new InvalidOperationException("Native track selection check failed: " + name);
@@ -588,9 +590,15 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     /// <param name="error">The original failure and its stack.</param>
     private void ReportFailure(Exception error)
     {
+        RecordProgress("Failure: " + error);
         _failures.Add(error.ToString());
         _state.Text = error.Message;
     }
+
+    /// <summary>Retains the last bounded probe stage even if native work prevents normal shutdown and final reporting.</summary>
+    /// <param name="message">A check, wait or failure description; individual entries are bounded to 4096 characters.</param>
+    private void RecordProgress(string message) => File.AppendAllText(_reportPath + ".progress.txt",
+        $"{DateTimeOffset.UtcNow:O} {message[..Math.Min(message.Length, 4096)]}{Environment.NewLine}");
 
     /// <summary>Cancels deferred work and drains all production native owners before closing their mounted controls.</summary>
     private async Task ReleaseOwnersAsync()

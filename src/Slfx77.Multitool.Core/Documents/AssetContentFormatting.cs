@@ -237,9 +237,9 @@ public static class AssetContentFormatting
     /// <returns>The matching preamble length, or zero.</returns>
     private static int InitialBomLength(ReadOnlySpan<byte> bytes, AssetContentEncoding encoding) => encoding switch
     {
-        AssetContentEncoding.Utf8 when bytes.StartsWith([0xEF, 0xBB, 0xBF]) => 3,
-        AssetContentEncoding.Utf16LittleEndian when bytes.StartsWith([0xFF, 0xFE]) => 2,
-        AssetContentEncoding.Utf16BigEndian when bytes.StartsWith([0xFE, 0xFF]) => 2,
+        AssetContentEncoding.Utf8 when bytes.StartsWith((ReadOnlySpan<byte>)[0xEF, 0xBB, 0xBF]) => 3,
+        AssetContentEncoding.Utf16LittleEndian when bytes.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xFE]) => 2,
+        AssetContentEncoding.Utf16BigEndian when bytes.StartsWith((ReadOnlySpan<byte>)[0xFE, 0xFF]) => 2,
         _ => 0
     };
 

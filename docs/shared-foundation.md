@@ -16,6 +16,17 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared **55308b7** owns continuous visual wall collision over the existing
+posed-scene query, explicit body dimensions and slope-filtered floor support.
+AWE **6375b2a** (native source **24c89f4**) adopts it for Models/Levels and reuses
+Shared jobs/layout/localization for Scripts text/JSON/TSV and matched voice export.
+Implementation and consumer integration are present: 46 Shared cases, 54 AWE
+operation/CLI cases and portable/Windows builds pass at their recorded sources.
+Native interaction, actual traversal and game-physics fidelity remain open;
+see [the collision boundary](native-walk-collision.md) and [WORKING-STATE](../WORKING-STATE.md).
+Canonical-only relay repair **cdc57e3** passes 71 Python checks and is running;
+it does not change an application's runtime pin.
+
 AWE **14d3809** (native source **b5614ee**) reuses unchanged Shared **81161a7**
 jobs, native layouts/localization, structured results and GLB publication for
 Levels export. Application-owned `level.export-glb` assembles captured source,

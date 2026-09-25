@@ -15,7 +15,19 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **14d3809** (native source **b5614ee**,
+**Current AWE implementation:** main **6375b2a** (native source **24c89f4**)
+pins Shared runtime **55308b7**. Shared owns continuous visual wall sweeps and
+sliding; AWE Models/Levels opt in. Native Scripts adds text/JSON, streamed merged
+TSV and uniquely matched voice export through Shared jobs, with captured-source
+leases and cancellation. GUI/CLI share the TSV operation without retaining all
+CLI tables. Shared Core Release/46 cases, AWE portable Release/54 cases and
+Windows GUI Release pass at their recorded sources, with no new final diagnostics.
+Actual native interaction and game-physics fidelity remain open. See
+[native walk collision](native-walk-collision.md), AWE `docs/scripts-export-workflow.md`
+and [WORKING-STATE](../WORKING-STATE.md). Shared **cdc57e3** independently repairs
+the canonical mailbox; 71 Python checks pass and its watcher is restarted.
+
+**Previous AWE implementation:** main **14d3809** (native source **b5614ee**,
 implementation **f3d0018**) retains Shared **81161a7** and adds native Levels
 GLB export. GUI and merged `mesh` CLI execute one captured-source application
 assembly operation through Shared jobs/publication. Source leases, exact prop

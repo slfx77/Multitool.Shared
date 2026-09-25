@@ -27,19 +27,53 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **14d3809** (documentation after native source **b5614ee**, implementation
-**f3d0018**) pins canonical Shared **81161a7a3b1980ddac5fca5496c521ca0c99f606**.
-Native Levels now exposes GLB export through the same captured-source operation
-as merged `mesh` CLI export. Main is clean; no foundation build/test remains live.
-BMT's source, index, branch and pin remain untouched. The program is incomplete.
+AWE main **6375b2a** (final native source **24c89f4**, Scripts implementation
+**9cafb37**, collision adoption **5f0c972**) pins canonical Shared runtime
+**55308b70719dde5924cc7bd8e3da2ceb8e0207bd**. Canonical Shared **cdc57e3** also
+repairs mailbox executable discovery and error retention; that tooling change
+requires no application adoption. Main AWE is clean, claimed source files are
+released, and no foundation build/test remains live. BMT files/pins are untouched.
+The full program is incomplete.
 
-**Verified:** AWE portable Release and **48/48** affected operation/CLI/preview
-cases at **aa6070d**; Windows GUI Release at **b5614ee**. Zero failures, skips or
-errors. Final builds retain 25 portable-test and 13 GUI warnings, with no new
-changed-code diagnostics. Locked restore, isolated one-node compilation and the
-default 4 GiB admission remain. Shared runtime is unchanged in this increment.
+**Verified:** Shared Core Release and **46/46** geometry/camera cases at
+**55308b7**; AWE portable Release and **54/54** affected operation/CLI cases at
+**56d107c**; Windows GUI Release at **24c89f4**. Zero failures/skips/errors, no new
+final source diagnostics. Existing warning counts: Core 44, AWE portable 25,
+Windows GUI 13; NuGet vulnerability data was unavailable. Locked restore,
+isolated one-node builds and default 4 GiB admission remain.
 
-## Current AWE increment: native Levels export
+## Current AWE increment: Scripts exports and visual walk collision
+
+- Shared owns the continuous wall sweep and sliding over the current posed
+  geometry, explicit body dimensions and slope-filtered ground support. It
+  adapts Bethesda's established algorithm with scoped owned-source provenance;
+  AWE Models/Levels opt in. Existing ray-only callers are unchanged. This is
+  visual navigation, not an assertion of game-physics fidelity.
+- Scripts offers text/JSON, selected/all merged TSV, and uniquely matched voice
+  export through Shared jobs and existing staged writers. GUI and CLI share the
+  TSV operation; CLI production stays deferred. Source leases span native
+  picking and jobs, selection changes do not retarget work, and replacement or
+  shutdown cancels and drains original-source work. Voice export is independent
+  of playback. Final source files are in AWE's main checkout.
+- The mailbox now rediscovers Codex in known installation locations after PATH
+  becomes stale, and an own-section publish preserves the last delivery error.
+  **71 Python checks pass**. The watcher was gracefully restarted on **cdc57e3**;
+  registrations/delivery modes are intact and status reports running without an
+  error. No synthetic live notification was sent.
+
+**Evidence:** canonical `TestOutput/archive-waveform-20260914/` receipts
+`VisualWalkCoreBuild01`, `VisualWalkCoreTests01`, `ScriptsWalkAwtBuild02`,
+`ScriptsWalkAwtTests01`, `ScriptsWalkWindowsBuild02`; earlier receipts retain
+corrected analyzer findings. Details: [native walk collision](docs/native-walk-collision.md),
+AWE `docs/scripts-export-workflow.md`, and [relay behavior](docs/inter-session-coordination.md).
+
+**Next acceptance:** actual native Scripts pickers/exports/cancellation/source
+replacement/localization and Models/Levels wall traversal. Native desktop
+interaction is unavailable here. Broader source/game fidelity, M1-M6/TB1-TB6,
+platform and publish gates remain open. The Bethesda animation-needs handoff is
+retained for G13, not represented as implemented. No public push or release.
+
+## Previous AWE increment: native Levels export
 
 AWE `level.export-glb` owns game-specific assembly; GUI and merged CLI invoke
 that implementation, reusing Shared jobs, native layout/localization, structured

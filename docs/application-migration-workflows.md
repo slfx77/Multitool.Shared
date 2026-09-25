@@ -15,7 +15,15 @@ native playback, provider selection, alternate-track controls, independent
 waveforms and decoded posters. Implementation, adoption and acceptance remain
 separate. See the [BYOC contract](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE consumer checkpoint:** main **b47d20e**, runtime **c41f468**,
+**Current AWE source:** **a21fa00**, pin **c35bceb**, is committed in the main
+checkout. It addresses ten recorded presentation diagnostics and documents three
+narrow exceptions preserving source ownership, localization notifications and
+exact CLI defaults. `AwePresentationDiagnosticsGui01` timed out at the default
+4 GiB admission gate before compilation; this source remains unbuilt. No check
+is live. The last verified GUI payload and feature evidence remain below. Next:
+compile the checkpoint, then resume actual native interaction when admitted.
+
+**Previous verified AWE consumer checkpoint:** main **b47d20e**, runtime **c41f468**,
 unchanged Shared pin **c35bceb**, completes the scoped composed-Levels export and
 native timeline readback implementation. GUI scene preservation defaults on; CLI
 `mesh --preserve-scene` is opt-in and excludes `--split`. Source ownership, actor

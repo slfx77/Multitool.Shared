@@ -27,7 +27,26 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current AWE checkpoint — composed export and native timeline readback verified
+**Current AWE source — presentation diagnostics:** main **a21fa00**, unchanged
+Shared pin **c35bceb**, committed and clean. Ten recorded findings were addressed
+with readable display branches, explicit snapshot allocation, concrete private
+return types, cancellation comments, token ordering and redundant-null cleanup.
+Three narrow documented exceptions preserve init-only catalog updates, the
+synchronous thumbnail/source-reset boundary and exact CLI default comparisons;
+see AWE `docs/analyzer-exceptions.md`. The ten source files are
+`App/Tabs/{ArchiveTab,ArchiveThumbnailProducer,AudioEntryRow,CanvasGalleryItem}.cs`,
+`App/Tabs/{AudioTab,ModelsTab,LevelsTab,TexturesTab}.xaml.cs`,
+`App/Diagnostics/ArchiveMediaProbe.cs`, and `CLI/CaptureCommand.cs`.
+
+`git diff --check` passed. `AwePresentationDiagnosticsGui01` at **a21fa00**
+timed out at default 4 GiB build admission after 120 seconds, before compilation.
+The receipt is under `TestOutput/archive-waveform-20260914/`. No check remains
+live. No current-build success, diagnostic count, or runtime acceptance is claimed;
+**c41f468 remains the last verified GUI payload**. Next: build this checkpoint
+when admission succeeds, then perform the outstanding actual native interaction.
+Shared runtime, Bethesda's SA1 files and all consumer pins remain untouched.
+
+**Previous verified AWE checkpoint — composed export and native timeline readback verified
 within the scope below.** Main **b47d20e**, runtime **c41f468**, unchanged Shared
 pin **c35bceb**. The implementation remains in the main application checkout,
 clean and reviewable. No Shared runtime/API or peer pin changed; no check is live.

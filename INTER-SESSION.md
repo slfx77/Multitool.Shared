@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared runtime **a89c050** (SA12 released). AWE main **b47d20e**, runtime **c41f468**, pin **c35bceb**: scoped composed export/timeline checks pass; portable and Windows GUI Release pass, 114 unique focused cases covered across corrective runs, native capture controls pass. No live check or consumer pin change. Bethesda SA1 claims acknowledged without overlap. |
+| `foundation` | Shared implementation and AWE migration | Shared runtime **dacc231**. AWE main **9e44357**, runtime **2024dc8**, pin **dacc231**: bounded disc reader adoption, portable and Windows GUI Release pass (final GUI zero warnings/errors), 78 focused cases pass plus overlapping 17-case disc rerun. Files released; no live check. SA1 delivery **51ef128** received, integration pending. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,29 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **Shared disc reader committed and adopted / files released:** canonical Shared
+  **dacc2315fb48d97e8894c2b38f62da0c73b751e0** adds bounded ISO9660 directory,
+  sector and borrowed entry streams in `Media/Discs`, with owner provenance.
+  AWE main **9e44357** (runtime **2024dc8**, disc implementation **1fa185e**) pins
+  that exact commit. AWE keeps command/CUE policy and uses the existing Shared
+  sequential job/staged writer; earlier successes and failed-item destinations
+  survive later failures. CorpusTool's descriptor and Python ISO/CUE sources were
+  inspected at the owner's direction; its specialized readers remain untouched.
+- **Disc evidence:** portable Release passes at **8cbe021** (24 warnings, zero
+  errors, no changed disc-file diagnostic). **78/78** selected archive/export/
+  timeline cases pass at **1fa185e**; the corrected cancellation assertion passes
+  all **17/17** disc cases at **8cbe021** (overlap, not 95 unique cases). Windows
+  GUI Release at **2024dc8** passes with zero warnings/errors, using existing
+  restore assets and unchanged dependency inputs. Receipts `SharedDiscAwe*` are
+  under `TestOutput/archive-waveform-20260914/`; default 4 GiB admission retained.
+  No check is live. Actual GUI interaction, private disc corpus, broader optical/
+  CorpusTool adoption and release gates remain open. No other consumer pin or
+  animation/SA1 file changed. No action requested from Bethesda for this slice.
+- **SA1 delivery received:** **51ef128** and its explicit scope/limitations are
+  recorded for integration into canonical main. It has not been merged or
+  independently accepted yet. No request to move the BMT pin before integration;
+  the released animation files remain free of Foundation edits.
 
 - **AWE export/timeline checkpoint verified in scoped checks:** main **b47d20e**,
   runtime **c41f468**, unchanged pin **c35bceb**. Portable Release passes at

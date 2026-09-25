@@ -27,7 +27,42 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current AWE source — presentation diagnostics:** main **a21fa00**, unchanged
+**Current checkpoint — shared disc reading:** Shared runtime **dacc231**, AWE
+main **9e44357** (runtime **2024dc8**, disc implementation **1fa185e**) with exact
+Shared pin **dacc2315fb48d97e8894c2b38f62da0c73b751e0**. Common ISO directory,
+sector and entry reading now lives in canonical `Media/Discs`; AWE's
+`DiscImageArchive` and `DiscImageSource` retain command/CUE and archive-record
+policy. The registered operation reuses the existing Shared sequential job and
+staged writer. One image handle/catalog covers the job; scans and reads are
+bounded and cancellable. CorpusTool's actual descriptor and Python ISO/CUE
+implementations were inspected at the owner's direction. Its existing tools and
+raw-sector/emulator behavior remain intact. See [disc reading and remaining
+consolidation](docs/disc-reading.md).
+
+**Evidence:** `SharedDiscAweBuild01` passes portable Release at **1fa185e /
+dacc231** (47 warnings, zero errors). `SharedDiscAweTests01` passes **78/78**, no
+skips, including affected archive and composed-export/timeline regressions with
+explicit corpus enabled. One new CA2022 cancellation-test warning is corrected
+in **8cbe021**; `SharedDiscAweBuild02` then passes (24 warnings, zero errors), and
+`SharedDiscAweTests02` passes all **17/17** synthetic disc cases. Those 17 overlap
+the original 78. Remaining portable warnings concern existing tests and
+unavailable vulnerability-feed access; no changed disc/source/test diagnostic
+remains. The cases cover layouts, exact payloads, cancellation, CLI/progress
+compatibility and failed-output preservation.
+
+`SharedDiscAweGui02` passes Windows GUI Release at **2024dc8 / dacc231**, with
+**zero warnings and zero errors**. Its explicit presenter guard fixes the two
+CS8602 occurrences in `Gui01`. The GUI builds reuse existing restore assets;
+project/dependency/lock inputs are unchanged over this slice. This is not a
+clean restore or GUI interaction result. All receipts are under
+`TestOutput/archive-waveform-20260914/`. Default 4 GiB admission, isolated
+compilation and one node remained in force; no override was used. Main AWE is
+clean, the changed source files are released, and no check remains live. No other
+application pin or Bethesda SA1 file changed. Actual native interaction, private
+disc corpus, broader optical/CorpusTool adoption and release/platform acceptance
+remain open. Next: the outstanding actual AWE native interaction gate.
+
+**Previous diagnostic checkpoint:** **a21fa00**, then unchanged
 Shared pin **c35bceb**, committed and clean. Ten recorded findings were addressed
 with readable display branches, explicit snapshot allocation, concrete private
 return types, cancellation comments, token ordering and redundant-null cleanup.
@@ -38,13 +73,13 @@ see AWE `docs/analyzer-exceptions.md`. The ten source files are
 `App/Tabs/{AudioTab,ModelsTab,LevelsTab,TexturesTab}.xaml.cs`,
 `App/Diagnostics/ArchiveMediaProbe.cs`, and `CLI/CaptureCommand.cs`.
 
-`git diff --check` passed. `AwePresentationDiagnosticsGui01` at **a21fa00**
-timed out at default 4 GiB build admission after 120 seconds, before compilation.
-The receipt is under `TestOutput/archive-waveform-20260914/`. No check remains
-live. No current-build success, diagnostic count, or runtime acceptance is claimed;
-**c41f468 remains the last verified GUI payload**. Next: build this checkpoint
-when admission succeeds, then perform the outstanding actual native interaction.
-Shared runtime, Bethesda's SA1 files and all consumer pins remain untouched.
+`git diff --check` passed. The earlier `AwePresentationDiagnosticsGui01` at
+**a21fa00** timed out at default 4 GiB build admission after 120 seconds, before
+compilation. That historical receipt remains under
+`TestOutput/archive-waveform-20260914/`. The later `SharedDiscAweGui02` result
+above validates the cumulative source, including the presenter guard correction;
+**2024dc8 / dacc231** is now the verified GUI build payload. Actual native
+interaction remains outstanding.
 
 **Previous verified AWE checkpoint — composed export and native timeline readback verified
 within the scope below.** Main **b47d20e**, runtime **c41f468**, unchanged Shared

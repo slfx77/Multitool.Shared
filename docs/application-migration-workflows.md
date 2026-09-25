@@ -15,13 +15,26 @@ native playback, provider selection, alternate-track controls, independent
 waveforms and decoded posters. Implementation, adoption and acceptance remain
 separate. See the [BYOC contract](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** **a21fa00**, pin **c35bceb**, is committed in the main
-checkout. It addresses ten recorded presentation diagnostics and documents three
-narrow exceptions preserving source ownership, localization notifications and
-exact CLI defaults. `AwePresentationDiagnosticsGui01` timed out at the default
-4 GiB admission gate before compilation; this source remains unbuilt. No check
-is live. The last verified GUI payload and feature evidence remain below. Next:
-compile the checkpoint, then resume actual native interaction when admitted.
+**Current AWE source:** main **9e44357**, runtime **2024dc8**, exact Shared pin
+**dacc2315fb48d97e8894c2b38f62da0c73b751e0**, committed in the main checkout.
+AWE adopts the shared bounded ISO9660 reader through its existing archive
+operation and staged writer, retaining command/CUE policy. CorpusTool's disc
+implementations informed the extraction; its specialized readers remain intact.
+See [shared disc reading](disc-reading.md) and AWE `docs/formats/archive-explore.md`.
+
+Portable Release passes at **8cbe021** (24 warnings, zero errors, no changed disc
+file diagnostic). **78/78** selected archive/export/timeline cases pass at the
+disc implementation **1fa185e**; all **17/17** disc cases pass again after the
+partial-read test-warning correction at **8cbe021** (overlapping counts).
+Windows GUI Release at **2024dc8** passes with **zero warnings and zero errors**,
+including the prior presentation diagnostic cleanup and explicit presenter guard.
+GUI checks reuse existing restore assets with unchanged dependency inputs;
+clean restore and actual GUI interaction are not claimed. Receipts:
+`SharedDiscAweBuild01/02`, `SharedDiscAweTests01/02`, `SharedDiscAweGui01/02` in
+canonical Shared `TestOutput/archive-waveform-20260914/`. All retain default
+4 GiB admission and isolated compilation. No check is live; files are released.
+Next: outstanding native GUI interaction. Broader disc/corpus, optical/CorpusTool
+adoption and application/platform/release gates remain open.
 
 **Previous verified AWE consumer checkpoint:** main **b47d20e**, runtime **c41f468**,
 unchanged Shared pin **c35bceb**, completes the scoped composed-Levels export and

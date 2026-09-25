@@ -27,12 +27,30 @@ milestones and acceptance requirements remain active.
 
 ## Active application checkpoint
 
-AWE main **58f91c7** pins **e0379b3** and contains the Models source JSON action.
-The tree is clean. `AwtModelSourceJsonBuild01` timed out after 120 seconds at
-the default 4 GiB admission gate, before compilation. Its precise files are listed
-below. The last verified portrait source is **b78472a**: 134 affected tests and
-Windows GUI Release pass; actual portrait captures did not start at the memory
-gate. No consumer/release gate is implied by those scoped checks.
+AWE main **fbd9b75** pins **e0379b3**. Its direct ASE Levels adoption and
+texture-recipe cache repair are committed in the main checkout; the tree is clean.
+`LevelsAseDirectBuild01` timed out after 120 seconds at the default 4 GiB
+admission gate, before compilation. Its new tests and Windows build remain pending.
+
+The previous **58f91c7 / e0379b3** passes portable Release (26 warnings, zero errors),
+Windows GUI Release (15 warnings, zero errors), and **136/136** affected cases,
+including source JSON export and staged Granny portrait/capture tests. Receipts:
+`AwtModelSourceJsonBuild02`, `AwtModelSourceJsonGuiBuild01`,
+`AwtModelSourceJsonTests01`. Source and pin were clean throughout those checks.
+`Granny2NativePortrait02` then timed out before execution at the default 4 GiB
+memory gate; no images were produced. GUI interaction and actual portrait crops
+remain pending. The current commit also removes the source JSON action's redundant
+Boolean test. No consumer/release gate is implied by these scoped checks.
+
+**Current files:** AWE `LevelAssembler`, `AseModelAppearanceBuilder`,
+`AseAppearanceMaterials`, new `AseAppearanceOptions` and `AseTemplateRecipeComparer`,
+`LevelAseAppearanceTests`, `ModelsTab.xaml.cs`, and `docs/levels-ase-appearance.md`.
+Composed ASE entities now use the same direct appearance builder as Models.
+Complete case-insensitive mesh/PNG/opacity recipes prevent a different `PNGFile`
+from inheriting the first placement's texture, while equal recipes retain sharing.
+Donor selection, class additive rules, poses, UV wrapping and the public legacy
+assembly route remain preserved. Eight new focused cases await execution.
+No Shared runtime file or consumer pin changed.
 
 ## Recent shared implementation: explicit zero-normal export repair
 
@@ -105,7 +123,8 @@ errors (`AwtGrannyPortraitGuiBuild01`). `Granny2NativePortrait01` timed out afte
 was produced. Actual portraits remain unverified. Earlier whole-actor captures
 belong to earlier commits and do not validate this crop. **372613f** and **bb9c2fb**
 subsequently simplify equivalent portrait dispatch/binding code to remove five
-new analyzer findings; their next build is pending with the Models action below.
+new analyzer findings; their portable and Windows builds pass at **58f91c7**
+with the Models action below.
 
 **Current files:** Shared `Presentation/PortraitAnatomyBinding` and its tests;
 AWE `Gr2ModelBuilder`, `ModelRigPreparation`, `ModelNeutralSceneAdapter`,
@@ -123,12 +142,14 @@ The native action captures source, OMT ordinal and Granny animation before the
 picker, independently of preview success. It reuses the pane-owned job and Shared
 streamed dump/staging implementation. Optional units, native-data inclusion and
 explicit overwrite remain workflow choices. The application implementation is committed in the
-main checkout. Its portable build timed out before compilation at the 4 GiB
-gate; new test execution and the Windows build remain pending. No stale binary
-was used as evidence for this source. All root build/capture handles are terminal. No shared contract changes.
+main checkout. At **58f91c7 / e0379b3**, portable and Windows Release builds
+pass and all **136/136** focused source-dump, export-job, portrait and capture
+cases pass, no skips. Source JSON picker interaction remains pending. A second
+native portrait attempt again timed out before admission; all root build/capture
+handles are terminal. No Shared contract changes.
 
-Next: build and check the source JSON action, then finish native portrait captures
-when memory admission permits. Remaining Models/Levels and all M1-M6/TB1-TB6 requirements
+Next: compile and test the committed direct ASE Levels adoption, then finish
+native portrait/source JSON interaction when memory admission permits. Remaining Models/Levels and all M1-M6/TB1-TB6 requirements
 remain active. Receipts live under `TestOutput/archive-waveform-20260914`.
 
 ## Previous increment: exact model JSON dump

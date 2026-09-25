@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared `71e647b`: zero-normal GLB repair, Release and 99 affected tests pass. AWE main `58f91c7` pins `e0379b3`: source JSON action committed, build not admitted (4 GiB); portrait build/134 tests pass at `b78472a`, actual portrait renders pending. |
+| `foundation` | Shared implementation and AWE migration | AWE main `fbd9b75`, Shared pin `e0379b3`: direct ASE Levels and texture-recipe cache repair committed; build admission timed out. Previous `58f91c7`: portable/Windows Release and 136 tests pass. Shared `71e647b`: normal repair and 99 tests pass. Tangent repair is the next Shared slice. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,35 +22,31 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Current AWE checkpoint:** main **58f91c7**, exact Shared **e0379b3**.
-  Models now exposes source JSON through the existing Shared dump and staged-stream
-  operations, independent of preview success. It captures source/OMT/Granny choices
-  before the picker, retains the source lease through retirement, and protects
-  source files and existing destinations on failed generation. This is AWE-only
-  adoption; no Shared contract change or BMT action. Current files and checks:
-  [WORKING-STATE](WORKING-STATE.md). The new portable build timed out after 120 seconds at the default 4 GiB
-  admission gate before compilation. New tests and Windows validation remain
-  pending; all root build/capture handles are terminal.
-- **Portrait evidence:** AWE **b78472a / e0379b3** passes portable Release and
-  **134/134** affected tests including staged Granny cases, plus Windows GUI Release
-  (19 warnings, zero errors). Shared Core portrait checks pass **51/51**. The first
-  AWE run's one failed assumption was corrected against independent source matrices:
-  the face tilts 12.8 degrees above +Z. Runtime behavior was not changed to satisfy
-  that test. **372613f / bb9c2fb** then simplify equivalent binding/dispatch code to
-  remove five new analyzer findings; that source is included in the pending build.
-  `Granny2NativePortrait01` timed out at the default 4 GiB gate before any capture
-  started. Actual new portrait crops remain unverified; no full TB4/GR2 parity claim.
-- **Shared repair available:** **71e647b** reconstructs absent GLB normal directions
-  with area-weighted triangles and reports **Degraded**
-  (`geometry.zero-normals-reconstructed`, no angular bound). Authored vertices/seams
-  remain unchanged; clockwise output winding is included; unreconstructible input
-  remains unsupported. Release and **99/99** affected tests pass at **2edd2d2**, with
-  actual GLB readback. No consumer pin moved for this repair; your real-corpus
-  acceptance remains pending. No public API change. These source claims are released.
-- The package-only preflight and owning package operations remain available at
-  **5c10f4a / 2aa1358**. Shared posed-anatomy measurement is **e0379b3**; application
-  bone-name interpretation stays in adapters. Earlier dump and whole-actor native
-  capture evidence remains in the ledger, separate from current portrait acceptance.
+- **Current AWE checkpoint:** main **fbd9b75**, exact Shared **e0379b3**, clean.
+  Composed Levels now prepares ASE directly with the Models appearance builder.
+  Complete case-insensitive mesh/PNG/opacity cache recipes fix first-texture reuse
+  while retaining equal-recipe sharing, donor precedence and class blend rules.
+  Eight focused cases are written. `LevelsAseDirectBuild01` timed out after 120
+  seconds at the default 4 GiB gate, before compilation; current tests and Windows
+  compilation remain pending. Files and next checks: [WORKING-STATE](WORKING-STATE.md).
+- **Previous AWE source now verified:** **58f91c7 / e0379b3** passes portable
+  Release (26 warnings, zero errors), Windows Release (15 warnings, zero errors),
+  and **136/136** source-dump, export-job, portrait and capture cases, no skips.
+  `Granny2NativePortrait02` then timed out before memory admission; no images or
+  capture child were produced. Actual portrait crops and Source JSON picker
+  interaction remain open. All root build/capture handles are terminal.
+- **Available Shared repairs:** **71e647b** reconstructs absent GLB normals with
+  explicit **Degraded** evidence; Release and **99/99** affected tests pass at
+  **2edd2d2**, including actual GLB readback. The package-only preflight and owning
+  package operation are already available at **5c10f4a / 2aa1358**. These are newer
+  than BMT's recorded **ac2d8e7** pin; adopt deliberately with your consumer checks.
+  Posed anatomy remains **e0379b3**, with application bone names in adapters.
+- **Next Shared slice, foundation-owned:** investigate and implement the reported
+  half-precision tangent admission repair in `ModelGltfGeometry*`, a bounded
+  tangent-preparation helper if needed, and focused GLB readback tests. Preserve
+  source data, handedness and morph behavior with explicit fidelity evidence.
+  No public API change is intended. These are the current Shared source claims;
+  no BMT edits are needed for this work.
 - BMT source, index, branch and pin remain untouched. No push, backup, clone or
   Sample deletion. All M1–M6/TB1–TB6 and remaining application gates stay active.
 

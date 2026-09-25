@@ -15,14 +15,25 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **58f91c7**, exact Shared **e0379b3**, adds
+**Current AWE implementation:** main **fbd9b75**, exact Shared **e0379b3**,
+prepares composed ASE Levels directly with the Models appearance builder. The
+cache distinguishes PNG fallback and class opacity while sharing equal recipes
+case-insensitively. Existing donor/additive/animation behavior and the public
+legacy route remain preserved. Eight new cases are written. The portable build
+timed out before compilation at the default 4 GiB gate; current tests and the
+Windows build remain pending. Source is committed in the main
+checkout. See AWE `docs/levels-ase-appearance.md`.
+
+**Previous verified AWE implementation:** **58f91c7 / e0379b3** adds
 Models > Export > Source JSON through the same Shared-backed dump as `mesh dump`.
 Source/shape/animation and options are captured before the picker, source ownership
 survives navigation, and staging prevents failed generation from replacing output.
 Optional units and native detail stay separate from writer format/scale. The new
-job includes source/companion collision protection and ten focused cases. The
-portable build timed out before compilation at the default 4 GiB gate; build,
-test execution and GUI interaction remain pending. See AWE
+job includes source/companion collision protection and ten focused cases.
+Portable and Windows Release builds pass at **58f91c7 / e0379b3**, with all
+**136/136** affected tests passing and no skips. Source JSON GUI interaction and
+actual portrait crops remain pending; `Granny2NativePortrait02` timed out before
+execution at the unchanged 4 GiB gate. See AWE
 `docs/model-source-json.md` and [WORKING-STATE](../WORKING-STATE.md).
 
 **Current portrait integration:** AWE main **b78472a** (implementation **0f9545e**)

@@ -67,6 +67,19 @@ the integrated source candidate before that exporter increment can be accepted.
 
 ## Maintained update procedure
 
+### Known cubic sampling limitation
+
+The pinned `Animations/CurveSamplers.Cubic.cs` runtime sampler passes derivative
+tangents directly to the Hermite polynomial without multiplying by the adjacent
+key interval. This disagrees with [glTF cubic interpolation](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#interpolation-cubic)
+for non-unit intervals. The serializer retains the supplied derivative tuples;
+the defect is in runtime evaluation, not their storage. Shared and AWE production
+code do not call that sampler. `ModelGlbSourceCurveTests` evaluates reloaded output
+tuples using the specified interval factors and independently asserts derivative
+values, rather than relying on this helper as a fidelity oracle. This limitation
+is unpatched; importing an upstream runtime sampler into playback requires a
+separate correction and compatibility check. The skin-validation patch is unchanged.
+
 Verify `UPSTREAM.json` and the patch before changing the upstream baseline.
 Review the patch against the exact new upstream code, preserve the original
 license, and advance the explicit patch identity. Rerun strict positive and

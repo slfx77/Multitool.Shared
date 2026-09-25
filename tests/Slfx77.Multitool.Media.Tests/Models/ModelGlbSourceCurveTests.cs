@@ -49,21 +49,33 @@ public sealed class ModelGlbSourceCurveTests : IProgress<ModelWriteProgress>
             var morph = animation.FindMorphChannel(graph.LogicalNodes[0]).GetMorphSampler();
             Assert.Equal(AnimationInterpolationMode.CUBICSPLINE, transform.InterpolationMode);
             Assert.Equal(AnimationInterpolationMode.CUBICSPLINE, morph.InterpolationMode);
-            Assert.Equal(Times, transform.GetCubicKeys().Select(key => key.Key));
-            Assert.Equal(Times, morph.GetCubicKeys().Select(key => key.Key));
-            var transformCurve = transform.CreateCurveSampler();
-            var morphCurve = morph.CreateCurveSampler();
+            var cubic = transform.GetCubicKeys().ToArray();
+            var morphCubic = morph.GetCubicKeys().ToArray();
+            Assert.Equal(Times, cubic.Select(key => key.Key));
+            Assert.Equal(Times, morphCubic.Select(key => key.Key));
+            // The pinned SharpGLTF runtime sampler omits the interval multiplier. Inspect serialized tuples
+            // with the glTF formula directly so that serializer correctness is independent of that sampler.
             foreach (var time in ProbeTimes)
             {
                 var expected = Expected(interpolation, time);
-                Assert.InRange(Math.Abs(transformCurve.GetPoint(time).X - expected), 0, 0.00001);
-                Assert.InRange(Math.Abs(morphCurve.GetPoint(time)[0] - expected), 0, 0.00001);
+                Assert.InRange(Math.Abs(SampleGlbCubic(cubic, time, static value => value.X) - expected), 0, 0.00001);
+                Assert.InRange(Math.Abs(SampleGlbCubic(morphCubic, time, static value => value[0]) - expected), 0, 0.00001);
             }
-            var cubic = transform.GetCubicKeys().ToArray();
             Assert.Equal(Vector3.Zero, cubic[0].Value.TangentIn);
             Assert.Equal(Vector3.Zero, cubic[^1].Value.TangentOut);
-            Assert.InRange(Math.Abs(cubic[1].Value.TangentIn.X - (interpolation == SceneInterpolation.Hermite ? 1.5 : 1.56)), 0, 0.00001);
-            Assert.InRange(Math.Abs(cubic[1].Value.TangentOut.X - (interpolation == SceneInterpolation.Hermite ? 2 : 1.32)), 0, 0.00001);
+            Assert.Equal(0f, Assert.Single(morphCubic[0].Value.TangentIn));
+            Assert.Equal(0f, Assert.Single(morphCubic[^1].Value.TangentOut));
+            for (var key = 0; key < cubic.Length; key++)
+            {
+                var incoming = key switch { 0 => 0d, 1 => interpolation == SceneInterpolation.Hermite ? 1.5 : 1.56, _ => 3d };
+                var outgoing = key switch { 0 => 1d, 1 => interpolation == SceneInterpolation.Hermite ? 2 : 1.32, _ => 0d };
+                Assert.Equal(KeyValues[key], cubic[key].Value.Value.X);
+                Assert.Equal(KeyValues[key], Assert.Single(morphCubic[key].Value.Value));
+                Assert.InRange(Math.Abs(cubic[key].Value.TangentIn.X - incoming), 0, 0.00001);
+                Assert.InRange(Math.Abs(cubic[key].Value.TangentOut.X - outgoing), 0, 0.00001);
+                Assert.InRange(Math.Abs(Assert.Single(morphCubic[key].Value.TangentIn) - incoming), 0, 0.00001);
+                Assert.InRange(Math.Abs(Assert.Single(morphCubic[key].Value.TangentOut) - outgoing), 0, 0.00001);
+            }
             var clip = JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!["clips"]![0]!;
             Assert.Equal(0, clip["sourceAnimation"]!.GetValue<int>());
             var transformMetadata = clip["transformTracks"]![0]!;
@@ -188,6 +200,36 @@ public sealed class ModelGlbSourceCurveTests : IProgress<ModelWriteProgress>
         Assert.Equal(width, row["tbcEndpoints"]!["startOutgoing"]!.AsArray().Count);
         Assert.Equal(2f, row["tbcEndpoints"]!["startOutgoing"]![0]!.GetValue<float>());
         Assert.Equal(9f, row["tbcEndpoints"]!["endIncoming"]![0]!.GetValue<float>());
+    }
+
+    /// <summary>Samples actual reloaded glTF derivatives using each serialized segment's duration.</summary>
+    /// <typeparam name="T">The serialized vector or complete morph-weight tuple.</typeparam>
+    /// <param name="keys">Actual GLB accessor tuples in ascending time order.</param>
+    /// <param name="time">The sample time, clamped to the endpoint values.</param>
+    /// <param name="component">Reads the tested component from an accessor value or derivative.</param>
+    /// <returns>The scalar cubic result with both tangent terms multiplied by the actual interval.</returns>
+    /// <remarks>Implements the equation in
+    /// <see href="https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#interpolation-cubic">glTF 2.0 cubic interpolation</see>.
+    /// This test oracle deliberately does not call the writer, Core curve sampler or pinned vendor runtime sampler.</remarks>
+    private static double SampleGlbCubic<T>(IReadOnlyList<(float Key, (T TangentIn, T Value, T TangentOut) Value)> keys,
+        float time, Func<T, double> component)
+    {
+        if (time <= keys[0].Key) return component(keys[0].Value.Value);
+        for (var index = 1; index < keys.Count; index++)
+        {
+            if (time > keys[index].Key) continue;
+            var previous = keys[index - 1];
+            var next = keys[index];
+            var duration = (double)next.Key - previous.Key;
+            var u = ((double)time - previous.Key) / duration;
+            var u2 = u * u;
+            var u3 = u2 * u;
+            return (2 * u3 - 3 * u2 + 1) * component(previous.Value.Value) +
+                (u3 - 2 * u2 + u) * duration * component(previous.Value.TangentOut) +
+                (-2 * u3 + 3 * u2) * component(next.Value.Value) +
+                (u3 - u2) * duration * component(next.Value.TangentIn);
+        }
+        return component(keys[^1].Value.Value);
     }
 
     /// <summary>Evaluates the independent normalized polynomial using analytically derived interior TBC tangents 3.12 and 3.96.</summary>

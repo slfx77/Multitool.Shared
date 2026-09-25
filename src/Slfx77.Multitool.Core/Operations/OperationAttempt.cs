@@ -28,13 +28,13 @@ public sealed class OperationAttempt<TResult>
     /// <summary>Retains a normal return without copying or interpreting its value.</summary>
     /// <param name="value">The successful handler result, including any legitimate null or false.</param>
     /// <returns>An immutable successful attempt with no failure.</returns>
-    public static OperationAttempt<TResult> Succeeded(TResult value) => new(value, null);
+    internal static OperationAttempt<TResult> Succeeded(TResult value) => new(value, null);
 
     /// <summary>Retains an accepted failure without replacing or wrapping its original exception.</summary>
     /// <param name="failure">The nonnull original operation failure.</param>
     /// <returns>An immutable failed attempt whose value is default.</returns>
     /// <exception cref="ArgumentNullException">The failure is null.</exception>
-    public static OperationAttempt<TResult> Failed(Exception failure)
+    internal static OperationAttempt<TResult> Failed(Exception failure)
     {
         ArgumentNullException.ThrowIfNull(failure);
         return new(default, failure);

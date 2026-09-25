@@ -16,6 +16,14 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared **8edca2e** implements the SA7/SA8 portable declaration slice: original
+clip weight, per-track priority, exact/unresolved accumulation roots and node
+rest-pose provenance. Composition and exact diagnostic dumps preserve these values
+and source occurrences. Core Release and **73/73** focused cases pass. Consumer
+integration is **not adopted**, and exporter/native/engine acceptance remains
+**open**; this does not complete G13 or either cut-1b prerequisite. See
+[source policies](scene-source-policies.md) and [current evidence](../WORKING-STATE.md).
+
 Shared **2acb03a** owns the actual pixel-art thumbnail fitter; AWE **0a78e71**
 (main **a152e3e**, extraction **698a9cd**) uses it in Textures and its loose/archive/OMT producers. The application retains
 only canvas/decoder/cache policy. Integer enlargement reuses Core's common pixel

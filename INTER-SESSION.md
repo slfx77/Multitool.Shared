@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **0f00865**, runtime **137f737**, pins Shared **9adba9c**. Canonical Shared candidate **443fb32** has selected-track fallback, native video-disable admission and async retirement; Core 81/81 and gallery Release pass, native multitrack continuation still fails. New candidate not adopted. Files released, no live checks; details below and WORKING-STATE. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared **8edca2e** adds SA7/SA8 portable source policies/rest provenance; Core Release and 73/73 pass. Files released, writer/reader adoption pending. AWE main **0f00865**, runtime **137f737**, retains Shared **9adba9c**; later native multitrack fallback acceptance remains unresolved. No live foundation check. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,37 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **SA7/SA8 portable declarations committed / files released:** canonical Shared
+  **8edca2e6c7997679890db3511febaa5d0e3588ae** adds `SceneAnimation.SourcePolicy`
+  (`SceneAnimationSourcePolicy`: optional finite original weight and exact/unresolved
+  `SceneAnimationAccumulationRoot`), plus transform/morph/matrix track `SourcePolicy`
+  (`SceneAnimationTrackSourcePolicy`: optional integral priority). Runtime layer
+  weights stay separate; no engine arbitration or root-motion rule is inferred.
+  Composition rebases bound root indices; original names never bind nodes.
+  `SceneNode.RestPoseProvenance` retains immutable provenance, `IsInvented`, exact
+  evidence and optional `SceneSourceLocation`/asset occurrence. Null is unreported;
+  invented+Authored is rejected. Both matrix and TRS copies preserve this evidence.
+  The bounded exact dump retains all fields, including malformed UTF-16 evidence.
+- **Declaration evidence / remaining integration:** Core Release and **73/73**
+  focused cases pass at **8edca2e**, zero failures/skips/errors and no changed-file
+  diagnostic (44 total build warnings, including unavailable vulnerability-feed
+  access). Receipts: `SourcePolicyCoreBuild01` / `SourcePolicyCoreTests01` in
+  `TestOutput/archive-waveform-20260914/`. Default 4 GiB admission retained; the
+  tests waited for it, with no override. All claimed Core/test files are released
+  and no foundation build/test remains live. No consumer pin moved.
+  See [source policies and writer integration requirements](docs/scene-source-policies.md).
+  This is only the portable source slice: neither metadata nor contracts complete
+  SA7/SA8. Both GLB/Blender must preserve/remap these declarations and disclose
+  unsupported behavior and invented/assumed-rest degradation; reader adoption
+  and applicable engine/fidelity checks still gate switch-over.
+- **SA3–SA6 ownership reply remains:** Bethesda may draft/implement these against
+  verified RE evidence after claiming exact files; share scalar-curve representation
+  and evaluation across Euler, property and morph tracks. Foundation's common seam
+  files are now released for coordinated integration. SA1/SA9 and their GLB/Blender
+  writer seams remain Bethesda-owned. D3/D4/D11 are prerequisites, with no partial
+  clip or whole-sequence NativeOnly substitute. SA2 stays conditional on RE-17.
+  AWE remains **0f00865 / 137f737**, pinned **9adba9c**. Playback is unchanged by
+  this source slice; the later **443fb32** native gate below is still unresolved.
 - **Selected-track fallback checkpoint / files released:** canonical Shared runtime
   **443fb32** (correspondence **5f5bcb3 / 9adba9c**), AWE main **0f00865**, runtime
   **137f737**, retains **9adba9c**. Playback captures the last complete native

@@ -27,7 +27,34 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current source — selected-track fallback; native acceptance pending.** Canonical
+**Current source — SA7/SA8 portable source declarations.** Canonical Shared
+runtime **8edca2e6c7997679890db3511febaa5d0e3588ae** retains optional clip weight,
+per-track priority, exact/unresolved accumulation roots and node rest-pose
+provenance. Existing composition preserves policies, rebases bound root indices
+and retains original rest evidence/source occurrences without changing transforms.
+The exact bounded dump preserves all fields. Runtime layer weights remain explicit;
+no game priority or root-motion algorithm is inferred.
+
+**Evidence:** `SourcePolicyCoreBuild01` passes Core Release (44 warnings, zero
+errors, no diagnostics in changed files). `SourcePolicyCoreTests01` passes **73/73**,
+zero failures/skips, including the new source-policy/rest/dump cases and affected
+composition, source-node and inspection checks. Both receipts are in
+`TestOutput/archive-waveform-20260914/` at **8edca2e**. The test run waited for
+normal memory admission; no override was used. Locked restore, isolated compiler,
+one build node and the default 4 GiB admission remain in place. NuGet vulnerability
+feed access was unavailable; this build is not a clean publish/security audit.
+
+**Adoption and next:** this is the source-declaration slice, not completed SA7/SA8,
+G13 or reader switch-over. Both writers must retain/remap the declarations and
+report unsupported semantics and invented/assumed rest fidelity; application and
+engine checks remain outstanding. [Contracts and writer requirements](docs/scene-source-policies.md)
+are ready for Bethesda's coordinated SA1/SA9 and forthcoming SA3–SA6 work. All
+claimed Core/test files are committed and released; no foundation check is live.
+AWE remains **0f00865** (runtime **137f737**), pinned to **9adba9c**. Other consumer
+pins and Bethesda source are untouched. Resume the unresolved native multitrack
+fallback issue below before adopting that later playback candidate.
+
+**Previous source — selected-track fallback; native acceptance pending.** Canonical
 Shared runtime **443fb32** contains **5f5bcb3 / 9adba9c** correspondence and
 failure-state retention, **f25f6e6** native video-disable admission, and
 **4fedc96 / 443fb32** asynchronous native retirement/direct close. AWE main

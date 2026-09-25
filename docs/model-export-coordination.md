@@ -14,6 +14,23 @@ Current foundation source is canonical Shared `main` in
 `C:/dev/Multitool/Multitool.Shared`; AWE is in `C:/dev/Multitool/AweMultitool`.
 See [WORKING-STATE.md](../WORKING-STATE.md) for current commits and validation.
 
+## SA7/SA8 source declarations and writer boundary
+
+September 25, 2026: Shared **8edca2e** adds optional typed source clip weight,
+per-track priority and exact/unresolved accumulation-root declarations, together
+with explicit node rest-pose provenance. Composition and the exact dump retain
+them. Core Release and **73/73** focused cases pass at that source; current
+receipts and warning scope are in WORKING-STATE. No application pin changed.
+
+[Source policies and writer requirements](scene-source-policies.md) identify the
+API hooks and preservation rules for the coordinated GLB/Blender work. This only
+completes the portable declaration slice. SA7/SA8 still require both writers,
+reader adoption and relevant fidelity checks. The owner's latest cut-1b ruling
+makes SA3–SA8 prerequisites, with no partial-clip or whole-sequence NativeOnly
+substitute. Bethesda retains SA1/SA9 and may claim exact SA3–SA6 files against its
+measured engine evidence; foundation's declaration files are now released. SA2
+remains conditional on the reader's verified normalization behavior.
+
 ## G13 timing implementation and remaining work
 
 September 25, 2026: the current source adds `SceneAnimationClock`,

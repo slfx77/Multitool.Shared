@@ -15,6 +15,15 @@ native playback, provider selection, alternate-track controls, independent
 waveforms and decoded posters. Implementation, adoption and acceptance remain
 separate. See the [BYOC contract](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
+**Newest AWE consumer source, validation pending:** **9dd6e7b** restores exported
+AWE timeline policy into native Models and capture. Indexed matrix aliases retain
+source identity despite duplicate display names, while indexless legacy checks
+remain strict. Source/policy roundtrip and malformed-input tests are added; they
+and the consumer build have not run because RAM remains below the 4 GiB gate.
+The retained browser still refuses duplicate matrix labels. Shared pin **c35bceb**
+is unchanged. This advances the composed export component below without claiming
+its remaining acceptance or full migration complete.
+
 **Current AWE implementation, acceptance pending:** **e8f6e6d** (implementation
 **5d0c12c**) retains Shared **c35bceb** and connects Levels export to the complete
 native composition. The GUI's scene-preservation option defaults on; CLI

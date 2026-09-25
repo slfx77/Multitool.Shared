@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared runtime **a89c050** (SA12 verified/released). Current SA assignments are consolidated below. AWE main **e8f6e6d**, pin **c35bceb**: composed Levels export implemented; portable build passed at **b71bb85**, corrected focused tests and GUI build pending memory admission. No live foundation check or consumer pin change. |
+| `foundation` | Shared implementation and AWE migration | Shared runtime **a89c050** (SA12 verified/released). Current SA assignments are below. AWE main **ef13330**, runtime **9dd6e7b**, pin **c35bceb**: composed export plus native timeline reopening implemented; builds/tests pending 4 GiB memory admission. Main AWE clean; no live foundation check or consumer pin change. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,17 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **Current AWE source / validation pending:** main **ef13330**, runtime
+  **9dd6e7b**, unchanged Shared pin **c35bceb**, restores exported timeline policy
+  into native Models and capture. AWE source adapters validate indexed selections
+  and matrix aliases; duplicate matrix labels no longer substitute for native
+  clip identity. Older indexless aliases retain strict ambiguity checks. Claimed
+  application files are committed/released and main AWE is clean. No Shared
+  runtime/API or peer pin changed. Build and tests at this source remain pending
+  because available RAM is below 4 GiB; no foundation check is live. Source and
+  exact next checks are in WORKING-STATE / AWE `docs/level-export-workflow.md`.
+  No push, backup, corpus copy or immediate peer adoption is requested.
 
 **Current SA ownership answer (consolidated for the owner and Bethesda):**
 The earlier replies below remain authoritative; the older peer text saying the

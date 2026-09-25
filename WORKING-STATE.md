@@ -27,6 +27,37 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
+**Current implementation — native reopening of composed AWE exports.** Main AWE
+runtime **9dd6e7b** (pin **c35bceb**, unchanged) restores the explicit exported
+selection/interval/loop/weight policy into `ModelPreviewPreparation.AnimationTimeline`.
+Models passes it to Shared's existing native playback owner; ordinary native
+capture uses the same policy. Imported GLB bytes remain authoritative for export.
+The strict source adapter recognizes only direct source extras or the exact Shared
+`glTF.extras` envelope, rejects malformed/ambiguous source indices, and requires
+canonical sidecar evidence for selected matrix/presentation-only clips.
+
+AWE's matrix aliases now carry an explicit canonical `clip` index. Native import
+accepts equally named clips using that identity and checks all redundant fields;
+older indexless aliases keep their unique-name/collision restrictions. The retained
+browser ignores the field but still rejects duplicate matrix labels; browser
+parity for those inputs is not claimed. No Shared runtime/API or peer pin changed.
+
+Committed/released files: new `AweGlbTimelineReader`; `ModelPreviewPreparation`,
+`CaptureAnimationPolicy`, `ModelsTab.xaml.cs`, `NativeCapture` documentation,
+`AweGltfMatrixMetadata`, `AweGlbMatrixAliasValidator` and focused tests. The existing
+indexless collision test keeps its original failure assertion; its fixture removes
+the new index so the old representation remains under test. Source is reviewable
+in main AWE. `git diff --check` passes; **build and tests have not run at 9dd6e7b**.
+Available RAM was about 2.1 GiB after commit, below the unchanged 4 GiB gate. No
+heavy check was started for this follow-up and no earlier handle remains live.
+
+Next: portable Release, the new reader/indexed-alias cases plus
+`SharedGltfMatrixExportTests`, the pending timeline/composed-Level export cases
+(explicit corpus on), `ModelPreviewPreparationTests` and existing capture-policy
+checks; then Windows GUI Release and applicable actual native interaction. Full
+migration, engine/material fidelity and release gates remain open. See AWE
+`docs/level-export-workflow.md`; no push, backup or corpus copy was made.
+
 **Implemented, acceptance in progress — AWE composed Levels export.** Main AWE
 code/test checkpoint **e8f6e6d1f26dad5eb2bf1d27fdb596412df01cd3** (implementation
 **5d0c12c**), unchanged Shared pin **c35bceb**, routes scene preservation through

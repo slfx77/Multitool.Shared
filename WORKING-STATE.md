@@ -27,28 +27,62 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-The earlier memory-admission blocker cleared without an override. Canonical
-Shared **0fe3212** now passes Release compilation (95 warnings, zero errors) and
-**117/117** focused cases: 88 geometry/export cases plus 29 disjoint native
-normal-policy cases, with no failures or skips. AWE checkpoint **a0b44a2**, still pinned
-to Shared **e0379b3**, added registered idle playback for placed Granny actors.
-Portable Release (25 warnings, zero errors) and **26/26** affected cases pass,
-including the actual composed Negatron level. Windows GUI Release also passes
-with 13 baseline warnings and zero errors.
-Current AWE main **9fe4709** adds staged scene/entity metadata publication;
-portable/Windows Release and 59/59 focused tests pass with no new diagnostics.
-These checks use the maintained default 4 GiB admission requirement.
+AWE main **4f4796e**, exact Shared **a86ee74**, now opens picked native
+Models/Levels nodes in the shared source-record inspector. Windows GUI Release
+passes with 13 baseline warnings and zero errors. Portable Release and 47/47
+affected composition/export cases passed at **00fb7ae**; the only later change
+removes a redundant null-forgiving operator in the Windows-only bridge.
+Canonical Shared **d37a8e4** passes Core Release and 38/38 focused cases.
 
-The previous **11b0132** Windows GUI Release build passes: `LevelsDirectGuiBuild01`
-has 13 warnings, zero errors and 74.10 seconds elapsed. `Granny2NativePortrait03`
-completed all three native captures. `Granny1NativePortrait01` also completes
-rest and two idle samples with the same built payload. The renders retain a large
-amount of the body, so portrait appearance acceptance remains open. Actual GUI
-interaction and publishing are also outstanding.
-The computer-use native pipe is unavailable, so interactive checks remain separate
-from offscreen capture. All M1–M6/TB1–TB6 work remains active and incomplete.
+These checks use the maintained default 4 GiB admission requirement. AWE's main
+checkout is current and clean. No foundation build/test process remains live.
+Native GUI interaction and publishing remain outstanding; the computer-use pipe
+was unavailable in the last attempt. Earlier native captures retain too much of
+the body for portrait appearance acceptance. All M1–M6/TB1–TB6 work remains active.
 
-## Current AWE increment: staged scene/entity metadata exports
+## Current AWE increment: native original-source records
+
+Runtime **00fb7aefbff77e7397c2e5fdf6464c41e033d8c0**, with the Windows diagnostic
+correction **4f4796e82d1e41f5ba02da2df6f9ebcbf2253cf8**, pins Shared
+**a86ee7474595a169c208e583f1599836ac75f98d**. Models uses its existing Details
+pane; Levels gains an initially collapsed native Details pane. Shared's Open
+Source command resolves the selected original node through the retained
+composition, preserving duplicate placement identity, camera and animation.
+The inspector shows source-local transforms, mesh/material counts, skin palette,
+provenance and bounded metadata. Labels and source strings never authorize file
+opening. Source replacement cancels the existing presentation lifetime.
+
+**Shared files:** `Core/Models/Inspection/ModelInspectionSource{,Resolver,Presentation}.cs`,
+shared en-US captions and the two matching Core test files. **AWE files:**
+`App/Helpers/NativeModelPresenter.cs`, Models/Levels code, Levels XAML and
+`docs/native-source-inspection.md`. Shared resolution and presentation are reused;
+AWE only retains its existing preview lifetime and opens the native inspector.
+
+**Evidence:** `InspectionSourceCoreBuild02` passes canonical **d37a8e4** with
+44 existing warnings and zero errors; `InspectionSourceCoreTests02` passes
+**38/38**, zero skips. Cases cover direct/provider node mapping, repeated
+placements, stale domains, malformed references, bounded metadata and cancellation,
+plus existing composition and structured-document behavior. **d37a8e4** changes
+only test cancellation after the runtime checkpoint; the earlier 38/38 receipt
+at **a86ee74** remains historical evidence.
+
+`InspectionSourceAwtBuild01` passes portable Release at **00fb7ae / a86ee74**
+with 47 warnings, zero errors. Relative to the prior incremental 25-warning
+build, the rebuild emits the same 17 vendored SharpGLTF diagnostics and five
+existing Shared source-generator diagnostics; none names the new implementation.
+`InspectionSourceAwtTests01` passes **47/47**, zero skips, covering scene
+composition/preparation, existing details, export jobs and source dumps.
+`InspectionSourceGuiBuild02` passes current **4f4796e / a86ee74** Windows GUI
+Release with 13 baseline warnings, zero errors (72.93 seconds). Initial new
+test/GUI diagnostic findings were corrected; no unaffected suites were rerun.
+
+This closes an original normalized-node inspection slice, not physical-file or
+game-specific record navigation. Interactive Open Source, keyboard/focus,
+localization and source-replacement GUI checks remain open, along with portraits,
+remaining M4/M5 adapters and release acceptance. Other application pins and BMT
+source/index are unchanged. No backups, clones, payload copies or public pushes.
+
+## Previous AWE increment: staged scene/entity metadata exports
 
 AWE main **9fe47095defa94d9982474ccb8923638cd81fd61**, unchanged Shared
 **e0379b3**, contains runtime extraction **0592a7e** and its test diagnostic fixes.

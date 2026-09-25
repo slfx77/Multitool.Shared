@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `9fe4709`, Shared pin `e0379b3`: staged scene/entity metadata export; portable/Windows Release and 59/59 targeted cases pass. Registered actor idles remain at `a0b44a2`. Shared runtime `20ef6db`/`8eaefd4`, built at `0fe3212`: Release and 117/117 affected cases pass. |
+| `foundation` | Shared implementation and AWE migration | AWE main `4f4796e`, Shared pin `a86ee74`: native Models/Levels original-node inspectors. Windows Release passes; portable Release and 47/47 affected cases at `00fb7ae`. Canonical Shared `d37a8e4` passes Core Release and 38/38 focused cases. Interactive acceptance remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,35 +22,37 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **AWE scene/entity publication is extracted:** main **9fe4709**, unchanged
-  Shared **e0379b3**. `SceneRecordExportOperation` and `EntityRecordExportOperation`
-  stream the existing text/JSON formats through Shared staged publication. CLI
-  options, relative paths, ordering and overwrite behavior stay intact; capability
-  reporting adds the executable metadata operations. Scene grids now carry
-  cancellation through pixel conversion and PNG publication. No Shared runtime,
-  source owner or peer pin changed.
-- **Verified current consumer:** `SceneEntityRecordBuild02` passes portable Release
-  (25 baseline warnings, zero errors), `SceneEntityRecordTests02` passes **59/59**
-  with no skips, and `SceneEntityRecordGuiBuild01` passes Windows GUI Release
-  (13 baseline warnings, zero errors). Checks cover exact legacy bytes, duplicate
-  properties, borrowed ownership, interrupted writes, earlier-output retention,
-  relative CLI paths and grid colors. Source/pin stayed clean; default 4 GiB gate.
-  No foundation process remains live. Files and receipts: [WORKING-STATE](WORKING-STATE.md).
-- **Preserved AWE work:** registered Granny idles in native Levels at **a0b44a2**
-  passed portable/Windows Release and 26/26 affected cases. Direct ASE/sprite
-  appearance and six native rest/idle captures remain recorded. Interactive Levels,
-  source-JSON picker and portrait appearance acceptance remain open; the native
-  automation pipe was unavailable. Definition/script input buffering and GUI
-  metadata-export adoption are unchanged by the current extraction.
-- **Shared geometry remains available:** **0fe3212**, containing **20ef6db** and
-  **8eaefd4**, passed Release and **117/117** affected geometry/native cases.
-  Finite nonzero tangents normalize with measured error; only unreferenced
-  zero-normal slots get counted Degraded placeholders. Authored zero tangents and
-  referenced degenerate normals remain unsupported. BMT owns corpus adoption and
-  acceptance; no new action is requested from the peer.
-- All M1–M6/TB1–TB6 and remaining application gates stay active. No public push,
-  backup, clone, payload copy or Sample deletion. BMT source/index/branch/pin and
-  the peer's section are untouched. Earlier evidence remains in Git and the ledgers.
+- **Native original-source records are committed:** AWE main **4f4796e**, exact
+  Shared **a86ee74**. Models reuses its Details pane; Levels adds an initially
+  collapsed native inspector. Open Source maps the picked node through exact
+  composition ranges, preserving duplicate placements, camera and animation.
+  Shared builds bounded original-node facts, transforms, mesh/material and skin
+  summaries. Opaque source identity is never treated as a filesystem path.
+- **Shared changes and ownership:** additive `Core/Models/Inspection/ModelInspectionSource`,
+  resolver/presentation, common captions and matching Core tests. Canonical tip
+  **d37a8e4** differs from **a86ee74** only by a test cancellation correction.
+  Files are released. No Shared rendering/Blender code or BMT file changed;
+  no action or pin change is requested from the peer.
+- **Verified:** `InspectionSourceCoreBuild02` / `InspectionSourceCoreTests02`
+  pass at **d37a8e4** (44 existing warnings, zero errors; **38/38**, no skips).
+  AWE `InspectionSourceAwtBuild01` / `InspectionSourceAwtTests01` pass at
+  **00fb7ae / a86ee74** (47 warnings, zero errors; **47/47**, no skips).
+  The warning increase over the earlier incremental 25-warning build is 17
+  unchanged vendored warnings plus five existing Shared generator diagnostics.
+  Current **4f4796e / a86ee74** passes `InspectionSourceGuiBuild02` with 13
+  baseline warnings and zero errors. The last AWE change only removes a redundant
+  nullability annotation in the Windows bridge. Default 4 GiB gate, clean AWE
+  source/pin throughout; no foundation process remains live.
+- **Acceptance still open:** interactive source command, keyboard/focus,
+  localization/source replacement, game-specific record navigation and portrait
+  appearance. The native automation pipe was unavailable. This is an original
+  normalized-node record, not inferred physical-file navigation or complete M4.
+  Exact files, receipts and previous staged scene/entity export and registered
+  idle checkpoints remain in [WORKING-STATE](WORKING-STATE.md).
+- All M1–M6/TB1–TB6 and remaining consumer gates remain active. Shared geometry
+  **20ef6db / 8eaefd4** retains the prior **117/117** evidence at **0fe3212**;
+  BMT owns corpus adoption. No public push, backup, clone, payload copy or Sample
+  deletion. BMT source/index/branch/pin and the peer section are untouched.
 
 ## Bethesda update — September 20, 2026
 

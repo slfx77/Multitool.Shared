@@ -15,7 +15,19 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **9fe4709**, exact Shared **e0379b3**,
+**Current AWE implementation:** main **4f4796e**, Shared **a86ee74**, connects
+native Models/Levels Open Source to the retained shared property inspector.
+Shared resolves exact original-node/placement identity and builds bounded source
+facts; AWE retains the existing source lifetime and viewport. It does not infer
+file paths. Core Release and 38/38 focused cases pass at canonical **d37a8e4**
+(runtime unchanged from **a86ee74**). AWE portable Release and 47/47 affected
+cases pass at **00fb7ae**; current **4f4796e** only corrects a Windows diagnostic
+and passes GUI Release with 13 baseline warnings and zero errors. Interactive
+source navigation, keyboard/focus, localization and broader M4/M5 acceptance
+remain open. See AWE `docs/native-source-inspection.md` and
+[WORKING-STATE](../WORKING-STATE.md) for exact receipts and diagnostic counts.
+
+**Previous AWE implementation:** main **9fe4709**, exact Shared **e0379b3**,
 streams scene/chapter and entity metadata through portable executable adapters and
 Shared staged publication. The existing CLI formats, relative destinations,
 ordering and overwrite behavior are retained. Scene grid conversion and PNG
@@ -72,7 +84,7 @@ Actual GUI interaction and publish acceptance remain outstanding. The native
 computer-use pipe is unavailable; capture cannot replace GUI interaction. See AWE `docs/levels-ase-appearance.md`,
 `docs/levels-sprite-appearance.md` and [WORKING-STATE](../WORKING-STATE.md).
 
-**Current Shared validation:** canonical **0fe3212**, containing tangent and
+**Previous Shared geometry validation:** canonical **0fe3212**, containing tangent and
 unused-normal repairs **20ef6db / 8eaefd4**, passes Release (95 warnings, zero
 errors) and **117/117** affected cases: 88 geometry/export cases plus 29 disjoint
 native normal-policy cases, no failures or skips. Receipts are

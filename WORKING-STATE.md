@@ -27,33 +27,36 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current source — AWE partial prepared animation export.** Main **36ba205**
-(runtime **731276f**) retains canonical Shared runtime **2acb03a**. Existing
-prepared exports carrying producer limitations now use the Shared GLB writer.
-The opt-in adapter preserves their partial channels and records exact ordered
-messages in `aweExportLimitations` (version 1, `legacy-prepared-channels`,
-`nativeFidelity: false`). It does not erase source limitations or admit the source
-for native rendering. Browser/CLI output keeps historical clip/component order
-and emitted-key duration; generated files keep complete skin influences.
+**Current source — AWE prepared morph/material export.** Main **52f3e7f** (runtime **87f4778**)
+(implementation **a45a05f**) retains canonical Shared runtime **2acb03a**. The
+existing adapter now routes irregular morph clocks, unresolved prepared material
+references and originally empty producer documents through Shared. Source/native
+admission remains strict. `aweMorphTimingFallback` preserves the old name-based
+clock lookup and missing-pose 30 Hz policy only on newly migrated routes; existing
+indexed clocks remain independent. Original clock providers survive geometry
+removal; surplus nonfinite timestamps retain exact bit-pattern provenance.
+`aweMaterialFallback` records the original references and historical white surface.
+Geometry, morph targets, source objects and the existing empty/no-file result stay
+intact. The previous partial-channel and empty-texture implementations remain.
 
-**Scoped evidence:** `TestOutput/archive-waveform-20260914/LimitedExportAwtBuild01`,
-`LimitedExportAwtTests01` and `LimitedExportWindowsBuild01`, all at **731276f**.
-Portable/Windows GUI Release and **69/69** selected cases pass, zero skips/errors,
-with 25/13 existing warnings and no changed-file diagnostics. A real-layout
-Granny 1 degree-2 fixture runs the production decoder and proves supported RT,
-skin, emitted-key duration and exact limitation disclosure. Independent legacy
-output comparisons retain matrix/standard deformation between keys; full-skin,
-metadata collision, cancellation and existing root-placement failure tests pass.
-Default **4 GiB** admission, isolated compilation, one node and locked restore
-remain. No Shared runtime, Playback, BMT source or other application pin changed.
+**Scoped evidence:** canonical `TestOutput/archive-waveform-20260914/MorphFallback*`.
+At **a45a05f**, portable Release and **144/144** focused cases pass. Its two new
+analyzer findings are fixed in **87f4778**; portable Release and the affected
+**44/44** cases pass, with 25 existing warnings, zero errors and no changed-file
+diagnostics. Counts overlap. Tests compare real old/new GLB animation samples,
+material appearance, malformed-input refusal, source immutability and cancellation.
+Windows GUI Release also passes at **87f4778**, with 13 existing warnings and no
+changed-file diagnostics. Main AWE is clean, source files are released and no
+foundation build/test remains live.
+Default **4 GiB** admission, isolated compilation, one node and locked restore remain.
 
-This advances M3 exporter consolidation; it does not implement missing higher-order
-Granny channels, retire the entire writer or prove native/engine/corpus fidelity.
-AWE `docs/neutral-scenes.md` records the remaining Generic/custom, morph-clock,
-material-reference, empty-document and validation routes. Main AWE is clean, all
-claimed files released, and no foundation build/test remains live. G13 and the
-full six-milestone/TB1–TB6 program remain incomplete. No new backup, clone, worktree
-or payload copy was made.
+**Next:** remove the retained skinned graph writer after preserving its existing
+validation order and Generic/custom prepared-caller behavior. The remaining
+compatibility gates still exist; no full writer retirement, native interaction,
+engine/corpus parity, G13 completion or migration/release acceptance is claimed.
+No Shared runtime, Playback, BMT source or other consumer pin changed. No backup,
+clone, worktree or payload copy was made. AWE source is in the main checkout;
+`docs/neutral-scenes.md` contains the component boundary and earlier receipts.
 
 **Previous source — AWE prepared-texture export consolidation.** AWE main
 **5ed2dce** (tested source **8636fa3**, runtime **776c741**) retains canonical Shared runtime **2acb03a**.

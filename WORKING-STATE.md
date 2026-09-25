@@ -25,6 +25,17 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
+## Active implementation: native model source checks
+
+Shared owns the new paged `ModelInfoPresentation` and native `ModelInfoView`,
+reusing existing structured documents/controls and inspection results. AWE's
+Models pane will adopt Inspect, Validate and writer-fidelity assessments with
+one cancellable, selection-bound workflow. Current files: Shared Core
+`Models/Inspection/ModelInfo*`, Core resources/tests and WinUI `ModelInfoView`;
+AWE Models pane/resources, `ModelWorkflow` cleanup helper and focused tests.
+Source replacement/selection cancels obsolete checks; captured sources remain
+leased until retirement. No BMT source or pin change is planned.
+
 ## Execution status
 
 AWE main **7926531** (documentation after verified source **4132bbd**, feature

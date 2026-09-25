@@ -22,6 +22,14 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **Active Shared/AWE source checks:** foundation owns new Core
+  `Models/Inspection/ModelInfoPresentation` and matching page types/tests/resources,
+  native WinUI `ModelInfoView`, the opt-in shared-catalog rendering in
+  `StructuredDetailsView`, and AWE Models adoption/retirement helper.
+  Existing `ModelInfoOperation`, source leases and structured controls are reused;
+  results are paged without silently losing coverage/fidelity rows. No BMT files,
+  Playback or renderer edits; other pins remain unchanged. Please avoid these
+  new Shared presentation files until the integrated checkpoint.
 - **Native Models package action committed / files released:** AWE main
   **7926531** (docs after verified source **4132bbd**, feature **2c9934a**), unchanged
   Shared **d3e1a1a**. Models > Export > Prepare Blender package uses the same Shared

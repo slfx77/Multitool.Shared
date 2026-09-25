@@ -31,6 +31,10 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <summary>Whether to include the title row; embedded inspectors may supply a fixed external title before binding.</summary>
     internal bool ShowTitle { get; set; } = true;
 
+    /// <summary>Whether document resource expressions belong to Shared rather than the application catalog.</summary>
+    /// <remarks>Set before binding the first document. The existing window remains the only language owner.</remarks>
+    public bool UseSharedCatalog { get; set; }
+
     /// <summary>Retained native application content, such as a dialogue player, within the details flow.</summary>
     public static readonly DependencyProperty WorkflowContentProperty = DependencyProperty.Register(
         nameof(WorkflowContent), typeof(UIElement), typeof(StructuredDetailsView),
@@ -123,7 +127,7 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <param name="shared">Whether the resource belongs to Shared rather than the application.</param>
     /// <returns>Current display text; raw source values remain unchanged.</returns>
     internal string Resolve(DocumentText text, bool shared = false)
-        => text.Resolve(shared ? _shared : _localization?.Language.Catalog ?? _shared);
+        => text.Resolve(shared || UseSharedCatalog ? _shared : _localization?.Language.Catalog ?? _shared);
 
     /// <summary>Registers only a currently realized native row for live localization.</summary>
     /// <param name="row">The recycled row being mounted.</param>
@@ -261,6 +265,14 @@ public sealed partial class StructuredDetailsView : UserControl, IDisposable
     /// <param name="sender">This view.</param>
     /// <param name="args">Mount notification.</param>
     private void OnLoaded(object sender, RoutedEventArgs args)
+    {
+        if (_disposed) return;
+        RefreshLocalizationContext();
+    }
+
+    /// <summary>Connects a newly supplied window context when a containing shared control initializes after mounting.</summary>
+    /// <remarks>This reuses the existing display owner and preserves document, page, focus and native row identities.</remarks>
+    internal void RefreshLocalizationContext()
     {
         if (_disposed) return;
         DetachLanguage();

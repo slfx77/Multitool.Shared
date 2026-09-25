@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **5439fca** (docs after runtime **f9e925c**), Shared **4dd6281**: native chapter browsing, exact scene-reference navigation and recoverable text export. Portable + Windows Release pass; 76/76 affected cases and 30/30 after cleanup. Interactive GUI and wider M1–M6/TB1–TB6 gates open. Shared GLB fix **1c2f5b7** remains available for BMT adoption. |
+| `foundation` | Shared implementation and AWE migration | AWE main **d449bf8** (docs after test cleanup **b1ffa95**, runtime **78731c1**), Shared **4dd6281**: recoverable Audio/Textures exports and persistent loose-image thumbnails. Portable Release and 92/92 affected cases pass; cleanup verification and current Windows build pending after 4 GiB admission timeout. Interactive GUI and broader program gates open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,24 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **Media export recovery and loose thumbnails committed:** AWE main **d449bf8**
+  (docs after test cleanup **b1ffa95**, runtime **78731c1**), Shared **4dd6281**.
+  Audio/Textures use existing shared per-item recovery/status and retained source
+  leases. Expected failures preserve successes and allow later items to run;
+  source-relative paths/original errors remain. CLI output/failure behavior stays.
+  Loose-image artwork uses the existing shared disk cache and 512 MiB budget,
+  hashing/decoding the same bounded file snapshot. Files: `AudioTab*`, `TexturesTab*`,
+  `TextureExport{Request,Operation}`, `LooseImageThumbnailProducer` and focused tests.
+- **Evidence / pending checks:** clean **78731c1** passes portable Release (26
+  warnings, zero errors) and **92/92** cases in `MediaRecoveryLooseCacheAwtBuild01`
+  / `AwtTests01`. **b1ffa95** repairs the only new test warning; recompilation
+  and the 18 affected cache cases remain pending. `MediaRecoveryLooseCacheWindowsBuild01`
+  timed out before compilation at the unchanged 4 GiB gate (3.59 GiB free afterward).
+  No process remains live and no unchanged-state retry was made. Last successful
+  Windows Release is **f9e925c / 4dd6281**. GUI interaction and wider gates remain
+  open. AWE main is clean; Shared runtime and BMT checkout/pin unchanged. No peer
+  action required. Exact next checks: [WORKING-STATE](WORKING-STATE.md).
 
 - **Chapter indexes adopted in native Scenes:** AWE main **5439fca** (docs after
   runtime **f9e925c**), unchanged Shared **4dd6281**. Shared search/category filters,

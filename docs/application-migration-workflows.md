@@ -15,7 +15,24 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **5439fca** (docs after runtime **f9e925c**),
+**Current AWE implementation:** main **d449bf8** (docs after test cleanup
+**b1ffa95**, runtime **78731c1**), unchanged Shared **4dd6281**. Audio/Textures
+adopt Shared recoverable item results and status; later items continue after
+expected failures, successful outputs remain, and original relative input identities
+and errors are retained. Source leases cover picker/job lifetime; source replacement
+during the picker rejects admission. CLI output/failure conventions remain.
+Loose-image thumbnails now use the existing application-owned persistent cache,
+with bounded same-read fingerprint/decoding and the shared 512 MiB disk budget.
+Portable Release at **78731c1** passes with 26 warnings, zero errors; **92/92**
+affected cases pass. **b1ffa95** fixes the one new test-fixture warning; its
+recompilation/18 affected cases remain pending. Current Windows GUI build timed
+out before compilation at the default 4 GiB gate (3.59 GiB free afterward).
+Last successful Windows evidence is **f9e925c / 4dd6281**. GUI interaction,
+Textures independent export checks and wider migration/release gates remain open.
+See [WORKING-STATE](../WORKING-STATE.md) and AWE
+`docs/media-jobs-and-loose-thumbnails.md` for exact source, receipts and limits.
+
+**Previous AWE implementation:** main **5439fca** (docs after runtime **f9e925c**),
 exact Shared **4dd6281**, adopts chapter indexes in the existing native Scenes
 browser. Shared search/category filters and structured details preserve authored
 reference order, duplicate rows and start markers. Unique resolved links open the

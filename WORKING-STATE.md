@@ -27,20 +27,53 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **5439fca69a1e2d11c18ef679a88810aae07521d7** (documentation only
-following runtime **f9e925c5c3de9e3ad110f46942b19c901fdef4eb**) pins Shared
-**4dd62811eb24f2bb6425625b4f8d6a1daa2e7301**. Chapter indexes now use the
-existing native Scenes browser, shared filters/details and recoverable exports.
-Portable Release passes with 25 baseline warnings; Windows GUI Release passes
-with 13 baseline warnings; both have zero errors. The initial implementation
-passes 76/76 affected cases, and 30/30 pass after diagnostic cleanup.
+AWE main **d449bf8fdf8ada7bd6588186bd4cc467be52345e** (documentation after
+**b1ffa95**, runtime **78731c1**) pins unchanged Shared **4dd6281**. Audio and
+Textures now report recoverable failures per item while preserving successful
+outputs; loose images use the existing shared persistent thumbnail cache.
+Portable Release at **78731c1** passes (26 warnings, zero errors) and **92/92**
+affected tests pass. **b1ffa95** fixes the sole new test-fixture diagnostic;
+recompilation and the 18 affected cache cases remain pending.
 
-Default 4 GiB admission retained. AWE main is clean; no foundation build or test
-process remains live. Interactive GUI acceptance, published binaries and the
-remaining M1–M6/TB1–TB6 gates remain open. Shared runtime and other application
-source, staging and pins are unchanged.
+Windows GUI build **MediaRecoveryLooseCacheWindowsBuild01** timed out before
+compilation at the unchanged 4 GiB admission gate; measured free memory afterward
+was 3.59 GiB. No build/test process remains live. Last successful Windows GUI
+Release remains chapter runtime **f9e925c / 4dd6281** (13 baseline warnings).
+Next acceptance: once memory permits, compile the fixture cleanup, run its 18
+cases, and build the current Windows GUI. Interactive GUI acceptance, published
+binaries and remaining M1–M6/TB1–TB6 gates remain open. AWE main is clean;
+Shared runtime and other application source, staging and pins are unchanged.
 
-## Current AWE increment: native chapter browsing and export
+## Current AWE increment: recoverable media exports and loose thumbnail cache
+
+Audio/Textures use the existing Shared recoverable adapter, typed presenter and
+localized terminal status. Expected item failures retain captured relative paths,
+container names/offsets and original errors while later items continue. Both retain
+their source through admission and retirement; replaced-source picker results are
+rejected. Existing admitted-job cancellation rules, output bytes/layouts and CLI
+failure behavior remain. Texture requests keep their legacy skip default outside
+the new explicit GUI recovery path. Readers/caches retire after jobs drain.
+
+`LooseImageThumbnailProducer` uses the window-owned cache and existing worker,
+sharing the 512 MiB application disk budget and cache-clear action. Identity and
+pixels use one owned snapshot of at most 16 MiB, with source/occurrence, recipe,
+size and content hash in the key. Larger inputs retain streamed decode/fitting;
+decoded-pixel allocations remain an existing separate limit. There is no new
+cache owner or scheduler. Native preview focus, filtering and image scaling stay.
+
+**Files:** AWE `AudioTab*`, `TexturesTab*`, `TextureExport{Request,Operation}`,
+`Core/Browsing/LooseImageThumbnailProducer`, its test fixture/cases and
+`MediaExportRecoveryTests`. Details: AWE `docs/media-jobs-and-loose-thumbnails.md`.
+**Evidence:** `MediaRecoveryLooseCacheAwtBuild01` / `AwtTests01` identify clean
+**78731c1 / 4dd6281**: portable Release, 92/92 cases, zero skips. Coverage includes
+10 new recovery cases and 18 new cache cases plus existing Audio/Canvas CLI,
+export-layout, byte/pixel and OMT cache checks. Existing destinations, original
+request/error identity, cancellation, reader disposal, same-size timestamp edits,
+reopened hits and unavailable cache storage pass. **b1ffa95** changes test setup
+only; **d449bf8** changes docs only. The Windows admission timeout is not a
+compiler failure or a GUI pass. No retry was made without changed memory state.
+
+## Previous AWE increment: native chapter browsing and export
 
 The Scenes catalog streams chapter indexes alongside the existing scene scan.
 Search includes authored reference paths; a Chapters category uses the existing

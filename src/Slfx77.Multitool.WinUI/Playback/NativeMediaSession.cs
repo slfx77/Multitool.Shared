@@ -76,7 +76,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     /// <returns>Completion after native selection or decoded bridge replacement. Source replacement cancels obsolete work.</returns>
     /// <exception cref="ArgumentException">A requested identity is stale, unsupported, of the wrong kind, or both kinds are absent.</exception>
     /// <exception cref="InvalidOperationException">Another bridge change is running or no player is active.</exception>
-    /// <exception cref="NotSupportedException">The decoded native presentation cannot preserve position across a different selection.</exception>
+    /// <exception cref="NotSupportedException">The backend cannot disable selected video or preserve position across a different selection.</exception>
     public async Task SelectTracksAsync(DecodedMediaTrackSelection selection)
     {
         ArgumentNullException.ThrowIfNull(selection);
@@ -85,6 +85,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
         if (_representing || _player is null) throw new InvalidOperationException("No idle playback presentation is available.");
         ValidateTrackSelection(selection);
         if (selection == TrackSelection) return;
+        if (_trackCatalog is not null && TrackSelection.VideoTrackId is not null && selection.VideoTrackId is null)
+            throw new NotSupportedException("Disabling a selected native video track is not supported by this playback path.");
         if (_decoded is { } decoded)
         {
             if (_input?.DecodedStream?.CanSeek != true)
@@ -101,17 +103,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         {
             if (audio != selection.AudioTrackId) await StopWaveformAsync();
             if (_disposed || version != _version || !ReferenceEquals(catalog, _trackCatalog)) return;
-            var player = _player;
-            // Retire only the borrowed video surface while Windows changes its video topology.
-            // The source, player, clock and transport intent remain owned by this session.
-            var detachSurface = TrackSelection.VideoTrackId is not null && selection.VideoTrackId is null;
-            if (detachSurface) _preview.SetPlayer(null);
-            try { ApplyTrackSnapshot(catalog.ApplySelection(selection)); }
-            finally
-            {
-                if (detachSurface && !_disposed && version == _version && ReferenceEquals(player, _player))
-                    _preview.SetPlayer(player);
-            }
+            ApplyTrackSnapshot(catalog.ApplySelection(selection));
         }
         finally
         {
@@ -142,7 +134,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
     {
         var selection = TrackSelection;
         _preview.SetTracks(Tracks, selection, _player is not null && (_trackCatalog is not null ||
-            _decoded is not null && _input?.DecodedStream?.CanSeek == true), _representing);
+            _decoded is not null && _input?.DecodedStream?.CanSeek == true), _representing,
+            canDisableVideo: _trackCatalog is null);
         if (selection.VideoTrackId is not null || selection.AudioTrackId is not null)
             _preview.IsAudioOnly = selection.VideoTrackId is null;
     }

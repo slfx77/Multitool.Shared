@@ -92,9 +92,10 @@ public sealed class NativeMediaTrackCatalog : IDisposable
     }
 
     /// <summary>Selects exact supported occurrences in their separate native collections without moving the playback clock.</summary>
-    /// <param name="selection">At least one current supported same-kind identity; null disables that media kind.</param>
+    /// <param name="selection">At least one current supported same-kind identity; null retains an absent video kind or disables audio.</param>
     /// <returns>The actual native snapshot after both setters; native events may report later changes independently.</returns>
     /// <exception cref="ArgumentException">An identity is absent, unsupported, from another item, of the wrong kind, or both kinds are disabled.</exception>
+    /// <exception cref="NotSupportedException">The request disables an already selected native video track.</exception>
     /// <remarks>Native getter/setter failures are rethrown unchanged and retained in the published snapshot.
     /// A partially applied native selection is reported as actually observed, never claimed to be the requested pair.</remarks>
     public NativeMediaTrackCatalogSnapshot ApplySelection(DecodedMediaTrackSelection selection)
@@ -111,6 +112,8 @@ public sealed class NativeMediaTrackCatalog : IDisposable
             {
                 if (selection.VideoTrackId is null && selection.AudioTrackId is null)
                     throw new ArgumentException("At least one supported native track must remain selected.", nameof(selection));
+                if (_snapshot.Selection.VideoTrackId is not null && selection.VideoTrackId is null)
+                    throw new NotSupportedException("Disabling a selected native video track is not supported by this playback path.");
                 var videoIndex = SelectedIndex(selection.VideoTrackId, DecodedMediaKind.Video);
                 var audioIndex = SelectedIndex(selection.AudioTrackId, DecodedMediaKind.Audio);
                 _applying = true;

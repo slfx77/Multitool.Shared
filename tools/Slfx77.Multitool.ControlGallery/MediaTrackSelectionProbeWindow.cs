@@ -115,7 +115,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         catch (Exception error) { ReportFailure(error); }
     }
 
-    /// <summary>Preserves an actual Windows-selected French audio occurrence and disabled video through injected codec failure.</summary>
+    /// <summary>Preserves actual Windows-selected French audio and alternate video through injected codec failure.</summary>
     /// <remarks>Only error delivery is injected. Windows opening, FFmpeg replacement, independent waveform generation,
     /// seeking, source ownership and shutdown use their production paths over the unchanged native fixture.</remarks>
     private async Task CheckNativeFallbackAsync()
@@ -126,7 +126,14 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         var nativeTracks = _media.Tracks.ToArray();
         var french = nativeTracks.Single(track => track.Kind == DecodedMediaKind.Audio && track.Language == "fr");
         var previousWaveform = _media.TrackSelection.AudioTrackId == french.Id ? null : _preview.AudioWaveform.Envelope;
-        await _media.SelectTracksAsync(new DecodedMediaTrackSelection(null, french.Id));
+        var initialSelection = _media.TrackSelection;
+        var rejected = false;
+        try { await _media.SelectTracksAsync(new DecodedMediaTrackSelection(null, french.Id)); }
+        catch (NotSupportedException) { rejected = true; }
+        Check("native-video-disable-refused-before-mutation", rejected && ReferenceEquals(original, _media.Player) &&
+            _media.TrackSelection == initialSelection);
+        var video = nativeTracks.Single(track => track.Kind == DecodedMediaKind.Video && track.Id != initialSelection.VideoTrackId);
+        await _media.SelectTracksAsync(new DecodedMediaTrackSelection(video.Id, french.Id));
         var nativeWaveform = await WaitForFinalWaveformAsync(previousWaveform, "Native French waveform before fallback");
         CheckNativeWaveform("fallback-native-french-waveform", nativeWaveform, -0.136357f, 0.136061f);
         _media.Pause();
@@ -135,8 +142,8 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             Math.Abs((original.PlaybackSession.Position - TimeSpan.FromSeconds(1)).TotalMilliseconds) <= 30,
             "Paused native French seek before fallback");
         var position = original.PlaybackSession.Position;
-        Check("fallback-windows-first-selected-audio-only", provider.Calls == 0 && owner.Disposals == 0 &&
-            _media.TrackSelection == new DecodedMediaTrackSelection(null, french.Id));
+        Check("fallback-windows-first-selected-audio-and-video", provider.Calls == 0 && owner.Disposals == 0 &&
+            _media.TrackSelection == new DecodedMediaTrackSelection(video.Id, french.Id));
         var unsupported = NativeMediaUnsupportedException.TryCreate(4,
             new NativeMediaProbeFailure("Opt-in injected missing codec.", unchecked((int)0xC00D5212)),
             "Opt-in injected late native codec failure after successful Windows multitrack playback.")
@@ -146,6 +153,9 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         _fallbackObservation["realNativeFailureObserved"] = false;
         _fallbackObservation["nativeSelectedId"] = french.Id;
         _fallbackObservation["nativeSelectedLanguage"] = french.Language;
+        _fallbackObservation["nativeSelectedVideoId"] = video.Id;
+        _fallbackObservation["nativeSelectedVideoWidth"] = video.Video!.StoredWidth;
+        _fallbackObservation["nativeSelectedVideoHeight"] = video.Video.StoredHeight;
         _fallbackObservation["nativePositionTicks"] = position.Ticks;
         NativeMediaLateFallbackProbe.Inject(_media, original, unsupported);
         NativeMediaLateFallbackProbe.Inject(_media, original, unsupported);
@@ -155,19 +165,24 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             "Decoded fallback restored paused native position");
         var decodedPlayer = _media.Player!;
         var selected = _media.Tracks.Single(track => track.Id == _media.TrackSelection.AudioTrackId);
-        Check("fallback-retains-french-and-disabled-video", selected.Kind == DecodedMediaKind.Audio &&
-            selected.IsSupported && selected.Language == "fra" && _media.TrackSelection.VideoTrackId is null && _preview.IsAudioOnly);
+        var selectedVideo = _media.Tracks.Single(track => track.Id == _media.TrackSelection.VideoTrackId);
+        Check("fallback-retains-french-and-alternate-video", selected.Kind == DecodedMediaKind.Audio &&
+            selected.IsSupported && selected.Language == "fra" && selectedVideo.Kind == DecodedMediaKind.Video &&
+            selectedVideo.IsSupported && selectedVideo.Video!.StoredWidth == video.Video.StoredWidth &&
+            selectedVideo.Video.StoredHeight == video.Video.StoredHeight && !_preview.IsAudioOnly);
         Check("fallback-replaces-native-occurrence-identities", !_media.Tracks.Any(track =>
             nativeTracks.Any(native => native.Id == track.Id)) && selected.Id != french.Id);
         var decodedWaveform = await WaitForFinalWaveformAsync(nativeWaveform, "Independent fallback French waveform");
         CheckNativeWaveform("fallback-decoded-french-waveform", decodedWaveform, -0.136357f, 0.136061f);
         Check("fallback-waveform-retains-paused-playback", provider.Calls >= 2 && owner.Disposals == 0 &&
-            ReferenceEquals(decodedPlayer, _media.Player) && _media.TrackSelection == new DecodedMediaTrackSelection(null, selected.Id) &&
+            ReferenceEquals(decodedPlayer, _media.Player) && _media.TrackSelection == new DecodedMediaTrackSelection(selectedVideo.Id, selected.Id) &&
             decodedPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Paused &&
             Math.Abs((decodedPlayer.PlaybackSession.Position - position).TotalMilliseconds) <= 30);
         _fallbackObservation["decodedSelectedId"] = selected.Id;
         _fallbackObservation["decodedSelectedLanguage"] = selected.Language;
-        _fallbackObservation["decodedSelectedVideoId"] = _media.TrackSelection.VideoTrackId;
+        _fallbackObservation["decodedSelectedVideoId"] = selectedVideo.Id;
+        _fallbackObservation["decodedSelectedVideoWidth"] = selectedVideo.Video!.StoredWidth;
+        _fallbackObservation["decodedSelectedVideoHeight"] = selectedVideo.Video.StoredHeight;
         _fallbackObservation["decodedPositionTicks"] = decodedPlayer.PlaybackSession.Position.Ticks;
         _fallbackObservation["decodedState"] = decodedPlayer.PlaybackSession.PlaybackState.ToString();
         _fallbackObservation["providerCallsAfterWaveform"] = provider.Calls;
@@ -177,7 +192,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             new IOException("Opt-in stale operational error from the retired native fixture player."));
         await Task.Delay(250, _shutdown.Token);
         Check("fallback-stale-errors-do-not-republish", _failures.Count == 0 && provider.Calls == providerCalls &&
-            ReferenceEquals(decodedPlayer, _media.Player) && _media.TrackSelection == new DecodedMediaTrackSelection(null, selected.Id));
+            ReferenceEquals(decodedPlayer, _media.Player) && _media.TrackSelection == new DecodedMediaTrackSelection(selectedVideo.Id, selected.Id));
         await _media.ClearAsync();
         Check("fallback-input-owner-released-once", owner.Disposals == 1 && _media.Player is null);
         using (File.Open(_nativePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }

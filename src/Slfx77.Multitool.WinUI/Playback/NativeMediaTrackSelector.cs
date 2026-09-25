@@ -23,6 +23,7 @@ public sealed partial class NativeMediaTrackSelector : UserControl
     private bool _updating;
     private bool _canChange;
     private bool _isBusy;
+    private bool _canDisableVideo = true;
 
     /// <summary>Creates one retained flyout containing only the media kinds present in the source.</summary>
     public NativeMediaTrackSelector()
@@ -58,10 +59,11 @@ public sealed partial class NativeMediaTrackSelector : UserControl
     /// both identifiers may be null while opening or for an empty or unavailable source.</param>
     /// <param name="canChange">Whether the owning playback path currently supports explicit track changes.</param>
     /// <param name="isBusy">Whether an owning operation is preparing a selection and further requests must wait.</param>
+    /// <param name="canDisableVideo">Whether the backend permits disabling selected video while retaining audio.</param>
     /// <exception cref="ArgumentNullException">The descriptions or selection are null.</exception>
     /// <exception cref="ArgumentException">Identities are blank, duplicated, missing, or selected with the wrong kind.</exception>
     public void SetTracks(IReadOnlyList<DecodedMediaTrack> tracks, DecodedMediaTrackSelection selection,
-        bool canChange, bool isBusy = false)
+        bool canChange, bool isBusy = false, bool canDisableVideo = true)
     {
         ArgumentNullException.ThrowIfNull(tracks);
         ArgumentNullException.ThrowIfNull(selection);
@@ -88,6 +90,7 @@ public sealed partial class NativeMediaTrackSelector : UserControl
             _selection = selection;
             _canChange = canChange;
             _isBusy = isBusy;
+            _canDisableVideo = canDisableVideo;
             RestoreSelection();
             RefreshText();
             if (!HasChoices) DismissTransientUi();
@@ -153,7 +156,7 @@ public sealed partial class NativeMediaTrackSelector : UserControl
     private void RestoreSelection()
     {
         RestoreKind(_audio, _selection.AudioTrackId, _selection.VideoTrackId is not null);
-        RestoreKind(_video, _selection.VideoTrackId, _selection.AudioTrackId is not null);
+        RestoreKind(_video, _selection.VideoTrackId, _canDisableVideo && _selection.AudioTrackId is not null);
         _audio.IsEnabled = _canChange && !_isBusy;
         _video.IsEnabled = _canChange && !_isBusy;
     }

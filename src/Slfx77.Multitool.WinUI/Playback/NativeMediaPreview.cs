@@ -137,11 +137,12 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     /// <param name="selection">The source owner's confirmed selection.</param>
     /// <param name="canChange">Whether this playback path supports explicit track changes.</param>
     /// <param name="isBusy">Whether a selection operation is preparing and further requests must wait.</param>
+    /// <param name="canDisableVideo">Whether this backend supports omitting an already selected video track.</param>
     public void SetTracks(IReadOnlyList<DecodedMediaTrack> tracks, DecodedMediaTrackSelection selection,
-        bool canChange, bool isBusy = false)
+        bool canChange, bool isBusy = false, bool canDisableVideo = true)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        _trackSelector.SetTracks(tracks, selection, canChange, isBusy);
+        _trackSelector.SetTracks(tracks, selection, canChange, isBusy, canDisableVideo);
         RefreshAudioLayout();
     }
 

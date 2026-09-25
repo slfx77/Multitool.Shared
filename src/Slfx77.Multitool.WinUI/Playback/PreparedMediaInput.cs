@@ -147,17 +147,18 @@ public sealed class PreparedMediaInput : IAsyncDisposable
     }
 
     /// <summary>Acquires a fallback lease synchronously before the owning native input can begin retirement.</summary>
+    /// <param name="selection">Observed native occurrences to preserve, or null before a selection is available.</param>
     /// <returns>A single-use owning preparation request, or null for absent, claimed or retired fallback registration.</returns>
     /// <remarks>The request snapshots waveform configuration over these same immutable bytes. A decoded replacement
     /// has no fallback registration, preventing an unsupported decoded source from recursively trying the same providers.</remarks>
-    internal PreparedMediaFallbackRequest? TryCreateFallbackRequest()
+    internal PreparedMediaFallbackRequest? TryCreateFallbackRequest(NativeMediaFallbackSelection? selection = null)
     {
         lock (_retirementGate)
         {
             if (_disposed || _fallbackRequested || _fallbackOwner is null) return null;
             var request = new PreparedMediaFallbackRequest(_fallbackOwner, _fallbackInput!, _fallbackProviders!,
                 _openNativeWaveform is null ? OpenWaveformSource : null,
-                _openNativeWaveform is null ? WaveformCache : null, _fallbackWaveformCache);
+                _openNativeWaveform is null ? WaveformCache : null, _fallbackWaveformCache, selection);
             _fallbackRequested = true;
             return request;
         }

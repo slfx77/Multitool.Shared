@@ -9,6 +9,8 @@
   <ItemGroup>
     <!-- Exercise complete native audio catalog correspondence without invoking Windows or a decoder. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativePcmTrackBinding.cs" Link="Playback/NativePcmTrackBinding.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackLanguage.cs" Link="Playback/NativeMediaTrackLanguage.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaFallbackSelection.cs" Link="Playback/NativeMediaFallbackSelection.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeFilePcmTrack.cs" Link="Playback/NativeFilePcmTrack.cs" />
     <!-- Exercise the exact optional native scan owner without requiring XAML or a substitute player. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaAnalysisJob.cs" Link="Playback/NativeMediaAnalysisJob.cs" />

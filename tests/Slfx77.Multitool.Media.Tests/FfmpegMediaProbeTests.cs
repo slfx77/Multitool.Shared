@@ -28,13 +28,13 @@ public sealed class FfmpegMediaProbeTests
     {
         var result = Parse("""
             {"streams":[
-              {"index":4,"codec_type":"video","codec_name":"h264","width":720,"height":480,
+              {"index":4,"id":"0x17","tags":{"language":"eng"},"codec_type":"video","codec_name":"h264","width":720,"height":480,
                "coded_width":736,"coded_height":480,"sample_aspect_ratio":"8:9","time_base":"2/180000",
                "start_pts":-3003,"start_time":"-0.0333666667","duration_ts":9007199254740993,
                "duration":"1.23456789","r_frame_rate":"30000/1001","avg_frame_rate":"24000/1001",
                "disposition":{"default":1}},
               {"index":8,"codec_type":"subtitle","codec_name":"subrip","time_base":"1/1000"},
-              {"index":12,"codec_type":"audio","codec_name":"unavailable_custom_codec",
+              {"index":12,"id":"0x32","tags":{"language":"fr-CA"},"codec_type":"audio","codec_name":"unavailable_custom_codec",
                "sample_rate":"48000","channels":6,"time_base":"1/48000","start_pts":-1024,
                "duration_ts":96000,"disposition":{"default":0}}],
              "format":{"start_time":"-0.0333666667","duration":"20"}}
@@ -42,6 +42,8 @@ public sealed class FfmpegMediaProbeTests
         Assert.Equal(3, result.Tracks.Count);
         var video = result.Tracks[0];
         Assert.Equal(4, video.StreamIndex);
+        Assert.Equal("0x17", video.NativeId);
+        Assert.Equal("eng", video.Language);
         Assert.Equal(DecodedMediaKind.Video, video.Kind);
         Assert.Equal("h264", video.CodecName);
         Assert.Equal(720, video.Width);
@@ -62,6 +64,8 @@ public sealed class FfmpegMediaProbeTests
         Assert.Equal("subtitle", result.Tracks[1].CodecType);
         var audio = result.Tracks[2];
         Assert.Equal(12, audio.StreamIndex);
+        Assert.Equal("0x32", audio.NativeId);
+        Assert.Equal("fr-CA", audio.Language);
         Assert.Equal(DecodedMediaKind.Audio, audio.Kind);
         Assert.Equal("unavailable_custom_codec", audio.CodecName);
         Assert.Equal(48000, audio.SampleRate);
@@ -72,6 +76,34 @@ public sealed class FfmpegMediaProbeTests
         Assert.False(audio.IsDefault);
         Assert.Equal(TimeSpan.FromTicks(-333666), result.StartTime);
         Assert.Equal(TimeSpan.FromSeconds(20), result.Duration);
+    }
+
+    /// <summary>Container IDs may repeat without merging distinct absolute stream occurrences or inventing missing metadata.</summary>
+    [Fact]
+    public void ContainerIdsRemainOptionalMetadataRatherThanOccurrenceIdentity()
+    {
+        var tracks = Parse("""
+            {"streams":[
+              {"index":1,"id":"0x1","tags":{"language":"eng"}},
+              {"index":9,"id":"0x1","tags":{"language":"fra"}},
+              {"index":12},
+              {"index":14,"id":null,"tags":{}},
+              {"index":16,"id":"N/A","tags":{"language":"N/A"}},
+              {"index":18,"tags":{"language":null}}]}
+            """).Tracks;
+        Assert.Equal(new[] { 1, 9, 12, 14, 16, 18 }, tracks.Select(track => track.StreamIndex));
+        Assert.Equal("0x1", tracks[0].NativeId);
+        Assert.Equal("0x1", tracks[1].NativeId);
+        Assert.Equal("eng", tracks[0].Language);
+        Assert.Equal("fra", tracks[1].Language);
+        Assert.All(tracks.Skip(2), track =>
+        {
+            Assert.Null(track.NativeId);
+            Assert.Null(track.Language);
+        });
+        var empty = Parse("""{"streams":[{"index":0,"id":"","tags":{"language":""}}]}""").Tracks[0];
+        Assert.Equal("", empty.NativeId);
+        Assert.Equal("", empty.Language);
     }
 
     /// <summary>Missing and explicitly unknown geometry and timing stay unknown rather than becoming square pixels, silence or zero duration.</summary>
@@ -148,6 +180,12 @@ public sealed class FfmpegMediaProbeTests
     /// <param name="field">Malformed fields in an otherwise valid stream.</param>
     [Theory]
     [InlineData("\"codec_name\":true")]
+    [InlineData("\"id\":1")]
+    [InlineData("\"id\":\"0x1\",\"id\":\"0x2\"")]
+    [InlineData("\"tags\":[]")]
+    [InlineData("\"tags\":{},\"tags\":{}")]
+    [InlineData("\"tags\":{\"language\":true}")]
+    [InlineData("\"tags\":{\"language\":\"eng\",\"language\":\"fra\"}")]
     [InlineData("\"codec_type\":\"audio\",\"codec_type\":\"video\"")]
     [InlineData("\"sample_rate\":\"48e3\"")]
     [InlineData("\"channels\":-1")]
@@ -191,6 +229,10 @@ public sealed class FfmpegMediaProbeTests
         var text = new string('a', FfmpegMediaProbe.MaximumMetadataTextCharacters);
         Assert.Equal(text, Parse("{\"streams\":[{\"index\":0,\"codec_name\":\"" + text + "\"}]}").Tracks[0].CodecName);
         Assert.Throws<InvalidDataException>(() => Parse("{\"streams\":[{\"index\":0,\"codec_name\":\"" + text + "a\"}]}"));
+        Assert.Equal(text, Parse("{\"streams\":[{\"index\":0,\"id\":\"" + text + "\"}]}").Tracks[0].NativeId);
+        Assert.Throws<InvalidDataException>(() => Parse("{\"streams\":[{\"index\":0,\"id\":\"" + text + "a\"}]}"));
+        Assert.Equal(text, Parse("{\"streams\":[{\"index\":0,\"tags\":{\"language\":\"" + text + "\"}}]}").Tracks[0].Language);
+        Assert.Throws<InvalidDataException>(() => Parse("{\"streams\":[{\"index\":0,\"tags\":{\"language\":\"" + text + "a\"}}]}"));
         Assert.Throws<InvalidDataException>(() => Parse("{\"streams\":[],\"extra\":" + new string('[', 8) + "0" + new string(']', 8) + "}"));
     }
 
@@ -222,6 +264,9 @@ public sealed class FfmpegMediaProbeTests
             Assert.Equal(path, start.ArgumentList[^1]);
             Assert.Equal("-i", start.ArgumentList[^2]);
             Assert.DoesNotContain("-select_streams", start.ArgumentList);
+            var entries = start.ArgumentList.Single(argument => argument.StartsWith("stream=", StringComparison.Ordinal));
+            Assert.Contains("id", entries.Split(':')[0].Split(','));
+            Assert.Contains("stream_tags=language", entries.Split(':'));
             Assert.False(start.UseShellExecute);
             Assert.True(start.CreateNoWindow);
             Assert.True(start.RedirectStandardOutput);

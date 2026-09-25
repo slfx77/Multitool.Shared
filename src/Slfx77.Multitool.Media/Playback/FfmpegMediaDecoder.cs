@@ -341,7 +341,8 @@ public sealed class FfmpegMediaDecoder : IDecodedMediaDecoder, IAudioAnalysisIde
             var header = admitted.Header;
             tracks.Add(new DecodedMediaTrack(Id(track)!, track.Kind!.Value, track.CodecName ?? "unknown", header is not null,
                 admitted.UnsupportedReason,
-                NativeIndex: track.StreamIndex, Video: header?.MediaType == "video" ? VideoFormat(header) : null,
+                NativeIndex: track.StreamIndex, NativeId: track.NativeId, Language: track.Language,
+                Video: header?.MediaType == "video" ? VideoFormat(header) : null,
                 Audio: header?.MediaType == "audio" ? new DecodedAudioFormat(header.SampleRate!.Value,
                     track.Channels ?? throw new InvalidDataException("Decoded audio has no declared channel count.")) : null));
         }

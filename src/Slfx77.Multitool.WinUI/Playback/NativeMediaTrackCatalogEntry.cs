@@ -1,5 +1,6 @@
 using Slfx77.Multitool.Core.Media;
 using Windows.Media.Core;
+using Windows.Media.MediaProperties;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
@@ -29,7 +30,51 @@ internal static class NativeMediaTrackCatalogEntry
     {
         var status = (int)track.SupportInfo.DecoderStatus;
         var encoding = track.GetEncodingProperties();
-        return (Create(id, DecodedMediaKind.Video, index, track.Id, track.Label, track.Language, encoding?.Subtype, status), status);
+        var entry = Create(id, DecodedMediaKind.Video, index, track.Id, track.Label, track.Language, encoding?.Subtype, status);
+        return (entry with { Video = VideoFormat(encoding) }, status);
+    }
+
+    /// <summary>Retains source geometry for catalog correspondence without assuming decoded support or square pixels.</summary>
+    /// <param name="encoding">The source encoding properties reported by the retained native track.</param>
+    /// <returns>Exact representable geometry, or null when dimensions or aspect cannot be represented.</returns>
+    private static DecodedVideoFormat? VideoFormat(VideoEncodingProperties? encoding)
+    {
+        if (encoding is not { Width: > 0 and <= int.MaxValue, Height: > 0 and <= int.MaxValue }) return null;
+        var width = (int)encoding.Width;
+        var height = (int)encoding.Height;
+        var aspect = encoding.PixelAspectRatio;
+        (int Numerator, int Denominator)? pixelAspect = null;
+        long displayWidth = width;
+        long displayHeight = height;
+        if (aspect is { Numerator: > 0, Denominator: > 0 })
+        {
+            var divisor = GreatestCommonDivisor(aspect.Numerator, aspect.Denominator);
+            var numerator = aspect.Numerator / divisor;
+            var denominator = aspect.Denominator / divisor;
+            if (numerator > int.MaxValue || denominator > int.MaxValue) return null;
+            pixelAspect = ((int)numerator, (int)denominator);
+            displayWidth *= numerator;
+            displayHeight *= denominator;
+            if (displayWidth > int.MaxValue || displayHeight > int.MaxValue)
+            {
+                var displayDivisor = GreatestCommonDivisor(displayWidth, displayHeight);
+                displayWidth /= displayDivisor;
+                displayHeight /= displayDivisor;
+                if (displayWidth > int.MaxValue || displayHeight > int.MaxValue) return null;
+            }
+        }
+        var rate = encoding.FrameRate;
+        (int Numerator, int Denominator)? frameRate = rate is
+            { Numerator: > 0 and <= int.MaxValue, Denominator: > 0 and <= int.MaxValue }
+            ? ((int)rate.Numerator, (int)rate.Denominator) : null;
+        return new(width, height, (int)displayWidth, (int)displayHeight, pixelAspect, frameRate);
+    }
+
+    /// <summary>Reduces positive native aspect values while retaining their exact ratio.</summary>
+    private static long GreatestCommonDivisor(long left, long right)
+    {
+        while (right != 0) (left, right) = (right, left % right);
+        return left;
     }
 
     /// <summary>Represents explicit Windows support, retaining degradation and unknown future statuses without guessing codec capability.</summary>

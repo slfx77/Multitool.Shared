@@ -952,7 +952,15 @@ public sealed class NativeMediaSession : IAsyncDisposable
         PreparedMediaFallbackRequest? request = null;
         try
         {
-            if (failure is NativeMediaUnsupportedException) request = _input?.TryCreateFallbackRequest();
+            if (failure is NativeMediaUnsupportedException)
+            {
+                var observed = _trackCatalog?.Refresh();
+                if (observed?.Error is { } observationFailure) throw observationFailure;
+                var selection = observed is not null &&
+                    (observed.Selection.AudioTrackId is not null || observed.Selection.VideoTrackId is not null)
+                    ? new NativeMediaFallbackSelection(observed.Tracks, observed.Selection) : null;
+                request = _input?.TryCreateFallbackRequest(selection);
+            }
         }
         catch (Exception preparationFailure) { ReportFailure(new AggregateException(failure, preparationFailure)); return; }
         if (request is null) { ReportFailure(failure); return; }

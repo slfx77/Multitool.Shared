@@ -77,11 +77,13 @@ public static class WindowsFirstMediaInput
     /// <param name="fallback">The ordered decoded providers.</param>
     /// <param name="waveformCache">Optional application storage, used only with complete decoder identity.</param>
     /// <param name="cancellationToken">Current preparation lifetime.</param>
+    /// <param name="nativeSelection">Optional complete native observations whose selected tracks must survive fallback.</param>
     /// <returns>A prepared decoded bridge with verified metadata and no further fallback registration.</returns>
     /// <remarks>Each construction step becomes the retained cleanup owner before the next step starts. Failed cleanup
     /// remains attached to the original exception through the documented retirement keys.</remarks>
     internal static async Task<PreparedMediaInput> PrepareDecodedAsync(MediaDecoderInput input, IAsyncDisposable inputOwner,
-        DecodedMediaProviderChain fallback, MediaWaveformCacheOptions? waveformCache, CancellationToken cancellationToken)
+        DecodedMediaProviderChain fallback, MediaWaveformCacheOptions? waveformCache, CancellationToken cancellationToken,
+        NativeMediaFallbackSelection? nativeSelection = null)
     {
         ArgumentNullException.ThrowIfNull(inputOwner);
         IAsyncDisposable? retained = inputOwner;
@@ -99,6 +101,16 @@ public static class WindowsFirstMediaInput
             retained = decoder;
             var session = new DecodedMediaSession(decoder);
             retained = session;
+            if (nativeSelection is not null)
+            {
+                var requested = nativeSelection.Resolve(session.Description.Tracks);
+                if (requested != session.Selection)
+                {
+                    var aligned = await session.SeekAsync(new(session.Description.TimelineOrigin, requested), cancellationToken).ConfigureAwait(false);
+                    if (session.Selection != requested || aligned.Selection != requested || aligned.Position != session.Description.TimelineOrigin)
+                        throw new InvalidDataException("The fallback decoder did not align the corresponding tracks at their timeline origin.");
+                }
+            }
             var selection = session.Selection;
             var video = session.Description.Tracks.FirstOrDefault(track => track.Id == selection.VideoTrackId)?.Video;
             var metadata = new MediaFileMetadata(session.Description.Duration, selection.AudioTrackId is null ? 0 : 1,

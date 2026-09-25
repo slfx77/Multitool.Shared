@@ -1,4 +1,3 @@
-using System.Globalization;
 using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.WinUI.Playback;
@@ -59,7 +58,7 @@ internal static class NativePcmTrackBinding
     {
         if (codec == Guid.Empty || rate is not > 0 || channels is not > 0 or > AudioWaveformEnvelope.MaximumChannels)
             throw new NotSupportedException("Native audio binding requires an original codec and complete PCM geometry.");
-        return (codec, rate.Value, channels.Value, Language(language));
+        return (codec, rate.Value, channels.Value, NativeMediaTrackLanguage.Normalize(language));
     }
 
     /// <summary>Maps standard Windows audio subtype names or explicit GUIDs without treating unknown codec names as equivalent.</summary>
@@ -78,21 +77,4 @@ internal static class NativePcmTrackBinding
         return new Guid(tag, 0, 0x0010, 0x80, 0, 0, 0xaa, 0, 0x38, 0x9b, 0x71);
     }
 
-    /// <summary>Normalizes recognized ISO language aliases while keeping unknown language explicit.</summary>
-    private static string Language(string? language)
-    {
-        if (string.IsNullOrWhiteSpace(language) || string.Equals(language, "und", StringComparison.OrdinalIgnoreCase)) return string.Empty;
-        try
-        {
-            var code = CultureInfo.GetCultureInfo(language).ThreeLetterISOLanguageName.ToLowerInvariant();
-            if (code.Length == 3 && code.All(character => char.IsAsciiLetter(character))) return code;
-        }
-        catch (CultureNotFoundException) { }
-        // Some ICU/NLS versions do not expose ISO 639-2 names as cultures; these exact aliases remain standard.
-        return language.ToLowerInvariant() switch
-        {
-            "eng" => "eng", "fra" or "fre" => "fra",
-            _ => throw new NotSupportedException("The original audio language cannot be normalized for catalog binding.")
-        };
-    }
 }

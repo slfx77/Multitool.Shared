@@ -16,6 +16,7 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
     private readonly Func<CancellationToken, ValueTask<IAudioSource>>? _waveformSource;
     private readonly AudioWaveformCacheRequest? _waveformCache;
     private readonly MediaWaveformCacheOptions? _cacheOptions;
+    private readonly NativeMediaFallbackSelection? _selection;
     private bool _transferred;
     private bool _disposed;
     private Task? _retirement;
@@ -26,15 +27,17 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
     /// <param name="waveformSource">An independent PCM factory over the same retained bytes, when configured.</param>
     /// <param name="waveformCache">The matching optional waveform cache request.</param>
     /// <param name="cacheOptions">Application storage for the actual fallback decoder's independent analysis cursor.</param>
+    /// <param name="selection">The last complete native selection, captured before source retirement.</param>
     internal PreparedMediaFallbackRequest(MediaInputOwner owner, MediaDecoderInput input, DecodedMediaProviderChain providers,
         Func<CancellationToken, ValueTask<IAudioSource>>? waveformSource, AudioWaveformCacheRequest? waveformCache,
-        MediaWaveformCacheOptions? cacheOptions = null)
+        MediaWaveformCacheOptions? cacheOptions = null, NativeMediaFallbackSelection? selection = null)
     {
         _input = input;
         _providers = providers;
         _waveformSource = waveformSource;
         _waveformCache = waveformCache;
         _cacheOptions = cacheOptions;
+        _selection = selection;
         // Acquire last: no later construction step may fail after taking this live reference.
         _lease = owner.AcquireLease();
     }
@@ -63,10 +66,12 @@ internal sealed class PreparedMediaFallbackRequest : IAsyncDisposable
     /// <returns>The replacement source after its independent waveform factory is configured.</returns>
     private async Task<PreparedMediaInput> PrepareCoreAsync(CancellationToken cancellationToken)
     {
-        var prepared = await WindowsFirstMediaInput.PrepareDecodedAsync(_input, _lease, _providers, _cacheOptions, cancellationToken).ConfigureAwait(false);
+        var prepared = await WindowsFirstMediaInput.PrepareDecodedAsync(_input, _lease, _providers, _cacheOptions, cancellationToken, _selection).ConfigureAwait(false);
         try
         {
-            if (_waveformSource is not null) prepared.WithWaveformSource(_waveformSource, _waveformCache);
+            // A source-only override carries no track correspondence. The decoded factory already
+            // supplies an independent cursor bound to the restored selected audio occurrence.
+            if (_selection is null && _waveformSource is not null) prepared.WithWaveformSource(_waveformSource, _waveformCache);
             return prepared;
         }
         catch (Exception failure)

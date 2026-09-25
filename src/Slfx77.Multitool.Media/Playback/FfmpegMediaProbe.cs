@@ -143,7 +143,7 @@ public static class FfmpegMediaProbe
             throw new ArgumentException("The probe input path must be fully qualified.", nameof(inputPath));
         var start = FfmpegVideoProbe.CreateStartInfo(ffprobePath);
         foreach (var argument in new[] { "-v", "error", "-show_entries",
-                     "stream=index,codec_type,codec_name,sample_rate,channels,width,height,coded_width,coded_height,sample_aspect_ratio,time_base,start_pts,start_time,duration_ts,duration,r_frame_rate,avg_frame_rate:stream_disposition=default:format=start_time,duration,format_name",
+                     "stream=index,id,codec_type,codec_name,sample_rate,channels,width,height,coded_width,coded_height,sample_aspect_ratio,time_base,start_pts,start_time,duration_ts,duration,r_frame_rate,avg_frame_rate:stream_disposition=default:stream_tags=language:format=start_time,duration,format_name",
                      "-of", "json", "-i", inputPath })
             start.ArgumentList.Add(argument);
         return start;
@@ -185,7 +185,7 @@ public static class FfmpegMediaProbe
                     Ratio(stream, "sample_aspect_ratio", ':'), Ratio(stream, "time_base", '/'),
                     Integer(stream, "start_pts"), durationTimestamp, Seconds(stream, "start_time", signed: true),
                     Seconds(stream, "duration", signed: false), Ratio(stream, "r_frame_rate", '/'),
-                    Ratio(stream, "avg_frame_rate", '/'), DefaultDisposition(stream)));
+                    Ratio(stream, "avg_frame_rate", '/'), DefaultDisposition(stream), Text(stream, "id", allowEmpty: true), Language(stream)));
             }
             TimeSpan? startTime = null;
             TimeSpan? duration = null;
@@ -237,13 +237,14 @@ public static class FfmpegMediaProbe
 
     /// <summary>Copies bounded machine strings without deriving codec availability from recognized names.</summary>
     /// <param name="element">The stream object.</param><param name="name">The machine property.</param>
+    /// <param name="allowEmpty">Whether optional uninterpreted source tags may retain an explicitly empty value.</param>
     /// <returns>The reported text, or null for absent, null or N/A metadata.</returns>
-    /// <exception cref="InvalidDataException">A present field is not a bounded nonempty string.</exception>
-    private static string? Text(JsonElement element, string name)
+    /// <exception cref="InvalidDataException">A present field is not a bounded string or is empty when nonempty text is required.</exception>
+    private static string? Text(JsonElement element, string name, bool allowEmpty = false)
     {
         if (!Available(element, name, out var value)) return null;
-        if (value.ValueKind != JsonValueKind.String || value.GetString() is not { Length: > 0 } text ||
-            text.Length > MaximumMetadataTextCharacters)
+        var text = value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        if (text is null || text.Length > MaximumMetadataTextCharacters || !allowEmpty && text.Length == 0)
             throw new InvalidDataException("Media probe has invalid " + name + " text.");
         return text;
     }
@@ -338,5 +339,17 @@ public static class FfmpegMediaProbe
             1 => true,
             _ => throw new InvalidDataException("Media probe default disposition must be zero or one.")
         };
+    }
+
+    /// <summary>Retains the exact optional source language without deriving identity from user-facing labels.</summary>
+    /// <param name="stream">The original stream object.</param>
+    /// <returns>The bounded original language tag, or null when the tag is absent or explicitly unknown.</returns>
+    /// <exception cref="InvalidDataException">The tags object or language value is malformed, overlong or duplicated.</exception>
+    private static string? Language(JsonElement stream)
+    {
+        if (!Property(stream, "tags", out var tags)) return null;
+        if (tags.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException("Media probe stream tags must be an object.");
+        return Text(tags, "language", allowEmpty: true);
     }
 }

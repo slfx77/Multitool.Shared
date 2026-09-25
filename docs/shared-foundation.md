@@ -16,6 +16,16 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared **9aefa5d** owns paged model assessment metadata and a native result
+control; AWE **ba79003** (native source **ca2493e**, implementation **8a0f2a8**)
+adopts them in Models > Source checks through the existing inspection operation.
+Implementation and consumer integration are present. Shared Release/25 focused
+cases, AWE portable Release/32 cases and Windows GUI Release pass at the recorded
+commits; interactive acceptance remains open. Source-check results retain exact
+occurrences, pending/unsupported writer fidelity and cleanup diagnostics without
+retaining input handles. See [WORKING-STATE](../WORKING-STATE.md) and AWE
+`docs/model-source-checks.md` for exact evidence and remaining gates.
+
 AWE `299c2bf` pins Shared `bf2127d` and preserves quadratic Granny 2
 scale/shear through the shared matrix sampler, explicit source-duration metadata,
 normalized export/import and native poses. Existing policies/clip clocks remain.

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **7926531** (docs after verified source **4132bbd**, feature **2c9934a**), unchanged Shared **d3e1a1a**: native Models Blender packages through the existing Shared operation. Portable and Windows Release plus 38 focused cases pass. Actual GUI interaction, Blender import/rendering and broader gates remain open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **ba79003** (native source **ca2493e**, implementation **8a0f2a8**), Shared **9aefa5d**: native Models source inspection, validation and writer fidelity through Shared paged controls/operations. Shared 25 and AWE 32 focused cases, portable and Windows Release builds pass. Actual GUI interaction and broader gates remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,28 +22,27 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
-- **Active Shared/AWE source checks:** foundation owns new Core
-  `Models/Inspection/ModelInfoPresentation` and matching page types/tests/resources,
-  native WinUI `ModelInfoView`, the opt-in shared-catalog rendering in
-  `StructuredDetailsView`, and AWE Models adoption/retirement helper.
-  Existing `ModelInfoOperation`, source leases and structured controls are reused;
-  results are paged without silently losing coverage/fidelity rows. No BMT files,
-  Playback or renderer edits; other pins remain unchanged. Please avoid these
-  new Shared presentation files until the integrated checkpoint.
-- **Native Models package action committed / files released:** AWE main
-  **7926531** (docs after verified source **4132bbd**, feature **2c9934a**), unchanged
-  Shared **d3e1a1a**. Models > Export > Prepare Blender package uses the same Shared
-  operation as the CLI, retaining the exact focused source, OMT ordinal, units,
-  scale, replacement and explicit animation choices through picker/job cleanup.
-  Publication, skips, cancellation and cleanup failures remain distinct. No Blender
-  process, Shared runtime, Playback, renderer or BMT source/index/branch/pin edit.
-- **Verified at 4132bbd / d3e1a1a:** portable Release, **38/38** affected cases
-  (zero skips/failures), Windows GUI Release. Default 4 GiB admission retained;
-  25 portable / 13 Windows existing warnings, zero errors, no new source diagnostic.
-  Main is clean; no foundation process remains live. Actual native interaction,
-  Blender import/rendering and wider gates remain open. Details: AWE
-  `docs/model-package-workflow.md` and [WORKING-STATE](WORKING-STATE.md).
+- **Native Models source checks committed / files released:** AWE main
+  **ba79003** (docs after native source **ca2493e**, implementation **8a0f2a8**),
+  canonical Shared **9aefa5d3112c469d885a2f9b9a6b822c50418027**. Shared owns paged
+  metadata and native presentation; AWE uses the existing inspection operation
+  with captured original source/lease, exact OMT ordinal, units/writer/scale and
+  explicit Granny choices. Cancellation retires old checks before another read;
+  pending/unsupported fidelity and cleanup failures stay distinct. Preview and
+  checked exports remain independent. All claimed presentation/adapter files
+  are released. No BMT, Playback or renderer edit; other pins remain unchanged.
+- **Verified source boundaries:** Shared Core Release and **25/25** presentation
+  cases at `9aefa5d`; AWE portable Release and **32/32** affected operation/CLI
+  cases at `8a0f2a8`; Windows GUI Release at `ca2493e`. Zero failures/skips/errors;
+  final native build has 13 existing warnings and no new source diagnostic.
+  Default 4 GiB admission retained. Main is clean, no foundation process remains
+  live, and actual native interaction/wider gates remain open. Details: AWE
+  `docs/model-source-checks.md` and [WORKING-STATE](WORKING-STATE.md).
   No peer action required.
+- **Previous native package adoption retained:** AWE `7926531` (source `4132bbd`,
+  feature `2c9934a`) / Shared `d3e1a1a` exposes Prepare Blender package without
+  launching Blender. Its 38 focused cases and both Release builds passed.
+  Actual interaction and Blender import/rendering remain open.
 - **Previous portrait/check adoption retained:** AWE **c4c8e21 / d3e1a1a** adds
   measured LCP Biologist default-idle portraits, preserving explicit/rest policy;
   195 focused/corpus cases and both Release builds passed. Earlier Models checks

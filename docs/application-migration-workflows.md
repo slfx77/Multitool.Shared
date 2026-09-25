@@ -15,7 +15,20 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **7926531** (docs after verified source
+**Current AWE implementation:** main **ba79003** (docs after native source
+**ca2493e**, implementation **8a0f2a8**), exact Shared **9aefa5d**, adds native
+Models > Source checks. Shared owns complete bounded metadata pages and native
+presentation; AWE invokes the existing inspection/validation/fidelity operation
+with original source ownership, exact OMT ordinal and explicit reader options.
+Source replacement cancels old checks, results cannot publish after retirement,
+and cleanup drains before another run. Writer limitations remain visible even
+when the source read succeeds. Export selection and previews remain independent.
+Shared Release/25 cases, AWE portable Release/32 cases and Windows GUI Release
+pass at their recorded source boundaries, with no new final source diagnostics.
+Actual GUI interaction and wider gates remain open. See AWE
+`docs/model-source-checks.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE implementation:** main **7926531** (docs after verified source
 **4132bbd**, feature **2c9934a**), unchanged Shared **d3e1a1a**, exposes native
 Blender package preparation in Models > Export. The existing Shared operation
 and job retain focused source identity/lease, exact OMT ordinal, units, scale,

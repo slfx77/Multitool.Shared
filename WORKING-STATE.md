@@ -25,32 +25,51 @@ the rendering reference; AWE is the visual reference for native WinUI controls.
 The parallel Bethesda session is an explicit execution exception; all original
 milestones and acceptance requirements remain active.
 
-## Active implementation: native model source checks
-
-Shared owns the new paged `ModelInfoPresentation` and native `ModelInfoView`,
-reusing existing structured documents/controls and inspection results. AWE's
-Models pane will adopt Inspect, Validate and writer-fidelity assessments with
-one cancellable, selection-bound workflow. Current files: Shared Core
-`Models/Inspection/ModelInfo*`, Core resources/tests and WinUI `ModelInfoView`;
-AWE Models pane/resources, `ModelWorkflow` cleanup helper and focused tests.
-Source replacement/selection cancels obsolete checks; captured sources remain
-leased until retirement. No BMT source or pin change is planned.
-
 ## Execution status
 
-AWE main **7926531** (documentation after verified source **4132bbd**, feature
-**2c9934a**) pins unchanged canonical Shared **d3e1a1ad01227c35b8976ebbf013d23ba89d3f86**.
-Models now exposes native Blender import-package preparation through the existing
-Shared operation. Main is clean; no foundation build/test process remains live.
-BMT source, index, branch and pin remain untouched. The full program is incomplete.
+AWE main **ba79003** (documentation after native source **ca2493e**, implementation
+**8a0f2a8**) pins canonical Shared **9aefa5d3112c469d885a2f9b9a6b822c50418027**.
+Native Models > Source checks now exposes original-source inspection, validation
+and selected-writer fidelity using the existing Shared operation. Main is clean;
+no foundation build/test process remains live. BMT source/index/branch/pin remain
+untouched. The full program remains incomplete.
 
-**Verified at 4132bbd / d3e1a1a:** portable Release, **38/38** package/job and
-adjacent JSON/CLI cases (zero skips/failures), and Windows GUI Release. Builds
-retain 25 portable / 13 Windows existing warnings, zero errors and no new source
-diagnostic. Default 4 GiB admission, isolated one-node compilation and locked
-restore remain. Actual native interaction and Blender import/rendered parity stay open.
+**Verified:** Shared Core Release and **25/25** presentation cases at `9aefa5d`;
+AWE portable Release and **32/32** affected operation/CLI cases at `8a0f2a8`;
+Windows GUI Release at `ca2493e`. Zero test failures/skips and zero build errors.
+The final native build has 13 existing warnings and no new source diagnostic.
+The portable build has 47 warnings, including the rebuilt dependency diagnostics;
+NuGet vulnerability data was unavailable. Locked restore, isolated one-node
+compilation and default 4 GiB admission remain. Actual native interaction is open.
 
-## Current AWE increment: native Blender import packages
+## Current AWE increment: native model source checks
+
+Shared owns paged `ModelInfoPresentation` and native `ModelInfoView`, using
+existing structured documents, localization and inspection results. Complete
+texture/mip, coverage, layer-member and writer-fidelity metadata retains occurrence
+identity and source order, without silently cutting off rows or rereading sources.
+AWE supplies exact original input/OMT ordinal, optional or required units,
+writer/scale and explicit Granny animation choices. Preview success and checked
+export selection remain independent of these read-only checks.
+
+**Files released:** Shared Core `Models/Inspection/ModelInfo*`, resources/tests,
+WinUI `ModelInfoView` and the narrow opt-in `StructuredDetailsView` change;
+AWE Models pane/resources, `ModelWorkflow` retirement helper and ownership test.
+Cancellation/source replacement invalidates old results; retained input cleanup
+finishes before another assessment starts. Pending, unsupported/degraded writer
+fidelity and cleanup failures remain explicit. No Playback or renderer changes.
+
+**Evidence:** canonical `TestOutput/archive-waveform-20260914/` receipts
+`NativeChecksCoreBuild02`, `NativeChecksCoreTests01`, `NativeChecksAwtBuild01`,
+`NativeChecksAwtTests01`, `NativeChecksWindowsBuild03`. Earlier receipts retain
+corrected analyzer findings. Details: AWE `docs/model-source-checks.md`.
+
+**Next acceptance:** actual native paging, keyboard/pseudo-localization, rapid
+cancel/rerun and source replacement. Native desktop interaction is unavailable
+in this session; builds do not establish those results. Broader source/renderer,
+M1-M6 and TB1-TB6 gates remain open. No public push or release occurred.
+
+## Previous AWE increment: native Blender import packages
 
 Models > Export > Prepare Blender package reuses the CLI's Shared package
 operation through the existing export job. Before the picker it captures the

@@ -66,23 +66,30 @@ public sealed class SceneTransformBasisValidationTests
         Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(conflict, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>A basis-only clip counts as transform animation on a billboard node or its ancestor.</summary>
+    /// <summary>Translation-only bases preserve billboard facing; basis-changing corrections remain unsupported on either ancestry target.</summary>
     /// <param name="nodeIndex">The basis target, either the parent or the billboard itself.</param>
+    /// <param name="changesBasis">Whether the correction changes scale instead of only the pivot.</param>
     [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    public void BasisOnlyBillboardAncestryIsRejectedByPresentation(int nodeIndex)
+    [InlineData(0, false)]
+    [InlineData(1, false)]
+    [InlineData(0, true)]
+    [InlineData(1, true)]
+    public void BasisOnlyBillboardAncestryRetainsTranslationAdmission(int nodeIndex, bool changesBasis)
     {
         var rest = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         var source = new ModelDocument("fixture", "billboard", [new SceneDefinition("scene", [0])],
             [new SceneNode("parent", rest, [1]),
              new SceneNode("card", rest, meshIndex: 0, presentation: new(billboard: SceneBillboardMode.CameraPlane))],
             [Triangle()], animations:
-            [new SceneAnimation("basis", [], transformBases: [new(nodeIndex, Matrix4x4.CreateTranslation(1, 0, 0))])]);
+            [new SceneAnimation("basis", [], transformBases: [new(nodeIndex, changesBasis
+                ? Matrix4x4.CreateScale(2) : Matrix4x4.CreateTranslation(1, 0, 0))])]);
 
         SceneValidation.Validate(source, TestContext.Current.CancellationToken);
 
-        Assert.Throws<NotSupportedException>(() => new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken));
+        if (changesBasis)
+            Assert.Throws<NotSupportedException>(() => new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken));
+        else
+            Assert.True(new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken).HasPreviewGeometry);
     }
 
     /// <summary>Positive matrix and basis layers conflict, while either disabled source contributes no ownership.</summary>

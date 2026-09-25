@@ -170,10 +170,10 @@ public sealed class ModelInfoPresentationTests
         Assert.Equal(0, empty.ItemCount);
         Assert.Equal(1, empty.PageCount);
         Assert.Empty(empty.Document.Sections);
-        Assert.Throws<ArgumentOutOfRangeException>(() => presentation.CreatePage(1, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => presentation.CreatePage(0, pageSize: 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => presentation.CreatePage(0, pageSize: 129));
-        Assert.Throws<ArgumentOutOfRangeException>(() => presentation.CreatePage(int.MaxValue));
+        Assert.Throws<ArgumentOutOfRangeException>(() => presentation.CreatePage(1, 1, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() => presentation.CreatePage(0, pageSize: 0, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() => presentation.CreatePage(0, pageSize: 129, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() => presentation.CreatePage(int.MaxValue, cancellationToken: TestContext.Current.CancellationToken));
         using var canceled = new CancellationTokenSource();
         canceled.Cancel();
         Assert.Throws<OperationCanceledException>(() => presentation.CreatePage(0, cancellationToken: canceled.Token));

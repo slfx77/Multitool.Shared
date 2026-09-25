@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `a0b44a2`, Shared pin `e0379b3`: registered actor idles in native Levels; portable/Windows Release and 26/26 targeted cases pass, including real composed level playback poses and unchanged legacy assembly. Shared runtime `20ef6db`/`8eaefd4`, built at `0fe3212`: Release and 117/117 affected cases pass. |
+| `foundation` | Shared implementation and AWE migration | AWE main `9fe4709`, Shared pin `e0379b3`: staged scene/entity metadata export; portable/Windows Release and 59/59 targeted cases pass. Registered actor idles remain at `a0b44a2`. Shared runtime `20ef6db`/`8eaefd4`, built at `0fe3212`: Release and 117/117 affected cases pass. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,61 +22,35 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **AWE native Levels now prepares registered actor idles:** main **a0b44a2**,
-  unchanged Shared **e0379b3**. `LevelGrannySceneBuilder` reuses authored model
-  membership and executable revision verification, preserving model art, rig,
-  full clip channels and both identities. Repeated placements use the existing
-  shared simultaneous clock. Unverified registration retains rest; an unusable
-  verified clip retains rest with a warning. Cancellation and model errors still
-  propagate. Public legacy assembly/export stays static. The dead template
-  adaptation branch was removed; no Shared API/runtime or peer pin changed.
-- **Current AWE verification:** `LevelsGrannyIdleBuild01` passes portable Release
-  (25 baseline warnings, zero errors), `LevelsGrannyIdleTests01` passes **26/26**
-  with no skips, and `LevelsGrannyIdleGuiBuild01` passes Windows GUI Release
-  (13 baseline warnings, zero errors). Actual level3c preparation verifies posed
-  rig advancement, loops, source identities, skin mappings and unchanged legacy
-  population/static output. Source and pin stayed clean. GUI interaction and
-  rendered level acceptance remain open; no foundation process remains live.
-  Files and scoped results: [WORKING-STATE](WORKING-STATE.md).
-- **Memory admission recovered; current source checks pass.** Canonical Shared
-  **0fe3212**, including **20ef6db** and **8eaefd4**, passes Release (95 warnings,
-  zero errors), **88/88** geometry/GLB readback cases and **29/29** disjoint native
-  numeric/publication cases. Receipts in `TestOutput/archive-waveform-20260914/`:
-  `TangentUnusedNormalMediaBuild02`, `TangentUnusedNormalMediaTests01`,
-  `TangentUnusedNormalNativePolicyTests01`. Default 4 GiB admission; no override.
-  The earlier admission failures remain historical receipts, not current blockers.
-- **Available Shared repairs are now verified at their scoped tests:** finite
-  nonzero tangent normalization retains handedness and records measured angular
-  error; only unreferenced zero-normal slots receive strict-format placeholders,
-  with counted Degraded evidence and their full vertex domain retained. Authored
-  zero tangents and referenced degenerate normals remain unsupported. These checks
-  do not establish BMT corpus acceptance; the peer owns its adoption and rerun.
-- **Previous AWE checkpoint 11b0132 / e0379b3:** portable Release passes
-  with 25 warnings and zero errors; **69/69** focused cases pass with no skips,
-  including direct ASE/sprite appearance, cancellation and source JSON operations.
-  The first run found malformed synthetic ASE fixture braces that swallowed its
-  UV records; the fixture now asserts the intended UV before its wrap assertion.
-  Runtime wrap policy and the Repeat assertion are unchanged. Earlier compiler
-  and edited-path diagnostics were repaired at **1276c4d**. Current receipts:
-  `LevelsDirectBuild04` and `LevelsDirectTests02`.
-- Direct Levels preparation preserves complete mesh/PNG/opacity recipes, sprite
-  image identity, billboards and authored flipbooks; Granny reads are bounded.
-  Source cancellation now reaches catalog, scenario and companion discovery and
-  both CLI callers, preserving resolution precedence. An individual synchronous
-  filesystem enumeration step remains noninterruptible.
-- **Previous Windows build and native execution pass:** `LevelsDirectGuiBuild01`
-  at **11b0132 / e0379b3** has 13 warnings and zero errors. The matching payload
-  produced six textured rest/idle captures in `Granny2NativePortrait03` and
-  `Granny1NativePortrait01`, all exit zero. Portrait appearance acceptance remains
-  open: substantial body geometry remains visible, and Biologist's upward facial
-  tilt makes the specified face-relative isometric camera steep in world space.
-  One framing operation and no silent fallback were confirmed; no speculative
-  camera adjustment was made. Source JSON picker and gallery interaction remain
-  open because the desktop automation pipe is unavailable. No GUI interaction or
-  publish claim is made; no foundation process remains live. See
-  [WORKING-STATE](WORKING-STATE.md) for current files, receipts and remaining gates.
-- BMT source, index, branch and pin remain untouched. No push, backup, clone or
-  Sample deletion. All M1–M6/TB1–TB6 and remaining application gates stay active.
+- **AWE scene/entity publication is extracted:** main **9fe4709**, unchanged
+  Shared **e0379b3**. `SceneRecordExportOperation` and `EntityRecordExportOperation`
+  stream the existing text/JSON formats through Shared staged publication. CLI
+  options, relative paths, ordering and overwrite behavior stay intact; capability
+  reporting adds the executable metadata operations. Scene grids now carry
+  cancellation through pixel conversion and PNG publication. No Shared runtime,
+  source owner or peer pin changed.
+- **Verified current consumer:** `SceneEntityRecordBuild02` passes portable Release
+  (25 baseline warnings, zero errors), `SceneEntityRecordTests02` passes **59/59**
+  with no skips, and `SceneEntityRecordGuiBuild01` passes Windows GUI Release
+  (13 baseline warnings, zero errors). Checks cover exact legacy bytes, duplicate
+  properties, borrowed ownership, interrupted writes, earlier-output retention,
+  relative CLI paths and grid colors. Source/pin stayed clean; default 4 GiB gate.
+  No foundation process remains live. Files and receipts: [WORKING-STATE](WORKING-STATE.md).
+- **Preserved AWE work:** registered Granny idles in native Levels at **a0b44a2**
+  passed portable/Windows Release and 26/26 affected cases. Direct ASE/sprite
+  appearance and six native rest/idle captures remain recorded. Interactive Levels,
+  source-JSON picker and portrait appearance acceptance remain open; the native
+  automation pipe was unavailable. Definition/script input buffering and GUI
+  metadata-export adoption are unchanged by the current extraction.
+- **Shared geometry remains available:** **0fe3212**, containing **20ef6db** and
+  **8eaefd4**, passed Release and **117/117** affected geometry/native cases.
+  Finite nonzero tangents normalize with measured error; only unreferenced
+  zero-normal slots get counted Degraded placeholders. Authored zero tangents and
+  referenced degenerate normals remain unsupported. BMT owns corpus adoption and
+  acceptance; no new action is requested from the peer.
+- All M1–M6/TB1–TB6 and remaining application gates stay active. No public push,
+  backup, clone, payload copy or Sample deletion. BMT source/index/branch/pin and
+  the peer's section are untouched. Earlier evidence remains in Git and the ledgers.
 
 ## Bethesda update — September 20, 2026
 

@@ -15,7 +15,21 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **a0b44a2**, exact Shared **e0379b3**,
+**Current AWE implementation:** main **9fe4709**, exact Shared **e0379b3**,
+streams scene/chapter and entity metadata through portable executable adapters and
+Shared staged publication. The existing CLI formats, relative destinations,
+ordering and overwrite behavior are retained. Scene grid conversion and PNG
+publication receive cancellation. Capability reporting adds the two metadata
+operations. Portable Release `SceneEntityRecordBuild02` passes (25 baseline
+warnings, zero errors); `SceneEntityRecordTests02` passes **59/59**, no skips,
+covering original CLI behavior, exact output bytes, borrowed ownership and
+interrupted publication. `SceneEntityRecordGuiBuild01` passes Windows GUI Release
+at the same clean source/pin (13 baseline warnings, zero errors).
+Definition/script input buffering and GUI metadata-export adoption remain open;
+this is one M3 slice, not the complete processing gate. See AWE
+`docs/scene-entity-record-export.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+**Previous AWE implementation:** main **a0b44a2**, exact Shared **e0379b3**,
 adds verified registered Granny 1 idles to placed actors in composed Levels.
 The original model retains its geometry, art and rig; complete external clip
 channels and provenance join the existing shared simultaneous timeline. Missing

@@ -30,12 +30,14 @@ milestones and acceptance requirements remain active.
 The earlier memory-admission blocker cleared without an override. Canonical
 Shared **0fe3212** now passes Release compilation (95 warnings, zero errors) and
 **117/117** focused cases: 88 geometry/export cases plus 29 disjoint native
-normal-policy cases, with no failures or skips. AWE main **a0b44a2**, still pinned
-to Shared **e0379b3**, adds registered idle playback for placed Granny actors.
+normal-policy cases, with no failures or skips. AWE checkpoint **a0b44a2**, still pinned
+to Shared **e0379b3**, added registered idle playback for placed Granny actors.
 Portable Release (25 warnings, zero errors) and **26/26** affected cases pass,
 including the actual composed Negatron level. Windows GUI Release also passes
 with 13 baseline warnings and zero errors.
-These checks used the maintained default 4 GiB admission requirement.
+Current AWE main **9fe4709** adds staged scene/entity metadata publication;
+portable/Windows Release and 59/59 focused tests pass with no new diagnostics.
+These checks use the maintained default 4 GiB admission requirement.
 
 The previous **11b0132** Windows GUI Release build passes: `LevelsDirectGuiBuild01`
 has 13 warnings, zero errors and 74.10 seconds elapsed. `Granny2NativePortrait03`
@@ -46,7 +48,41 @@ interaction and publishing are also outstanding.
 The computer-use native pipe is unavailable, so interactive checks remain separate
 from offscreen capture. All M1–M6/TB1–TB6 work remains active and incomplete.
 
-## Current AWE increment: registered Granny idles in Levels
+## Current AWE increment: staged scene/entity metadata exports
+
+AWE main **9fe47095defa94d9982474ccb8923638cd81fd61**, unchanged Shared
+**e0379b3**, contains runtime extraction **0592a7e** and its test diagnostic fixes.
+Scene/chapter and entity text/JSON serialization now run through portable
+executable adapters using Shared's `StagedStreamExport`. Output is streamed and
+only completed files replace their destinations. Scene grid export forwards
+cancellation through cell conversion to the shared PNG publisher. Command names,
+paths, field order and text representations remain unchanged; capability reporting
+adds `scene.export-records` and `entity.export-records`.
+
+**Files:** `CLI/SceneCommand.cs`, `CLI/EntityCommand.cs`,
+`Core/Operations/{SceneRecordExport*,EntityRecordExport*,AweOperations}.cs`,
+three scene test files, `EntityRecordExportOperationTests`, capability tests,
+and AWE `docs/scene-entity-record-export.md`.
+
+`SceneEntityRecordBuild02` passes portable Release (25 baseline warnings, zero
+errors). `SceneEntityRecordTests02` passes **59/59**, no failures or skips:
+legacy text/JSON bytes, case-sensitive entity property identity and last-wins
+ordering, definition/script formatting, source ownership, partial-generation
+cancellation/failure, prior-output retention, relative CLI paths and grid colors.
+The original Entity CLI regression tests remain unchanged. The first build's two
+new test diagnostics were fixed; its 59/59 pass remains historical evidence.
+`SceneEntityRecordGuiBuild01` passes Windows GUI Release at the same source and
+pin (13 baseline warnings, zero errors, 69.78 seconds). Source and pin stayed clean
+during all final checks; the default 4 GiB gate was retained. No GUI interaction or
+publish acceptance is claimed. Other applications and Shared runtime are unchanged;
+no foundation build/test process remains live.
+
+This closes one metadata-processing extraction slice, not the complete M3 gate.
+Definition/script source buffering and GUI metadata-export adoption are unchanged.
+All six milestones and TB1–TB6 remain incomplete; existing portrait and interactive
+Levels acceptance gaps remain open.
+
+## Previous AWE increment: registered Granny idles in Levels
 
 AWE main **a0b44a2d34a1aebe0074dfb8bc81a3b91d367c0d** pins unchanged Shared
 **e0379b3**. Composed native Levels now supplies the verified installation-local

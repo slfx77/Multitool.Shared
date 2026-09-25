@@ -1166,10 +1166,8 @@ public sealed class NativeMediaSession : IAsyncDisposable
         catch (Exception error) { failure = error; }
         try { player.MediaOpened -= OnMediaOpened; }
         catch (Exception error) { failure = Combine(failure, error); }
-        try { player.Pause(); }
-        catch (Exception error) { failure = Combine(failure, error); }
-        try { player.Source = null; }
-        catch (Exception error) { failure = Combine(failure, error); }
+        // Close the retired player directly. Resetting Source first asks Windows to
+        // rebuild an empty topology and can stall indefinitely after a video seek.
         try { player.Dispose(); }
         catch (Exception error) { failure = Combine(failure, error); }
         if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();

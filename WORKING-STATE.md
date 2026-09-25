@@ -27,7 +27,50 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current source — AWE window codec registration.** Main **51d30f6**, runtime
+**Current source — selected-track fallback; native acceptance pending.** Canonical
+Shared runtime **443fb32** contains **5f5bcb3 / 9adba9c** correspondence and
+failure-state retention, **f25f6e6** native video-disable admission, and
+**4fedc96 / 443fb32** asynchronous native retirement/direct close. AWE main
+**0f00865**, runtime **137f737**, retains Shared **9adba9c**; the later candidate
+has not been adopted. Shared edits are in canonical main, never submodule copies.
+
+Recovery preserves a uniquely matched complete catalog for each selected kind,
+using verified codec aliases, original geometry and language. It rejects missing
+or ambiguous evidence; unrelated backend IDs, indices and labels never authorize
+matching. FFmpeg retains original container IDs/languages, and fallback waveform
+analysis uses the restored selected track. Native video None is disabled before
+any track/waveform mutation; decoded omission and native alternate selection remain.
+Existing alternate-track controls, independent waveforms and posters were already
+implemented. Earlier lists calling them absent are historical and superseded.
+
+**Scoped evidence:** `TrackFallbackCoreBuild02` and `TrackFallbackCoreTests03`
+pass Release and **81/81** cases at **443fb32**. The unqualified `CoreTests02`
+filter selected zero tests, not a pass. Earlier **79 Core / 129 Media** checks
+belong to **5f5bcb3** and overlap these Core cases. Gallery Release at **443fb32**
+passes (`TrackFallbackGalleryBuild06`, 29 warnings, zero errors, no changed-file
+diagnostics); Core has 22 existing warnings. AWE's current runtime build is
+`TrackFallbackAweWindowsBuild02` at **137f737 / 9adba9c**, not the new candidate.
+All receipts remain in `TestOutput/archive-waveform-20260914/`; default 4 GiB
+admission, isolated compilation, one node and locked restore were retained.
+
+**Native failure / next step:** `TrackFallbackNative01/02` fail on video-disable
+before fallback; the ineffective surface-detachment attempt was removed. Runs
+`03`–`06` hit their 65-second watchdog. Run `04`'s managed stack locates a stall
+clearing `MediaPlayer.Source`; worker retirement in `05` keeps UI responsive but
+still fails to finish. Run `06` stalls in native playback Position after another
+rapid video-track change, before fallback. Progress/stacks retain the distinction;
+no tolerance or ownership assertion was relaxed. These are failed acceptance,
+not verified fallback. Resolve that native stall before adopting the candidate
+or claiming the French-audio/alternate-video/paused-clock continuation passes.
+
+**Work boundary:** Playback selection, preparation/retirement, FFmpeg metadata,
+focused tests and the existing track probe are committed and released. No
+foundation build/test remains live. AWE is clean; BMT source/pin and peer files
+are untouched. SA1/SA9 ownership remains with Bethesda. Broader A/V/corpus,
+renderer/G13, all six milestones and release gates remain open. See AWE
+`docs/media-jobs-and-loose-thumbnails.md` for the exact consumer boundary.
+
+**Previous source — AWE window codec registration.** Main **51d30f6**, runtime
 **f82da2f**, retains Shared **2acb03a**. `MainWindow` constructs one existing
 `DecodedMediaProviderChain`; `WindowWorkflowContext` injects it into Audio,
 Scripts dialogue, Archive playback and archive posters. Three local FFmpeg-only
@@ -45,8 +88,8 @@ source files are released and no foundation build/test remains live. This wiring
 adds no game codec and does not establish interactive playback acceptance.
 See AWE `docs/media-jobs-and-loose-thumbnails.md`.
 
-**Remaining:** native alternate-track controls/selection continuity and broader
-A/V lifecycle acceptance remain in the existing media workflow; richer native
+**Remaining at that checkpoint (superseded by the current status above):**
+selected-track continuation and broader A/V lifecycle acceptance remain open; richer native
 scene/rendering parity, G13 and the full migration/release gates remain open.
 SA1 clock lowering and SA9 remain with Bethesda under live mailbox ownership;
 foundation has no Shared runtime file claim. No routine backup or payload copy.

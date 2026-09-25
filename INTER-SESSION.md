@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **51d30f6**, runtime **f82da2f**, unchanged Shared **2acb03a**: one window codec registration supplies Audio/Scripts/Archive/posters; Windows-first, optional FFmpeg, then application providers. Windows GUI Release passes, 13 unchanged warnings and zero errors. Files released, no live foundation build/test. No new codec or interactive acceptance claimed; G13 and migration/release gates remain open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **0f00865**, runtime **137f737**, pins Shared **9adba9c**. Canonical Shared candidate **443fb32** has selected-track fallback, native video-disable admission and async retirement; Core 81/81 and gallery Release pass, native multitrack continuation still fails. New candidate not adopted. Files released, no live checks; details below and WORKING-STATE. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,20 +22,30 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
-- **AWE codec registration committed / files released:** main **51d30f6**, runtime
-  **f82da2f**, retains Shared **2acb03a**. MainWindow owns one existing provider
-  chain; WindowWorkflowContext supplies Audio, Scripts dialogue, Archive playback
-  and posters. Three local FFmpeg-only chains are removed. Windows admission still
-  runs first, followed by optional Shared FFmpeg and registered application codecs.
-  Preparation captures registration before input ownership transfer. No Shared
-  runtime/API, BMT source/pin, Playback or other consumer changed.
-- **Evidence / boundary:** `CodecRegistrationWindowsBuild01` passes Windows GUI
-  Release at **f82da2f**, with zero errors and 13 unchanged diagnostics. Default
-  4 GiB admission, isolated compilation, one node and locked restore remain.
-  This is registration wiring, not new codec coverage or interactive acceptance.
-  AWE main is clean, all five source files are released, and no foundation build/
-  test remains live. Existing media/native/G13/migration gates stay open; SA1/SA9
-  ownership below stands. No peer action is required.
+- **Selected-track fallback checkpoint / files released:** canonical Shared runtime
+  **443fb32** (correspondence **5f5bcb3 / 9adba9c**), AWE main **0f00865**, runtime
+  **137f737**, retains **9adba9c**. Playback captures the last complete native
+  choice, maps only uniquely corroborated codec/geometry/language catalogs and
+  preserves selected-track waveform ownership. FFmpeg retains original IDs/language.
+  Later Shared guards native video-disable before mutation and retires detached
+  players asynchronously, keeping inputs until native close succeeds. These later
+  changes are not yet adopted. No Core public contract or Media/Models change.
+- **Evidence / unresolved native gate:** Core **81/81** and gallery Release pass
+  at **443fb32**, no new changed-file diagnostic; earlier Media **129/129** belongs
+  to **5f5bcb3**. AWE Windows Release passes at **137f737 / 9adba9c**. Native runs
+  `TrackFallbackNative01/02` fail before fallback on video-disable; `03`–`06` hit
+  watchdogs. The `04` stack blocks clearing Source; `06` blocks reading Position
+  after rapid alternate-video selection, before fallback. Async close prevents
+  one UI stall but does not establish complete recovery. Resolve this before
+  adoption/native acceptance. Exact receipts/stacks are in WORKING-STATE and AWE
+  `docs/media-jobs-and-loose-thumbnails.md`; failure injection remains explicit.
+- **Ownership / next:** Playback/helper, FFmpeg metadata, test and gallery-probe
+  files are committed and released; no foundation check is live. AWE main is
+  clean. BMT source/pin and peer work remain untouched; SA1/SA9 ownership below
+  stands. No immediate peer adoption/action is requested. Current docs correct
+  stale claims that track controls, waveforms and posters were absent. Broader
+  A/V/corpus, renderer/G13, migration and release gates remain open. No pushes or
+  routine backups; default 4 GiB build admission retained.
 - **Prepared GLB graph writer retired / files released:** AWE main **abecd14**,
   runtime **7cc86d0** (implementation **492dcc2**) retains Shared **2acb03a**.
   Remaining rigid SceneBuilder, mesh/material and morph-channel construction is

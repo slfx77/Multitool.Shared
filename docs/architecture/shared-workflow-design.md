@@ -161,12 +161,24 @@ position/intent only in the uninterrupted active pane. Decoded results have no
 recursive fallback. Native and decoder failures retain prerequisites until safe
 drain, including cancellation or stale preparation.
 
-The increment passes 94 focused portable and 71 actual native checks. Runtime
-native failures are explicitly injected after real Windows opening; replacement
-uses actual FFmpeg and native playback. AWE main `c0d6ceb` adopts Shared main `95ded32`; its Release build passes. Native alternate-track controls and selection preservation across
-bridge replacement, independent FFmpeg waveform
-cursors/poster reuse, and broader A/V synchronization acceptance remain open.
-Consumer integration is tracked separately in the application workflow record.
+The earlier fallback increment passed 94 focused portable and 71 native checks
+at its recorded checkpoint; failure delivery was injected after real Windows
+opening, while replacement used actual FFmpeg/native playback. Later increments
+implemented alternate-track controls, independent waveform cursors/cache and
+decoded posters. They are not absent features; their scoped consumer evidence
+remains in WORKING-STATE.
+
+Shared **5f5bcb3 / 9adba9c** retains the last complete native choice and requires
+unique complete metadata correspondence per selected kind. Missing or ambiguous
+matches refuse recovery; backend indices, IDs and labels cannot disambiguate.
+AWE runtime **137f737** adopts **9adba9c** and passes Windows GUI Release. Shared
+**443fb32** additionally guards unsupported native video deselection and retires
+detached players asynchronously, retaining prerequisites until close succeeds.
+Its Core **81/81** and gallery build pass, but native continuation remains failed:
+the multitrack probe stalls in source retirement or Position after rapid video
+changes. The newer candidate is not adopted. Core/Media checks do not substitute
+for that native gate. Broader synchronization, lifecycle and codec/corpus
+acceptance remain open; exact failed runs are retained in WORKING-STATE.
 
 The existing `IAudioSource` and `IVideoSource` remain portable decoder cursors.
 Add an owning decoded-media session alongside them; avoid teaching the native

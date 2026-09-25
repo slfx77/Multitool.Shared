@@ -9,24 +9,30 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current media policy (September 23):** use installed Windows codecs first,
-Shared FFmpeg support second, and registered application codecs next, for audio
-and video. Shared retains the native player, controls and ownership. Actual codec
-failure detection and fallback are integration work, not completed by an interface
-or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
+**Current media policy (September 25):** installed Windows codecs first, optional
+Shared FFmpeg second, then application codecs, for audio and video. Shared owns
+native playback, provider selection, alternate-track controls, independent
+waveforms and decoded posters. Implementation, adoption and acceptance remain
+separate. See the [BYOC contract](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **51d30f6**, runtime **f82da2f**, retains
-Shared **2acb03a**. One window-owned codec provider chain is injected through the
-existing workflow context into Audio, Scripts dialogue, Archive playback and
-posters. Native Windows admission remains first, Shared FFmpeg second and
-registered application decoders next. Three pane-local chains are removed;
-source/session retirement remains owned by the existing player and prepared input.
-Windows GUI Release passes with zero errors and 13 unchanged diagnostics.
-Receipt: `CodecRegistrationWindowsBuild01` in [WORKING-STATE](../WORKING-STATE.md).
-No new codec or interactive acceptance is claimed. Source files are released,
-AWE main is clean and no foundation build/test remains live. Native alternate-track
-controls/selection continuity, broader A/V checks, renderer fidelity, G13 and
-full migration/release gates remain open. Other consumer pins are unchanged.
+**Current AWE checkpoint:** main **0f00865**, runtime **137f737**, pins Shared
+**9adba9c** for selected-track fallback correspondence. Its Windows GUI Release
+passes (`TrackFallbackAweWindowsBuild02`). One existing window codec registration
+supplies Audio, Scripts dialogue, Archive and posters; pane-local chains are gone.
+
+**Pending Shared candidate:** **443fb32** adds native video-disable admission
+and asynchronous native retirement/direct close. Core **81/81** and gallery
+Release pass. Actual native multitrack continuation still fails: `Native01/02`
+reject video-disable, and `Native03`–`Native06` hit watchdogs. Run `04` stalls
+clearing the source; run `06` stalls reading Position after a rapid video change,
+before fallback. AWE has not adopted these later changes. Exact receipts and
+source boundaries are in [WORKING-STATE](../WORKING-STATE.md).
+
+Resolve the native stall and pass the existing recovery assertions before the
+next pin adoption. Broader A/V synchronization/lifecycle, codec/corpus checks,
+renderer fidelity, G13 and migration/release gates remain open. Track controls,
+waveforms and posters are implemented; those remaining gates concern coverage
+and integration. Source files are released; no foundation check remains live.
 
 **Previous AWE implementation:** main **abecd14** (runtime **7cc86d0**,
 implementation **492dcc2**)

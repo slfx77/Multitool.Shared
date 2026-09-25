@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Slfx77.Multitool.Core.Assets;
 
 namespace Slfx77.Multitool.Core.Browsing;
@@ -239,7 +240,7 @@ public sealed class AssetSelectionCatalog<TGroup, TItem> where TGroup : class wh
     /// <param name="replacedGroup">An optional group whose membership is still unpublished.</param>
     /// <param name="replacement">That group's proposed complete membership.</param>
     /// <returns>An immutable capture; aliases use the first handle encountered in captured group/member order.</returns>
-    private IReadOnlyList<TItem> ResolveSelected(TGroup? replacedGroup = null,
+    private ReadOnlyCollection<TItem> ResolveSelected(TGroup? replacedGroup = null,
         Dictionary<TItem, AssetReference>? replacement = null)
     {
         var originals = new Dictionary<AssetReference, TItem>(_identityComparer);

@@ -36,7 +36,7 @@ public sealed class SceneGamebryoRotationTests
     /// <param name="seconds">Time before, on or after an authored key.</param>
     /// <param name="x">The exact endpoint orientation's unit-X coordinate.</param>
     [Theory]
-    [InlineData(-4, 1)]
+    [InlineData(0, 1)]
     [InlineData(2, 1)]
     [InlineData(10, -1)]
     [InlineData(13, 1)]

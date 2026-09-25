@@ -52,7 +52,33 @@ Donor selection, class additive rules, poses, UV wrapping and the public legacy
 assembly route remain preserved. Eight new focused cases await execution.
 No Shared runtime file or consumer pin changed.
 
-## Current Shared increment: measured tangent normalization
+## Current Shared increment: unused zero-normal slots
+
+Canonical Shared **8eaefd4** addresses BMT's new corpus finding at its **6c94992**
+pin: the remaining zero normals in `armor/combatarmor/m/go.nif` belong to vertices
+left unused after its reader drops repeated-index triangles. The GLB path now
+retains every vertex slot and side channel, and fills only unused zero-normal
+slots with `(0, 1, 0)` for strict unit-normal storage. It reports their count with
+**Degraded** `geometry/unreferenced-normal-slots` evidence, without claiming a
+reconstructed source direction or angular bound. Referenced degenerate or
+canceling zero normals remain unsupported. The native normal-repair API and
+its strict default scratch policy are unchanged.
+
+**Files:** `SceneVertexNormals`, `ModelGltfGeometry`, primitive-admission tests
+and actual GLB normal readback cases. Tests cover unused coincident positions,
+mixed referenced reconstruction, retained vertex/UV/morph domains, source signed
+zero and the unchanged native rejection policy. **Build/test execution remains
+pending** alongside **20ef6db**; RAM measured 1.09 GiB, so no additional build or
+native process was started. BMT corpus acceptance of this new source is pending.
+Shared source claims are released.
+
+AWE sprite extraction is in progress in its main checkout: `LevelAssembler`,
+`LevelSceneComposition`, new `LevelSpriteSceneBuilder`, focused sprite composition
+tests and a usage note. The same slice replaces the remaining unbounded Granny
+read in the Levels loader with the existing cancellable source reader and budget.
+Its source commit and execution evidence will be recorded after integration.
+
+## Previous Shared increment: measured tangent normalization
 
 Canonical Shared **20ef6db** lowers finite, nonzero tangent directions that exceed
 GLB's existing unit-length tolerance instead of rejecting the whole primitive.
@@ -107,7 +133,9 @@ vertices and retained morph deltas. Receipts: `ZeroNormalMediaBuild01` and
 `ZeroNormalMediaTests01`. The 22 warnings surfaced beyond the earlier 73-warning
 Media receipt are 17 existing vendored SharpGLTF diagnostics and the five already
 documented source-generator span diagnostics; edited paths add no warning.
-No consumer pin has adopted this repair. BMT corpus acceptance remains separate.
+BMT reports adoption at **6c94992** with 536 targeted tests passing. Its corpus
+check identified the unused-normal case now addressed by **8eaefd4** above;
+acceptance of that follow-up remains pending. AWE retains its earlier pin.
 
 **Files:** Shared Media `SceneVertexNormals`, new `SceneMissingNormalAccumulator`,
 `ModelGltfGeometry`/`ModelGltfGeometryPlan`, `ModelGltfPrimitives`,

@@ -27,10 +27,12 @@ milestones and acceptance requirements remain active.
 
 ## Active application checkpoint
 
-AWE main **fbd9b75** pins **e0379b3**. Its direct ASE Levels adoption and
-texture-recipe cache repair are committed in the main checkout; the tree is clean.
-`LevelsAseDirectBuild01` timed out after 120 seconds at the default 4 GiB
-admission gate, before compilation. Its new tests and Windows build remain pending.
+AWE main **d89e3d2** (runtime **6d0646b**) pins **e0379b3**. Direct ASE and sprite Levels preparation,
+the texture-recipe cache repair, and bounded Granny input reads are committed in
+the main checkout; the tree is clean. `LevelsAseDirectBuild01` at **fbd9b75**
+timed out after 120 seconds at the default 4 GiB admission gate, before compilation.
+Both Levels increments still require compilation and their focused tests; no
+current Windows payload or rendering acceptance is claimed.
 
 The previous **58f91c7 / e0379b3** passes portable Release (26 warnings, zero errors),
 Windows GUI Release (15 warnings, zero errors), and **136/136** affected cases,
@@ -72,11 +74,26 @@ pending** alongside **20ef6db**; RAM measured 1.09 GiB, so no additional build o
 native process was started. BMT corpus acceptance of this new source is pending.
 Shared source claims are released.
 
-AWE sprite extraction is in progress in its main checkout: `LevelAssembler`,
-`LevelSceneComposition`, new `LevelSpriteSceneBuilder`, focused sprite composition
-tests and a usage note. The same slice replaces the remaining unbounded Granny
-read in the Levels loader with the existing cancellable source reader and budget.
-Its source commit and execution evidence will be recorded after integration.
+## Current AWE increment: direct sprite and flipbook preparation
+
+AWE **6d0646b** builds composed Levels sprite quads, materials, images, placements
+and billboards directly with Shared scene types. Equal resolved recipes share
+geometry; different recipes keep independent image identities even when labels
+match. Every eight-frame atom group retains its authored frame numbers and
+`16384f / 20f` millisecond period through the existing Shared presentation clock.
+Incomplete groups remain unsupported. The public legacy route is preserved.
+
+**Files:** `LevelAssembler`, `LevelSceneComposition`, new `LevelSpriteSceneBuilder`,
+`LevelSpriteCompositionTests` and `docs/levels-sprite-appearance.md`. Granny Levels
+reads now use `SourceFileRead` with the existing 512 MiB source limit and
+cancellation token. Four focused cases compare legacy geometry/material/billboard
+behavior, recipe identity, flipbook boundaries and reverse seeks, incomplete
+frames, image ownership and cancellation. They are written but **not executed**.
+**d89e3d2** fixes nullable material indices in the sprite parity tests after
+source review; it has no runtime change. The earlier eight ASE cases also await execution. RAM measured about 2 GiB after
+integration, so no repeated admission wait or native process was started.
+Source claims are released; the next application check is one portable Release
+build followed by the affected Levels cases, then the current Windows build.
 
 ## Previous Shared increment: measured tangent normalization
 

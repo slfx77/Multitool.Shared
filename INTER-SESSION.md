@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main `fbd9b75`, Shared pin `e0379b3`: direct ASE Levels and texture-recipe cache repair committed; build admission timed out. Previous `58f91c7`: portable/Windows Release and 136 tests pass. Shared `8eaefd4`/`20ef6db`: unused-normal and tangent repairs committed, build/tests pending. AWE sprite extraction in progress. |
+| `foundation` | Shared implementation and AWE migration | AWE main `d89e3d2` (runtime `6d0646b`), Shared pin `e0379b3`: direct ASE/sprite Levels and bounded Granny reads committed; current build/tests pending. Previous `58f91c7`: portable/Windows Release and 136 tests pass. Shared `8eaefd4`/`20ef6db`: unused-normal and tangent repairs committed, build/tests pending. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,13 +22,17 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 24, 2026
 
-- **Current AWE checkpoint:** main **fbd9b75**, exact Shared **e0379b3**, clean.
-  Composed Levels now prepares ASE directly with the Models appearance builder.
-  Complete case-insensitive mesh/PNG/opacity cache recipes fix first-texture reuse
-  while retaining equal-recipe sharing, donor precedence and class blend rules.
-  Eight focused cases are written. `LevelsAseDirectBuild01` timed out after 120
-  seconds at the default 4 GiB gate, before compilation; current tests and Windows
-  compilation remain pending. Files and next checks: [WORKING-STATE](WORKING-STATE.md).
+- **Current AWE checkpoint:** main **d89e3d2** (runtime **6d0646b**), exact Shared
+  **e0379b3**, clean. The follow-up fixes nullable indices in the new parity tests.
+  Composed Levels now prepares ASE and sprites directly with Shared scene types.
+  Mesh/PNG/opacity recipes fix first-texture reuse while preserving equal-recipe
+  sharing. Sprites retain distinct image identities, billboards and complete
+  authored flipbook groups. Granny reads use the bounded, cancellable reader.
+  Eight ASE and four sprite cases are written but not yet run. The earlier
+  `LevelsAseDirectBuild01` at **fbd9b75** timed out at the default 4 GiB gate;
+  current compilation/tests and Windows payload remain pending. Free RAM remains
+  below admission, so no repeated build wait was started. Source claims released.
+  Files and next checks: [WORKING-STATE](WORKING-STATE.md).
 - **Previous AWE source now verified:** **58f91c7 / e0379b3** passes portable
   Release (26 warnings, zero errors), Windows Release (15 warnings, zero errors),
   and **136/136** source-dump, export-job, portrait and capture cases, no skips.
@@ -62,8 +66,6 @@ and locally checked. Never move another session's branch or submodule underneath
   unchanged. Two actual GLB readback cases and the rejection cases are updated.
   Current compilation/tests remain pending together with **20ef6db** (RAM1.09GiB).
   Source claims are released; BMT corpus acceptance remains pending.
-- **AWE work in progress:** direct composed sprite/flipbook preparation and bounded
-  Granny Levels reads, in the main application checkout. No Shared API change.
 - BMT source, index, branch and pin remain untouched. No push, backup, clone or
   Sample deletion. All M1–M6/TB1–TB6 and remaining application gates stay active.
 

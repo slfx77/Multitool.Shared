@@ -163,7 +163,7 @@ internal static class ModelGltfTransformChannels
                 foreach (var component in value)
                 {
                     token.ThrowIfCancellationRequested();
-                    values.Add(component);
+                    values.Add(JsonValue.Create(component));
                 }
                 row["staticValue"] = values;
             }

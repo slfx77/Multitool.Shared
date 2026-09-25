@@ -294,19 +294,136 @@ public sealed class ModelGltfGeometryTests
         Assert.Equal(ModelFidelityOutcome.Approximated, Row(result.Fidelity, "geometry/normals").Outcome);
     }
 
-    /// <summary>Source tangent handedness and nonunit vectors cannot silently receive guessed repairs.</summary>
+    /// <summary>Rounded and extreme finite tangent directions normalize without rewriting accepted lanes or source values.</summary>
+    /// <param name="x">The nonunit source direction's X component.</param>
+    /// <param name="y">The nonunit source direction's Y component.</param>
+    /// <param name="z">The nonunit source direction's Z component.</param>
+    [Theory]
+    [InlineData(0.70703125f, 0.70703125f, 0)]
+    [InlineData(2, 0, 0)]
+    [InlineData(float.MaxValue, float.MaxValue, 0)]
+    [InlineData(float.Epsilon, 0, 0)]
+    public void TangentNormalizationMeasuresDirectionAndPreservesSource(float x, float y, float z)
+    {
+        Vector4[] values = [new(x, y, z, -1), new(1.00002f, -0.0f, 0, 1), new(0, 1, 0, -1)];
+        var tangents = new SceneTangents(values);
+        var source = new ScenePrimitive("tangents", Vertices(), [2, 0, 1], tangents: tangents);
+
+        var result = ModelGltfGeometry.Apply(source, Target, 1, TestContext.Current.CancellationToken);
+
+        Assert.NotSame(tangents, result.Primitive.Tangents);
+        var lowered = result.Primitive.Tangents!.Values;
+        var normalized = new Vector3(lowered[0].X, lowered[0].Y, lowered[0].Z);
+        Assert.InRange(Math.Abs(normalized.LengthSquared() - 1), 0, 0.0001f);
+        Assert.Equal(values.Select(value => value.W), lowered.Select(value => value.W));
+        Assert.Equal(values[1], lowered[1]);
+        Assert.Equal(BitConverter.SingleToInt32Bits(values[1].Y), BitConverter.SingleToInt32Bits(lowered[1].Y));
+        Assert.Equal(values[2], lowered[2]);
+        Assert.Equal(values, tangents.Values);
+        Assert.Equal(source.Vertices, result.Primitive.Vertices);
+        Assert.Equal(source.Indices, result.Primitive.Indices);
+        var row = Row(result.Fidelity, "geometry/tangents");
+        Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
+        Assert.Equal("geometry.tangents-normalized", row.ReasonCode);
+        Assert.Equal("tangent direction", row.Bounds!.Domain);
+        Assert.Equal("degrees", row.Bounds.Unit);
+        Assert.Equal(0.1, row.Bounds.MaximumError);
+        Assert.True(row.Bounds.IsWithinLimit);
+        Assert.Equal(ModelGltfGeometry.Plan(source, Target, 1, TestContext.Current.CancellationToken), result.Fidelity);
+    }
+
+    /// <summary>Very small float32 direction changes remain measurable instead of rounding a normalized dot product to one.</summary>
+    [Fact]
+    public void NormalAndTangentDirectionBoundsRetainTinyNonzeroErrors()
+    {
+        var direction = new Vector3(3, 0.0001f, 0);
+        var source = new ScenePrimitive("small direction error", Vertices().Select(vertex => vertex with { Normal = direction }),
+            [0, 1, 2], tangents: new SceneTangents(Enumerable.Repeat(new Vector4(direction, -1), 3)));
+
+        var result = ModelGltfGeometry.Apply(source, Target, 1, TestContext.Current.CancellationToken);
+
+        Assert.InRange(Row(result.Fidelity, "geometry/normals").Bounds!.ObservedError!.Value, double.Epsilon, 0.0000001);
+        Assert.InRange(Row(result.Fidelity, "geometry/tangents").Bounds!.ObservedError!.Value, double.Epsilon, 0.0000001);
+        Assert.Equal(ModelGltfGeometry.Plan(source, Target, 1, TestContext.Current.CancellationToken), result.Fidelity);
+    }
+
+    /// <summary>Existing tangent tolerance remains an exact path, including morphs based on those unchanged components.</summary>
+    [Fact]
+    public void TangentsWithinExistingToleranceRemainExact()
+    {
+        var tangents = new SceneTangents(Enumerable.Repeat(new Vector4(1.00002f, -0.0f, 0, -1), 3));
+        var delta = new SceneMorphTarget("tangent", Enumerable.Repeat(Vector3.Zero, 3),
+            tangentDeltas: Enumerable.Repeat(Vector3.UnitY, 3));
+        var source = new ScenePrimitive("tolerance", Vertices(), [0, 1, 2], morphTargets: [delta], tangents: tangents);
+
+        var result = ModelGltfGeometry.Apply(source, Target, 1, TestContext.Current.CancellationToken);
+
+        Assert.Same(tangents, result.Primitive.Tangents);
+        Assert.Same(delta, result.Primitive.MorphTargets[0]);
+        var row = Row(result.Fidelity, "geometry/tangents");
+        Assert.Equal(ModelFidelityOutcome.Exact, row.Outcome);
+        Assert.Equal("geometry.tangents-preserved", row.ReasonCode);
+        Assert.Null(row.Bounds);
+        Assert.DoesNotContain(result.Fidelity, value => value.FeatureId == "geometry/morph-tangent-deformation");
+        Assert.Equal(ModelGltfGeometry.Plan(source, Target, 1, TestContext.Current.CancellationToken), result.Fidelity);
+    }
+
+    /// <summary>Base tangent repair retains every morph direction delta and reports its unbounded weighted deformation separately.</summary>
+    /// <param name="absolute">Whether the same morph also requires absolute position lowering.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TangentMorphLimitationRemainsExplicitAfterBaseNormalization(bool absolute)
+    {
+        var vertices = Vertices().Select(vertex => vertex with { Normal = 2 * Vector3.UnitZ }).ToArray();
+        Vector3[] positions = [Vector3.UnitX, Vector3.UnitY, Vector3.Zero];
+        Vector3[] normalDeltas = [Vector3.UnitX, Vector3.Zero, Vector3.UnitY];
+        Vector3[] tangentDeltas = [Vector3.UnitY, Vector3.UnitZ, Vector3.Zero];
+        var delta = new SceneMorphTarget("directions", absolute ? [] : positions, normalDeltas, tangentDeltas,
+            absolute ? positions : null);
+        var source = new ScenePrimitive("tangent morph", vertices, [0, 1, 2], morphTargets: [delta],
+            tangents: new SceneTangents(Enumerable.Repeat(new Vector4(2, 0, 0, -1), 3)));
+
+        var result = ModelGltfGeometry.Apply(source, Target, 1, TestContext.Current.CancellationToken);
+
+        var lowered = result.Primitive.MorphTargets[0];
+        Assert.Equal(normalDeltas, lowered.NormalDeltas);
+        Assert.Equal(tangentDeltas, lowered.TangentDeltas);
+        Assert.Equal(normalDeltas, delta.NormalDeltas);
+        Assert.Equal(tangentDeltas, delta.TangentDeltas);
+        Assert.Equal(positions, absolute ? delta.AbsolutePositions : delta.PositionDeltas);
+        var row = Row(result.Fidelity, "geometry/morph-tangent-deformation");
+        Assert.Equal(new SceneElementRef(SceneElementKind.MorphTarget, 7, 3, 0), row.Target);
+        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
+        Assert.Equal("geometry.normalized-base-tangent-morph-unbounded", row.ReasonCode);
+        Assert.Null(row.Bounds);
+        Assert.Equal(ModelFidelityOutcome.Degraded, Row(result.Fidelity, "geometry/morph-normal-deformation").Outcome);
+        Assert.Equal(ModelFidelityOutcome.Approximated, Row(result.Fidelity, "geometry/tangents").Outcome);
+        Assert.Equal(ModelGltfGeometry.Plan(source, Target, 1, TestContext.Current.CancellationToken), result.Fidelity);
+    }
+
+    /// <summary>Absent tangent directions and handedness cannot silently receive guessed repairs.</summary>
     /// <param name="x">The source tangent length along X.</param>
     /// <param name="w">The source handedness value.</param>
     [Theory]
-    [InlineData(2, 1)]
+    [InlineData(0, 1)]
+    [InlineData(float.NaN, 1)]
+    [InlineData(float.PositiveInfinity, 1)]
     [InlineData(1, 0)]
+    [InlineData(1, 0.999f)]
+    [InlineData(1, float.NaN)]
     public void UnsupportedTangentBasisIsNotInvented(float x, float w)
     {
         var source = new ScenePrimitive("tangent", Vertices(), [0, 1, 2],
             tangents: new SceneTangents(Enumerable.Repeat(new Vector4(x, 0, 0, w), 3)));
 
-        Assert.Equal(ModelFidelityOutcome.Degraded, Row(ModelGltfGeometry.Plan(source, Target, 1,
-            TestContext.Current.CancellationToken), "geometry/tangents").Outcome);
+        var plan = ModelGltfGeometry.PlanDetailed(source, Target, 1, TestContext.Current.CancellationToken);
+
+        Assert.False(plan.IsSupported);
+        var row = Row(plan.Fidelity, "geometry/tangents");
+        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
+        Assert.Equal("geometry.tangent-basis-unsupported", row.ReasonCode);
+        Assert.Null(row.Bounds);
         Assert.Throws<InvalidDataException>(() => ModelGltfGeometry.Apply(source, Target, 1,
             TestContext.Current.CancellationToken));
     }

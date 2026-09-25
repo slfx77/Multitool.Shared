@@ -76,6 +76,38 @@ public sealed class ModelGltfPrimitiveAdmissionTests
         Assert.Equal(indices, source.Indices);
     }
 
+    /// <summary>Rounded authored tangents are admitted with the same measured evidence and repaired domain used by composed application.</summary>
+    [Fact]
+    public void RoundedTangentsAreSupportedWithMatchingMeasuredEvidence()
+    {
+        var values = Enumerable.Repeat(new Vector4(0.70703125f, 0.70703125f, 0, -1), 3).ToArray();
+        var source = new ScenePrimitive("rounded tangents", Vertices(Vector3.UnitZ), [0, 1, 2],
+            tangents: new SceneTangents(values));
+        var target = new SceneElementRef(SceneElementKind.Primitive, 4, 2);
+        var token = TestContext.Current.CancellationToken;
+
+        var geometry = ModelGltfGeometry.PlanDetailed(source, target, 1, token);
+        var primitive = ModelGltfPrimitives.PlanDetailed(source, target, 1, token);
+        var applied = ModelGltfPrimitives.Apply(source, target, 1, token);
+
+        Assert.True(geometry.IsSupported);
+        Assert.True(primitive.IsSupported);
+        Assert.Null(geometry.Limitation);
+        Assert.Null(primitive.Limitation);
+        Assert.Equal(geometry.Fidelity, primitive.Fidelity);
+        Assert.Equal(primitive.Fidelity, applied.Fidelity);
+        var row = Assert.Single(primitive.Fidelity, value => value.Target == target && value.FeatureId == "geometry/tangents");
+        Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
+        Assert.Equal("geometry.tangents-normalized", row.ReasonCode);
+        Assert.True(row.Bounds!.IsWithinLimit);
+        Assert.All(applied.Primitive.Tangents!.Values, value =>
+        {
+            Assert.InRange(Math.Abs(new Vector3(value.X, value.Y, value.Z).LengthSquared() - 1), 0, 0.0001f);
+            Assert.Equal(-1, value.W);
+        });
+        Assert.Equal(values, source.Tangents!.Values);
+    }
+
     /// <summary>Unknown selected color interpretation blocks composed admission while valid geometry remains independently supported.</summary>
     [Fact]
     public void UnknownPrimaryColorCannotHideBehindSupportedGeometry()

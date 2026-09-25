@@ -229,15 +229,15 @@ public sealed class ScenePresentationTests
         Assert.Throws<NotSupportedException>(() => new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>Transform-animation and skinning are not silently bypassed when an effect changes their ancestry.</summary>
+    /// <summary>Basis-changing animation and skinning are not silently bypassed when an effect changes their ancestry.</summary>
     [Fact]
     public void AnimatedAndSkinnedEffectAncestryIsExplicitlyUnsupported()
     {
         var animated = Document([
             new SceneNode("parent", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), [1]),
             new SceneNode("card", Matrix4x4.Identity, meshIndex: 0, presentation: new(billboard: SceneBillboardMode.AxialY))], [0],
-            [new SceneAnimation("move", [], transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation,
-                [0, 1], [0, 0, 0, 1, 0, 0])])]);
+            [new SceneAnimation("scale", [], transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Scale,
+                [0, 1], [1, 1, 1, 2, 1, 1])])]);
         Assert.Throws<NotSupportedException>(() => new ScenePresentationWorkspace(animated, 0, TestContext.Current.CancellationToken));
         var skinned = new ModelDocument("fixture", "skin", [new SceneDefinition("scene", [0, 1])],
             [new SceneNode("joint", Matrix4x4.Identity), new SceneNode("skin", Matrix4x4.Identity,

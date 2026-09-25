@@ -7,8 +7,9 @@ namespace Slfx77.Multitool.Core.Models;
 /// <remarks>Two bounded matrix banks retain final node transforms and rigid world corrections;
 /// source pose buffers are never modified or copied. Serialize updates, pose sampling and reads.
 /// Failed/canceled updates preserve the previous publication. Local versions are not source leases
-/// or proof that a native frame was displayed. Skins affected by presentation, transform-animated
-/// billboard ancestry and nonorthogonal/reflected billboard bases are explicitly unsupported.</remarks>
+/// or proof that a native frame was displayed. Billboard translation uses the current sampled pivot.
+/// Skins affected by presentation, basis-changing billboard animation and nonorthogonal/reflected
+/// billboard bases are explicitly unsupported.</remarks>
 public sealed class ScenePresentationWorkspace
 {
     /// <summary>Default conservative bound for owned numeric arrays and constructor scratch: 64 MiB.</summary>
@@ -366,21 +367,34 @@ public sealed class ScenePresentationWorkspace
     /// <param name="token">Cancellation checked per clip, track and node.</param>
     private void ValidateEffects(CancellationToken token)
     {
-        var animated = new bool[Document.Nodes.Count];
+        var changesBasis = new bool[Document.Nodes.Count];
         var signedScale = new bool[Document.Nodes.Count];
         foreach (var clip in Document.Animations)
         {
             token.ThrowIfCancellationRequested();
-            foreach (var track in clip.TransformTracks) { token.ThrowIfCancellationRequested(); animated[track.NodeIndex] = true; }
-            foreach (var track in clip.MatrixTracks) { token.ThrowIfCancellationRequested(); animated[track.NodeIndex] = true; }
-            foreach (var basis in clip.TransformBases) { token.ThrowIfCancellationRequested(); animated[basis.NodeIndex] = true; }
+            foreach (var track in clip.TransformTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                changesBasis[track.NodeIndex] |= track.Property != SceneTransformProperty.Translation;
+            }
+            foreach (var track in clip.MatrixTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                changesBasis[track.NodeIndex] |= !SceneBillboardAnimationAdmission.PreservesBasis(
+                    track, Document.Nodes[track.NodeIndex].LocalTransform, token);
+            }
+            foreach (var basis in clip.TransformBases)
+            {
+                token.ThrowIfCancellationRequested();
+                changesBasis[basis.NodeIndex] |= !SceneBillboardAnimationAdmission.IsTranslation(basis.PostTransform);
+            }
         }
         foreach (var index in _order)
         {
             token.ThrowIfCancellationRequested();
             var node = Document.Nodes[index];
             var parent = _parents[index];
-            if (parent >= 0) animated[index] |= animated[parent];
+            if (parent >= 0) changesBasis[index] |= changesBasis[parent];
             signedScale[index] = parent >= 0 && signedScale[parent] || node.LocalTrs is { } trs &&
                 (trs.Scale.X < 0 || trs.Scale.Y < 0 || trs.Scale.Z < 0);
             _workingWorld[index] = parent < 0 ? node.LocalTransform : node.LocalTransform * _workingWorld[parent];
@@ -394,7 +408,7 @@ public sealed class ScenePresentationWorkspace
                 }
             if (node.Presentation?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane)
             {
-                if (animated[index]) throw new NotSupportedException($"Billboard node {index} has transform-animated ancestry.");
+                if (changesBasis[index]) throw new NotSupportedException($"Billboard node {index} has basis-changing or unsupported transform-animated ancestry.");
                 if (signedScale[index]) throw new NotSupportedException($"Billboard node {index} has explicitly signed scale ancestry.");
                 SceneBillboardFacing.Orientation(_workingWorld[index], index);
             }

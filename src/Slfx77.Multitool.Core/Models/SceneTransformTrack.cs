@@ -1,17 +1,22 @@
 namespace Slfx77.Multitool.Core.Models;
 
-/// <summary>An exact-node local transform channel with explicit key and tangent storage.</summary>
+/// <summary>An exact-node local transform channel retaining its driven state, static values and original keys or source curve.</summary>
 public sealed class SceneTransformTrack
 {
     /// <summary>Copies key times and component values without baking or changing interpolation.</summary>
     /// <param name="nodeIndex">The exact target node, including a specific placement.</param>
     /// <param name="property">The translation, rotation or scale component.</param>
-    /// <param name="times">Finite strictly increasing source seconds; negative times require an explicit clip or track clock.</param>
-    /// <param name="values">Key-major components; cubic keys contain incoming tangent, value, then outgoing tangent.</param>
+    /// <param name="times">Ordinary key seconds, or empty for source curves and non-keyed states; signed ordinary keys require an explicit clock.</param>
+    /// <param name="values">Ordinary key-major components, or empty for source curves and non-keyed states; cubic keys contain incoming tangent, value, then outgoing tangent.</param>
     /// <param name="interpolation">The exact supported interpolation policy.</param>
     /// <param name="clock">Optional source controller clock, composed after the containing clip clock.</param>
+    /// <param name="state">Whether this component uses its curve, holds a static value or does not drive the node.</param>
+    /// <param name="staticValue">The exact constant value or optional keyed fallback; null represents no authored static value.</param>
+    /// <param name="spline">The owned source B-spline payload, used only by a keyed BSpline track with empty key arrays.</param>
     public SceneTransformTrack(int nodeIndex, SceneTransformProperty property, IEnumerable<float> times,
-        IEnumerable<float> values, SceneInterpolation interpolation = SceneInterpolation.Linear, SceneAnimationClock? clock = null)
+        IEnumerable<float> values, SceneInterpolation interpolation = SceneInterpolation.Linear, SceneAnimationClock? clock = null,
+        SceneAnimationChannelState state = SceneAnimationChannelState.Keyed, IEnumerable<float>? staticValue = null,
+        SceneBSplineCurve? spline = null)
     {
         NodeIndex = nodeIndex;
         Property = property;
@@ -19,6 +24,9 @@ public sealed class SceneTransformTrack
         Values = SceneCollections.Copy(values);
         Interpolation = interpolation;
         Clock = clock;
+        State = state;
+        StaticValue = staticValue is null ? null : SceneCollections.Copy(staticValue);
+        Spline = spline;
     }
 
     /// <summary>Shares the owned immutable key buffers while retaining the component and interpolation declarations.</summary>
@@ -32,6 +40,9 @@ public sealed class SceneTransformTrack
         Values = source.Values;
         Interpolation = source.Interpolation;
         Clock = source.Clock;
+        State = source.State;
+        StaticValue = source.StaticValue;
+        Spline = source.Spline;
     }
 
     /// <summary>Retargets a component channel without copying its key times, values, or cubic tangents.</summary>
@@ -56,5 +67,11 @@ public sealed class SceneTransformTrack
     public SceneInterpolation Interpolation { get; }
     /// <summary>The optional controller clock applied after the containing clip clock, or directly when no clip clock exists.</summary>
     public SceneAnimationClock? Clock { get; }
+    /// <summary>The exact driven state; NotDriven contributes neither a sampled value nor layer weight.</summary>
+    public SceneAnimationChannelState State { get; }
+    /// <summary>The original constant or keyed fallback components; sampling a keyed curve never substitutes this fallback.</summary>
+    public IReadOnlyList<float>? StaticValue { get; }
+    /// <summary>Original B-spline controls and source interval, without expanded synthetic keys.</summary>
+    public SceneBSplineCurve? Spline { get; }
 
 }

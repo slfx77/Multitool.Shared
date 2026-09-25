@@ -41,10 +41,26 @@ including empty strings, CRLF and malformed UTF-16. Sampling does not dispatch
 game commands. Original encoded bytes remain the native-state responsibility;
 the exact dump preserves text code units without normalizing them.
 
+A subsequent source increment, with verification still pending, adds explicit
+`NotDriven`, `Constant` and `Keyed` transform channels. Keyed channels may retain
+an independent authored static fallback. Pose evaluation preserves the base
+component for NotDriven, applies constants without inventing source keys, and
+samples supported source curves. Composition shares the immutable fallback and
+curve buffers while rebasing exact node targets; the exact dump preserves all
+three states and their original payloads.
+
+`SceneBSplineCurve` retains open-uniform clamped degree-zero-through-three curves
+as either Float32 controls or signed Int16 controls with a shared channel bias and
+multiplier. Compact decoding follows `bias + (value / 32767f) * multiplier` without
+clamping or replacing the original controls. Sampling uses bounded scratch;
+rotation consumers normalize derived quaternion samples, not source controls.
+The existing BMT control-point admission bound is retained. This source support
+does not establish application producer adoption or interchange conversion.
+
 The Bethesda measurement basis is its
 `TestOutput/cut1b-prep-20260925/animation-vocabulary-needs.md` handoff, including the
 widened cut-1b census; its counts and scope remain attached to those receipts.
-The resulting direction for the next source-vocabulary work is:
+Its requirements guide the implemented source slice and remaining work:
 
 - Preserve quantized B-spline controls with their original signed 16-bit values,
   bias, multiplier and channel identity. Any dequantization or writer conversion
@@ -63,10 +79,19 @@ event-only clips have no invented GLB channel. Malformed UTF-16 blocks GLB expor
 explicitly, while the exact dump still retains its code units. Blender reports
 these new declarations as dropped alongside its existing animation limitation.
 
-Clock lowering for interchange writers, source curve forms and channel states,
-property targets, application readers, and corresponding native/writer fidelity
-remain open. Timing storage and clock sampling do not substitute for those
-implementations or their fixture checks.
+The current GLB source increment converts clock-free constants to explicit STEP
+output keys and retains original channel state, interpolation and static values
+in bounded metadata. NotDriven emits no playback channel; keyed fallbacks do not
+replace ordinary keys. Constant quaternion normalization applies only to derived
+output keys. B-spline tracks are explicitly refused until curve conversion is
+implemented; neither linear fallback nor synthetic sampled keys are substituted.
+These additions still require their focused build and acceptance checks.
+
+Application producers for the new channel/curve declarations, remaining source
+curve families, property targets, clock lowering and GLB B-spline conversion
+remain open, alongside corresponding native/writer fidelity. This increment does
+not complete G13; source storage and sampling do not substitute for application
+integration, export conversion or their fixture checks.
 
 ## Zero-normal GLB repair implementation
 

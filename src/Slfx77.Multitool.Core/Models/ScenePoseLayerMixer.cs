@@ -26,6 +26,8 @@ internal static class ScenePoseLayerMixer
             var clipSeconds = clip.Clock?.Map(layer.TimeSeconds) ?? layer.TimeSeconds;
             foreach (var track in clip.TransformTracks)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (track.State == SceneAnimationChannelState.NotDriven) continue;
                 var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
                 if ((state.LayerTargets[track.NodeIndex] & ScenePoseLayerValidation.TransformBasis) != 0)
                     SampleLayerTransform(document, state, track, trackSeconds, cancellationToken);
@@ -80,7 +82,7 @@ internal static class ScenePoseLayerMixer
         else
         {
             Span<float> vector = stackalloc float[3];
-            ScenePoseChannel.Sample(track.Times, track.Values, track.Interpolation, seconds, vector, cancellationToken);
+            ScenePoseChannel.SampleTransform(track, seconds, vector, cancellationToken);
             var value = new Vector3(vector[0], vector[1], vector[2]);
             components = track.Property == SceneTransformProperty.Translation
                 ? components with { Translation = value } : components with { Scale = value };
@@ -154,7 +156,7 @@ internal static class ScenePoseLayerMixer
             return;
         }
         Span<float> vector = stackalloc float[3];
-        ScenePoseChannel.Sample(track.Times, track.Values, track.Interpolation, seconds, vector, cancellationToken);
+        ScenePoseChannel.SampleTransform(track, seconds, vector, cancellationToken);
         var value = new Vector3(vector[0], vector[1], vector[2]);
         if (track.Property == SceneTransformProperty.Translation)
         {

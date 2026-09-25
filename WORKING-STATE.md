@@ -27,6 +27,16 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
+**In progress: G13 source channel states and B-splines.** Canonical Shared adds
+explicit NotDriven/Constant/Keyed transform channels, exact keyed static fallbacks,
+and original Float32/Int16 open-uniform clamped spline controls. The source curve
+sampler follows the owned Bethesda reference, with no copied NifTools parser or
+Granny relabeling. Root wires actual single/layer pose behavior and validation;
+composition/dump and constant-channel GLB lowering use the existing implementations.
+Spline interchange conversion, other source curves, application readers and full
+G13 acceptance remain outstanding. No BMT source/pin or Playback changes. The
+verified timing checkpoint below remains authoritative while this code is built.
+
 **Current source — verified G13 timing increment.** Canonical Shared
 **828611496b56a4abdda5735b814062aff057a20b** (implementation **41ddfba**)
 adds authored clip/controller clocks, rate provenance and ordered opaque events

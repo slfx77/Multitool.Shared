@@ -10,5 +10,8 @@ public enum SceneInterpolation
     Step,
 
     /// <summary>Uses authored incoming and outgoing Hermite tangents at every key.</summary>
-    CubicSpline
+    CubicSpline,
+
+    /// <summary>Uses an explicit open-uniform clamped B-spline payload, retaining floating-point or quantized controls.</summary>
+    BSpline
 }

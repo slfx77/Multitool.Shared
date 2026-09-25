@@ -30,6 +30,21 @@ and rate evidence remain null. Signed source times, zero-length intervals, dupli
 events and exact text survive without retiming, sorting or executing event commands.
 The same exact-string encoding above applies to event text and timing evidence.
 
+Transform tracks also retain `state` (`NotDriven`, `Constant` or `Keyed`), nullable
+`staticValue` and nullable `spline`. NotDriven and Constant have empty ordinary
+key arrays. A keyed static fallback remains separate from the original keys or
+source curve; dumping never substitutes it for either payload.
+
+An open-uniform clamped B-spline stores `degree` (zero through three),
+`componentCount`, `controlPointCount`, signed `startSeconds`/`stopSeconds`,
+`isQuantized`, `controlPoints`, `quantizedControlPoints`, `bias` and `multiplier`.
+Float32 controls retain their exact finite scalar values. Quantized controls are
+signed Int16 JSON numbers, including -32768; they are not replaced by dequantized
+floats. The inactive control list is empty, and bias/multiplier are null for the
+Float32 form. Both control lists use the existing bounded list serialization.
+This source-contract integration awaits its focused verification; it does not
+claim application reader coverage or GLB B-spline conversion.
+
 Diagnostic messages preserve their raw/resource kind, original text or resource
 key, and tagged immutable arguments. Numeric diagnostic arguments retain type and
 value; floating-point arguments also retain IEEE bits, including NaN payloads.

@@ -375,6 +375,7 @@ public sealed class ScenePresentationWorkspace
             foreach (var track in clip.TransformTracks)
             {
                 token.ThrowIfCancellationRequested();
+                if (track.State == SceneAnimationChannelState.NotDriven) continue;
                 changesBasis[track.NodeIndex] |= track.Property != SceneTransformProperty.Translation;
             }
             foreach (var track in clip.MatrixTracks)

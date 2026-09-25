@@ -252,11 +252,10 @@ internal static class ModelGltfLowering
         foreach (var animation in source.Animations)
         {
             token.ThrowIfCancellationRequested();
-            // Event-only clips remain source-indexed root metadata; an empty standard animation is not a carrier.
-            if (animation.MorphTracks.Count == 0 && animation.TransformTracks.Count == 0 && animation.Events.Count != 0)
-                continue;
+            // Source-only declarations remain root metadata; an empty standard animation is not a carrier.
+            if (!ModelGltfTransformChannels.HasPlayback(animation, token)) continue;
             yield return new SceneAnimation(animation.Name, animation.MorphTracks,
-                transformTracks: animation.TransformTracks, durationSeconds: animation.DurationSeconds);
+                transformTracks: ModelGltfTransformChannels.Lower(animation, token), durationSeconds: animation.DurationSeconds);
         }
     }
 }

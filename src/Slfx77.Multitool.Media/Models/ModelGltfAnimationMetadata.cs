@@ -25,6 +25,7 @@ internal static class ModelGltfAnimationMetadata
         for (var track = 0; track < clip.TransformTracks.Count; track++)
         {
             token.ThrowIfCancellationRequested();
+            foreach (var row in ModelGltfTransformChannels.Plan(clip.TransformTracks[track], index, track, limitations)) yield return row;
             if (clip.TransformTracks[track].Clock is not null)
                 yield return ClockRow(target, "animation/transform-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
         }
@@ -40,7 +41,7 @@ internal static class ModelGltfAnimationMetadata
             if (clip.MatrixTracks[track].Clock is not null)
                 yield return ClockRow(target, "animation/matrix-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
         }
-        if (clip.Timing is not null || clip.Events.Count != 0)
+        if (clip.Timing is not null || clip.Events.Count != 0 || ModelGltfTransformChannels.HasMetadata(clip, token))
         {
             if (!IsUnicodeText(clip.Name, token))
                 yield return InvalidTextRow(target, "animation/name", limitations);
@@ -121,6 +122,9 @@ internal static class ModelGltfAnimationMetadata
             {
                 token.ThrowIfCancellationRequested();
                 if (track.Clock is not null) throw UnsupportedTrackClock(index);
+                if (ModelGltfTransformChannels.HasMetadata(track) || track.Spline is not null || track.Interpolation == SceneInterpolation.BSpline)
+                    throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                        $"Animation {index} declares transform-channel states, fallback data or a B-spline requiring explicit model-writer admission and lowering."));
             }
             foreach (var track in clip.MorphTracks)
             {
@@ -149,8 +153,9 @@ internal static class ModelGltfAnimationMetadata
         foreach (var clip in source.Animations)
         {
             token.ThrowIfCancellationRequested();
-            if (clip.Timing is null && clip.Events.Count == 0) continue;
+            if (clip.Timing is null && clip.Events.Count == 0 && !ModelGltfTransformChannels.HasMetadata(clip, token)) continue;
             Add(ref bytes, 512);
+            Add(ref bytes, ModelGltfTransformChannels.Reservation(clip, token));
             Add(ref bytes, 4 + (long)clip.Name.Length * 6);
             RequireUnicodeText(clip.Name, token);
             if (clip.Timing is { } timing)
@@ -191,8 +196,8 @@ internal static class ModelGltfAnimationMetadata
         {
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[index];
-            int? outputAnimation = clip.TransformTracks.Count + clip.MorphTracks.Count > 0 ? outputIndex++ : null;
-            if (clip.Timing is null && clip.Events.Count == 0) continue;
+            int? outputAnimation = ModelGltfTransformChannels.HasPlayback(clip, token) ? outputIndex++ : null;
+            if (clip.Timing is null && clip.Events.Count == 0 && !ModelGltfTransformChannels.HasMetadata(clip, token)) continue;
             var row = new JsonObject
             {
                 ["sourceAnimation"] = index, ["outputAnimation"] = outputAnimation,
@@ -216,6 +221,8 @@ internal static class ModelGltfAnimationMetadata
                 }
                 row["events"] = events;
             }
+            if (ModelGltfTransformChannels.HasMetadata(clip, token))
+                row["transformTracks"] = ModelGltfTransformChannels.Create(clip, token);
             clips.Add(row);
         }
         return clips.Count == 0 ? null : new JsonObject { ["version"] = 1, ["clips"] = clips };

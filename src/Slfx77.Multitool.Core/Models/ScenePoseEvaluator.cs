@@ -353,13 +353,14 @@ public sealed class ScenePoseEvaluator
         foreach (var track in clip.TransformTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (track.State == SceneAnimationChannelState.NotDriven) continue;
             var components = state.Components[track.NodeIndex];
             var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
             if (track.Property == SceneTransformProperty.Rotation)
                 components = components with { Rotation = ScenePoseChannel.SampleRotation(track, trackSeconds, cancellationToken) };
             else
             {
-                ScenePoseChannel.Sample(track.Times, track.Values, track.Interpolation, trackSeconds, vector, cancellationToken);
+                ScenePoseChannel.SampleTransform(track, trackSeconds, vector, cancellationToken);
                 var value = new Vector3(vector[0], vector[1], vector[2]);
                 components = track.Property == SceneTransformProperty.Translation
                     ? components with { Translation = value } : components with { Scale = value };

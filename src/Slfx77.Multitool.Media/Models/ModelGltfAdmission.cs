@@ -149,24 +149,31 @@ internal static class ModelGltfAdmission
             token.ThrowIfCancellationRequested();
             var animation = source.Animations[index];
             foreach (var row in ModelGltfAnimationMetadata.Plan(animation, index, limitations, token)) yield return row;
-            var metadataOnly = animation.Clock is null && animation.Events.Count != 0 &&
-                animation.MatrixTracks.Count == 0 && animation.TransformBases.Count == 0 &&
-                animation.MorphTracks.Count + animation.TransformTracks.Count == 0;
-            var unsupported = animation.MatrixTracks.Count != 0 || animation.TransformBases.Count != 0 ||
-                animation.MorphTracks.Count + animation.TransformTracks.Count == 0 && !metadataOnly;
+            var declaredChannels = ModelGltfTransformChannels.HasMetadata(animation, token);
+            var playback = ModelGltfTransformChannels.HasPlayback(animation, token);
+            var metadataOnly = animation.Clock is null && (animation.Events.Count != 0 || declaredChannels) &&
+                animation.MatrixTracks.Count == 0 && animation.TransformBases.Count == 0 && !playback;
+            var unsupported = animation.MatrixTracks.Count != 0 || animation.TransformBases.Count != 0 || !playback && !metadataOnly;
             if (unsupported) limitations.Add("Matrix, affine-basis and presentation-only animation require their admitted GLB extension integration.");
             yield return new(new(SceneElementKind.Animation, index), "animation/channels",
-                unsupported ? ModelFidelityOutcome.Degraded : metadataOnly ? ModelFidelityOutcome.Metadata : ModelFidelityOutcome.Exact,
-                unsupported ? "animation.extension-unsupported" : metadataOnly ? "animation.metadata-only" : "animation.standard-channels",
+                unsupported ? ModelFidelityOutcome.Degraded : metadataOnly ? ModelFidelityOutcome.Metadata : declaredChannels ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact,
+                unsupported ? "animation.extension-unsupported" : metadataOnly ? "animation.metadata-only" : declaredChannels ? "animation.channels-lowered" : "animation.standard-channels",
                 unsupported ? "Matrix/basis/presentation channels are retained in the source but cannot be published by this writer yet; no keys are dropped or converted to guessed TRS."
-                    : metadataOnly ? "The event-only source clip is retained by original index, name and optional duration in root metadata; no standard animation channel is invented."
+                    : metadataOnly ? "The nonplaying source clip is retained by original index, name and optional duration in root metadata; no standard animation channel is invented."
+                    : declaredChannels ? "Ordinary keyed channels retain their source keys; constants become duration-preserving STEP keys and NotDriven channels are omitted. Explicit states and fallback values remain in original-track metadata."
                     : "Original morph and TRS keys, interpolation, cubic tangents and exact target node indices are retained.");
             if (animation.DurationSeconds is { } duration)
             {
                 if (metadataOnly)
                 {
                     yield return new(new(SceneElementKind.Animation, index), "animation/duration", ModelFidelityOutcome.Metadata,
-                        "animation.duration-metadata", "The event-only clip's authored duration is retained without creating playback channels or end keys.");
+                        "animation.duration-metadata", "The nonplaying clip's authored duration is retained as metadata without inventing playback channels.");
+                    continue;
+                }
+                if (declaredChannels && !ModelGltfTransformChannels.HasKeyedPlayback(animation, token))
+                {
+                    yield return new(new(SceneElementKind.Animation, index), "animation/duration", ModelFidelityOutcome.Converted,
+                        "animation.constant-duration", "A positive authored duration becomes a derived final constant STEP key, preserving the standard output interval while source state and values remain metadata.");
                     continue;
                 }
                 var end = LastKey(animation, token);

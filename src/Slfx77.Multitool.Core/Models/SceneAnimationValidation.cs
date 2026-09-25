@@ -39,17 +39,18 @@ internal static class SceneAnimationValidation
                     animation.Clock is not null || track.Clock is not null, cancellationToken);
             }
             var components = new HashSet<(int Node, SceneTransformProperty Property)>();
+            var drivenNodes = new HashSet<int>();
             foreach (var track in animation.TransformTracks)
             {
                 RequireIndex(track.NodeIndex, document.Nodes.Count, "transform animation node");
                 if (!Enum.IsDefined(track.Property)) Fail("Unknown transform animation component.");
                 if (!components.Add((track.NodeIndex, track.Property))) Fail("A clip cannot repeat a node's transform component.");
+                SceneTransformChannelValidation.Validate(track, animation.Clock is not null || track.Clock is not null,
+                    cancellationToken);
+                if (track.State == SceneAnimationChannelState.NotDriven) continue;
                 if (document.Nodes[track.NodeIndex].LocalTrs is null)
                     Fail("Transform channels require explicit authored base components; matrix decomposition is not implicit.");
-                var stride = track.Property == SceneTransformProperty.Rotation ? 4 : 3;
-                ValidateValues(track.Times, track.Values, stride, track.Interpolation,
-                    animation.Clock is not null || track.Clock is not null, cancellationToken);
-                if (track.Property == SceneTransformProperty.Rotation) ValidateRotations(track, cancellationToken);
+                drivenNodes.Add(track.NodeIndex);
             }
             var matrixNodes = new HashSet<int>();
             foreach (var track in animation.MatrixTracks)
@@ -58,7 +59,7 @@ internal static class SceneAnimationValidation
                 if (!matrixNodes.Add(track.NodeIndex)) Fail("A clip cannot repeat a node's matrix channel.");
                 ValidateMatrixTrack(track, animation.Clock is not null || track.Clock is not null, cancellationToken);
             }
-            foreach (var (node, _) in components)
+            foreach (var node in drivenNodes)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (matrixNodes.Contains(node)) Fail("A clip cannot drive both a full matrix and a transform component on one node.");
@@ -130,10 +131,11 @@ internal static class SceneAnimationValidation
     /// <param name="interpolation">The explicit interpolation policy.</param>
     /// <param name="allowSignedTimes">Whether an explicit clock preserves signed authored key times.</param>
     /// <param name="cancellationToken">Cancellation checked while validating values.</param>
-    private static void ValidateValues(IReadOnlyList<float> times, IReadOnlyList<float> values, int stride,
+    internal static void ValidateValues(IReadOnlyList<float> times, IReadOnlyList<float> values, int stride,
         SceneInterpolation interpolation, bool allowSignedTimes, CancellationToken cancellationToken)
     {
-        if (!Enum.IsDefined(interpolation)) Fail("Unsupported animation interpolation.");
+        if (interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline))
+            Fail("Ordinary key arrays require linear, step or cubic-spline interpolation; source curves require their explicit payload.");
         var cubic = interpolation == SceneInterpolation.CubicSpline;
         ValidateTimes(times, cubic, allowSignedTimes, cancellationToken);
         var parts = cubic ? 3 : 1;
@@ -166,7 +168,7 @@ internal static class SceneAnimationValidation
     /// <summary>Checks quaternion values while retaining unrestricted finite cubic tangent vectors.</summary>
     /// <param name="track">A structurally validated rotation channel.</param>
     /// <param name="cancellationToken">Cancellation checked for each key.</param>
-    private static void ValidateRotations(SceneTransformTrack track, CancellationToken cancellationToken)
+    internal static void ValidateRotations(SceneTransformTrack track, CancellationToken cancellationToken)
     {
         var cubic = track.Interpolation == SceneInterpolation.CubicSpline;
         for (var key = 0; key < track.Times.Count; key++)

@@ -29,6 +29,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
         typeof(ModelDumpQuaternionJsonConverter),
         typeof(ModelDumpMatrix4x4JsonConverter),
         typeof(ModelDumpListJsonConverter<int>),
+        typeof(ModelDumpListJsonConverter<short>),
         typeof(ModelDumpListJsonConverter<float>),
         typeof(ModelDumpListJsonConverter<Vector2>),
         typeof(ModelDumpListJsonConverter<Vector3>),
@@ -74,6 +75,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(Quaternion))]
 [JsonSerializable(typeof(Matrix4x4))]
 [JsonSerializable(typeof(int))]
+[JsonSerializable(typeof(short))]
 [JsonSerializable(typeof(float))]
 [JsonSerializable(typeof(SceneDefinition))]
 [JsonSerializable(typeof(SceneNode))]
@@ -96,6 +98,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(SceneAttributeStream))]
 [JsonSerializable(typeof(SceneMorphTrack))]
 [JsonSerializable(typeof(SceneTransformTrack))]
+[JsonSerializable(typeof(SceneBSplineCurve))]
 [JsonSerializable(typeof(SceneMatrixTrack))]
 [JsonSerializable(typeof(SceneTransformBasis))]
 [JsonSerializable(typeof(SceneTextureLayer))]
@@ -103,6 +106,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(SceneTextureMip))]
 [JsonSerializable(typeof(SceneImageDisplayTransform))]
 [JsonSerializable(typeof(IReadOnlyList<int>))]
+[JsonSerializable(typeof(IReadOnlyList<short>))]
 [JsonSerializable(typeof(IReadOnlyList<float>))]
 [JsonSerializable(typeof(IReadOnlyList<Vector2>))]
 [JsonSerializable(typeof(IReadOnlyList<Vector3>))]

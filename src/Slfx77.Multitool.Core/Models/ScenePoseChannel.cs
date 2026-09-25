@@ -15,6 +15,8 @@ internal static class ScenePoseChannel
     internal static void Sample(IReadOnlyList<float> times, IReadOnlyList<float> values,
         SceneInterpolation interpolation, float seconds, Span<float> destination, CancellationToken cancellationToken)
     {
+        if (interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline))
+            throw new NotSupportedException("Source-curve interpolation requires its explicit payload sampler.");
         var upper = UpperBound(times, seconds);
         var cubic = interpolation == SceneInterpolation.CubicSpline;
         var width = destination.Length;
@@ -53,7 +55,26 @@ internal static class ScenePoseChannel
         }
     }
 
-    /// <summary>Uses shortest-path spherical linear interpolation, or normalizes the sampled cubic result only.</summary>
+    /// <summary>Samples a driven source component without promoting a constant to keys or replacing a keyed curve with its fallback.</summary>
+    /// <param name="track">The validated exact-width constant or keyed transform component.</param>
+    /// <param name="seconds">Signed source time after explicit clocks.</param>
+    /// <param name="destination">The complete vector in unpublished storage.</param>
+    /// <param name="cancellationToken">Cancels source sampling before writing output.</param>
+    internal static void SampleTransform(SceneTransformTrack track, float seconds, Span<float> destination,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (track.State == SceneAnimationChannelState.NotDriven)
+            throw new InvalidOperationException("An undriven channel does not supply a sample.");
+        if (track.State == SceneAnimationChannelState.Constant)
+        {
+            for (var index = 0; index < destination.Length; index++) destination[index] = track.StaticValue![index];
+        }
+        else if (track.Spline is { } spline) spline.Sample(seconds, destination, cancellationToken);
+        else Sample(track.Times, track.Values, track.Interpolation, seconds, destination, cancellationToken);
+    }
+
+    /// <summary>Uses shortest-path spherical linear interpolation for ordinary linear keys and normalizes other sampled source components.</summary>
     /// <param name="track">A validated four-component rotation channel.</param>
     /// <param name="seconds">Finite absolute sample time.</param>
     /// <param name="cancellationToken">Cancellation observed while sampling.</param>
@@ -63,7 +84,8 @@ internal static class ScenePoseChannel
     {
         var upper = UpperBound(track.Times, seconds);
         Quaternion result;
-        if (track.Interpolation == SceneInterpolation.Linear && upper > 0 && upper < track.Times.Count)
+        if (track.State == SceneAnimationChannelState.Keyed && track.Interpolation == SceneInterpolation.Linear &&
+            upper > 0 && upper < track.Times.Count)
         {
             var lower = upper - 1;
             var amount = (float)(((double)seconds - track.Times[lower]) / ((double)track.Times[upper] - track.Times[lower]));
@@ -72,7 +94,7 @@ internal static class ScenePoseChannel
         else
         {
             Span<float> vector = stackalloc float[4];
-            Sample(track.Times, track.Values, track.Interpolation, seconds, vector, cancellationToken);
+            SampleTransform(track, seconds, vector, cancellationToken);
             result = new Quaternion(vector[0], vector[1], vector[2], vector[3]);
         }
         var length = Math.Sqrt((double)result.X * result.X + (double)result.Y * result.Y +

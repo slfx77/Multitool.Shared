@@ -1,0 +1,174 @@
+// SPDX-License-Identifier: 0BSD
+using System.Globalization;
+using System.Text.Json.Nodes;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Lowers explicit transform-channel states and accounts for source declarations that ordinary glTF omits.</summary>
+internal static class ModelGltfTransformChannels
+{
+    /// <summary>Identifies channel state or static-value declarations requiring the source-indexed metadata carrier.</summary>
+    /// <param name="track">The original source channel.</param>
+    /// <returns>Whether its explicit state or static data differs from the legacy keyed contract.</returns>
+    internal static bool HasMetadata(SceneTransformTrack track) =>
+        track.State != SceneAnimationChannelState.Keyed || track.StaticValue is not null;
+
+    /// <summary>Identifies clips with source channel declarations to preserve independently of playable output.</summary>
+    /// <param name="clip">The source clip with original transform-track order.</param>
+    /// <param name="token">Cancels channel traversal.</param>
+    /// <returns>Whether any track requires metadata.</returns>
+    internal static bool HasMetadata(SceneAnimation clip, CancellationToken token)
+    {
+        foreach (var track in clip.TransformTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (HasMetadata(track)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Reports whether lowering retains at least one ordinary morph or transform channel.</summary>
+    /// <param name="clip">The source clip before state lowering.</param>
+    /// <param name="token">Cancels channel traversal.</param>
+    /// <returns>True for morphs or driven transform state; curve support is admitted separately.</returns>
+    internal static bool HasPlayback(SceneAnimation clip, CancellationToken token)
+    {
+        if (clip.MorphTracks.Count != 0) return true;
+        foreach (var track in clip.TransformTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.State != SceneAnimationChannelState.NotDriven) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Distinguishes actual keyed timelines from constant-only clips with derived duration-preserving keys.</summary>
+    /// <param name="clip">The original source clip.</param>
+    /// <param name="token">Cancels channel traversal.</param>
+    /// <returns>Whether morph or keyed transform data defines a timeline.</returns>
+    internal static bool HasKeyedPlayback(SceneAnimation clip, CancellationToken token)
+    {
+        if (clip.MorphTracks.Count != 0) return true;
+        foreach (var track in clip.TransformTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.State == SceneAnimationChannelState.Keyed) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Reports exact original track identities and refuses unsupported curve conversion before output allocation.</summary>
+    /// <param name="track">The structurally validated source transform channel.</param>
+    /// <param name="clipIndex">Its original clip index.</param>
+    /// <param name="trackIndex">Its original transform-track ordinal.</param>
+    /// <param name="limitations">Receives unsupported source-curve reasons.</param>
+    internal static IEnumerable<ModelFidelityRow> Plan(SceneTransformTrack track, int clipIndex, int trackIndex,
+        List<string> limitations)
+    {
+        var target = new SceneElementRef(SceneElementKind.Animation, clipIndex);
+        var prefix = "animation/transform-tracks/" + trackIndex.ToString(CultureInfo.InvariantCulture);
+        if (track.State == SceneAnimationChannelState.NotDriven)
+            yield return new(target, prefix + "/state", ModelFidelityOutcome.Metadata, "animation.not-driven-metadata",
+                "The explicit NotDriven state, original interpolation and target/property remain in root metadata. No playback channel is emitted, so the authored base component remains active.");
+        else if (track.State == SceneAnimationChannelState.Constant)
+            yield return new(target, prefix + "/state", ModelFidelityOutcome.Converted, "animation.constant-channel",
+                "The exact static component becomes STEP keys at zero and a positive authored clip duration, or one key at zero when no positive duration exists. Constant rotations are normalized in the derived keys only. Original Constant state, interpolation and static values remain in metadata; these are derived output keys, not source keys.");
+        if (track.State == SceneAnimationChannelState.Keyed && track.StaticValue is not null)
+            yield return new(target, prefix + "/fallback", ModelFidelityOutcome.Metadata, "animation.fallback-metadata",
+                "The exact authored keyed fallback is retained in root metadata. Ordinary GLB playback retains the original keys and endpoint holds without substituting that fallback.");
+        if (track.Spline is not null || track.State == SceneAnimationChannelState.Keyed && track.Interpolation == SceneInterpolation.BSpline)
+        {
+            const string reason = "Source B-spline controls require exact GLB curve conversion before export; no linear fallback or invented sample keys are emitted.";
+            limitations.Add(reason);
+            yield return new(target, prefix + "/spline", ModelFidelityOutcome.Degraded, "animation.bspline-unsupported", reason);
+        }
+    }
+
+    /// <summary>Emits only admitted playback channels, preserving old payloads when no new declaration requires stripping.</summary>
+    /// <param name="clip">The clock-free source clip admitted by the model writer.</param>
+    /// <param name="token">Cancels per-channel work.</param>
+    /// <returns>Constant keys, untouched ordinary keys, and no channel for explicit NotDriven state.</returns>
+    internal static IEnumerable<SceneTransformTrack> Lower(SceneAnimation clip, CancellationToken token)
+    {
+        foreach (var track in clip.TransformTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Clock is not null || track.Spline is not null || track.State == SceneAnimationChannelState.Keyed && track.Interpolation == SceneInterpolation.BSpline)
+                throw new NotSupportedException("Declared transform clocks and B-splines require explicit GLB timeline lowering.");
+            if (track.State == SceneAnimationChannelState.NotDriven) continue;
+            if (track.State == SceneAnimationChannelState.Constant)
+            {
+                var value = track.StaticValue!;
+                var times = clip.DurationSeconds is > 0 ? new[] { 0f, clip.DurationSeconds.Value } : [0f];
+                var values = new float[value.Count * times.Length];
+                var divisor = 1d;
+                if (track.Property == SceneTransformProperty.Rotation)
+                {
+                    double squared = 0;
+                    foreach (var component in value) squared += (double)component * component;
+                    divisor = Math.Sqrt(squared);
+                }
+                for (var key = 0; key < times.Length; key++)
+                    for (var component = 0; component < value.Count; component++)
+                        values[key * value.Count + component] = (float)(value[component] / divisor);
+                yield return new(track.NodeIndex, track.Property, times, values, SceneInterpolation.Step);
+            }
+            else if (track.StaticValue is not null)
+                yield return new(track.NodeIndex, track.Property, track.Times, track.Values, track.Interpolation);
+            else yield return track;
+        }
+    }
+
+    /// <summary>Reserves an upper bound for each retained declaration before its JSON tree is allocated.</summary>
+    /// <param name="clip">The source clip with validated three- or four-component static values.</param>
+    /// <param name="token">Cancels channel traversal.</param>
+    /// <returns>The conservative UTF-8 byte extent of all retained transform rows.</returns>
+    /// <exception cref="NotSupportedException">The rows exceed the shared four MiB metadata limit.</exception>
+    internal static long Reservation(SceneAnimation clip, CancellationToken token)
+    {
+        long bytes = 0;
+        foreach (var track in clip.TransformTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (HasMetadata(track)) bytes += 512 + (long)(track.StaticValue?.Count ?? 0) * 32;
+            if (bytes > ModelGltfCarriers.MaximumMetadataBytes)
+                throw new NotSupportedException("The GLB transform-channel metadata exceeds the four MiB carrier budget.");
+        }
+        return bytes;
+    }
+
+    /// <summary>Retains explicit source state, interpolation, target and static values without fabricating source keys.</summary>
+    /// <param name="clip">The original clip, whose channel indices precede omission or conversion.</param>
+    /// <param name="token">Cancels per-channel and component traversal.</param>
+    /// <returns>Only declared state/fallback rows, in original transform-track order.</returns>
+    internal static JsonArray Create(SceneAnimation clip, CancellationToken token)
+    {
+        var result = new JsonArray();
+        for (var index = 0; index < clip.TransformTracks.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var track = clip.TransformTracks[index];
+            if (!HasMetadata(track)) continue;
+            var row = new JsonObject
+            {
+                ["sourceTrack"] = index, ["sourceNode"] = track.NodeIndex,
+                ["property"] = track.Property.ToString(), ["state"] = track.State.ToString(),
+                ["interpolation"] = track.Interpolation.ToString()
+            };
+            if (track.StaticValue is { } value)
+            {
+                var values = new JsonArray();
+                foreach (var component in value)
+                {
+                    token.ThrowIfCancellationRequested();
+                    values.Add(component);
+                }
+                row["staticValue"] = values;
+            }
+            result.Add(row);
+        }
+        return result;
+    }
+}

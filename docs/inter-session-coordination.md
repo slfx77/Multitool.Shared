@@ -74,6 +74,15 @@ update` headings and the backtick-delimited role names in the checkpoint table;
 these identify ownership even when a session edits the file directly. Dates in
 the headings may change. Blank-line and line-ending changes do not notify anyone.
 
+Each attempted delivery resolves the executable again. PATH has precedence. On
+Windows, missing or unlaunchable candidates fall back to per-user VS Code
+`openai.chatgpt-*/bin/windows-x86_64/codex.exe` installations, then VS Code
+Insiders, then `%LOCALAPPDATA%/OpenAI/Codex/bin/*/codex.exe`. Each installation
+family is tried newest binary first. This does not rely on the watcher's inherited
+versioned PATH surviving a Codex update. A launched command's nonzero exit or
+timeout uses the normal relay retry policy; it does not immediately send the same
+message through another installation.
+
 Shared text outside those sections has no identifiable author when edited
 directly, so it is relevant to both roles. Use the publication command below for these
 edits to avoid notifying the author. Only explicitly registered Codex recipients
@@ -148,10 +157,16 @@ as a Windows service, scheduled task or startup entry. Run `start` again after
 restarting Windows; registration survives in the local state directory.
 
 A running process does not prove delivery is working. Check recipient errors in
-`status`. If an older watcher cannot find `codex` after an IDE extension update,
-run `stop`, then `start` from the current IDE terminal where `codex` is available.
-This refreshes the process environment and preserves registrations and pending
-notifications. Verify that the retry is queued and its error clears.
+`status`. Publishing the recipient's own update acknowledges the document but
+retains its last queue error and attempt time: reading the file does not establish
+that delivery works again. A later successful queue delivery clears the error.
+The deliberate `set-delivery --delivery external` command remains an exception:
+it clears obsolete Codex queue errors when disabling that transport. A historical
+error with no pending content does not cause a self-notification or extra retry.
+Older watchers without runtime executable discovery can still require `stop`,
+then `start` from the current IDE terminal after an update. This preserves
+registrations and pending notifications. Verify that a real pending retry is
+queued and its error clears; queue acceptance does not establish consumption.
 An already-running watcher holds its loaded Python implementation. After updating
 the relay code, gracefully `stop` it before changing delivery modes, then `start`
 and inspect `status`. A mode change itself does not require restarting a watcher

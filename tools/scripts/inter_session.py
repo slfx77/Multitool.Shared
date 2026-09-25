@@ -288,7 +288,8 @@ class Relay:
                         temporary.unlink(missing_ok=True)
             recipient = data["recipients"][role]
             recipient.update(hash=hashes[role], document_hash=digest, acknowledged_at=self.clock())
-            recipient.pop("error", None)
+            # Reading and publishing acknowledges content, not a repaired queue transport.
+            # Retain the last delivery failure until an actual queue attempt succeeds.
             recipient.pop("retry_at", None)
             if data.get("observed_hash") != digest:
                 data.update(observed_hash=digest, observed_at=self.clock())
@@ -358,16 +359,79 @@ class Relay:
             return data
 
 
-def queue_message(thread, message):
-    """Use only the installed supported CLI, without shell expansion or session database access."""
+def _recent_executables(directory, pattern):
+    """List existing binaries in one known installation layout, newest first without recursive search.
+
+    Updating applications may remove directories between enumeration and metadata reads.
+    An unavailable candidate or installation root must not hide later fallback locations.
+    Equal modification times use the absolute path for deterministic ordering.
+    """
+    candidates = []
+    try:
+        for executable in directory.glob(pattern):
+            try:
+                if executable.is_file():
+                    candidates.append((executable.stat().st_mtime_ns, str(executable.absolute())))
+            except OSError:
+                continue
+    except OSError:
+        pass
+    return [path for _, path in sorted(candidates, key=lambda item: (-item[0], item[1].casefold()))]
+
+
+def codex_executables():
+    """Resolve PATH and known per-user Windows installs anew for every delivery attempt.
+
+    PATH retains precedence. A long-lived watcher may inherit a removed versioned
+    PATH directory after an update, so Windows falls back to the VS Code extension,
+    its Insiders equivalent, then the desktop application's versioned bin directory.
+    No session database, registry entry, network source or executable cache is used.
+    """
+    seen = set()
     executable = shutil.which("codex")
-    if not executable:
-        raise RuntimeError("codex executable was not found on PATH")
-    result = subprocess.run([executable, "queue", "--thread", thread, "--message", message],
-                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20, cwd=ROOT,
-                            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
-    if result.returncode:
-        raise RuntimeError(result.stderr.strip()[:300] or f"codex queue exited {result.returncode}")
+    if executable:
+        path = str(Path(executable).absolute())
+        seen.add(path.casefold() if sys.platform == "win32" else path)
+        yield path
+    if sys.platform != "win32":
+        return
+    home = Path.home()
+    locations = [(home / editor / "extensions", "openai.chatgpt-*/bin/windows-x86_64/codex.exe")
+                 for editor in (".vscode", ".vscode-insiders")]
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        locations.append((Path(local_app_data) / "OpenAI" / "Codex" / "bin", "*/codex.exe"))
+    for directory, pattern in locations:
+        for path in _recent_executables(directory, pattern):
+            identity = path.casefold()
+            if identity not in seen:
+                seen.add(identity)
+                yield path
+
+
+def queue_message(thread, message):
+    """Use an installed CLI, falling back only when process launch fails before queue acceptance.
+
+    A nonzero queue result or timeout is not retried through another installation:
+    the process ran, and another queue attempt could duplicate the notification.
+    Normal relay retry policy remains responsible for those failures.
+    """
+    launch_error = None
+    for executable in codex_executables():
+        try:
+            result = subprocess.run([executable, "queue", "--thread", thread, "--message", message],
+                                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20, cwd=ROOT,
+                                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+        except OSError as error:
+            launch_error = error
+            continue
+        if result.returncode:
+            raise RuntimeError(result.stderr.strip()[:300] or f"codex queue exited {result.returncode}")
+        return
+    description = "codex executable was not found on PATH or in known installed locations"
+    if launch_error is not None:
+        description = "No discovered codex executable could be launched: " + str(launch_error)[:200]
+    raise RuntimeError(description) from launch_error
 
 
 def running(state_dir):

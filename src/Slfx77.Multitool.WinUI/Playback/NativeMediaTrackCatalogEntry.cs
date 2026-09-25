@@ -31,6 +31,10 @@ internal static class NativeMediaTrackCatalogEntry
         var status = (int)track.SupportInfo.DecoderStatus;
         var encoding = track.GetEncodingProperties();
         var entry = Create(id, DecodedMediaKind.Video, index, track.Id, track.Label, track.Language, encoding?.Subtype, status);
+        var profileReason = NativeVideoProfilePolicy.GetUnsupportedReason(
+            encoding?.Subtype, encoding?.Width ?? 0, encoding?.Height ?? 0);
+        if (entry.IsSupported && profileReason is not null)
+            entry = entry with { IsSupported = false, UnsupportedReason = profileReason };
         return (entry with { Video = VideoFormat(encoding) }, status);
     }
 

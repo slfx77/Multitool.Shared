@@ -6,19 +6,39 @@ namespace Slfx77.Multitool.WinUI.Playback;
 public sealed class NativeMediaUnsupportedException : NotSupportedException
 {
     /// <summary>Captures the structured native failure without dropping the original error or its HRESULT.</summary>
-    private NativeMediaUnsupportedException(int nativeErrorCode, Exception? nativeError, string message)
+    /// <param name="nativeErrorCode">The reported native error code, or zero for a profile-only refusal.</param>
+    /// <param name="nativeError">The unchanged original native error, when present.</param>
+    /// <param name="message">The diagnostic retained for presentation.</param>
+    /// <param name="profileConstraint">An explicit profile refusal, separate from any native error.</param>
+    private NativeMediaUnsupportedException(int nativeErrorCode, Exception? nativeError, string message,
+        string? profileConstraint = null)
         : base(message, nativeError)
     {
         NativeErrorCode = nativeErrorCode;
         ExtendedErrorCode = nativeError?.HResult;
+        ProfileConstraint = profileConstraint;
     }
 
     /// <summary>Gets the numeric Windows MediaPlayerError, independent of localized text.</summary>
     public int NativeErrorCode { get; }
     /// <summary>Gets the underlying Media Foundation HRESULT, or null when absent.</summary>
     public int? ExtendedErrorCode { get; }
+    /// <summary>Gets a separately established Windows decoder profile constraint, or null for native failures.</summary>
+    public string? ProfileConstraint { get; }
     /// <summary>Whether Windows explicitly reported MF_E_TOPO_CODEC_NOT_FOUND.</summary>
     public bool IsMissingCodec => ExtendedErrorCode == unchecked((int)0xC00D5212);
+
+    /// <summary>Records an explicit decoder profile constraint without inventing a native status, error or missing codec.</summary>
+    /// <param name="profileConstraint">The exact established profile refusal retained independently of native errors.</param>
+    /// <param name="message">The diagnostic identifying the selected track and its constraint.</param>
+    /// <returns>An unsupported admission carrying native error code zero and no extended error.</returns>
+    /// <exception cref="ArgumentException">The explicit profile constraint is empty or whitespace.</exception>
+    /// <remarks>The caller must preserve any original opening failure before applying this metadata-only refusal.</remarks>
+    public static NativeMediaUnsupportedException FromProfileConstraint(string profileConstraint, string message)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(profileConstraint);
+        return new NativeMediaUnsupportedException(0, null, message, profileConstraint);
+    }
 
     /// <summary>Classifies unsupported admission while leaving ordinary decode and operational failures unchanged.</summary>
     /// <param name="nativeErrorCode">Numeric MediaPlayerError; SourceNotSupported is 4.</param>

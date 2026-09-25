@@ -47,8 +47,10 @@ public sealed class NativeMediaTrackSupport : IDisposable
     /// <summary>Checks native opening results immediately and enables observation of later selection or track failures.</summary>
     /// <remarks>On the first call only, an unselected kind with exclusively unsupported detected tracks fails admission.
     /// Later minus-one selections are intentional deselection and do not trigger fallback. A supported or degraded
-    /// alternative prevents the initial inference. MediaSourceStatus.Unknown never proves decoder unavailability.</remarks>
-    /// <exception cref="NativeMediaUnsupportedException">A selected track, or every initially unselected track of a kind, has explicit unsupported status.</exception>
+    /// alternative within the documented decoder profile prevents the initial inference. Unknown native status alone
+    /// never proves decoder unavailability; a separately established profile constraint retains its own evidence.</remarks>
+    /// <exception cref="NativeMediaUnsupportedException">A selected track, or every initially unselected track of a kind,
+    /// has explicit unsupported status or falls outside an established native decoder profile.</exception>
     /// <exception cref="ObjectDisposedException">The observer has retired.</exception>
     public void Activate()
     {
@@ -124,7 +126,10 @@ public sealed class NativeMediaTrackSupport : IDisposable
         {
             var track = _item.VideoTracks[index];
             _video.TryGetValue(track, out var error);
-            video[index] = new NativeMediaTrackSupportState((int)track.SupportInfo.DecoderStatus, error);
+            var encoding = track.GetEncodingProperties();
+            var profileReason = NativeVideoProfilePolicy.GetUnsupportedReason(
+                encoding?.Subtype, encoding?.Width ?? 0, encoding?.Height ?? 0);
+            video[index] = new NativeMediaTrackSupportState((int)track.SupportInfo.DecoderStatus, error, profileReason);
         }
         return NativeMediaTrackSupportPolicy.Inspect(video, _item.VideoTracks.SelectedIndex, initialAdmission, "video");
     }

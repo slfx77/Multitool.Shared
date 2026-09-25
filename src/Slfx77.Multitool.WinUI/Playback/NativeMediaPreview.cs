@@ -312,6 +312,14 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         }
     }
 
+    /// <summary>Detaches only the retired player, preserving any replacement adopted while its requests drained.</summary>
+    /// <param name="expected">The borrowed player whose owning session has finished draining decoded requests.</param>
+    /// <remarks>Call on the preview dispatcher before disposing the retired player.</remarks>
+    internal void DetachPlayer(MediaPlayer expected)
+    {
+        if (ReferenceEquals(_player, expected)) SetPlayer(null);
+    }
+
     /// <summary>Propagates the window's language to the native element while retaining its player and stock controls.</summary>
     /// <remarks>SDK-owned resource captions follow platform localization; a custom application catalog does not replace them.</remarks>
     public void SetLocalization(LocalizationController? localization)

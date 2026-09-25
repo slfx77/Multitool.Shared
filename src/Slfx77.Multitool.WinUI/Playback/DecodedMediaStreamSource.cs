@@ -41,7 +41,9 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     private readonly Dictionary<MediaStreamSample, NativeMediaBufferReservation> _submitted = [];
     private TaskCompletionSource _drained = CompletedDrain();
     private Task _ready = Task.CompletedTask;
+    private Task? _quiescence;
     private Task? _shutdown;
+    private Exception? _requestRetirementFailure;
     private long _version;
     private bool _started;
     private bool _readStarted;
@@ -159,6 +161,24 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>Stops new requests and drains native deferrals before releasing the decoder and its retained inputs.</summary>
     /// <returns>The same shutdown operation for repeated calls, including any native closure or decoder failure.</returns>
     public ValueTask DisposeAsync() => new(BeginShutdown());
+
+    /// <summary>Rejects new requests immediately, then cancels and drains accepted native deferrals without disposing their owners.</summary>
+    /// <returns>The shared quiescence task, including any cancellation or native deferral-completion failure.</returns>
+    /// <remarks>Await this phase before detaching or closing a player that can wait for outstanding source requests.
+    /// This phase does not dispose Source or the decoder, unsubscribe events, or retire submitted-sample accounting. Concurrent
+    /// disposal and native Closed reuse this phase; a failed phase remains failed for every caller.</remarks>
+    internal Task QuiesceAsync()
+    {
+        lock (_gate)
+        {
+            if (_quiescence is not null) return _quiescence;
+            _closed = true;
+            Volatile.Write(ref _presentation, null);
+            var drain = _drained.Task;
+            _quiescence = Task.Run(() => QuiesceCoreAsync(drain));
+            return _quiescence;
+        }
+    }
 
     /// <summary>Whether this native presentation has both decoder seeking and an established Windows timeline range.</summary>
     internal bool CanSeek => _stream.CanSeek;
@@ -302,6 +322,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>Continues null starts unchanged and performs explicit seeks as one coordinated audio/video operation.</summary>
     private void OnStarting(MediaStreamSource sender, MediaStreamSourceStartingEventArgs args)
     {
+        lock (_gate) { if (_closed) return; }
         MediaStreamSourceStartingRequestDeferral? deferral = null;
         NativeDecodedMediaRequest[] obsolete = [];
         KeyValuePair<MediaStreamSample, NativeMediaBufferReservation>[] discarded = [];
@@ -400,10 +421,20 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <summary>Completes native work outside the state lock before signaling that source prerequisites can retire.</summary>
     private void FinishRequest(NativeDecodedMediaRequest request)
     {
+        var completed = false;
         try
         {
             request.Dispose();
-            if (request.TargetSample is { } target)
+            completed = true;
+        }
+        catch (Exception error)
+        {
+            lock (_gate) _requestRetirementFailure = Combine(_requestRetirementFailure, error);
+            ReportFailure(error);
+        }
+        try
+        {
+            if (completed && request.TargetSample is { } target)
             {
                 var ready = MarkTrackReady(request, target.Video, target.Timestamp, target.Duration);
                 if (ready is not null) StartingReady?.Invoke(this, ready);
@@ -515,6 +546,7 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
     /// <remarks>See <see cref="NativeEndOfStreamGate" /> for why the pipeline must not learn of the end early.</remarks>
     private async Task HoldEndAsync(bool video, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         TimeSpan? lastEnd;
         lock (_gate) lastEnd = video ? _lastVideoEnd : _lastAudioEnd;
         var presentation = Volatile.Read(ref _presentation);
@@ -525,6 +557,8 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         var polls = 0;
         while (true)
         {
+            token.ThrowIfCancellationRequested();
+            if (!ReferenceEquals(presentation, Volatile.Read(ref _presentation))) return;
             var running = false;
             try
             {
@@ -630,37 +664,55 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         }
     }
 
-    /// <summary>Detaches every source event as soon as Windows closes the stream.</summary>
+    /// <summary>Shares quiescence and final cleanup when Windows independently closes the stream.</summary>
     private void OnClosed(MediaStreamSource sender, MediaStreamSourceClosedEventArgs args) => _ = BeginShutdown();
 
-    /// <summary>Starts one shutdown, synchronously rejecting new source callbacks before asynchronous cleanup.</summary>
+    /// <summary>Shares one final shutdown after the same request-quiescence phase used by native-player retirement.</summary>
+    /// <returns>The shared final cleanup task, retaining every original quiescence and closure failure.</returns>
     private Task BeginShutdown()
     {
         lock (_gate)
         {
             if (_shutdown is not null) return _shutdown;
-            _closed = true;
-            var drain = _drained.Task;
-            _shutdown = Task.Run(() => ShutdownAsync(drain));
+            var quiescence = QuiesceAsync();
+            _shutdown = Task.Run(() => ShutdownAsync(quiescence));
             return _shutdown;
         }
     }
 
+    /// <summary>Cancels outside the state lock and waits for all accepted workers to complete their native deferrals.</summary>
+    /// <param name="drain">The stable request drain captured after admission was closed.</param>
+    /// <returns>Completion without disposing any native source, decoder, sample accounting or retained input.</returns>
+    private async Task QuiesceCoreAsync(Task drain)
+    {
+        Exception? failure = null;
+        try { _lifetime.Cancel(); }
+        catch (Exception error) { failure = error; }
+        await drain.ConfigureAwait(false);
+        lock (_gate)
+        {
+            if (_requestRetirementFailure is { } retirementFailure)
+                failure = Combine(failure, retirementFailure);
+        }
+        if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
     /// <summary>Closes native ownership, drains callbacks and releases independent copies without awaiting discarded Processed events.</summary>
+    /// <param name="quiescence">The shared cancellation and deferral-drain phase that must finish before native cleanup.</param>
+    /// <returns>Completion after native cleanup and, when owned, decoder disposal.</returns>
     /// <remarks>A native close failure retains the decoded session, so its input prerequisites remain alive for failure handling.
     /// A bridge that does not own its session never disposes it; the owner does, after this shutdown has drained.</remarks>
-    private async Task ShutdownAsync(Task drain)
+    private async Task ShutdownAsync(Task quiescence)
     {
         Exception? closeFailure = null;
-        try { _stream.SampleRequested -= OnSampleRequested; }
+        try { await quiescence.ConfigureAwait(false); }
         catch (Exception error) { closeFailure = error; }
+        try { _stream.SampleRequested -= OnSampleRequested; }
+        catch (Exception error) { closeFailure = Combine(closeFailure, error); }
         try { _stream.Starting -= OnStarting; }
         catch (Exception error) { closeFailure = Combine(closeFailure, error); }
         try { _stream.Closed -= OnClosed; }
         catch (Exception error) { closeFailure = Combine(closeFailure, error); }
-        try { _lifetime.Cancel(); }
-        catch (Exception error) { closeFailure = Combine(closeFailure, error); }
-        await drain.ConfigureAwait(false);
         try { Source.Dispose(); }
         catch (Exception error) { closeFailure = closeFailure is null ? error : new AggregateException(closeFailure, error); }
         KeyValuePair<MediaStreamSample, NativeMediaBufferReservation>[] submitted;
@@ -671,7 +723,8 @@ public sealed class DecodedMediaStreamSource : IAsyncDisposable
         }
         if (RetireSubmittedSamples(submitted) is { } retirementFailure)
             closeFailure = Combine(closeFailure, retirementFailure);
-        _lifetime.Dispose();
+        try { _lifetime.Dispose(); }
+        catch (Exception error) { closeFailure = Combine(closeFailure, error); }
         if (closeFailure is not null)
         {
             ReportFailure(closeFailure);

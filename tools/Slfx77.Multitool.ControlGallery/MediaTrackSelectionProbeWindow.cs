@@ -20,6 +20,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     private readonly string _reportPath;
     private readonly string _nativePath;
     private readonly string _decodedPath;
+    private readonly string? _profilePath;
     private readonly ContentControl _root = new();
     private readonly TextBlock _state = new() { Text = "Opening actual native track selection fixture." };
     private readonly NativeMediaPreview _preview = new() { Volume = 0 };
@@ -35,6 +36,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     private readonly TaskCompletionSource _timelineRelease = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly JsonObject _timelineObservation = new();
     private readonly JsonObject _fallbackObservation = new();
+    private readonly JsonObject _profileObservation = new();
     private readonly JsonArray _waveformObservations = [];
     private readonly object _waveformGate = new();
     private readonly List<MediaTrackSelectionProbeDecoder> _waveformDecoders = new(8);
@@ -42,6 +44,8 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     private IAsyncDisposable? _nativePcmDiagnosticOwner;
     private NativeMediaProbeDecoderProvider? _nativeProvider;
     private NativeMediaProbeInputOwner? _nativeOwner;
+    private NativeMediaProbeInputOwner? _profileOwner;
+    private ProfileProbeProvider? _profileProvider;
     private MediaTrackSelectionProbeDecoder? _timelineDecoder;
     private int _timelineFactoryCalls;
     private int _timelineDecoderOpenCalls;
@@ -55,11 +59,13 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
     /// <param name="reportPath">A new report path in an existing evidence directory.</param>
     /// <param name="nativePath">The synthetic H.264/AAC MP4 with two tracks of each kind.</param>
     /// <param name="decodedPath">The synthetic FFV1/PCM Matroska with four offset tracks.</param>
-    internal MediaTrackSelectionProbeWindow(string reportPath, string nativePath, string decodedPath)
+    /// <param name="profilePath">Optional original undersized H.264/AAC fixture requiring an explicit Windows profile refusal.</param>
+    internal MediaTrackSelectionProbeWindow(string reportPath, string nativePath, string decodedPath, string? profilePath = null)
     {
         _reportPath = Path.GetFullPath(reportPath);
         _nativePath = Path.GetFullPath(nativePath);
         _decodedPath = Path.GetFullPath(decodedPath);
+        _profilePath = profilePath is null ? null : Path.GetFullPath(profilePath);
         using var reservation = File.Open(_reportPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
         _media = new NativeMediaSession(_preview);
         _media.FailureReported += OnMediaFailure;
@@ -100,6 +106,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             await WaitForAsync(() => _preview.IsLoaded && _preview.IsPresentationActive, "Preview activation");
             await CheckNativeAsync();
             await CheckNativeFallbackAsync();
+            if (_profilePath is not null) await CheckUnsupportedProfileAsync();
             await CheckDecodedAsync();
             await _media.ClearAsync();
             Check("all-inputs-drained", _media.Player is null && _decoder is { DisposeCalls: 1, LateCalls: 0 });
@@ -114,6 +121,93 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             _state.Text = "Native track selection probe passed; closing.";
         }
         catch (Exception error) { ReportFailure(error); }
+    }
+
+    /// <summary>Requires real Windows profile refusal followed by real FFmpeg decoding of the unchanged small-frame source.</summary>
+    /// <returns>Completion after acknowledged playback, paused seek, owner retirement and exclusive input reopening.</returns>
+    private async Task CheckUnsupportedProfileAsync()
+    {
+        var path = _profilePath ?? throw new InvalidOperationException("No optional profile fixture was supplied.");
+        _profileObservation["fixture"] = path;
+        _profileObservation["completed"] = false;
+        RecordProgress("Profile fixture: beginning real native metadata admission");
+        NativeMediaUnsupportedException? refusal = null;
+        try { _ = await NativeFileMediaProbe.ReadAsync(path, _shutdown.Token); }
+        catch (NativeMediaUnsupportedException error) { refusal = error; }
+        RecordProgress("Profile fixture: real native metadata admission returned");
+        Check("profile-native-explicit-constraint", refusal is
+            { NativeErrorCode: 0, ExtendedErrorCode: null, IsMissingCodec: false, InnerException: null } &&
+            !string.IsNullOrWhiteSpace(refusal.ProfileConstraint));
+        _profileObservation["nativeFailureType"] = refusal!.GetType().FullName;
+        _profileObservation["profileConstraint"] = refusal.ProfileConstraint;
+        _profileObservation["nativeErrorCode"] = refusal.NativeErrorCode;
+        _profileObservation["extendedErrorCode"] = refusal.ExtendedErrorCode;
+        _profileObservation["isMissingCodec"] = refusal.IsMissingCodec;
+        _profileObservation["nativeDiagnostic"] = refusal.Message;
+        using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+        Check("profile-native-probe-reopens-exclusively", true);
+
+        RecordProgress("Profile fixture: beginning Windows-first preparation with actual FFmpeg fallback");
+        await _media.ReplaceAsync(async token =>
+        {
+            _profileProvider = new ProfileProbeProvider(CreateDecodedProvider());
+            _profileOwner = new NativeMediaProbeInputOwner(path);
+            return await WindowsFirstMediaInput.CreateAsync(new MediaDecoderInput(path, Path.GetFileName(path)),
+                new MediaInputOwner(_profileOwner), new DecodedMediaProviderChain([_profileProvider]), token);
+        }, cancellationToken: _shutdown.Token);
+        RecordProgress("Profile fixture: Windows-first preparation returned");
+        await WaitForAsync(() => _media.Tracks.Count == 4 && _media.Player is { } opened &&
+            ObserveNative("Profile opening: playback state", () => opened.PlaybackSession.PlaybackState) == MediaPlaybackState.Paused,
+            "Profile fixture decoded raw source opened paused");
+        var provider = _profileProvider ?? throw new InvalidOperationException("The profile fallback provider was not opened.");
+        var owner = _profileOwner ?? throw new InvalidOperationException("The profile input owner was not retained.");
+        var player = _media.Player ?? throw new InvalidOperationException("The profile decoded source has no native player.");
+        var playback = provider.Decoders.FirstOrDefault()
+            ?? throw new InvalidOperationException("Actual FFmpeg did not open the profile fixture.");
+        var selection = _media.TrackSelection;
+        var selectedVideo = _media.Tracks.Single(track => track.Id == selection.VideoTrackId);
+        Check("profile-windows-first-opens-actual-decoder", provider.Calls > 0 && owner.Disposals == 0 &&
+            playback.DisposeCalls == 0 && _media.Tracks.All(track => track.IsSupported &&
+                track.Id.StartsWith("stream:", StringComparison.Ordinal)));
+        Check("profile-small-source-geometry-retained", selectedVideo.Video is { } video &&
+            ((video.StoredWidth == 32 && video.StoredHeight == 24) || (video.StoredWidth == 48 && video.StoredHeight == 32)) &&
+            _media.Tracks.Where(track => track.Kind == DecodedMediaKind.Video).All(track =>
+                track.Video is { StoredWidth: > 0, StoredHeight: > 0 } format &&
+                (format.StoredWidth < 48 || format.StoredHeight < 48)));
+        _profileObservation["selectedVideoId"] = selection.VideoTrackId;
+        _profileObservation["selectedAudioId"] = selection.AudioTrackId;
+        _profileObservation["sourceWidth"] = selectedVideo.Video!.StoredWidth;
+        _profileObservation["sourceHeight"] = selectedVideo.Video.StoredHeight;
+        Check("profile-original-duration-and-seek-contract", playback.Description.Duration is { } duration &&
+            playback.Description.SeekKind != DecodedMediaSeekKind.None &&
+            duration > TimeSpan.FromSeconds(1) &&
+            ObserveNative("Profile opening: native seek availability", () => player.PlaybackSession.CanSeek));
+        _profileObservation["originalDurationTicks"] = playback.Description.Duration?.Ticks;
+        await CheckNativePlaybackAsync(player, selection, "profile-decoded-small-frames");
+        Check("profile-real-audio-video-read-through-raw-bridge", playback is { VideoReads: > 0, AudioReads: > 0, DisposeCalls: 0, LateCalls: 0 });
+        RecordProgress("Profile fixture: requesting paused decoded seek to one second");
+        _media.Seek(TimeSpan.FromSeconds(1));
+        await WaitForAsync(() => ReferenceEquals(player, _media.Player) &&
+            ObserveNative("Profile seek: playback state", () => player.PlaybackSession.PlaybackState) == MediaPlaybackState.Paused &&
+            Math.Abs((ObserveNative("Profile seek: position", () => player.PlaybackSession.Position) - TimeSpan.FromSeconds(1)).TotalMilliseconds) <= 30,
+            "Profile fixture paused decoded seek acknowledged");
+        Check("profile-paused-seek-retains-input", owner.Disposals == 0 && playback is { DisposeCalls: 0, LateCalls: 0 } &&
+            _media.TrackSelection == selection);
+        _profileObservation["pausedSeekPositionTicks"] = ObserveNative("Profile paused seek checkpoint: position", () => player.PlaybackSession.Position).Ticks;
+        _profileObservation["videoReadsBeforeClear"] = playback.VideoReads;
+        _profileObservation["audioReadsBeforeClear"] = playback.AudioReads;
+        _profileObservation["providerCallsBeforeClear"] = provider.Calls;
+        RecordProgress("Profile fixture: beginning ClearAsync and complete input retirement");
+        await _media.ClearAsync();
+        RecordProgress("Profile fixture: ClearAsync and complete input retirement returned");
+        Check("profile-input-and-decoders-disposed-once", _media.Player is null && owner.Disposals == 1 &&
+            provider.Decoders.All(decoder => decoder is { DisposeCalls: 1, LateCalls: 0 }));
+        using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+        Check("profile-fallback-input-reopens-exclusively", true);
+        _profileObservation["inputOwnerDisposals"] = owner.Disposals;
+        _profileObservation["providerCallsAfterClear"] = provider.Calls;
+        _profileObservation["decoderCount"] = provider.Decoders.Length;
+        _profileObservation["completed"] = true;
     }
 
     /// <summary>Preserves actual Windows-selected French audio and alternate video through injected codec failure.</summary>
@@ -385,15 +479,23 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         _preview.Visibility = Visibility.Visible;
         await WaitForAsync(() => _preview.IsPresentationActive, "Preview restored after selection");
 
+        RecordProgress("Decoded cancellation stage: before arming deferred decoder seek");
         entered = decoder.BlockNextSeek();
+        RecordProgress("Decoded cancellation stage: deferred seek armed; before requesting alternate selection");
         pending = _media.SelectTracksAsync(alternate);
+        RecordProgress("Decoded cancellation stage: selection returned its pending task; waiting for decoder seek entry");
         await entered.WaitAsync(TimeSpan.FromSeconds(10), _shutdown.Token);
+        RecordProgress("Decoded cancellation stage: decoder seek entered; before canceling source lifetime");
         _decodedLifetime.Cancel();
+        RecordProgress("Decoded cancellation stage: source cancellation returned; waiting for selection retirement");
         await pending.WaitAsync(TimeSpan.FromSeconds(10), _shutdown.Token);
+        RecordProgress("Decoded cancellation stage: selection retirement task completed");
         await WaitForAsync(() => _media.Player is null && decoder.DisposeCalls == 1, "Canceled selection drains decoder owner");
         Check("source-cancellation-retires-selection", decoder.CanceledSeeks == 1 && decoder.LateCalls == 0);
         var retiredReads = decoder.VideoReads + decoder.AudioReads;
+        RecordProgress("Decoded cancellation stage: before opening replacement native input");
         await OpenNativeAsync();
+        RecordProgress("Decoded cancellation stage: replacement native preparation returned");
         await WaitForNativeReadyAsync("Native input after canceled decoded selection");
         Check("retired-decoder-cannot-change-replacement", decoder.VideoReads + decoder.AudioReads == retiredReads &&
             decoder.LateCalls == 0 && _media.Tracks.All(track => track.Id.StartsWith("native-item:", StringComparison.Ordinal)));
@@ -693,6 +795,9 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             _nativePcmDiagnosticOwner = null;
         }
         await _media.DisposeAsync();
+        if (_profileOwner is { Disposals: not 1 } ||
+            _profileProvider?.Decoders.Any(decoder => decoder is not { DisposeCalls: 1, LateCalls: 0 }) == true)
+            ReportFailure(new InvalidOperationException("Profile fallback owners did not retire exactly once during native shutdown."));
         if (WaveformDecoders().Any(item => item is not { DisposeCalls: 1, LateCalls: 0, VideoReads: 0 }))
             ReportFailure(new InvalidOperationException("Waveform ownership or read isolation failed during native shutdown."));
         _media.FailureReported -= OnMediaFailure;
@@ -728,6 +833,8 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
             ["decoderLateCalls"] = _decoder?.LateCalls, ["canceledSeeks"] = _decoder?.CanceledSeeks,
             ["timeline"] = _timelineObservation,
             ["nativeSelectionFallback"] = _fallbackObservation,
+            ["unsupportedProfileRequested"] = _profilePath is not null,
+            ["unsupportedProfile"] = _profileObservation,
             ["timelineFactoryCalls"] = Volatile.Read(ref _timelineFactoryCalls),
             ["timelineDecoderOpenCalls"] = Volatile.Read(ref _timelineDecoderOpenCalls),
             ["timelineDecoderDisposeCalls"] = _timelineDecoder?.DisposeCalls,
@@ -744,4 +851,5 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
 
     /// <summary>Uses the production window lifetime when the gallery application retires this probe.</summary>
     public ValueTask DisposeAsync() => _lifetime.DisposeAsync();
+
 }

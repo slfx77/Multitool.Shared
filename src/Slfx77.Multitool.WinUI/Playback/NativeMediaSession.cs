@@ -46,6 +46,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
     private bool _nativeTracksReady;
     private bool _disposed;
     private Task? _shutdown;
+    private Task _nativeRetirement = Task.CompletedTask;
 
     /// <summary>Binds ownership to an existing native preview without creating another presentation surface.</summary>
     /// <param name="preview">The persistent stock preview borrowing this session's player.</param>
@@ -374,7 +375,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         return new ValueTask(DrainRetirementsAsync());
     }
 
-    /// <summary>Detaches synchronously, rejects new work, and drains preparation and all resource cleanup.</summary>
+    /// <summary>Rejects new work immediately, then drains decoded requests, detaches playback and releases all owners.</summary>
     /// <returns>The same shutdown operation for repeated calls.</returns>
     public ValueTask DisposeAsync()
     {
@@ -418,6 +419,7 @@ public sealed class NativeMediaSession : IAsyncDisposable
         if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         if (_disposed || version != _version || cancellationToken.IsCancellationRequested) return false;
         Exception? activationFailure = null;
+        Task? activationRetirement = null;
         var adopted = await _preparation.RunAsync(async token =>
         {
             try { return await prepare(token); }
@@ -429,13 +431,18 @@ public sealed class NativeMediaSession : IAsyncDisposable
             }
         }, input =>
         {
-            // Ordinary failure throws and leaves input with preparation. Failed native retirement instead
-            // transfers input to our retained failure entry, then reports after this callback returns normally.
+            // A failed activation transfers its input to asynchronous retirement before this callback returns.
+            // Preparation must not dispose a source while native sample deferrals are still draining.
             activationFailure = Activate(input, autoPlay && wasActive && _preview.IsPresentationActive &&
-                presentationVersion == _preview.PresentationVersion);
+                presentationVersion == _preview.PresentationVersion, out activationRetirement);
         }, cancellationToken);
         if (activationFailure is not null)
+        {
+            try { if (activationRetirement is not null) await activationRetirement; }
+            catch (Exception retirementFailure) { throw new AggregateException(activationFailure, retirementFailure); }
+            finally { if (activationRetirement is not null) _retired.RemoveSuccessful(activationRetirement); }
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(activationFailure).Throw();
+        }
         if (!adopted || _disposed || version != _version || cancellationToken.IsCancellationRequested) return false;
         PublishTracks();
         StartTimeline(version, cancellationToken);
@@ -482,9 +489,14 @@ public sealed class NativeMediaSession : IAsyncDisposable
         }
     }
 
-    /// <summary>Creates the native player with failure observation in place before assigning its source.</summary>
-    private AggregateException? Activate(PreparedMediaInput input, bool autoPlay)
+    /// <summary>Creates a native player or transfers failed activation ownership into asynchronous retirement.</summary>
+    /// <param name="input">The prepared input transferred on success or to retained cleanup after failure.</param>
+    /// <param name="autoPlay">Whether the unchanged active presentation requested playback.</param>
+    /// <param name="retirement">Pending cleanup on failure, preserving native deferrals before releasing input.</param>
+    /// <returns>The original activation error, or null when the player is ready for opening.</returns>
+    private Exception? Activate(PreparedMediaInput input, bool autoPlay, out Task? retirement)
     {
+        retirement = null;
         var player = new MediaPlayer();
         var presentation = input.DecodedStream is not null ? _decoded : null;
         try
@@ -527,46 +539,15 @@ public sealed class NativeMediaSession : IAsyncDisposable
         }
         catch (Exception activationFailure)
         {
-            _player = null;
-            _input = null;
-            var commands = _seekCommands;
-            _seekCommands = null;
-            var tracks = _trackSupport;
-            var catalog = _trackCatalog;
-            var recovery = _recoveryState;
-            _trackSupport = null;
-            _trackCatalog = null;
-            _trackSnapshot = null;
-            _nativeTracksReady = false;
-            _nativeFallbackSelection = null;
-            _recoveryState = null;
-            // A catalog constructor can retain native subscriptions when its own partial cleanup failed.
-            // Preserve its error (and the owner in error.Data) before deciding the input can be released.
-            Exception? retirementFailure = activationFailure.Data["NativeMediaTrackCatalog.CleanupFailure"] as Exception;
-            try { tracks?.Dispose(); }
-            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
-            try { catalog?.Dispose(); }
-            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
-            try { recovery?.Dispose(); }
-            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
-            try { commands?.Dispose(); }
-            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
-            try { _preview.ApplyVideoPresentation(null); }
-            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
-            try { _preview.SetPlayer(null); }
-            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
-            try { ReleasePlayer(player); }
-            catch (Exception error) { retirementFailure = Combine(retirementFailure, error); }
-            if (retirementFailure is null) throw;
-            var failure = new AggregateException(activationFailure, retirementFailure);
-            // The player could not be released, so its bridge may still read: the session is retained with it, never disposed.
-            if (presentation is not null && ReferenceEquals(_decoded, presentation))
-            {
-                _decoded = null;
-                StopObservingPresentation();
-            }
-            _retired.AddFailed(failure, (player, input, commands, tracks, catalog, recovery, presentation));
-            return failure;
+            // Source assignment can already have requested decoded samples. Retire through the same
+            // drain-before-detach path as source replacement, even when view activation did not finish.
+            _player = player;
+            _input = input;
+            var partialCleanupFailure = activationFailure.Data["NativeMediaTrackCatalog.CleanupFailure"] as Exception;
+            retirement = RetireCurrentAsync(retainDecoded: false, partialCleanupFailure);
+            // A failed constructor never assigned _trackCatalog. Its exception retains that partial owner.
+            if (partialCleanupFailure is not null) _retired.Add(retirement, activationFailure);
+            return activationFailure;
         }
     }
 
@@ -1094,10 +1075,11 @@ public sealed class NativeMediaSession : IAsyncDisposable
         }
     }
 
-    /// <summary>Detaches the borrowed player immediately and returns the remaining resource cleanup.</summary>
+    /// <summary>Retires logical ownership immediately, then drains requests before detaching and releasing the player.</summary>
     /// <param name="retainDecoded">True keeps the owned decoded presentation for the next bridge; false disposes it once
     /// the current bridge's input release has completed, so the decoder is never released under a draining bridge.</param>
-    private Task RetireCurrentAsync(bool retainDecoded)
+    /// <param name="initialFailure">An earlier partial native cleanup failure that must prevent input release.</param>
+    private Task RetireCurrentAsync(bool retainDecoded, Exception? initialFailure = null)
     {
         var player = _player;
         var input = _input;
@@ -1123,9 +1105,9 @@ public sealed class NativeMediaSession : IAsyncDisposable
         _nativeTracksReady = false;
         _nativeFallbackSelection = null;
         _recoveryState = null;
-        Exception? failure = null;
+        Exception? failure = initialFailure;
         try { tracks?.Dispose(); }
-        catch (Exception error) { failure = error; }
+        catch (Exception error) { failure = Combine(failure, error); }
         try { catalog?.Dispose(); }
         catch (Exception error) { failure = Combine(failure, error); }
         try { recovery?.Dispose(); }
@@ -1136,8 +1118,6 @@ public sealed class NativeMediaSession : IAsyncDisposable
         catch (Exception ex) { failure = Combine(failure, ex); }
         try { commands?.Dispose(); }
         catch (Exception ex) { failure = Combine(failure, ex); }
-        try { _preview.SetPlayer(null); }
-        catch (Exception ex) { failure = Combine(failure, ex); }
         try { _preview.SetTracks(Array.Empty<DecodedMediaTrack>(), new(null, null), false); }
         catch (Exception ex) { failure = Combine(failure, ex); }
         if (decoded is not null)
@@ -1147,14 +1127,28 @@ public sealed class NativeMediaSession : IAsyncDisposable
             try { _preview.ApplyVideoPresentation(null); }
             catch (Exception ex) { failure = Combine(failure, ex); }
         }
-        // MediaPlayer is agile. Native topology shutdown can wait for dispatcher work,
-        // so close the detached player on a worker while retaining every prerequisite.
-        var nativeRetirement = player is null ? null : Task.Run(() => ReleasePlayer(player));
+        var nativeRetirement = _nativeRetirement = RetireNativePlayerAsync(player, input?.DecodedStream, _nativeRetirement);
         var cleanup = NativeMediaInputRetirement.ReleaseAsync(input, waveform, failure, timeline, nativeRetirement);
         if (presentation is not null && input?.DecodedStream is not null) presentation.TrackRetirement(cleanup);
         if (decoded is not null) cleanup = ReleaseDecodedAsync(cleanup, decoded);
         _retired.Add(cleanup, (player, input, waveform, timeline, commands, tracks, catalog, recovery, decoded));
         return cleanup;
+    }
+
+    /// <summary>Completes outstanding sample deferrals before native detachment can wait on those requests.</summary>
+    /// <param name="player">The logically retired native player, or null after a preparation-only cancellation.</param>
+    /// <param name="bridge">The borrowed decoded bridge whose source and buffers remain owned until native closure.</param>
+    /// <param name="previous">Native retirement already started by a superseded replacement or clear operation.</param>
+    /// <remarks>A failed drain leaves native/source owners retained by the retirement record. The dispatcher resumes
+    /// after draining to detach only this player; a concurrently adopted replacement is never detached here.</remarks>
+    private async Task RetireNativePlayerAsync(MediaPlayer? player, DecodedMediaStreamSource? bridge, Task previous)
+    {
+        var quiescence = bridge?.QuiesceAsync() ?? Task.CompletedTask;
+        await Task.WhenAll(previous, quiescence);
+        if (player is null) return;
+        _preview.DetachPlayer(player);
+        // MediaPlayer is agile. Keep the dispatcher available while native topology shutdown finishes.
+        await Task.Run(() => ReleasePlayer(player));
     }
 
     /// <summary>Disposes the owned decoded session only after the bridge that read from it has released its input.</summary>

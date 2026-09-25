@@ -7,6 +7,8 @@
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Pin the actual Gallery seek gate so predecessor restores cannot consume replacement-only cancellation probes. -->
+    <Compile Include="../../tools/Slfx77.Multitool.ControlGallery/MediaTrackSelectionProbeDecoder.cs" Link="Playback/MediaTrackSelectionProbeDecoder.cs" />
     <!-- Exercise complete native audio catalog correspondence without invoking Windows or a decoder. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativePcmTrackBinding.cs" Link="Playback/NativePcmTrackBinding.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackLanguage.cs" Link="Playback/NativeMediaTrackLanguage.cs" />

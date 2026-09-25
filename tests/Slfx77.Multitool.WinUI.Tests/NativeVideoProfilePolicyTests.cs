@@ -172,8 +172,10 @@ public sealed class NativeVideoProfilePolicyTests
     public void OperationalExceptionTypesPreserveIdentity()
     {
         var canceled = new CancellationToken(canceled: true);
+#pragma warning disable CA2201 // Supply the actual native failure type to verify it propagates unchanged instead of triggering codec fallback.
         Exception[] errors = [new OperationCanceledException(canceled), new UnauthorizedAccessException("access"),
             new OutOfMemoryException("memory")];
+#pragma warning restore CA2201
         foreach (var error in errors)
         {
             foreach (var status in new[] { 0, 1, 2, 3, 99 })

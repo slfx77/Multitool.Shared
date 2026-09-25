@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: 0BSD
+using Slfx77.Multitool.Core.Media;
+
+namespace Slfx77.Multitool.Core.Tests;
+
+/// <summary>Records forwarded coordinated seeks without adding a second gate or a native playback dependency.</summary>
+internal sealed class MediaTrackSelectionProbeTestDecoder : IDecodedMediaDecoder
+{
+    private readonly List<DecodedMediaSeekRequest> _seeks = [];
+
+    /// <inheritdoc />
+    public DecodedMediaDescription Description { get; } = new(
+        [new("video-original", DecodedMediaKind.Video, "fixture-rgba", true, Video: new(16, 16, 16, 16)),
+            new("video-alternate", DecodedMediaKind.Video, "fixture-rgba", true, Video: new(32, 16, 32, 16)),
+            new("audio-original", DecodedMediaKind.Audio, "fixture-pcm", true, Audio: new(8000, 1)),
+            new("audio-alternate", DecodedMediaKind.Audio, "fixture-pcm", true, Audio: new(16000, 2))],
+        TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(3), DecodedMediaSeekKind.Replay);
+
+    /// <inheritdoc />
+    public DecodedMediaTrackSelection Selection { get; private set; } = new("video-original", "audio-original");
+
+    /// <summary>The original seek objects forwarded to this decoder, in call order.</summary>
+    internal IReadOnlyList<DecodedMediaSeekRequest> Seeks => _seeks;
+
+    /// <summary>The original cancellation token supplied with the most recent forwarded seek.</summary>
+    internal CancellationToken LastSeekToken { get; private set; }
+
+    /// <summary>Counts actual ownership releases independently of probe seek cancellation.</summary>
+    internal int DisposeCalls { get; private set; }
+
+    /// <inheritdoc />
+    public ValueTask<DecodedMediaPosition> SeekAsync(DecodedMediaSeekRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ObjectDisposedException.ThrowIf(DisposeCalls != 0, this);
+        cancellationToken.ThrowIfCancellationRequested();
+        foreach (var (id, kind) in new[] { (request.Selection.VideoTrackId, DecodedMediaKind.Video),
+                     (request.Selection.AudioTrackId, DecodedMediaKind.Audio) })
+            if (id is not null && !Description.Tracks.Any(track => track.Id == id && track.Kind == kind))
+                throw new ArgumentException("The seek does not identify a declared same-kind track.", nameof(request));
+        if (request.Selection.VideoTrackId is null && request.Selection.AudioTrackId is null)
+            throw new ArgumentException("A selected track is required.", nameof(request));
+        _seeks.Add(request);
+        LastSeekToken = cancellationToken;
+        Selection = request.Selection;
+        return ValueTask.FromResult(new DecodedMediaPosition(request.Position, Selection));
+    }
+
+    /// <inheritdoc />
+    public ValueTask<VideoFrame?> ReadVideoAsync(CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("The seek fixture does not produce video samples.");
+
+    /// <inheritdoc />
+    public ValueTask<DecodedAudioReadResult> ReadAudioAsync(Memory<float> samples, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("The seek fixture does not produce audio samples.");
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync()
+    {
+        DisposeCalls++;
+        return ValueTask.CompletedTask;
+    }
+}

@@ -466,8 +466,11 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         Check("decoded-one-kind-disabled", _media.TrackSelection == audioOnly && decoder.DisposeCalls == 0 && _preview.IsAudioOnly);
 
         _media.Play();
-        var entered = decoder.BlockNextSeek();
-        var pending = _media.SelectTracksAsync(new DecodedMediaTrackSelection("stream:2", "stream:3"));
+        var restoredSelection = new DecodedMediaTrackSelection("stream:2", "stream:3");
+        var entered = decoder.BlockNextSeek(restoredSelection);
+        RecordProgress("Decoded departure stage: deferred replacement seek armed; before requesting restored tracks");
+        var pending = _media.SelectTracksAsync(restoredSelection);
+        RecordProgress("Decoded departure stage: selection returned its pending task; waiting for matching decoder seek");
         await entered.WaitAsync(TimeSpan.FromSeconds(10), _shutdown.Token);
         _preview.Visibility = Visibility.Collapsed;
         await WaitForAsync(() => !_preview.IsPresentationActive, "Pane departure during selection");
@@ -480,7 +483,7 @@ internal sealed class MediaTrackSelectionProbeWindow : Window, IAsyncDisposable
         await WaitForAsync(() => _preview.IsPresentationActive, "Preview restored after selection");
 
         RecordProgress("Decoded cancellation stage: before arming deferred decoder seek");
-        entered = decoder.BlockNextSeek();
+        entered = decoder.BlockNextSeek(alternate);
         RecordProgress("Decoded cancellation stage: deferred seek armed; before requesting alternate selection");
         pending = _media.SelectTracksAsync(alternate);
         RecordProgress("Decoded cancellation stage: selection returned its pending task; waiting for decoder seek entry");

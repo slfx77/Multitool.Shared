@@ -10,6 +10,7 @@ internal sealed class MediaTrackSelectionProbeDecoder : IDecodedMediaDecoder
     private TaskCompletionSource? _nextSeekEntered;
     private TaskCompletionSource? _nextSeekRelease;
     private TaskCompletionSource? _activeSeekRelease;
+    private DecodedMediaTrackSelection? _expectedSeekSelection;
     private Task? _retirement;
     private int _videoReads;
     private int _audioReads;
@@ -66,11 +67,16 @@ internal sealed class MediaTrackSelectionProbeDecoder : IDecodedMediaDecoder
         TaskCompletionSource? release;
         lock (_gate)
         {
-            entered = _nextSeekEntered;
-            release = _nextSeekRelease;
-            _nextSeekEntered = null;
-            _nextSeekRelease = null;
-            _activeSeekRelease = release;
+            var matches = request.Selection == _expectedSeekSelection;
+            entered = matches ? _nextSeekEntered : null;
+            release = matches ? _nextSeekRelease : null;
+            if (matches)
+            {
+                _nextSeekEntered = null;
+                _nextSeekRelease = null;
+                _expectedSeekSelection = null;
+                _activeSeekRelease = release;
+            }
         }
         if (release is not null)
         {
@@ -82,16 +88,19 @@ internal sealed class MediaTrackSelectionProbeDecoder : IDecodedMediaDecoder
         return await _inner.SeekAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Defers the next real seek without changing its request, timeline or cancellation owner.</summary>
-    /// <returns>Completion when the replacement reaches its coordinated decoder seek.</returns>
-    internal Task BlockNextSeek()
+    /// <summary>Defers the intended replacement's seek, leaving a predecessor's pending restoration free to finish.</summary>
+    /// <param name="expectedSelection">The replacement selection whose coordinated seek is being observed.</param>
+    /// <returns>Completion when a seek for that exact selection reaches the decoder.</returns>
+    internal Task BlockNextSeek(DecodedMediaTrackSelection expectedSelection)
     {
+        ArgumentNullException.ThrowIfNull(expectedSelection);
         lock (_gate)
         {
             if (_nextSeekEntered is not null || _activeSeekRelease is not null)
                 throw new InvalidOperationException("A probe seek is already deferred.");
             _nextSeekEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
             _nextSeekRelease = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            _expectedSeekSelection = expectedSelection;
             return _nextSeekEntered.Task;
         }
     }

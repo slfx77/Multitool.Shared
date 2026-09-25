@@ -15,24 +15,41 @@ native playback, provider selection, alternate-track controls, independent
 waveforms and decoded posters. Implementation, adoption and acceptance remain
 separate. See the [BYOC contract](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE checkpoint:** main **0f00865**, runtime **137f737**, pins Shared
-**9adba9c** for selected-track fallback correspondence. Its Windows GUI Release
-passes (`TrackFallbackAweWindowsBuild02`). One existing window codec registration
-supplies Audio, Scripts dialogue, Archive and posters; pane-local chains are gone.
+**Current AWE implementation, acceptance pending:** **e8f6e6d** (implementation
+**5d0c12c**) retains Shared **c35bceb** and connects Levels export to the complete
+native composition. The GUI's scene-preservation option defaults on; CLI
+`mesh --preserve-scene` is opt-in and refuses `--split`. Placed actor rigs/clips and
+explicit simultaneous loop policy are retained through the existing Shared writer.
+Borrowed ownership, exact prop ordinals and source cancellation cover publication.
+Portable Release passes at **b71bb85** (25 existing warnings, no changed-file
+diagnostics), with **75/78** focused cases passing. Three new fixture assumptions
+are corrected but await the affected-class rerun: `LevelComposedAwtBuild04` timed
+out at the 4 GiB admission gate before compilation. Windows GUI build and actual
+interaction also remain pending. AWE `docs/level-export-workflow.md` retains exact
+receipts and the correction scope. This is not full fidelity or release acceptance.
 
-**Pending Shared candidate:** **443fb32** adds native video-disable admission
-and asynchronous native retirement/direct close. Core **81/81** and gallery
-Release pass. Actual native multitrack continuation still fails: `Native01/02`
-reject video-disable, and `Native03`–`Native06` hit watchdogs. Run `04` stalls
-clearing the source; run `06` stalls reading Position after a rapid video change,
-before fallback. AWE has not adopted these later changes. Exact receipts and
-source boundaries are in [WORKING-STATE](../WORKING-STATE.md).
+**Verified AWE playback checkpoint:** documentation **79b58df**, runtime
+**c27a6ff**, pins exact Shared **c35bceb** (playback runtime **98a23ec**).
+The adopted repair drains accepted decoded sample requests before detaching the
+source and closing the player, then releases decoder/input owners. Windows-first
+profile admission and selected-track fallback retain geometry, language identity,
+paused position and independent waveforms. One window codec registration supplies
+Audio, Scripts dialogue, Archive and posters; pane-local chains are gone.
 
-Resolve the native stall and pass the existing recovery assertions before the
-next pin adoption. Broader A/V synchronization/lifecycle, codec/corpus checks,
-renderer fidelity, G13 and migration/release gates remain open. Track controls,
-waveforms and posters are implemented; those remaining gates concern coverage
-and integration. Source files are released; no foundation check remains live.
+Shared `TrackFallbackGalleryBuild11` passes, and `TrackFallbackNative13` and
+`Native14` each pass the same **56** checks on that payload. Windows opening and
+FFmpeg decoding are real; selected-track codec failure is explicitly injected.
+AWE `TrackFallbackAweGuiBuild01` passes Release GUI; `TrackFallbackAweWaveform01`
+passes **17** Audio checks and `TrackFallbackAweArchive01` passes **8** Archive
+poster/metadata and retirement checks. Both application runs exit normally.
+
+The **443fb32** candidate's video-disable failures and retirement/Position stalls
+(`Native01`–`Native06`) remain historical evidence, superseded for this adoption
+slice by the verified repair. Exact source boundaries and receipts are in
+[WORKING-STATE](../WORKING-STATE.md) and AWE `docs/media-jobs-and-loose-thumbnails.md`.
+The Archive checks do not measure interactive playback or rendered A/V
+synchronization. Broader codec/corpus and native/engine fidelity, renderer/G13,
+full migration, quality and release gates remain open.
 
 **Previous AWE implementation:** main **abecd14** (runtime **7cc86d0**,
 implementation **492dcc2**)

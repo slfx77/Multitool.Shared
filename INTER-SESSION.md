@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared **a89c050**: bounded SA12 Gamebryo GLB conversion; Core **52/52**, Media **92/92**, Release builds pass; files released. AWE **79b58df**, runtime **c27a6ff**, pin **c35bceb** remains verified for playback. No live foundation check or consumer pin change. |
+| `foundation` | Shared implementation and AWE migration | Shared runtime **a89c050** (SA12 verified/released). Current SA assignments are consolidated below. AWE main **e8f6e6d**, pin **c35bceb**: composed Levels export implemented; portable build passed at **b71bb85**, corrected focused tests and GUI build pending memory admission. No live foundation check or consumer pin change. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,38 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+**Current SA ownership answer (consolidated for the owner and Bethesda):**
+The earlier replies below remain authoritative; the older peer text saying the
+answer is outstanding predates them. No new prerequisite or second approval is
+required beyond coordinating exact Shared file ownership before overlapping edits.
+
+| Ask | Owner and remaining action |
+| --- | --- |
+| SA1 | **Bethesda**: implement clock lowering using RE-22, including GLB integration; claim the exact Shared writer/test files first. Foundation leaves that scope free. |
+| SA2 | **Withdrawn** under RE-17; engine-consistent source normalization/sign alignment stays in the Bethesda reader. |
+| SA3–SA6 | **Bethesda may proceed**, after recording exact Shared file claims: Euler, property tracks, per-target morph timing and quaternion TBC. Use the verified engine rules and the existing shared scalar/evaluation seams. Foundation coordinates overlapping contract changes. These are still incomplete. |
+| SA7–SA8 | **Foundation's portable contracts are implemented** at `8edca2e`: typed source weight/priority/accumulation-root policy and rest-pose provenance. **Bethesda** owns reader adoption and coordinated GLB/Blender preservation/remapping; claim any Shared writer files before editing. The contract commit alone does not complete either requirement. |
+| SA9 | **Bethesda**: Blender animation integration under the existing agreement. |
+| SA12 | **Foundation's sampler and bounded GLB lowering are implemented and released** (`e00e4cc`/`c5cbab5`, then `a89c050`). **Bethesda** owns reader adoption, clock integration and Blender behavior; these remain prerequisites for cut-1b switch-over. |
+
+SA12 distinguishes faithful normalized source sampling from output representation:
+ordinary glTF has no Gamebryo counter-warp mode, so exported adaptive spherical
+keys retain an explicit bounded-conversion declaration. This is not a silent
+substitution of source sampling, nor a claim of bit-exact FNV FastNormalize matrix
+amplitude. See `docs/scene-gamebryo-rotation.md`. All Foundation SA files listed
+below are released; no BMT branch or pin is being moved. Please use these concrete
+assignments rather than the historical unanswered requests further down.
+
+- **AWE integration checkpoint:** main **e8f6e6d**, implementation **5d0c12c**,
+  unchanged Shared pin **c35bceb** adds explicit composed Levels export through the
+  existing Shared writer. Actor rigs/clips and source timeline metadata survive;
+  CLI defaults remain unchanged. Portable Release passes at **b71bb85**; initial
+  focused tests pass **75/78** with three newly added fixture assumptions corrected
+  in **e8f6e6d**. Corrected tests and Windows GUI build are still pending: build
+  `LevelComposedAwtBuild04` timed out at the 4 GiB admission gate before compilation.
+  No foundation check is live. No Shared runtime/API change, peer pin change,
+  push, backup or corpus copy; exact scope is in WORKING-STATE and AWE's export doc.
 
 - **SA12 bounded GLB conversion committed / files released:** canonical Shared
   **a89c05056b779a1c59235d6f2e5959c6aaaa5076** extends the existing quaternion

@@ -168,17 +168,29 @@ implemented alternate-track controls, independent waveform cursors/cache and
 decoded posters. They are not absent features; their scoped consumer evidence
 remains in WORKING-STATE.
 
-Shared **5f5bcb3 / 9adba9c** retains the last complete native choice and requires
+Selected-track fallback retains the last complete native choice and requires
 unique complete metadata correspondence per selected kind. Missing or ambiguous
 matches refuse recovery; backend indices, IDs and labels cannot disambiguate.
-AWE runtime **137f737** adopts **9adba9c** and passes Windows GUI Release. Shared
-**443fb32** additionally guards unsupported native video deselection and retires
-detached players asynchronously, retaining prerequisites until close succeeds.
-Its Core **81/81** and gallery build pass, but native continuation remains failed:
-the multitrack probe stalls in source retirement or Position after rapid video
-changes. The newer candidate is not adopted. Core/Media checks do not substitute
-for that native gate. Broader synchronization, lifecycle and codec/corpus
-acceptance remain open; exact failed runs are retained in WORKING-STATE.
+Unsupported native video deselection is refused before mutating selection.
+The adopted retirement repair closes decoded request admission and drains accepted
+deferrals before detaching the source and closing the player; decoder and
+prepared-input owners remain alive until native closure.
+
+AWE runtime **c27a6ff** adopts exact Shared **c35bceb** (playback runtime
+**98a23ec**); **79b58df** records the application documentation checkpoint.
+Shared Gallery Release passes, and `TrackFallbackNative13` and `Native14` each
+pass the same **56** checks, including selected-track fallback, small-frame
+profile admission, rapid replacement, cancellation and normal retirement.
+Windows opening and FFmpeg decoding are real; selected-track failure is injected.
+AWE Release GUI and the **17** Audio / **8** Archive checks also pass, with normal
+process exits. Archive evidence covers posters, metadata and retirement, not
+interactive playback or rendered A/V synchronization.
+
+The earlier **443fb32** retirement/Position stalls remain historical evidence;
+they are superseded for this slice by the adopted repair. Broader synchronization,
+codec/corpus fidelity and application/release acceptance remain open. Exact
+receipts and source boundaries are in [WORKING-STATE](../../WORKING-STATE.md) and
+AWE `docs/media-jobs-and-loose-thumbnails.md`.
 
 The existing `IAudioSource` and `IVideoSource` remain portable decoder cursors.
 Add an owning decoded-media session alongside them; avoid teaching the native

@@ -202,9 +202,11 @@ public sealed class RecoverableOperationTests
 
         Assert.Equal(OperationJobOutcome.Completed, result.Outcome);
         Assert.Null(result.ExecutionFailure);
-        Assert.Equal(new[] { 1, 2, 3 }, calls);
-        Assert.Equal(new[] { 1, 2, 3 }, result.Results.Select(item => item.Input));
-        Assert.Equal(new[] { true, false, true }, result.Results.Select(item => item.Result.IsSuccess));
+        int[] expectedOrder = [1, 2, 3];
+        bool[] expectedSuccess = [true, false, true];
+        Assert.Equal(expectedOrder, calls);
+        Assert.Equal(expectedOrder, result.Results.Select(item => item.Input));
+        Assert.Equal(expectedSuccess, result.Results.Select(item => item.Result.IsSuccess));
         Assert.Equal(10, result.Results[0].Result.Value);
         Assert.Same(failure, result.Results[1].Result.Failure);
         Assert.Equal(0, result.Results[1].Result.Value);

@@ -83,8 +83,23 @@ public static class SceneVertexNormals
     /// <remarks>Work is O(vertices + triangles), with O(vertices) scratch normals and double-precision area sums.
     /// No authored nonzero normal is normalized or copied into the result; this is a missing-direction recipe only.</remarks>
     internal static Vector3[]? ReconstructMissing(IReadOnlyList<SceneVertex> vertices, IReadOnlyList<int> indices,
-        bool reverseWinding, CancellationToken cancellationToken)
+        bool reverseWinding, CancellationToken cancellationToken) =>
+        ReconstructMissing(vertices, indices, reverseWinding, false, out _, cancellationToken);
+
+    /// <summary>Optionally fills unused zero-normal slots for strict interchange while reconstructing only referenced geometry.</summary>
+    /// <param name="vertices">Borrowed finite source vertices, retaining the complete authored vertex domain.</param>
+    /// <param name="indices">Validated triangle references; even degenerate triangles mark their vertices as used.</param>
+    /// <param name="reverseWinding">Whether reconstructed directions follow reversed output triangles.</param>
+    /// <param name="fillUnreferenced">Whether a zero normal with no index reference may receive UnitY solely for format validity.</param>
+    /// <param name="unreferencedCount">The number of filled unused slots; callers must disclose these as placeholders, not reconstruction.</param>
+    /// <param name="cancellationToken">Cancels validation and scans before any scratch result is published.</param>
+    /// <returns>Scratch directions or null when a referenced missing normal has no nonzero incident area sum.</returns>
+    /// <remarks>The optional policy does not weld seams, remove vertices or infer an unused direction from another vertex.
+    /// All public native preparation behavior remains strict. Work and scratch storage remain O(vertices + indices) and O(vertices).</remarks>
+    internal static Vector3[]? ReconstructMissing(IReadOnlyList<SceneVertex> vertices, IReadOnlyList<int> indices,
+        bool reverseWinding, bool fillUnreferenced, out int unreferencedCount, CancellationToken cancellationToken)
     {
+        unreferencedCount = 0;
         ArgumentNullException.ThrowIfNull(vertices);
         ArgumentNullException.ThrowIfNull(indices);
         cancellationToken.ThrowIfCancellationRequested();
@@ -100,6 +115,7 @@ public static class SceneVertexNormals
             if (input.Normal == Vector3.Zero) zeroCount++;
         }
         var missing = zeroCount == 0 ? null : new SceneMissingNormalAccumulator(vertices.Count, reverseWinding);
+        var referenced = missing is not null && fillUnreferenced ? new bool[vertices.Count] : null;
         for (var triangle = 0; triangle < indices.Count; triangle += 3)
         {
             if ((triangle & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
@@ -108,6 +124,8 @@ public static class SceneVertexNormals
             var third = indices[triangle + 2];
             if ((uint)first >= (uint)vertices.Count || (uint)second >= (uint)vertices.Count || (uint)third >= (uint)vertices.Count)
                 throw new InvalidDataException("A triangle references a vertex outside the supplied vertex array.");
+            if (referenced is not null)
+                referenced[first] = referenced[second] = referenced[third] = true;
             missing?.AddTriangle(first, vertices[first], second, vertices[second], third, vertices[third]);
         }
         cancellationToken.ThrowIfCancellationRequested();
@@ -118,6 +136,12 @@ public static class SceneVertexNormals
             {
                 if ((vertex & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
                 if (vertices[vertex].Normal != Vector3.Zero) continue;
+                if (referenced is not null && !referenced[vertex])
+                {
+                    normals[vertex] = Vector3.UnitY;
+                    unreferencedCount++;
+                    continue;
+                }
                 if (!missing.TryGetNormal(vertex, out normals[vertex]))
                 {
                     cancellationToken.ThrowIfCancellationRequested();

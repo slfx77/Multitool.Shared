@@ -37,12 +37,11 @@ public sealed class ModelGltfPrimitiveAdmissionTests
         Assert.All(source.Vertices, vertex => Assert.Equal(Vector3.Zero, vertex.Normal));
     }
 
-    /// <summary>Degenerate, canceling or absent incident faces cannot invent a usable direction for a zero vertex normal.</summary>
+    /// <summary>Referenced degenerate or canceling faces stay unsupported even when unused zero-normal slots also exist.</summary>
     /// <param name="kind">The independently constructed unrecoverable incident-triangle domain.</param>
     [Theory]
     [InlineData("degenerate")]
     [InlineData("opposing")]
-    [InlineData("unreferenced")]
     public void UnrecoverableZeroNormalsRemainUnsupported(string kind)
     {
         var vertices = Vertices(Vector3.Zero);
@@ -51,12 +50,9 @@ public sealed class ModelGltfPrimitiveAdmissionTests
         {
             case "degenerate": vertices[2] = vertices[2] with { Position = 2 * Vector3.UnitX }; break;
             case "opposing": indices = [0, 1, 2, 0, 2, 1]; break;
-            case "unreferenced":
-                vertices = Vertices(Vector3.UnitZ).Append(new SceneVertex(new(2, 2, 0), Vector3.Zero,
-                    Vector4.One, Vector2.One)).ToArray();
-                break;
             default: throw new ArgumentOutOfRangeException(nameof(kind));
         }
+        vertices = vertices.Append(new SceneVertex(Vector3.Zero, Vector3.Zero, Vector4.One, Vector2.One)).ToArray();
         var source = new ScenePrimitive("unrecoverable", vertices, indices);
         var target = new SceneElementRef(SceneElementKind.Primitive, 4, 2);
         var token = TestContext.Current.CancellationToken;

@@ -195,12 +195,13 @@ internal static class ModelGltfGeometry
         {
             // Reconstruct only absent directions from the effective output winding. Planning uses
             // normal scratch storage, never an output vertex buffer; source attributes stay borrowed.
-            var repaired = SceneVertexNormals.ReconstructMissing(source.Vertices, source.Indices, reverseWinding, token);
+            var repaired = SceneVertexNormals.ReconstructMissing(source.Vertices, source.Indices, reverseWinding,
+                true, out var unreferencedCount, token);
             if (repaired is null)
             {
-                unsupported ??= "A zero vertex normal has no nonzero incident area sum; no arbitrary direction is substituted.";
+                unsupported ??= "A referenced zero vertex normal has no nonzero incident area sum; no arbitrary direction is substituted for rendered geometry.";
                 rows.Add(new(target, "geometry/normals", ModelFidelityOutcome.Degraded, "geometry.normal-direction-absent",
-                    "At least one zero normal has degenerate, cancelling or no incident triangles. Reconstruction is unavailable; application is unsupported."));
+                    "At least one referenced zero normal has degenerate or cancelling incident triangles. Reconstruction is unavailable; application is unsupported."));
             }
             else
             {
@@ -215,8 +216,14 @@ internal static class ModelGltfGeometry
                     vertices ??= source.Vertices.ToArray();
                     vertices[index] = source.Vertices[index] with { Normal = repaired[index] };
                 }
-                rows.Add(new(target, "geometry/normals", ModelFidelityOutcome.Degraded, "geometry.zero-normals-reconstructed",
-                    FormattableString.Invariant($"Reconstructed {repairedCount} zero normal(s) from area-weighted incident triangles in output winding, without welding seams. Authored unit normals are unchanged; nonunit directions are normalized. The source supplied no direction for repaired lanes, so no angular error bound is claimed.")));
+                var reconstructedCount = repairedCount - unreferencedCount;
+                rows.Add(new(target, "geometry/normals", ModelFidelityOutcome.Degraded,
+                    reconstructedCount == 0 ? "geometry.unreferenced-normals-filled" : "geometry.zero-normals-reconstructed",
+                    FormattableString.Invariant($"Reconstructed {reconstructedCount} zero normal(s) from area-weighted incident triangles in output winding, without welding seams. Filled {unreferencedCount} unused zero-normal slots with UnitY solely for strict GLB validation. Authored unit normals are unchanged; nonunit directions are normalized. No source direction exists for changed zero lanes, so no angular error bound is claimed.")));
+                if (unreferencedCount > 0)
+                    rows.Add(new(target, "geometry/unreferenced-normal-slots", ModelFidelityOutcome.Degraded,
+                        "geometry.unreferenced-normal-placeholders",
+                        FormattableString.Invariant($"Exactly {unreferencedCount} zero-normal vertex slot(s) have no index references and receive (0, 1, 0) only for strict unit-normal storage. They do not participate in drawn triangles. Vertex count, order, positions, indices and side channels are retained; no coincident vertex supplies an inferred normal.")));
             }
         }
         else if (changed)

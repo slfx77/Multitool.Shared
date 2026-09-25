@@ -14,6 +14,61 @@ public sealed class ModelGlbZeroNormalTests : IDisposable
     private static readonly SceneElementRef Target = new(SceneElementKind.Primitive, 0, 0);
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-model-glb-zero-normal-").FullName;
 
+    /// <summary>Unused zero-normal slots stay in the vertex domain with disclosed format-only values, without borrowing coincident normals.</summary>
+    /// <param name="reconstructReferenced">Whether a drawn corner also needs genuine incident-area reconstruction.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task UnusedZeroNormalsPreserveEveryVertexSlotAndPublishExplicitPlaceholders(bool reconstructReferenced)
+    {
+        SceneVertex[] vertices =
+        [
+            new(Vector3.Zero, reconstructReferenced ? Vector3.Zero : Vector3.UnitZ, Vector4.One, Vector2.Zero),
+            new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+            new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY),
+            new(Vector3.Zero, new(-0f, 0, -0f), Vector4.One, new Vector2(4, 7))
+        ];
+        Vector3[] deltas = [Vector3.Zero, Vector3.UnitX, Vector3.Zero, Vector3.UnitZ];
+        var morph = new SceneMorphTarget("normal offsets", Enumerable.Repeat(Vector3.Zero, 4), deltas);
+        var source = new ScenePrimitive("unused duplicate", vertices, [0, 1, 2], materialIndex: 0, morphTargets: [morph]);
+        var token = TestContext.Current.CancellationToken;
+        var planned = ModelGltfPrimitives.PlanDetailed(source, Target, 1, token);
+        var applied = ModelGltfPrimitives.Apply(source, Target, 1, token);
+
+        var (plan, result, graph) = await WriteAsync(Document(source));
+
+        Assert.True(planned.IsSupported);
+        Assert.Equal(planned.Fidelity, applied.Fidelity);
+        var row = NormalRow(result.Fidelity.Rows);
+        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
+        Assert.Equal(reconstructReferenced ? "geometry.zero-normals-reconstructed" : "geometry.unreferenced-normals-filled", row.ReasonCode);
+        Assert.Null(row.Bounds);
+        Assert.Equal(NormalRow(plan.Fidelity.Rows), row);
+        var placeholder = Assert.Single(result.Fidelity.Rows,
+            item => item.FeatureId == "geometry/unreferenced-normal-slots");
+        Assert.Equal(ModelFidelityOutcome.Degraded, placeholder.Outcome);
+        Assert.Equal("geometry.unreferenced-normal-placeholders", placeholder.ReasonCode);
+        Assert.Contains("Exactly 1 zero-normal", placeholder.Description, StringComparison.Ordinal);
+        Assert.Null(placeholder.Bounds);
+        Assert.Equal(Assert.Single(plan.Fidelity.Rows, item => item.FeatureId == placeholder.FeatureId), placeholder);
+        var output = Assert.Single(Assert.Single(graph.LogicalMeshes).Primitives);
+        Assert.Equal(4, output.GetVertexAccessor("POSITION").Count);
+        Assert.Equal(vertices.Select(vertex => vertex.Position), output.GetVertexAccessor("POSITION").AsVector3Array());
+        Assert.Equal(vertices.Select(vertex => vertex.TexCoord), output.GetVertexAccessor("TEXCOORD_0").AsVector2Array());
+        Vector3[] normals = [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitY];
+        Assert.Equal(normals, output.GetVertexAccessor("NORMAL").AsVector3Array());
+        uint[] indices = [0, 1, 2];
+        Assert.Equal(indices, output.GetIndices());
+        Assert.Equal(deltas, output.GetMorphTargetAccessors(0)["NORMAL"].AsVector3Array());
+        Assert.Same(morph, applied.Primitive.MorphTargets[0]);
+        Assert.Equal(vertices, source.Vertices);
+        Assert.Equal(BitConverter.SingleToInt32Bits(-0f), BitConverter.SingleToInt32Bits(source.Vertices[3].Normal.X));
+        // The native policy still refuses this same input rather than inheriting the interchange exception.
+        var nativeVertices = vertices.ToArray();
+        Assert.Throws<InvalidDataException>(() => SceneVertexNormals.NormalizeAndRepair(nativeVertices, [0, 1, 2], token));
+        Assert.Equal(vertices, nativeVertices);
+    }
+
     /// <summary>Missing directions are reconstructed while authored unit normals, source bits and normal morph deltas remain intact.</summary>
     [Fact]
     public async Task MixedZeroAndUnitNormalsPublishDegradedEvidenceWithoutAnInventedDirectionBound()

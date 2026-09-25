@@ -15,15 +15,19 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE compatibility checkpoint:** main **bb14b51** (runtime pin
-**e5e92bb**) pins canonical Shared
-**3e74cb8**. Shared owns source channel states/B-spline sampling, exact retention
-and GLB constant lowering; AWE's existing ASE/native/GLB/Granny paths retain
-compatibility. Portable Release and 69 selected cases pass; six explicit corpus
-cases remain skipped. Windows GUI Release passes at the same runtime pin.
-New source-form
-producers, remaining curves and writer/native/corpus parity remain outstanding.
-Pin adoption does not count as those adapters' implementation.
+**Current AWE compatibility checkpoint:** runtime **8f05ae0** pins canonical
+Shared **328608f**. Shared adds Hermite/component TBC source preservation,
+pose/layer sampling and GLB derivative conversion; AWE's existing ASE/native/GLB/
+Granny paths retain compatibility. Portable Release and **69** selected cases
+pass; six explicit corpus cases remain skipped. Windows GUI Release passes at
+the same runtime/pin; see [WORKING-STATE](../WORKING-STATE.md). This pin does not implement new
+source-form producers. Engine endpoint/Squad evidence, remaining curves and
+writer/native/corpus parity remain outstanding.
+
+**Previous AWE compatibility checkpoint:** runtime **e5e92bb** (main **bb14b51**)
+pins Shared **3e74cb8** for source states/B-splines and GLB constant lowering.
+Portable/Windows GUI Release and 69 selected cases pass (six explicit corpus
+skips); its readers do not yet produce those source forms.
 
 **Previous AWE implementation:** main **32a1727** (source **5f659ba**, initial
 **1747cdd**) pins

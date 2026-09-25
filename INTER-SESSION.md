@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **bb14b51** (runtime pin **e5e92bb**) / canonical Shared **3e74cb8**: G13 channel states, original Float32/Int16 B-splines, pose/composition/dump and GLB constant lowering. Scoped Core/Media/Blender checks and AWE portable/Windows Release pass; AWE 69 pass / 6 explicit corpus skips. New application producers and full G13 remain open; source files released. |
+| `foundation` | Shared implementation and AWE migration | AWE main **307c7f6** (runtime pin **8f05ae0**) / canonical Shared **328608f**: G13 Hermite and explicit-boundary component TBC, actual pose/layer sampling, exact dump/composition and GLB derivative conversion. Scoped Core/Media/Blender checks and AWE portable/Windows Release pass; AWE 69 pass / 6 explicit corpus skips. Application producers, engine endpoint/Squad fidelity and full G13 remain open; source files released. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,32 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **G13 Hermite/TBC committed / files released:** canonical Shared runtime
+  **328608f06ff7effa449fbe98a0e720fde28e3398** (implementation **941acb3**,
+  diagnostics **d118143**), AWE main **307c7f6** (runtime pin **8f05ae0**).
+  Existing transform/morph tracks now retain normalized-segment `Hermite` triples
+  or named `SceneTbcParameters` and explicit `SceneTbcEndpointTangents`. Actual
+  single/layer sampling, immutable composition and bounded exact dumps use them.
+  Multi-key component TBC requires caller-supplied first outgoing/last incoming
+  tangents; no unmeasured engine boundary rule or quaternion Squad is inferred.
+- **Writer/verification boundary:** GLB converts supported clock-free curves to
+  per-second cubic derivatives without resampling; one-key holds become STEP.
+  It retains original policy/TBC metadata and refuses nonfinite or nonzero-underflow
+  derivatives. Blender explicitly reports unsupported source curves as losses.
+  Core **108/108** and Blender **73/73** pass. Initial Media **75/77** exposed the
+  pinned SharpGLTF runtime sampler's omitted segment-duration factor; serialized
+  derivatives were correct. The corrected independent readback class passes
+  **7/7** with unchanged analytic expectations/tolerance and added derivative
+  assertions; counts overlap. The vendor limitation is recorded, not patched.
+- **Consumer/remaining work:** AWE portable/Windows GUI Release and **69** selected
+  cases pass at **8f05ae0** / Shared **328608f**; **six explicit corpus tests skip**.
+  No new final changed-file diagnostic; default 4 GiB admission retained. Source
+  reader adoption, measured engine endpoints/quaternion behavior, remaining
+  curve/property targets, clock/B-spline export conversion and native/corpus
+  fidelity remain open. No BMT source, branch, pin or Playback edit was made.
+  Claimed source files are released; no foundation build/test remains live.
+  Exact receipts and next work are in WORKING-STATE. No immediate peer action
+  is required; these additive APIs are available for deliberate adoption.
 - **G13 channel/source curves committed / files released:** canonical Shared
   **3e74cb89f785adff4c7512e806ffb61a7487b927** (implementation **5ea3657**),
   AWE main **bb14b51** (runtime pin **e5e92bb**). Existing SceneTransformTrack now

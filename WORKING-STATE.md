@@ -27,17 +27,59 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress: G13 Hermite and explicit-boundary component TBC.** Canonical Shared
-extends the existing transform/morph tracks, validation and actual single/layer
-pose sampler. Hermite retains normalized-segment tangent triples. TBC retains named
-Tension/Continuity/Bias with caller-supplied boundary tangents; missing engine
-endpoint rules and quaternion Squad behavior are not inferred. Existing exact-dump,
-composition and GLB writer paths are being extended, including explicit conversion
-failures. Core/Media/Blender source and focused tests are claimed; no BMT source,
-branch, pin or Playback file is being edited. Builds have not yet run for this
-increment; the verified checkpoint below remains authoritative.
+**Current source — G13 Hermite and explicit-boundary component TBC.** Canonical
+Shared **328608f06ff7effa449fbe98a0e720fde28e3398** (implementation **941acb3**,
+diagnostics **d118143**) extends existing transform/morph tracks and actual
+single/layer poses. Hermite retains normalized-segment tangent triples. TBC
+retains named tension/continuity/bias and explicit boundary tangents; its component
+sampler uses unequal key intervals without assuming engine endpoints or Squad.
+Immutable source payloads survive composition and bounded exact dumps unchanged.
 
-**Current source — G13 channel states and source B-splines.** Canonical Shared
+GLB converts supported clock-free source curves to per-second CUBICSPLINE
+derivatives, or one STEP key for a single-key hold. It preserves original policy
+and named TBC declarations in bounded metadata, and refuses unrepresentable
+nonfinite/underflow derivatives. Blender discloses the unsupported curves by
+source clip/track identity. No BMT source, branch, pin or Playback file changed.
+
+**Scoped evidence:** `TestOutput/archive-waveform-20260914/SourceCubic*`.
+
+- `CoreBuild01` / `CoreTests01` at **941acb3** pass **108/108**, covering source
+  validation, mathematical tangents, actual poses/layers, cancellation, overflow,
+  exact dumps and composition. Two new helper diagnostics are fixed in
+  **d118143** and absent from the subsequent Media dependency rebuild.
+- `MediaBuild01` / `MediaTests01` at **d118143** pass **75/77**. Both failures
+  came from SharpGLTF's runtime cubic sampler omitting the interval multiplier.
+  **328608f** evaluates reloaded GLB tuples independently using the glTF formula,
+  retaining analytic expectations/tolerance and checking every derivative.
+  `MediaBuild02` and the affected class `MediaTests02` pass **7/7**. Counts overlap;
+  the test correction does not change writer output. The unpatched vendor helper
+  is documented in `third_party/SharpGLTF/PATCHES.md`; Shared/AWE production do not
+  use it for playback.
+- `BlenderBuild01` / `BlenderTests01` at **328608f** pass **73/73**, including
+  explicit source-indexed loss reporting. These are managed admission checks,
+  not Blender playback acceptance.
+- Final Shared builds have zero errors and no changed-file diagnostics. Existing
+  warning counts are Media **95** and Blender **1**, including dependency scope.
+  All checks retain the default **4 GiB** memory admission, isolated compilation,
+  locked restore and one build node. No routine backup or payload copy was made.
+
+**AWE adoption:** runtime checkpoint **8f05ae0** deliberately pins
+**328608f**. `SourceCubicAwtBuild01` passes portable Release;
+`SourceCubicAwtTests01` passes **69** cases, with **six explicit corpus skips**.
+`SourceCubicWindowsBuild01` passes Windows GUI Release at the same committed
+runtime/pin. Final builds retain **47** portable and **13** Windows diagnostics,
+zero errors and no new changed-file diagnostics. This compatibility pin does not
+make the ASE/Granny readers produce the new source forms or establish native
+interaction or corpus fidelity.
+
+**Next acceptance work:** application producers, measured engine TBC endpoint
+rules/quaternion behavior, remaining source curve/property targets, clock and
+B-spline export conversion, and native/writer/corpus parity. Full G13 and the
+six-milestone program remain incomplete. Claimed source files are released; no
+foundation build/test remains live. AWE main is current and clean; Shared retains
+only separately owned peer changes after the documentation checkpoint.
+
+**Previous source — G13 channel states and source B-splines.** Canonical Shared
 **3e74cb89f785adff4c7512e806ffb61a7487b927** (implementation **5ea3657**)
 retains NotDriven/Constant/Keyed states, exact static fallbacks and original
 Float32/Int16 open-uniform clamped degree 0–3 controls. Single/layer pose sampling,

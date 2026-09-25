@@ -16,6 +16,15 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
+Shared **328608f** implements normalized-segment Hermite and explicit-boundary
+component TBC on existing transform/morph tracks, actual pose/layer sampling,
+composition, exact dumps and GLB derivative conversion. Core **108/108**, corrected
+GLB readback **7/7** (overlapping the initial **75/77** run), and Blender **73/73**
+pass. AWE runtime **8f05ae0** pins it; portable Release and **69** selected cases
+pass, with six explicit corpus skips. Windows GUI Release also passes at that
+runtime/pin; exact evidence is recorded in WORKING-STATE. Application source producers, measured engine endpoints/Squad and
+remaining clock/curve conversion stay open; full G13 remains incomplete.
+
 Shared **3e74cb8** adds original Float32/Int16 B-spline controls and explicit
 NotDriven/Constant/Keyed source channels, integrated with actual pose sampling,
 composition, exact dumps and writer admission. GLB converts constants and retains

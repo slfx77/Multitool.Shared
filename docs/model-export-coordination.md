@@ -115,7 +115,8 @@ Tension, Continuity and Bias explicitly; adapters map their actual source order.
 Sampling/conversion checks must distinguish unequal bias/continuity and unequal
 key intervals. The receipt does not establish shared implementation acceptance.
 
-The current, unverified source increment adds `Hermite` and `Tbc` to transform
+Shared **328608f** (implementation **941acb3**, diagnostics **d118143**) adds
+`Hermite` and `Tbc` to transform
 and morph tracks. Hermite retains incoming/value/outgoing triples whose tangents
 are measured over the normalized adjacent segment; existing `CubicSpline`
 tangents remain derivatives per second. A single complete Hermite key is a hold.
@@ -130,9 +131,23 @@ interpolation does not establish quaternion Squad behavior.
 Composition shares immutable source parameters and endpoint vectors while
 rebasing transform and morph targets. The exact dump retains named parameters,
 source tangents, finite Float32 values and absent endpoints without converting
-them into another curve family. GLB lowering for this increment is in progress;
-implementation, focused verification and application producer adoption remain
-separate gates. No new build or test result is claimed here.
+them into another curve family. GLB converts normalized-segment tangents to
+per-second CUBICSPLINE derivatives using each adjacent interval, without
+resampling. One-key holds become STEP; unused outer tangents become zero.
+Nonfinite or nonzero-underflow derivatives refuse conversion. Bounded metadata
+retains the original policy and named TBC declarations. Blender reports these
+unsupported curves as source-indexed losses; it does not claim animation support.
+
+Core **108/108** focused cases pass. The initial Media run passes **75/77**;
+its two failures exposed the pinned SharpGLTF runtime sampler's missing interval
+factor, not an emitted-data discrepancy. **328608f** corrects the readback oracle
+to evaluate actual serialized tuples against the glTF formula, retaining expected
+values and tolerance and checking every derivative; the affected class passes
+**7/7**. Those cases overlap the initial run. Blender passes **73/73**. Final
+builds have no changed-file diagnostics. Receipts are
+`TestOutput/archive-waveform-20260914/SourceCubic*`; consumer results are in
+WORKING-STATE. Engine boundary/Squad evidence and application producer adoption
+remain separate gates.
 
 Application producers for the new channel/curve declarations, remaining source
 curve families, property targets, clock lowering and GLB B-spline conversion

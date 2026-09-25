@@ -49,7 +49,7 @@ also exposed two old billboard/basis expectations; their corrected
 These scoped checks do not claim application reader coverage or GLB B-spline
 conversion.
 
-The current Hermite/TBC increment is pending verification. Transform and morph
+Shared **328608f** retains Hermite/TBC source payloads. Transform and morph
 tracks retain `interpolation` as `Hermite` or `Tbc` and preserve their ordinary
 source `times` and `values`/`weights`. Hermite uses incoming/value/outgoing triples
 with normalized-segment tangents; `CubicSpline` retains its separate per-second
@@ -63,7 +63,10 @@ rule is inferred. Parameters, tangents and key values preserve their exact finit
 Float32 values, including signed zero, through the bounded converters.
 Composition shares the immutable source payloads while rebasing target identities.
 The dump does not lower curves into GLB or approximate unsupported quaternion TBC
-as component interpolation; GLB lowering is a separate, in-progress implementation.
+as component interpolation. Separate GLB lowering converts supported source tangents
+to per-second derivatives without rewriting the dump. Exact-dump, composition and
+validation checks pass within the **108/108** scoped Core cases; writer and consumer
+evidence remain separate in [WORKING-STATE](../WORKING-STATE.md).
 
 Diagnostic messages preserve their raw/resource kind, original text or resource
 key, and tagged immutable arguments. Numeric diagnostic arguments retain type and

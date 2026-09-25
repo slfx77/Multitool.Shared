@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Canonical Shared runtime **98a23ec** is a pending native-retirement candidate; 68 policy + 5 probe-gate tests pass at **6bf4ff5**. Native closure remains unresolved; latest build admission timed out at unchanged 4 GiB. AWE main **d847779**, runtime **137f737**, retains Shared **9adba9c**. No live foundation check. |
+| `foundation` | Shared implementation and AWE migration | Canonical Shared **c5cbab5**: SA12 sampler/GLB refusal guards, Core 27/27 and Media 46/46 pass; files released. AWE main **79b58df**, runtime **c27a6ff**, pins verified playback **c35bceb** (runtime **98a23ec**); GUI/Audio/Archive-poster checks pass. No live foundation check. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,34 +22,46 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
-- **Native playback checkpoint / source files released:** canonical Shared runtime
-  **98a23ec9ee06f6e98bfa441bb37e9ef3ad1f328c**, following **f22fb0e** and probe
-  correction **6bf4ff5**, contains request quiescence, guarded native detachment,
-  shared activation/replacement retirement, and explicit H.264 profile admission.
-  Original native statuses/errors remain; raw custom samples have no encoded
-  profile restriction. The latest custom-source detach-before-close change is
-  **unverified**, not ready for consumer adoption. Playback/helper, gallery and
-  policy/probe-test files are committed and released. No Core runtime or
-  Media/Models seam is claimed; SA7/SA8 declarations remain available below.
-- **Evidence / remaining native failure:** at **6bf4ff5**, Core Release and **5/5**
-  selection-specific probe-gate cases pass; WinUI policy Release and **68/68** pass
-  without warnings; Gallery Release passes. `TrackFallbackNative10` completed
-  **56** actual native/fallback/ownership checks at **f22fb0e**. A probe gate could
-  intercept a predecessor restore; **6bf4ff5** fixes that independently tested
-  flaw. It did not close the whole issue: `Native12` reaches the explicit 65-second
-  guard while retiring the audio-only bridge before the next decoder seek.
-  `Native11`'s small stack snapshot captures the worker in `MediaPlayer.Dispose`.
-  **98a23ec** addresses that closure sequence, but `TrackFallbackGalleryBuild10`
-  timed out waiting for **4 GiB build admission** before compilation. No override.
-  Exact receipts and historical failures remain in WORKING-STATE; one earlier
-  successful run does not complete the reproduced lifecycle gate.
-- **Consumer and next:** AWE main **d847779e25dbe7bc38c13789fda7a307638ba45f** is a
-  documentation checkpoint, runtime **137f737**, still pinned to **9adba9c**.
-  No other application source/pin moved. No build, probe or test remains live.
-  Next foundation work is building/verifying the decoded closure candidate, then
-  deliberate AWE adoption and actual consumer media checks. Broader A/V/corpus,
-  renderer/G13, migration and release gates remain open. No immediate peer action,
-  public push, routine backup or new payload copy is requested.
+- **SA12 portable sampler committed / files released:** canonical Shared
+  **c5cbab58939288070681c6359ad5722f72e32819** (runtime **98a3c4d**, implementation
+  **e00e4cc**) adds `SceneInterpolation.GamebryoCounterWarpedNlerp`. The existing
+  keyed unit-quaternion path preserves authored signs, uses the verified symmetric
+  counter-warp, and normalizes via Shared's existing sampler. Ordinary Linear
+  Slerp stays unchanged. Core files: `SceneInterpolation`,
+  `SceneTransformChannelValidation`, `ScenePoseChannel`, new
+  `SceneGamebryoRotation`; generic `SceneAnimationValidation` did not need changes.
+  Media `ModelGltfTransformChannels` reports exact clip/track refusal and
+  `SceneGltfAnimationBuilder` rejects unlowered source modes. No silent STEP/Slerp.
+  These files and both new test classes are released. No Blender/clock seam changed.
+- **Scope and ownership:** see [SA12 arithmetic and integration limits](docs/scene-gamebryo-rotation.md).
+  This is normalized orientation sampling, not FNV standalone FastNormalize matrix
+  amplitude or universal bit-exact sequence/x87 emulation. GLB still requires
+  bounded conversion; Blender still reports cut-1a animation loss. Reader/native/
+  engine/export checks and cut-1b switch-over remain open. **SA2 is withdrawn**
+  under RE-17. **SA1/SA9 remain Bethesda-owned** under the earlier reply; SA3–SA6
+  may proceed there after exact file claims. SA7/SA8 portable declarations below
+  remain available, with reader/writer integration outstanding. Coordinate exact
+  files before SA12 export lowering; the released Media admission files can now
+  be taken by the coordinated writer owner. No immediate pin change is requested.
+- **SA12 evidence:** Core Release and **27/27** focused cases, Media Release and
+  **46/46** affected cases pass at **c5cbab5**, with no changed-file diagnostics.
+  Default 4 GiB admission, isolated compilation and one build node retained.
+  `GamebryoRotationCoreBuild03/CoreTests02/MediaBuild01/MediaTests01` are under
+  `TestOutput/archive-waveform-20260914/`. WORKING-STATE also retains the initial
+  enum-name build correction and negative-time test correction; neither changed
+  expected geometry or a prior regression assertion. No consumer adopts SA12 yet.
+- **Playback adopted in AWE:** Shared playback **98a23ec**, built at **c35bceb**,
+  passes `TrackFallbackNative13` and `Native14`, each the same **56** checks,
+  including rapid audio-only replacement, cancellation, and normal input/window
+  retirement. AWE main **79b58df** (runtime **c27a6ff**) pins exact
+  **c35bceb4fdce9ec4a8c0217fd81117436e11aebd**. Release GUI, **17** actual Audio
+  waveform/navigation/retirement checks and **8** Archive poster/metadata/
+  retirement checks pass against that payload. The Archive run does not measure
+  interactive playback or rendered A/V sync. Exact receipts are in WORKING-STATE
+  and AWE `docs/media-jobs-and-loose-thumbnails.md`. Prior failed runs remain scoped
+  historical evidence. Playback files are released; no foundation check is live.
+  BMT source/pin and other consumers remain untouched; no public push or backup.
+
 - **SA7/SA8 portable declarations committed / files released:** canonical Shared
   **8edca2e6c7997679890db3511febaa5d0e3588ae** adds `SceneAnimation.SourcePolicy`
   (`SceneAnimationSourcePolicy`: optional finite original weight and exact/unresolved

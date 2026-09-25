@@ -27,54 +27,71 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current runtime — native media retirement candidate.** Canonical Shared
-**98a23ec9ee06f6e98bfa441bb37e9ef3ad1f328c** follows runtime **f22fb0e** and probe
-correction **6bf4ff5**. `DecodedMediaStreamSource.QuiesceAsync` stops new requests,
-cancels accepted deferrals and drains them before native detachment. Source,
-decoder and input owners remain retained until native cleanup succeeds.
-`NativeMediaSession` shares this ordering with activation failures and overlapping
-replacements; partial constructor owners remain retained on failed cleanup.
-The latest, still-unverified change clears a drained custom source on the worker
-before closing its player. File-backed native players retain direct closure.
+**Current Shared source — SA12 rotation sampling and guarded export.**
+Canonical Shared **c5cbab58939288070681c6359ad5722f72e32819** (runtime
+**98a3c4d**, implementation **e00e4cc**) adds
+`SceneInterpolation.GamebryoCounterWarpedNlerp`. Existing transform validation
+admits it only for keyed unit quaternion rotations; the existing pose evaluator
+samples the verified symmetric counter-warp without changing authored signs.
+Ordinary Linear Slerp is unchanged. Source keys remain immutable and invalid or
+canceled sampling cannot publish a replacement pose. The normalized policy's
+Float32/double arithmetic and FNV standalone/sequence limitations are explicit.
 
-Windows track admission now separately reports the documented H.264 minimum
-geometry constraint while preserving actual decoder statuses and original errors.
-Only established unsupported/profile failures reach the existing FFmpeg/BYOC
-chain; raw custom samples are not subject to encoded H.264 limits. The gallery
-uses the original small fixture to check this production fallback without changing
-its bytes, tracks, geometry or ownership assertions.
+GLB admission identifies the exact source clip/track and refuses publication
+until bounded lowering exists; direct graph building cannot turn this mode into
+STEP. This does not implement Blender animation or complete Bethesda cut 1b.
+See [rotation contracts and limits](docs/scene-gamebryo-rotation.md). SA2 is withdrawn
+under the verified reader normalization/sign-chain rule. Bethesda retains SA1/SA9
+and coordinated reader/writer work; its source and pin were not changed here.
 
-**Focused evidence:** at **6bf4ff5**, Core Release and **5/5** probe-gate regression
-cases pass (`TrackProbeGateCoreBuild01` / `TrackProbeGateCoreTests01`, 44 existing
-warnings, no changed-file diagnostic). WinUI policy Release and **68/68** pass
-(`TrackProfileWinUIBuild02` / `TrackProfileWinUITests02`, zero warnings/errors).
-The one deliberate runtime-exception construction in a test has a narrow documented
-CA2201 exception. Gallery Release passes (`TrackFallbackGalleryBuild09`, 7 existing
-incremental-build warnings, zero errors). Counts retain their exact source scope.
+**Focused source evidence:** Core Release `GamebryoRotationCoreBuild03` and
+**27/27** `GamebryoRotationCoreTests02` pass at **c5cbab5**. Media Release
+`GamebryoRotationMediaBuild01` and **46/46** `GamebryoRotationMediaTests01` pass at
+the same source, covering explicit new-mode refusal and existing channel/curve
+and graph-builder behavior. Final builds have 44/73 existing warnings respectively,
+zero errors and no changed-file diagnostic. All tests have zero skips/failures.
+The initial `CoreBuild01` found an incorrect new fidelity enum name; **98a3c4d**
+uses the established Degraded classification plus a blocking plan limitation.
+`CoreTests01` passed **62/63** at that runtime; its one new endpoint test used
+negative public presentation time. **c5cbab5** corrects it to zero, still before
+the first key at two seconds, without changing expected output or runtime policy.
+The corrected 27-case class overlaps that initial run; counts are not additive.
 
-**Native acceptance is still open.** `TrackFallbackNative10` at **f22fb0e** completed
-all **56** checks and normal window/input/decoder retirement, including real native
-multitrack playback, selected French/alternate-video fallback and the original
-small-frame file through FFmpeg. Earlier `Native09` reached its watchdog. The
-probe could intercept a predecessor restore instead of the intended replacement;
-**6bf4ff5** fixes that exact-selection gate and its five deterministic tests pass.
-This did not resolve the entire lifecycle issue: `Native12` at **6bf4ff5** reached
-the explicit 65-second guard while retiring the audio-only bridge before the
-next replacement seek. `Native11` stopped earlier under its combined resource
-guard; its small dump captures `MediaPlayer.Dispose` on the retirement worker,
-not the earlier native Pause mentioned in the dump filename. The source-specific
-closure change in **98a23ec** therefore remains a candidate, not a verified fix.
-`TrackFallbackGalleryBuild10` timed out waiting for normal **4 GiB admission**;
-compilation did not start. No memory limit was bypassed.
+**AWE playback adoption is now verified for this slice.** Main **79b58df** is the
+application documentation checkpoint; runtime **c27a6ff** deliberately pins exact
+Shared **c35bceb4fdce9ec4a8c0217fd81117436e11aebd**, playback runtime **98a23ec**.
+The decoded bridge closes request admission and drains accepted deferrals before
+source/player detachment; decoder and prepared-input owners survive until native
+closure. Windows-first profile admission and selected-track fallback preserve
+actual errors, geometry, language, paused position and independent waveforms.
 
-All receipts, progress logs and the bounded Native11 stack snapshot are under
-`TestOutput/archive-waveform-20260914/`; failed and successful historical runs
-remain separate. No foundation build, probe or test remains live. AWE main **d847779** is a
-documentation checkpoint, runtime **137f737**, Shared pin **9adba9c**; no application pin or Bethesda source
-changed. Next: build the current candidate, resolve and verify decoded native
-closure, then adopt it in AWE and run its actual media workflows. Do not treat the
-single successful earlier probe as approval to skip the reproduced failure.
-Broader A/V/rendered-fidelity, corpus, migration and release gates remain open.
+Shared `TrackFallbackGalleryBuild11` passes at **c35bceb** (29 existing warnings,
+zero errors). `TrackFallbackNative13` and `Native14` each pass the same **56**
+checks, including rapid audio-only replacement, cancellation and normal window/
+input retirement; no process was forcibly terminated. Actual Windows and FFmpeg
+paths run, with selected-track failure injection explicitly identified. The
+small-frame profile case uses unchanged original fixture bytes. Earlier
+`Native12` timeout and `GalleryBuild10` admission failure retain their original
+source/conditions as historical evidence. Portable **68** policy + **5** probe-gate
+results remain scoped to **6bf4ff5**; no unaffected portable suite was repeated.
+
+AWE `TrackFallbackAweGuiBuild01` passes Release GUI at **c27a6ff / c35bceb**
+(35 existing warnings, zero errors). `TrackFallbackAweWaveform01` passes **17**
+actual Audio checks: cold/warm cache, native clock, navigation stop/reset and
+source/input/window retirement. `TrackFallbackAweArchive01` passes **8** actual
+Archive poster/metadata and retirement checks; it does not measure interactive
+Archive playback or rendered A/V synchronization. Both exit normally. Application
+details are in `AweMultitool/docs/media-jobs-and-loose-thumbnails.md`.
+
+All named receipts are under `TestOutput/archive-waveform-20260914/`. The default
+4 GiB admission, isolated compilation, one build node and locked restore remain;
+no override, corpus copy, backup generation or public push was used. No foundation
+build, probe or test remains live. The Core/helper, Media admission, test and
+playback files are committed and released; main AWE is clean and reviewable.
+No application adopted the newer SA12 runtime, and no other consumer pin moved.
+Next: coordinate bounded SA12 writer lowering/reader adoption with Bethesda and
+continue AWE's remaining native workflow gates. Rendered A/V, native/engine/corpus
+fidelity, full migration, quality and release readiness remain open.
 
 **Previous portable source checkpoint — SA7/SA8 declarations.** Canonical Shared
 runtime **8edca2e6c7997679890db3511febaa5d0e3588ae** retains optional clip weight,

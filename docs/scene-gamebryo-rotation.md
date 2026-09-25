@@ -36,3 +36,9 @@ through to glTF STEP or Slerp. Blender's existing cut-1a policy still explicitly
 drops complete animation clips; this change supplies no Blender animation
 implementation. Export lowering, reader adoption, consumer/native evidence and
 Bethesda cut-1b acceptance remain outstanding.
+
+At **c5cbab5**, Core Release and **27** focused rotation cases pass; Media Release
+and **46** focused writer/curve/channel cases pass. Exact receipts and the initial
+build/test corrections are recorded in [WORKING-STATE.md](../WORKING-STATE.md).
+These checks establish the portable sampler and refusal behavior, not application
+adoption, bounded export conversion or rendered engine parity.

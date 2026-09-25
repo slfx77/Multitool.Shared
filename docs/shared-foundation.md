@@ -16,15 +16,23 @@ capabilities and supply game-specific readers, interpretation and rendering
 extensions. Hosting four independent preview implementations inside Explore does
 not complete a component migration.
 
-Shared runtime **98a23ec** is a **pending native-media candidate**, not an adopted
-consumer checkpoint. **f22fb0e** adds request quiescence and explicit H.264 profile
-admission; **6bf4ff5** fixes selection-specific fault injection. At that test
-checkpoint, 68 policy and five probe-gate cases pass. An earlier full native run
-passed 56 checks, but a later corrected run reproduced a native retirement timeout.
-The newest custom-source detach change could not enter its build because free
-memory did not meet the unchanged 4 GiB gate. Implementation, native acceptance
-and AWE adoption remain separate; AWE still pins **9adba9c**. See
-[current evidence and next action](../WORKING-STATE.md).
+AWE runtime **c27a6ff** now adopts Shared **c35bceb**, playback runtime
+**98a23ec**. Gallery Release and two 56-check native runs pass, including the
+previous rapid audio-only retirement failure. Actual AWE Release GUI, 17 Audio
+checks and eight Archive poster/retirement checks pass on that exact pin.
+Waveform navigation stop/reset, cached posters and resource release are exercised;
+rendered A/V synchronization and broad game-corpus parity remain open. This closes
+the scoped adoption, not the whole media or application milestone. See
+[current evidence and remaining work](../WORKING-STATE.md).
+
+Shared **c5cbab5** (runtime **98a3c4d**) implements the **G13/SA12** normalized
+Gamebryo counter-warped rotation mode through the existing pose evaluator. It
+preserves authored signs and ordinary Linear Slerp behavior. GLB explicitly
+refuses the new curve until bounded lowering exists; Blender's existing dropped
+animation policy remains. Core **27/27** and Media **46/46** focused cases pass,
+with Core/Media Release builds and no changed-file diagnostic. Reader/native
+adoption and complete engine/export fidelity remain outstanding. No consumer pin
+includes this later slice. See [contract and limits](scene-gamebryo-rotation.md).
 
 Shared **8edca2e** implements the SA7/SA8 portable declaration slice: original
 clip weight, per-track priority, exact/unresolved accumulation roots and node

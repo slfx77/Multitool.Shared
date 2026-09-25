@@ -27,36 +27,55 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current source — AWE prepared morph/material export.** Main **52f3e7f** (runtime **87f4778**)
-(implementation **a45a05f**) retains canonical Shared runtime **2acb03a**. The
-existing adapter now routes irregular morph clocks, unresolved prepared material
-references and originally empty producer documents through Shared. Source/native
-admission remains strict. `aweMorphTimingFallback` preserves the old name-based
-clock lookup and missing-pose 30 Hz policy only on newly migrated routes; existing
-indexed clocks remain independent. Original clock providers survive geometry
-removal; surplus nonfinite timestamps retain exact bit-pattern provenance.
-`aweMaterialFallback` records the original references and historical white surface.
-Geometry, morph targets, source objects and the existing empty/no-file result stay
-intact. The previous partial-channel and empty-texture implementations remain.
+**Current source — AWE skinned export uses Shared.** AWE main **482616e**
+(runtime **dde84de**, implementation **3e42c73**) retains canonical Shared runtime **2acb03a**.
+`GltfModelExporter` no longer constructs a separate skinned graph, writes skin
+attributes, wires skeletal channels or emits matrix accessors. Existing preparation
+and the Shared graph writer own those routes, including Generic/custom skinned
+callers. The application adapter retains first-visit hierarchy, four-slot browser
+bindings, inherited sky, paired-key handling, ignored targets/durations, empty
+geometry ordering and established validation failures. Source/native admission
+and complete-influence generated-file behavior stay unchanged. Original hierarchy
+choices and ignored skin roots are disclosed in `aweSkinnedHierarchyProjection`.
 
-**Scoped evidence:** canonical `TestOutput/archive-waveform-20260914/MorphFallback*`.
-At **a45a05f**, portable Release and **144/144** focused cases pass. Its two new
-analyzer findings are fixed in **87f4778**; portable Release and the affected
-**44/44** cases pass, with 25 existing warnings, zero errors and no changed-file
-diagnostics. Counts overlap. Tests compare real old/new GLB animation samples,
-material appearance, malformed-input refusal, source immutability and cancellation.
-Windows GUI Release also passes at **87f4778**, with 13 existing warnings and no
-changed-file diagnostics. Main AWE is clean, source files are released and no
-foundation build/test remains live.
+**Scoped evidence:** canonical `TestOutput/archive-waveform-20260914/SkinnedRetirement*`.
+Baseline source **66e7c47** captured **67 synthetic GLBs (183,332 bytes)** before
+writer removal; **261/261** selected capture cases passed. The checked-in fixture
+manifest identifies exact source/exporter hashes. The permanent helper only reads
+frozen references; no capture switch or second test writer remains. Initial
+capture attempts failed on the filter and helper serialization and remain recorded.
+At **3e42c73**, portable Release passed but **330/333** cases exposed inherited-sky
+and two matrix-error compatibility failures. **dde84de** fixes these and the one
+new analyzer warning: portable Release and the same **333/333** focused cases pass,
+with 25 existing warnings, zero errors/skips and no changed-file diagnostics.
+Counts overlap. Windows GUI Release also passes at **dde84de**, with 13 existing
+warnings, zero errors and no changed-file diagnostics. Exact final receipts are
+`SkinnedRetirementAwtBuild02`, `SkinnedRetirementAwtTests02` and
+`SkinnedRetirementWindowsBuild01`. All claimed application source files are
+released; the main checkout is clean and no foundation build/test remains live.
+Tests compare emitted geometry, skin influences, actual sampled deformation,
+material/animation behavior, malformed inputs and immutable source models.
 Default **4 GiB** admission, isolated compilation, one node and locked restore remain.
 
-**Next:** remove the retained skinned graph writer after preserving its existing
-validation order and Generic/custom prepared-caller behavior. The remaining
-compatibility gates still exist; no full writer retirement, native interaction,
-engine/corpus parity, G13 completion or migration/release acceptance is claimed.
-No Shared runtime, Playback, BMT source or other consumer pin changed. No backup,
-clone, worktree or payload copy was made. AWE source is in the main checkout;
-`docs/neutral-scenes.md` contains the component boundary and earlier receipts.
+**Next:** remove the remaining rigid graph writer through existing
+`AweRigidExportProjection` and prepared-export admission. Preserve custom Generic
+callers, first-visit/world placement, presentation tags, ignored unused data and
+no-output/error ordering; keep original-source/native admission strict. Replace
+the corpus test's Generic-copy writer oracle with direct independent source
+assertions before that route also uses Shared. No full writer retirement, native
+interaction, engine/private-corpus parity, G13 completion or migration/release
+acceptance is claimed. No Shared runtime, Playback, BMT source or other consumer
+pin changed. No backup, clone, worktree or payload copy was made; the tiny checked-in
+synthetic GLBs are comparison fixtures. AWE source is in its main checkout.
+Bethesda may implement SA1 clock lowering in canonical Shared under an explicit
+file claim; its SA9 ownership and other G13 needs remain in the live mailbox.
+
+**Previous source — AWE prepared morph/material export.** Main **52f3e7f**,
+runtime **87f4778**, implementation **a45a05f** retain Shared **2acb03a**. Irregular
+morph clocks, missing material references and empty prepared exports use Shared
+with explicit fallback provenance. Portable Release and **144/144** pass; the
+corrected portable/Windows Release and affected **44/44** pass (overlapping counts).
+Earlier exact evidence remains in `MorphFallback*` and AWE `docs/neutral-scenes.md`.
 
 **Previous source — AWE prepared-texture export consolidation.** AWE main
 **5ed2dce** (tested source **8636fa3**, runtime **776c741**) retains canonical Shared runtime **2acb03a**.

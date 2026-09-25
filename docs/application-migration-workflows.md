@@ -15,18 +15,19 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **52f3e7f** (runtime **87f4778**,
-implementation **a45a05f**) retains Shared **2acb03a**. Irregular morph clocks,
-unresolved prepared material references and originally empty producer documents
-now use the Shared export path with explicit fallback provenance. Already migrated
-indexed clocks and strict native/source admission remain. Portable Release and
-**144/144** focused cases pass; after correcting two new analyzer findings,
-portable/Windows GUI Release and the affected **44/44** rerun pass, with no new
-final diagnostics (overlapping counts). Exact receipts are in AWE
-`docs/neutral-scenes.md` and [WORKING-STATE](../WORKING-STATE.md). Next is removing
-the retained skinned graph writer while preserving Generic/custom caller behavior
-and validation ordering. Actual native/engine/corpus parity, G13 and migration/
-release gates remain open; other consumer pins are unchanged.
+**Current AWE implementation:** main **482616e** (runtime **dde84de**,
+implementation **3e42c73**)
+retains Shared **2acb03a**. The duplicate skinned graph/attribute/animation writer
+is removed. Existing adapters preserve custom callers, first-visit hierarchy,
+bindings, inherited sky and validation ordering before Shared graph construction.
+Portable Release and **333/333** focused tests pass against frozen pre-removal
+synthetic outputs, with no new final diagnostics. Windows GUI Release also passes
+at that source; files are released and no foundation build/test remains live.
+The remaining rigid writer is next, using the existing rigid projection rather
+than another framework. Native/source admission stays strict. Exact evidence and
+historical failed attempts are in AWE `docs/neutral-scenes.md` and
+[WORKING-STATE](../WORKING-STATE.md). Native/engine/corpus fidelity, G13 and full
+migration/release gates remain open; other consumer pins are unchanged.
 
 **Previous AWE implementation:** main **5ed2dce** (tested source **8636fa3**,
 runtime **776c741**) keeps Shared **2acb03a**. Empty prepared PNGs now retain

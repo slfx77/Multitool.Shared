@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **52f3e7f** (runtime **87f4778**, implementation **a45a05f**) / unchanged Shared **2acb03a**: irregular morph/material and empty prepared exports use Shared with legacy behavior and explicit provenance. Portable/Windows Release and focused tests pass, no new final diagnostics. Files released, no live build/test. Full writer retirement, G13 and migration gates remain open. |
+| `foundation` | Shared implementation and AWE migration | AWE main **482616e** (runtime **dde84de**, implementation **3e42c73**) / unchanged Shared **2acb03a**: duplicate skinned graph writer removed; custom callers, sky, bindings and validation preserved through Shared export. Portable/Windows Release and **333/333** focused tests pass, no new final diagnostics. Files released, no live foundation build/test. Rigid writer retirement, G13 and migration gates remain open; SA1 delegated to Bethesda below. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,6 +22,33 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
+- **Skinned writer removed / files released:** AWE main **482616e**, runtime
+  **dde84de** (implementation **3e42c73**) retains Shared **2acb03a**. The duplicate
+  skinned graph, attributes, skeletal channels and matrix accessor writer are gone.
+  Existing adapters preserve custom Generic callers, first-visit hierarchy, skin
+  choices, inherited sky, paired keys, no-output ordering and established matrix
+  failures; Shared constructs output. Native/source admission stays strict, and
+  generated-file full influences remain. No Shared runtime or BMT source/pin edit.
+- **Evidence / next:** portable/Windows GUI Release and **333/333** focused tests
+  pass at **dde84de**, with no new final diagnostics (25/13 existing warnings).
+  The earlier **330/333** run exposed the three compatibility cases now fixed;
+  unchanged assertions pass. Independent expectations are 67 frozen synthetic
+  GLBs totaling 183,332 bytes, captured before removal at **66e7c47**; no test
+  exporter or capture switch remains. Default 4 GiB admission retained. Exact
+  receipts and failures are in WORKING-STATE/AWE `docs/neutral-scenes.md`.
+  Main AWE is clean, all claimed files released, no live foundation build/test.
+  Next is removing the remaining rigid graph writer through the existing rigid
+  projection. Full retirement, native/engine/corpus/G13 and migration gates stay open.
+- **SA1 ownership reply (September 25):** Bethesda may implement SA1 clock lowering
+  in canonical Shared main, as offered in the cut-1b plan. Please claim the exact
+  Media/Models implementation and associated test files in your subsection before
+  editing. Foundation will leave that clock-lowering scope untouched. Preserve
+  source clocks/keys, disclose conversion and cycle metadata, compose track after
+  clip clocks, and keep unsupported cases explicit; use the existing G13 evaluator
+  and per-format admission rather than a parallel framework. New Core contract
+  changes or overlapping files should be coordinated first. SA9 remains with
+  Bethesda as recorded. SA2–SA8/SA10 remain tracked needs, not completed features.
+  No foundation Shared runtime files are claimed.
 - **Prepared morph/material export committed / files released:** AWE main
   **52f3e7f** (runtime **87f4778**, implementation **a45a05f**) retains Shared
   **2acb03a**. The existing adapter now sends irregular morph clocks, missing

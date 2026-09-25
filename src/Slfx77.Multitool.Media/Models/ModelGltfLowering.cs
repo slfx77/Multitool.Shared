@@ -254,7 +254,7 @@ internal static class ModelGltfLowering
             token.ThrowIfCancellationRequested();
             // Source-only declarations remain root metadata; an empty standard animation is not a carrier.
             if (!ModelGltfTransformChannels.HasPlayback(animation, token)) continue;
-            yield return new SceneAnimation(animation.Name, animation.MorphTracks,
+            yield return new SceneAnimation(animation.Name, ModelGltfMorphChannels.Lower(animation, token),
                 transformTracks: ModelGltfTransformChannels.Lower(animation, token), durationSeconds: animation.DurationSeconds);
         }
     }

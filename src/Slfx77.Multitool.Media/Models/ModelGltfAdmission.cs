@@ -149,7 +149,7 @@ internal static class ModelGltfAdmission
             token.ThrowIfCancellationRequested();
             var animation = source.Animations[index];
             foreach (var row in ModelGltfAnimationMetadata.Plan(animation, index, limitations, token)) yield return row;
-            var declaredChannels = ModelGltfTransformChannels.HasMetadata(animation, token);
+            var declaredChannels = ModelGltfAnimationMetadata.HasChannelMetadata(animation, token);
             var playback = ModelGltfTransformChannels.HasPlayback(animation, token);
             var metadataOnly = animation.Clock is null && (animation.Events.Count != 0 || declaredChannels) &&
                 animation.MatrixTracks.Count == 0 && animation.TransformBases.Count == 0 && !playback;
@@ -160,7 +160,7 @@ internal static class ModelGltfAdmission
                 unsupported ? "animation.extension-unsupported" : metadataOnly ? "animation.metadata-only" : declaredChannels ? "animation.channels-lowered" : "animation.standard-channels",
                 unsupported ? "Matrix/basis/presentation channels are retained in the source but cannot be published by this writer yet; no keys are dropped or converted to guessed TRS."
                     : metadataOnly ? "The nonplaying source clip is retained by original index, name and optional duration in root metadata; no standard animation channel is invented."
-                    : declaredChannels ? "Ordinary keyed channels retain their source keys; constants become duration-preserving STEP keys and NotDriven channels are omitted. Explicit states and fallback values remain in original-track metadata."
+                    : declaredChannels ? "Ordinary keys remain unchanged. Source Hermite/TBC tangents use explicit derivative conversion, constants use duration-preserving STEP keys, and NotDriven channels are omitted. Source interpolation, state, fallback and supplied TBC declarations remain indexed metadata."
                     : "Original morph and TRS keys, interpolation, cubic tangents and exact target node indices are retained.");
             if (animation.DurationSeconds is { } duration)
             {

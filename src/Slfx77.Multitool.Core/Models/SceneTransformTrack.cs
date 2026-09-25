@@ -13,10 +13,13 @@ public sealed class SceneTransformTrack
     /// <param name="state">Whether this component uses its curve, holds a static value or does not drive the node.</param>
     /// <param name="staticValue">The exact constant value or optional keyed fallback; null represents no authored static value.</param>
     /// <param name="spline">The owned source B-spline payload, used only by a keyed BSpline track with empty key arrays.</param>
+    /// <param name="tbcParameters">Named original TBC parameters, one per key; null for every other interpolation policy.</param>
+    /// <param name="tbcEndpoints">Explicit normalized-segment boundary tangents for a multi-key TBC curve; no engine endpoint rule is inferred.</param>
     public SceneTransformTrack(int nodeIndex, SceneTransformProperty property, IEnumerable<float> times,
         IEnumerable<float> values, SceneInterpolation interpolation = SceneInterpolation.Linear, SceneAnimationClock? clock = null,
         SceneAnimationChannelState state = SceneAnimationChannelState.Keyed, IEnumerable<float>? staticValue = null,
-        SceneBSplineCurve? spline = null)
+        SceneBSplineCurve? spline = null, IEnumerable<SceneTbcParameters>? tbcParameters = null,
+        SceneTbcEndpointTangents? tbcEndpoints = null)
     {
         NodeIndex = nodeIndex;
         Property = property;
@@ -27,6 +30,8 @@ public sealed class SceneTransformTrack
         State = state;
         StaticValue = staticValue is null ? null : SceneCollections.Copy(staticValue);
         Spline = spline;
+        TbcParameters = tbcParameters is null ? null : SceneCollections.Copy(tbcParameters);
+        TbcEndpoints = tbcEndpoints;
     }
 
     /// <summary>Shares the owned immutable key buffers while retaining the component and interpolation declarations.</summary>
@@ -40,6 +45,8 @@ public sealed class SceneTransformTrack
         Values = source.Values;
         Interpolation = source.Interpolation;
         Clock = source.Clock;
+        TbcParameters = source.TbcParameters;
+        TbcEndpoints = source.TbcEndpoints;
         State = source.State;
         StaticValue = source.StaticValue;
         Spline = source.Spline;
@@ -73,5 +80,10 @@ public sealed class SceneTransformTrack
     public IReadOnlyList<float>? StaticValue { get; }
     /// <summary>Original B-spline controls and source interval, without expanded synthetic keys.</summary>
     public SceneBSplineCurve? Spline { get; }
+
+    /// <summary>Original named parameters in exact key order; no clamping or positional bias/continuity substitution occurs.</summary>
+    public IReadOnlyList<SceneTbcParameters>? TbcParameters { get; }
+    /// <summary>Caller-supplied first outgoing and last incoming normalized-segment tangents; these do not imply a particular game's endpoint policy.</summary>
+    public SceneTbcEndpointTangents? TbcEndpoints { get; }
 
 }

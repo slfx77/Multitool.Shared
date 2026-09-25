@@ -185,7 +185,7 @@ internal static class ScenePoseLayerMixer
     {
         cancellationToken.ThrowIfCancellationRequested();
         var sample = state.MorphScratch.AsSpan(0, track.TargetCount);
-        ScenePoseChannel.Sample(track.Times, track.Weights, track.Interpolation, seconds, sample, cancellationToken);
+        ScenePoseChannel.SampleMorph(track, seconds, sample, cancellationToken);
         var destination = state.MorphWeights[track.NodeIndex];
         ref var weight = ref state.BlendWeights[track.NodeIndex].Morph;
         var amount = contribution / (weight + contribution);

@@ -384,7 +384,7 @@ public sealed class ScenePoseEvaluator
         {
             cancellationToken.ThrowIfCancellationRequested();
             var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
-            ScenePoseChannel.Sample(track.Times, track.Weights, track.Interpolation, trackSeconds,
+            ScenePoseChannel.SampleMorph(track, trackSeconds,
                 state.MorphWeights[track.NodeIndex], cancellationToken);
         }
     }

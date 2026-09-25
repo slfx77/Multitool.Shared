@@ -811,12 +811,16 @@ internal static class BlendAdmission
                     rows.Add(DroppedAnimationDeclaration(target, F($"animation/transform-tracks/{track}/state")));
                 if (channel.State == SceneAnimationChannelState.Keyed && channel.StaticValue is not null)
                     rows.Add(DroppedAnimationDeclaration(target, F($"animation/transform-tracks/{track}/fallback")));
+                if (channel.State == SceneAnimationChannelState.Keyed && channel.Interpolation is SceneInterpolation.Hermite or SceneInterpolation.Tbc)
+                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/transform-tracks/{track}/interpolation")));
                 if (channel.Spline is not null || channel.State == SceneAnimationChannelState.Keyed && channel.Interpolation == SceneInterpolation.BSpline)
                     rows.Add(DroppedAnimationDeclaration(target, F($"animation/transform-tracks/{track}/spline")));
             }
             for (var track = 0; track < clip.MorphTracks.Count; track++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (clip.MorphTracks[track].Interpolation is SceneInterpolation.Hermite or SceneInterpolation.Tbc)
+                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/morph-tracks/{track}/interpolation")));
                 if (clip.MorphTracks[track].Clock is not null)
                     rows.Add(DroppedAnimationDeclaration(target, F($"animation/morph-tracks/{track}/clock")));
             }
@@ -835,7 +839,7 @@ internal static class BlendAdmission
     /// <returns>A dropped row without implying an NLA clock, frame-rate conversion or text-marker implementation.</returns>
     private static ModelFidelityRow DroppedAnimationDeclaration(SceneElementRef target, string feature) =>
         Row(target, feature, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b,
-            "This declared animation clock, source timing, text events, channel state, fallback or source spline is not serialized by the current Blender package; no action, NLA timing or event markers are created.");
+            "This declared animation clock, source timing, text events, channel state, fallback, source spline or Hermite/TBC tangents is not serialized by the current Blender package; no action, NLA timing or event markers are created.");
 
     private static string Describe(SceneBlendEquation equation) =>
         F($"{Describe(equation.SourceFactor)}/{Describe(equation.DestinationFactor)} {equation.Operation}{(equation.Clamp ? " clamped" : "")}");

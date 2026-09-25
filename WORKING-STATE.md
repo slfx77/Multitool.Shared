@@ -27,6 +27,16 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
+**In progress: G13 Hermite and explicit-boundary component TBC.** Canonical Shared
+extends the existing transform/morph tracks, validation and actual single/layer
+pose sampler. Hermite retains normalized-segment tangent triples. TBC retains named
+Tension/Continuity/Bias with caller-supplied boundary tangents; missing engine
+endpoint rules and quaternion Squad behavior are not inferred. Existing exact-dump,
+composition and GLB writer paths are being extended, including explicit conversion
+failures. Core/Media/Blender source and focused tests are claimed; no BMT source,
+branch, pin or Playback file is being edited. Builds have not yet run for this
+increment; the verified checkpoint below remains authoritative.
+
 **Current source — G13 channel states and source B-splines.** Canonical Shared
 **3e74cb89f785adff4c7512e806ffb61a7487b927** (implementation **5ea3657**)
 retains NotDriven/Constant/Keyed states, exact static fallbacks and original

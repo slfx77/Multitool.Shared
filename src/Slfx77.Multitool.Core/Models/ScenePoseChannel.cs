@@ -5,7 +5,7 @@ namespace Slfx77.Multitool.Core.Models;
 /// <summary>Samples validated scalar/vector channels without modifying keys or accumulating prior samples.</summary>
 internal static class ScenePoseChannel
 {
-    /// <summary>Samples every component, scaling cubic derivatives by the actual segment duration.</summary>
+    /// <summary>Samples components, scaling per-second cubic derivatives while preserving normalized Hermite tangents.</summary>
     /// <param name="times">Strictly increasing source times.</param>
     /// <param name="values">Complete key-major vectors or incoming/value/outgoing triples.</param>
     /// <param name="interpolation">The validated policy.</param>
@@ -15,10 +15,10 @@ internal static class ScenePoseChannel
     internal static void Sample(IReadOnlyList<float> times, IReadOnlyList<float> values,
         SceneInterpolation interpolation, float seconds, Span<float> destination, CancellationToken cancellationToken)
     {
-        if (interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline))
+        if (interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline or SceneInterpolation.Hermite))
             throw new NotSupportedException("Source-curve interpolation requires its explicit payload sampler.");
         var upper = UpperBound(times, seconds);
-        var cubic = interpolation == SceneInterpolation.CubicSpline;
+        var cubic = interpolation is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite;
         var width = destination.Length;
         var parts = cubic ? 3 : 1;
         var lower = Math.Max(0, upper - 1);
@@ -33,6 +33,7 @@ internal static class ScenePoseChannel
             return;
         }
         var duration = (double)times[upper] - times[lower];
+        var tangentScale = interpolation == SceneInterpolation.CubicSpline ? duration : 1;
         var amount = ((double)seconds - times[lower]) / duration;
         var squared = amount * amount;
         var cubed = squared * amount;
@@ -45,9 +46,9 @@ internal static class ScenePoseChannel
                 var first = lower * 3 * width + component;
                 var second = upper * 3 * width + component;
                 value = (2 * cubed - 3 * squared + 1) * values[first + width]
-                    + (cubed - 2 * squared + amount) * duration * values[first + 2 * width]
+                    + (cubed - 2 * squared + amount) * tangentScale * values[first + 2 * width]
                     + (-2 * cubed + 3 * squared) * values[second + width]
-                    + (cubed - squared) * duration * values[second];
+                    + (cubed - squared) * tangentScale * values[second];
             }
             else value = (1 - amount) * values[lower * width + component] + amount * values[upper * width + component];
             destination[component] = (float)value;
@@ -71,7 +72,67 @@ internal static class ScenePoseChannel
             for (var index = 0; index < destination.Length; index++) destination[index] = track.StaticValue![index];
         }
         else if (track.Spline is { } spline) spline.Sample(seconds, destination, cancellationToken);
+        else if (track.Interpolation == SceneInterpolation.Tbc)
+            SampleTbc(track.Times, track.Values, track.TbcParameters!, track.TbcEndpoints, seconds, destination, cancellationToken);
         else Sample(track.Times, track.Values, track.Interpolation, seconds, destination, cancellationToken);
+    }
+
+    /// <summary>Samples the original morph policy into unpublished weights without adding a second playback clock.</summary>
+    /// <param name="track">A validated complete morph channel.</param>
+    /// <param name="seconds">Finite source time after the existing clip and track clocks.</param>
+    /// <param name="destination">Exactly one slot per morph target.</param>
+    /// <param name="cancellationToken">Cancels component sampling.</param>
+    internal static void SampleMorph(SceneMorphTrack track, float seconds, Span<float> destination,
+        CancellationToken cancellationToken)
+    {
+        if (track.Interpolation == SceneInterpolation.Tbc)
+            SampleTbc(track.Times, track.Weights, track.TbcParameters!, track.TbcEndpoints, seconds, destination, cancellationToken);
+        else Sample(track.Times, track.Weights, track.Interpolation, seconds, destination, cancellationToken);
+    }
+
+    /// <summary>Evaluates component TBC with supplied boundaries and nonuniform interior tangents in O(log keys + width) time and O(1) scratch.</summary>
+    /// <param name="times">Validated increasing source times.</param>
+    /// <param name="values">Validated key-major scalar/vector components.</param>
+    /// <param name="parameters">Named original parameter set for every key.</param>
+    /// <param name="endpoints">Explicit normalized boundary tangents for every multi-key curve.</param>
+    /// <param name="seconds">Finite source time, holding endpoint values outside the source interval.</param>
+    /// <param name="destination">Exactly one complete component vector in unpublished workspace storage.</param>
+    /// <param name="cancellationToken">Cancels between components; the pose evaluator owns atomic publication.</param>
+    /// <exception cref="ArithmeticException">A tangent or resulting component cannot be represented as a finite Float32 value.</exception>
+    private static void SampleTbc(IReadOnlyList<float> times, IReadOnlyList<float> values,
+        IReadOnlyList<SceneTbcParameters> parameters, SceneTbcEndpointTangents? endpoints,
+        float seconds, Span<float> destination, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var upper = UpperBound(times, seconds);
+        var lower = Math.Max(0, upper - 1);
+        var width = destination.Length;
+        if (upper == 0 || upper == times.Count)
+        {
+            for (var component = 0; component < width; component++)
+            {
+                if ((component & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                destination[component] = values[lower * width + component];
+            }
+            return;
+        }
+        var amount = ((double)seconds - times[lower]) / ((double)times[upper] - times[lower]);
+        var squared = amount * amount;
+        var cubed = squared * amount;
+        for (var component = 0; component < width; component++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var outgoing = SceneTbcTangents.GetComponent(times, values, width, parameters, endpoints,
+                lower, component, cancellationToken).Outgoing;
+            var incoming = SceneTbcTangents.GetComponent(times, values, width, parameters, endpoints,
+                upper, component, cancellationToken).Incoming;
+            var value = (2 * cubed - 3 * squared + 1) * values[lower * width + component]
+                + (cubed - 2 * squared + amount) * outgoing
+                + (-2 * cubed + 3 * squared) * values[upper * width + component]
+                + (cubed - squared) * incoming;
+            destination[component] = (float)value;
+            if (!float.IsFinite(destination[component])) throw new ArithmeticException("TBC sampling produced a nonfinite component.");
+        }
     }
 
     /// <summary>Uses shortest-path spherical linear interpolation for ordinary linear keys and normalizes other sampled source components.</summary>

@@ -20,7 +20,8 @@ internal static class SceneTransformChannelValidation
         if (track.StaticValue is { } value) ValidateStatic(value, width);
         if (track.State != SceneAnimationChannelState.Keyed)
         {
-            if (track.Times.Count != 0 || track.Values.Count != 0 || track.Spline is not null)
+            if (track.Times.Count != 0 || track.Values.Count != 0 || track.Spline is not null ||
+                track.TbcParameters is not null || track.TbcEndpoints is not null)
                 Fail("Constant and undriven transform channels cannot carry key or curve payloads.");
             if (track.State == SceneAnimationChannelState.NotDriven && track.StaticValue is not null)
                 Fail("An undriven transform channel cannot carry a static value.");
@@ -28,6 +29,10 @@ internal static class SceneTransformChannelValidation
                 Fail("A constant transform channel requires its complete static value.");
             return;
         }
+        SceneTbcTrackValidation.Validate(track.Interpolation, track.Times.Count, width,
+            track.TbcParameters, track.TbcEndpoints, cancellationToken);
+        if (track.Interpolation == SceneInterpolation.Tbc && track.Property == SceneTransformProperty.Rotation)
+            Fail("TBC quaternion rotation requires a quaternion-specific curve; component TBC is not a Squad approximation.");
         if (track.Interpolation == SceneInterpolation.BSpline)
         {
             if (track.Spline is null || track.Spline.ComponentCount != width || track.Times.Count != 0 || track.Values.Count != 0)

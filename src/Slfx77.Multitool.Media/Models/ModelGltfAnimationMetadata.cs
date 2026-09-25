@@ -25,13 +25,17 @@ internal static class ModelGltfAnimationMetadata
         for (var track = 0; track < clip.TransformTracks.Count; track++)
         {
             token.ThrowIfCancellationRequested();
-            foreach (var row in ModelGltfTransformChannels.Plan(clip.TransformTracks[track], index, track, limitations)) yield return row;
+            foreach (var row in ModelGltfTransformChannels.Plan(clip.TransformTracks[track], index, track, limitations, token)) yield return row;
             if (clip.TransformTracks[track].Clock is not null)
                 yield return ClockRow(target, "animation/transform-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
         }
         for (var track = 0; track < clip.MorphTracks.Count; track++)
         {
             token.ThrowIfCancellationRequested();
+            var morph = clip.MorphTracks[track];
+            if (ModelGltfSourceCurves.IsSource(morph.Interpolation))
+                yield return ModelGltfSourceCurves.Plan(morph.Times, morph.Weights, morph.TargetCount, morph.Interpolation,
+                    morph.TbcParameters, morph.TbcEndpoints, index, track, "morph-tracks", limitations, token);
             if (clip.MorphTracks[track].Clock is not null)
                 yield return ClockRow(target, "animation/morph-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
         }
@@ -41,7 +45,7 @@ internal static class ModelGltfAnimationMetadata
             if (clip.MatrixTracks[track].Clock is not null)
                 yield return ClockRow(target, "animation/matrix-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/clock", limitations);
         }
-        if (clip.Timing is not null || clip.Events.Count != 0 || ModelGltfTransformChannels.HasMetadata(clip, token))
+        if (clip.Timing is not null || clip.Events.Count != 0 || HasChannelMetadata(clip, token))
         {
             if (!IsUnicodeText(clip.Name, token))
                 yield return InvalidTextRow(target, "animation/name", limitations);
@@ -64,6 +68,10 @@ internal static class ModelGltfAnimationMetadata
                     "Every text event retains its original ordinal, source time and text in root metadata. Standard GLB playback does not execute these events.");
         }
     }
+
+    /// <summary>Finds source transform or morph declarations retained by the shared animation carrier.</summary>
+    internal static bool HasChannelMetadata(SceneAnimation clip, CancellationToken token) =>
+        ModelGltfTransformChannels.HasMetadata(clip, token) || ModelGltfMorphChannels.HasMetadata(clip, token);
 
     /// <summary>Blocks publication until clip or track clock lowering can preserve frequency, phase, signed interval and cycle.</summary>
     private static ModelFidelityRow ClockRow(SceneElementRef target, string feature, List<string> limitations)
@@ -124,12 +132,15 @@ internal static class ModelGltfAnimationMetadata
                 if (track.Clock is not null) throw UnsupportedTrackClock(index);
                 if (ModelGltfTransformChannels.HasMetadata(track) || track.Spline is not null || track.Interpolation == SceneInterpolation.BSpline)
                     throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
-                        $"Animation {index} declares transform-channel states, fallback data or a B-spline requiring explicit model-writer admission and lowering."));
+                        $"Animation {index} declares transform-channel states, fallback data or source interpolation requiring explicit model-writer admission and lowering."));
             }
             foreach (var track in clip.MorphTracks)
             {
                 token.ThrowIfCancellationRequested();
                 if (track.Clock is not null) throw UnsupportedTrackClock(index);
+                if (ModelGltfSourceCurves.IsSource(track.Interpolation))
+                    throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                        $"Animation {index} declares source morph tangents requiring explicit model-writer conversion."));
             }
             foreach (var track in clip.MatrixTracks)
             {
@@ -153,9 +164,10 @@ internal static class ModelGltfAnimationMetadata
         foreach (var clip in source.Animations)
         {
             token.ThrowIfCancellationRequested();
-            if (clip.Timing is null && clip.Events.Count == 0 && !ModelGltfTransformChannels.HasMetadata(clip, token)) continue;
+            if (clip.Timing is null && clip.Events.Count == 0 && !HasChannelMetadata(clip, token)) continue;
             Add(ref bytes, 512);
             Add(ref bytes, ModelGltfTransformChannels.Reservation(clip, token));
+            Add(ref bytes, ModelGltfMorphChannels.Reservation(clip, token));
             Add(ref bytes, 4 + (long)clip.Name.Length * 6);
             RequireUnicodeText(clip.Name, token);
             if (clip.Timing is { } timing)
@@ -197,7 +209,7 @@ internal static class ModelGltfAnimationMetadata
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[index];
             int? outputAnimation = ModelGltfTransformChannels.HasPlayback(clip, token) ? outputIndex++ : null;
-            if (clip.Timing is null && clip.Events.Count == 0 && !ModelGltfTransformChannels.HasMetadata(clip, token)) continue;
+            if (clip.Timing is null && clip.Events.Count == 0 && !HasChannelMetadata(clip, token)) continue;
             var row = new JsonObject
             {
                 ["sourceAnimation"] = index, ["outputAnimation"] = outputAnimation,
@@ -223,6 +235,8 @@ internal static class ModelGltfAnimationMetadata
             }
             if (ModelGltfTransformChannels.HasMetadata(clip, token))
                 row["transformTracks"] = ModelGltfTransformChannels.Create(clip, token);
+            if (ModelGltfMorphChannels.HasMetadata(clip, token))
+                row["morphTracks"] = ModelGltfMorphChannels.Create(clip, token);
             clips.Add(row);
         }
         return clips.Count == 0 ? null : new JsonObject { ["version"] = 1, ["clips"] = clips };

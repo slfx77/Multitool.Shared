@@ -10,8 +10,11 @@ public sealed class SceneMorphTrack
     /// <param name="weights">Key-major vectors, including both tangents for cubic interpolation.</param>
     /// <param name="interpolation">The declared source interpolation policy.</param>
     /// <param name="clock">Optional controller clock, composed after the containing clip clock.</param>
+    /// <param name="tbcParameters">Named original TBC parameters, one per key; null for every other interpolation policy.</param>
+    /// <param name="tbcEndpoints">Explicit normalized-segment boundary tangents for a multi-key TBC curve; no engine endpoint rule is inferred.</param>
     public SceneMorphTrack(int nodeIndex, int targetCount, IEnumerable<float> times,
-        IEnumerable<float> weights, SceneInterpolation interpolation = SceneInterpolation.Linear, SceneAnimationClock? clock = null)
+        IEnumerable<float> weights, SceneInterpolation interpolation = SceneInterpolation.Linear, SceneAnimationClock? clock = null,
+        IEnumerable<SceneTbcParameters>? tbcParameters = null, SceneTbcEndpointTangents? tbcEndpoints = null)
     {
         NodeIndex = nodeIndex;
         TargetCount = targetCount;
@@ -19,6 +22,8 @@ public sealed class SceneMorphTrack
         Weights = SceneCollections.Copy(weights);
         Interpolation = interpolation;
         Clock = clock;
+        TbcParameters = tbcParameters is null ? null : SceneCollections.Copy(tbcParameters);
+        TbcEndpoints = tbcEndpoints;
     }
 
     /// <summary>Shares already owned immutable key buffers while retaining every field except the target node.</summary>
@@ -32,6 +37,8 @@ public sealed class SceneMorphTrack
         Weights = source.Weights;
         Interpolation = source.Interpolation;
         Clock = source.Clock;
+        TbcParameters = source.TbcParameters;
+        TbcEndpoints = source.TbcEndpoints;
     }
 
     /// <summary>Retargets this track without copying key times, morph values, or cubic tangents.</summary>
@@ -56,5 +63,10 @@ public sealed class SceneMorphTrack
     public SceneInterpolation Interpolation { get; }
     /// <summary>The optional controller clock applied after the containing clip clock, or directly when no clip clock exists.</summary>
     public SceneAnimationClock? Clock { get; }
+
+    /// <summary>Original named parameters in exact key order; no clamping or positional bias/continuity substitution occurs.</summary>
+    public IReadOnlyList<SceneTbcParameters>? TbcParameters { get; }
+    /// <summary>Caller-supplied first outgoing and last incoming normalized-segment tangents; these do not imply a particular game's endpoint policy.</summary>
+    public SceneTbcEndpointTangents? TbcEndpoints { get; }
 
 }

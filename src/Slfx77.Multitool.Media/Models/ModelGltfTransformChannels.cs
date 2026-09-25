@@ -13,7 +13,7 @@ internal static class ModelGltfTransformChannels
     /// <param name="track">The original source channel.</param>
     /// <returns>Whether its explicit state or static data differs from the legacy keyed contract.</returns>
     internal static bool HasMetadata(SceneTransformTrack track) =>
-        track.State != SceneAnimationChannelState.Keyed || track.StaticValue is not null;
+        track.State != SceneAnimationChannelState.Keyed || track.StaticValue is not null || ModelGltfSourceCurves.IsSource(track.Interpolation);
 
     /// <summary>Identifies clips with source channel declarations to preserve independently of playable output.</summary>
     /// <param name="clip">The source clip with original transform-track order.</param>
@@ -64,8 +64,9 @@ internal static class ModelGltfTransformChannels
     /// <param name="clipIndex">Its original clip index.</param>
     /// <param name="trackIndex">Its original transform-track ordinal.</param>
     /// <param name="limitations">Receives unsupported source-curve reasons.</param>
+    /// <param name="token">Cancels conversion admission between keys and components.</param>
     internal static IEnumerable<ModelFidelityRow> Plan(SceneTransformTrack track, int clipIndex, int trackIndex,
-        List<string> limitations)
+        List<string> limitations, CancellationToken token)
     {
         var target = new SceneElementRef(SceneElementKind.Animation, clipIndex);
         var prefix = "animation/transform-tracks/" + trackIndex.ToString(CultureInfo.InvariantCulture);
@@ -78,6 +79,10 @@ internal static class ModelGltfTransformChannels
         if (track.State == SceneAnimationChannelState.Keyed && track.StaticValue is not null)
             yield return new(target, prefix + "/fallback", ModelFidelityOutcome.Metadata, "animation.fallback-metadata",
                 "The exact authored keyed fallback is retained in root metadata. Ordinary GLB playback retains the original keys and endpoint holds without substituting that fallback.");
+        if (track.State == SceneAnimationChannelState.Keyed && ModelGltfSourceCurves.IsSource(track.Interpolation))
+            yield return ModelGltfSourceCurves.Plan(track.Times, track.Values,
+                track.Property == SceneTransformProperty.Rotation ? 4 : 3, track.Interpolation,
+                track.TbcParameters, track.TbcEndpoints, clipIndex, trackIndex, "transform-tracks", limitations, token);
         if (track.Spline is not null || track.State == SceneAnimationChannelState.Keyed && track.Interpolation == SceneInterpolation.BSpline)
         {
             const string reason = "Source B-spline controls require exact GLB curve conversion before export; no linear fallback or invented sample keys are emitted.";
@@ -115,6 +120,13 @@ internal static class ModelGltfTransformChannels
                         values[key * value.Count + component] = (float)(value[component] / divisor);
                 yield return new(track.NodeIndex, track.Property, times, values, SceneInterpolation.Step);
             }
+            else if (ModelGltfSourceCurves.IsSource(track.Interpolation))
+            {
+                var result = ModelGltfSourceCurves.Lower(track.Times, track.Values,
+                    track.Property == SceneTransformProperty.Rotation ? 4 : 3, track.Interpolation,
+                    track.TbcParameters, track.TbcEndpoints, token);
+                yield return new(track.NodeIndex, track.Property, track.Times, result.Values, result.Interpolation);
+            }
             else if (track.StaticValue is not null)
                 yield return new(track.NodeIndex, track.Property, track.Times, track.Values, track.Interpolation);
             else yield return track;
@@ -132,7 +144,8 @@ internal static class ModelGltfTransformChannels
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (HasMetadata(track)) bytes += 512 + (long)(track.StaticValue?.Count ?? 0) * 32;
+            if (HasMetadata(track)) bytes += 512 + (long)(track.StaticValue?.Count ?? 0) * 32 +
+                ModelGltfSourceCurves.Reservation(track.TbcParameters, track.TbcEndpoints);
             if (bytes > ModelGltfCarriers.MaximumMetadataBytes)
                 throw new NotSupportedException("The GLB transform-channel metadata exceeds the four MiB carrier budget.");
         }
@@ -167,6 +180,7 @@ internal static class ModelGltfTransformChannels
                 }
                 row["staticValue"] = values;
             }
+            ModelGltfSourceCurves.AppendMetadata(row, track.TbcParameters, track.TbcEndpoints, token);
             result.Add(row);
         }
         return result;

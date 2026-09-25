@@ -110,10 +110,29 @@ FO4 getter names and scalar/vector tangent emulation, plus scalar emulation for
 Skyrim and the FNV runtime/GECK, support that order. FO3 has no matched executable
 in this receipt; quaternion read order is measured, but quaternion tangent
 calculation is not emulated. Do not extend the scalar result into a verified
-quaternion evaluation claim. The remaining portable TBC contract must name
+quaternion evaluation claim. The portable TBC contract names
 Tension, Continuity and Bias explicitly; adapters map their actual source order.
 Sampling/conversion checks must distinguish unequal bias/continuity and unequal
-key intervals. This updates the pending G13 requirements, not completed support.
+key intervals. The receipt does not establish shared implementation acceptance.
+
+The current, unverified source increment adds `Hermite` and `Tbc` to transform
+and morph tracks. Hermite retains incoming/value/outgoing triples whose tangents
+are measured over the normalized adjacent segment; existing `CubicSpline`
+tangents remain derivatives per second. A single complete Hermite key is a hold.
+TBC retains one named `SceneTbcParameters` row per key and performs component
+scalar/vector interpolation. A multi-key track requires explicitly supplied
+first-outgoing and final-incoming normalized-segment tangents through
+`SceneTbcEndpointTangents`. Shared does not invent missing neighbors or select an
+engine endpoint convention. A one-key TBC track holds its value and may omit
+endpoints. Transform quaternion TBC remains explicitly unsupported: component
+interpolation does not establish quaternion Squad behavior.
+
+Composition shares immutable source parameters and endpoint vectors while
+rebasing transform and morph targets. The exact dump retains named parameters,
+source tangents, finite Float32 values and absent endpoints without converting
+them into another curve family. GLB lowering for this increment is in progress;
+implementation, focused verification and application producer adoption remain
+separate gates. No new build or test result is claimed here.
 
 Application producers for the new channel/curve declarations, remaining source
 curve families, property targets, clock lowering and GLB B-spline conversion

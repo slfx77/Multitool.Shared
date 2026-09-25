@@ -37,6 +37,8 @@ internal static class SceneAnimationValidation
                     Fail("A morph channel must match the target node's exact mesh target domain.");
                 ValidateValues(track.Times, track.Weights, track.TargetCount, track.Interpolation,
                     animation.Clock is not null || track.Clock is not null, cancellationToken);
+                SceneTbcTrackValidation.Validate(track.Interpolation, track.Times.Count, track.TargetCount,
+                    track.TbcParameters, track.TbcEndpoints, cancellationToken);
             }
             var components = new HashSet<(int Node, SceneTransformProperty Property)>();
             var drivenNodes = new HashSet<int>();
@@ -134,10 +136,11 @@ internal static class SceneAnimationValidation
     internal static void ValidateValues(IReadOnlyList<float> times, IReadOnlyList<float> values, int stride,
         SceneInterpolation interpolation, bool allowSignedTimes, CancellationToken cancellationToken)
     {
-        if (interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline))
-            Fail("Ordinary key arrays require linear, step or cubic-spline interpolation; source curves require their explicit payload.");
-        var cubic = interpolation == SceneInterpolation.CubicSpline;
-        ValidateTimes(times, cubic, allowSignedTimes, cancellationToken);
+        if (interpolation is not (SceneInterpolation.Linear or SceneInterpolation.Step or SceneInterpolation.CubicSpline or
+            SceneInterpolation.Hermite or SceneInterpolation.Tbc))
+            Fail("Ordinary key arrays require a component interpolation policy; source splines require their explicit payload.");
+        var cubic = interpolation is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite;
+        ValidateTimes(times, interpolation == SceneInterpolation.CubicSpline, allowSignedTimes, cancellationToken);
         var parts = cubic ? 3 : 1;
         if (values.Count % parts != 0 || (long)times.Count * stride != values.Count / parts)
             Fail("Animation values must contain complete vectors and all declared cubic tangents.");
@@ -170,7 +173,7 @@ internal static class SceneAnimationValidation
     /// <param name="cancellationToken">Cancellation checked for each key.</param>
     internal static void ValidateRotations(SceneTransformTrack track, CancellationToken cancellationToken)
     {
-        var cubic = track.Interpolation == SceneInterpolation.CubicSpline;
+        var cubic = track.Interpolation is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite;
         for (var key = 0; key < track.Times.Count; key++)
         {
             cancellationToken.ThrowIfCancellationRequested();

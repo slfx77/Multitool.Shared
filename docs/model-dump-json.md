@@ -49,6 +49,22 @@ also exposed two old billboard/basis expectations; their corrected
 These scoped checks do not claim application reader coverage or GLB B-spline
 conversion.
 
+The current Hermite/TBC increment is pending verification. Transform and morph
+tracks retain `interpolation` as `Hermite` or `Tbc` and preserve their ordinary
+source `times` and `values`/`weights`. Hermite uses incoming/value/outgoing triples
+with normalized-segment tangents; `CubicSpline` retains its separate per-second
+tangent convention. A complete single Hermite key is a hold.
+
+For TBC, nullable `tbcParameters` stores ordered rows with named `tension`,
+`continuity` and `bias`. Nullable `tbcEndpoints` stores `startOutgoing` and
+`endIncoming` vectors in normalized-segment units. Multi-key tracks require these
+explicit endpoint vectors; a single-key hold may omit them. No engine boundary
+rule is inferred. Parameters, tangents and key values preserve their exact finite
+Float32 values, including signed zero, through the bounded converters.
+Composition shares the immutable source payloads while rebasing target identities.
+The dump does not lower curves into GLB or approximate unsupported quaternion TBC
+as component interpolation; GLB lowering is a separate, in-progress implementation.
+
 Diagnostic messages preserve their raw/resource kind, original text or resource
 key, and tagged immutable arguments. Numeric diagnostic arguments retain type and
 value; floating-point arguments also retain IEEE bits, including NaN payloads.

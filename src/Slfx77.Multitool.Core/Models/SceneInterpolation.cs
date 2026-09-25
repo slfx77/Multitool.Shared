@@ -13,5 +13,11 @@ public enum SceneInterpolation
     CubicSpline,
 
     /// <summary>Uses an explicit open-uniform clamped B-spline payload, retaining floating-point or quantized controls.</summary>
-    BSpline
+    BSpline,
+
+    /// <summary>Uses incoming/value/outgoing triples with tangents measured over the normalized adjacent segment, not per second.</summary>
+    Hermite,
+
+    /// <summary>Uses named per-key tension, continuity and bias with explicit boundary tangents for component interpolation.</summary>
+    Tbc
 }

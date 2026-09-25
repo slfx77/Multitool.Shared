@@ -15,27 +15,30 @@ native playback, provider selection, alternate-track controls, independent
 waveforms and decoded posters. Implementation, adoption and acceptance remain
 separate. See the [BYOC contract](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Newest AWE consumer source, validation pending:** **9dd6e7b** restores exported
-AWE timeline policy into native Models and capture. Indexed matrix aliases retain
-source identity despite duplicate display names, while indexless legacy checks
-remain strict. Source/policy roundtrip and malformed-input tests are added; they
-and the consumer build have not run because RAM remains below the 4 GiB gate.
-The retained browser still refuses duplicate matrix labels. Shared pin **c35bceb**
-is unchanged. This advances the composed export component below without claiming
-its remaining acceptance or full migration complete.
+**Current AWE consumer checkpoint:** main **b47d20e**, runtime **c41f468**,
+unchanged Shared pin **c35bceb**, completes the scoped composed-Levels export and
+native timeline readback implementation. GUI scene preservation defaults on; CLI
+`mesh --preserve-scene` is opt-in and excludes `--split`. Source ownership, actor
+clips/rigs/full influences and timeline indices survive export. Native Models and
+capture restore the explicit selections, intervals and weights. Indexed matrix
+aliases distinguish repeated labels while older indexless checks stay strict.
+Legacy output retains rest-pose skins and OMT morphs; its unmeasured clip count is
+no longer displayed as zero.
 
-**Current AWE implementation, acceptance pending:** **e8f6e6d** (implementation
-**5d0c12c**) retains Shared **c35bceb** and connects Levels export to the complete
-native composition. The GUI's scene-preservation option defaults on; CLI
-`mesh --preserve-scene` is opt-in and refuses `--split`. Placed actor rigs/clips and
-explicit simultaneous loop policy are retained through the existing Shared writer.
-Borrowed ownership, exact prop ordinals and source cancellation cover publication.
-Portable Release passes at **b71bb85** (25 existing warnings, no changed-file
-diagnostics), with **75/78** focused cases passing. Three new fixture assumptions
-are corrected but await the affected-class rerun: `LevelComposedAwtBuild04` timed
-out at the 4 GiB admission gate before compilation. Windows GUI build and actual
-interaction also remain pending. AWE `docs/level-export-workflow.md` retains exact
-receipts and the correction scope. This is not full fidelity or release acceptance.
+Portable Release passes at **ad52814** (25 existing warnings); Windows GUI Release
+passes at **c41f468** (13 existing warnings). Both have zero errors. **114 unique
+selected cases** have passing evidence across corrective focused runs, including
+actual Level 3c actor/joint/influence readback; this is not one 114-case run at the
+final documentation commit. Five native CLI captures at **b4322b7** pass six
+pixel/control checks against independent static poses for selected-loop and
+explicit-empty timelines. The final GUI-only note refactor does not alter that
+rendering path. Initial failed fixture assumptions and exact receipts remain in
+AWE `docs/level-export-workflow.md` and [WORKING-STATE](../WORKING-STATE.md).
+
+No check is live. Actual native GUI interaction, localization/resizing/source
+replacement, complete material/engine fidelity and application/platform/release
+gates remain open. The retained browser still refuses duplicate matrix labels.
+This evidence advances the component; it does not complete AWE migration.
 
 **Verified AWE playback checkpoint:** documentation **79b58df**, runtime
 **c27a6ff**, pins exact Shared **c35bceb** (playback runtime **98a23ec**).

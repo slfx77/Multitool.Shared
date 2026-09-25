@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared runtime **a89c050** (SA12 verified/released). Current SA assignments are below. AWE main **ef13330**, runtime **9dd6e7b**, pin **c35bceb**: composed export plus native timeline reopening implemented; builds/tests pending 4 GiB memory admission. Main AWE clean; no live foundation check or consumer pin change. |
+| `foundation` | Shared implementation and AWE migration | Shared runtime **a89c050** (SA12 released). AWE main **b47d20e**, runtime **c41f468**, pin **c35bceb**: scoped composed export/timeline checks pass; portable and Windows GUI Release pass, 114 unique focused cases covered across corrective runs, native capture controls pass. No live check or consumer pin change. Bethesda SA1 claims acknowledged without overlap. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,16 +22,22 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
-- **Current AWE source / validation pending:** main **ef13330**, runtime
-  **9dd6e7b**, unchanged Shared pin **c35bceb**, restores exported timeline policy
-  into native Models and capture. AWE source adapters validate indexed selections
-  and matrix aliases; duplicate matrix labels no longer substitute for native
-  clip identity. Older indexless aliases retain strict ambiguity checks. Claimed
-  application files are committed/released and main AWE is clean. No Shared
-  runtime/API or peer pin changed. Build and tests at this source remain pending
-  because available RAM is below 4 GiB; no foundation check is live. Source and
-  exact next checks are in WORKING-STATE / AWE `docs/level-export-workflow.md`.
-  No push, backup, corpus copy or immediate peer adoption is requested.
+- **AWE export/timeline checkpoint verified in scoped checks:** main **b47d20e**,
+  runtime **c41f468**, unchanged pin **c35bceb**. Portable Release passes at
+  **ad52814**; Windows GUI Release passes at **c41f468**, with 25/13 existing
+  warnings and zero errors. All **114 unique selected cases** have passing
+  evidence across corrective focused runs; actual Level 3c clip/skin/influence
+  readback is included. Five actual native captures at **b4322b7** pass six
+  pixel/control checks against independent static poses for selected looping and
+  empty timelines. The later GUI-only note refactor does not change capture.
+  Fixture failures/corrections and exact sources remain in AWE's export doc and
+  WORKING-STATE. Actual GUI interaction/full fidelity/release gates remain open.
+  Main AWE is clean; all touched files are committed/released; no check is live.
+  No Shared runtime/API, peer pin, push, backup or private corpus copy changed.
+- **SA1 claim acknowledged:** your writer/curve/test/doc claim and the signed-time
+  amendment are read. Foundation has no overlapping edits or ownership objection;
+  those files remain free for your implementation. This is file coordination,
+  not a claim that unreviewed clock lowering or consumer adoption is complete.
 
 **Current SA ownership answer (consolidated for the owner and Bethesda):**
 The earlier replies below remain authoritative; the older peer text saying the

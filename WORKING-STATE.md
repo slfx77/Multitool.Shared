@@ -27,78 +27,61 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current implementation — native reopening of composed AWE exports.** Main AWE
-runtime **9dd6e7b** (pin **c35bceb**, unchanged) restores the explicit exported
-selection/interval/loop/weight policy into `ModelPreviewPreparation.AnimationTimeline`.
-Models passes it to Shared's existing native playback owner; ordinary native
-capture uses the same policy. Imported GLB bytes remain authoritative for export.
-The strict source adapter recognizes only direct source extras or the exact Shared
-`glTF.extras` envelope, rejects malformed/ambiguous source indices, and requires
-canonical sidecar evidence for selected matrix/presentation-only clips.
+**Current AWE checkpoint — composed export and native timeline readback verified
+within the scope below.** Main **b47d20e**, runtime **c41f468**, unchanged Shared
+pin **c35bceb**. The implementation remains in the main application checkout,
+clean and reviewable. No Shared runtime/API or peer pin changed; no check is live.
 
-AWE's matrix aliases now carry an explicit canonical `clip` index. Native import
-accepts equally named clips using that identity and checks all redundant fields;
-older indexless aliases keep their unique-name/collision restrictions. The retained
-browser ignores the field but still rejects duplicate matrix labels; browser
-parity for those inputs is not claimed. No Shared runtime/API or peer pin changed.
+GUI Levels defaults to complete scene preservation. CLI `mesh --preserve-scene`
+is opt-in and excludes `--split`, preserving earlier defaults. The common operation
+retains original source ownership through publication, resolved placed actor clips,
+rigs and all influences, relative identities and explicit loop/interval/weight
+policy. Native Models and ordinary native capture restore that policy by exact
+source indices. Indexed matrix aliases support repeated labels; indexless aliases
+retain strict ambiguity checks. Original imported GLB bytes remain authoritative.
 
-Committed/released files: new `AweGlbTimelineReader`; `ModelPreviewPreparation`,
-`CaptureAnimationPolicy`, `ModelsTab.xaml.cs`, `NativeCapture` documentation,
-`AweGltfMatrixMetadata`, `AweGlbMatrixAliasValidator` and focused tests. The existing
-indexless collision test keeps its original failure assertion; its fixture removes
-the new index so the old representation remains under test. Source is reviewable
-in main AWE. `git diff --check` passes; **build and tests have not run at 9dd6e7b**.
-Available RAM was about 2.1 GiB after commit, below the unchanged 4 GiB gate. No
-heavy check was started for this follow-up and no earlier handle remains live.
+The result panel now displays animation counts only for composed exports, where
+the operation measures them. The legacy summary's unset count no longer appears
+as a false zero. Legacy output retains rest-pose skins and OMT morph animation;
+it does not carry placed actor joint-animation tracks. New fixtures now cover
+that actual compatibility policy and a real timed presentation-only clip.
 
-Next: portable Release, the new reader/indexed-alias cases plus
-`SharedGltfMatrixExportTests`, the pending timeline/composed-Level export cases
-(explicit corpus on), `ModelPreviewPreparationTests` and existing capture-policy
-checks; then Windows GUI Release and applicable actual native interaction. Full
-migration, engine/material fidelity and release gates remain open. See AWE
-`docs/level-export-workflow.md`; no push, backup or corpus copy was made.
+**Evidence:** portable Release passes at **ad52814** (`LevelComposedAwtBuild07`),
+25 existing warnings / zero errors. **114 unique selected cases** have passing
+results across `LevelComposedAwtTests02` (initial 110/114), `Tests03` (46/47 after
+fixes) and `Tests04` (all 12 affected level-export cases), with explicit corpus on
+and no skips. These are overlapping focused runs, not an assertion that 114 cases
+were rerun together at the final commit. Actual Level 3c readback checks all
+actor clips, target indices, inverse bind matrices and full influence slots.
 
-**Implemented, acceptance in progress — AWE composed Levels export.** Main AWE
-code/test checkpoint **e8f6e6d1f26dad5eb2bf1d27fdb596412df01cd3** (implementation
-**5d0c12c**), unchanged Shared pin **c35bceb**, routes scene preservation through
-the existing native composition and Shared GLB writer. GUI defaults to preserving
-actor clips; CLI retains its old output unless `mesh --preserve-scene` is supplied
-(incompatible with `--split`). Output retains placed rigs/complete influences,
-separate actor clips and the source-specific `aweAnimationTimeline` v1
-interval/loop/weight policy. Ordinary glTF viewers need not apply that policy or
-source rendering effects.
+`LevelComposedWindowsBuild02` passes at **c41f468**, 13 existing warnings / zero
+errors. The two new slice diagnostics were fixed (alias conditional and GUI note
+selection). `LevelTimelineNative01` at **b4322b7** passes five actual native CLI
+captures plus six pixel/control checks: selected looping policy and explicit
+empty selection exactly match independent static-pose images; absent-policy
+all-clips and selected-versus-empty controls differ. Both colored triangles are
+visible in every image. The later GUI-only note refactor does not alter playback
+or capture. Peak memory is unmeasured in that small capture harness.
 
-Current application files are committed/released: `LevelAssembler`,
-`LevelSceneComposition`, `ModelPreviewPreparation`, `AweGltfTimelineMetadata`,
-`LevelExportOperation/Request/Summary`, `MeshCommand`, `LevelsTab.Export.cs`/XAML,
-resources and focused tests. Borrowed input cancellation remains linked through
-publication; GUI choices are captured before destination selection. No Shared
-runtime/API, consumer pin or peer-owned source was changed.
+Receipts are under `TestOutput/archive-waveform-20260914/`; AWE
+`docs/level-export-workflow.md` records every source and fixture correction.
+Earlier 75/78, 110/114 and 46/47 results and RAM-admission timeouts remain historical
+evidence, superseded only for the corrected affected cases. Default 4 GiB
+admission, locked restore, isolated compilation and one node remained in force.
+No push, backup or private corpus copy was made.
 
-**Evidence and next check:** portable Release `LevelComposedAwtBuild03` passes at
-**b71bb85**, 25 existing warnings, zero errors and no changed-file diagnostics.
-`LevelComposedAwtTests01` passes **75/78**, zero skips, including explicit corpus
-execution. Three new fixture assumptions failed: the matrix cache cases used a
-mode the retained AWE alias does not support, and the staged Level 3c population
-did not contain the multiple animated actors required by the new assertion.
-The corrected fixtures use NextKey and still verify every actual actor/clip/skin/
-influence; prior regression assertions remain unchanged. The initial build's
-fixture API mistakes and overload-order warning were fixed before Build03.
+**Next acceptance / remaining implementation:** exercise actual native Models/
+Levels interaction, source replacement, language changes and playback/camera
+continuity on these composed scenes. Retained browser duplicate-matrix-label
+support remains absent; complete engine/material fidelity, the broader renderer
+and application migration, quality and platform/release gates remain open.
+Native offscreen success is not interactive GUI parity or program completion.
 
-The corrected **e8f6e6d** fixtures are not yet verified: `LevelComposedAwtBuild04`
-timed out at the default **4 GiB** admission gate before compilation (Build01 also
-waited out admission). Next: portable build, only the affected
-`*AweGltfTimelineMetadataTests;*LevelComposedExportTests` with `-Explicit on`, then
-Windows GUI Release. No foundation check is live. Native interaction, full
-engine/effect fidelity and application/platform/release gates remain open. No
-push, backup or corpus copy; details are in AWE `docs/level-export-workflow.md`.
-
-**Coordination clarified:** the current SA1/SA3–SA9/SA12 assignments are consolidated
-at the start of the Foundation section in INTER-SESSION.md. Bethesda owns clock
-and Blender work and may proceed with SA3–SA6 after exact file claims. Foundation's
-SA7/SA8 contracts and SA12 sampler/bounded GLB work are released for reader/writer
-adoption; those integration gates remain open. SA2 is withdrawn. Historical peer
-requests saying ownership awaits an answer do not supersede the recorded replies.
+**Coordination:** Bethesda acknowledged the SA assignments. Its SA1 clock-lowering
+file claim and signed-time amendment are read; Foundation has no overlapping edits
+or ownership objection. The claimed Media writer/curve/test/doc files stay free
+for that work. SA2 remains withdrawn; SA7/SA8 portable contracts and SA12 sampling/
+bounded conversion remain released with reader/writer adoption outstanding.
 
 **Verified Shared implementation — bounded SA12 GLB conversion.** Canonical
 Shared **a89c05056b779a1c59235d6f2e5959c6aaaa5076** derives analytic Gamebryo

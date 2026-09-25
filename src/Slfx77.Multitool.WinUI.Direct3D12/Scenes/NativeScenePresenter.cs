@@ -240,8 +240,12 @@ public sealed class NativeScenePresenter : IAsyncDisposable
             flySpeed: radius * 0.6f / unitScale, walkSpeed: walkSpeed / unitScale,
             minimumSpeed: Math.Min(radius * 0.002f, walkSpeed) / unitScale, maximumFlySpeed: radius * 10f / unitScale,
             maximumWalkSpeed: Math.Max(radius * 2f, walkSpeed) / unitScale);
-        var collision = _view.CreateGeometryCollisionProvider(height, height * 0.35f,
-            radius * 4f, 2_000_000, cancellationToken);
+        var collision = admitted.ResolveVisualWalls
+            ? _view.CreateGeometryCollisionProvider(new SceneWalkBody(motion.EyeHeight, height * 0.35f,
+                24f * unitScale, motion.CeilingHeadroom, 0.05f * unitScale),
+                radius * 4f, 2_000_000, cancellationToken)
+            : _view.CreateGeometryCollisionProvider(height, height * 0.35f,
+                radius * 4f, 2_000_000, cancellationToken);
         if (retained is null) _input.Bind(camera, motion, collision, cancellationToken);
         else _input.BindPreserved(camera, motion, collision, retained.Mode, cancellationToken);
         RequireCurrent(operation, cancellationToken);

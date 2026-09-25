@@ -1033,7 +1033,22 @@ internal sealed class NativeSceneController : IAsyncDisposable
     {
         var request = RequirePrepared();
         return new NativeSceneGeometryCollisionProvider(this, request, eyeHeight, maximumStepHeight,
-            maximumRayDistance, maximumTriangles, cancellationToken);
+            maximumRayDistance, maximumTriangles, null, cancellationToken);
+    }
+
+    /// <summary>Creates an explicitly dimensioned visual walk body tied to the current prepared source.</summary>
+    /// <param name="body">Body dimensions and contact offset in document units.</param>
+    /// <param name="maximumRayDistance">Bounded ground and ceiling query length.</param>
+    /// <param name="maximumTriangles">Complete selected-geometry scan budget.</param>
+    /// <param name="cancellationToken">Cancellation during provider preparation.</param>
+    /// <returns>A source-bound floor, ceiling and continuous wall provider.</returns>
+    internal ICameraCollisionProvider CreateGeometryCollisionProvider(SceneWalkBody body,
+        float maximumRayDistance, int maximumTriangles, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        var request = RequirePrepared();
+        return new NativeSceneGeometryCollisionProvider(this, request, body.EyeHeight, body.MaximumStepHeight,
+            maximumRayDistance, maximumTriangles, body, cancellationToken);
     }
 
     /// <summary>Borrows the current complete pose for a synchronous collision query on the owning UI thread.</summary>

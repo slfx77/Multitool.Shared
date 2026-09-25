@@ -7,6 +7,16 @@ audit imported portions, then apply the authorized 0BSD terms to the owned scope
 Unreviewed scopes retain their current terms until their ownership is resolved.
 Imported licenses and distribution obligations remain separate from this policy.
 
+## Completed scope: visual walk sweep
+
+The owner-authorized 0BSD scope includes the continuous horizontal walk geometry
+adapted from Bethesda at `c94ac2f1`. The reviewed `WalkHorizontalCollision` history
+follows owned `slfx77` source back to `c0e581fd`; the current methods and
+`THIRD_PARTY_LICENSES` identify no imported sweep implementation. Game readers,
+Havok extraction and bounds fallbacks are not copied. Exact source hashes and
+changes are in [Inspection/NOTICE.md](../src/Slfx77.Multitool.Core/Inspection/NOTICE.md).
+This scoped adaptation does not change unresolved licenses elsewhere.
+
 ## Blender writer integration
 
 The row-6 handoff supplies owned C# and Python source under the owner's approved

@@ -57,3 +57,19 @@ rewrite that evidence or claim validation of a newly built package.
 `SceneSurfaceQuery` reuses the same attributed triangle intersection helper for
 nearest posed-surface queries. Its bounds cache, source-domain checks and bounded
 query orchestration are newly authored; it does not import game collision policy.
+
+The continuous visual walk sweep in `SceneSurfaceQuery` and its portable helpers
+adapts BethesdaMultitool's owned `WalkHorizontalCollision` and
+`WalkSurfaceSlopePolicy` at `c94ac2f1c18922919a231f689238bb768e427191`, under
+`src/BethesdaMultitool/Core/Formats/Nif/Rendering/Walk/`. Their preserved CRLF
+SHA-256 values are respectively
+`1738914b201d1fa1896044f7a4fa5ef746c6d9c3bdc4549eb2ce8b9a56fce900` and
+`dad05e67d38d9f8e5a5f3d591872a9dc2ab1e44f4df35709f8c07f7570bea3ae`.
+The extraction retains body-height clipping, analytic circle/segment contacts,
+four bounded slide steps and the overlapping 45-degree wall/60-degree ground
+partition. It uses arbitrary explicit world-up axes, eye-relative binary64 math,
+current borrowed pose geometry, cancellation and the existing per-instance bounds
+cache. It does not import Havok/NIF readers, cold bounds policy or authored physics.
+The native opt-in uses the donor's 24/112 body-radius and 0.05/112 contact-offset
+proportions with the actual document-unit eye height. The original BMT consumer
+remains independently owned until its own deliberate migration and parity checks.

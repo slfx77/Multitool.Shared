@@ -70,6 +70,19 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
         _controller.CreateGeometryCollisionProvider(eyeHeight, maximumStepHeight, maximumRayDistance,
             maximumTriangles, cancellationToken);
 
+    /// <summary>Creates source-bound floor, ceiling and swept-wall queries from the adopted visual scene.</summary>
+    /// <param name="body">Explicit body dimensions, step interval and contact offset in document units.</param>
+    /// <param name="maximumRayDistance">Positive finite ground and ceiling query length.</param>
+    /// <param name="maximumTriangles">Complete selected-geometry scan budget; excess geometry is rejected.</param>
+    /// <param name="cancellationToken">Cancellation during preflight.</param>
+    /// <returns>A borrowed provider invalidated by source replacement or retirement.</returns>
+    /// <remarks>Visual triangles are not authored physics. Sky, billboards and flipbooks are excluded;
+    /// material transparency is not collision geometry. The supplied body enables continuous wall sliding
+    /// and the floor/wall slope partition; callers needing game collision supply their own provider.</remarks>
+    public ICameraCollisionProvider CreateGeometryCollisionProvider(SceneWalkBody body,
+        float maximumRayDistance, int maximumTriangles, CancellationToken cancellationToken = default) =>
+        _controller.CreateGeometryCollisionProvider(body, maximumRayDistance, maximumTriangles, cancellationToken);
+
     /// <summary>Gets the exclusively owned controller for same-assembly registered camera input.</summary>
     internal NativeSceneController CameraController => _controller;
     /// <summary>Raised on the owning UI thread after state changes; inspect Snapshot for the current request.</summary>

@@ -79,6 +79,12 @@ public sealed class NativeScenePresentation
     /// Shared projects the adopted scene and retains its actual inspection domain.</remarks>
     public MapCoordinateSpace? MapCoordinates { get; init; }
 
+    /// <summary>Opts into continuous walls and slope-filtered floors from the current visual geometry.</summary>
+    /// <remarks>False preserves the existing ground/ceiling-only policy. The generic presenter uses
+    /// Bethesda's 24-to-112 radius/eye-height and 0.05-to-112 contact-offset proportions, scaled once
+    /// to its actual camera height. This is a visual navigation aid, not authored game collision.</remarks>
+    public bool ResolveVisualWalls { get; init; }
+
     /// <summary>Optionally admits and measures another scene from this same retained document.</summary>
     /// <remarks>The callback borrows normalized arrays and must honor cancellation. It returns the requested
     /// ordinal with the same document and adapter identity, preserving capture and other applicable options.

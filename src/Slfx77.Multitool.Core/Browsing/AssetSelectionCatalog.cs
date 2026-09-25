@@ -7,8 +7,8 @@ namespace Slfx77.Multitool.Core.Browsing;
 /// <remarks>
 /// Use on the owning presentation thread. Group and item handles use reference equality; selection rules use
 /// complete source occurrences and the source's path comparer. Replacing membership retires old handles while
-/// preserving rules for rediscovery. Mutations rebuild a cached immutable capture in O(N log N) time and O(N)
-/// auxiliary space for N registered items. Repeated capture and count reads do not scan the catalog.
+/// preserving rules for rediscovery. Mutations rebuild a cached immutable capture through the existing
+/// selection rules. Repeated capture and count reads do not scan the catalog.
 /// This controller owns neither the source nor a lease; export callers retain source ownership separately.
 /// </remarks>
 /// <typeparam name="TGroup">The application's group handles, which remain fixed for this catalog.</typeparam>

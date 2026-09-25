@@ -15,22 +15,23 @@ and video. Shared retains the native player, controls and ownership. Actual code
 failure detection and fallback are integration work, not completed by an interface
 or poster helper. See the [BYOC contract and failure policy](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE implementation:** main **d449bf8** (docs after test cleanup
-**b1ffa95**, runtime **78731c1**), unchanged Shared **4dd6281**. Audio/Textures
-adopt Shared recoverable item results and status; later items continue after
-expected failures, successful outputs remain, and original relative input identities
-and errors are retained. Source leases cover picker/job lifetime; source replacement
-during the picker rejects admission. CLI output/failure conventions remain.
-Loose-image thumbnails now use the existing application-owned persistent cache,
-with bounded same-read fingerprint/decoding and the shared 512 MiB disk budget.
-Portable Release at **78731c1** passes with 26 warnings, zero errors; **92/92**
-affected cases pass. **b1ffa95** fixes the one new test-fixture warning; its
-recompilation/18 affected cases remain pending. Current Windows GUI build timed
-out before compilation at the default 4 GiB gate (3.59 GiB free afterward).
-Last successful Windows evidence is **f9e925c / 4dd6281**. GUI interaction,
-Textures independent export checks and wider migration/release gates remain open.
-See [WORKING-STATE](../WORKING-STATE.md) and AWE
-`docs/media-jobs-and-loose-thumbnails.md` for exact source, receipts and limits.
+**Current AWE implementation:** main **f78bab6** (docs after GUI repair
+**f841c7c**, runtime **5c534c4**), Shared **43d0789**. Shared now owns dynamic
+catalog membership/capture and reusable thumbnail check binding. AWE Audio is a
+thin adapter, and Textures exposes independent source/leaf checks, visible-only
+bulk checking, complete clearing and deduplicated checked exports. Source refresh
+retires handles; selection rules survive rediscovery. Preview focus, visibility
+filters, original exports/CLI and source/job ownership remain.
+
+Shared selection passes 48/48 at **e00bd7a**. AWE portable Release and 57/57 affected
+cases pass at **5c534c4 / 43d0789**; current Windows Release passes at
+**f841c7c / 43d0789** with 13 existing warnings and zero errors. Actual checkbox,
+keyboard/localization/filter/source-replacement interaction remains unverified.
+The prior media/cache cleanup is also verified at **d449bf8 / 4dd6281**: portable
+Release (25 warnings), 18/18 affected tests and Windows Release (13 warnings),
+all with zero errors. Wider migration/release gates remain open.
+See [WORKING-STATE](../WORKING-STATE.md), AWE `docs/texture-export-checks.md` and
+`docs/media-jobs-and-loose-thumbnails.md` for source boundaries and receipts.
 
 **Previous AWE implementation:** main **5439fca** (docs after runtime **f9e925c**),
 exact Shared **4dd6281**, adopts chapter indexes in the existing native Scenes

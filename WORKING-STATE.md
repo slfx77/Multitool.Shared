@@ -27,24 +27,58 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-AWE main **d449bf8fdf8ada7bd6588186bd4cc467be52345e** (documentation after
-**b1ffa95**, runtime **78731c1**) pins unchanged Shared **4dd6281**. Audio and
-Textures now report recoverable failures per item while preserving successful
-outputs; loose images use the existing shared persistent thumbnail cache.
-Portable Release at **78731c1** passes (26 warnings, zero errors) and **92/92**
-affected tests pass. **b1ffa95** fixes the sole new test-fixture diagnostic;
-recompilation and the 18 affected cache cases remain pending.
+AWE main **f78bab6ad7bafd8e6e891c5d265762972d193d93** (documentation after
+GUI handler repair **f841c7c**, runtime **5c534c4**) pins canonical Shared runtime
+**43d07892e6e95da5f755eb09b8ebda07b04f9c11**. Textures now has independent source
+and image export checks through the shared dynamic selection catalog. Audio uses
+the same shared implementation. AWE main is clean; BMT source and pin are unchanged.
+No foundation build/test process remains live. The six-milestone program is incomplete.
 
-Windows GUI build **MediaRecoveryLooseCacheWindowsBuild01** timed out before
-compilation at the unchanged 4 GiB admission gate; measured free memory afterward
-was 3.59 GiB. No build/test process remains live. Last successful Windows GUI
-Release remains chapter runtime **f9e925c / 4dd6281** (13 baseline warnings).
-Next acceptance: once memory permits, compile the fixture cleanup, run its 18
-cases, and build the current Windows GUI. Interactive GUI acceptance, published
-binaries and remaining M1–M6/TB1–TB6 gates remain open. AWE main is clean;
-Shared runtime and other application source, staging and pins are unchanged.
+**Verified:** Shared selection **48/48** at **e00bd7a**; AWE portable Release and
+**57/57** at **5c534c4 / 43d0789**; current Windows GUI Release at **f841c7c / 43d0789**
+(13 existing warnings, zero errors). GUI interaction, publishing and the wider
+M1–M6/TB1–TB6 gates remain open. Next acceptance is the actual Textures/Audio
+checkbox interaction: mixed states, focus/check independence, hidden selections,
+recovery rediscovery, source retirement, keyboard access and live language changes.
+Native desktop automation is unavailable in this session, so no interaction pass
+is claimed and no alternative focus-stealing automation was started.
 
-## Current AWE increment: recoverable media exports and loose thumbnail cache
+## Current AWE increment: shared dynamic catalog and texture export checks
+
+Shared `AssetSelectionCatalog<TGroup,TItem>` composes existing `AssetSelection`
+rules with dynamic membership, exact-handle admission and cached immutable export
+captures. Full source/path/occurrence identity deduplicates aliases while retaining
+exclusions across disappearance and rediscovery. `AssetCheckSelection<TNode>` is
+unchanged. Shared `ThumbnailTile` owns check callback binding/retirement; AWE's
+copied Audio tile implementation is removed. No new source or job owner is added.
+
+AWE `CanvasCheckSelection` supplies container/loose-image provenance; refreshing
+an OMT replaces complete live/recovered handle membership. Native source and tile
+checkboxes, Check visible, Clear checks and Export checked retain preview focus
+and visibility filters. Recovery is a discovery option: removed entries leave the
+current capture but keep rules for rediscovery. Existing export actions, source
+leases, picker admission, partial failures and CLI behavior remain.
+
+**Files:** Shared `Core/Browsing/AssetSelectionCatalog.cs`, its tests and
+`WinUI/Images/ThumbnailTile.cs`; AWE `AudioCheckSelection`, `AudioEntryRow`,
+`CanvasCheckSelection`, `CanvasSourceRow`, `TexturesTab{.xaml,.xaml.cs,.Checks.cs}`,
+localized captions and `CanvasCheckSelectionTests`. Details and interaction
+checklist: AWE `docs/texture-export-checks.md`.
+
+**Evidence:** canonical runner `TestOutput/archive-waveform-20260914/`:
+`DynamicChecksCoreBuild01` / `CoreTests01` identify **e00bd7a**, 48/48, zero skips.
+**43d0789** narrows one private return type to remove new CA1859; AWE compiles and
+exercises this exact version. `DynamicChecksAwtBuild01` passes with 47 warnings
+(25 existing AWE, 17 vendored SharpGLTF, five existing Shared generator warnings),
+zero errors; `AwtTests01` passes 57/57 including unchanged Audio and Canvas CLI
+cases. `WindowsBuild01` passed with 14 warnings; **e4c881c**'s attempted static
+XAML handler failed CS0176 in `WindowsBuild02`. **f841c7c** restores the required
+instance handler and ignores loads after disposal; `WindowsBuild03` passes with
+13 existing warnings and zero errors. All runs retain locked restore, isolated
+single-node compilation and the default 4 GiB admission gate. The final Shared
+documentation only removes an overly broad complexity claim; runtime is unchanged.
+
+## Previous AWE increment: recoverable media exports and loose thumbnail cache
 
 Audio/Textures use the existing Shared recoverable adapter, typed presenter and
 localized terminal status. Expected item failures retain captured relative paths,
@@ -70,8 +104,10 @@ cache owner or scheduler. Native preview focus, filtering and image scaling stay
 export-layout, byte/pixel and OMT cache checks. Existing destinations, original
 request/error identity, cancellation, reader disposal, same-size timestamp edits,
 reopened hits and unavailable cache storage pass. **b1ffa95** changes test setup
-only; **d449bf8** changes docs only. The Windows admission timeout is not a
-compiler failure or a GUI pass. No retry was made without changed memory state.
+only; **d449bf8** changes docs only. After available memory increased, that exact
+checkpoint passes `MediaRecoveryLooseCacheAwtBuild02` (25 existing warnings),
+`AwtTests02` (18/18) and `WindowsBuild02` (13 existing warnings), all with zero
+errors and the default gate. The earlier admission timeout remains historical.
 
 ## Previous AWE increment: native chapter browsing and export
 

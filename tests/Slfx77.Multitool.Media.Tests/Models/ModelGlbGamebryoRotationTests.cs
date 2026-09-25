@@ -24,7 +24,7 @@ public sealed class ModelGlbGamebryoRotationTests
         var row = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == "animation.gamebryo-rotation-unrepresentable");
         Assert.Equal(new SceneElementRef(SceneElementKind.Animation, 0), row.Target);
         Assert.Equal("animation/transform-tracks/0/interpolation", row.FeatureId);
-        Assert.Equal(ModelFidelityOutcome.Unsupported, row.Outcome);
+        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
         var directory = Directory.CreateTempSubdirectory("multitool-gamebryo-admission-").FullName;
         try
         {

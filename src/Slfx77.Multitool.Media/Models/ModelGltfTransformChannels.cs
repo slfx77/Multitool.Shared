@@ -77,7 +77,7 @@ internal static class ModelGltfTransformChannels
         {
             const string reason = "Gamebryo counter-warped rotation requires bounded GLB timeline lowering; ordinary LINEAR Slerp or STEP would change the declared curve.";
             limitations.Add(reason);
-            yield return new(target, prefix + "/interpolation", ModelFidelityOutcome.Unsupported,
+            yield return new(target, prefix + "/interpolation", ModelFidelityOutcome.Degraded,
                 "animation.gamebryo-rotation-unrepresentable", reason);
         }
         if (track.State == SceneAnimationChannelState.NotDriven)

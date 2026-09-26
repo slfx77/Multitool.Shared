@@ -129,7 +129,7 @@ def load_module():
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
     names = {"PackageError", "_make_animations", "_check_manifest", "_build", "_skin_joint_plan", "_rigid_part",
-             "_NodeRecord", "_create_node_object", "_make_objects", "_is_identity"}
+             "_NodeRecord", "_create_node_object", "_make_objects", "_is_identity", "_bind_skin"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and (node.name in names or node.name.startswith("_animation_"))]
     actions = Collection(Action)
@@ -626,6 +626,53 @@ class NumericAnimationTests(unittest.TestCase):
             self.context(source)
         self.assertEqual(0, self.package.opens)
         self.assertEqual([], self.actions)
+
+    def test_shared_skin_data_reuses_exact_palette_and_isolates_a_different_binding(self):
+        class Groups(list):
+            def new(self, name):
+                self.append(types.SimpleNamespace(name=name, index=len(self)))
+
+        class Data:
+            def __init__(self):
+                self.groups = Groups()
+
+            def copy(self):
+                return copy.deepcopy(self)
+
+        class Instance(Owner):
+            def __init__(self, data):
+                super().__init__()
+                self.data = data
+                self.modifiers = Collection(lambda **values: types.SimpleNamespace(**values))
+
+            @property
+            def vertex_groups(self):
+                return self.data.groups
+
+        names = ["joint_%d" % index for index in range(6)]
+        other_names = list(reversed(names))
+        data = Data()
+        first, second, different = Instance(data), Instance(data), Instance(data)
+        context = types.SimpleNamespace(manifest={"packageVersion": 4}, weighted_meshes=set(),
+                                        armatures={0: (object(), names), 1: (object(), other_names)})
+        geometry = types.SimpleNamespace(label="shared", mesh=data)
+        writes = []
+        self.module["_write_weights"] = lambda ctx, obj, geometry, influences, count: writes.append(obj.data) or 0
+        bind = self.module["_bind_skin"]
+        bind(context, first, geometry, {"influences": {}}, 0)
+        bind(context, second, geometry, {"influences": {}}, 0)
+        self.assertIs(first.data, second.data)
+        self.assertEqual(names, [group.name for group in data.groups])
+        self.assertEqual(1, len(writes))
+        bind(context, different, geometry, {"influences": {}}, 1)
+        self.assertIsNot(different.data, data)
+        self.assertEqual(names, [group.name for group in first.vertex_groups])
+        self.assertEqual(other_names, [group.name for group in different.vertex_groups])
+        self.assertEqual([data, different.data], writes)
+        for obj in (first, second, different):
+            self.assertEqual(6, len(obj.vertex_groups))
+            self.assertEqual(1, len(obj.modifiers))
+            self.assertFalse(obj.modifiers[0].use_deform_preserve_volume)
 
 
 if __name__ == "__main__":

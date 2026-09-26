@@ -7,16 +7,18 @@ at their recorded scopes. AWE remains the active consumer; Bethesda is paused.
 The independent Blender writer now packages fully supported native numeric clips
 as version 4 and creates native editable actions. Supported channels are local
 translation/scale, ordinary quaternion rotation, independent XYZ Euler angles,
-complete morph weights and individual morph targets. STEP, LINEAR and CUBICSPLINE use native F-curves;
+complete morph weights, individual morph targets, full local matrices and affine
+post-transform bases. STEP, LINEAR and CUBICSPLINE use native F-curves;
 Hermite and component TBC share the extracted Core tangent conversion with GLB.
 Independent axes keep their original key grids and windings.
 
 Identity uses original clip, node, track, primitive and target ordinals. Duplicate
 names do not merge clips or instances. Each owner gets a slotted action with a
 fake user and muted NLA storage; only the first imported clip starts active.
-Unauthored components get explicit rest keys, identified separately from source
-channels, so switching that owner's action does not retain values from its prior
-clip. Shared meshes receive independent shape-key data where required.
+Every owner animated anywhere receives an action in every admitted clip.
+Unauthored components receive explicit rest keys, identified separately from source
+channels; fully untargeted owners receive rest-only actions. Switching clips restores
+authored TRS, matrix bases and morph defaults instead of retaining a previous pose. Shared meshes receive independent shape-key data where required.
 
 Source timing, ordered opaque events, static fallbacks, TBC parameters and
 priority/accumulation declarations remain data. Complete metadata is stored once
@@ -32,10 +34,10 @@ Budgets cover 1,048,576 emitted keys, 128 MiB of reserved numeric/native curve
 storage, 4 MiB of source metadata and 32,767 seconds per clip. These are payload
 limits, not a bound on Blender's complete scene/process memory.
 
-Unclocked numeric curves and the exact skin profile below are the implemented
-scope. Quaternion cubic/Gamebryo/Squad, B-spline, controller-clock,
-matrix/post-transform, material-property, camera-dependent presentation and
-richer skin behavior still need destination-specific conversion.
+Unclocked numeric curves and the qualified affine skin profile below are implemented.
+Quaternion cubic/Gamebryo/Squad, B-spline, controller-clock, material-property,
+camera-dependent presentation, point welding and broader source behavior still
+need destination-specific conversion.
 Unsupported legacy clips retain whole-clip Dropped rows; unsupported typed
 collections refuse the complete export. Versions 2 and 3 retain static behavior.
 No GLB intermediate or SharpGLTF dependency was added to the Blender writer.
@@ -45,6 +47,44 @@ Implementation: `BlendAnimation*`, versioned animation manifests/streams,
 The portable tests inspect emitted bytes and source interpolation. The optional
 `BlendNativeAnimationIntegrationTests` uses `MULTITOOL_BLENDER_PATH` and launches
 only background processes to save/reopen an actual blend file.
+
+## Affine skins and full matrix animation — 5cce42f
+
+Version 4 stores matrix-only nodes directly in native `matrix_parent_inverse`,
+with identity local components. `LocalMatrix` actions drive all sixteen components;
+`PostTransform` actions retain the original TRS channels and compose their affine
+basis without decomposition. Source row-major components map to Blender's native
+matrix RNA indices. Static package versions retain their previous behavior.
+
+Core `SceneMatrixComponentConversion` supports PreviousKey, NextKey,
+LinearClamped, LinearExtrapolatedEnd and QuadraticGranny2. An explicit clip duration
+bounds the emitted playback window; negative, repeated and outside-window knots
+still influence the original selector. Quadratic spans become cubic component
+curves. Adjacent-Float32 bridges preserve discontinuities on the stated Float32
+input domain; segment overrides prevent creating collapsed Bezier handles there.
+The bounded analytic certificate covers stored values/derivatives at 1e-6 relative
+to max(1, the source component/control envelope). It does not establish a bound
+on native handle/evaluation arithmetic, matrix conditioning or vertex motion.
+The native handle admission remains independently enforced. Source policies,
+original knot times, curve duration and constant bases remain metadata. Imported
+quadratic coefficient provenance and MIT terms remain in the Core source.
+
+Animated skin helpers retain full affine inverse binds, including shear,
+reflection and singular scale. Each helper is composed against the actual bone
+rest stored by Blender after edit mode. Complete joint hierarchy and nonuniform,
+negative or zero animated scales remain native. Morph deformation precedes the
+armature modifier. Admission still requires exact normalized positive influence
+lanes without repeated positive joint entries; it does not silently normalize,
+prune, weld points or use static bind projection. Camera-dependent ancestry and
+mixed Euler/quaternion owner modes remain explicit refusals.
+
+`BlenderAffineBuild01` passes Release (six existing warnings, zero errors), and
+`BlenderAffineTests01` passes **456 portable cases**. `BlenderAffineHeadless01`
+passes the actual saved/reopened matrix case (25 samples, 50 mesh evaluations),
+previous numeric case and both preceding skin modes. Its three new affine cases
+exposed duplicated vertex groups on linked meshes; this failed receipt is retained,
+and the repair plus those deformation checks are pending. Core-specific and AWE
+registered-reader checks remain pending at this checkpoint.
 
 ## Quaternion and skin extension — 005a4a8 / 9d1b9f0
 

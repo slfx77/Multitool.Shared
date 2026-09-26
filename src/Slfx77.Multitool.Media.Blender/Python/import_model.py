@@ -48,8 +48,9 @@ metersPerUnit, optionScale, rotation}``, ``layerSelection{mode, ids}``,
 ``extras``. Versions 2 and 3 count animations but carry none. Version 4
 requires ``animations[]{sourceIndex,name,durationSeconds,channels,extras,metadata}``.
 Each channel retains ``sourceDomain,sourceTrack,node,property,componentOffset,
-width,interpolation,times,values,metadata``. Times and values are scalar f32
-streams; cubic values are key-major incoming/value/outgoing triples.
+width,interpolation,times,values`` and optional ``segmentInterpolations``
+(one STEP/LINEAR/CUBICSPLINE policy per key interval). Times and values are
+scalar f32 streams; cubic values are key-major incoming/value/outgoing triples.
 
 Every buffer is a stream manifest ``{path, componentType, components,
 count, byteStride, byteLength}`` naming a little-endian zip entry
@@ -77,8 +78,11 @@ Blender representation
 * Every node is an object with real parenting under ``mt_root``. A node
   whose mesh has exactly one primitive, no skin and no shear becomes that
   primitive's mesh object; any other node is an empty with one child object
-  per primitive. Shear is carried by the children's
-  ``matrix_parent_inverse``. Skinned primitive objects are parented to the
+  per primitive. Static v2/v3 shear uses the children's
+  ``matrix_parent_inverse`` residual. V4 plain matrix-only nodes instead
+  retain their complete local matrix on their own ``matrix_parent_inverse``
+  with identity TRS, including when the node owns a single mesh primitive.
+  Skinned primitive objects are parented to the
   root with an identity transform, because the skin ignores the node's own
   transform.
 * Meshes: one datablock per document primitive, shared by every node that
@@ -98,6 +102,17 @@ Blender representation
   worlds; they omit the bind remainder deliberately. Every affected static
   instance must pass a measured output-space dependency-graph check before
   save. This does not establish posed fidelity or saved-file readback.
+  V4 full affine helpers use ``H = inverse_bind x R`` from the actual stored
+  bone rest ``R``; COPY_TRANSFORMS retains shear, and singular binds use a
+  finite identity display rest. Native Float32 storage still rounds these
+  matrices. Identical shared group palettes are reused; different palettes
+  receive isolated mesh data before their original weights are written.
+* V4 numeric actions use 32 frames per source second, independent scalar
+  channels and free cubic handles only on cubic intervals. Matrix channels
+  address ``matrix_parent_inverse``; each clip has actions for every globally
+  animated object and shape-key owner, with explicit rest keys for absent
+  channels. The first clip is active; all clips persist as fake-user actions
+  on muted NLA tracks.
 * Materials are node graphs compiled from the exact render state and the
   ordered texture layers; blended surfaces draw ``E + T * Cd`` as an
   emission (or scaled lit) term plus a Transparent BSDF, alpha tests mix
@@ -3108,13 +3123,17 @@ def _bind_skin(ctx, obj, geometry, primitive, skin_index):
     if influences is None:
         _set_prop(obj, "mt_bind", "noInfluences")
         return
-    for bone_name in names:
-        obj.vertex_groups.new(name=bone_name)
-    if geometry.label not in ctx.weighted_meshes:
+    if ctx.manifest.get("packageVersion") == 4:
+        write_weights = _animation_skin_groups(obj, names)
+    else:
+        for bone_name in names:
+            obj.vertex_groups.new(name=bone_name)
+        write_weights = geometry.label not in ctx.weighted_meshes
+    if write_weights:
         clamped = _write_weights(ctx, obj, geometry, influences, len(names))
         ctx.weighted_meshes.add(geometry.label)
         if clamped:
-            _set_prop(geometry.mesh, "mt_skin_weights_clamped", clamped)
+            _set_prop(obj.data if ctx.manifest.get("packageVersion") == 4 else geometry.mesh, "mt_skin_weights_clamped", clamped)
     modifier = obj.modifiers.new(name="Armature", type="ARMATURE")
     modifier.object = armature
     modifier.use_vertex_groups = True
@@ -3979,6 +3998,21 @@ def _animation_skin_helper(inverse_bind, stored_rest):
     if not np.all(np.isfinite(helper)) or np.any(np.abs(helper) > np.finfo(np.float32).max):
         raise PackageError("An animated bind helper exceeds native Float32 matrix storage.")
     return helper
+
+
+def _animation_skin_groups(obj, names):
+    """Reuse an exact shared native palette, or isolate and rebuild a different palette before writing its weights."""
+    groups = obj.vertex_groups
+    if len(groups) == len(names) and all(group.index == index and group.name == names[index]
+                                         for index, group in enumerate(groups)):
+        return False
+    if len(groups):
+        # Blender 5 stores group definitions on the mesh; altering linked data would change previously bound instances.
+        obj.data = obj.data.copy()
+        obj.vertex_groups.clear()
+    for name in names:
+        obj.vertex_groups.new(name=name)
+    return True
 
 
 def _animation_skin_weights(package, primitive, joint_count):

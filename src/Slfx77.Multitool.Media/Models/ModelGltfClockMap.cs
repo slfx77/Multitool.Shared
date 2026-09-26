@@ -90,7 +90,7 @@ internal static class ModelGltfClockMap
                     { throw new NotSupportedException(RoundingBudgetMessage, exception); }
                 }
                 foreach (var inner in composed)
-                    AppendCertified(clip, track, piece, inner, admitTimeError, result, maximumPieces, token, 0, ref visits);
+                    AppendCertified(clip, track, piece, inner, admitTimeError, result, maximumPieces, 0, ref visits, token);
             }
         }
         return result;
@@ -139,7 +139,7 @@ internal static class ModelGltfClockMap
     /// have been excluded; its bound must cover every source key segment touched by the stated time perturbation.</remarks>
     private static void AppendCertified(SceneAnimationClock? clip, SceneAnimationClock? track, ModelGltfClockPiece outer,
         ModelGltfClockPiece piece, Func<double, double, double, bool> admitTimeError,
-        List<ModelGltfClockPiece> output, int maximumPieces, CancellationToken token, int depth, ref long visits)
+        List<ModelGltfClockPiece> output, int maximumPieces, int depth, ref long visits, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (++visits > (long)maximumPieces * 4 || depth > 384)
@@ -176,9 +176,9 @@ internal static class ModelGltfClockMap
         }
         var sourceMiddle = piece.SourceStart + piece.Slope * (middle - piece.OutputStart);
         AppendCertified(clip, track, outer, new(piece.OutputStart, middle, piece.SourceStart, sourceMiddle, piece.Slope),
-            admitTimeError, output, maximumPieces, token, depth + 1, ref visits);
+            admitTimeError, output, maximumPieces, depth + 1, ref visits, token);
         AppendCertified(clip, track, outer, new(middle, piece.OutputStop, sourceMiddle, piece.SourceStop, piece.Slope),
-            admitTimeError, output, maximumPieces, token, depth + 1, ref visits);
+            admitTimeError, output, maximumPieces, depth + 1, ref visits, token);
     }
 
     /// <summary>Bounds source-time rounding on one affine span, excluding any possible Loop discontinuity.</summary>

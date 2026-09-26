@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+using Xunit;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Models;
 

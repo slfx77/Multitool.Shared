@@ -142,7 +142,7 @@ public sealed class BlendClockAnimationTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task UnqualifiedClockWindowRefusesAtomically(bool matrix)
+    public async Task UnqualifiedClockWindowDropsCompleteLegacyClip(bool matrix)
     {
         var clock = new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp);
         var clip = matrix ? new SceneAnimation("clock", [], durationSeconds: 2,
@@ -150,11 +150,13 @@ public sealed class BlendClockAnimationTests
             new SceneAnimation("clock", [], transformTracks: [new(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0], clock: clock)]);
         var source = Document([clip]);
         using var tree = new BlendTestTree();
-        var request = new BlenderPackageRequest(source, BlendTestDocuments.Options(), new ModelFidelityReport([], TestContext.Current.CancellationToken), []);
-        Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageWriter.WriteAsync(request,
-            Path.Combine(tree.OutputDirectory, "refused.zip"), cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
+        var plan = await BlendTestWriter.PlanAsync(tree, source);
+        var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0));
+        Assert.Contains(rows, row => row.FeatureId == "clip" && row.Outcome == ModelFidelityOutcome.Dropped);
+        Assert.All(rows, row => Assert.Equal(ModelFidelityOutcome.Dropped, row.Outcome));
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        Assert.Empty(package.Root.GetProperty("animations").EnumerateArray());
+        Assert.Same(clock, matrix ? clip.MatrixTracks[0].Clock : clip.TransformTracks[0].Clock);
     }
 
     /// <summary>Shares the parented native fixture, including reversed clocks and distinct partial channels for clip restoration.</summary>

@@ -49,8 +49,8 @@ public static class SceneClockConversion
         ArgumentNullException.ThrowIfNull(precision);
         if (maximumKeys is < 1 or > MaximumKeys)
             throw new ArgumentOutOfRangeException(nameof(maximumKeys));
-        if (maximumNumericBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maximumNumericBytes));
-        if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumNumericBytes);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         if (!double.IsFinite(window.Seconds) || window.Seconds < 0 || window.Seconds > float.MaxValue)
             throw new NotSupportedException("The clock output window is not a finite nonnegative Float32 time.");
         if (interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline))

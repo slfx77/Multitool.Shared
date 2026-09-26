@@ -24,7 +24,7 @@ public sealed class SceneClockKeyList
     /// <param name="cubic">Whether keys carry CUBICSPLINE tangents.</param>
     public SceneClockKeyList(int width, bool cubic)
     {
-        if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         _width = width;
         _cubic = cubic;
     }

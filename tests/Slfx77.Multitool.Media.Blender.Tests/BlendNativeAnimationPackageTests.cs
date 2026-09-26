@@ -197,15 +197,15 @@ public sealed class BlendNativeAnimationPackageTests
     /// <param name="failure">The unsupported typed declaration.</param>
     [Theory]
     [InlineData("Euler clock")]
-    [InlineData("morph spline")]
+    [InlineData("morph spline clock")]
     [InlineData("property")]
     public async Task UnsupportedTypedBehaviorRefusesAtomically(string failure)
     {
         var clip = new SceneAnimation("mixed typed", [], transformTracks: [Translation()],
             eulerRotationTracks: failure == "Euler clock" ? [new(1, SceneEulerOrder.Xyz, Scalar(), Scalar(), Scalar(),
                 new(1, 0, 0, 1, SceneAnimationCycle.Clamp))] : [],
-            morphTargetTracks: failure == "morph spline" ? [new(1, 1, new(1, [], [], SceneInterpolation.BSpline,
-                spline: new SceneBSplineCurve(3, 1, 0, 1, [0f, .25f, .5f, 1])))] : [],
+            morphTargetTracks: failure == "morph spline clock" ? [new(1, 1, new(1, [], [], SceneInterpolation.BSpline,
+                spline: new SceneBSplineCurve(3, 1, 0, 1, [0f, .25f, .5f, 1])), new(1, 0, 0, 1, SceneAnimationCycle.Clamp))] : [],
             propertyTracks: failure == "property" ? [new(new(ScenePropertyKind.NodeVisibility, 0), new(1, [0, 1], [1, 0], SceneInterpolation.Step))] : []);
         var source = Document([new("supported", [], transformTracks: [Translation()]), clip]);
         using var tree = new BlendTestTree();

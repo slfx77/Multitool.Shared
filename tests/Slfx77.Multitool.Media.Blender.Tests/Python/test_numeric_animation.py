@@ -145,6 +145,8 @@ def load_module():
     namespace = {"np": np, "math": math, "closing": closing, "F32": np.dtype("<f4"),
                  "ANIMATION_FPS": 32, "ANIMATION_MAXIMUM_FRAME": 1_048_574,
                  "ANIMATION_MAXIMUM_KEYS": 1_048_576, "ANIMATION_MAXIMUM_BYTES": 128 * 1024 * 1024,
+                 "ANIMATION_MAXIMUM_QUATERNION_PROOF_NODES": 4_194_304,
+                 "ANIMATION_MAXIMUM_QUATERNION_PROOF_DEPTH": 32,
                  "PACKAGE_VERSION": 2, "BIND_PROJECTION_PACKAGE_VERSION": 3,
                  "_clip_name": lambda value: value, "_set_prop": set_prop, "_progress": lambda text: None,
                  "_optional_int": lambda value, default=None: default if value is None else int(value),
@@ -329,6 +331,78 @@ class NumericAnimationTests(unittest.TestCase):
             invalid = channel(self.package, "Rotation", width=4, values=(0, 0, 0, amplitude), times=(0,))
             with self.subTest(amplitude=amplitude), self.assertRaises(self.module["PackageError"]):
                 self.context(manifest([clip(0, [invalid])]))
+
+    def test_component_polynomial_retains_raw_step_linear_and_cubic_values_and_sign_paths(self):
+        fixtures = (
+            ("Step", (2, 0, 0, 0, -1, 0, 0, 0), (2, -1)),
+            ("Linear", (1, 0, 0, 1, -1, 0, 0, .5), (1, -1)),
+            ("CubicSpline", (0, 0, 0, 0, 1, 0, 0, 1, 0, 6, 0, -4.5,
+                              0, -6, 0, 4.5, -1, 0, 0, 1, 0, 0, 0, 0), (1, -1)))
+        for interpolation, values, expected_x in fixtures:
+            with self.subTest(interpolation=interpolation):
+                raw = channel(self.package, "Rotation", width=4, interpolation=interpolation, values=values)
+                raw["rotationCurve"] = "ComponentPolynomial"
+                context = self.context(manifest([clip(0, [raw])]))
+                prepared = context.animations[0]["channels"][0]
+                np.testing.assert_array_equal(prepared["values"], np.asarray(values, dtype="<f4"))
+                self.module["_make_animations"](context)
+                curves = {curve.array_index: curve for curve in self.actions[-1].container.fcurves
+                          if curve.data_path == "rotation_quaternion"}
+                self.assertEqual(list(expected_x), [point.co[1] for point in curves[1].keyframe_points])
+                self.assertEqual("ComponentPolynomial", self.actions[-1]["mt_animation_channels"][0]["rotationCurve"])
+                if interpolation == "CubicSpline":
+                    self.assertEqual(-.5, curves[0].keyframe_points[0].handle_right[1])
+                    self.assertEqual(-.5, curves[0].keyframe_points[1].handle_left[1])
+                    self.assertEqual(2, curves[2].keyframe_points[0].handle_right[1])
+                elif interpolation == "Linear":
+                    self.assertLess(np.dot(prepared["values"][:4], prepared["values"][4:]), 0)
+                    del raw["rotationCurve"]
+                    with self.assertRaises(self.module["PackageError"]):
+                        self.context(manifest([clip(0, [raw])]))
+
+    def test_component_polynomial_zero_crossing_and_unsafe_conditioning_refuse_before_mutation(self):
+        zero = channel(self.package, "Rotation", width=4, interpolation="CubicSpline",
+                       values=(0, 0, 0, 0, 1, 0, 0, 0, -2, 0, 0, 0,
+                               -2, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0))
+        zero["rotationCurve"] = "ComponentPolynomial"
+        touched = []
+        self.module["_clear_scene"] = lambda: touched.append(True)
+        context = types.SimpleNamespace(manifest=manifest([clip(0, [zero])]), package=self.package)
+        with self.assertRaises(self.module["PackageError"]):
+            self.module["_build"](context)
+        self.assertEqual([], touched)
+        self.assertEqual([], self.actions)
+        for amplitude in (.0625, 9):
+            raw = channel(self.package, "Rotation", width=4, interpolation="Step", times=(0,),
+                          values=(0, 0, 0, amplitude))
+            raw["rotationCurve"] = "ComponentPolynomial"
+            with self.subTest(amplitude=amplitude), self.assertRaises(self.module["PackageError"]):
+                self.context(manifest([clip(0, [raw])]))
+        # Endpoints alone are insufficient: these cubic handles create an interior raw amplitude above eight.
+        overshoot = channel(self.package, "Rotation", width=4, interpolation="CubicSpline",
+                            values=(0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 36,
+                                    0, 0, 0, -36, 0, 0, 0, 1, 0, 0, 0, 0))
+        overshoot["rotationCurve"] = "ComponentPolynomial"
+        with self.assertRaises(self.module["PackageError"]):
+            self.context(manifest([clip(0, [overshoot])]))
+
+    def test_component_polynomial_proof_work_and_discriminator_are_explicitly_bounded(self):
+        raw = channel(self.package, "Rotation", width=4, values=(1, 0, 0, .5, -1, 0, 0, .5))
+        raw["rotationCurve"] = "ComponentPolynomial"
+        self.assertEqual(4_194_304, self.module["ANIMATION_MAXIMUM_QUATERNION_PROOF_NODES"])
+        # The whole interval's component box already proves this nonzero curve; one source span consumes one node.
+        self.module["ANIMATION_MAXIMUM_QUATERNION_PROOF_NODES"] = 0
+        with self.assertRaises(self.module["PackageError"]):
+            self.context(manifest([clip(0, [raw])]))
+        self.module["ANIMATION_MAXIMUM_QUATERNION_PROOF_NODES"] = 4_194_304
+        for discriminator in (True, 1, "componentpolynomial", "Unknown", {}, []):
+            raw["rotationCurve"] = discriminator
+            with self.subTest(discriminator=discriminator), self.assertRaises(self.module["PackageError"]):
+                self.context(manifest([clip(0, [raw])]))
+        translation = channel(self.package)
+        translation["rotationCurve"] = "ComponentPolynomial"
+        with self.assertRaises(self.module["PackageError"]):
+            self.context(manifest([clip(0, [translation])]))
 
     def skin_source(self, mode="InverseBind", weights=(.25, .75, 1, 0), joints=(0, 1, 0, 1)):
         """Build two exact palette entries with unclamped source lanes and a separately placed mesh owner."""

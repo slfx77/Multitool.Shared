@@ -17,6 +17,7 @@ internal static class BlendAnimationCurves
         Lower(BlendAnimationCurve curve, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (curve.Spline is not null) return LowerSpline(curve, token);
         if (curve.MatrixTrack is { } matrix)
         {
             var lowered = SceneMatrixComponentConversion.Lower(matrix, curve.PlaybackDurationSeconds, token);
@@ -48,7 +49,8 @@ internal static class BlendAnimationCurves
             var track = clip.TransformTracks[i];
             yield return new("transform-tracks", i, track.NodeIndex, track.Property.ToString(), 0,
                 track.Property == SceneTransformProperty.Rotation ? 4 : 3, track.Times, track.Values,
-                track.Interpolation, track.State, track.StaticValue, track.TbcParameters, track.TbcEndpoints, track.SourcePolicy);
+                track.Interpolation, track.State, track.StaticValue, track.TbcParameters, track.TbcEndpoints, track.SourcePolicy,
+                Spline: track.Spline);
         }
         for (var i = 0; i < clip.EulerRotationTracks.Count; i++)
         {
@@ -95,5 +97,29 @@ internal static class BlendAnimationCurves
     private static BlendAnimationCurve Scalar(string domain, int index, int node, string property, int component,
         SceneCurve curve, SceneAnimationTrackSourcePolicy? policy) =>
         new(domain, index, node, property, component, curve.ComponentCount, curve.Times, curve.Values,
-            curve.Interpolation, curve.State, curve.StaticValue, curve.TbcParameters, curve.TbcEndpoints, policy);
+            curve.Interpolation, curve.State, curve.StaticValue, curve.TbcParameters, curve.TbcEndpoints, policy,
+            Spline: curve.Spline);
+
+    /// <summary>Uses the common analytic spline converter, preserving raw quaternion controls before destination normalization.</summary>
+    private static (IReadOnlyList<float> Times, IReadOnlyList<float> Values, SceneInterpolation Interpolation,
+        IReadOnlyList<SceneInterpolation>? SegmentInterpolations) LowerSpline(BlendAnimationCurve curve, CancellationToken token)
+    {
+        var spline = curve.Spline!;
+        var analysis = SceneBSplineComponentConversion.Analyze(spline, token);
+        var numericBytes = (long)analysis.KeyCount * (1 + curve.Width * (spline.Degree >= 2 ? 3 : 1)) * sizeof(float);
+        var nativeBytes = (long)analysis.KeyCount * curve.Width * 80;
+        if (analysis.KeyCount > 1_048_576 || numericBytes + nativeBytes > 128L * 1024 * 1024)
+            throw new NotSupportedException("A Blender spline exceeds the bounded numeric/native key allowance.");
+        if (curve.Property == "Rotation")
+        {
+            var rotation = SceneQuaternionBSplineAdmission.Analyze(spline, analysis.Error, token);
+            if (Math.BitDecrement(rotation.MinimumNorm - analysis.Error) < .125 ||
+                Math.BitIncrement(rotation.MaximumNorm + analysis.Error) > 8)
+                throw new NotSupportedException("A Blender quaternion spline exceeds the native raw-component amplitude domain [1/8,8].");
+        }
+        else if (Math.BitIncrement(analysis.Error / analysis.Magnitude) > 0.000001)
+            throw new NotSupportedException("A Blender numeric spline exceeds the normalized component storage-error bound of 1e-6.");
+        var lowered = SceneBSplineComponentConversion.Lower(spline, token);
+        return (lowered.Times, lowered.Values, lowered.Interpolation, null);
+    }
 }

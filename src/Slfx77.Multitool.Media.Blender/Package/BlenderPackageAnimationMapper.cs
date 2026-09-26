@@ -29,7 +29,8 @@ internal static class BlenderPackageAnimationMapper
                 channels.Add(new(curve.SourceDomain, curve.SourceTrack, curve.Node, curve.Property,
                     curve.ComponentOffset, curve.Width, interpolation.ToString(),
                     Add(entries, prefix + ".times.bin", times), Add(entries, prefix + ".values.bin", values),
-                    segments?.Select(static value => value.ToString()).ToArray()));
+                    segments?.Select(static value => value.ToString()).ToArray(),
+                    curve.Property == "Rotation" && curve.Spline is not null ? "ComponentPolynomial" : null));
             }
             result.Add(new(index, clip.Name, BlendAnimationAdmission.Duration(clip), channels.AsReadOnly(),
                 BlendAnimationMetadata.Create(clip, token), clip.ExtrasJson));

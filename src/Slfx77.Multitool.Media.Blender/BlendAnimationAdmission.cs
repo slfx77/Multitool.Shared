@@ -33,14 +33,14 @@ internal static class BlendAnimationAdmission
             if (curve.State == SceneAnimationChannelState.NotDriven) continue;
             driven = true;
             if (curve.Property == "Rotation" && curve.State == SceneAnimationChannelState.Keyed &&
-                curve.Interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear))
+                curve.Interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.BSpline))
                 return "This quaternion source policy requires destination-specific interpolation conversion.";
             if (document.Nodes[curve.Node].Billboard is not null || document.Nodes[curve.Node].Presentation is not null)
                 return "Camera-dependent node presentation requires separate Blender animation qualification.";
             if (curve.Property is not ("MorphWeights" or "LocalMatrix") && document.Nodes[curve.Node].LocalTrs is null)
                 return "Animated native components require an authored local TRS basis.";
             if (curve.State == SceneAnimationChannelState.Keyed && curve.Interpolation is not
-                (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.Tbc))
+                (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.Tbc or SceneInterpolation.BSpline))
                 return "This source curve policy requires native Blender conversion.";
         }
         return driven ? null : "The clip has no implemented driven numeric channels.";
@@ -145,15 +145,24 @@ internal static class BlendAnimationAdmission
     {
         var result = clip.DurationSeconds ?? 0;
         foreach (var track in clip.TransformTracks)
+        {
             if (track.State == SceneAnimationChannelState.Keyed && track.Times.Count > 0) result = Math.Max(result, track.Times[^1]);
+            if (track.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
+        }
         foreach (var track in clip.EulerRotationTracks)
             foreach (var axis in new[] { track.X, track.Y, track.Z })
+            {
                 if (axis.State == SceneAnimationChannelState.Keyed && axis.Times.Count > 0) result = Math.Max(result, axis.Times[^1]);
+                if (axis.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
+            }
         foreach (var track in clip.MorphTracks)
             if (track.Times.Count > 0) result = Math.Max(result, track.Times[^1]);
         foreach (var track in clip.MorphTargetTracks)
+        {
             if (track.Weight.State == SceneAnimationChannelState.Keyed && track.Weight.Times.Count > 0)
                 result = Math.Max(result, track.Weight.Times[^1]);
+            if (track.Weight.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
+        }
         if (clip.DurationSeconds is null)
             foreach (var track in clip.MatrixTracks)
             {

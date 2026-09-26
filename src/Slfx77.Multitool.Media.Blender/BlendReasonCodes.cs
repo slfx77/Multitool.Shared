@@ -6,6 +6,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// follow the <c>later-cut(1b|1c|2)</c> grammar. No code is derived from a native-state kind.</remarks>
 internal static class BlendReasonCodes
 {
+    /// <summary>Analytic source spline spans become bounded native component curves.</summary>
+    public const string AnimationSplineComponents = "animation-spline-components";
     /// <summary>Full affine source curves become native parent-inverse matrix component actions.</summary>
     public const string AnimationMatrixComponents = "animation-matrix-components";
     /// <summary>Rigid numeric channels become editable native actions on their independent grids.</summary>

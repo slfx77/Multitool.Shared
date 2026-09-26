@@ -27,6 +27,15 @@ and acceptance requirements remain active.
 
 ## Execution status
 
+**In progress — shared B-spline conversion:** numeric span/timeline implementation
+is being extracted from GLB into Core and adopted by Blender for transform,
+Euler-axis and morph curves. Raw quaternion splines receive bounded conditioning
+and angular admission plus native control validation. Active files are
+`SceneBSplineComponentConversion`, `SceneBSplineTimeline`,
+`SceneQuaternionBSplineAdmission`, `ModelGltfBSpline/Timeline`, `BlendAnimation*`,
+package mapping, importer and focused tests. No application pin has changed in
+this slice; builds and native save/reopen remain pending.
+
 **Current Shared runtime — 5cce42f, repaired checkpoint 7f0ad6d:** native Blender
 animation now retains full affine inverse binds, scaled and matrix-only joints,
 full local-matrix channels and post-transform bases. Shared's five-policy matrix

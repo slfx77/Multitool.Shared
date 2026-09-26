@@ -10,7 +10,7 @@ public sealed class BlendChannelStateTests
 {
     private static readonly float[] SplineControls = [0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0];
 
-    /// <summary>Constants and fallbacks accompany native curves, while keyed splines and driver-free clips retain dropped rows.</summary>
+    /// <summary>Constants, fallbacks and source splines accompany native curves; driver-free clips retain dropped rows.</summary>
     /// <param name="kind">The source declaration whose state governs native curve admission.</param>
     [Theory]
     [InlineData("constant")]
@@ -44,11 +44,11 @@ public sealed class BlendChannelStateTests
         var plan = await BlendTestWriter.PlanAsync(tree, source);
         Assert.Equal("clip", Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0))).FeatureId);
         var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(1));
-        Assert.Equal(2, rows.Count);
+        Assert.Equal(kind == "spline" ? 3 : 2, rows.Count);
         var suffix = kind is "constant" or "not-driven" or "constant-bspline-label" or "not-driven-bspline-label" ? "state" : kind;
-        var declaration = Assert.Single(rows, row => row.FeatureId != "clip");
+        var declaration = Assert.Single(rows, row => row.FeatureId.EndsWith("/" + suffix, StringComparison.Ordinal));
         Assert.Equal("animation/transform-tracks/0/" + suffix, declaration.FeatureId);
-        if (kind is "constant" or "constant-bspline-label" or "fallback")
+        if (kind is "constant" or "constant-bspline-label" or "fallback" or "spline")
         {
             BlendFidelityRows.Expect(Assert.Single(rows, row => row.FeatureId == "clip"),
                 ModelFidelityOutcome.Converted, "animation-native-curves");

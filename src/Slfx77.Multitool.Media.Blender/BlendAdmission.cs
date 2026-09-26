@@ -839,7 +839,7 @@ internal static class BlendAdmission
                 cancellationToken.ThrowIfCancellationRequested();
                 var channel = clip.TransformTracks[track];
                 if (supported && channel.Property == SceneTransformProperty.Rotation &&
-                    channel.State != SceneAnimationChannelState.NotDriven)
+                    channel.State != SceneAnimationChannelState.NotDriven && channel.Spline is null)
                 {
                     var sampled = channel.State == SceneAnimationChannelState.Keyed && channel.Interpolation == SceneInterpolation.Linear && channel.Times.Count > 1;
                     rows.Add(Row(target, F($"animation/transform-tracks/{track}/rotation"),
@@ -881,7 +881,25 @@ internal static class BlendAdmission
                 if (clip.MatrixTracks[track].Clock is not null)
                     rows.Add(AnimationDeclaration(target, supported, F($"animation/matrix-tracks/{track}/clock")));
             }
+            if (supported)
+                foreach (var curve in BlendAnimationCurves.Enumerate(clip))
+                    if (curve.Spline is not null) rows.Add(SplineRow(target, curve, cancellationToken));
         }
+    }
+
+    /// <summary>Declares derived spline storage precision independently of native evaluation and world-space amplification.</summary>
+    private static ModelFidelityRow SplineRow(SceneElementRef target, BlendAnimationCurve curve, CancellationToken token)
+    {
+        var analysis = SceneBSplineComponentConversion.Analyze(curve.Spline!, token);
+        var rotation = curve.Property == "Rotation";
+        var error = rotation ? SceneQuaternionBSplineAdmission.Analyze(curve.Spline!, analysis.Error, token).MaximumAngularErrorDegrees
+            : analysis.Error > 0 ? Math.BitIncrement(analysis.Error / analysis.Magnitude) : 0;
+        var bounds = new ModelFidelityBounds(rotation ? "normalized spline reference rotation" : "local spline components / max(1, source control magnitude)",
+            rotation ? "degrees" : "ratio", rotation ? .1 : .000001, error);
+        return Row(target, F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/{curve.ComponentOffset}/spline-conversion"),
+            error > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
+            BlendReasonCodes.AnimationSplineComponents,
+            "Analytic source spans become native component curves without replacing, normalizing or hemisphere-adjusting source controls. Quaternion components normalize only during native evaluation. The coefficient/time certificate excludes native Bezier storage/evaluation arithmetic and amplification by scene transforms; original encoding remains in the source document and exact dump.", bounds);
     }
 
     /// <summary>Reports whether a source declaration accompanies an admitted clip or remains explicitly omitted.</summary>

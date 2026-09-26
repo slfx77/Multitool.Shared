@@ -51,6 +51,10 @@ Each channel retains ``sourceDomain,sourceTrack,node,property,componentOffset,
 width,interpolation,times,values`` and optional ``segmentInterpolations``
 (one STEP/LINEAR/CUBICSPLINE policy per key interval). Times and values are
 scalar f32 streams; cubic values are key-major incoming/value/outgoing triples.
+Rotation channels may declare ``rotationCurve: ComponentPolynomial`` to retain
+raw spline amplitudes and signs; the native control curve must remain safely
+nonzero before Blender normalizes it. Ordinary quaternion channels retain
+their separately certified component-LINEAR/STEP policy.
 
 Every buffer is a stream manifest ``{path, componentType, components,
 count, byteStride, byteLength}`` naming a little-endian zip entry
@@ -151,6 +155,8 @@ ANIMATION_FPS = 32
 ANIMATION_MAXIMUM_FRAME = 1_048_574
 ANIMATION_MAXIMUM_KEYS = 1_048_576
 ANIMATION_MAXIMUM_BYTES = 128 * 1024 * 1024
+ANIMATION_MAXIMUM_QUATERNION_PROOF_NODES = 4_194_304
+ANIMATION_MAXIMUM_QUATERNION_PROOF_DEPTH = 32
 
 F32 = np.dtype("<f4")
 I32 = np.dtype("<i4")
@@ -4195,6 +4201,56 @@ def _animation_coordinates(channel, component):
     return points, rounded_left, rounded_right
 
 
+def _animation_polynomial_rotation(channel):
+    """Check destination conditioning from rounded native controls; source/angular admission belongs to the package writer."""
+    coordinates = [_animation_coordinates(channel, component) for component in range(4)]
+    points = np.column_stack([item[0][:, 1] for item in coordinates]).astype(np.float64)
+    squared = np.sum(points * points, axis=1)
+    if np.any(squared < 1 / 64) or np.any(squared > 64):
+        raise PackageError("Polynomial quaternion knots exceed the native amplitude domain [1/8,8].")
+    segments = channel.get("segmentInterpolations")
+    work = 0
+    for key in range(len(points) - 1):
+        mode = segments[key] if segments is not None else channel["interpolation"]
+        if mode == "Step":
+            continue
+        if mode == "CubicSpline":
+            controls = np.stack((points[key], [item[2][key, 1] for item in coordinates],
+                                 [item[1][key + 1, 1] for item in coordinates], points[key + 1]))
+        else:
+            controls = np.stack((points[key], points[key + 1]))
+        pending = [(controls, controls, 0)]
+        while pending:
+            lower, upper, depth = pending.pop()
+            work += 1
+            if work > ANIMATION_MAXIMUM_QUATERNION_PROOF_NODES:
+                raise PackageError("Polynomial quaternion conditioning exceeds its bounded proof work.")
+            minimum, maximum = lower.min(axis=0), upper.max(axis=0)
+            nearest = np.where(minimum > 0, minimum, np.where(maximum < 0, -maximum, 0))
+            farthest = np.maximum(np.abs(minimum), np.abs(maximum))
+            low_squared, high_squared = 0.0, 0.0
+            for low, high in zip(nearest, farthest, strict=True):
+                low_squared = np.nextafter(low_squared + np.nextafter(low * low, -np.inf), -np.inf)
+                high_squared = np.nextafter(high_squared + np.nextafter(high * high, np.inf), np.inf)
+            if low_squared >= 1 / 64 and high_squared <= 64:
+                continue
+            if depth >= ANIMATION_MAXIMUM_QUATERNION_PROOF_DEPTH:
+                raise PackageError("Polynomial quaternion conditioning cannot retain the native amplitude domain.")
+            count = len(lower)
+            left_lower, left_upper = np.empty_like(lower), np.empty_like(upper)
+            right_lower, right_upper = np.empty_like(lower), np.empty_like(upper)
+            lo, hi = lower.copy(), upper.copy()
+            left_lower[0], left_upper[0] = lo[0], hi[0]
+            right_lower[-1], right_upper[-1] = lo[-1], hi[-1]
+            for level in range(1, count):
+                lo = np.nextafter(np.nextafter(lo[:-1] + lo[1:], -np.inf) / 2, -np.inf)
+                hi = np.nextafter(np.nextafter(hi[:-1] + hi[1:], np.inf) / 2, np.inf)
+                left_lower[level], left_upper[level] = lo[0], hi[0]
+                right_lower[-1 - level], right_upper[-1 - level] = lo[-1], hi[-1]
+            pending.append((right_lower, right_upper, depth + 1))
+            pending.append((left_lower, left_upper, depth + 1))
+
+
 def _animation_transform_ancestry(nodes, node_index, validated):
     """Reject camera/remainder dependencies before actions replace a node's complete parent-inverse matrix."""
     chain = set()
@@ -4327,7 +4383,10 @@ def _animation_prepare(manifest, package):
             interpolation = raw.get("interpolation")
             if interpolation not in ("Step", "Linear", "CubicSpline"):
                 raise PackageError("Numeric animation requires derived STEP, LINEAR or CUBICSPLINE keys.")
-            if property_name == "Rotation" and interpolation == "CubicSpline":
+            rotation_curve = raw.get("rotationCurve")
+            if rotation_curve is not None and (property_name != "Rotation" or rotation_curve != "ComponentPolynomial"):
+                raise PackageError("Only quaternion channels may declare raw ComponentPolynomial interpolation.")
+            if property_name == "Rotation" and interpolation == "CubicSpline" and rotation_curve is None:
                 raise PackageError("Native quaternion channels require certified component LINEAR or STEP keys.")
             times_manifest = raw.get("times")
             if not isinstance(times_manifest, dict):
@@ -4351,7 +4410,7 @@ def _animation_prepare(manifest, package):
             values = _animation_stream(package, raw.get("values"), value_count, "animation values")
             if times[0] < 0 or times[-1] > duration or np.any(times[1:] <= times[:-1]):
                 raise PackageError("Unclocked animation times must increase within the declared nonnegative clip duration.")
-            if property_name == "Rotation":
+            if property_name == "Rotation" and rotation_curve is None:
                 rotations = values.reshape(count, 4).astype(np.float64)
                 # Amplitudes are intentional: normalizing each endpoint changes normalized linear interpolation.
                 norms_squared = np.sum(rotations * rotations, axis=1)
@@ -4376,6 +4435,8 @@ def _animation_prepare(manifest, package):
             channel = {"source": raw, "node": node_index, "property": property_name, "width": width,
                        "offset": offset, "interpolation": interpolation, "segmentInterpolations": segments,
                        "times": times, "values": values}
+            if rotation_curve == "ComponentPolynomial":
+                _animation_polynomial_rotation(channel)
             for component in range(width):
                 target = (node_index, property_name, offset + component)
                 if target in targets:

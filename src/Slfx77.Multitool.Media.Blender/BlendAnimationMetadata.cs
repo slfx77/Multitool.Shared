@@ -78,6 +78,19 @@ internal static class BlendAnimationMetadata
                 if (matrix.CurveDurationSeconds is { } curveDuration) writer.WriteNumber("curveDurationSeconds", curveDuration);
             }
             if (curve.StaticValue is { } fallback) Vector(writer, "staticValue", fallback, token);
+            if (curve.Spline is { } spline)
+            {
+                writer.WriteStartObject("spline");
+                writer.WriteNumber("degree", spline.Degree);
+                writer.WriteNumber("componentCount", spline.ComponentCount);
+                writer.WriteNumber("controlPointCount", spline.ControlPointCount);
+                writer.WriteNumber("startSeconds", spline.StartSeconds);
+                writer.WriteNumber("stopSeconds", spline.StopSeconds);
+                writer.WriteBoolean("isQuantized", spline.IsQuantized);
+                if (spline.Bias is { } bias) writer.WriteNumber("bias", bias);
+                if (spline.Multiplier is { } multiplier) writer.WriteNumber("multiplier", multiplier);
+                writer.WriteEndObject();
+            }
             if (curve.TbcParameters is { } parameters)
             {
                 writer.WriteStartArray("tbcParameters");

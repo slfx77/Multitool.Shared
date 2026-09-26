@@ -12,7 +12,8 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="Times">Scalar Float32 source seconds.</param>
 /// <param name="Values">Scalar Float32 flattened key-major components; cubic keys contain incoming/value/outgoing vectors.</param>
 /// <param name="SegmentInterpolations">Optional outgoing interval policies, retaining cubic layout for mixed-policy curves.</param>
+/// <param name="RotationCurve">ComponentPolynomial preserves raw quaternion curve amplitudes and signs; null retains shortest-path converted keys.</param>
 public sealed record BlenderPackageAnimationChannelManifest(string SourceDomain, int SourceTrack, int Node,
     string Property, int ComponentOffset, int Width, string Interpolation,
     BlenderPackageStreamManifest Times, BlenderPackageStreamManifest Values,
-    IReadOnlyList<string>? SegmentInterpolations = null);
+    IReadOnlyList<string>? SegmentInterpolations = null, string? RotationCurve = null);

@@ -214,7 +214,8 @@ public sealed class BlendPropertyAnimationTests
         SceneValidation.ValidateStructure(document, token);
         using var tree = new BlendTestTree();
         Assert.Throws<NotSupportedException>(() => BlendAdmission.Plan(document, BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token));
-        var request = new BlenderPackageRequest(document, BlendTestDocuments.Options(), new ModelFidelityReport([], token), []);
+        var request = new BlenderPackageRequest(document, BlendTestDocuments.Options(), new ModelFidelityReport([], token),
+            document.Images.Select(static _ => BlenderPackageImagePacking.Original));
         var path = Path.Combine(tree.OutputDirectory, "unsupported-property.zip");
         var manifestError = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
         var writeError = await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageWriter.WriteAsync(request, path, cancellationToken: token));
@@ -231,7 +232,9 @@ public sealed class BlendPropertyAnimationTests
         var curve = new SceneCurve(1, [0, 1], [.25f, .75f]);
         var track = new ScenePropertyTrack(new(ScenePropertyKind.MaterialAlpha, 0), curve);
         var document = Document([new("same", [], propertyTracks: [track])]);
-        var request = new BlenderPackageRequest(document, BlendTestDocuments.Options(), new ModelFidelityReport([], TestContext.Current.CancellationToken), []);
+        var request = new BlenderPackageRequest(document, BlendTestDocuments.Options(),
+            new ModelFidelityReport([], TestContext.Current.CancellationToken),
+            document.Images.Select(static _ => BlenderPackageImagePacking.Original));
         using var tree = new BlendTestTree();
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();

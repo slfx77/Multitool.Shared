@@ -4479,7 +4479,8 @@ def _animation_channel_target(manifest, raw):
         if node_index >= len(manifest.get("nodes") or []):
             raise PackageError("A numeric channel references an absent node.")
         return node_index, None
-    if not isinstance(target, dict) or target.get("kind") != kind or raw.get("sourceDomain") != "property-tracks":
+    if (not isinstance(target, dict) or raw.get("sourceDomain") != "property-tracks"
+            or _enum(target.get("kind"), ANIMATION_PROPERTY_KINDS, what="property target kind") != kind):
         raise PackageError("A property channel requires its matching original typed target and source domain.")
     index = _animation_integer(target.get("index"), "property target index")
     layer = _animation_integer(target.get("layerIndex"), "property layer index", -1)

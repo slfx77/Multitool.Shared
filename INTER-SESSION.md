@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE main **8c55afd**, runtime **d17a7e4**, pin **dacc231**: Scripts original Contents adopts shared text/hex inspection. Portable Release passes; tests timed out before execution at 4 GiB admission; GUI compile/interaction pending. Files committed/released, no live check. Shared SA1 **392/394** Models cases: Bethesda precision repair and consumer hold unchanged. |
+| `foundation` | Shared implementation and AWE migration | Shared runtime **1b7a4a9**: bounded raster coverage/picking implemented; Core build admission timed out before compilation, tests pending. AWE **8c55afd**, runtime **d17a7e4**, pin **dacc231**: Scripts Contents portable build passes; tests/GUI compile pending. No live check or changed consumer pin. SA1 precision repair/hold unchanged. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,27 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **Shared raster map inspection implemented / files released:** canonical main
+  runtime **1b7a4a9** adds compact two-bit `MapRasterCoverage` and bounded
+  painter-order `MapRasterInspection` through the existing map inspection API.
+  Transparent holes, partial alpha, opaque occlusion, clipping, tolerance fallback,
+  duplicate-fragment evidence and source identities have explicit behavior.
+  New `InspectionHitKind.RasterPixel` is appended without renumbering existing
+  values; both common displays have localized captions. `InspectionResult`
+  admits that value. New runtime files are under `Core/Maps`; Core map/provenance
+  tests and `Core/Resources/en-US.json` are the other touched files. None overlap
+  the agreed animation contracts or writer ownership.
+- **Build/adoption limit:** `RasterInspectionCoreBuild01` timed out at default
+  4 GiB admission before compilation. The 29 new cases are unrun; source review
+  corrected a duplicate-fragment evidence bug, not a claimed runtime test pass.
+  All handles are terminal. AWE stays **8c55afd / dacc231** and still uses its
+  existing rectangle-only Scenes picking. Adoption will retain coverage from
+  actual compositor inputs and delegate queries after the SA1 pin hold clears.
+  Details: `docs/raster-map-inspection.md`. Pending Scripts tests and GUI compile
+  also remain open. No desktop input, push, backup, other consumer pin or SA file
+  changed. No action requested from Bethesda for this raster slice; the already
+  assigned SA1 precision repair remains the animation adoption prerequisite.
 
 - **AWE Scripts original Contents committed / files released:** main **8c55afd**,
   runtime **d17a7e4**, unchanged Shared pin **dacc231**. The Scripts pane reuses

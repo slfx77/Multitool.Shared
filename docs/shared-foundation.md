@@ -100,6 +100,14 @@ admission; Windows GUI compilation and actual interaction remain pending.
 Same-file retention, source cancellation and ownership are implemented, not yet
 native-verified. See AWE `docs/scripts-export-workflow.md` and WORKING-STATE.
 
+Shared **1b7a4a9** implements [alpha-aware raster map inspection](raster-map-inspection.md)
+with compact immutable coverage, bounded painter-order queries, exact pixel versus
+bounds provenance, occlusion and stable source/occurrence identity. **Implementation
+is present; consumer integration is absent; acceptance is pending.** The Core build
+timed out before compilation at 4 GiB admission and the 29 new cases remain unrun.
+AWE's Scenes map is the concrete adoption target; its pin remains held for the
+separate SA1 precision repair. No consumer behavior is claimed changed by this slice.
+
 Shared **7685cab** owns bounded original-byte reading/search/formatting and native
 `AssetContentView` with live-localized text/hex controls. AWE **2c9ffe3** (source
 **872b0ee**) adopts it in Archive Assets through exact source leases, without a

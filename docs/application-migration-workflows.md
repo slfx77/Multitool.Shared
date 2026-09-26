@@ -15,6 +15,14 @@ native playback, provider selection, alternate-track controls, independent
 waveforms and decoded posters. Implementation, adoption and acceptance remain
 separate. See the [BYOC contract](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
+**Next Scenes map implementation:** Shared **1b7a4a9** now supplies bounded
+source-alpha coverage and raster picking through the existing inspection contract.
+AWE still uses rectangle-only Scene placement hits; adoption requires retaining
+coverage from the actual compositor and delegating its query. See
+[raster map inspection](raster-map-inspection.md). The Shared build timed out before
+compilation at 4 GiB admission and tests remain unrun. No pin moved past the
+separate SA1 precision hold, and no native interaction was attempted.
+
 **Current AWE source:** main **8c55afd**, runtime **d17a7e4**, exact Shared pin
 **dacc2315fb48d97e8894c2b38f62da0c73b751e0**, committed in the main checkout.
 Scripts now exposes original Contents through Shared's native `AssetContentView`

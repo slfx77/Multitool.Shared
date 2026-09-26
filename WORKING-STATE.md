@@ -27,6 +27,26 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
+**Current Shared implementation — raster map picking:** runtime **1b7a4a9**
+adds `Core/Maps/MapRasterCoverage`, `RasterPixelCoverage`,
+`MapRasterInspectionPlacement` and `MapRasterInspection`, plus the additive
+`InspectionHitKind.RasterPixel` and shared localized captions. This is actual
+portable coverage/picking implementation behind existing map inspection
+contracts. It retains two-bit immutable masks, stable occurrences, front-to-back
+alpha/occlusion, clipping, explicit tolerance/bounds fallbacks and bounded
+result/mask storage. Repeated fragments upgrade bounds to exact evidence.
+See [raster map inspection](docs/raster-map-inspection.md).
+
+**Validation pending:** `RasterInspectionCoreBuild01` at **1b7a4a9** timed out
+before compilation at default 4 GiB admission. Twenty-nine new cases are present
+but unrun; existing provenance tests were extended for the additive enum value.
+No build/test success is claimed. The handle is terminal and files are released.
+No desktop input or other consumer change occurred. AWE remains **8c55afd /
+dacc231**; it does not use this new picker yet. Its actual Scenes rectangle-only
+picking is the next adoption target after the SA1 precision hold clears. Pending
+Scripts tests and GUI compilation below also remain open. Do not retry failed
+admission as though a prior process were still running.
+
 **Current AWE checkpoint — original script contents:** main **8c55afd**, runtime
 **d17a7e4**, unchanged Shared pin **dacc231**. `App/Tabs/ScriptsTab.Contents.cs`,
 the existing Scripts XAML/code-behind, `Core/Browsing/ScriptContentSource.cs`,

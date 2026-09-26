@@ -52,6 +52,20 @@ internal sealed class ModelGltfLoweredCurve
     /// <returns>The authored Float32 time widened to double.</returns>
     internal double Time(int key) => _times[key];
 
+    /// <summary>Reads one stored value component without allocating a width-sized scratch buffer.</summary>
+    /// <param name="key">The key ordinal.</param>
+    /// <param name="component">The component ordinal.</param>
+    /// <returns>The exact stored Float32 value widened to double.</returns>
+    internal double Component(int key, int component) => _values[(key * (_cubic ? 3 : 1) + (_cubic ? 1 : 0)) * Width + component];
+
+    /// <summary>Reads one cubic tangent component in source units per second.</summary>
+    /// <param name="key">The key ordinal.</param>
+    /// <param name="component">The component ordinal.</param>
+    /// <param name="outgoing">Selects the outgoing rather than incoming tangent.</param>
+    /// <returns>The stored tangent or zero for a non-cubic channel.</returns>
+    internal double TangentComponent(int key, int component, bool outgoing) => _cubic
+        ? _values[(key * 3 + (outgoing ? 2 : 0)) * Width + component] : 0;
+
     /// <summary>Finds the first key strictly after a source time.</summary>
     /// <param name="seconds">The source time.</param>
     /// <returns>The index of the first key later than <paramref name="seconds"/>, or <see cref="Count"/>.</returns>

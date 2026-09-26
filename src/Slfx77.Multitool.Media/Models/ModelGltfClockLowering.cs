@@ -9,15 +9,14 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Lowers declared clip and track clocks into standard glTF keys over one output window per clip.</summary>
 /// <remarks>The stage runs after each channel's own lowering, so it only retimes LINEAR, STEP and CUBICSPLINE keys.
 /// A track is sampled at T(C(tau)): the clip clock C first, then the track clock T, as <see cref="ScenePoseEvaluator"/>
-/// does. The composed map is enumerated as exact affine pieces (<see cref="ModelGltfClockMap"/>). Keys are inserted at
+/// does. The composed map is enumerated as admitted affine pieces (<see cref="ModelGltfClockMap"/>). Keys are inserted at
 /// piece boundaries from the channel's own curve, authored keys inside a piece are moved to their mapped output
 /// times, CUBICSPLINE tangents are scaled by the clock rate and swapped where time runs backwards, and adjacent pieces
 /// share a key where they meet continuously. glTF times must increase strictly, so at a Loop wrap the ending piece's
-/// last key moves one Float32 step earlier. The output is exact over [0, window] apart from Float32 rounding of the
-/// emitted times, which the fidelity row states in ulp, and apart from the evaluator's own Float32 rounding of each
-/// clock's output where it stays within the local timeline's resolution. Where rounding the clip clock's output moves
-/// the track's local time further (<see cref="ModelGltfClockMap.MaximumIntermediateErrorUlp"/>), the span is written
-/// as held steps that match the evaluator at every Float32 instant. A repeating cycle beyond the window is metadata,
+/// last key moves one Float32 step earlier. Emitted key displacement has an independent ULP bound. Affine clock
+/// rounding is admitted only with an analytic channel-value certificate in output meters, degrees or normalized
+/// component ratio, including any earlier certified curve conversion. Other spans subdivide or become exact held
+/// runs on the Float32 output lattice. STEP transitions use exact source-key indices. A repeating cycle beyond the window is metadata,
 /// because glTF has no repeat setting. The source document, its keys and its clocks are never modified.</remarks>
 internal static class ModelGltfClockLowering
 {
@@ -112,13 +111,14 @@ internal static class ModelGltfClockLowering
     /// <param name="source">The source track, supplying the track clock and source policy.</param>
     /// <param name="window">The clip's output window.</param>
     /// <param name="token">Cancels enumeration and emission.</param>
+    /// <param name="outputFactor">The same positive translation-unit factor used by writer admission.</param>
     /// <returns>A new channel whose keys are in output time.</returns>
     internal static SceneTransformTrack Retime(SceneTransformTrack lowered, SceneAnimation clip, SceneTransformTrack source,
-        (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token)
+        (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token, double outputFactor = 1)
     {
         var rotation = lowered.Property == SceneTransformProperty.Rotation;
-        var result = RetimeKeys(lowered.Times, lowered.Values, rotation ? 4 : 3, lowered.Interpolation, rotation,
-            clip.Clock, source.Clock, window, token);
+        var result = RetimeKeysWithPrecision(lowered.Times, lowered.Values, rotation ? 4 : 3, lowered.Interpolation, rotation,
+            clip.Clock, source.Clock, window, ModelGltfClockPrecision.Transform(source, outputFactor, token), token);
         return new(lowered.NodeIndex, lowered.Property, result.Times, result.Values, result.Interpolation, sourcePolicy: source.SourcePolicy);
     }
 
@@ -132,8 +132,8 @@ internal static class ModelGltfClockLowering
     internal static SceneMorphTrack Retime(SceneMorphTrack lowered, SceneAnimation clip, SceneMorphTrack source,
         (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token)
     {
-        var result = RetimeKeys(lowered.Times, lowered.Weights, lowered.TargetCount, lowered.Interpolation, false,
-            clip.Clock, source.Clock, window, token);
+        var result = RetimeKeysWithPrecision(lowered.Times, lowered.Weights, lowered.TargetCount, lowered.Interpolation, false,
+            clip.Clock, source.Clock, window, ModelGltfClockPrecision.Morph(source, token), token);
         return new(lowered.NodeIndex, lowered.TargetCount, result.Times, result.Values, result.Interpolation, sourcePolicy: source.SourcePolicy);
     }
 
@@ -143,10 +143,11 @@ internal static class ModelGltfClockLowering
     /// <param name="budget">The document-wide derived-key budget.</param>
     /// <param name="limitations">Receives the reasons that prevent publication.</param>
     /// <param name="token">Cancels planning.</param>
-    /// <returns>One row per clip clock and per track clock, plus the cycle row of a repeating clip.</returns>
+    /// <param name="outputFactor">The same positive translation-unit factor used during emission.</param>
+    /// <returns>Clock placement rows, channel-value certificates and the cycle row of a repeating clip.</returns>
     /// <remarks>Channels whose own lowering is refused are skipped here; their own rows already report them.</remarks>
     internal static IEnumerable<ModelFidelityRow> Plan(SceneAnimation clip, int clipIndex, ModelGltfSplineBudget budget,
-        List<string> limitations, CancellationToken token)
+        List<string> limitations, CancellationToken token, double outputFactor = 1)
     {
         if (!HasClock(clip, token)) yield break;
         var target = new SceneElementRef(SceneElementKind.Animation, clipIndex);
@@ -194,13 +195,20 @@ internal static class ModelGltfClockLowering
                 continue;
             }
             SceneTransformTrack lowered;
-            try { lowered = ModelGltfTransformChannels.LowerKeyed(WithoutClock(track), token); }
+            ModelGltfClockPrecision precision;
+            try
+            {
+                lowered = ModelGltfTransformChannels.LowerKeyed(WithoutClock(track), token);
+                precision = ModelGltfClockPrecision.Transform(track, outputFactor, token);
+            }
             catch (Exception exception) when (exception is NotSupportedException or ArithmeticException or InvalidDataException) { continue; }
             var rotation = track.Property == SceneTransformProperty.Rotation;
             var row = PlanTrack(lowered.Times, lowered.Values, rotation ? 4 : 3, lowered.Interpolation, rotation, clip, track.Clock,
-                window, budget, target, track.Clock is null ? "animation/clock" : feature, limitations, token, ref clipError, ref clipExact, ref clipFailed);
+                window, precision, budget, target, track.Clock is null ? "animation/clock" : feature, feature + "/value",
+                limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow);
             if (row is not null && track.Clock is not null) yield return row;
             else if (row is { Outcome: ModelFidelityOutcome.Degraded }) yield return row;
+            if (valueRow is not null) yield return valueRow;
         }
         for (var index = 0; index < clip.MorphTracks.Count; index++)
         {
@@ -212,9 +220,11 @@ internal static class ModelGltfClockLowering
             try { lowered = ModelGltfMorphChannels.LowerOne(WithoutClock(track), token); }
             catch (Exception exception) when (exception is NotSupportedException or ArithmeticException or InvalidDataException) { continue; }
             var row = PlanTrack(lowered.Times, lowered.Weights, lowered.TargetCount, lowered.Interpolation, false, clip, track.Clock,
-                window, budget, target, track.Clock is null ? "animation/clock" : feature, limitations, token, ref clipError, ref clipExact, ref clipFailed);
+                window, ModelGltfClockPrecision.Morph(track, token), budget, target, track.Clock is null ? "animation/clock" : feature,
+                feature + "/value", limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow);
             if (row is not null && track.Clock is not null) yield return row;
             else if (row is { Outcome: ModelFidelityOutcome.Degraded }) yield return row;
+            if (valueRow is not null) yield return valueRow;
         }
         if (clip.Clock is not null && !clipFailed)
             yield return clipExact ? IdentityRow(target, "animation/clock") : RetimedRow(target, "animation/clock", window.Seconds, clipError);
@@ -229,8 +239,41 @@ internal static class ModelGltfClockLowering
         int width, SceneInterpolation interpolation, bool rotation, SceneAnimationClock? clipClock, SceneAnimationClock? trackClock,
         (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token)
     {
+        var result = RetimeKeysWithPrecision(times, values, width, interpolation, rotation, clipClock, trackClock,
+            window, ModelGltfClockPrecision.Direct(rotation), token);
+        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation);
+    }
+
+    /// <summary>Admits clock arithmetic against analytic curve sensitivity before emitting its keys.</summary>
+    /// <param name="times">Strictly increasing lowered source times.</param>
+    /// <param name="values">Values in the lowered channel layout.</param>
+    /// <param name="width">Number of components per key value.</param>
+    /// <param name="interpolation">LINEAR, STEP or CUBICSPLINE.</param>
+    /// <param name="rotation">Whether values require quaternion angular bounds.</param>
+    /// <param name="clipClock">The outer source clock, or identity.</param>
+    /// <param name="trackClock">The inner source clock, or identity.</param>
+    /// <param name="window">The admitted clip output window and repeat policy.</param>
+    /// <param name="precision">The channel domain and its remaining conversion allowance.</param>
+    /// <param name="token">Cancels bounds, partitioning and emission.</param>
+    /// <returns>Output keys, independent key-time error, output interpolation and clock-induced value error.</returns>
+    private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError)
+        RetimeKeysWithPrecision(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
+        SceneInterpolation interpolation, bool rotation, SceneAnimationClock? clipClock, SceneAnimationClock? trackClock,
+        (double Seconds, bool Repeats, bool Commensurate) window, ModelGltfClockPrecision precision, CancellationToken token)
+    {
         var curve = new ModelGltfLoweredCurve(times, values, width, interpolation, rotation);
-        var pieces = ModelGltfClockMap.Enumerate(clipClock, trackClock, window.Seconds, ModelGltfSplineBudget.MaximumKeys, token);
+        var bounds = new ModelGltfClockCurveBounds(times, values, width, interpolation, rotation, token);
+        double valueError = 0;
+        var pieces = interpolation == SceneInterpolation.Step
+            ? ModelGltfClockMap.EnumerateStep(clipClock, trackClock, window.Seconds, curve, ModelGltfSplineBudget.MaximumKeys, token)
+            : ModelGltfClockMap.Enumerate(clipClock, trackClock, window.Seconds, ModelGltfSplineBudget.MaximumKeys, token,
+                (minimum, maximum, perturbation) =>
+                {
+                    var error = precision.Error(bounds.Error(minimum, maximum, perturbation, token), rotation);
+                    if (!precision.Admits(error)) return false;
+                    valueError = Math.Max(valueError, error);
+                    return true;
+                });
         // A held piece contributes its two end keys; any other piece may also carry every authored key.
         long needed = 0;
         foreach (var piece in pieces)
@@ -242,18 +285,28 @@ internal static class ModelGltfClockLowering
         var outputEnd = (float)window.Seconds;
         var clipEnd = clipClock?.Map(outputEnd) ?? outputEnd;
         var sourceEnd = trackClock?.Map(clipEnd) ?? clipEnd;
-        return Emit(curve, pieces, window.Repeats, rotation, sourceEnd, token);
+        var result = Emit(curve, pieces, window.Repeats, rotation, sourceEnd, token);
+        if (!double.IsFinite(result.ErrorUlp) || result.ErrorUlp > MaximumKeyTimeErrorUlp)
+            throw new NotSupportedException("The output clock keys exceed the independent two-ULP time-placement bound.");
+        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, valueError);
     }
 
     /// <summary>Plans one retimed channel, charging its extra keys and folding its result into the clip totals.</summary>
     /// <returns>The track's row, or null when the track contributes to the clip row only and succeeded.</returns>
     private static ModelFidelityRow? PlanTrack(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
         SceneInterpolation interpolation, bool rotation, SceneAnimation clip, SceneAnimationClock? trackClock,
-        (double Seconds, bool Repeats, bool Commensurate) window, ModelGltfSplineBudget budget, SceneElementRef target,
-        string feature, List<string> limitations, CancellationToken token, ref double clipError, ref bool clipExact, ref bool clipFailed)
+        (double Seconds, bool Repeats, bool Commensurate) window, ModelGltfClockPrecision precision,
+        ModelGltfSplineBudget budget, SceneElementRef target, string feature, string valueFeature,
+        List<string> limitations, CancellationToken token, ref double clipError, ref bool clipExact, ref bool clipFailed,
+        out ModelFidelityRow? valueRow)
     {
-        (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation) result;
-        try { result = RetimeKeys(times, values, width, interpolation, rotation, clip.Clock, trackClock, window, token); }
+        valueRow = null;
+        (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError) result;
+        try
+        {
+            result = RetimeKeysWithPrecision(times, values, width, interpolation, rotation, clip.Clock, trackClock,
+                window, precision, token);
+        }
         catch (Exception exception) when (exception is NotSupportedException or ArithmeticException)
         {
             clipFailed = true;
@@ -271,9 +324,10 @@ internal static class ModelGltfClockLowering
             clipFailed = true;
             return Refusal(target, feature, "animation.clock-budget-exceeded", exception.Message, limitations);
         }
-        var identity = result.Interpolation == interpolation && SameKeys(times, values, result.Times, result.Values);
+        var identity = result.ValueError <= 0 && result.Interpolation == interpolation && SameKeys(times, values, result.Times, result.Values);
         clipError = Math.Max(clipError, result.ErrorUlp);
         clipExact &= identity;
+        valueRow = ValueRow(target, valueFeature, precision, result.ValueError);
         if (trackClock is null) return null;
         return identity ? IdentityRow(target, feature) : RetimedRow(target, feature, window.Seconds, result.ErrorUlp);
     }
@@ -430,8 +484,21 @@ internal static class ModelGltfClockLowering
     /// <summary>Reports retimed keys with the established key-time displacement.</summary>
     private static ModelFidelityRow RetimedRow(SceneElementRef target, string feature, double window, double errorUlp) =>
         new(target, feature, ModelFidelityOutcome.Converted, "animation.clock-retimed", string.Create(CultureInfo.InvariantCulture,
-            $"Keys are retimed through the clip clock and then the track clock into one output window of {window:R} s. Keys at clock boundaries are inserted from the channel's own curve, CUBICSPLINE tangents are scaled by the clock rate and swapped where time runs backwards, and a Loop wrap moves the preceding key one Float32 step earlier. Where rounding the clip clock's Float32 output moves the track's local time by more than {ModelGltfClockMap.MaximumIntermediateErrorUlp:R} ulp of the track clock's range, that span is written as held steps that match the evaluator at every Float32 instant. The source clock is retained in root metadata."),
+            $"Keys are retimed through the clip clock and then the track clock into one output window of {window:R} s. This row bounds only output key placement. Each channel's /clock/value row separately reports any approximation caused by source-clock arithmetic, including prior certified curve-conversion error. Spans without an admitted value bound subdivide or become exact held runs at Float32 output instants; STEP source-key transitions are exact. CUBICSPLINE tangents follow the clock rate and direction. The source clock is retained in root metadata."),
             new("output key time", "ulp", MaximumKeyTimeErrorUlp, errorUlp));
+
+    /// <summary>Reports the channel-value certificate independently from the output key-placement bound.</summary>
+    /// <param name="target">The original animation identity.</param>
+    /// <param name="feature">The original channel's clock-value feature.</param>
+    /// <param name="precision">The precision domain and earlier conversion certificate.</param>
+    /// <param name="clockError">The largest admitted additional error over the clock's affine spans.</param>
+    /// <returns>An explicit approximation row when arithmetic introduces additional value error.</returns>
+    private static ModelFidelityRow ValueRow(SceneElementRef target, string feature, ModelGltfClockPrecision precision,
+        double clockError) => new(target, feature,
+        clockError > 0 || precision.PriorError > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Exact,
+        "animation.clock-value-bounded", string.Create(CultureInfo.InvariantCulture,
+            $"Analytic curve bounds admit at most {clockError:R} {precision.Unit} additional channel error from source-clock arithmetic. The preceding source-curve certificate contributes {precision.PriorError:R} {precision.Unit}; their outward-rounded aggregate stays within {precision.Maximum:R} {precision.Unit}. Output key placement retains its separate two-ULP bound. This certificate excludes key-value storage rounding and conversion stages without a declared aggregate bound, which require zero additional clock error."),
+        new(precision.Domain, precision.Unit, precision.Maximum, precision.Combined(clockError)));
 
     /// <summary>Reports a refused clock and records the limitation.</summary>
     private static ModelFidelityRow Refusal(SceneElementRef target, string feature, string code, string reason, List<string> limitations)
@@ -444,7 +511,7 @@ internal static class ModelGltfClockLowering
     private static string CycleText(SceneAnimation clip, (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token)
     {
         var text = string.Create(CultureInfo.InvariantCulture,
-            $"glTF has no repeat setting. The output covers one window of {window.Seconds:R} s exactly; the repeating Loop or Reverse cycle is retained in root metadata. ");
+            $"glTF has no repeat setting. The output covers one window of {window.Seconds:R} s under the separate clock-placement and channel-value bounds; the repeating Loop or Reverse cycle is retained in root metadata. ");
         if (!window.Commensurate)
             return text + "The repeating track periods have no common multiple within 64 repetitions, so a player that repeats the clip restarts every track together, which the source does not.";
         var holds = false;
@@ -459,6 +526,6 @@ internal static class ModelGltfClockLowering
         }
         return holds
             ? text + "Every repeating period divides the window, but the clip also holds tracks that do not repeat; a player that repeats the clip restarts them too."
-            : text + "Every repeating period divides the window, so a player that repeats the clip every window reproduces the source.";
+            : text + "Every repeating period divides the window, so a player can reproduce its cycle schedule by repeating the clip every window.";
     }
 }

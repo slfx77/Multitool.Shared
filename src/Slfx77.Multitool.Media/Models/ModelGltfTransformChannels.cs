@@ -106,8 +106,9 @@ internal static class ModelGltfTransformChannels
     /// <summary>Emits only admitted playback channels, preserving old payloads when no new declaration requires stripping.</summary>
     /// <param name="clip">The source clip admitted by the model writer, with its clocks classified by <see cref="ModelGltfClockLowering"/>.</param>
     /// <param name="token">Cancels per-channel work.</param>
+    /// <param name="outputFactor">The translation-unit factor already admitted by the writer.</param>
     /// <returns>Constant keys, untouched ordinary keys, retimed keys under a clip or track clock, and no channel for explicit NotDriven state.</returns>
-    internal static IEnumerable<SceneTransformTrack> Lower(SceneAnimation clip, CancellationToken token)
+    internal static IEnumerable<SceneTransformTrack> Lower(SceneAnimation clip, CancellationToken token, double outputFactor = 1)
     {
         (double Seconds, bool Repeats, bool Commensurate)? window =
             ModelGltfClockLowering.HasClock(clip, token) ? ModelGltfClockLowering.Window(clip, token) : null;
@@ -122,7 +123,7 @@ internal static class ModelGltfTransformChannels
             }
             var lowered = LowerKeyed(ModelGltfClockLowering.WithoutClock(track), token);
             yield return window is { } timeline && (clip.Clock is not null || track.Clock is not null)
-                ? ModelGltfClockLowering.Retime(lowered, clip, track, timeline, token)
+                ? ModelGltfClockLowering.Retime(lowered, clip, track, timeline, token, outputFactor)
                 : lowered;
         }
     }

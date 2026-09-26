@@ -27,47 +27,42 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
-**Current AWE implementation — loose Files browser:** main **ac90750**, runtime
-**6082917**, unchanged Shared pin **dacc231**. Assets > Files feeds the existing
-archive gallery, text/hex, image/native media and export presentation from the
-real folder snapshot through a borrowed `AssetBrowserCatalog`. Discovery is
-lazy, bounded and canceled when hidden; completed catalogs retain focus/checks.
-`archive-browse` now also accepts folders, with the `asset-browse` alias. GUI and
-CLI reuse the same registered export implementation, preserving archive JSON.
-Loose metadata omits archive offsets/volumes; large loose files remain stream/page
-readable while previews retain their own limits. No duplicate player, source or
-browser session was introduced.
+**Active work — owner-directed takeover:** the owner confirmed that Bethesda is
+stopped due to its usage limit and Foundation is the sole active project session.
+Foundation now owns the pending SA1 repair and remaining Shared animation
+integration. Bethesda's worktree, branch and BMT pin remain preserved.
 
-Active source files are AWE `App/Tabs/ArchiveTab.cs`, `ArchiveThumbnailProducer.cs`,
-`ArchiveGalleryItem.cs`, navigation, `Core/Browsing/AssetBrowserCatalog.cs` and the
-existing materialization/export/image adapters, `CLI/ArchiveBrowseCommand.cs`,
-localized details/resources and focused tests. The complete source diff is
-**6082917** in the main AWE checkout. See AWE `docs/loose-file-browser.md`.
+- Canonical Shared: **e842d08** preserves the delivered `90fad2e` repair as a
+  starting point. The pending SA1 correction partitions exact float cycle cells,
+  preserves STEP transitions, and bounds curve-value error over reached intervals.
+  Placement error and value error are reported separately; prior conversion error
+  consumes the same budget. Compilation and focused Models checks are next.
+  Consumer pins remain held. Inexact Hermite/TBC tangent conversion is still
+  limited to zero additional clock error; no complete SA1 fidelity claim is made.
+- Main AWE: **a498a4c**, unchanged Shared pin **dacc231**. OMT-backed model
+  textures now stream metadata and selected canvas data using retained sources
+  and consumed-byte fingerprints. Source/entry identity prevents duplicate canvas
+  names in different containers from sharing the wrong cached texture.
+  See AWE `docs/streamed-model-textures.md` for files and exact evidence.
 
-**Validation pending:** `LooseFilesAweBuild01` timed out before compilation at
-**6082917 / dacc231** under the unchanged 4 GiB admission gate; free RAM was
-2.47 GiB afterward. Twenty new cases and affected archive/Scripts regressions
-remain unrun. `ScriptContentsAweTests03` also timed out before execution at the
-prior **8c55afd**. Both handles are terminal. Source diff checks and the resource
-JSON check pass; neither substitutes for compilation or native interaction.
-No build override, GUI input, backup or consumer pin change occurred.
+**AWE verification completed:** Files/Scripts portable Release and **171/171**
+selected tests pass at **eb5e551 / dacc231**. Texture streaming portable Release
+passes with 24 existing warnings at **74b8c65**, and **65 focused tests pass**
+(six explicit cases excluded). Three selected real-corpus material/portrait tests
+also pass against that binary. Windows GUI Release at **92822ef** passes with
+**zero warnings and errors**, including the Scripts cancellation cleanup and all
+new Windows token forwarding. Documentation checkpoint **a498a4c** records scope.
+Receipts are the terminal `LooseFilesAwe*` and `StreamedTexturesAwe*` runs under
+`TestOutput/archive-waveform-20260914/`. The three broader GrannyModelLoader
+corpus cases, native interaction and restore/publish acceptance remain open.
+Checks used the default 4 GiB gate, isolated compilation, one node and unchanged
+restore assets. No desktop input or consumer pin change occurred.
 
-Next: portable AWE Release, focused folder/catalog/CLI/details plus affected
-archive and pending Scripts tests, then Windows GUI compilation. Actual native
-interaction remains pending. SA1 repair stays with Bethesda; no claimed Shared
-animation files changed. The broader goal remains active and incomplete.
-
-**SA1 precision delivery `90fad2e` is not integrated:** its reported Release build
-and **398/398** Models receipt are confirmed. A read-only probe of that delivered
-binary, admitted through the default 4 GiB coordinator, reproduces two additional
-defects: a wider unused track range bypasses intermediate rounding, and a descending
-Loop collapses the whole span to zero. The original two precision cases now pass.
-Four regression cases are preserved in `ModelGltfClockPrecisionBoundaryTests.cs`;
-those xUnit cases are not yet compiled/run. Executed runtime outputs and payload
-hashes are in [the receipt](docs/validation/sa1-precision-boundaries-20260925.json).
-Bethesda retains the repair; no claimed implementation file or consumer pin changed.
-This small probe was admitted after the earlier memory failures; it does not replace
-the pending AWE tests, GUI compilation or Core cleanup rebuild.
+**Historical SA1 delivery evidence:** the delivered `90fad2e` Release build and
+398/398 Models receipt did not cover the wider-unused-range and descending-Loop
+defects reproduced in [the boundary receipt](docs/validation/sa1-precision-boundaries-20260925.json).
+The pending correction retains those four regression assertions and adds focused
+sampling, curve-bound and aggregate-policy coverage. Its xUnit execution is pending.
 
 **Current Shared implementation — raster map picking:** runtime **1b7a4a9**
 adds `Core/Maps/MapRasterCoverage`, `RasterPixelCoverage`,
@@ -94,9 +89,7 @@ historical. All receipts are under `TestOutput/archive-waveform-20260914/`.
 **8c55afd / dacc231** also timed out before execution. The same memory condition
 recurred across three consecutive goal turns, with 3.66 GiB free at that point.
 The later SA1 boundary probe above passed admission; subsequent AWE checks
-again timed out as recorded above. All build/test handles are terminal. Do not repeat admission waits
-or add further unverified consumer changes until the environment allows the
-maintained 4 GiB gate. No default, override, consumer pin or source ownership
+again timed out as recorded above. All build/test handles are terminal. The gate subsequently admitted the current AWE checks above. No default, override, consumer pin or source ownership
 changed. AWE GUI compilation and actual interaction remain pending. The broader
 six-milestone program is incomplete, not replaced by these passing Core checks.
 

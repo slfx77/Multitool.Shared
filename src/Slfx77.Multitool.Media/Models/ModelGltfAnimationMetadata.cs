@@ -38,7 +38,7 @@ internal static class ModelGltfAnimationMetadata
                 yield return ModelGltfSourceCurves.Plan(morph.Times, morph.Weights, morph.TargetCount, morph.Interpolation,
                     morph.TbcParameters, morph.TbcEndpoints, index, track, "morph-tracks", limitations, token);
         }
-        foreach (var row in ModelGltfClockLowering.Plan(clip, index, splineBudget, limitations, token)) yield return row;
+        foreach (var row in ModelGltfClockLowering.Plan(clip, index, splineBudget, limitations, token, outputFactor)) yield return row;
         for (var track = 0; track < clip.MatrixTracks.Count; track++)
         {
             token.ThrowIfCancellationRequested();

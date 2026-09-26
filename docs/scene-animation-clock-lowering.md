@@ -1,6 +1,12 @@
 # Animation clock lowering (GLB)
 
-**Integration status (September 25, 2026): provisional, consumer adoption held.**
+**Integration status (September 25, 2026): precision integration pending focused validation; consumer adoption held.**
+
+Canonical Shared now combines the imported intermediate-rounding repair with curve-sensitive admission and exact
+STEP transitions. The implementation described below is the current working source; the older measurements in
+this paragraph remain tied to their named commits and do not verify these new changes.
+
+**Historical integration evidence:**
 Bethesda's `51ef128` is merged in canonical Shared at `88303fa`. Integration review
 found an incorrect permanent hold when an inner Loop wraps at the end of an outer
 Clamp, and a quadratic hold-trimming path. `5280d37` repairs those paths and adds
@@ -12,7 +18,7 @@ below fail, at their expected source/export differences. Receipts:
 `TestOutput/archive-waveform-20260914/`. Default 4 GiB admission and isolated
 compilation were retained. The earlier admission timeout remains historical evidence.
 
-**Source precision (Bethesda repair on `bethesda/clock-intermediate-rounding-v1`, pending integration):** affine
+**Source precision (Bethesda repair imported from `90fad2e` at `e842d08`, extended in canonical Shared):** affine
 composition alone does not retain the Float32 rounding between nested `SceneAnimationClock.Map` calls. For clip Clamp
 `(1, 16777216, 16777216, 16777220)`, track Clamp `(1, -16777216, 0, 4)` and a linear `x=t` source curve over `[0,4]`,
 Core produces x=0 at t=0.5 and x=2 at t=1.5, while `88303fa` produced 0.5 and 1.5 (`ModelGltfClockPrecisionTests`,
@@ -46,25 +52,41 @@ Before its final Float32 rounding, `SceneAnimationClock.Map` is piecewise affine
 slope `+f` between Loop wraps, where the position jumps back; slope `+f` and `-f` alternating at Reverse turnarounds,
 which are continuous. A zero-length interval or zero frequency holds.
 
-Composition does not always keep that form, because the evaluator rounds `C(tau)` to Float32 before `T` maps it.
-Over an affine clip piece the rounding moves the track's local time by at most `|f_T|` times half the Float32 spacing
-of the clip clock's output there. `ModelGltfClockMap.MaximumIntermediateErrorUlp` bounds that movement at 2 ulp of the
-track clock's larger range bound:
-- **Within the bound**, the rounding is no coarser than the local timeline's own Float32 resolution, which the
-  evaluator's final rounding already has, and the composed piece stays affine.
-- **Beyond it**, the piece is enumerated as held steps, one per distinct Float32 value of `C(tau)`. Each step starts
-  at the first Float32 output instant whose clip value differs, found by bisection with `SceneAnimationClock.Map`
-  itself, and holds the track clock's own `Map` of that value. The key rule below then separates adjacent steps by
-  one Float32 time, so playback equals `T(C(tau))` at every Float32 output instant. Crossing the bound needs the track
-  clock to cancel a large clip origin (clip values near 2^24 against a track range of a few seconds, for example).
-- **Refusal:** a span whose steps would exceed the derived-key budget is refused as `animation.clock-budget-exceeded`,
-  with the rounding named.
+Composition does not always keep that form: Core rounds each clock result to Float32, including the value between
+nested clocks. An affine span therefore needs an independent **channel-value** certificate. The absolute source-time
+perturbation includes arithmetic and rounding in both clocks. It is evaluated over the reached source interval,
+expanded by that perturbation, rather than being compared with an unused declared clock range.
 
-A held clip piece sits on an exact clock endpoint, and a held track clock ignores its input, so neither is split.
-`ModelGltfClockMap` enumerates the pieces over the output window in closed form, so a long window is not stepped
-through, and a boundary reached by a piece carries the clock's exact start or stop. Its tests compare every piece
-with `SceneAnimationClock.Map` directly, for all cycles, signed and zero frequencies, phases and zero-length
-intervals, and for composed clocks.
+`ModelGltfClockCurveBounds` bounds scalar/vector speed from analytic Bezier derivative hulls. Quaternion speed
+also accounts for normalization conditioning. An inconclusive quaternion norm enclosure cannot authorize an affine
+approximation. `ModelGltfClockPrecision` applies these channel budgets:
+
+| Channel | Aggregate allowance |
+| --- | --- |
+| Translation | 0.0005 output meters, after the same source-unit/output-scale factor used by writer admission |
+| Rotation | 0.1 degree of normalized local rotation |
+| Scale and morph | 1e-6 component error divided by `max(1, reached analytic Bezier-control magnitude)` |
+
+Translation converts the maximum component certificate to a conservative Euclidean bound. A B-spline or Gamebryo
+conversion's observed certificate is added in the same domain before admission; it is not given a second full budget.
+The existing conversion analysis supplies that certificate through a private key budget, without charging the
+document twice. B-spline scale keeps its source-control normalization; its clock contribution conservatively uses
+the absolute component error (the source-control denominator is at least one).
+
+Hermite/TBC derivative conversion is checked for exact tangent reconstruction. Exact conversion leaves the ordinary
+clock allowance available. If tangent conversion is inexact, it has no aggregate certificate yet, so only zero
+additional clock error is admitted. This is a remaining limitation: complex inexact-tangent clocks may exceed the
+held-key budget rather than receiving an unjustified second error allowance.
+
+When an affine certificate does not fit, the map subdivides. Small spans become exact held runs, and large
+intermediate-origin cancellation takes the exact-run path directly. Actual pre-modulo cycle identity separates
+Loop wraps before bisection; equal rounded endpoint values cannot hide an intervening cycle. Source STEP channels
+use an independent exact source-key-index search, so discontinuities are not admitted using a continuous derivative
+bound. Mutable source data is never changed.
+
+A span requiring too many pieces, held keys or subdivision visits refuses as `animation.clock-budget-exceeded`.
+Cancellation applies during partitioning, curve bounds, tangent checks and emission. The map-only enumeration API
+without a callback remains available for inspection tests; production lowering always provides the channel policy.
 
 ## Keys
 
@@ -73,11 +95,12 @@ range at their mapped output times, and, for LINEAR and CUBICSPLINE, a key at it
 
 - Values inserted at boundaries are the channel's own curve at that instant, evaluated as a glTF sampler plays it
   (`ModelGltfLoweredCurve`: lerp, shortest-path slerp, per-second Hermite, STEP holds). So the output traces the
-  same curve. Values are rounded once to Float32.
+  admitted affine curve. Values are rounded once to Float32; the clock certificate is not a separate certificate
+  for key-value storage or every downstream conversion.
 - CUBICSPLINE tangents are the slope times the source derivative. Where time runs backwards, a key's incoming and
   outgoing tangents swap. A CUBICSPLINE rotation that would need a non-unit inserted key refuses.
-- STEP values are one-sided in the direction time runs: played backwards, the value after an authored key's instant
-  is the key before it. Only those single instants differ from the source.
+- STEP runs begin at the first representable output instant selecting a new source key, including backward clocks
+  and rounded transitions. Values at those instants match the source clock and key-selection rules.
 - Adjacent pieces that meet with equal values share one key (incoming tangent from the earlier piece, outgoing from
   the later). Different values at one Float32 time, such as a Loop wrap, keep both keys: the earlier moves one Float32
   step back, because glTF key times must increase strictly. If that step is taken too, the channel refuses rather
@@ -99,14 +122,16 @@ range at their mapped output times, and, for LINEAR and CUBICSPLINE, a key at it
   period divides to within one part in a million. Repeating tracks are unrolled across it. Otherwise the window is
   the longest extent, and the cycle row says the periods are incommensurate.
 - glTF has no repeat setting. A Clamp-only clip holds after the window exactly as the source does. A repeating clip
-  (any Loop or Reverse) is exact over `[0, window]`, and its repetition is Metadata.
+  (any Loop or Reverse) is represented over `[0, window]` under the independent placement and value bounds;
+  its repetition is Metadata.
 
 ## Fidelity rows
 
 | Feature | Outcome | Reason code | Notes |
 | --- | --- | --- | --- |
-| `animation/clock`, `animation/transform-tracks/N/clock`, `animation/morph-tracks/N/clock` | Exact | `animation.clock-identity` | keys bit-identical to the channel's lowered keys |
-| same | Converted | `animation.clock-retimed` | bound: output key time, `ulp` of the emitted time, maximum 2 |
+| `animation/clock`, `animation/transform-tracks/N/clock`, `animation/morph-tracks/N/clock` | Exact | `animation.clock-identity` | keys bit-identical to the channel's lowered keys and zero additional clock-value error |
+| same | Converted | `animation.clock-retimed` | representation change; bounds only output key placement, `ulp` of the emitted time, maximum 2 |
+| `animation/transform-tracks/N/clock/value`, `animation/morph-tracks/N/clock/value` | Exact or Approximated | `animation.clock-value-bounded` | explicit channel-value certificate, including observed prior conversion error; Approximated when the aggregate is nonzero |
 | same | Metadata | `animation.clock-metadata` | a clip with no playing channel, or a NotDriven or Constant track |
 | `animation/cycle` | Metadata | `animation.cycle-metadata` | repeating clip; states the window and whether periods divide it |
 | `animation/clock` | Degraded | `animation.clock-duration-unsupported` | a clocked, playing clip that also declares a duration |
@@ -115,6 +140,9 @@ range at their mapped output times, and, for LINEAR and CUBICSPLINE, a key at it
 | `animation/matrix-tracks/N/clock` | Degraded | `animation.clock-unsupported` | unchanged |
 
 Extra keys are charged to the document's derived-key budget during planning, before any output is allocated.
+The two output-time ULP limit is checked independently during emission. A Converted placement row does not claim
+that channel values are exact: the accompanying per-channel value rows explicitly record approximation in their own
+units, without mixing meters, degrees and component ratios in a clip-wide number.
 
 ## Metadata
 
@@ -139,3 +167,8 @@ B-spline cases check the refusals.
 - a control in which ordinary origins must stay affine (a rule firing there would need millions of steps and be
   refused);
 - the budget refusal.
+
+Current precision additions include analytic curve-bound tests, source STEP transition and narrow/high-slope
+regressions, plus `ModelGltfClockPolicyTests` for explicit approximation rows, output-unit factors, shared prior
+conversion allowances and exact versus inexact source tangents. Their presence is implementation evidence; results
+must be recorded against the built source before adoption.

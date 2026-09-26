@@ -15,18 +15,21 @@ native playback, provider selection, alternate-track controls, independent
 waveforms and decoded posters. Implementation, adoption and acceptance remain
 separate. See the [BYOC contract](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source — Files:** main **ac90750**, runtime **6082917**, unchanged
-Shared **dacc231**. Loose folder assets now reuse the existing gallery, shared
-text/hex/image/native-media controls and original-export jobs through a borrowed
-catalog of the real folder source. Discovery is lazy and cancellation-aware;
-completed checks/focus survive navigation. `asset-browse` aliases the existing
-command, with directory support and the same registered export path. Existing
-archive schemas remain unchanged. Twenty new portable cases are present but
-unrun: `LooseFilesAweBuild01` timed out before compilation at default 4 GiB
-admission. Scripts retry03 also timed out before execution. No pin or desktop
-input changed. Source integration, runtime acceptance and release gates remain
-separate; exact files and next checks are in [WORKING-STATE](../WORKING-STATE.md)
-and AWE `docs/loose-file-browser.md`.
+**Current AWE source:** main **a498a4c**, exact Shared pin **dacc231**.
+Files/Scripts portable Release and **171/171** selected cases pass at **eb5e551**.
+OMT-backed model textures now use bounded metadata/canvas reads and consumed-byte
+fingerprints, with source/entry-specific cache identities. Its portable build
+passes with 24 existing warnings at **74b8c65**; 65 focused cases and three selected
+real-corpus cases pass. Windows GUI Release at **92822ef** passes with zero warnings
+and errors, including Scripts shutdown cancellation. See AWE
+`docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
+interaction and release gates remain open.
+
+**Current Shared implementation:** Foundation has taken over the SA1 precision
+repair while Bethesda is stopped. Exact cycle-cell partitioning, STEP transitions,
+analytic curve bounds and aggregate error admission are prepared for compilation
+and focused Models checks. Consumer pins remain held until these checks pass.
+Exact active files and results are in [WORKING-STATE](../WORKING-STATE.md).
 
 **Next Scenes map implementation:** Shared **1b7a4a9** now supplies bounded
 source-alpha coverage and raster picking through the existing inspection contract.
@@ -35,9 +38,7 @@ coverage from the actual compositor and delegating its query. See
 [raster map inspection](raster-map-inspection.md). Shared Core Release and **96/96**
 focused cases pass at **1f0cab1**; test-only warning cleanup **1612abe** awaits its
 admission-blocked rebuild. No pin moved past the separate SA1 precision hold,
-and no native interaction was attempted. AWE's Scripts test retry also timed out
-before execution; the next build/test steps require the maintained 4 GiB admission
-gate to become available. Exact stopped handles and sources are in WORKING-STATE.
+and no native interaction was attempted. AWE's Files/Scripts checks now pass as recorded above. Exact stopped handles and sources are in WORKING-STATE.
 
 **Preceding AWE source:** main **8c55afd**, runtime **d17a7e4**, exact Shared pin
 **dacc2315fb48d97e8894c2b38f62da0c73b751e0**, committed in the main checkout.

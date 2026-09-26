@@ -11,25 +11,22 @@ namespace Slfx77.Multitool.Media.Models;
 /// Breakpoints are solved in closed form from frequency, phase, start and stop, so a long window is not stepped
 /// through and positions reached at a boundary carry the clock's exact start or stop. The enumeration mirrors
 /// <see cref="SceneAnimationClock.Map"/>, including its start-anchored Reverse and its positive-modulo Loop; the tests
-/// compare the two directly. At a descending Loop wrap the engine's instant belongs to the ending cycle, while these
-/// pieces give it to the next one; that single instant is within the output key-time bound.
-/// The evaluator rounds the clip clock's output to Float32 before the track clock maps it. Where that rounding could
-/// move the track's local time by more than <see cref="MaximumIntermediateErrorUlp"/>, which needs the track clock to
-/// cancel a large clip origin, the composed piece is not affine: it is enumerated as held steps instead, one per
-/// distinct Float32 clip-clock value, with boundaries and held times taken from <see cref="SceneAnimationClock.Map"/>.</remarks>
+/// compare the two directly. The evaluator rounds the clip clock's output to Float32 before the track clock maps it.
+/// Large visible rounding is represented by exact held runs; ordinary affine spans require the caller's independent
+/// curve-sensitive error certificate. A clock's unused range does not set the arithmetic tolerance. Actual pre-modulo
+/// cycle cells split discontinuities before bisection, including the initial held prefix of a descending Loop.</remarks>
 internal static class ModelGltfClockMap
 {
     /// <summary>The refusal reason when a window needs more pieces or keys than the derived-key budget allows.</summary>
     internal const string BudgetMessage = "The clock window needs more output keys than the derived-key budget allows.";
 
     /// <summary>The refusal reason when the held steps that reproduce a rounded clip-clock output exceed the budget.</summary>
-    internal const string RoundingBudgetMessage = "Rounding the clip clock's Float32 output moves the track's local time by more than the Float32 resolution of the track clock's range, and the held steps that reproduce it need more output keys than the derived-key budget allows.";
+    internal const string RoundingBudgetMessage = "Reproducing the rounded source clock within the declared channel bound needs more held steps or subdivision work than the derived-key budget allows.";
 
-    /// <summary>The largest movement of the track's local time accepted from rounding the clip clock's output to
-    /// Float32, in ulp of the track clock's larger range bound.</summary>
-    /// <remarks>The movement is at most the track frequency times half the Float32 spacing of the clip clock's output
-    /// over a piece. Within this bound the rounding is no coarser than the local timeline's own Float32 resolution,
-    /// which the evaluator's final rounding already has, so the affine piece stands.</remarks>
+    /// <summary>The reached-timeline heuristic that selects exact held runs before curve-sensitive certification.</summary>
+    /// <remarks>This is not an admission bound. Spans below this trigger still require the independent channel-error
+    /// certificate passed to <see cref="Enumerate"/>. Neither this trigger nor that value bound replaces the separate
+    /// emitted-key displacement bound.</remarks>
     internal const double MaximumIntermediateErrorUlp = 2;
 
     /// <summary>Whether the clock repeats its interval for ever: a nondegenerate Loop or Reverse with nonzero frequency.</summary>
@@ -58,34 +55,192 @@ internal static class ModelGltfClockMap
     /// <param name="window">The finite nonnegative output window in seconds.</param>
     /// <param name="maximumPieces">The refusal limit on the number of pieces.</param>
     /// <param name="token">Cancels long enumerations.</param>
+    /// <param name="admitTimeError">For each continuous affine candidate, certifies the complete channel error over
+    /// its reached source interval and the stated source-time perturbation. Null preserves the analytic map-only
+    /// inspection API and provides no channel-value certificate.</param>
     /// <returns>Contiguous pieces covering [0, window] in increasing output time.</returns>
     /// <exception cref="NotSupportedException">The window would need more than <paramref name="maximumPieces"/> pieces,
     /// held steps for a rounded clip-clock output included.</exception>
     internal static List<ModelGltfClockPiece> Enumerate(SceneAnimationClock? clip, SceneAnimationClock? track, double window,
-        int maximumPieces, CancellationToken token)
+        int maximumPieces, CancellationToken token, Func<double, double, double, bool>? admitTimeError = null)
     {
         if (!double.IsFinite(window) || window < 0) throw new NotSupportedException("The clock output window is not a finite nonnegative time.");
         var outer = new List<ModelGltfClockPiece>();
         if (clip is null) outer.Add(new(0, window, 0, window, 1));
         else Append(clip, 0, window, 0, 1, outer, maximumPieces, token);
-        if (track is null) return outer;
+        if (track is null && admitTimeError is null) return outer;
         var result = new List<ModelGltfClockPiece>();
+        long visits = 0;
         foreach (var piece in outer)
         {
             token.ThrowIfCancellationRequested();
-            if (clip is not null && RoundingIsVisible(track, piece))
+            var visibleRounding = clip is not null && track is not null && RoundingIsVisible(track, piece);
+            if (admitTimeError is null && visibleRounding)
                 AppendSteps(clip, track, piece, result, maximumPieces, token);
+            else if (admitTimeError is null)
+                Append(track!, piece.OutputStart, piece.OutputStop, piece.SourceStart, piece.Slope, result, maximumPieces, token);
             else
-                Append(track, piece.OutputStart, piece.OutputStop, piece.SourceStart, piece.Slope, result, maximumPieces, token);
+            {
+                var composed = new List<ModelGltfClockPiece>();
+                if (track is null) composed.Add(piece);
+                else
+                {
+                    try { Append(track, piece.OutputStart, piece.OutputStop, piece.SourceStart, piece.Slope, composed, maximumPieces, token); }
+                    catch (NotSupportedException exception) when (visibleRounding && exception.Message == BudgetMessage)
+                    { throw new NotSupportedException(RoundingBudgetMessage, exception); }
+                }
+                foreach (var inner in composed)
+                    AppendCertified(clip, track, piece, inner, admitTimeError, result, maximumPieces, token, 0, ref visits);
+            }
         }
         return result;
     }
 
-    /// <summary>Whether rounding the clip clock's output over <paramref name="piece"/> can move the track's local time by
-    /// more than <see cref="MaximumIntermediateErrorUlp"/>.</summary>
+    /// <summary>Enumerates exact STEP-value runs without enumerating every rounded intermediate clock value.</summary>
+    /// <remarks>Within one pair of cycle cells, source time and the selected authored key index are monotone.
+    /// Bisection finds the first representable instant selecting a different key, including backwards playback and
+    /// rounded transitions. Only actual key changes consume output pieces; a long hold costs constant work.</remarks>
+    internal static List<ModelGltfClockPiece> EnumerateStep(SceneAnimationClock? clip, SceneAnimationClock? track,
+        double window, ModelGltfLoweredCurve curve, int maximumPieces, CancellationToken token)
+    {
+        if (!double.IsFinite(window) || window < 0 || window > float.MaxValue)
+            throw new NotSupportedException("The clock output window is not a finite nonnegative Float32 time.");
+        var result = new List<ModelGltfClockPiece>();
+        var last = ModelGltfClockSampling.Last(window);
+        if (last < 0)
+        {
+            var held = ModelGltfClockSampling.Map(clip, track, 0);
+            Add(result, new(0, window, held, held, 0), maximumPieces);
+            return result;
+        }
+        double start = 0;
+        foreach (var range in ModelGltfClockSampling.MonotoneRanges(clip, track, 0, last, maximumPieces, token))
+        {
+            var instant = range.First;
+            int Key(float seconds) => Math.Max(0, curve.UpperBound(ModelGltfClockSampling.Map(clip, track, seconds)) - 1);
+            while (true)
+            {
+                token.ThrowIfCancellationRequested();
+                var next = ModelGltfClockSampling.NextChange(instant, range.Last, Key, token);
+                var end = next is { } change ? change : range.Last < last ? MathF.BitIncrement(range.Last) : window;
+                var held = (double)ModelGltfClockSampling.Map(clip, track, instant);
+                Add(result, new(start, end, held, held, 0), maximumPieces);
+                start = end;
+                if (next is not { } following) break;
+                instant = following;
+            }
+        }
+        return result;
+    }
+
+    /// <summary>Retains an affine span only with a channel-sensitive bound; otherwise subdivides or emits exact runs.</summary>
+    /// <remarks>Subdivision is bounded by the derived-key budget times four and by the complete Float32 exponent
+    /// range. Tiny rejected spans use exact clock samples. The callback is invoked only after clock discontinuities
+    /// have been excluded; its bound must cover every source key segment touched by the stated time perturbation.</remarks>
+    private static void AppendCertified(SceneAnimationClock? clip, SceneAnimationClock? track, ModelGltfClockPiece outer,
+        ModelGltfClockPiece piece, Func<double, double, double, bool> admitTimeError,
+        List<ModelGltfClockPiece> output, int maximumPieces, CancellationToken token, int depth, ref long visits)
+    {
+        token.ThrowIfCancellationRequested();
+        if (++visits > (long)maximumPieces * 4 || depth > 384)
+            throw new NotSupportedException(RoundingBudgetMessage);
+        if (outer.Slope == 0 || track is { Frequency: 0 } ||
+            track is not null && track.StartSeconds.Equals(track.StopSeconds) || !(piece.OutputStop > piece.OutputStart))
+        {
+            var held = ModelGltfClockSampling.Map(clip, track, ModelGltfClockSampling.First(piece.OutputStart));
+            Add(output, new(piece.OutputStart, piece.OutputStop, held, held, 0), maximumPieces);
+            return;
+        }
+        if (TryTimeError(clip, track, outer, piece, out var error) &&
+            admitTimeError(Math.Min(piece.SourceStart, piece.SourceStop), Math.Max(piece.SourceStart, piece.SourceStop), error))
+        {
+            Add(output, piece, maximumPieces);
+            return;
+        }
+        var first = ModelGltfClockSampling.First(piece.OutputStart);
+        var last = ModelGltfClockSampling.Last(piece.OutputStop);
+        var a = outer.SourceStart + outer.Slope * (piece.OutputStart - outer.OutputStart);
+        var b = outer.SourceStart + outer.Slope * (piece.OutputStop - outer.OutputStart);
+        var instants = (long)BitConverter.SingleToInt32Bits(last) - BitConverter.SingleToInt32Bits(first) + 1;
+        var clipValues = Math.Abs(Ordinal((float)a) - Ordinal((float)b)) + 3;
+        if (instants <= 64 || clipValues <= 64)
+        {
+            AppendSteps(clip, track, piece, output, maximumPieces, token);
+            return;
+        }
+        var middle = (float)(piece.OutputStart + (piece.OutputStop - piece.OutputStart) / 2);
+        if (!(middle > piece.OutputStart && middle < piece.OutputStop))
+        {
+            AppendSteps(clip, track, piece, output, maximumPieces, token);
+            return;
+        }
+        var sourceMiddle = piece.SourceStart + piece.Slope * (middle - piece.OutputStart);
+        AppendCertified(clip, track, outer, new(piece.OutputStart, middle, piece.SourceStart, sourceMiddle, piece.Slope),
+            admitTimeError, output, maximumPieces, token, depth + 1, ref visits);
+        AppendCertified(clip, track, outer, new(middle, piece.OutputStop, sourceMiddle, piece.SourceStop, piece.Slope),
+            admitTimeError, output, maximumPieces, token, depth + 1, ref visits);
+    }
+
+    /// <summary>Bounds source-time rounding on one affine span, excluding any possible Loop discontinuity.</summary>
+    private static bool TryTimeError(SceneAnimationClock? clip, SceneAnimationClock? track,
+        ModelGltfClockPiece outer, ModelGltfClockPiece piece, out double error)
+    {
+        var first = ModelGltfClockSampling.First(piece.OutputStart);
+        var last = ModelGltfClockSampling.Last(piece.OutputStop);
+        error = 0;
+        if (!(first <= last)) return false;
+        var a = outer.SourceStart + outer.Slope * (piece.OutputStart - outer.OutputStart);
+        var b = outer.SourceStart + outer.Slope * (piece.OutputStop - outer.OutputStart);
+        var outerError = RoundingError(clip, a, b, piece.OutputStart, piece.OutputStop);
+        if (clip?.Cycle == SceneAnimationCycle.Loop)
+        {
+            var length = (double)clip.StopSeconds - clip.StartSeconds;
+            if (length > 0 && ModelGltfClockSampling.Cell((double)clip.Frequency * first + clip.PhaseSeconds - clip.StartSeconds, length) !=
+                ModelGltfClockSampling.Cell((double)clip.Frequency * last + clip.PhaseSeconds - clip.StartSeconds, length)) return false;
+        }
+        if (clip is not null && (Math.Abs(clip.Map(first) - (outer.SourceStart + outer.Slope * (first - outer.OutputStart))) > outerError ||
+            Math.Abs(clip.Map(last) - (outer.SourceStart + outer.Slope * (last - outer.OutputStart))) > outerError)) return false;
+        var propagated = track is null ? outerError : outerError == 0 ? 0 : Math.BitIncrement(Math.Abs((double)track.Frequency) * outerError);
+        var combined = propagated + RoundingError(track, piece.SourceStart, piece.SourceStop, a, b);
+        error = combined == 0 ? 0 : Math.BitIncrement(combined);
+        if (track?.Cycle == SceneAnimationCycle.Loop && track.StopSeconds > track.StartSeconds)
+        {
+            var low = Math.Min((double)track.Frequency * a + track.PhaseSeconds, (double)track.Frequency * b + track.PhaseSeconds);
+            var high = Math.Max((double)track.Frequency * a + track.PhaseSeconds, (double)track.Frequency * b + track.PhaseSeconds);
+            var length = (double)track.StopSeconds - track.StartSeconds;
+            if (ModelGltfClockSampling.Cell(Math.BitDecrement(low - propagated) - track.StartSeconds, length) !=
+                ModelGltfClockSampling.Cell(Math.BitIncrement(high + propagated) - track.StartSeconds, length)) return false;
+        }
+        return double.IsFinite(error) &&
+            Math.Abs(ModelGltfClockSampling.Map(clip, track, first) - (piece.SourceStart + piece.Slope * (first - piece.OutputStart))) <= error &&
+            Math.Abs(ModelGltfClockSampling.Map(clip, track, last) - (piece.SourceStart + piece.Slope * (last - piece.OutputStart))) <= error;
+    }
+
+    /// <summary>Bounds one clock's final Float32 rounding and its finite binary64 arithmetic on the reached span.</summary>
+    /// <remarks>An identity or nonnegative power-of-two scale under Clamp maps finite Float32 inputs exactly, including
+    /// endpoint clipping. Other clocks include conservative binary64 product, phase, modulo and endpoint arithmetic.
+    /// Loop can deliberately return the predecessor of its excluded stop and therefore uses a full Float32 spacing.</remarks>
+    private static double RoundingError(SceneAnimationClock? clock, double sourceStart, double sourceStop,
+        double inputStart, double inputStop)
+    {
+        if (clock is null || clock.StopSeconds.Equals(clock.StartSeconds) || clock.Frequency.Equals(0)) return 0;
+        var frequency = Math.Abs((double)clock.Frequency);
+        if (clock.Cycle == SceneAnimationCycle.Clamp && clock.PhaseSeconds.Equals(0) && frequency >= 1 &&
+            Math.ScaleB(1, Math.ILogB(frequency)).Equals(frequency)) return 0;
+        var magnitude = Math.Max(Math.Abs(sourceStart), Math.Abs(sourceStop));
+        var rounding = Spacing(magnitude) * (clock.Cycle == SceneAnimationCycle.Loop ? 1 : 0.5);
+        var rawMagnitude = frequency * Math.Max(Math.Abs(inputStart), Math.Abs(inputStop)) + Math.Abs(clock.PhaseSeconds);
+        if (clock.Cycle != SceneAnimationCycle.Clamp)
+            rawMagnitude = Math.Max(rawMagnitude, Math.Max(Math.Abs((double)clock.StartSeconds), Math.Abs((double)clock.StopSeconds)));
+        var arithmetic = (Math.BitIncrement(rawMagnitude) - rawMagnitude) * 8;
+        return Math.BitIncrement(rounding + arithmetic);
+    }
+
+    /// <summary>Whether intermediate rounding is coarse enough to select exact runs before testing a channel bound.</summary>
     /// <param name="track">The track clock applied to the rounded clip-clock output.</param>
     /// <param name="piece">One affine piece of the clip clock.</param>
-    /// <returns>False for a held clip piece, whose position is an exact clock endpoint, and for a held track clock.</returns>
+    /// <returns>True when movement exceeds the trigger relative to reached track times; unused declared endpoints are
+    /// excluded. False does not certify channel accuracy, particularly for narrow or high-slope authored spans.</returns>
     private static bool RoundingIsVisible(SceneAnimationClock track, ModelGltfClockPiece piece)
     {
         double lower = track.StartSeconds, upper = track.StopSeconds;
@@ -94,68 +249,55 @@ internal static class ModelGltfClockMap
         // The piece is affine, so its largest magnitude, and with it the widest Float32 spacing, is at an end.
         var spacing = Spacing(Math.Max(Math.Abs(piece.SourceStart), Math.Abs(piece.SourceStop)));
         var movement = Math.Abs((double)track.Frequency) * spacing / 2;
-        return movement > MaximumIntermediateErrorUlp * Spacing(Math.Max(Math.Abs(lower), Math.Abs(upper)));
+        var first = (double)track.Frequency * piece.SourceStart + track.PhaseSeconds;
+        var last = (double)track.Frequency * piece.SourceStop + track.PhaseSeconds;
+        if (track.Cycle == SceneAnimationCycle.Clamp &&
+            (first <= lower && last <= lower || first >= upper && last >= upper)) return false;
+        var reached = Math.Max(Math.Abs(Position(track, first)), Math.Abs(Position(track, last)));
+        if (track.Cycle != SceneAnimationCycle.Clamp &&
+            ModelGltfClockSampling.Cell(first - lower, upper - lower) != ModelGltfClockSampling.Cell(last - lower, upper - lower))
+            reached = Math.Max(Math.Abs(lower), Math.Abs(upper));
+        return movement > MaximumIntermediateErrorUlp * Spacing(reached);
     }
 
     /// <summary>Lowers one affine clip piece as held steps of the track clock over the rounded clip-clock output.</summary>
-    /// <remarks>The evaluator samples T(round32(C(tau))). Inside the piece C is monotone, so each distinct Float32 value
-    /// of C holds the track's local time over one run of Float32 output instants. A run ends at the first instant whose
-    /// clip value differs, found by bisection with the clip clock's own Map, and holds the track clock's own Map of its
-    /// value. The instant at the piece's stop belongs to the next piece, or to the window's final key.</remarks>
-    private static void AppendSteps(SceneAnimationClock clip, SceneAnimationClock track, ModelGltfClockPiece piece,
+    /// <remarks>The evaluator samples T(round32(C(tau))). Actual pre-modulo cycle cells first divide a piece into
+    /// monotone ranges; distinct Float32 clip values then hold the track's local time over runs of representable output
+    /// instants. This preserves descending wrap prefixes even when mapped endpoints coincide. The instant at a piece's
+    /// stop belongs to the next piece, or to the window's final key.</remarks>
+    private static void AppendSteps(SceneAnimationClock? clip, SceneAnimationClock? track, ModelGltfClockPiece piece,
         List<ModelGltfClockPiece> output, int maximumPieces, CancellationToken token)
     {
-        var first = UpToFloat(piece.OutputStart);
-        var stop = (float)piece.OutputStop;
-        var last = stop < piece.OutputStop ? stop : MathF.BitDecrement(stop);
+        var first = ModelGltfClockSampling.First(piece.OutputStart);
+        var last = ModelGltfClockSampling.Last(piece.OutputStop);
         if (!(first <= last))
         {
-            // No output instant a player can sample lies inside the piece; it keeps its affine form.
-            Append(track, piece.OutputStart, piece.OutputStop, piece.SourceStart, piece.Slope, output, maximumPieces, token);
+            // No representable player instant samples the interior. Its endpoint is still emitted separately.
+            var held = ModelGltfClockSampling.Map(clip, track, first);
+            Add(output, new(piece.OutputStart, piece.OutputStop, held, held, 0), maximumPieces);
             return;
         }
-        var steps = Math.Abs(Ordinal((float)piece.SourceStart) - Ordinal((float)piece.SourceStop)) + 1;
-        if (steps > maximumPieces - output.Count) throw new NotSupportedException(RoundingBudgetMessage);
         var start = piece.OutputStart;
-        var instant = first;
-        var value = clip.Map(instant);
-        for (long run = 0; ; run++)
+        foreach (var range in ModelGltfClockSampling.MonotoneRanges(clip, null, first, last, maximumPieces, token))
         {
-            if ((run & 1023) == 0) token.ThrowIfCancellationRequested();
-            var next = NextChange(clip, instant, value, last);
-            var end = next ?? piece.OutputStop;
-            var held = (double)track.Map(value);
-            if (output.Count >= maximumPieces) throw new NotSupportedException(RoundingBudgetMessage);
-            output.Add(new(start, end, held, held, 0));
-            if (next is not { } change) return;
-            start = change;
-            instant = change;
-            value = clip.Map(change);
+            float ClipValue(float seconds) => clip?.Map(seconds) ?? seconds;
+            var steps = Math.Min((long)BitConverter.SingleToInt32Bits(range.Last) - BitConverter.SingleToInt32Bits(range.First) + 1,
+                Math.Abs(Ordinal(ClipValue(range.First)) - Ordinal(ClipValue(range.Last))) + 1);
+            if (steps > maximumPieces - output.Count) throw new NotSupportedException(RoundingBudgetMessage);
+            var instant = range.First;
+            while (true)
+            {
+                token.ThrowIfCancellationRequested();
+                var next = ModelGltfClockSampling.NextChange(instant, range.Last, ClipValue, token);
+                var end = next is { } change ? change : range.Last < last ? MathF.BitIncrement(range.Last) : piece.OutputStop;
+                var held = (double)ModelGltfClockSampling.Map(clip, track, instant);
+                if (output.Count >= maximumPieces) throw new NotSupportedException(RoundingBudgetMessage);
+                output.Add(new(start, end, held, held, 0));
+                start = end;
+                if (next is not { } following) break;
+                instant = following;
+            }
         }
-    }
-
-    /// <summary>The first Float32 output instant after <paramref name="instant"/>, up to <paramref name="last"/>, whose clip
-    /// value is not <paramref name="value"/>; null when the value holds to <paramref name="last"/>.</summary>
-    /// <remarks>Output instants are nonnegative, so their bit patterns order them, and inside one monotone piece a
-    /// changed value stays changed, which is what the bisection needs.</remarks>
-    private static float? NextChange(SceneAnimationClock clip, float instant, float value, float last)
-    {
-        if (clip.Map(last).Equals(value)) return null;
-        int low = BitConverter.SingleToInt32Bits(instant), high = BitConverter.SingleToInt32Bits(last);
-        while (high - low > 1)
-        {
-            var middle = low + (high - low) / 2;
-            if (clip.Map(BitConverter.Int32BitsToSingle(middle)).Equals(value)) low = middle;
-            else high = middle;
-        }
-        return BitConverter.Int32BitsToSingle(high);
-    }
-
-    /// <summary>The smallest Float32 value not below a nonnegative time.</summary>
-    private static float UpToFloat(double seconds)
-    {
-        var value = (float)seconds;
-        return value < seconds ? MathF.BitIncrement(value) : value;
     }
 
     /// <summary>A position on the Float32 number line that orders values of both signs, with both zeros equal.</summary>

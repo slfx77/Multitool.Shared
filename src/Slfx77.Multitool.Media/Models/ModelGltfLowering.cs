@@ -38,7 +38,7 @@ internal static class ModelGltfLowering
             var resources = ModelGltfResources.Compact(materials, images.OutputImages, source.Samplers, token);
             ResolveImageRetention(plan, images, resources.Images, fidelity, token);
             var derived = new ModelDocument(source.SourceFormat, source.Name, Scenes(layered, token), nodes, meshes,
-                resources.Materials, resources.Images, resources.Samplers, Animations(source, token),
+                resources.Materials, resources.Images, resources.Samplers, Animations(source, plan.Coordinates.RoundedFactor!.Value, token),
                 layered.DefaultSceneIndex, source.SourceIdentity, skins: skins,
                 units: source.Units, sourceBasis: source.SourceBasis) { SourceProvenance = source.SourceProvenance };
             if (plan.AffineNodes.Count != 0)
@@ -245,9 +245,10 @@ internal static class ModelGltfLowering
 
     /// <summary>Retains admitted standard channels and authored durations without clip extras.</summary>
     /// <param name="source">The original animation domain whose unsupported extensions were rejected in planning.</param>
+    /// <param name="outputFactor">The same rounded translation-unit factor used during admission.</param>
     /// <param name="token">Cancels clip copying.</param>
     /// <returns>Clips sharing immutable channel payloads with unchanged node targets.</returns>
-    private static IEnumerable<SceneAnimation> Animations(ModelDocument source, CancellationToken token)
+    private static IEnumerable<SceneAnimation> Animations(ModelDocument source, double outputFactor, CancellationToken token)
     {
         foreach (var animation in source.Animations)
         {
@@ -255,7 +256,7 @@ internal static class ModelGltfLowering
             // Source-only declarations remain root metadata; an empty standard animation is not a carrier.
             if (!ModelGltfTransformChannels.HasPlayback(animation, token)) continue;
             yield return new SceneAnimation(animation.Name, ModelGltfMorphChannels.Lower(animation, token),
-                transformTracks: ModelGltfTransformChannels.Lower(animation, token), durationSeconds: animation.DurationSeconds);
+                transformTracks: ModelGltfTransformChannels.Lower(animation, token, outputFactor), durationSeconds: animation.DurationSeconds);
         }
     }
 }

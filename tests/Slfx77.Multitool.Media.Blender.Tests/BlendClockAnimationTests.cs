@@ -138,14 +138,14 @@ public sealed class BlendClockAnimationTests
     }
 
     /// <summary>Missing playback windows and unresolved matrix controller clocks refuse the complete export before publication.</summary>
-    /// <param name="matrix">Uses an explicitly clocked matrix instead of a missing clip duration.</param>
+    /// <param name="matrix">Uses a matrix rather than a transform channel without a playback duration.</param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task UnqualifiedClockWindowDropsCompleteLegacyClip(bool matrix)
     {
         var clock = new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp);
-        var clip = matrix ? new SceneAnimation("clock", [], durationSeconds: 2,
+        var clip = matrix ? new SceneAnimation("clock", [],
             matrixTracks: [new(0, [0, 1], [Matrix4x4.Identity, Matrix4x4.CreateTranslation(1, 0, 0)], SceneMatrixInterpolation.LinearClamped, clock: clock)]) :
             new SceneAnimation("clock", [], transformTracks: [new(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0], clock: clock)]);
         var source = Document([clip]);

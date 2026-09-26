@@ -17,6 +17,7 @@ public sealed class SceneLoweredCurve
     private readonly IReadOnlyList<float> _values;
     private readonly bool _cubic;
     private readonly bool _rotation;
+    private readonly IReadOnlyList<SceneInterpolation>? _segments;
 
     /// <summary>Wraps a lowered channel without copying its keys.</summary>
     /// <param name="times">Strictly increasing key times.</param>
@@ -24,9 +25,10 @@ public sealed class SceneLoweredCurve
     /// <param name="width">Components per value: 3, 4 for rotations, or the morph target count.</param>
     /// <param name="interpolation">LINEAR, STEP or CUBICSPLINE.</param>
     /// <param name="sphericalRotation">Whether LINEAR values are quaternions interpolated spherically.</param>
+    /// <param name="segmentInterpolations">Optional outgoing LINEAR/CUBICSPLINE overrides for a cubic payload.</param>
     /// <exception cref="NotSupportedException">The interpolation is not a lowered numeric sampler mode or the payload is inconsistent.</exception>
     public SceneLoweredCurve(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
-        SceneInterpolation interpolation, bool sphericalRotation)
+        SceneInterpolation interpolation, bool sphericalRotation, IReadOnlyList<SceneInterpolation>? segmentInterpolations = null)
     {
         ArgumentNullException.ThrowIfNull(times);
         ArgumentNullException.ThrowIfNull(values);
@@ -38,6 +40,15 @@ public sealed class SceneLoweredCurve
         if (width <= 0 || times.Count == 0 || times.Count > int.MaxValue / (long)width / (_cubic ? 3 : 1) ||
             (long)times.Count * width * (_cubic ? 3 : 1) != values.Count)
             throw new NotSupportedException("A lowered channel's key payload does not match its key count.");
+        if (segmentInterpolations is not null)
+        {
+            if (!_cubic || segmentInterpolations.Count != times.Count - 1)
+                throw new ArgumentException("Segment policies require a cubic payload and one policy per interval.", nameof(segmentInterpolations));
+            foreach (var policy in segmentInterpolations)
+                if (policy is not (SceneInterpolation.Linear or SceneInterpolation.CubicSpline))
+                    throw new NotSupportedException("Mixed clock curves support only LINEAR and CUBICSPLINE intervals.");
+        }
+        _segments = segmentInterpolations;
         _times = times;
         _values = values;
         Width = width;
@@ -51,6 +62,23 @@ public sealed class SceneLoweredCurve
     public SceneInterpolation Interpolation { get; }
     /// <summary>The number of keys.</summary>
     public int Count => _times.Count;
+
+    /// <summary>Returns one interval's policy independently of the key-buffer layout.</summary>
+    /// <param name="key">The first key in a source interval.</param>
+    /// <returns>The explicit override or the uniform interpolation.</returns>
+    public SceneInterpolation SegmentInterpolation(int key) => _segments is null ? Interpolation : _segments[key];
+
+    /// <summary>Chooses the interval on one side of a source instant, preserving authored boundary ownership.</summary>
+    /// <param name="seconds">The source instant.</param>
+    /// <param name="fromBelow">Select the preceding interval when the instant equals an authored key.</param>
+    /// <returns>The selected interval policy, or LINEAR for an ordinary endpoint hold.</returns>
+    public SceneInterpolation InterpolationAt(double seconds, bool fromBelow)
+    {
+        if (Interpolation == SceneInterpolation.Step) return SceneInterpolation.Step;
+        var key = UpperBound(seconds) - 1;
+        if (fromBelow && key >= 0 && _times[key] == seconds) key--;
+        return key < 0 || key >= Count - 1 ? SceneInterpolation.Linear : SegmentInterpolation(key);
+    }
 
     /// <summary>The exact key time.</summary>
     /// <param name="key">A key ordinal.</param>
@@ -98,6 +126,12 @@ public sealed class SceneLoweredCurve
     public void KeyTangent(int key, bool outgoing, Span<double> destination)
     {
         if (!_cubic) { destination.Clear(); return; }
+        var segment = outgoing ? key : key - 1;
+        if (segment >= 0 && segment < Count - 1 && SegmentInterpolation(segment) == SceneInterpolation.Linear)
+        {
+            LinearDerivative(segment, destination);
+            return;
+        }
         Read(key, outgoing ? 2 : 0, destination);
     }
 
@@ -121,10 +155,11 @@ public sealed class SceneLoweredCurve
         double start = _times[lower], duration = (double)_times[upper] - start;
         var amount = (seconds - start) / duration;
         if (amount == 0) { KeyValue(lower, destination); return; }
-        if (_cubic) { Hermite(lower, amount, duration, destination); return; }
+        if (_cubic && SegmentInterpolation(lower) == SceneInterpolation.CubicSpline)
+        { Hermite(lower, amount, duration, destination); return; }
         if (_rotation) { Slerp(lower, amount, destination); return; }
         for (var component = 0; component < Width; component++)
-            destination[component] = (1 - amount) * _values[lower * Width + component] + amount * _values[upper * Width + component];
+            destination[component] = (1 - amount) * Component(lower, component) + amount * Component(upper, component);
     }
 
     /// <summary>Evaluates the CUBICSPLINE derivative approached from one side, per source second.</summary>
@@ -144,6 +179,11 @@ public sealed class SceneLoweredCurve
         }
         if (upper == 0 || upper == _times.Count) return;
         var lower = upper - 1;
+        if (SegmentInterpolation(lower) == SceneInterpolation.Linear)
+        {
+            LinearDerivative(lower, destination);
+            return;
+        }
         double start = _times[lower], duration = (double)_times[upper] - start;
         var amount = (seconds - start) / duration;
         var squared = amount * amount;
@@ -153,6 +193,16 @@ public sealed class SceneLoweredCurve
         for (var component = 0; component < Width; component++)
             destination[component] = (h00 * _values[first + Width + component] + h10 * duration * _values[first + 2 * Width + component]
                 + h01 * _values[second + Width + component] + h11 * duration * _values[second + component]) / duration;
+    }
+
+    /// <summary>Derives a component LINEAR interval's one-sided slope from values rather than ignored cubic fields.</summary>
+    /// <param name="key">The first source key of the interval.</param>
+    /// <param name="destination">Receives one derivative per component.</param>
+    private void LinearDerivative(int key, Span<double> destination)
+    {
+        var duration = (double)_times[key + 1] - _times[key];
+        for (var component = 0; component < Width; component++)
+            destination[component] = (Component(key + 1, component) - Component(key, component)) / duration;
     }
 
     /// <summary>Evaluates one CUBICSPLINE segment with per-second tangents.</summary>
@@ -171,10 +221,8 @@ public sealed class SceneLoweredCurve
     /// <summary>Evaluates shortest-path spherical interpolation between two rotation keys and normalizes the result.</summary>
     private void Slerp(int lower, double amount, Span<double> destination)
     {
-        var first = lower * 4;
-        var second = first + 4;
         double dot = 0;
-        for (var component = 0; component < 4; component++) dot += (double)_values[first + component] * _values[second + component];
+        for (var component = 0; component < 4; component++) dot += Component(lower, component) * Component(lower + 1, component);
         var sign = dot < 0 ? -1d : 1d;
         dot = Math.Abs(dot);
         double from, to;
@@ -193,7 +241,7 @@ public sealed class SceneLoweredCurve
         double squared = 0;
         for (var component = 0; component < 4; component++)
         {
-            destination[component] = from * _values[first + component] + to * _values[second + component];
+            destination[component] = from * Component(lower, component) + to * Component(lower + 1, component);
             squared += destination[component] * destination[component];
         }
         var length = Math.Sqrt(squared);

@@ -17,16 +17,19 @@ public sealed class SceneClockKeyList
     private readonly List<double[]?> _incoming = [];
     private readonly List<double[]?> _outgoing = [];
     private readonly List<bool> _inserted = [];
+    private readonly List<SceneInterpolation>? _segmentPolicies;
     private double _errorUlp;
 
     /// <summary>Creates an empty list for one channel.</summary>
     /// <param name="width">Components per value.</param>
     /// <param name="cubic">Whether keys carry CUBICSPLINE tangents.</param>
-    public SceneClockKeyList(int width, bool cubic)
+    /// <param name="trackSegmentInterpolations">Retain per-interval policies and use LINEAR adjacent-time bridges.</param>
+    public SceneClockKeyList(int width, bool cubic, bool trackSegmentInterpolations = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         _width = width;
         _cubic = cubic;
+        _segmentPolicies = cubic && trackSegmentInterpolations ? [] : null;
     }
 
     /// <summary>The number of collected keys.</summary>
@@ -38,29 +41,35 @@ public sealed class SceneClockKeyList
     /// <param name="incoming">The incoming tangent per output second, or null for zero.</param>
     /// <param name="outgoing">The outgoing tangent per output second, or null for zero.</param>
     /// <param name="inserted">Whether the value was evaluated at a clock boundary rather than copied from an authored key.</param>
+    /// <param name="outgoingInterpolation">Optional policy toward the next key, used only by a policy-tracking collector.</param>
     /// <exception cref="NotSupportedException">The time is not a finite nonnegative Float32, or three distinct values meet within one step.</exception>
-    public void Push(double exact, double[] value, double[]? incoming, double[]? outgoing, bool inserted)
+    public void Push(double exact, double[] value, double[]? incoming, double[]? outgoing, bool inserted,
+        SceneInterpolation? outgoingInterpolation = null)
     {
         if (!double.IsFinite(exact) || exact < 0 || exact > float.MaxValue)
             throw new NotSupportedException("A retimed key time is not a finite nonnegative Float32 time.");
+        var policy = outgoingInterpolation ?? SceneInterpolation.CubicSpline;
+        if (_segmentPolicies is not null && policy is not (SceneInterpolation.Linear or SceneInterpolation.CubicSpline))
+            throw new NotSupportedException("A cubic key collector supports only LINEAR/CUBICSPLINE interval policies.");
         var time = (float)exact;
         var last = _times.Count - 1;
         if (last < 0 || time > _times[last])
         {
-            Append(exact, time, value, incoming, outgoing, inserted);
+            Append(exact, time, value, incoming, outgoing, inserted, policy);
             return;
         }
         if (time < _times[last]) throw new InvalidOperationException("Retimed key times must not decrease.");
         if (SameFloat(_values[last], value))
         {
             _outgoing[last] = _cubic ? outgoing : null;
+            if (_segmentPolicies is not null) _segmentPolicies[last] = policy;
             _inserted[last] &= inserted;
             Note(Ulp(time, exact));
             return;
         }
         var moved = MathF.BitDecrement(time);
         if (last > 0 && _times[last - 1].Equals(moved) && SameFloat(_values[last - 1], _values[last]) &&
-            IsZero(_outgoing[last - 1], CancellationToken.None) && IsZero(_incoming[last], CancellationToken.None))
+            HasHeldTangents(last - 1, CancellationToken.None))
         {
             // A held run occupying one Float32 instant needs only its start key. The redundant end key can
             // move onto that identical start without losing any representable sample or altering the earlier
@@ -68,14 +77,19 @@ public sealed class SceneClockKeyList
             Note(Ulp(moved, _exact[last]));
             _inserted[last - 1] &= _inserted[last];
             RemoveRange(last, 1);
-            Append(exact, time, value, incoming, outgoing, inserted);
+            Append(exact, time, value, incoming, outgoing, inserted, policy);
             return;
         }
         if (moved < 0 || last > 0 && _times[last - 1] >= moved)
             throw new NotSupportedException("Retimed keys with different values meet within one Float32 step of output time, so they cannot be kept apart.");
         _times[last] = moved;
+        if (_segmentPolicies is not null)
+        {
+            _segmentPolicies[last] = SceneInterpolation.Linear;
+            MarkAdjacentBridge(last);
+        }
         Note(Ulp(moved, _exact[last]));
-        Append(exact, time, value, incoming, outgoing, inserted);
+        Append(exact, time, value, incoming, outgoing, inserted, policy);
     }
 
     /// <summary>Removes leading and trailing keys that only repeat a held value, which the lowered sampler holds anyway.</summary>
@@ -86,10 +100,10 @@ public sealed class SceneClockKeyList
         var first = 0;
         var end = _times.Count;
         while (end - first >= 2 && SameFloat(_values[first], _values[first + 1], token)
-            && IsZero(_outgoing[first], token) && IsZero(_incoming[first + 1], token))
+            && HasHeldTangents(first, token))
             first++;
         while (end - first >= 2 && SameFloat(_values[end - 1], _values[end - 2], token)
-            && IsZero(_incoming[end - 1], token) && IsZero(_outgoing[end - 2], token))
+            && HasHeldTangents(end - 2, token))
             end--;
         token.ThrowIfCancellationRequested();
         // Remove each range once: repeatedly removing the first key shifts every remaining list entry.
@@ -116,9 +130,13 @@ public sealed class SceneClockKeyList
             var offset = key * _width * parts;
             if (_cubic)
             {
-                Write(values, offset, _incoming[key], token);
+                var incoming = _segmentPolicies is not null && key > 0 && _segmentPolicies[key - 1] == SceneInterpolation.Linear
+                    ? null : _incoming[key];
+                var outgoing = _segmentPolicies is not null && key + 1 < _times.Count && _segmentPolicies[key] == SceneInterpolation.Linear
+                    ? null : _outgoing[key];
+                Write(values, offset, incoming, token);
                 Write(values, offset + _width, _values[key], token);
-                Write(values, offset + 2 * _width, _outgoing[key], token);
+                Write(values, offset + 2 * _width, outgoing, token);
                 if (rotation && _inserted[key] && Math.Abs(Length(_values[key]) - 1) > unitTolerance)
                     throw new NotSupportedException("A CUBICSPLINE rotation cannot be divided at a clock boundary without a non-unit key value.");
             }
@@ -128,8 +146,48 @@ public sealed class SceneClockKeyList
         return (times, values, _errorUlp);
     }
 
+    /// <summary>Copies outgoing policies only when at least one interval overrides the cubic payload layout.</summary>
+    /// <param name="token">Cancels traversal and publication.</param>
+    /// <returns>One policy per surviving interval, or null for a uniform curve or a singleton.</returns>
+    public SceneInterpolation[]? SegmentInterpolations(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (_segmentPolicies is null || _times.Count <= 1) return null;
+        var overrides = false;
+        for (var index = 0; index + 1 < _times.Count; index++)
+        {
+            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            overrides |= _segmentPolicies[index] != SceneInterpolation.CubicSpline;
+        }
+        if (!overrides) return null;
+        var result = new SceneInterpolation[_times.Count - 1];
+        for (var index = 0; index < result.Length; index++)
+        {
+            if ((index & 1023) == 0) token.ThrowIfCancellationRequested();
+            result[index] = _segmentPolicies[index];
+        }
+        return result;
+    }
+
+    /// <summary>Marks an interval without a representable Float32 interior as a LINEAR bridge.</summary>
+    /// <param name="key">The interval's ending key after insertion or displacement.</param>
+    private void MarkAdjacentBridge(int key)
+    {
+        if (_segmentPolicies is not null && key > 0 && MathF.BitIncrement(_times[key - 1]).Equals(_times[key]))
+            _segmentPolicies[key - 1] = SceneInterpolation.Linear;
+    }
+
+    /// <summary>Checks whether an equal-endpoint interval can be trimmed without changing its curve.</summary>
+    /// <param name="key">The first key of the interval.</param>
+    /// <param name="token">Cancels tangent traversal.</param>
+    /// <returns>True for LINEAR overrides or for two zero cubic tangents.</returns>
+    private bool HasHeldTangents(int key, CancellationToken token) =>
+        _segmentPolicies is not null && _segmentPolicies[key] == SceneInterpolation.Linear ||
+        IsZero(_outgoing[key], token) && IsZero(_incoming[key + 1], token);
+
     /// <summary>Adds a key and its displacement.</summary>
-    private void Append(double exact, float time, double[] value, double[]? incoming, double[]? outgoing, bool inserted)
+    private void Append(double exact, float time, double[] value, double[]? incoming, double[]? outgoing, bool inserted,
+        SceneInterpolation policy)
     {
         _exact.Add(exact);
         _times.Add(time);
@@ -137,6 +195,8 @@ public sealed class SceneClockKeyList
         _incoming.Add(_cubic ? incoming : null);
         _outgoing.Add(_cubic ? outgoing : null);
         _inserted.Add(inserted);
+        _segmentPolicies?.Add(policy);
+        MarkAdjacentBridge(_times.Count - 1);
         Note(Ulp(time, exact));
     }
 
@@ -150,6 +210,7 @@ public sealed class SceneClockKeyList
         _incoming.RemoveRange(index, count);
         _outgoing.RemoveRange(index, count);
         _inserted.RemoveRange(index, count);
+        _segmentPolicies?.RemoveRange(index, count);
     }
 
     /// <summary>Raises the recorded displacement.</summary>

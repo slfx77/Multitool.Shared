@@ -22,8 +22,6 @@ internal static class BlendAnimationAdmission
     internal static string? Unsupported(ModelDocument document, SceneAnimation clip, BlendAnimationSkinAdmission skins)
     {
         if (skins.UnsupportedReason is { } skinReason) return skinReason;
-        if (clip.MatrixTracks.Any(static t => t.Clock is not null) || clip.Clock is not null && clip.MatrixTracks.Count != 0)
-            return "Matrix controller clocks require piecewise native retiming.";
         if (BlendAnimationClockCurves.HasClock(clip) && clip.DurationSeconds is null)
             return "Controller clocks require an explicit destination playback duration.";
         if (clip.PropertyTracks.Count != 0) return "Material and visibility channels require native Blender property bindings.";

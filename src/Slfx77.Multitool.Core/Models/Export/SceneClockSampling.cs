@@ -31,6 +31,38 @@ public static class SceneClockSampling
         return track?.Map(local) ?? local;
     }
 
+    /// <summary>Finds the closed source-time hull actually reached at representable output instants.</summary>
+    /// <param name="clip">The optional outer clock.</param>
+    /// <param name="track">The optional inner clock evaluated after the outer Float32 result.</param>
+    /// <param name="durationSeconds">Finite nonnegative inclusive output endpoint.</param>
+    /// <param name="maximumRanges">The bounded number of visited cycle ranges.</param>
+    /// <param name="token">Cancels each range and cycle-boundary search.</param>
+    /// <returns>Minimum and maximum actual mapped source seconds, including the terminal instant.</returns>
+    /// <remarks>Within each unwrapped cycle cell the composed maps are monotone, so endpoint mapping gives
+    /// its exact extrema. The returned hull may contain gaps skipped by wraps or coarse Float32 mapping;
+    /// it does not substitute the clock's entire declared interval for the reached domain.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The duration or range bound is invalid.</exception>
+    /// <exception cref="NotSupportedException">The bounded cycle traversal cannot complete.</exception>
+    public static (float Minimum, float Maximum) ReachedRange(SceneAnimationClock? clip,
+        SceneAnimationClock? track, float durationSeconds, int maximumRanges, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!float.IsFinite(durationSeconds) || durationSeconds < 0)
+            throw new ArgumentOutOfRangeException(nameof(durationSeconds));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumRanges);
+        var minimum = Map(clip, track, 0);
+        var maximum = minimum;
+        foreach (var range in MonotoneRanges(clip, track, 0, durationSeconds, maximumRanges, token))
+        {
+            token.ThrowIfCancellationRequested();
+            var first = Map(clip, track, range.First);
+            var last = Map(clip, track, range.Last);
+            minimum = Math.Min(minimum, Math.Min(first, last));
+            maximum = Math.Max(maximum, Math.Max(first, last));
+        }
+        return (minimum, maximum);
+    }
+
     /// <summary>Enumerates inclusive Float32 ranges within which both clock maps are monotone.</summary>
     /// <param name="clip">The optional outer clock.</param>
     /// <param name="track">The optional inner clock.</param>

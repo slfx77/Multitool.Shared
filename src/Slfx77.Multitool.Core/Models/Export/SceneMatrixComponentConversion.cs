@@ -19,10 +19,11 @@ using System.Numerics;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Lowers an unclocked matrix track into sixteen independent scalar curves over one finite playback window.</summary>
+/// <summary>Lowers matrix source-time windows into sixteen independent scalar curves without applying controller clocks.</summary>
 /// <remarks>
 /// Values retain row-major matrix components, including shear and singular scale, without TRS decomposition.
-/// The supported domain is representable Float32 seconds in the closed interval [0,durationSeconds]. Original
+/// Lower supports an unclocked playback domain [0,durationSeconds]; LowerWindow accepts any finite signed closed
+/// source-time window and retains an optional clock declaration without applying it. Original
 /// negative/outside-window knots still influence sampling. Native next-knot selection and repeated-knot jumps
 /// are preserved; adjacent Float32 boundary pairs have LINEAR bridges with no representable interior time.
 /// Outside the returned window the destination must hold its endpoints; original unbounded extrapolation is
@@ -63,27 +64,76 @@ public static class SceneMatrixComponentConversion
         if (!float.IsFinite(durationSeconds) || durationSeconds < 0)
             throw new ArgumentOutOfRangeException(nameof(durationSeconds));
         if (track.Clock is not null) throw new NotSupportedException("Matrix component conversion requires an unclocked source track.");
+        var result = ConvertWindow(track, 0, durationSeconds, false, cancellationToken);
+        return (result.Times, result.Values, result.Interpolation, result.SegmentInterpolations);
+    }
+
+    /// <summary>Converts a finite signed source-time window and reports the admitted polynomial-storage error.</summary>
+    /// <param name="track">Immutable finite affine source keys; its optional clock is retained and never executed here.</param>
+    /// <param name="startSeconds">The finite inclusive source-time start, including negative values.</param>
+    /// <param name="stopSeconds">The finite inclusive source-time stop, at least the start.</param>
+    /// <param name="cancellationToken">Cancels validation, boundary construction, certification and publication.</param>
+    /// <returns>The same row-major scalar key layouts and optional segment overrides as Lower, followed by the actual
+    /// maximum normalized component-storage bound, maximum absolute component-storage bound, and
+    /// max(1, absolute lowered key-value components). Magnitude excludes all tangent fields and is a fixed reference
+    /// for a separately declared aggregate clock-error domain; the original per-component/span admission still applies.</returns>
+    /// <remarks>The sampler receives source time directly, including terminal extrapolation and native repeated-knot
+    /// selection. No clip or track clock is executed. The per-component normalized bound uses each original analytic
+    /// source-control envelope, exactly as Lower. The absolute bound can be divided by Magnitude to charge this prior
+    /// conversion in a distinct fixed global clock domain. Float32-adjacent bridges have no representable interior time;
+    /// STEP and singleton output has zero added polynomial-storage error. No TRS decomposition or new source convention
+    /// is introduced. Document and destination time validation are separate from this numeric source-window operation.</remarks>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The window is nonfinite or reversed.</exception>
+    /// <exception cref="InvalidDataException">The source matrix curve is malformed.</exception>
+    /// <exception cref="NotSupportedException">An extent, sampled component, derivative or polynomial-storage proof is unrepresentable.</exception>
+    /// <exception cref="OperationCanceledException">Conversion was canceled; no partial curve is returned.</exception>
+    public static (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]? SegmentInterpolations,
+        double MaximumNormalizedComponentError, double MaximumAbsoluteComponentError, double Magnitude)
+        LowerWindow(SceneMatrixTrack track, float startSeconds, float stopSeconds, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(track);
+        if (!float.IsFinite(startSeconds)) throw new ArgumentOutOfRangeException(nameof(startSeconds));
+        if (!float.IsFinite(stopSeconds) || stopSeconds < startSeconds) throw new ArgumentOutOfRangeException(nameof(stopSeconds));
+        return ConvertWindow(track, startSeconds, stopSeconds, true, cancellationToken);
+    }
+
+    /// <summary>Shares source-window boundary handling, coefficient generation and the existing admission gate.</summary>
+    private static (float[] Times, float[] Values, SceneInterpolation Interpolation, SceneInterpolation[]? SegmentInterpolations,
+        double MaximumNormalizedComponentError, double MaximumAbsoluteComponentError, double Magnitude)
+        ConvertWindow(SceneMatrixTrack track, float startSeconds, float stopSeconds, bool allowSignedSourceTimes,
+        CancellationToken cancellationToken)
+    {
         CheckBudget(track.Times.Count, 1);
-        var sampler = new SceneMatrixCurve(track, cancellationToken);
-        var step = track.Matrices.Count == 1 || durationSeconds == 0 ||
+        // SceneMatrixCurve's internal context flag admits signed source knots. Sample itself never maps clocks.
+        var sampler = new SceneMatrixCurve(track, allowSignedSourceTimes, cancellationToken);
+        var step = track.Matrices.Count == 1 || startSeconds == stopSeconds ||
             track.Interpolation is SceneMatrixInterpolation.PreviousKey or SceneMatrixInterpolation.NextKey;
         var interpolation = step ? SceneInterpolation.Step : track.Interpolation == SceneMatrixInterpolation.QuadraticGranny2
             ? SceneInterpolation.CubicSpline : SceneInterpolation.Linear;
-        var times = Times(track, durationSeconds, !step, cancellationToken);
-        if (track.Matrices.Count == 1 || durationSeconds == 0) times = [0];
+        var times = Times(track, startSeconds, stopSeconds, !step, cancellationToken);
+        if (track.Matrices.Count == 1 || startSeconds == stopSeconds) times = [startSeconds];
         CheckBudget(track.Times.Count, times.Length);
         var stride = interpolation == SceneInterpolation.CubicSpline ? 48 : 16;
         var values = new float[checked(times.Length * stride)];
         var valueOffset = stride == 48 ? 16 : 0;
+        var magnitude = 1d;
         for (var key = 0; key < times.Length; key++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var matrix = Sample(sampler, times[key]);
             for (var component = 0; component < 16; component++)
-                values[key * stride + valueOffset + component] = Component(matrix, component);
+            {
+                var value = Component(matrix, component);
+                values[key * stride + valueOffset + component] = value;
+                magnitude = Math.Max(magnitude, Math.Abs((double)value));
+            }
         }
         SceneInterpolation[]? segments = stride == 48 ? new SceneInterpolation[times.Length - 1] : null;
         var hasOverrides = false;
+        var normalizedError = 0d;
+        var absoluteError = 0d;
         Span<Bounds> reference = stackalloc Bounds[4];
         Span<Bounds> represented = stackalloc Bounds[4];
         for (var key = 0; !step && key < times.Length - 1; key++)
@@ -121,22 +171,24 @@ public static class SceneMatrixComponentConversion
                     represented[1] = (first * Bounds.Exact(2) + last) / Bounds.Exact(3);
                     represented[2] = (first + last * Bounds.Exact(2)) / Bounds.Exact(3);
                 }
-                Certify(reference, represented);
+                var certificate = Certify(reference, represented);
+                normalizedError = Math.Max(normalizedError, certificate.NormalizedError);
+                absoluteError = Math.Max(absoluteError, certificate.AbsoluteError);
             }
         }
         cancellationToken.ThrowIfCancellationRequested();
-        return (times, values, interpolation, hasOverrides ? segments : null);
+        return (times, values, interpolation, hasOverrides ? segments : null, normalizedError, absoluteError, magnitude);
     }
 
     /// <summary>Retains window boundaries and each distinct source boundary with an explicit predecessor for continuous policies.</summary>
-    private static float[] Times(SceneMatrixTrack track, float duration, bool continuous, CancellationToken token)
+    private static float[] Times(SceneMatrixTrack track, float start, float stop, bool continuous, CancellationToken token)
     {
-        var times = new SortedSet<float> { 0, duration };
-        if (continuous && duration > 0) times.Add(MathF.BitDecrement(duration));
+        var times = new SortedSet<float> { start, stop };
+        if (continuous && stop > start) times.Add(MathF.BitDecrement(stop));
         foreach (var time in track.Times)
         {
             token.ThrowIfCancellationRequested();
-            if (time > 0 && time < duration)
+            if (time > start && time < stop)
             {
                 times.Add(time);
                 if (continuous) times.Add(MathF.BitDecrement(time));
@@ -180,7 +232,7 @@ public static class SceneMatrixComponentConversion
     }
 
     /// <summary>Uses the Bernstein convex-hull property to bound the whole represented polynomial span.</summary>
-    private static void Certify(ReadOnlySpan<Bounds> source, ReadOnlySpan<Bounds> represented)
+    private static (double NormalizedError, double AbsoluteError) Certify(ReadOnlySpan<Bounds> source, ReadOnlySpan<Bounds> represented)
     {
         var scale = 1d;
         var error = 0d;
@@ -192,6 +244,9 @@ public static class SceneMatrixComponentConversion
         if (!double.IsFinite(scale) || !double.IsFinite(error) ||
             error > Math.BitDecrement(MaximumNormalizedComponentError * scale))
             throw new NotSupportedException("Matrix polynomial storage cannot certify the normalized 1e-6 component bound.");
+        // The accepted fixed gate is an independent upper bound if the final quotient rounds one ulp above it.
+        var normalized = error == 0 ? 0 : Math.Min(MaximumNormalizedComponentError, Math.BitIncrement(error / scale));
+        return (normalized, error);
     }
 
     /// <summary>Reads a complete row-major matrix component without losing affine column identity.</summary>

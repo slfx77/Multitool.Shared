@@ -31,17 +31,19 @@ public sealed class SceneClockCurveBounds
     /// <param name="interpolation">STEP, LINEAR or CUBICSPLINE.</param>
     /// <param name="sphericalRotation">Use shortest-path spherical LINEAR evaluation; false retains component LINEAR curves.</param>
     /// <param name="angularRotation">Bound normalized quaternion orientation instead of ordinary components.</param>
+    /// <param name="segmentInterpolations">Optional LINEAR/CUBICSPLINE interval overrides sharing the cubic payload.</param>
     /// <param name="token">Cancels admission.</param>
     /// <exception cref="ArgumentException">A rotation does not have four components.</exception>
     /// <exception cref="NotSupportedException">The lowered interpolation or payload dimensions are invalid.</exception>
     /// <exception cref="OperationCanceledException">Admission is canceled.</exception>
     public SceneClockCurveBounds(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
-        SceneInterpolation interpolation, bool sphericalRotation, bool angularRotation, CancellationToken token)
+        SceneInterpolation interpolation, bool sphericalRotation, bool angularRotation, CancellationToken token,
+        IReadOnlyList<SceneInterpolation>? segmentInterpolations = null)
     {
         token.ThrowIfCancellationRequested();
         if ((sphericalRotation || angularRotation) && width != 4)
             throw new ArgumentException("A rotation requires four components.", nameof(width));
-        _curve = new(times, values, width, interpolation, sphericalRotation);
+        _curve = new(times, values, width, interpolation, sphericalRotation, segmentInterpolations);
         _rotation = angularRotation;
         _sphericalRotation = sphericalRotation;
     }
@@ -82,7 +84,7 @@ public sealed class SceneClockCurveBounds
             var high = Math.Min(maximum, _curve.Time(key + 1));
             if (!(high > low)) continue;
             var duration = Interval.Exact(_curve.Time(key + 1)) - Interval.Exact(_curve.Time(key));
-            if (_rotation && _sphericalRotation && _curve.Interpolation == SceneInterpolation.Linear)
+            if (_rotation && _sphericalRotation && _curve.SegmentInterpolation(key) == SceneInterpolation.Linear)
             {
                 angularSpeed = Math.Max(angularSpeed, LinearRotationSpeed(key, duration));
                 continue;
@@ -179,7 +181,7 @@ public sealed class SceneClockCurveBounds
     {
         destination[0] = Interval.Exact(_curve.Component(key, component));
         destination[3] = Interval.Exact(_curve.Component(key + 1, component));
-        if (_curve.Interpolation == SceneInterpolation.CubicSpline)
+        if (_curve.SegmentInterpolation(key) == SceneInterpolation.CubicSpline)
         {
             destination[1] = destination[0] + Interval.Exact(_curve.TangentComponent(key, component, true)) * duration / Interval.Exact(3);
             destination[2] = destination[3] - Interval.Exact(_curve.TangentComponent(key + 1, component, false)) * duration / Interval.Exact(3);

@@ -18,6 +18,16 @@ internal static class BlendAnimationClockCurves
     /// <summary>Identifies an effective controller on this independent channel.</summary>
     internal static bool HasClock(BlendAnimationCurve curve) => curve.ClipClock is not null || curve.TrackClock is not null;
 
+    /// <summary>Converts the original independent source channel before applying its composed clocks.</summary>
+    internal static (float[] Times, float[] Values, SceneInterpolation Interpolation, double KeyErrorUlp,
+        double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations)
+        Lower(BlendAnimationCurve curve, CancellationToken token)
+    {
+        if (curve.MatrixTrack is not null) return BlendAnimationMatrixClockCurves.Lower(curve, token);
+        var source = BlendAnimationCurves.LowerSource(curve, token);
+        return Lower(curve, source.Times, source.Values, source.Interpolation, token);
+    }
+
     /// <summary>Retimes converted source components, retaining raw quaternion amplitudes and complete source metadata.</summary>
     /// <param name="curve">The unchanged source declaration and explicit closed output window.</param>
     /// <param name="times">Converted source times, including signed domains.</param>
@@ -27,20 +37,36 @@ internal static class BlendAnimationClockCurves
     /// <returns>Private retimed arrays and independently scoped key-time and channel-error evidence.</returns>
     /// <exception cref="NotSupportedException">A matrix policy, aggregate precision or bounded native payload cannot be admitted.</exception>
     internal static (float[] Times, float[] Values, SceneInterpolation Interpolation, double KeyErrorUlp,
-        double ValueError, SceneClockPrecision Precision) Lower(BlendAnimationCurve curve,
+        double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations) Lower(BlendAnimationCurve curve,
         IReadOnlyList<float> times, IReadOnlyList<float> values, SceneInterpolation interpolation, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (curve.MatrixTrack is not null)
-            throw new NotSupportedException("Matrix controller clocks require piecewise native retiming.");
         var precision = BlendAnimationClockPrecision.Create(curve, times, values, interpolation, token);
+        return Retime(curve, times, values, interpolation, null, precision, token);
+    }
+
+    /// <summary>Applies shared retiming and the same native payload allowance to ordinary and mixed matrix channels.</summary>
+    internal static (float[] Times, float[] Values, SceneInterpolation Interpolation, double KeyErrorUlp,
+        double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations)
+        Retime(BlendAnimationCurve curve, IReadOnlyList<float> times, IReadOnlyList<float> values,
+        SceneInterpolation interpolation, IReadOnlyList<SceneInterpolation>? segments,
+        SceneClockPrecision precision, CancellationToken token)
+    {
         var perKey = sizeof(float) * (1L + curve.Width * (interpolation == SceneInterpolation.CubicSpline ? 3L : 1L)) +
-            curve.Width * 80L;
+            curve.Width * 80L + (curve.MatrixTrack is null ? 0 : sizeof(int));
         var keyLimit = (int)Math.Min(1_048_576, 128L * 1024 * 1024 / perKey);
+        if (curve.MatrixTrack is not null)
+        {
+            var mixed = SceneClockConversion.RetimeSegments(times, values, curve.Width, interpolation, segments,
+                sphericalRotation: false, angularRotation: false, requireUnitRotationKeys: false,
+                curve.ClipClock, curve.TrackClock, (curve.PlaybackDurationSeconds, false, true), precision, token,
+                maximumKeys: keyLimit);
+            return (mixed.Times, mixed.Values, mixed.Interpolation, mixed.ErrorUlp, mixed.ValueError, precision, mixed.SegmentInterpolations);
+        }
         var lowered = SceneClockConversion.RetimeKeys(times, values, curve.Width, interpolation,
             sphericalRotation: false, angularRotation: curve.Property == "Rotation", requireUnitRotationKeys: false,
             curve.ClipClock, curve.TrackClock, (curve.PlaybackDurationSeconds, false, true), precision, token,
             maximumKeys: keyLimit);
-        return (lowered.Times, lowered.Values, lowered.Interpolation, lowered.ErrorUlp, lowered.ValueError, precision);
+        return (lowered.Times, lowered.Values, lowered.Interpolation, lowered.ErrorUlp, lowered.ValueError, precision, null);
     }
 }

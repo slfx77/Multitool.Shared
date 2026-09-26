@@ -899,8 +899,7 @@ internal static class BlendAdmission
     /// <summary>Reports retiming and prior conversion together while retaining independent output-key placement evidence.</summary>
     private static void AddClockRows(List<ModelFidelityRow> rows, SceneElementRef target, BlendAnimationCurve curve, CancellationToken token)
     {
-        var source = BlendAnimationCurves.LowerSource(curve, token);
-        var output = BlendAnimationClockCurves.Lower(curve, source.Times, source.Values, source.Interpolation, token);
+        var output = BlendAnimationClockCurves.Lower(curve, token);
         var combined = output.Precision.Combined(output.ValueError);
         var feature = F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/{curve.ComponentOffset}/clock-retiming");
         rows.Add(Row(target, feature, combined > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,

@@ -43,6 +43,55 @@ public static class SceneClockConversion
         (double Seconds, bool Repeats, bool Commensurate) window, SceneClockPrecision precision, CancellationToken token,
         int maximumKeys = MaximumKeys, long maximumNumericBytes = MaximumNumericBytes)
     {
+        var result = RetimeCore(times, values, width, interpolation, null, false, sphericalRotation, angularRotation,
+            requireUnitRotationKeys, clipClock, trackClock, window, precision, token, maximumKeys, maximumNumericBytes);
+        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, result.ValueError);
+    }
+
+    /// <summary>Retimes cubic payloads with independent LINEAR interval overrides and retains destination bridge policies.</summary>
+    /// <param name="times">Strictly increasing signed source times.</param>
+    /// <param name="values">Key-major values or cubic in/value/out tuples; overrides never change this layout.</param>
+    /// <param name="width">The component width, including sixteen for raw matrices.</param>
+    /// <param name="interpolation">Uniform payload layout and default interpolation.</param>
+    /// <param name="segmentInterpolations">Optional Times.Count-1 LINEAR/CUBICSPLINE policies for a cubic layout.</param>
+    /// <param name="sphericalRotation">Use spherical evaluation on LINEAR rotation intervals.</param>
+    /// <param name="angularRotation">Measure quaternion angular rather than ordinary component error.</param>
+    /// <param name="requireUnitRotationKeys">Require inserted cubic quaternion knots to be unit length.</param>
+    /// <param name="clipClock">The outer clock, or identity.</param>
+    /// <param name="trackClock">The inner clock, or identity.</param>
+    /// <param name="window">The finite output interval and repeat declaration.</param>
+    /// <param name="precision">The remaining channel error policy.</param>
+    /// <param name="token">Cancels validation, partitioning, emission and policy publication.</param>
+    /// <param name="maximumKeys">Bound on clock pieces and generated keys.</param>
+    /// <param name="maximumNumericBytes">Numeric collector and output allowance, including policy arrays.</param>
+    /// <returns>Retimed numeric buffers and an optional policy per output interval. Adjacent Float32 bridges
+    /// are LINEAR, with no representable interior instant. A singleton cubic hold is returned as STEP.</returns>
+    /// <exception cref="NotSupportedException">A mixed STEP policy, clock bound or destination domain cannot be represented.</exception>
+    /// <exception cref="ArgumentException">The policy list or numeric input is malformed.</exception>
+    /// <exception cref="OperationCanceledException">The caller canceled before publication.</exception>
+    public static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
+        SceneInterpolation[]? SegmentInterpolations) RetimeSegments(
+        IReadOnlyList<float> times, IReadOnlyList<float> values, int width, SceneInterpolation interpolation,
+        IReadOnlyList<SceneInterpolation>? segmentInterpolations,
+        bool sphericalRotation, bool angularRotation, bool requireUnitRotationKeys,
+        SceneAnimationClock? clipClock, SceneAnimationClock? trackClock,
+        (double Seconds, bool Repeats, bool Commensurate) window, SceneClockPrecision precision, CancellationToken token,
+        int maximumKeys = MaximumKeys, long maximumNumericBytes = MaximumNumericBytes) =>
+        RetimeCore(times, values, width, interpolation, segmentInterpolations, true, sphericalRotation, angularRotation,
+            requireUnitRotationKeys, clipClock, trackClock, window, precision, token, maximumKeys, maximumNumericBytes);
+
+    /// <summary>Shares exact clock traversal and emission between ordinary channels and explicitly tracked interval policies.</summary>
+    /// <remarks>Policy tracking is opt-in so legacy uniform destinations retain their original keys, tangents and admission.
+    /// Input buffers are borrowed without mutation; all returned numeric and policy arrays are privately owned.</remarks>
+    private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
+        SceneInterpolation[]? SegmentInterpolations) RetimeCore(
+        IReadOnlyList<float> times, IReadOnlyList<float> values, int width, SceneInterpolation interpolation,
+        IReadOnlyList<SceneInterpolation>? segmentInterpolations, bool trackSegmentPolicies,
+        bool sphericalRotation, bool angularRotation, bool requireUnitRotationKeys,
+        SceneAnimationClock? clipClock, SceneAnimationClock? trackClock,
+        (double Seconds, bool Repeats, bool Commensurate) window, SceneClockPrecision precision, CancellationToken token,
+        int maximumKeys, long maximumNumericBytes)
+    {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(times);
         ArgumentNullException.ThrowIfNull(values);
@@ -63,8 +112,9 @@ public static class SceneClockConversion
         // The collector owns double values/tangents until the Float32 result has been copied. Include
         // both representations, spare numeric List capacity, and a temporary value/tangent set.
         // The fixed 48 bytes cover the collectors' initial four-element time capacities.
-        var bytesPerKey = checked(28L + (long)width * parts * (sizeof(double) + sizeof(float)));
-        var scratchBytes = checked(48L + (long)width * parts * sizeof(double));
+        var policyBytes = trackSegmentPolicies && interpolation == SceneInterpolation.CubicSpline ? 12 : 0;
+        var bytesPerKey = checked(28L + (long)width * parts * (sizeof(double) + sizeof(float)) + policyBytes);
+        var scratchBytes = checked(48L + (long)width * parts * sizeof(double) + (policyBytes == 0 ? 0 : 16));
         var byteKeyLimit = maximumNumericBytes <= scratchBytes ? 0 : (maximumNumericBytes - scratchBytes) / bytesPerKey;
         var arrayKeyLimit = int.MaxValue / (long)width / parts;
         maximumKeys = (int)Math.Min(maximumKeys, Math.Min(byteKeyLimit, arrayKeyLimit));
@@ -73,8 +123,8 @@ public static class SceneClockConversion
         ValidateSource(times, values, width, parts, token);
         if (!precision.Admits(0))
             throw new NotSupportedException("The preceding source-curve conversion exceeds the channel-value allowance before clock lowering.");
-        var curve = new SceneLoweredCurve(times, values, width, interpolation, sphericalRotation);
-        var bounds = new SceneClockCurveBounds(times, values, width, interpolation, sphericalRotation, angularRotation, token);
+        var curve = new SceneLoweredCurve(times, values, width, interpolation, sphericalRotation, segmentInterpolations);
+        var bounds = new SceneClockCurveBounds(times, values, width, interpolation, sphericalRotation, angularRotation, token, segmentInterpolations);
         double valueError = 0;
         var pieces = interpolation == SceneInterpolation.Step
             ? SceneClockMap.EnumerateStep(clipClock, trackClock, window.Seconds, curve, maximumKeys, token)
@@ -85,7 +135,7 @@ public static class SceneClockConversion
                     if (!precision.Admits(error)) return false;
                     valueError = Math.Max(valueError, error);
                     return true;
-                });
+                }, sampleFinalClock: trackSegmentPolicies);
         // A held piece contributes its two end keys; any other piece may also carry every authored key.
         // The final exact composed-clock value can add one more key when the window ends at a wrap.
         long needed = pieces.Count == 0 ? 0 : 1;
@@ -101,10 +151,10 @@ public static class SceneClockConversion
         var outputEnd = (float)window.Seconds;
         var clipEnd = clipClock?.Map(outputEnd) ?? outputEnd;
         var sourceEnd = trackClock?.Map(clipEnd) ?? clipEnd;
-        var result = Emit(curve, pieces, window.Repeats, requireUnitRotationKeys, sourceEnd, token);
+        var result = Emit(curve, pieces, window.Repeats, requireUnitRotationKeys, sourceEnd, trackSegmentPolicies, token);
         if (!double.IsFinite(result.ErrorUlp) || result.ErrorUlp > MaximumKeyTimeErrorUlp)
             throw new NotSupportedException("The output clock keys exceed the independent two-ULP time-placement bound.");
-        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, valueError);
+        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, valueError, result.SegmentInterpolations);
     }
 
     /// <summary>Emits output keys for every piece, joining pieces and applying the wrap and collision rules.</summary>
@@ -112,13 +162,14 @@ public static class SceneClockConversion
     /// for LINEAR and CUBICSPLINE, a key at its end. STEP pieces need no end key because the next piece's start key
     /// takes over at that instant. Values are one-sided in the direction time runs, so a STEP span played backwards
     /// holds the key before each authored key, and CUBICSPLINE tangents are the slope times the source derivative.</remarks>
-    private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation) Emit(SceneLoweredCurve curve,
-        List<SceneClockPiece> pieces, bool repeats, bool rotation, float sourceEnd, CancellationToken token)
+    private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation,
+        SceneInterpolation[]? SegmentInterpolations) Emit(SceneLoweredCurve curve,
+        List<SceneClockPiece> pieces, bool repeats, bool rotation, float sourceEnd, bool trackSegmentPolicies, CancellationToken token)
     {
         var width = curve.Width;
         var step = curve.Interpolation == SceneInterpolation.Step;
         var cubic = curve.Interpolation == SceneInterpolation.CubicSpline;
-        var keys = new SceneClockKeyList(width, cubic);
+        var keys = new SceneClockKeyList(width, cubic, trackSegmentPolicies);
         foreach (var piece in pieces)
         {
             token.ThrowIfCancellationRequested();
@@ -128,14 +179,15 @@ public static class SceneClockConversion
             if (hold || !(piece.OutputStop > piece.OutputStart))
             {
                 var held = Value(curve, piece.SourceStart, false);
-                keys.Push(piece.OutputStart, held, null, null, true);
-                if (!step && piece.OutputStop > piece.OutputStart) keys.Push(piece.OutputStop, (double[])held.Clone(), null, null, true);
+                keys.Push(piece.OutputStart, held, null, null, true, SceneInterpolation.Linear);
+                if (!step && piece.OutputStop > piece.OutputStart) keys.Push(piece.OutputStop, (double[])held.Clone(), null, null, true, SceneInterpolation.Linear);
                 continue;
             }
             var slope = piece.Slope;
             var rising = slope > 0;
             keys.Push(piece.OutputStart, Value(curve, piece.SourceStart, !rising), null,
-                cubic ? Scaled(curve, piece.SourceStart, !rising, slope) : null, true);
+                cubic ? Scaled(curve, piece.SourceStart, !rising, slope) : null, true,
+                curve.InterpolationAt(piece.SourceStart, !rising));
             var low = Math.Min(piece.SourceStart, piece.SourceStop);
             var high = Math.Max(piece.SourceStart, piece.SourceStop);
             var first = curve.UpperBound(low);
@@ -161,11 +213,12 @@ public static class SceneClockConversion
                         outgoing[component] *= slope;
                     }
                 }
-                keys.Push(piece.OutputStart + (curve.Time(key) - piece.SourceStart) / slope, value, incoming, outgoing, false);
+                keys.Push(piece.OutputStart + (curve.Time(key) - piece.SourceStart) / slope, value, incoming, outgoing, false,
+                    curve.InterpolationAt(curve.Time(key), !rising));
             }
             if (!step)
                 keys.Push(piece.OutputStop, Value(curve, piece.SourceStop, rising),
-                    cubic ? Scaled(curve, piece.SourceStop, rising, slope) : null, null, true);
+                    cubic ? Scaled(curve, piece.SourceStop, rising, slope) : null, null, true, SceneInterpolation.Linear);
         }
         if (pieces.Count != 0)
         {
@@ -173,16 +226,17 @@ public static class SceneClockConversion
             // holding, so the final value must come from the actual composed clocks at emitted output time.
             // Push preserves the preceding limit within the existing key-time bound when values differ.
             var final = pieces[^1];
-            keys.Push(final.OutputStop, Value(curve, sourceEnd, false), null, null, true);
+            keys.Push(final.OutputStop, Value(curve, sourceEnd, false), null, null, true, SceneInterpolation.Linear);
         }
         if (!repeats) keys.TrimHolds(token);
         var arrays = keys.ToArrays(rotation, UnitTolerance, token);
-        if (!cubic || arrays.Times.Length != 1) return (arrays.Times, arrays.Values, arrays.ErrorUlp, curve.Interpolation);
+        if (!cubic || arrays.Times.Length != 1)
+            return (arrays.Times, arrays.Values, arrays.ErrorUlp, curve.Interpolation, keys.SegmentInterpolations(token));
         // One key is a hold. A portable cubic track requires two keys to describe a segment, and a hold has no
         // tangents to keep, so the value is written as a STEP key.
         var single = new float[width];
         Array.Copy(arrays.Values, width, single, 0, width);
-        return (arrays.Times, single, arrays.ErrorUlp, SceneInterpolation.Step);
+        return (arrays.Times, single, arrays.ErrorUlp, SceneInterpolation.Step, null);
     }
 
     /// <summary>Evaluates a one-sided value into a new buffer.</summary>

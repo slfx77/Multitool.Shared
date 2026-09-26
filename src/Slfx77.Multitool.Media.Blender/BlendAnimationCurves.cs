@@ -17,10 +17,12 @@ internal static class BlendAnimationCurves
         Lower(BlendAnimationCurve curve, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        var source = LowerSource(curve, token);
-        if (!BlendAnimationClockCurves.HasClock(curve) || curve.State != SceneAnimationChannelState.Keyed) return source;
-        var retimed = BlendAnimationClockCurves.Lower(curve, source.Times, source.Values, source.Interpolation, token);
-        return (retimed.Times, retimed.Values, retimed.Interpolation, null);
+        if (BlendAnimationClockCurves.HasClock(curve) && curve.State == SceneAnimationChannelState.Keyed)
+        {
+            var retimed = BlendAnimationClockCurves.Lower(curve, token);
+            return (retimed.Times, retimed.Values, retimed.Interpolation, retimed.SegmentInterpolations);
+        }
+        return LowerSource(curve, token);
     }
 
     /// <summary>Converts interpolation in the original signed source-time domain before any clock retiming.</summary>

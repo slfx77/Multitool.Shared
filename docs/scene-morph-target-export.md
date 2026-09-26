@@ -1,14 +1,21 @@
 # Independent morph-target GLB export
 
-Runtime **b680901**, September 26, 2026. This advances SA5 through the existing
-executable GLB writer; it does not complete animation export or renderer adoption.
+Numeric spline runtime **02be711**, current checkpoint **0d3a9a5**, September 26,
+2026. This advances SA5 through the existing executable GLB writer; it does not
+complete animation export or renderer adoption.
 
 ## Implemented
 
 `ModelGltfMorphTargetChannels` lowers scalar controllers independently, then
 `ModelGltfMorphPacking` emits one complete weights sampler per exact node. It
 supports Constant, STEP, LINEAR, CUBICSPLINE, normalized Hermite and named TBC
-curves. Clip and controller clocks use the existing verified clock lowerer.
+curves, plus degree-zero through degree-three numeric B-splines with Float32 or
+compact signed Int16 controls. The generalized analytic numeric spline helper
+handles widths one through four without quaternion normalization; scalar morph
+export uses width one. Degree zero becomes STEP, degree one LINEAR, and degrees
+two and three CUBICSPLINE. Clip and controller clocks use the existing verified
+clock lowerer. Signed spline domains remain intact until clock lowering maps them
+to nonnegative output time.
 Targets can have different knots, endpoint ranges and controller clocks; multiple
 instances of one mesh retain independent node identities and defaults.
 
@@ -22,13 +29,17 @@ structural conflict.
 Union knots preserve one-sided derivatives for continuous linear/cubic mixtures.
 An interval Bezier-control difference bounds packing error continuously, including
 Float32 value/tangent storage. Packing reserves at most `5e-7` absolute weight
-error. Source tangent/clock analysis has its own `5e-7` allowance, retaining the
-existing clock certificate's stated domain and exclusions. This is not a new
-claim of bitwise source-engine or arbitrary consumer sampling identity.
+error. Source tangent or spline conversion and clock analysis share a separate
+`5e-7` absolute weight allowance: the clock subtracts the preceding conversion's
+continuous bound. The spline certificate includes stored values/derivatives and
+rational-knot displacement. Existing clock domains and exclusions remain. This is
+not a new claim of bitwise source-engine or arbitrary consumer sampling identity.
 
 Source-indexed `morphTargetTracks` metadata preserves exact node/target ordinals,
 state, interpolation, fallback/static values, TBC declarations, clocks and track
-policy. Duplicate names and preceding metadata-only clips do not shift source
+policy. Spline metadata retains degree, width, control count, source interval and
+compact encoding/bias/multiplier; exact controls remain in the source and exact
+dump. Duplicate names and preceding metadata-only clips do not shift source
 identity. Source arrays remain unchanged. Direct builder bypasses still reject
 unlowered scalar tracks; the planned writer owns conversion.
 
@@ -40,14 +51,28 @@ retained scalars. Packed numeric payload and conservative union storage are capp
 at 128 MiB across the document, with existing aggregate key limits retained.
 These are accounted working-payload limits, not total process RSS or a GC limit.
 
-Numeric B-splines still require their generalized scalar certificate. Varying STEP
-and continuous targets on one node are explicitly refused because one ordinary
-glTF weights sampler cannot preserve both interpolation policies losslessly.
+Spline knots that collapse in Float32, nonrepresentable degree-zero jump times,
+nonfinite or underflowed derivatives, and excessive continuous precision error
+are refused. Existing key, metadata and preparation limits remain unchanged.
+Varying STEP and continuous targets on one node are explicitly refused because
+one ordinary glTF weights sampler cannot preserve both interpolation policies losslessly.
 Suppressed animated geometry and unsupported Euler/property/Squad collections
 continue to refuse publication rather than dropping channels. Blender's new-track
 lowering and native property updates remain unfinished.
 
 ## Checks and adoption
+
+- `NumericSplineExportBuild02` at **0d3a9a5**: Release Media passes, 101 warnings
+  and zero errors.
+- `NumericSplineExportTests01` at **02be711**: all **494 Models cases pass**.
+  `NumericSplineExportTests02` at **0d3a9a5**: **23 focused new cases pass**,
+  including numeric widths, scalar spline playback, clocks and explicit refusals.
+- AWE adoption **03fb56d / 0d3a9a5**: portable Release passes (46 warnings),
+  **1,567 selected cases pass**, 132 explicit corpus cases excluded. Windows GUI
+  Release passes with zero warnings/errors. Receipts: `NumericSplineAweBuild01`,
+  `NumericSplineAweTests01`, `NumericSplineAweGui01`.
+
+Earlier scalar-target receipts remain valid for their original checkpoints:
 
 - `MorphTargetExportBuild02` at **b680901**: Release Media passes, 101 warnings,
   zero errors and no changed morph/clock-file diagnostics.

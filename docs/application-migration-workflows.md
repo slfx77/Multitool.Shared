@@ -25,17 +25,18 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source:** **b680901** adds independent scalar morph GLB lowering
-and bounded packing on top of the numeric/property/Squad runtime. Shared Media
-Release and **471 Models cases** pass. See [target export](scene-morph-target-export.md)
-for supported curves and outstanding writer/native features.
+**Current Shared source:** numeric B-spline runtime **02be711**, checkpoint
+**0d3a9a5**, extends independent scalar morph GLB lowering. Shared Media Release
+passes; all **494 Models cases** pass at runtime **02be711** and all **23 new cases**
+pass at **0d3a9a5**. See [target export](scene-morph-target-export.md) for supported
+curves, bounded conversion and outstanding writer/native features.
 
-**Current AWE adoption:** **65c071d**, current main **b7f7322**, exact pin **b680901**.
-Portable and Windows GUI Release builds pass; **1,567 selected cases pass**, 132
-explicit corpus cases excluded. Windows GUI compilation has zero warnings/errors;
-no launch occurred. AWE `docs/shared-animation-adoption.md` records checks at the
-actual committed consumer. Bethesda's pin/worktree remain preserved while its
-session is stopped; Foundation remains the sole active project session.
+**Current AWE adoption:** **03fb56d**, exact pin **0d3a9a5**. Portable Release and
+**1,567 selected cases pass**, 132 explicit corpus cases excluded. Windows GUI
+Release passes with zero warnings/errors (`NumericSplineAweGui01`); no launch occurred. AWE
+`docs/shared-animation-adoption.md` records checks at the actual committed consumer.
+Bethesda's pin/worktree remain preserved while its session is stopped; Foundation
+remains the sole active project session.
 
 **Preceding AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
 Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.

@@ -40,7 +40,13 @@ It does not complete SA3–SA5 or native animation adoption.
   Normal mixing averages binary values against visible rest, with an inclusive 0.5
   threshold. This is Shared's normal mixer policy, not engine sequence arbitration.
 - The planned GLB writer now lowers supported individual scalar morph tracks;
-  see [independent target export](scene-morph-target-export.md) for supported curves,
+  numeric spline runtime **02be711** generalizes analytic lowering to widths one
+  through four without quaternion semantics. Scalar morph B-splines of degrees
+  zero through three support Float32 and compact signed Int16 controls, including
+  negative multipliers. Signed source domains survive until clock lowering.
+  Spline conversion and clocks share a continuous `5e-7` absolute weight allowance;
+  packing retains its separate `5e-7` allowance and existing admission limits.
+  See [independent target export](scene-morph-target-export.md) for supported curves,
   bounded packing and remaining refusals. Euler/property and Blender lowering
   remain unfinished. Native rendering refuses property tracks, including mixed clips, until
   material/UV/visibility updates consume these outputs. CPU pose support does not
@@ -48,7 +54,7 @@ It does not complete SA3–SA5 or native animation adoption.
 
 ## Next implementation
 
-Complete numeric B-spline, Euler/property and remaining writer lowering, then
+Complete Euler/property and remaining writer lowering, then
 consume typed property poses in native rendering. Preserve unknown ambient values, independent axis/target keys, source
 clocks and controller declarations. Euler XYZ means positive-radian rotations
 composed as `qZ * qY * qX`.
@@ -57,8 +63,9 @@ Writers need explicit lowering and fidelity evidence, including the maintained
 SharpGLTF cubic animation-pointer path for representable property curves.
 [Gamebryo Squad](scene-gamebryo-squad.md) now has PC Float32 source sampling;
 its export certificate and Xbox 360 sampler remain outstanding. No application
-pin advanced during the initial contract/runtime checks. AWE now adopts `b680901`
-as recorded in [target export](scene-morph-target-export.md); Bethesda is unchanged.
+pin advanced during the initial contract/runtime checks. AWE now adopts `0d3a9a5`
+at **03fb56d**, as recorded in [target export](scene-morph-target-export.md).
+Bethesda is unchanged.
 
 ## Validation
 
@@ -114,3 +121,12 @@ GLB scalar-target checkpoint **b680901** and AWE adoption **65c071d** are record
 in [independent morph export](scene-morph-target-export.md). This supersedes the
 initial scalar-writer refusal; the historical runtime receipts above remain tied
 to their original source and test filters.
+
+Numeric spline runtime **02be711** passes all **494 Models cases** in
+`NumericSplineExportTests01`. At current checkpoint **0d3a9a5**,
+`NumericSplineExportBuild02` passes Release Media with 101 warnings and zero errors;
+`NumericSplineExportTests02` passes **23 focused new cases**. These cover generalized
+numeric widths and serialized scalar spline playback, compact controls, independent
+grids, clocks, metadata and precision refusals. The receipts use the same directory
+above. AWE adoption has its separate consumer checks in the target-export record;
+Blender lowering and native property updates remain incomplete.

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared **b680901** adds independent scalar morph GLB export; Release Media and **471 Models cases** pass. AWE **65c071d** adopts **b680901**, current main **b7f7322**; portable/Windows GUI builds and **1,567 cases** pass, 132 explicit corpus cases excluded. Native property and remaining writer integration remain open. BMT worktree/pin preserved. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared numeric spline runtime **02be711**, checkpoint **0d3a9a5**: Release Media, **494 Models cases** and **23 focused cases** pass. AWE adoption **03fb56d**, main **f37fbf3**, pins **0d3a9a5**; portable/Windows GUI builds and **1,567 cases** pass, 132 explicit corpus cases excluded. Typed writer/native work remains open; BMT worktree/pin preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,30 +22,31 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 26, 2026
 
-- **Current checkpoint / files released:** Shared **b680901** (initial export
-  **3598586**) lowers independent scalar morph targets into one complete GLB
-  weights sampler per exact node. Unequal knots, per-track clocks, constants,
-  STEP/linear/cubic/Hermite/TBC curves and node/mesh/zero rest defaults are retained.
-  Source-indexed metadata preserves original target identities and declarations.
-  Union-knot interpolation has an interval Bezier error certificate; scalar clock
-  expansion is capped before allocation, with aggregate packed-payload accounting.
-- **Executed checks:** `MorphTargetExportBuild02` passes (101 warnings, zero errors)
-  and `MorphTargetExportTests02` passes **471 Models cases**, zero failures/skips.
-  Main AWE adoption **65c071d**, current **b7f7322**, pins **b680901**. Portable
-  Release passes (46 warnings); **1,567 selected consumer cases pass**, 132 explicit
-  corpus cases excluded. Windows GUI Release passes with zero warnings/errors.
-  Receipts: `MorphTargetAweBuild01`, `MorphTargetAweTests01`, `MorphTargetAweGui01`.
-  No changed morph/clock-file diagnostics. All handles are terminal.
-- **Remaining / next:** numeric B-spline and remaining typed writer lowering,
+- **Current checkpoint / files released:** Shared **02be711**, fixture cleanup
+  **0d3a9a5**, adds reusable numeric B-spline lowering for widths one through four
+  and scalar morph GLB conversion for degrees zero through three. Float32/compact
+  controls, signed preclock intervals, independent knots and original metadata
+  survive. Conversion's analytic error bound shares the existing clock allowance;
+  packing and preallocation limits remain intact. Files: `ModelGltfBSpline`, target
+  channels, clock precision/lowering and the new spline/numeric test classes.
+- **Executed checks:** `NumericSplineExportTests01` passes all **494 Models cases**
+  at **02be711**. `NumericSplineExportBuild02` at **0d3a9a5** passes with 101 warnings,
+  zero errors; `NumericSplineExportTests02` passes all **23 new focused cases**.
+  AWE adoption **03fb56d**, main **f37fbf3**, pins **0d3a9a5**. Portable Release
+  passes (46 warnings); **1,567 selected cases pass**, 132 explicit corpus cases
+  excluded. Windows GUI Release passes with zero warnings/errors. Receipts:
+  `NumericSplineAweBuild01`, `NumericSplineAweTests01`, `NumericSplineAweGui01`.
+  Existing restore assets were used. All handles are terminal; no GUI was launched.
+- **Remaining / next:** Euler/property and remaining typed writer integration,
   native property updates, Squad export certification, Xbox 360 sampling and
   actual reader/GUI/corpus fidelity. Mixed varying STEP/continuous target curves
-  and unsupported writer/native paths refuse explicitly. Earlier property/Squad
-  runtime **7b246d3** remains integrated; its prior 1,158 selected checks retain
-  their source scope. See `docs/scene-morph-target-export.md` and WORKING-STATE.
-- **Ownership:** Shared source edits remain in canonical Shared; AWE adoption only
-  advances its exact committed submodule. Bethesda's branch, worktree, pin and
-  pending handoff/license changes remain preserved while its session is stopped.
-  No desktop input, public push, publication, backup or new worktree occurred.
+  and unsupported writer/native paths refuse explicitly. Prior receipts remain
+  tied to their original source. See `docs/scene-morph-target-export.md` and
+  WORKING-STATE for bounds, current adoption and remaining acceptance.
+- **Ownership:** canonical Shared remains the implementation location. AWE's main
+  checkout adopts an exact committed gitlink only. Bethesda's branch, worktree,
+  pin and pending handoff/license changes are preserved while its session is
+  stopped. No desktop input, public push, publication, backup or new worktree.
 
 Older Foundation notices below are historical; the current checkpoint above
 supersedes their pending checks, pin holds and former ownership assignments.

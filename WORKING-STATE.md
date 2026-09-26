@@ -27,28 +27,31 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Current Shared runtime — b680901:** independent scalar morph targets now lower
-through the planned GLB writer into one complete weights sampler per exact node.
-Unequal knots, constant/STEP/linear/cubic/Hermite/TBC curves, independent clocks,
-source metadata and node/mesh/zero defaults are retained. Interval certification,
-preallocation clock limits and aggregate payload accounting bound conversion.
+**Current Shared runtime — 02be711, checkpoint 0d3a9a5:** numeric B-splines now
+lower through the existing scalar morph GLB pipeline. The generalized width-one
+through width-four helper preserves numeric signs and magnitudes; morph export
+supports degrees zero through three and Float32/compact controls. Spline conversion
+and clocks share the existing error allowance, before bounded union-knot packing.
 [Implementation, limits and checks](docs/scene-morph-target-export.md).
-Files: `ModelGltfMorphTargetChannels`, `ModelGltfMorphPacking`, target metadata,
-existing clock/admission/lowering/draw paths and serialized-playback tests.
+Files: `ModelGltfBSpline`, target channels, clock precision/lowering and new
+`ModelMorphTargetBSplineExportTests` / `ModelNumericBSplineTests`.
 
-**Verified:** Shared Release Media passes, **471 Models cases pass**. Main AWE
-adoption **65c071d**, current **b7f7322**, pins **b680901**. Its portable and Windows
-GUI Release builds pass; **1,567 selected consumer cases pass**, 132 explicit
-corpus cases excluded. GUI compilation has zero warnings/errors. No GUI launch
-occurred. All handles are terminal. Peer handoff/license changes remain preserved.
-See AWE `docs/shared-animation-adoption.md` for its exact adoption evidence.
+**Verified:** Shared Release Media passes (101 warnings, zero errors); all **494
+Models cases pass** at runtime **02be711**, followed by all **23 new focused cases**
+at fixture-cleanup checkpoint **0d3a9a5**. Main AWE adoption **03fb56d** pins
+**0d3a9a5**. Its portable Release build and **1,567 selected cases pass**, with 132
+explicit corpus cases excluded. Windows GUI Release also passes with zero
+warnings/errors (`NumericSplineAweGui01`); no application launch occurred. All
+handles are terminal. Peer handoff/license
+changes remain preserved. See AWE `docs/shared-animation-adoption.md` for adoption
+evidence and historical receipts.
 
-**Next implementation:** numeric B-spline export and remaining typed animation
-writers; consume property poses in native rendering with fidelity checks. Mixed
-varying STEP/continuous targets, Euler/property/Squad GLB lowering, new-track
-Blender output, Xbox 360 Squad and consumer/source fidelity remain open. Earlier
-property/Squad runtime **7b246d3**, Euler/morph runtime **23d1617**, and contracts
-**84c6486** remain integrated. Bethesda's worktree/pin and other consumers are unchanged.
+**Next implementation:** Euler/property and remaining typed animation writers;
+consume property poses in native rendering with fidelity checks. Mixed varying
+STEP/continuous targets, Squad GLB certification, new-track Blender output,
+Xbox 360 Squad and consumer/source fidelity remain open. Earlier property/Squad
+runtime **7b246d3**, Euler/morph runtime **23d1617**, and contracts **84c6486** remain
+integrated. Bethesda's worktree/pin and other consumers are unchanged.
 
 **Prior takeover / SA1 and raster checkpoint:** the owner confirmed that Bethesda is
 stopped due to its usage limit and Foundation is the sole active project session.

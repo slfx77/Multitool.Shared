@@ -59,7 +59,7 @@ internal sealed class ModelGltfClockKeyList
         }
         var moved = MathF.BitDecrement(time);
         if (last > 0 && _times[last - 1].Equals(moved) && SameFloat(_values[last - 1], _values[last]) &&
-            IsZero(_outgoing[last - 1]) && IsZero(_incoming[last]))
+            IsZero(_outgoing[last - 1], CancellationToken.None) && IsZero(_incoming[last], CancellationToken.None))
         {
             // A held run occupying one Float32 instant needs only its start key. The redundant end key can
             // move onto that identical start without losing any representable sample or altering the earlier

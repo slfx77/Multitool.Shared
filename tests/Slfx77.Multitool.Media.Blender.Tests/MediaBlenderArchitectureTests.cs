@@ -13,6 +13,15 @@ public sealed class MediaBlenderArchitectureTests
 {
     private static readonly Regex KindLiteral = new(@"^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$", RegexOptions.CultureInvariant);
     private static readonly string[] ApplicationPrefixes = ["bmt", "nmt", "awe", "mt", "shared"];
+    private static readonly Regex ElementTargetKindComparison = new(
+        @"(?:\(\s*[A-Za-z_]\w*\.get\(\s*[""']target[""']\s*\)\s+or\s+\{\s*\}\s*\)|[A-Za-z_]\w*\.get\(\s*[""']target[""']\s*\))\.get\(\s*[""']kind[""']\s*\)\s*(?:==|!=)\s*[""'](?<domain>[A-Za-z]+)[""']",
+        RegexOptions.CultureInvariant);
+    private static readonly Regex[] PythonKindComparisons =
+    [
+        new(@"\[\s*[""']kind[""']\s*\]\s*(==|!=|\sin\s)\s*[""'(\[]", RegexOptions.CultureInvariant),
+        new(@"[""'][^""'\n]*[""']\s*(==|!=)\s*[^\n]*\[\s*[""']kind[""']\s*\]", RegexOptions.CultureInvariant),
+        new(@"\.get\(\s*[""']kind[""']\s*\)\s*(==|!=)", RegexOptions.CultureInvariant)
+    ];
 
     /// <summary>The compiled assembly references only Core, Processing and the framework: no Media, SharpGLTF, ImageSharp or System.Drawing.</summary>
     [Fact]
@@ -120,7 +129,7 @@ public sealed class MediaBlenderArchitectureTests
             .Concat([typeof(ModelDocument).Assembly.Location, typeof(MediaProcessRunner).Assembly.Location])
             .Distinct(StringComparer.OrdinalIgnoreCase).Select(path => (MetadataReference)MetadataReference.CreateFromFile(path)).ToList();
 
-    /// <summary>The importer never compares a manifest "kind" value against a literal (the Python half of D:216 item 3).</summary>
+    /// <summary>The importer does not dispatch on opaque native kinds; explicit element-reference target domains are permitted.</summary>
     [Fact]
     public void ImportScriptNeverDispatchesOnKind()
     {
@@ -129,13 +138,37 @@ public sealed class MediaBlenderArchitectureTests
         Assert.SkipWhen(script is null || !File.Exists(script), "import_model.py is neither in the build output nor in the sources.");
         var text = File.ReadAllText(script!);
         Assert.StartsWith("# SPDX-License-Identifier: 0BSD", text, StringComparison.Ordinal);
-        Assert.DoesNotMatch(@"\[\s*[""']kind[""']\s*\]\s*(==|!=|\sin\s)\s*[""'(\[]", text);
-        Assert.DoesNotMatch(@"[""'][^""'\n]*[""']\s*(==|!=)\s*[^\n]*\[\s*[""']kind[""']\s*\]", text);
-        Assert.DoesNotMatch(@"\.get\(\s*[""']kind[""']\s*\)\s*(==|!=)", text);
+        Assert.False(ContainsPythonNativeKindDispatch(text), "The importer compares an opaque native kind.");
         Assert.DoesNotContain("assert ", text, StringComparison.Ordinal);
         Assert.Contains("(5, 0, 0)", text, StringComparison.Ordinal);
         Assert.Contains("packageVersion", text, StringComparison.Ordinal);
         Assert.DoesNotContain("hasattr(", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>Only an explicit target getter compared with a defined element domain is exempted from the native-kind gate.</summary>
+    /// <param name="snippet">A focused importer expression.</param>
+    /// <param name="forbidden">Whether the expression must be reported as opaque native dispatch.</param>
+    [Theory]
+    [InlineData("(row.get('target') or {}).get('kind') == 'Skin'", false)]
+    [InlineData("row.get('target').get('kind') != 'Node'", false)]
+    [InlineData("(row.get('target') or {}).get('kind') == 'bmt.nif.block'", true)]
+    [InlineData("(row.get('target') or {}).get('kind') == 'NotAnElement'", true)]
+    [InlineData("row.get('kind') == 'Skin'", true)]
+    [InlineData("row['kind'] == 'bmt.nif.block'", true)]
+    [InlineData("'bmt.nif.block' != row['kind']", true)]
+    [InlineData("(row.get('target') or {}).get('kind') == 'Skin' and row.get('kind') == 'bmt.nif.block'", true)]
+    public void PythonKindDetectorDistinguishesExplicitElementTargets(string snippet, bool forbidden) =>
+        Assert.Equal(forbidden, ContainsPythonNativeKindDispatch(snippet));
+
+    /// <summary>Exempts only explicit target-domain comparisons, preserving checks on all remaining native-kind accesses.</summary>
+    /// <param name="text">The importer source or a focused regression snippet.</param>
+    /// <returns>Whether a remaining comparison dispatches on an unqualified or opaque native kind.</returns>
+    private static bool ContainsPythonNativeKindDispatch(string text)
+    {
+        var nativeText = ElementTargetKindComparison.Replace(text, match =>
+            Enum.TryParse<SceneElementKind>(match.Groups["domain"].Value, out var kind) && Enum.IsDefined(kind)
+                ? "element_reference_comparison" : match.Value);
+        return PythonKindComparisons.Any(pattern => pattern.IsMatch(nativeText));
     }
 
     private static bool IsKindLiteral(ExpressionSyntax expression)

@@ -230,7 +230,7 @@ public sealed class BlendNativeAnimationPackageTests
         using var second = await BlendTestPackage.WriteAsync(tree, source, name: "second.zip");
         Assert.Equal(first.Bytes, second.Bytes);
         Assert.Equal(first.Names, second.Names);
-        Assert.All(first.Entries, entry => Assert.Equal(BlenderPackageWriter.EntryTimestamp, entry.LastWriteTime));
+        Assert.All(first.Entries, entry => Assert.Equal(BlenderPackageWriter.EntryTimestamp.DateTime, entry.LastWriteTime.DateTime));
         var manifest = JsonSerializer.Deserialize(first.Read("manifest.json"), BlenderPackageJsonContext.Default.BlenderPackageManifest);
         Assert.NotNull(manifest);
         Assert.Equal(first.Read("manifest.json"), JsonSerializer.SerializeToUtf8Bytes(manifest, BlenderPackageJsonContext.Default.BlenderPackageManifest));

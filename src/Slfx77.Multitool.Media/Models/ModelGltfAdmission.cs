@@ -149,6 +149,20 @@ internal static class ModelGltfAdmission
         {
             token.ThrowIfCancellationRequested();
             var animation = source.Animations[index];
+            if (animation.EulerRotationTracks.Count != 0 || animation.PropertyTracks.Count != 0 || animation.MorphTargetTracks.Count != 0)
+            {
+                const string reason = "Euler rotation, property and per-target morph tracks require explicit GLB lowering; mixed clips cannot be published with only their older channels.";
+                limitations.Add(reason);
+                var target = new SceneElementRef(SceneElementKind.Animation, index);
+                if (animation.EulerRotationTracks.Count != 0)
+                    yield return UnsupportedCurveTracks(target, "animation/euler-rotation-tracks", reason);
+                if (animation.PropertyTracks.Count != 0)
+                    yield return UnsupportedCurveTracks(target, "animation/property-tracks", reason);
+                if (animation.MorphTargetTracks.Count != 0)
+                    yield return UnsupportedCurveTracks(target, "animation/morph-target-tracks", reason);
+                yield return UnsupportedCurveTracks(target, "animation/channels", reason);
+                continue;
+            }
             foreach (var row in ModelGltfAnimationMetadata.Plan(animation, index, coordinates.IsSupported ? coordinates.RequestedFactor : 1, splineBudget, limitations, token)) yield return row;
             var clocked = ModelGltfClockLowering.HasClock(animation, token);
             var declaredChannels = ModelGltfAnimationMetadata.HasChannelMetadata(animation, token) || animation.Clock is not null;
@@ -191,6 +205,14 @@ internal static class ModelGltfAdmission
         yield return new(new(SceneElementKind.Document), "source/opaque-metadata", ModelFidelityOutcome.Dropped,
             "source.opaque-payloads-omitted", "Arbitrary source extras and native payloads remain in the input document and are excluded from GLB. Only admitted typed presentation and bounded root provenance/fidelity metadata are emitted.");
     }
+
+    /// <summary>Names an unsupported typed animation collection without treating it as optional metadata.</summary>
+    /// <param name="target">The original clip identity.</param>
+    /// <param name="feature">The present collection or aggregate channel feature.</param>
+    /// <param name="reason">The explicit publication refusal.</param>
+    /// <returns>A degraded row retained in an unsupported plan.</returns>
+    private static ModelFidelityRow UnsupportedCurveTracks(SceneElementRef target, string feature, string reason) =>
+        new(target, feature, ModelFidelityOutcome.Degraded, "animation.curve-tracks-unsupported", reason);
 
     /// <summary>Finds the last already validated key while observing cancellation between channels.</summary>
     /// <param name="animation">The source clip with strictly ordered key times.</param>

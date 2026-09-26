@@ -15,12 +15,14 @@ internal static class BlenderPackageManifestBuilder
     /// <param name="cancellationToken">Cancellation checked throughout the traversal.</param>
     /// <returns>The complete layout.</returns>
     /// <exception cref="InvalidDataException">The document is structurally invalid, a selected layer or feature target is absent, or a packing decision does not fit its image.</exception>
-    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
+    /// <exception cref="NotSupportedException">A source material still requires reader preparation or a typed
+    /// animation collection has no implemented importer representation.</exception>
     internal static BlenderPackageLayout Build(BlenderPackageRequest request, CancellationToken cancellationToken)
     {
         var document = request.Document;
         SceneValidation.ValidateStructure(document, cancellationToken);
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
+        BlendAdmission.RequireSupportedAnimation(document, cancellationToken);
         ValidateLayerSelection(document, request.Options.Layers, cancellationToken);
 
         var streams = new List<BlenderPackageEntry>();

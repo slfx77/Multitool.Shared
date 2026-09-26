@@ -99,7 +99,7 @@ internal static class ScenePoseChannel
     /// <param name="destination">Exactly one complete component vector in unpublished workspace storage.</param>
     /// <param name="cancellationToken">Cancels between components; the pose evaluator owns atomic publication.</param>
     /// <exception cref="ArithmeticException">A tangent or resulting component cannot be represented as a finite Float32 value.</exception>
-    private static void SampleTbc(IReadOnlyList<float> times, IReadOnlyList<float> values,
+    internal static void SampleTbc(IReadOnlyList<float> times, IReadOnlyList<float> values,
         IReadOnlyList<SceneTbcParameters> parameters, SceneTbcEndpointTangents? endpoints,
         float seconds, Span<float> destination, CancellationToken cancellationToken)
     {

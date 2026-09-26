@@ -54,6 +54,9 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
         typeof(ModelDumpListJsonConverter<SceneAttributeStream>),
         typeof(ModelDumpListJsonConverter<SceneMorphTrack>),
         typeof(ModelDumpListJsonConverter<SceneTransformTrack>),
+        typeof(ModelDumpListJsonConverter<SceneEulerRotationTrack>),
+        typeof(ModelDumpListJsonConverter<ScenePropertyTrack>),
+        typeof(ModelDumpListJsonConverter<SceneMorphTargetTrack>),
         typeof(ModelDumpListJsonConverter<SceneTbcParameters>),
         typeof(ModelDumpListJsonConverter<SceneMatrixTrack>),
         typeof(ModelDumpListJsonConverter<SceneTransformBasis>),
@@ -103,6 +106,11 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(SceneAttributeStream))]
 [JsonSerializable(typeof(SceneMorphTrack))]
 [JsonSerializable(typeof(SceneTransformTrack))]
+[JsonSerializable(typeof(SceneCurve))]
+[JsonSerializable(typeof(SceneEulerRotationTrack))]
+[JsonSerializable(typeof(ScenePropertyTrack))]
+[JsonSerializable(typeof(ScenePropertyTarget))]
+[JsonSerializable(typeof(SceneMorphTargetTrack))]
 [JsonSerializable(typeof(SceneTbcParameters))]
 [JsonSerializable(typeof(SceneTbcEndpointTangents))]
 [JsonSerializable(typeof(SceneBSplineCurve))]
@@ -138,6 +146,9 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(IReadOnlyList<SceneAttributeStream>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneMorphTrack>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneTransformTrack>))]
+[JsonSerializable(typeof(IReadOnlyList<SceneEulerRotationTrack>))]
+[JsonSerializable(typeof(IReadOnlyList<ScenePropertyTrack>))]
+[JsonSerializable(typeof(IReadOnlyList<SceneMorphTargetTrack>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneTbcParameters>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneMatrixTrack>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneTransformBasis>))]

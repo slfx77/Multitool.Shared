@@ -27,10 +27,13 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="InvalidDataException">Any source graph, value or channel domain is invalid, or a morph uses
     /// absolute positions. Absolute forms are rejected before pose allocation even when their weight is zero.</exception>
+    /// <exception cref="NotSupportedException">A clip declares Euler rotation, property or per-target morph tracks
+    /// whose pose integration is not implemented, including a clip that also has supported channels.</exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
     public ScenePoseEvaluator(ModelDocument document, CancellationToken cancellationToken = default)
     {
         SceneValidation.Validate(document, cancellationToken);
+        RequireSupportedAnimation(document, cancellationToken);
         Document = document;
         _parents = new int[document.Nodes.Count];
         Array.Fill(_parents, -1);
@@ -58,6 +61,22 @@ public sealed class ScenePoseEvaluator
             _matrixCurves[clip] = new SceneMatrixCurve[tracks.Count];
             for (var track = 0; track < tracks.Count; track++)
                 _matrixCurves[clip][track] = new SceneMatrixCurve(tracks[track], document.Animations[clip].Clock is not null, cancellationToken);
+        }
+    }
+
+    /// <summary>Rejects declared curve collections before any pose preparation can silently omit their behavior.</summary>
+    /// <param name="document">The structurally valid source, including every retained clip.</param>
+    /// <param name="cancellationToken">Cancels between immutable clip declarations.</param>
+    /// <exception cref="NotSupportedException">A new curve collection is present.</exception>
+    private static void RequireSupportedAnimation(ModelDocument document, CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < document.Animations.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var clip = document.Animations[index];
+            if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
+                throw new NotSupportedException(FormattableString.Invariant(
+                    $"Animation {index} declares Euler rotation, property or per-target morph tracks; pose evaluation and layer mixing for these collections are not implemented."));
         }
     }
 

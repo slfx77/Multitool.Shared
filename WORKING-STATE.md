@@ -4,10 +4,10 @@ Updated September 26, 2026. The completion program remains incomplete. All six m
 original requirement identifiers and TB1–TB6 remain in scope. AWE is the active
 application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoints.
 
-The owner has authorized a separate Bethesda session alongside this foundation
-session. Its scope and checkout are in [the BMT handoff](docs/bethesda-session-handoff.md).
-Both sessions coordinate shared changes through the canonical
-[INTER-SESSION.md](INTER-SESSION.md); neither silently advances the other's pin.
+Bethesda is stopped due to its usage limit; Foundation is the sole active project
+session. Its preserved scope and checkout are in [the BMT handoff](docs/bethesda-session-handoff.md).
+The canonical [INTER-SESSION.md](INTER-SESSION.md) retains coordination history;
+Bethesda's branch, worktree and application pin remain unchanged.
 
 ## Tracked plan
 
@@ -22,10 +22,18 @@ Both sessions coordinate shared changes through the canonical
 Migrate AWE → Neversoft → Bethesda → Oregon Trail. Shared implementation,
 consumer integration and release acceptance remain separate states. Bethesda is
 the rendering reference; AWE is the visual reference for native WinUI controls.
-The parallel Bethesda session is an explicit execution exception; all original
-milestones and acceptance requirements remain active.
+The earlier parallel Bethesda work remains preserved; all original milestones
+and acceptance requirements remain active.
 
 ## Execution status
+
+**Current files — SA3–SA5 slice 1:** `Core/Models/SceneCurve*`, typed Euler/property/
+morph-target tracks, `SceneAnimation*`, composition, dump registration, pose/export
+admission and focused tests. [Implementation and remaining work](docs/scene-curve-tracks.md).
+Curves sample through existing implementations; new track collections retain exact
+source domains but are explicitly refused by current playback/export until their
+integration is implemented. Release checks pending. Main AWE stays at **2c9ec3d**
+with Shared pin **b288b59**; no consumer source or pin changes in this slice.
 
 **Active work — owner-directed takeover:** the owner confirmed that Bethesda is
 stopped due to its usage limit and Foundation is the sole active project session.

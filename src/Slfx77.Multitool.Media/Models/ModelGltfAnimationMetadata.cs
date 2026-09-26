@@ -123,6 +123,9 @@ internal static class ModelGltfAnimationMetadata
         {
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[index];
+            if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
+                throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                    $"Animation {index} declares Euler rotation, property or per-target morph tracks that the scene GLB builder cannot preserve; explicit collection lowering is required."));
             if (clip.Clock is not null || clip.Timing is not null || clip.Events.Count != 0)
                 throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                     $"Animation {index} declares a clock, timing or text events that the direct scene GLB path cannot preserve. Use the model writer's explicit admission report."));

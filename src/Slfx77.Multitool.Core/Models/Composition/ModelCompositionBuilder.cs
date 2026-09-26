@@ -83,7 +83,8 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
                 skin.InverseBindMatrices, skin.SkeletonRootNodeIndex is { } root ? map.NodeOffset + root : null,
                 skin.ExtrasJson) { BindMode = skin.BindMode });
         }
-        foreach (var clip in source.Animations) _animations.Add(ModelCompositionAnimation.Create(clip, map.NodeOffset, token));
+        foreach (var clip in source.Animations)
+            _animations.Add(ModelCompositionAnimation.Create(clip, map.NodeOffset, map.MaterialOffset, token));
         foreach (var layer in source.LayerSets)
         {
             token.ThrowIfCancellationRequested();

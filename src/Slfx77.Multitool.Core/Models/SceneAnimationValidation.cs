@@ -22,7 +22,9 @@ internal static class SceneAnimationValidation
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (animation.MorphTracks.Count == 0 && animation.TransformTracks.Count == 0 && animation.MatrixTracks.Count == 0 &&
-                animation.TransformBases.Count == 0 && animation.Clock is null && animation.Events.Count == 0 &&
+                animation.TransformBases.Count == 0 && animation.EulerRotationTracks.Count == 0 &&
+                animation.PropertyTracks.Count == 0 && animation.MorphTargetTracks.Count == 0 &&
+                animation.Clock is null && animation.Events.Count == 0 &&
                 !(hasFlipbook && animation.DurationSeconds is > 0))
                 Fail("Animation clips require channels, source events, an explicit clock, or timed flipbook content.");
             if (animation.DurationSeconds is { } duration && (!float.IsFinite(duration) || duration < 0))
@@ -56,6 +58,8 @@ internal static class SceneAnimationValidation
                     Fail("Transform channels require explicit authored base components; matrix decomposition is not implicit.");
                 drivenNodes.Add(track.NodeIndex);
             }
+            SceneCurveTrackValidation.Validate(document, animation, targetCounts, morphNodes, components,
+                drivenNodes, cancellationToken);
             var matrixNodes = new HashSet<int>();
             foreach (var track in animation.MatrixTracks)
             {

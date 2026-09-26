@@ -25,7 +25,8 @@ internal static class BlendAdmission
     /// <returns>The plan with its fidelity report and typed recipe.</returns>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="InvalidDataException">The document needs more rows or text than the shared report accepts.</exception>
-    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
+    /// <exception cref="NotSupportedException">A source material still requires reader preparation or a new typed
+    /// animation collection has no implemented Blender conversion.</exception>
     public static BlendWritePlan Plan(ModelDocument document, BlendWriterEnvironment environment,
         ModelConvertOptions options, CancellationToken cancellationToken = default)
     {
@@ -34,6 +35,7 @@ internal static class BlendAdmission
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
+        RequireSupportedAnimation(document, cancellationToken);
 
         var rows = new List<ModelFidelityRow>();
         var metersPerUnit = document.Units?.MetersPerUnit ?? 1;
@@ -72,7 +74,8 @@ internal static class BlendAdmission
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     /// <exception cref="ArgumentException">The environment is not the plan's environment.</exception>
     /// <exception cref="InvalidOperationException">The plan carries a pending row this cut cannot resolve.</exception>
-    /// <exception cref="NotSupportedException">A source material still requires reader preparation.</exception>
+    /// <exception cref="NotSupportedException">A source material still requires reader preparation or a new typed
+    /// animation collection has no implemented Blender conversion.</exception>
     public static ModelFidelityReport Resolve(BlendWritePlan plan, BlendWriterEnvironment environment,
         CancellationToken cancellationToken = default)
     {
@@ -81,9 +84,28 @@ internal static class BlendAdmission
         if (!ReferenceEquals(plan.Environment, environment))
             throw new ArgumentException("The plan was admitted against a different preflight environment.", nameof(environment));
         SceneValidation.RequirePreparedMaterials(plan.Document, cancellationToken);
+        RequireSupportedAnimation(plan.Document, cancellationToken);
         if (plan.Fidelity.PendingCount != 0)
             throw new InvalidOperationException("The Blender plan carries pending rows, which this cut has no resolver for.");
         return plan.Fidelity;
+    }
+
+    /// <summary>Refuses newly introduced curve collections before a package or recipe can silently omit them.</summary>
+    /// <param name="document">The original immutable source whose older animation policy remains unchanged.</param>
+    /// <param name="cancellationToken">Cancels between clip declarations.</param>
+    /// <exception cref="NotSupportedException">Euler, property or per-target morph channels require writer integration.</exception>
+    /// <remarks>This applies to both writer admission and directly requested importer packages. Existing older
+    /// channel collections retain their explicit cut-1a Dropped fidelity rows.</remarks>
+    internal static void RequireSupportedAnimation(ModelDocument document, CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < document.Animations.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var clip = document.Animations[index];
+            if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
+                throw new NotSupportedException(F(
+                    $"Animation {index} declares Euler rotation, property or per-target morph tracks; their Blender animation conversion is not implemented, so the clip cannot be published with these collections omitted."));
+        }
     }
 
     /// <summary>Computes the root scale and the exact source-up-to-+Z rotation.</summary>

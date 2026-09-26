@@ -15,6 +15,9 @@ public sealed class SceneAnimation
     /// <param name="timing">Optional source frame-rate interpretation and its evidence; it does not rescale existing seconds.</param>
     /// <param name="events">Ordered original event times and opaque text; null supplies none. Events are retained, not dispatched.</param>
     /// <param name="sourcePolicy">Optional original weight and accumulation-root declarations, independent of runtime layer weights.</param>
+    /// <param name="eulerRotationTracks">Independent scalar axis curves driving exact-node rotations; null supplies none.</param>
+    /// <param name="propertyTracks">Typed material, layer and visibility curves; null supplies none.</param>
+    /// <param name="morphTargetTracks">Individual morph weights with independent timing; null supplies none.</param>
     /// <remarks>Channel domains, conflicts and numeric values are checked by <see cref="SceneValidation.Validate"/>.
     /// A channel-free clip requires an explicit clock, events, or positive duration with typed flipbook content.
     /// It retains source timing without inventing geometry channels. The presentation workspace validates selected groups.</remarks>
@@ -25,7 +28,10 @@ public sealed class SceneAnimation
         IEnumerable<SceneTransformTrack>? transformTracks = null, IEnumerable<SceneMatrixTrack>? matrixTracks = null,
         float? durationSeconds = null, IEnumerable<SceneTransformBasis>? transformBases = null,
         SceneAnimationClock? clock = null, SceneAnimationTiming? timing = null,
-        IEnumerable<SceneAnimationEvent>? events = null, SceneAnimationSourcePolicy? sourcePolicy = null)
+        IEnumerable<SceneAnimationEvent>? events = null, SceneAnimationSourcePolicy? sourcePolicy = null,
+        IEnumerable<SceneEulerRotationTrack>? eulerRotationTracks = null,
+        IEnumerable<ScenePropertyTrack>? propertyTracks = null,
+        IEnumerable<SceneMorphTargetTrack>? morphTargetTracks = null)
     {
         ArgumentNullException.ThrowIfNull(name);
         Name = name;
@@ -38,6 +44,9 @@ public sealed class SceneAnimation
         Timing = timing;
         Events = SceneCollections.Copy(events ?? []);
         SourcePolicy = sourcePolicy;
+        EulerRotationTracks = SceneCollections.Copy(eulerRotationTracks ?? []);
+        PropertyTracks = SceneCollections.Copy(propertyTracks ?? []);
+        MorphTargetTracks = SceneCollections.Copy(morphTargetTracks ?? []);
         ExtrasJson = SceneCollections.Extras(extrasJson);
     }
 
@@ -51,6 +60,12 @@ public sealed class SceneAnimation
     public IReadOnlyList<SceneMatrixTrack> MatrixTracks { get; }
     /// <summary>Owned constant affine post-transforms, each targeting one node's sampled local components.</summary>
     public IReadOnlyList<SceneTransformBasis> TransformBases { get; }
+    /// <summary>Exact-node rotations with independent scalar axis keys and interpolation.</summary>
+    public IReadOnlyList<SceneEulerRotationTrack> EulerRotationTracks { get; }
+    /// <summary>Typed material, ordered texture-layer and node visibility channels.</summary>
+    public IReadOnlyList<ScenePropertyTrack> PropertyTracks { get; }
+    /// <summary>Individual morph weights; undriven targets retain their authored defaults.</summary>
+    public IReadOnlyList<SceneMorphTargetTrack> MorphTargetTracks { get; }
     /// <summary>An optional authored playback duration, retained separately from the last channel key.</summary>
     public float? DurationSeconds { get; }
     /// <summary>The explicit clip clock, applied once before optional track clocks; null preserves legacy sampling.</summary>

@@ -50,14 +50,14 @@ It does not complete SA3–SA5 or native animation adoption.
   bounded packing and remaining refusals. Admitted source-projected color/alpha,
   emission, specular and source-layer UV transforms now use required GLB pointers; see [material export](scene-material-property-export.md).
   [Euler XYZ export](scene-euler-export.md) now preserves independently keyed axes and
-  windings through bounded quaternion channels. Remaining property targets and Blender lowering remain unfinished. [Native property rendering](native-animated-properties.md) now
+  windings through bounded quaternion channels. Blender lowers material factors, source-layer UV transforms and inherited node visibility as native node-tree and object actions, checked in headless Blender 5.1 against `ScenePoseEvaluator` (`BlendPropertyAnimationIntegrationTests`); Blender Squad lowering remains unfinished. [Native property rendering](native-animated-properties.md) now
   consumes admitted color, alpha, emission, specular, layer UV and visibility poses.
   Ambient, unsupported lighting profiles and unresolved source programs still refuse;
   numeric pose support does not establish complete material or game fidelity.
 
 ## Next implementation
 
-Complete Squad, remaining property and Blender writer integration, then
+Complete Blender Squad lowering, then
 finish remaining native source-material behavior and visual fidelity. Preserve unknown
 ambient values, independent axis/target keys, source clocks and controller declarations. Euler XYZ means positive-radian rotations
 composed as `qZ * qY * qX`.

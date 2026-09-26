@@ -225,6 +225,38 @@ public sealed class BlendPropertyAnimationTests
         Assert.Same(track, document.Animations[1].PropertyTracks[0]);
     }
 
+    /// <summary>
+    ///     An animated specular color on a lit material whose blend the importer draws with the unlit color (SRC_COLOR/ONE:
+    ///     the emission is not the lit color scaled by one factor) refuses at plan time, because no specular response reaches
+    ///     the output. Control: SRC_ALPHA/INV_SRC_ALPHA keeps the lit closure and plans.
+    /// </summary>
+    [Fact]
+    public void SpecularOnABlendThatDropsLightingRefuses()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var sourceColor = BlendTestDocuments.Term(0, 1, SceneBlendInput.SourceColor);
+        var one = BlendTestDocuments.Term(1, 0, SceneBlendInput.Zero);
+        var sourceAlpha = BlendTestDocuments.Term(0, 1, SceneBlendInput.SourceAlpha);
+        var inverseSourceAlpha = BlendTestDocuments.Term(1, -1, SceneBlendInput.SourceAlpha);
+
+        var error = Assert.Throws<NotSupportedException>(() => BlendAdmission.Plan(
+            SpecularDocument(BlendTestDocuments.Pair(sourceColor, one), token), BlendTestDocuments.UnlocatedEnvironment(),
+            BlendTestDocuments.Options(), token));
+        Assert.Contains("lit closure", error.Message, StringComparison.Ordinal);
+        BlendAdmission.Plan(SpecularDocument(BlendTestDocuments.Pair(sourceAlpha, inverseSourceAlpha), token),
+            BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token);
+    }
+
+    /// <summary>A validated one-clip document animating material 0's specular color under the given blend.</summary>
+    private static ModelDocument SpecularDocument(SceneBlendState blend, CancellationToken token)
+    {
+        var track = new ScenePropertyTrack(new(ScenePropertyKind.MaterialSpecularColor, 0),
+            new SceneCurve(3, [0, 1], [.25f, .5f, .75f, .5f, .25f, .125f]));
+        var document = Document([new("specular", [], propertyTracks: [track])], Material(blend: blend));
+        SceneValidation.ValidateStructure(document, token);
+        return document;
+    }
+
     /// <summary>Cancellation precedes property traversal and output creation without changing source declarations.</summary>
     [Fact]
     public async Task CancelledPropertyPackageCreatesNoOutput()
@@ -261,10 +293,11 @@ public sealed class BlendPropertyAnimationTests
 
     /// <summary>Uses one immutable layer twice so occurrence identity cannot be replaced by binding equality.</summary>
     private static SceneMaterial Material(SceneTextureLayerRole role = SceneTextureLayerRole.BaseColor,
-        bool unlit = false, SceneLightingModel lighting = SceneLightingModel.MetallicRoughness)
+        bool unlit = false, SceneLightingModel lighting = SceneLightingModel.MetallicRoughness, SceneBlendState? blend = null)
     {
         var layer = BlendTestScenes.Layer(role);
-        return SceneMaterial.FromSource("same", new SceneMaterialSource(Vector4.One, unlit, lighting, [layer, layer]));
+        return SceneMaterial.FromSource("same", new SceneMaterialSource(Vector4.One, unlit, lighting, [layer, layer]),
+            blend is null ? null : new SceneRenderState(blend: blend));
     }
 
     /// <summary>Creates well-conditioned scalar polynomials with independently meaningful source declarations.</summary>

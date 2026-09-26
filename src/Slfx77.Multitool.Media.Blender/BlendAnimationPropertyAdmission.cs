@@ -20,6 +20,10 @@ internal static class BlendAnimationPropertyAdmission
         if (target.Kind == ScenePropertyKind.MaterialSpecularColor &&
             (material.Unlit || (material.Source?.LightingModel ?? material.LightingModel) == SceneLightingModel.Lambert))
             return "Specular-color animation requires a lit material graph with an implemented specular response.";
+        if (target.Kind == ScenePropertyKind.MaterialSpecularColor && material.RenderState?.Blend is { Enabled: true } blend &&
+            BlendGraphCompiler.Compile(blend) is { Class: not (BlendGraphClass.NonAffine or BlendGraphClass.DestinationAlpha) } recipe &&
+            !BlendAdmission.EmissionKeepsLighting(recipe))
+            return "Specular-color animation requires a blend the importer draws through the lit closure; this blend draws the unlit color, which has no specular response.";
         if (target.LayerIndex >= 0 && material.Layers[target.LayerIndex].Role is
             SceneTextureLayerRole.Parallax or SceneTextureLayerRole.Environment or SceneTextureLayerRole.EnvironmentMask)
             return "This animated texture-layer role has no wired native Blender sampling implementation.";

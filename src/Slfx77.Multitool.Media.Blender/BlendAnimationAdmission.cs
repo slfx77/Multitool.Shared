@@ -51,6 +51,28 @@ internal static class BlendAnimationAdmission
         return driven ? null : "The clip has no implemented driven numeric channels.";
     }
 
+    /// <summary>
+    ///     The importer's one-time inherited-visibility reservation, charged once per package when any emitted clip
+    ///     animates node visibility: an effective-visibility driver of at most two variables on every node (three slots)
+    ///     and two single-variable hide drivers on every primitive instance (four slots), 80 bytes each. Mirrors
+    ///     <c>_animation_owner_reserve</c> in <c>Python/import_model.py</c>, so a package this admission accepts never fails
+    ///     the importer's own 128 MiB check on the same count.
+    /// </summary>
+    /// <param name="document">The validated document supplying nodes and their meshes' primitives.</param>
+    /// <param name="token">Cancels the node traversal.</param>
+    /// <returns>The reserved bytes.</returns>
+    /// <exception cref="OverflowException">The reservation is not representable.</exception>
+    private static long VisibilityDriverBytes(ModelDocument document, CancellationToken token)
+    {
+        long instances = 0;
+        foreach (var node in document.Nodes)
+        {
+            token.ThrowIfCancellationRequested();
+            if (node.MeshIndex is { } mesh) instances = checked(instances + document.Meshes[mesh].Primitives.Count);
+        }
+        return checked(80 * (3L * document.Nodes.Count + 4L * instances));
+    }
+
     /// <summary>Validates all emitted clips within one aggregate numeric budget; typed unsupported clips refuse atomically.</summary>
     /// <param name="document">The structurally validated source.</param>
     /// <param name="token">Cancels before and during numeric conversion scans.</param>
@@ -67,6 +89,7 @@ internal static class BlendAnimationAdmission
         var materialFanouts = document.Animations.Any(static clip => clip.PropertyTracks.Count != 0)
             ? BlendAnimationPropertyAdmission.MaterialFanouts(document, token) : [];
         long restBytes = 0;
+        long visibilityBytes = 0;
         var nativeClipCount = 0;
         var parents = ParentIndices(document, token);
         for (var index = 0; index < document.Animations.Count; index++)
@@ -115,7 +138,9 @@ internal static class BlendAnimationAdmission
                 }
                 else if (owners.Add((curve.Node, morph)))
                     restBytes += (morph ? mesh!.Primitives[0].MorphTargets.Count * (long)fanout : 26) * 80;
-                if (keys > MaximumKeys || bytes + nativeBytes + restBytes * nativeClipCount > MaximumBytes)
+                if (curve.Target is { Kind: ScenePropertyKind.NodeVisibility } && visibilityBytes == 0)
+                    visibilityBytes = VisibilityDriverBytes(document, token);
+                if (keys > MaximumKeys || bytes + nativeBytes + restBytes * nativeClipCount + visibilityBytes > MaximumBytes)
                     throw new NotSupportedException("The aggregate Blender animation payload exceeds its bounded key or byte budget.");
                 BlendAnimationNativeCurve.Validate(curve, times, values, interpolation, segments, token);
                 if (curve.Property == "MorphWeights")

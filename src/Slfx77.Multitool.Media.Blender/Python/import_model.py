@@ -4500,6 +4500,14 @@ def _animation_channel_target(manifest, raw):
                 or _enum(source.get("lightingModel", material.get("lightingModel")), LIGHTING_MODELS,
                          "Lambert", "lighting model") == "Lambert"):
             raise PackageError("Animated specular color requires a lit specular material.")
+        if kind == "MaterialSpecularColor":
+            # Mirrors _blend_closure: a blend whose emission is not the lit color scaled by one factor in [0, 1] draws
+            # the unlit color, so an animated specular color would reach no output.
+            emission_terms, _, _ = _material_blend(material)
+            scale = _uniform_source_scale(emission_terms) if emission_terms is not None else None
+            if emission_terms is not None and (scale is None or min(scale[0], scale[0] + scale[1]) < 0.0
+                                               or max(scale[0], scale[0] + scale[1]) > 1.0):
+                raise PackageError("Animated specular color requires a blend drawn through the lit closure.")
         if kind in ANIMATION_LAYER_PROPERTIES:
             layers = _material_layers(material)
             if layer < 0 or layer >= len(layers):

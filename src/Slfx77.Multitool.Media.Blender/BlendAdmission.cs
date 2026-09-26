@@ -418,12 +418,7 @@ internal static class BlendAdmission
     {
         if (recipe is null || recipe.Class is BlendGraphClass.NonAffine or BlendGraphClass.DestinationAlpha) return;
         if (material.Source?.Unlit ?? material.Unlit) return;
-        var color = recipe.Emission.Take(3).ToArray();
-        var uniform = color.All(term => term.Constant == 0 && term.SourceAlpha == 0 && term.SourceColorSquared == 0)
-            && color.Select(term => term.SourceColor).Distinct().Count() == 1
-            && color.Select(term => term.SourceColorAlpha).Distinct().Count() == 1;
-        var keepsLighting = uniform && Math.Min(color[0].SourceColor, color[0].SourceColor + color[0].SourceColorAlpha) >= 0
-            && Math.Max(color[0].SourceColor, color[0].SourceColor + color[0].SourceColorAlpha) <= 1;
+        var keepsLighting = EmissionKeepsLighting(recipe);
         var transmissionReadsSource = recipe.Transmission.Take(3)
             .Any(term => term.SourceColor != 0 || term.SourceColorSquared != 0 || term.SourceColorAlpha != 0);
         if (keepsLighting && !transmissionReadsSource) return;
@@ -431,6 +426,23 @@ internal static class BlendAdmission
             keepsLighting
                 ? "The transmission term reads the source color, which the importer takes from the unlit color; the lit response does not tint the destination."
                 : "The source term is not the lit color scaled by one factor in [0, 1], so the importer draws the unlit color and lighting is lost for this blend."));
+    }
+
+    /// <summary>Whether the importer draws a compiled affine blend through the lit closure.</summary>
+    /// <remarks>Mirrors <c>_uniform_source_scale</c> and <c>_blend_closure</c> in <c>Python/import_model.py</c>: the
+    /// emission must be <c>S × (k0 + k1 × Sa)</c> with one k0 and one k1 for R, G and B, and the factor must stay in
+    /// [0, 1] over the source alpha range; otherwise the importer draws the unlit color and no lit response (specular
+    /// included) reaches the output.</remarks>
+    /// <param name="recipe">A recipe whose class is neither non-affine nor destination-alpha.</param>
+    /// <returns>True when lighting survives the blend.</returns>
+    internal static bool EmissionKeepsLighting(BlendMaterialRecipe recipe)
+    {
+        var color = recipe.Emission.Take(3).ToArray();
+        var uniform = color.All(term => term.Constant == 0 && term.SourceAlpha == 0 && term.SourceColorSquared == 0)
+            && color.Select(term => term.SourceColor).Distinct().Count() == 1
+            && color.Select(term => term.SourceColorAlpha).Distinct().Count() == 1;
+        return uniform && Math.Min(color[0].SourceColor, color[0].SourceColor + color[0].SourceColorAlpha) >= 0
+            && Math.Max(color[0].SourceColor, color[0].SourceColor + color[0].SourceColorAlpha) <= 1;
     }
 
     private static BlendMaterialRecipe? AddBlendRow(SceneElementRef target, SceneBlendState blend, List<ModelFidelityRow> rows)

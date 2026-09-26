@@ -94,13 +94,21 @@ public sealed class ModelBlendWriterPlanTests
         var environment = await BlendTestWriter.NullEnvironmentAsync(writer);
         var plan = writer.Plan(BlendTestScenes.Minimal(), environment, BlendTestWriter.Options(), TestContext.Current.CancellationToken);
         var output = tree.OutputDirectory;
-        var temporaryBefore = Directory.GetDirectories(Path.GetTempPath(), "multitool-blender-*").Length;
+        var temporaryBefore = WriterTemporaryDirectories();
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
             writer.WriteAsync(new ModelWriteRequest(plan, Path.Combine(output, "model.blend")), TestContext.Current.CancellationToken));
         Assert.Contains("--blender", error.Message, StringComparison.Ordinal);
         Assert.Empty(Directory.GetFileSystemEntries(output));
-        Assert.Equal(temporaryBefore, Directory.GetDirectories(Path.GetTempPath(), "multitool-blender-*").Length);
+        Assert.Equal(temporaryBefore, WriterTemporaryDirectories());
     }
+
+    /// <summary>
+    ///     The writer's staging directories in the temp folder. The tests' own trees (<c>multitool-blender-tests-*</c>), which
+    ///     concurrently running tests create and remove, also match <c>multitool-blender-*</c> and are excluded.
+    /// </summary>
+    private static int WriterTemporaryDirectories() =>
+        Directory.GetDirectories(Path.GetTempPath(), "multitool-blender-*")
+            .Count(static path => !Path.GetFileName(path).StartsWith("multitool-blender-tests-", StringComparison.Ordinal));
 
     /// <summary>Cancellation before planning is honored with the caller's token and no plan is produced.</summary>
     [Fact]

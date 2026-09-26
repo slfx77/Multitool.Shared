@@ -15,6 +15,19 @@ native playback, provider selection, alternate-track controls, independent
 waveforms and decoded posters. Implementation, adoption and acceptance remain
 separate. See the [BYOC contract](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
+**Current AWE source — Files:** main **ac90750**, runtime **6082917**, unchanged
+Shared **dacc231**. Loose folder assets now reuse the existing gallery, shared
+text/hex/image/native-media controls and original-export jobs through a borrowed
+catalog of the real folder source. Discovery is lazy and cancellation-aware;
+completed checks/focus survive navigation. `asset-browse` aliases the existing
+command, with directory support and the same registered export path. Existing
+archive schemas remain unchanged. Twenty new portable cases are present but
+unrun: `LooseFilesAweBuild01` timed out before compilation at default 4 GiB
+admission. Scripts retry03 also timed out before execution. No pin or desktop
+input changed. Source integration, runtime acceptance and release gates remain
+separate; exact files and next checks are in [WORKING-STATE](../WORKING-STATE.md)
+and AWE `docs/loose-file-browser.md`.
+
 **Next Scenes map implementation:** Shared **1b7a4a9** now supplies bounded
 source-alpha coverage and raster picking through the existing inspection contract.
 AWE still uses rectangle-only Scene placement hits; adoption requires retaining
@@ -26,7 +39,7 @@ and no native interaction was attempted. AWE's Scripts test retry also timed out
 before execution; the next build/test steps require the maintained 4 GiB admission
 gate to become available. Exact stopped handles and sources are in WORKING-STATE.
 
-**Current AWE source:** main **8c55afd**, runtime **d17a7e4**, exact Shared pin
+**Preceding AWE source:** main **8c55afd**, runtime **d17a7e4**, exact Shared pin
 **dacc2315fb48d97e8894c2b38f62da0c73b751e0**, committed in the main checkout.
 Scripts now exposes original Contents through Shared's native `AssetContentView`
 and retained source leases. Page/search state survives same-file item changes,

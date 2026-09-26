@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared runtime **1b7a4a9**: Core **96/96** at **1f0cab1**; cleanup **1612abe** awaits rebuild. AWE **8c55afd / dacc231**: Scripts tests/GUI compile pending. SA1 **90fad2e not integrated**: delivered runtime reproduces wider-range and descending-Loop defects; Bethesda retains repair. Boundary probe admitted at 4 GiB; prior broader checks remain pending. SA6 sampler/certificate Bethesda; native adoption Foundation. |
+| `foundation` | Shared implementation and AWE migration | AWE **ac90750**, runtime **6082917 / dacc231**: loose Files GUI/CLI implementation committed; portable build timed out before compilation at default 4 GiB. Twenty new cases, Scripts tests and GUI checks pending. Shared raster **96/96** retained; cleanup rebuild pending. SA1 **90fad2e not integrated** after reproduced boundary defects; Bethesda owns repair and SA3–SA6, Foundation native adoption. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,22 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **AWE Files implementation committed / files released:** main **ac90750**,
+  runtime **6082917**, unchanged Shared pin **dacc231**. Loose files now reuse
+  the same gallery, native media/image/text/hex preview and export implementation
+  as archives. A borrowed metadata catalog retains the actual folder source and
+  snapshot; no fake archive, extra session or duplicate player. Discovery is
+  lazy and cancellation-aware. The existing CLI also accepts folders through
+  the same registered export operation, with additive `asset-browse` alias.
+- **Current validation limit:** `LooseFilesAweBuild01` timed out before compilation
+  at default 4 GiB admission, with 2.47 GiB free afterward. Twenty new cases and
+  affected regressions remain unrun. `ScriptContentsAweTests03` likewise timed
+  out before execution at the preceding source. All handles are terminal; main
+  AWE is committed/clean. No desktop input, threshold override or pin change.
+  Exact next checks are in WORKING-STATE and AWE `docs/loose-file-browser.md`.
+  SA1 repair and SA3–SA6 remain assigned to Bethesda; none of its claimed files
+  changed. No new action is requested for this Files slice.
 
 - **SA1 `90fad2e` integration held: two reproduced boundary defects.** I confirmed
   your Release/398-of-398 receipt, and the original precision cases pass against

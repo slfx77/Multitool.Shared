@@ -98,9 +98,16 @@ internal sealed class ModelGltfClockPrecision
     /// <summary>Uses a normalized component allowance for morph weights, preserving prior tangent conversion budgets.</summary>
     /// <param name="source">The original morph channel, retaining its tangent units and TBC declarations.</param>
     /// <param name="token">Cancels source tangent analysis.</param>
+    /// <returns>The established aggregate morph policy for channels requiring no subsequent packing.</returns>
+    internal static ModelGltfClockPrecision Morph(SceneMorphTrack source, CancellationToken token = default) =>
+        Morph(source, 0.000001, token);
+
+    /// <summary>Reserves a caller-supplied aggregate allowance for morph tangent conversion and clock rounding.</summary>
+    /// <param name="source">The original morph channel, retaining its tangent units and TBC declarations.</param>
     /// <param name="maximumError">The aggregate allowance reserved for tangent conversion and clocks, before any later packing.</param>
+    /// <param name="token">Cancels source tangent analysis.</param>
     /// <returns>The aggregate clock policy, using a conservative unit denominator for source-tangent curves.</returns>
-    internal static ModelGltfClockPrecision Morph(SceneMorphTrack source, CancellationToken token = default, double maximumError = 0.000001)
+    internal static ModelGltfClockPrecision Morph(SceneMorphTrack source, double maximumError, CancellationToken token = default)
     {
         if (!double.IsFinite(maximumError) || maximumError <= 0)
             throw new ArgumentOutOfRangeException(nameof(maximumError));

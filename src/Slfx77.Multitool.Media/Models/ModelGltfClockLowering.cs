@@ -22,6 +22,8 @@ internal static class ModelGltfClockLowering
 {
     /// <summary>The accepted displacement of an emitted key time from its exact mapped instant, in ulp of the emitted time.</summary>
     internal const double MaximumKeyTimeErrorUlp = 2;
+    /// <summary>Bounds scalar morph clock pieces and keys before allocation, reserving bounded scratch for later packing.</summary>
+    internal const int MaximumScalarMorphKeys = 65_536;
     private const int MaximumRepetitions = 64;
     private const double CommensurateTolerance = 1e-6;
     private const double UnitTolerance = 1e-6;
@@ -141,12 +143,14 @@ internal static class ModelGltfClockLowering
     /// <param name="window">The clip's output window.</param>
     /// <param name="token">Cancels enumeration and emission.</param>
     /// <param name="maximumError">The aggregate morph allowance remaining before any subsequent packing conversion.</param>
+    /// <param name="maximumKeys">Caps clock pieces and derived keys before allocation; scalar morph packing uses 65,536.</param>
     /// <returns>A new channel whose keys are in output time.</returns>
     internal static SceneMorphTrack Retime(SceneMorphTrack lowered, SceneAnimation clip, SceneMorphTrack source,
-        (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token, double maximumError = 0.000001)
+        (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token, double maximumError = 0.000001,
+        int maximumKeys = ModelGltfSplineBudget.MaximumKeys)
     {
         var result = RetimeKeysWithPrecision(lowered.Times, lowered.Weights, lowered.TargetCount, lowered.Interpolation, false,
-            clip.Clock, source.Clock, window, ModelGltfClockPrecision.Morph(source, token, maximumError), token);
+            clip.Clock, source.Clock, window, ModelGltfClockPrecision.Morph(source, maximumError, token), token, maximumKeys);
         return new(lowered.NodeIndex, lowered.TargetCount, result.Times, result.Values, result.Interpolation, sourcePolicy: source.SourcePolicy);
     }
 
@@ -268,12 +272,12 @@ internal static class ModelGltfClockLowering
             try
             {
                 lowered = ModelGltfMorphTargetChannels.LowerScalar(track, clip.DurationSeconds, token);
-                precision = ModelGltfClockPrecision.Morph(ModelGltfMorphTargetChannels.SourceScalar(track), token, maximumError: 0.0000005);
+                precision = ModelGltfClockPrecision.Morph(ModelGltfMorphTargetChannels.SourceScalar(track), ModelGltfMorphTargetChannels.StageAllowance, token);
             }
             catch (Exception exception) when (exception is NotSupportedException or ArithmeticException or InvalidDataException) { continue; }
             var row = PlanTrack(lowered.Times, lowered.Weights, lowered.TargetCount, lowered.Interpolation, false, clip, track.Clock,
                 window, precision, budget, target, track.Clock is null ? "animation/clock" : feature, feature + "/value",
-                limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow);
+                limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow, MaximumScalarMorphKeys);
             if (row is not null && track.Clock is not null) yield return row;
             else if (row is { Outcome: ModelFidelityOutcome.Degraded } && !clipFailureReported)
             {
@@ -312,20 +316,24 @@ internal static class ModelGltfClockLowering
     /// <param name="window">The admitted clip output window and repeat policy.</param>
     /// <param name="precision">The channel domain and its remaining conversion allowance.</param>
     /// <param name="token">Cancels bounds, partitioning and emission.</param>
+    /// <param name="maximumKeys">Caps both clock partitioning and derived emission before key arrays are allocated.</param>
     /// <returns>Output keys, independent key-time error, output interpolation and clock-induced value error.</returns>
     private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError)
         RetimeKeysWithPrecision(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
         SceneInterpolation interpolation, bool rotation, SceneAnimationClock? clipClock, SceneAnimationClock? trackClock,
-        (double Seconds, bool Repeats, bool Commensurate) window, ModelGltfClockPrecision precision, CancellationToken token)
+        (double Seconds, bool Repeats, bool Commensurate) window, ModelGltfClockPrecision precision, CancellationToken token,
+        int maximumKeys = ModelGltfSplineBudget.MaximumKeys)
     {
+        if (maximumKeys is < 1 or > ModelGltfSplineBudget.MaximumKeys)
+            throw new ArgumentOutOfRangeException(nameof(maximumKeys));
         if (!precision.Admits(0))
             throw new NotSupportedException("The preceding source-curve conversion exceeds the channel-value allowance before clock lowering.");
         var curve = new ModelGltfLoweredCurve(times, values, width, interpolation, rotation);
         var bounds = new ModelGltfClockCurveBounds(times, values, width, interpolation, rotation, token);
         double valueError = 0;
         var pieces = interpolation == SceneInterpolation.Step
-            ? ModelGltfClockMap.EnumerateStep(clipClock, trackClock, window.Seconds, curve, ModelGltfSplineBudget.MaximumKeys, token)
-            : ModelGltfClockMap.Enumerate(clipClock, trackClock, window.Seconds, ModelGltfSplineBudget.MaximumKeys, token,
+            ? ModelGltfClockMap.EnumerateStep(clipClock, trackClock, window.Seconds, curve, maximumKeys, token)
+            : ModelGltfClockMap.Enumerate(clipClock, trackClock, window.Seconds, maximumKeys, token,
                 (minimum, maximum, perturbation) =>
                 {
                     var error = precision.Error(bounds.Error(minimum, maximum, perturbation, token), rotation);
@@ -334,12 +342,13 @@ internal static class ModelGltfClockLowering
                     return true;
                 });
         // A held piece contributes its two end keys; any other piece may also carry every authored key.
-        long needed = 0;
+        // The final exact composed-clock value can add one more key when the window ends at a wrap.
+        long needed = pieces.Count == 0 ? 0 : 1;
         foreach (var piece in pieces)
 #pragma warning disable S1244 // A hold piece is constructed with an exact zero slope.
             needed += piece.Slope == 0 ? 2 : curve.Count + 2;
 #pragma warning restore S1244
-        if (needed > ModelGltfSplineBudget.MaximumKeys)
+        if (needed > maximumKeys)
             throw new NotSupportedException(ModelGltfClockMap.BudgetMessage);
         var outputEnd = (float)window.Seconds;
         var clipEnd = clipClock?.Map(outputEnd) ?? outputEnd;
@@ -357,14 +366,14 @@ internal static class ModelGltfClockLowering
         (double Seconds, bool Repeats, bool Commensurate) window, ModelGltfClockPrecision precision,
         ModelGltfSplineBudget budget, SceneElementRef target, string feature, string valueFeature,
         List<string> limitations, CancellationToken token, ref double clipError, ref bool clipExact, ref bool clipFailed,
-        out ModelFidelityRow? valueRow)
+        out ModelFidelityRow? valueRow, int maximumKeys = ModelGltfSplineBudget.MaximumKeys)
     {
         valueRow = null;
         (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError) result;
         try
         {
             result = RetimeKeysWithPrecision(times, values, width, interpolation, rotation, clip.Clock, trackClock,
-                window, precision, token);
+                window, precision, token, maximumKeys);
         }
         catch (Exception exception) when (exception is NotSupportedException or ArithmeticException)
         {

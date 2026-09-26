@@ -12,6 +12,8 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks complete serialized GLB weight channels produced from independently timed scalar target curves.</summary>
 public sealed class ModelMorphTargetExportTests
 {
+    private static readonly float[] MeshDefaultWeights = [0.1f, 0.2f, 0.3f];
+
     /// <summary>Unequal key grids merge by exact target ordinal while retaining undriven values and unrestricted scalar weights.</summary>
     [Theory]
     [InlineData(SceneInterpolation.Linear)]
@@ -68,7 +70,7 @@ public sealed class ModelMorphTargetExportTests
         }
         Assert.Equal(new float[] { -0.75f, 0.25f, 1.25f }, source.Nodes[0].MorphWeights);
         Assert.Null(source.Nodes[1].MorphWeights);
-        Assert.Equal(new float[] { 0.1f, 0.2f, 0.3f }, source.Meshes[0].MorphWeights);
+        Assert.Equal(MeshDefaultWeights, source.Meshes[0].MorphWeights);
         Assert.Null(source.Meshes[1].MorphWeights);
     }
 
@@ -168,10 +170,12 @@ public sealed class ModelMorphTargetExportTests
         var trackClock = new SceneAnimationClock(-1, 2, 0, 2, SceneAnimationCycle.Clamp);
         var first = new SceneCurve(1, [0, 1, 2], [-1, 2, 0]);
         var second = new SceneCurve(1, [0, 0.5f, 2], [1, -2, 2]);
-        var source = Document([new SceneAnimation("clocked", [], durationSeconds: 4, clock: clipClock,
+        var source = Document([new SceneAnimation("clocked", [], clock: clipClock,
             morphTargetTracks: [new(0, 0, first, trackClock), new(0, 2, second)])]);
         var graph = await Export(source);
         var sampler = Assert.Single(graph.LogicalAnimations).FindMorphChannel(graph.LogicalNodes[0]).GetMorphSampler();
+        var metadata = JsonNode.Parse(graph.GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!["clips"]![0]!;
+        Assert.Equal(4d, metadata["outputWindowSeconds"]!.GetValue<double>());
         foreach (var time in Enumerable.Range(0, 65).Select(index => index / 16f))
         {
             var clipTime = time <= 2 ? time : 4 - time;
@@ -213,7 +217,7 @@ public sealed class ModelMorphTargetExportTests
         var constant = new SceneCurve(1, [], [], state: SceneAnimationChannelState.Constant, staticValue: [1.75f]);
         var keyed = new SceneCurve(1, [0, 2], [-1, 2], staticValue: [87]);
         var source = Document([new SceneAnimation("same", [], events: [new(0, "metadata only")]),
-            new SceneAnimation("same", [], durationSeconds: 2, morphTargetTracks:
+            new SceneAnimation("same", [], morphTargetTracks:
                 [new(1, 2, constant, sourcePolicy: policy), new(0, 0, keyed, clock)])], instances: true);
         var graph = await Export(source);
         Assert.Single(graph.LogicalAnimations);
@@ -225,6 +229,7 @@ public sealed class ModelMorphTargetExportTests
         Assert.Equal(1, clip["sourceAnimation"]!.GetValue<int>());
         Assert.Equal(0, clip["outputAnimation"]!.GetValue<int>());
         Assert.Equal("same", clip["name"]!.GetValue<string>());
+        Assert.Equal(2d, clip["outputWindowSeconds"]!.GetValue<double>());
         var tracks = clip["morphTargetTracks"]!.AsArray();
         Assert.Equal(2, tracks.Count);
         Assert.Equal(0, tracks[0]!["sourceTrack"]!.GetValue<int>());
@@ -245,6 +250,23 @@ public sealed class ModelMorphTargetExportTests
         AssertWeights(graph.LogicalAnimations[0].FindMorphChannel(graph.LogicalNodes[1]).GetMorphSampler(), 1, [0.1, 0.2, 1.75]);
     }
 
+    /// <summary>A tiny repeating controller cannot allocate an unbounded clock expansion within another target's long interval.</summary>
+    [Fact]
+    public async Task ClockExpansionRefusesBeforePublishing()
+    {
+        var first = new SceneCurve(1, [0, 100], [0, 1]);
+        var second = new SceneCurve(1, [0, 0.001f], [0, 1]);
+        var source = Document([new SceneAnimation("clock expansion", [], morphTargetTracks:
+            [new(0, 0, first), new(0, 1, second, new SceneAnimationClock(1, 0, 0, 0.001f, SceneAnimationCycle.Loop))])]);
+        var writer = new ModelGlbWriter();
+        var plan = await Plan(writer, source);
+        Assert.False(plan.IsSupported);
+        Assert.Contains(plan.Fidelity.Rows, row => row.FeatureId == "animation/morph-target-tracks/1/clock" &&
+            row.Outcome == ModelFidelityOutcome.Degraded);
+        Assert.Equal(2, first.Times.Count);
+        Assert.Equal(2, second.Times.Count);
+    }
+
     /// <summary>Uncertified splines, incompatible discontinuities and suppressed target geometry cannot publish partial animation.</summary>
     [Theory]
     [InlineData("spline")]
@@ -263,6 +285,14 @@ public sealed class ModelMorphTargetExportTests
         var plan = await Plan(writer, source);
         Assert.False(plan.IsSupported);
         Assert.NotEmpty(plan.Limitations);
+        if (kind == "suppressed")
+        {
+            // An ordinary second placement keeps the writer on its publication path, rather than the empty-draw skip path.
+            Assert.True(plan.Draw.HasDrawableGeometry);
+            Assert.Null(plan.Draw.NodeMeshIndices[0]);
+            Assert.NotNull(plan.Draw.NodeMeshIndices[1]);
+            Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "draw.morph-target-suppressed");
+        }
         var directory = Directory.CreateTempSubdirectory("multitool-morph-target-refusal-").FullName;
         try
         {
@@ -358,18 +388,20 @@ public sealed class ModelMorphTargetExportTests
         SceneNode[] nodes = instances
             ? [new("same", transform, meshIndex: 0, morphWeights: [-0.75f, 0.25f, 1.25f]),
                new("same", transform, meshIndex: 0), new("same", transform, meshIndex: 1)]
-            : [new("same", transform, meshIndex: 0, morphWeights: [-0.75f, 0.25f, 1.25f])];
+            : suppressed
+                ? [new("same", transform, meshIndex: 0, morphWeights: [-0.75f, 0.25f, 1.25f]) { Role = SceneNodeRole.NoDraw },
+                   new("same", transform, meshIndex: 0)]
+                : [new("same", transform, meshIndex: 0, morphWeights: [-0.75f, 0.25f, 1.25f])];
         var primitive = new ScenePrimitive("triangle",
             [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
              new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
              new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], morphTargets:
             [new("same", [Vector3.UnitZ, Vector3.Zero, Vector3.Zero]),
              new("same", [Vector3.Zero, Vector3.UnitZ, Vector3.Zero]),
-             new("same", [Vector3.Zero, Vector3.Zero, Vector3.UnitZ])])
-        { Purpose = suppressed ? ScenePrimitivePurpose.Collision : ScenePrimitivePurpose.Render };
+             new("same", [Vector3.Zero, Vector3.Zero, Vector3.UnitZ])]);
         SceneMesh[] meshes = instances
-            ? [new("same", [primitive], morphWeights: [0.1f, 0.2f, 0.3f]), new("same", [primitive])]
-            : [new("same", [primitive], morphWeights: [0.1f, 0.2f, 0.3f])];
+            ? [new("same", [primitive], morphWeights: MeshDefaultWeights), new("same", [primitive])]
+            : [new("same", [primitive], morphWeights: MeshDefaultWeights)];
         return new ModelDocument("synthetic", "independent morphs", [new SceneDefinition("scene", Enumerable.Range(0, nodes.Length))],
             nodes, meshes, animations: animations, units: new SceneUnits(1, SceneValueProvenance.Authored),
             sourceBasis: new SceneSourceBasis(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,

@@ -86,6 +86,18 @@ public sealed class BlendPointSkinAnimationIntegrationTests
             Assert.Equal(ReadVector(vertices[Array.IndexOf(pointIds, 40)]), ReadVector(vertices[Array.IndexOf(pointIds, 65)]));
             Assert.Equal("CORNER", mesh.GetProperty("vertexAttributeDomain").GetString());
             Assert.Equal("CORNER", mesh.GetProperty("cornerAttributeDomain").GetString());
+            var sourceAttributes = mesh.GetProperty("sourceAttributes");
+            Assert.Equal(primitive.Attributes.Count, sourceAttributes.GetArrayLength());
+            for (var attribute = 0; attribute < primitive.Attributes.Count; attribute++)
+            {
+                var declaration = sourceAttributes[attribute];
+                Assert.Equal(attribute, declaration.GetProperty("index").GetInt32());
+                Assert.Equal(primitive.Attributes[attribute].Name, declaration.GetProperty("name").GetString());
+                Assert.Equal(primitive.Attributes[attribute].Domain.ToString(), declaration.GetProperty("domain").GetString());
+                Assert.Equal(primitive.Attributes[attribute].Count, declaration.GetProperty("count").GetInt32());
+                Assert.Equal("CORNER", declaration.GetProperty("blenderDomain").GetString());
+                Assert.False(string.IsNullOrWhiteSpace(declaration.GetProperty("blenderName").GetString()));
+            }
             var loops = mesh.GetProperty("loops");
             Assert.Equal(primitive.Faces!.CornerCount, loops.GetArrayLength());
             for (var corner = 0; corner < loops.GetArrayLength(); corner++)
@@ -204,8 +216,12 @@ public sealed class BlendPointSkinAnimationIntegrationTests
             mesh = obj.data
             point_ids = [entry.value for entry in mesh.attributes["mt_point_index"].data]
             assert len(set(point_ids)) == len(mesh.vertices)
-            vertex_attribute = mesh.attributes["source_vertex_value"]
-            corner_attribute = mesh.attributes["source_corner_value"]
+            attribute_rows = json.loads(mesh["mt_attributes"])
+            assert len(attribute_rows) == 2
+            assert sorted(row["index"] for row in attribute_rows) == [0, 1]
+            source_attributes = sorted(attribute_rows, key=lambda row: row["index"])
+            vertex_attribute = mesh.attributes[source_attributes[0]["blenderName"]]
+            corner_attribute = mesh.attributes[source_attributes[1]["blenderName"]]
             armature = next(mod.object for mod in obj.modifiers if mod.type == "ARMATURE")
             groups = []
             for group in obj.vertex_groups:
@@ -222,6 +238,7 @@ public sealed class BlendPointSkinAnimationIntegrationTests
                 "pointCount": mesh["mt_point_count"], "pointIds": point_ids,
                 "vertices": [list(vertex.co) for vertex in mesh.vertices],
                 "vertexAttributeDomain": vertex_attribute.domain, "cornerAttributeDomain": corner_attribute.domain,
+                "sourceAttributes": source_attributes,
                 "groups": groups,
                 "loops": [{"point": point_ids[loop.vertex_index], "uv": list(mesh.uv_layers["uv0"].data[loop.index].uv),
                            "vertexValue": vertex_attribute.data[loop.index].value,

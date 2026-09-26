@@ -55,6 +55,7 @@ internal sealed class BlendAnimationSkinAdmission
                     return new("Animated Blender skinned primitives require explicit normalized influence lanes.");
                 if (influences.InfluencesPerVertex > 65_536 || influences.Weights.Count > 32L * 1024 * 1024)
                     return new("Animated Blender influence streams exceed the bounded numeric domain.");
+                BlendAnimationPointWelding.Validate(primitive, token);
                 var joints = new HashSet<int>();
                 for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
                 {
@@ -75,7 +76,6 @@ internal sealed class BlendAnimationSkinAdmission
                         return new("Animated Blender weights must sum exactly to one; source weights are never silently normalized.");
 #pragma warning restore S1244
                 }
-                BlendAnimationPointWelding.Validate(primitive, token);
             }
         }
         return new(null);

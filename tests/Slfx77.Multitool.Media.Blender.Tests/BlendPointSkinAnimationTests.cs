@@ -12,6 +12,7 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Qualifies exact source point correspondence before animated skin geometry can be welded.</summary>
 public sealed class BlendPointSkinAnimationTests
 {
+    private static readonly int[] JointLanes = [0, 1, 2, 3, 4, 5, 0];
     /// <summary>Sparse point IDs, unused point-domain entries and all original split streams survive animated admission.</summary>
     /// <param name="pointCount">The source domain size, independent of its seven split vertices and five used points.</param>
     [Theory]
@@ -75,10 +76,11 @@ public sealed class BlendPointSkinAnimationTests
         using var tree = new BlendTestTree();
         var source = Document(mismatch);
         var request = Request(source);
-        var error = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
+        var exceptionType = mismatch == "position" ? typeof(InvalidDataException) : typeof(NotSupportedException);
+        var error = Assert.Throws(exceptionType, () => BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
         Assert.Contains("point", error.Message, StringComparison.OrdinalIgnoreCase);
-        await Assert.ThrowsAsync<NotSupportedException>(() => BlendTestWriter.PlanAsync(tree, source));
-        await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageWriter.WriteAsync(request,
+        await Assert.ThrowsAsync(exceptionType, () => BlendTestWriter.PlanAsync(tree, source));
+        await Assert.ThrowsAsync(exceptionType, () => BlenderPackageWriter.WriteAsync(request,
             Path.Combine(tree.OutputDirectory, "invalid-point-skin.zip"), cancellationToken: TestContext.Current.CancellationToken));
         Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
     }
@@ -108,7 +110,7 @@ public sealed class BlendPointSkinAnimationTests
         var vertices = positions.Select((position, index) => new SceneVertex(position, Vector3.UnitZ, Vector4.One, uv[index])).ToArray();
         int[] points = [40, 3, 90, 40, 90, 12, 65];
         int[] corners = [0, 1, 2, 3, 4, 5, 6, 5, 1];
-        var joints = Enumerable.Range(0, 7).SelectMany(_ => new[] { 0, 1, 2, 3, 4, 5, 0 }).ToArray();
+        var joints = Enumerable.Range(0, 7).SelectMany(_ => JointLanes).ToArray();
         float[][] rows =
         [
             [.25f, .25f, .125f, .125f, .125f, .125f, 0],

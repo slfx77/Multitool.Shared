@@ -144,7 +144,7 @@ public sealed class ModelMaterialPropertyExportTests
         foreach (var time in new float[] { 0, .5f, 2, 4 }) AssertColor(graph, sampler, time, [.2, .4, .6, Rest.W]);
         Assert.Empty(curve.Times);
         Assert.Empty(curve.Values);
-        Assert.Equal(new float[] { .2f, .4f, .6f }, curve.StaticValue);
+        Assert.Equal([.2f, .4f, .6f], curve.StaticValue);
     }
 
     /// <summary>Clip reversal and a separately reversed alpha controller use the same playback time as the Core pose evaluator.</summary>
@@ -326,7 +326,7 @@ public sealed class ModelMaterialPropertyExportTests
         }
         finally { Directory.Delete(directory, recursive: true); }
         Assert.Equal(new float[] { 0, 2 }, curve.Times);
-        Assert.Equal(new float[] { .25f, .75f }, curve.Values);
+        Assert.Equal([.25f, .75f], curve.Values);
         Assert.Equal(Rest, source.Materials[0].BaseColor);
     }
 

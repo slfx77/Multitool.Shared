@@ -39,7 +39,7 @@ internal static class ModelGltfNumericPacking
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(components);
         if (!double.IsFinite(allowedError) || allowedError < 0) throw new ArgumentOutOfRangeException(nameof(allowedError));
-        if (maximumWorkingBytes <= 0) throw new ArgumentOutOfRangeException(nameof(maximumWorkingBytes));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumWorkingBytes);
         if (maximumKeys is < 1 or > ModelGltfSplineBudget.MaximumKeys) throw new ArgumentOutOfRangeException(nameof(maximumKeys));
         if (outputWidth < 1 || components.Count == 0 || components.Count > outputWidth ||
             defaults is not null && defaults.Count != outputWidth)
@@ -314,4 +314,3 @@ internal static class ModelGltfNumericPacking
             (cubed - squared) * duration * incoming;
     }
 }
-

@@ -27,7 +27,16 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Current Shared runtime — bc54406, verified checkpoint cb02e3b:** GLB property
+**In progress — Euler GLB export:** canonical Shared now has uncommitted integration
+in `ModelGltfEulerChannels`, `ModelGltfEulerMetadata`, `ModelGltfCurveMetadata`,
+`ModelGltfAdmission`, `ModelGltfLowering`, `ModelGltfTransformChannels`,
+`ModelGltfAnimationMetadata` and the existing clock/precision helpers. The numeric
+`ModelGltfEuler*` helpers are being implemented with continuous angular bounds;
+`ModelEulerExportTests` checks actual serialized playback and source identities.
+No new build or parity result is claimed yet. AWE retains the verified **cb02e3b**
+pin until the new slice passes focused checks. All prior program scope remains.
+
+**Last verified Shared runtime — bc54406, checkpoint cb02e3b:** GLB property
 export now includes emission color/strength, specular color and exact source-layer
 UV transforms. Admitted source factors preserve texture tints/replacement equations;
 static raster, lighting and image preparation remain authoritative. Core's shared

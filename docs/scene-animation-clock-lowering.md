@@ -12,16 +12,12 @@ below fail, at their expected source/export differences. Receipts:
 `TestOutput/archive-waveform-20260914/`. Default 4 GiB admission and isolated
 compilation were retained. The earlier admission timeout remains historical evidence.
 
-**Unresolved source precision:** affine composition does not retain the Float32
-rounding between nested `SceneAnimationClock.Map` calls. For clip Clamp
-`(1, 16777216, 16777216, 16777220)`, track Clamp `(1, -16777216, 0, 4)` and a linear
-`x=t` source curve over `[0,4]`, Core produces x=0 at t=0.5 and x=2 at t=1.5;
-the delivered lowering produces 0.5 and 1.5. Identical emitted keys can incorrectly
-receive Exact rows. `ModelGltfClockPrecisionTests` at `74dbe96` records the required
-behavior; its two cases are expected to expose this unresolved defect, not passing
-evidence. The output-key-time bound alone does not cover it. Bethesda retains the
-SA1 precision repair; all affected files are released. This feature is not accepted
-until the precision behavior, terminal repair and focused writer checks pass.
+**Source precision (Bethesda repair on `bethesda/clock-intermediate-rounding-v1`, pending integration):** affine
+composition alone does not retain the Float32 rounding between nested `SceneAnimationClock.Map` calls. For clip Clamp
+`(1, 16777216, 16777216, 16777220)`, track Clamp `(1, -16777216, 0, 4)` and a linear `x=t` source curve over `[0,4]`,
+Core produces x=0 at t=0.5 and x=2 at t=1.5, while `88303fa` produced 0.5 and 1.5 (`ModelGltfClockPrecisionTests`,
+`74dbe96`). The repair lowers such spans as held steps (see Pieces). The feature is not accepted until the precision
+behavior, terminal repair and focused writer checks pass.
 
 The GLB model writer lowers `SceneAnimationClock` on clips and on transform and morph tracks into standard glTF
 keys. This addresses Bethesda cut-1b **SA1** under the ownership recorded in [INTER-SESSION.md](../INTER-SESSION.md).
@@ -48,8 +44,23 @@ refuses every declared clock, because it has no admission report.
 
 Before its final Float32 rounding, `SceneAnimationClock.Map` is piecewise affine in its input: slope `+f` inside a Clamp interval and zero outside it;
 slope `+f` between Loop wraps, where the position jumps back; slope `+f` and `-f` alternating at Reverse turnarounds,
-which are continuous. A zero-length interval or zero frequency holds. Unrounded composition keeps that form;
-the intermediate rounding of the actual source composition still requires the precision repair noted above.
+which are continuous. A zero-length interval or zero frequency holds.
+
+Composition does not always keep that form, because the evaluator rounds `C(tau)` to Float32 before `T` maps it.
+Over an affine clip piece the rounding moves the track's local time by at most `|f_T|` times half the Float32 spacing
+of the clip clock's output there. `ModelGltfClockMap.MaximumIntermediateErrorUlp` bounds that movement at 2 ulp of the
+track clock's larger range bound:
+- **Within the bound**, the rounding is no coarser than the local timeline's own Float32 resolution, which the
+  evaluator's final rounding already has, and the composed piece stays affine.
+- **Beyond it**, the piece is enumerated as held steps, one per distinct Float32 value of `C(tau)`. Each step starts
+  at the first Float32 output instant whose clip value differs, found by bisection with `SceneAnimationClock.Map`
+  itself, and holds the track clock's own `Map` of that value. The key rule below then separates adjacent steps by
+  one Float32 time, so playback equals `T(C(tau))` at every Float32 output instant. Crossing the bound needs the track
+  clock to cancel a large clip origin (clip values near 2^24 against a track range of a few seconds, for example).
+- **Refusal:** a span whose steps would exceed the derived-key budget is refused as `animation.clock-budget-exceeded`,
+  with the rounding named.
+
+A held clip piece sits on an exact clock endpoint, and a held track clock ignores its input, so neither is split.
 `ModelGltfClockMap` enumerates the pieces over the output window in closed form, so a long window is not stepped
 through, and a boundary reached by a piece carries the clock's exact start or stop. Its tests compare every piece
 with `SceneAnimationClock.Map` directly, for all cycles, signed and zero frequencies, phases and zero-length
@@ -99,7 +110,7 @@ range at their mapped output times, and, for LINEAR and CUBICSPLINE, a key at it
 | same | Metadata | `animation.clock-metadata` | a clip with no playing channel, or a NotDriven or Constant track |
 | `animation/cycle` | Metadata | `animation.cycle-metadata` | repeating clip; states the window and whether periods divide it |
 | `animation/clock` | Degraded | `animation.clock-duration-unsupported` | a clocked, playing clip that also declares a duration |
-| clock features | Degraded | `animation.clock-budget-exceeded` | the window needs more keys than the derived-key budget |
+| clock features | Degraded | `animation.clock-budget-exceeded` | the window needs more keys than the derived-key budget, held steps for a rounded clip-clock output included |
 | clock features | Degraded | `animation.clock-unrepresentable` | a non-finite window, or keys that cannot be kept apart in Float32 |
 | `animation/matrix-tracks/N/clock` | Degraded | `animation.clock-unsupported` | unchanged |
 
@@ -121,3 +132,10 @@ negative, fast and zero frequencies, phases, cut and zero-length intervals and s
 emitted key may round to either side there; the ulp bound covers that. Three wrong lowerings (phase dropped,
 Reverse played as Loop, track clock ignored) must fail the same comparison. Duration, budget, collapse and signed
 B-spline cases check the refusals.
+
+`ModelGltfClockPrecisionTests` covers the rounded clip-clock output:
+- the foundation's two instants (`74dbe96`), which fail on `88303fa`;
+- every quarter-second instant and its Float32 neighbors, against `T(C(tau))`, with Clamp and Loop track clocks;
+- a control in which ordinary origins must stay affine (a rule firing there would need millions of steps and be
+  refused);
+- the budget refusal.

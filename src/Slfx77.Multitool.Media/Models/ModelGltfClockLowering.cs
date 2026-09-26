@@ -14,8 +14,11 @@ namespace Slfx77.Multitool.Media.Models;
 /// times, CUBICSPLINE tangents are scaled by the clock rate and swapped where time runs backwards, and adjacent pieces
 /// share a key where they meet continuously. glTF times must increase strictly, so at a Loop wrap the ending piece's
 /// last key moves one Float32 step earlier. The output is exact over [0, window] apart from Float32 rounding of the
-/// emitted times, which the fidelity row states in ulp; a repeating cycle beyond the window is metadata, because glTF
-/// has no repeat setting. The source document, its keys and its clocks are never modified.</remarks>
+/// emitted times, which the fidelity row states in ulp, and apart from the evaluator's own Float32 rounding of each
+/// clock's output where it stays within the local timeline's resolution. Where rounding the clip clock's output moves
+/// the track's local time further (<see cref="ModelGltfClockMap.MaximumIntermediateErrorUlp"/>), the span is written
+/// as held steps that match the evaluator at every Float32 instant. A repeating cycle beyond the window is metadata,
+/// because glTF has no repeat setting. The source document, its keys and its clocks are never modified.</remarks>
 internal static class ModelGltfClockLowering
 {
     /// <summary>The accepted displacement of an emitted key time from its exact mapped instant, in ulp of the emitted time.</summary>
@@ -228,7 +231,13 @@ internal static class ModelGltfClockLowering
     {
         var curve = new ModelGltfLoweredCurve(times, values, width, interpolation, rotation);
         var pieces = ModelGltfClockMap.Enumerate(clipClock, trackClock, window.Seconds, ModelGltfSplineBudget.MaximumKeys, token);
-        if ((long)pieces.Count * (curve.Count + 2) > ModelGltfSplineBudget.MaximumKeys)
+        // A held piece contributes its two end keys; any other piece may also carry every authored key.
+        long needed = 0;
+        foreach (var piece in pieces)
+#pragma warning disable S1244 // A hold piece is constructed with an exact zero slope.
+            needed += piece.Slope == 0 ? 2 : curve.Count + 2;
+#pragma warning restore S1244
+        if (needed > ModelGltfSplineBudget.MaximumKeys)
             throw new NotSupportedException(ModelGltfClockMap.BudgetMessage);
         var outputEnd = (float)window.Seconds;
         var clipEnd = clipClock?.Map(outputEnd) ?? outputEnd;
@@ -248,7 +257,8 @@ internal static class ModelGltfClockLowering
         catch (Exception exception) when (exception is NotSupportedException or ArithmeticException)
         {
             clipFailed = true;
-            var code = exception.Message == ModelGltfClockMap.BudgetMessage ? "animation.clock-budget-exceeded" : "animation.clock-unrepresentable";
+            var code = exception.Message is ModelGltfClockMap.BudgetMessage or ModelGltfClockMap.RoundingBudgetMessage
+                ? "animation.clock-budget-exceeded" : "animation.clock-unrepresentable";
             return Refusal(target, feature, code, exception.Message, limitations);
         }
         try
@@ -420,7 +430,7 @@ internal static class ModelGltfClockLowering
     /// <summary>Reports retimed keys with the established key-time displacement.</summary>
     private static ModelFidelityRow RetimedRow(SceneElementRef target, string feature, double window, double errorUlp) =>
         new(target, feature, ModelFidelityOutcome.Converted, "animation.clock-retimed", string.Create(CultureInfo.InvariantCulture,
-            $"Keys are retimed through the clip clock and then the track clock into one output window of {window:R} s. Keys at clock boundaries are inserted from the channel's own curve, CUBICSPLINE tangents are scaled by the clock rate and swapped where time runs backwards, and a Loop wrap moves the preceding key one Float32 step earlier. The source clock is retained in root metadata."),
+            $"Keys are retimed through the clip clock and then the track clock into one output window of {window:R} s. Keys at clock boundaries are inserted from the channel's own curve, CUBICSPLINE tangents are scaled by the clock rate and swapped where time runs backwards, and a Loop wrap moves the preceding key one Float32 step earlier. Where rounding the clip clock's Float32 output moves the track's local time by more than {ModelGltfClockMap.MaximumIntermediateErrorUlp:R} ulp of the track clock's range, that span is written as held steps that match the evaluator at every Float32 instant. The source clock is retained in root metadata."),
             new("output key time", "ulp", MaximumKeyTimeErrorUlp, errorUlp));
 
     /// <summary>Reports a refused clock and records the limitation.</summary>

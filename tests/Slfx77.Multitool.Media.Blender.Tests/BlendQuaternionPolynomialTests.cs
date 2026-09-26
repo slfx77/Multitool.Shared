@@ -12,19 +12,19 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Checks raw quaternion polynomial payloads independently of Blender's native curve evaluator.</summary>
 public sealed class BlendQuaternionPolynomialTests
 {
-    /// <summary>Unequal amplitudes, opposing key hemispheres and nonuniform intervals retain the original component curve.</summary>
+    private static readonly float[] SampleTimes = [0, .171875f, .34375f, .4375f, .78125f, 1.109375f, 1.625f, 2.125f];
+    private static readonly float[] HeldSampleTimes = [0, .375f, .8125f, 2];
+
+    /// <summary>Nonunit interior samples, opposing unit key hemispheres and nonuniform intervals retain the original component curve.</summary>
     /// <param name="policy">The original component interpolation policy.</param>
     [Theory]
     [InlineData(SceneInterpolation.CubicSpline)]
     [InlineData(SceneInterpolation.Hermite)]
-    [InlineData(SceneInterpolation.Tbc)]
     public async Task RawPolynomialRetainsComponentsAndSourceDeclarations(SceneInterpolation policy)
     {
         var track = SafeTrack(policy);
         var timesBefore = track.Times.ToArray();
         var valuesBefore = track.Values.ToArray();
-        var parametersBefore = track.TbcParameters?.ToArray();
-        var endpointsBefore = track.TbcEndpoints;
         var source = Document([new("same", [], transformTracks: [track])]);
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, source);
@@ -56,10 +56,13 @@ public sealed class BlendQuaternionPolynomialTests
                 track.TbcEndpoints, TestContext.Current.CancellationToken).Values;
         Assert.Equal(converted, values);
         Assert.True(Quaternion.Dot(Key(values, 0), Key(values, 1)) < 0, "Raw polynomial keys must not be hemisphere-adjusted.");
-        Assert.True(Math.Abs(Key(values, 0).Length() - 1) > .25f, "Raw polynomial keys must not be normalized before interpolation.");
         var curve = RawCurve(track);
+        var interior = new float[4];
+        curve.Sample(.3125f, interior, TestContext.Current.CancellationToken);
+        var interiorNorm = Math.Sqrt(interior.Sum(value => (double)value * value));
+        Assert.True(Math.Abs(interiorNorm - 1) > .25, "The raw polynomial must retain nonunit interior amplitudes.");
         // These spot checks detect serialization regressions; continuous admission belongs to the Core certificate.
-        foreach (var time in new[] { 0f, .171875f, .34375f, .4375f, .78125f, 1.109375f, 1.625f, 2.125f }
+        foreach (var time in SampleTimes
             .Concat(times.SelectMany(value => new[] { MathF.BitDecrement(value), value, MathF.BitIncrement(value) })))
         {
             var expected = new float[4];
@@ -73,35 +76,36 @@ public sealed class BlendQuaternionPolynomialTests
         AssertDescriptor(track, Assert.Single(clip.GetProperty("metadata").GetProperty("channels").EnumerateArray()));
         Assert.Equal(timesBefore, track.Times);
         Assert.Equal(valuesBefore, track.Values);
-        Assert.Equal(parametersBefore, track.TbcParameters?.ToArray());
-        Assert.Same(endpointsBefore, track.TbcEndpoints);
+        Assert.Null(track.TbcParameters);
+        Assert.Null(track.TbcEndpoints);
         Assert.Equal(policy, track.Interpolation);
     }
 
-    /// <summary>Singleton source policies hold their original raw value while constant declarations retain their exact source metadata.</summary>
+    /// <summary>Singleton Hermite holds its authored unit key while constant declarations retain their exact nonunit source metadata.</summary>
     /// <param name="policy">The original polynomial policy.</param>
     /// <param name="constant">Uses an explicit constant instead of one authored key.</param>
     [Theory]
-    [InlineData(SceneInterpolation.CubicSpline, false)]
     [InlineData(SceneInterpolation.Hermite, false)]
-    [InlineData(SceneInterpolation.Tbc, false)]
     [InlineData(SceneInterpolation.CubicSpline, true)]
     [InlineData(SceneInterpolation.Hermite, true)]
-    [InlineData(SceneInterpolation.Tbc, true)]
     public async Task ConstantAndSingletonPoliciesRemainHeld(SceneInterpolation policy, bool constant)
     {
         float[] raw = [.75f, -.25f, .5f, -1.5f];
+        if (!constant)
+        {
+            var unit = Quaternion.Normalize(new(raw[0], raw[1], raw[2], raw[3]));
+            raw = [unit.X, unit.Y, unit.Z, unit.W];
+        }
         float[] triples = [.1f, .2f, 0, -.3f, .. raw, -.2f, .3f, 0, .4f];
         var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, constant ? [] : [.375f],
-            constant ? [] : policy == SceneInterpolation.Tbc ? raw : triples, policy,
+            constant ? [] : triples, policy,
             state: constant ? SceneAnimationChannelState.Constant : SceneAnimationChannelState.Keyed,
-            staticValue: constant ? raw : null,
-            tbcParameters: !constant && policy == SceneInterpolation.Tbc ? [new(.2f, -.3f, .4f)] : null);
+            staticValue: constant ? raw : null);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, Document([new("held", [], transformTracks: [track], durationSeconds: 2)]));
         var clip = package.Root.GetProperty("animations")[0];
         var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
-        var interpolation = !constant && policy == SceneInterpolation.CubicSpline ? "CubicSpline" : "Step";
+        const string interpolation = "Step";
         Assert.Equal(interpolation, channel.GetProperty("interpolation").GetString());
         Assert.Equal(2, clip.GetProperty("durationSeconds").GetSingle());
         var times = Read(package, channel, "times");
@@ -110,9 +114,9 @@ public sealed class BlendQuaternionPolynomialTests
         if (!constant)
         {
             Assert.Equal("ComponentPolynomial", channel.GetProperty("rotationCurve").GetString());
-            Assert.Equal(policy == SceneInterpolation.CubicSpline ? triples : raw, values);
+            Assert.Equal(raw, values);
             Assert.Equal([.375f], track.Times);
-            Assert.Equal(policy == SceneInterpolation.Tbc ? raw : triples, track.Values);
+            Assert.Equal(triples, track.Values);
         }
         else
         {
@@ -121,7 +125,7 @@ public sealed class BlendQuaternionPolynomialTests
             Assert.Equal(raw, track.StaticValue);
             Assert.Equal(raw, clip.GetProperty("metadata").GetProperty("channels")[0].GetProperty("staticValue").EnumerateArray().Select(value => value.GetSingle()));
         }
-        foreach (var time in new[] { 0f, .375f, .8125f, 2f })
+        foreach (var time in HeldSampleTimes)
         {
             var actual = Sample(times, values, interpolation, time);
             Assert.InRange(AngleDegrees(new(raw[0], raw[1], raw[2], raw[3]),
@@ -135,27 +139,24 @@ public sealed class BlendQuaternionPolynomialTests
     [Theory]
     [InlineData(SceneInterpolation.CubicSpline, "zero crossing")]
     [InlineData(SceneInterpolation.Hermite, "zero crossing")]
-    [InlineData(SceneInterpolation.Tbc, "zero crossing")]
     [InlineData(SceneInterpolation.CubicSpline, "small")]
     [InlineData(SceneInterpolation.Hermite, "small")]
-    [InlineData(SceneInterpolation.Tbc, "small")]
     [InlineData(SceneInterpolation.CubicSpline, "large")]
     [InlineData(SceneInterpolation.Hermite, "large")]
-    [InlineData(SceneInterpolation.Tbc, "large")]
     public async Task UnsafePolynomialRefusesWholeExport(SceneInterpolation policy, string failure)
     {
-        var a = failure == "small" ? .01f : failure == "large" ? 9 : 1;
-        var b = failure == "zero crossing" ? -1 : a;
-        float[] raw = [0, 0, 0, a, 0, 0, 0, b];
-        float[] triples = [0, 0, 0, 0, 0, 0, 0, a, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, b, 0, 0, 0, 0];
+        var b = failure == "zero crossing" ? -1 : 1;
+        var normalizedTangent = failure == "small" ? -3.96f : failure == "large" ? 32 : 0;
+        var tangent = policy == SceneInterpolation.CubicSpline ? normalizedTangent / 2 : normalizedTangent;
+        // Unit endpoint keys stay structurally valid; the raw interior reaches zero, .01 or 9.
+        float[] triples = [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, tangent,
+            0, 0, 0, -tangent, 0, 0, 0, b, 0, 0, 0, 0];
         var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 2],
-            policy == SceneInterpolation.Tbc ? raw : triples, policy,
-            tbcParameters: policy == SceneInterpolation.Tbc ? [new(0, 0, 0), new(0, 0, 0)] : null,
-            tbcEndpoints: policy == SceneInterpolation.Tbc ? new([0, 0, 0, 0], [0, 0, 0, 0]) : null);
+            triples, policy);
         var valid = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, 1, 2, 3]);
         var source = Document([new("same", [], transformTracks: [valid]), new("same", [], transformTracks: [valid, track])]);
         await RefusesBeforeOutput(source);
-        Assert.Equal(policy == SceneInterpolation.Tbc ? raw : triples, track.Values);
+        Assert.Equal(triples, track.Values);
     }
 
     /// <summary>Cancellation refuses publication without modifying source keys, tangent declarations or endpoint vectors.</summary>
@@ -163,7 +164,6 @@ public sealed class BlendQuaternionPolynomialTests
     [Theory]
     [InlineData(SceneInterpolation.CubicSpline)]
     [InlineData(SceneInterpolation.Hermite)]
-    [InlineData(SceneInterpolation.Tbc)]
     public async Task CanceledPolynomialLeavesNoOutput(SceneInterpolation policy)
     {
         var track = SafeTrack(policy);
@@ -184,37 +184,63 @@ public sealed class BlendQuaternionPolynomialTests
     [Theory]
     [InlineData(SceneInterpolation.CubicSpline)]
     [InlineData(SceneInterpolation.Hermite)]
-    [InlineData(SceneInterpolation.Tbc)]
     public void NativeBudgetRefusesBeforeSourceTraversal(SceneInterpolation policy)
     {
         const int count = 400_000;
         var curve = new BlendAnimationCurve("transform-tracks", 0, 0, "Rotation", 0, 4,
-            new CountOnlyList<float>(count), new CountOnlyList<float>(count * (policy == SceneInterpolation.Tbc ? 4 : 12)),
-            policy, SceneAnimationChannelState.Keyed, null,
-            policy == SceneInterpolation.Tbc ? new CountOnlyList<SceneTbcParameters>(count) : null,
-            policy == SceneInterpolation.Tbc ? new([0, 0, 0, 0], [0, 0, 0, 0]) : null, null);
+            new CountOnlyList<float>(count), new CountOnlyList<float>(count * 12),
+            policy, SceneAnimationChannelState.Keyed, null, null, null, null);
         var error = Assert.Throws<NotSupportedException>(() => BlendAnimationCurves.Lower(curve, TestContext.Current.CancellationToken));
         Assert.Contains("bounded", error.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>Constructs unequal raw amplitudes with opposing key hemispheres and a nonzero invariant Z component.</summary>
+    /// <summary>Native admission preserves the existing structural rejection of component TBC, nonunit keys and singleton CubicSpline.</summary>
+    /// <param name="failure">The structurally invalid source declaration.</param>
+    [Theory]
+    [InlineData("component TBC")]
+    [InlineData("nonunit CubicSpline")]
+    [InlineData("nonunit Hermite")]
+    [InlineData("singleton CubicSpline")]
+    public void InvalidSourcePoliciesStillFailStructuralValidation(string failure)
+    {
+        var policy = failure == "component TBC" ? SceneInterpolation.Tbc :
+            failure == "nonunit Hermite" ? SceneInterpolation.Hermite : SceneInterpolation.CubicSpline;
+        var singleton = failure == "singleton CubicSpline";
+        var amplitude = failure.StartsWith("nonunit", StringComparison.Ordinal) ? 2f : 1f;
+        float[] key = [0, 0, 0, 0, 0, 0, 0, amplitude, 0, 0, 0, 0];
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, singleton ? [0] : [0, 2],
+            policy == SceneInterpolation.Tbc ? [0, 0, 0, 1, 0, 0, 0, 1] : singleton ? key : [.. key, .. key], policy,
+            tbcParameters: policy == SceneInterpolation.Tbc ? [new(0, 0, 0), new(0, 0, 0)] : null,
+            tbcEndpoints: policy == SceneInterpolation.Tbc ? new([0, 0, 0, 0], [0, 0, 0, 0]) : null);
+        var source = Document([new("invalid source", [], transformTracks: [track])]);
+        Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(source, TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>Authors unit quaternion keys with opposing hemispheres and positive Z, while preserving arbitrary source tangents.</summary>
     /// <param name="policy">The source component interpolation policy.</param>
     /// <param name="node">The source node ordinal.</param>
-    internal static SceneTransformTrack SafeTrack(SceneInterpolation policy, int node = 0) => new(node,
-        SceneTransformProperty.Rotation, [.125f, .5f, 1.75f], policy == SceneInterpolation.Tbc
-            ? [1.5f, .25f, .5f, 1, -1.25f, -.5f, .5f, -.75f, .75f, -.25f, .5f, 1.25f]
-            : [.03f, -.04f, 0, .05f, 1.5f, .25f, .5f, 1, .4f, -.2f, 0, .3f,
+    internal static SceneTransformTrack SafeTrack(SceneInterpolation policy, int node = 0)
+    {
+        float[] values = [.03f, -.04f, 0, .05f, 1.5f, .25f, .5f, 1, .4f, -.2f, 0, .3f,
                 -.3f, .1f, 0, -.25f, -1.25f, -.5f, .5f, -.75f, .2f, .4f, 0, -.15f,
-                -.15f, -.2f, 0, .35f, .75f, -.25f, .5f, 1.25f, -.05f, .06f, 0, .02f], policy,
-        tbcParameters: policy == SceneInterpolation.Tbc ? [new(.1f, -.2f, .3f), new(.15f, -.2f, .1f), new(-.1f, .25f, -.15f)] : null,
-        tbcEndpoints: policy == SceneInterpolation.Tbc ? new([.25f, -.125f, 0, .375f], [-.25f, .125f, 0, -.5f]) : null,
-        sourcePolicy: new(7, SceneValueProvenance.Authored, "raw polynomial " + policy));
+                -.15f, -.2f, 0, .35f, .75f, -.25f, .5f, 1.25f, -.05f, .06f, 0, .02f];
+        for (var index = 0; index < 3; index++)
+        {
+            // Fixture construction authors legal unit keys; no exporter or sampler normalization is performed here.
+            var unit = Quaternion.Normalize(Key(values, index));
+            values[index * 12 + 4] = unit.X;
+            values[index * 12 + 5] = unit.Y;
+            values[index * 12 + 6] = unit.Z;
+            values[index * 12 + 7] = unit.W;
+        }
+        return new(node, SceneTransformProperty.Rotation, [.125f, .5f, 1.75f], values, policy,
+            sourcePolicy: new(7, SceneValueProvenance.Authored, "raw polynomial " + policy));
+    }
 
     /// <summary>Uses Core's ordinary numeric sampler without introducing quaternion normalization into the source curve.</summary>
-    internal static SceneCurve RawCurve(SceneTransformTrack track) => new(4, track.Times, track.Values, track.Interpolation,
-        tbcParameters: track.TbcParameters, tbcEndpoints: track.TbcEndpoints);
+    internal static SceneCurve RawCurve(SceneTransformTrack track) => new(4, track.Times, track.Values, track.Interpolation);
 
-    /// <summary>Checks source identity and named tangent descriptors after package or saved-file serialization.</summary>
+    /// <summary>Checks source identity and tangent policy after package or saved-file serialization.</summary>
     internal static void AssertDescriptor(SceneTransformTrack track, JsonElement actual)
     {
         Assert.Equal(track.Interpolation.ToString(), actual.GetProperty("interpolation").GetString());
@@ -223,18 +249,8 @@ public sealed class BlendQuaternionPolynomialTests
         Assert.Equal("Rotation", actual.GetProperty("property").GetString());
         Assert.Equal(track.SourcePolicy!.Evidence, actual.GetProperty("sourcePolicy").GetProperty("evidence").GetString());
         Assert.Equal(7, actual.GetProperty("sourcePolicy").GetProperty("priority").GetInt32());
-        if (track.TbcParameters is not { } parameters) return;
-        var stored = actual.GetProperty("tbcParameters");
-        Assert.Equal(parameters.Count, stored.GetArrayLength());
-        for (var index = 0; index < parameters.Count; index++)
-        {
-            Assert.Equal(parameters[index].Tension, stored[index].GetProperty("tension").GetSingle());
-            Assert.Equal(parameters[index].Continuity, stored[index].GetProperty("continuity").GetSingle());
-            Assert.Equal(parameters[index].Bias, stored[index].GetProperty("bias").GetSingle());
-        }
-        var endpoints = actual.GetProperty("tbcEndpoints");
-        Assert.Equal(track.TbcEndpoints!.StartOutgoing, endpoints.GetProperty("startOutgoing").EnumerateArray().Select(value => value.GetSingle()));
-        Assert.Equal(track.TbcEndpoints.EndIncoming, endpoints.GetProperty("endIncoming").EnumerateArray().Select(value => value.GetSingle()));
+        Assert.False(actual.TryGetProperty("tbcParameters", out _));
+        Assert.False(actual.TryGetProperty("tbcEndpoints", out _));
     }
 
     /// <summary>Normalizes both orientations in double precision before measuring their shortest angular separation.</summary>

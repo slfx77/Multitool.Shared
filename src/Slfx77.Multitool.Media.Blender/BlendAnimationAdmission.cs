@@ -34,7 +34,7 @@ internal static class BlendAnimationAdmission
             driven = true;
             if (curve.Property == "Rotation" && curve.State == SceneAnimationChannelState.Keyed &&
                 curve.Interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.BSpline or
-                    SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.Tbc))
+                    SceneInterpolation.CubicSpline or SceneInterpolation.Hermite))
                 return "This quaternion source policy requires destination-specific interpolation conversion.";
             if (document.Nodes[curve.Node].Billboard is not null || document.Nodes[curve.Node].Presentation is not null)
                 return "Camera-dependent node presentation requires separate Blender animation qualification.";

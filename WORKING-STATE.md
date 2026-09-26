@@ -28,11 +28,14 @@ and acceptance requirements remain active.
 ## Execution status
 
 **In progress — raw quaternion polynomials:** Core normalization proof is being
-shared between B-splines and cubic/Hermite/component-TBC curves. Blender reuses
+shared between B-splines and cubic/Hermite curves. Blender reuses
 existing tangent conversion and native component curves, retaining raw signs and
 amplitudes. Active files: `SceneQuaternion*Admission/Norm*`, the internal derivative
 helper, `BlendAnimationQuaternionCurves`, admission/package/fidelity mapping and
-focused tests. Application pins are unchanged; builds/save-reopen are pending.
+focused tests. Application pins are unchanged. First portable run exposed invalid fixtures: ordinary
+rotation keys must be unit, cubic requires two keys and component-TBC rotation
+is deliberately unsupported. These structural contracts remain intact; fixture and
+scope corrections are in progress before another build/save-reopen check.
 
 **Current animated point implementation — 9e3153f, repaired c092531:** native
 Blender skins now retain source point welding with complete ordered influences,

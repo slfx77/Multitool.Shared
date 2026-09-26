@@ -12,10 +12,10 @@ internal static class BlendAnimationQuaternionCurves
     /// <returns>Whether the channel uses cubic quaternion component interpolation.</returns>
     internal static bool IsPolynomial(BlendAnimationCurve curve) => curve.Property == "Rotation" &&
         curve.State == SceneAnimationChannelState.Keyed &&
-        curve.Interpolation is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.Tbc;
+        curve.Interpolation is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite;
 
     /// <summary>Preserves raw component amplitudes and signs while converting only tangent units.</summary>
-    /// <param name="curve">A validated keyed cubic, Hermite or component-TBC quaternion channel.</param>
+    /// <param name="curve">A validated keyed cubic or Hermite quaternion channel.</param>
     /// <param name="token">Cancels bounded proof work and unpublished derivative conversion.</param>
     /// <returns>Original times and raw cubic components, or a singleton held raw value.</returns>
     /// <exception cref="NotSupportedException">Payload bounds, conditioning or native amplitude requirements cannot be established.</exception>
@@ -29,8 +29,7 @@ internal static class BlendAnimationQuaternionCurves
         var nativeBytes = count * 4L * 80;
         if (count > SceneQuaternionPolynomialAdmission.MaximumKeys || numericBytes + nativeBytes > 128L * 1024 * 1024)
             throw new NotSupportedException("A Blender quaternion polynomial exceeds the bounded native payload before conversion.");
-        var analysis = SceneQuaternionPolynomialAdmission.Analyze(curve.Times, curve.Values, curve.Interpolation,
-            curve.TbcParameters, curve.TbcEndpoints, token);
+        var analysis = SceneQuaternionPolynomialAdmission.Analyze(curve.Times, curve.Values, curve.Interpolation, token);
         if (Math.BitDecrement(analysis.MinimumNorm - analysis.MaximumComponentError) < .125 ||
             Math.BitIncrement(analysis.MaximumNorm + analysis.MaximumComponentError) > 8)
             throw new NotSupportedException("A Blender quaternion polynomial exceeds the native raw-component amplitude domain [1/8,8].");

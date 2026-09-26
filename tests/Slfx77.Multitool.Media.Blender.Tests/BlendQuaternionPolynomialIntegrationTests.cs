@@ -13,12 +13,12 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Checks native quaternion component polynomials after saving, reopening and switching source clips.</summary>
 public sealed class BlendQuaternionPolynomialIntegrationTests
 {
-    private static readonly int[] ClipOrder = [0, 1, 2, 0];
+    private static readonly int[] ClipOrder = [0, 1, 0];
     private static readonly float[] SampleTimes = [0, .125f, .21875f, .4375f, .5f, .78125f, 1.328125f, 1.75f, 2.125f, .34375f, 1.109375f, .125f];
 
     /// <summary>Measures actual normalized orientations, local matrices and evaluated geometry against Core's original source curves.</summary>
     [Fact(Explicit = true)]
-    public async Task SavedPolynomialActionsPreserveAllThreePoliciesAndClipRestoration()
+    public async Task SavedPolynomialActionsPreserveBothPoliciesAndClipRestoration()
     {
         var executable = Environment.GetEnvironmentVariable("MULTITOOL_BLENDER_PATH");
         Assert.SkipWhen(string.IsNullOrWhiteSpace(executable), "Set MULTITOOL_BLENDER_PATH to run actual headless Blender quaternion polynomial integration.");
@@ -61,7 +61,7 @@ public sealed class BlendQuaternionPolynomialIntegrationTests
         AssertReceipt(source, receipt.RootElement, token);
     }
 
-    /// <summary>Uses duplicate labels, a transformed parent, nonidentity rest TRS and different partial companions for three polynomial actions.</summary>
+    /// <summary>Uses duplicate labels, a transformed parent, nonidentity rest TRS and different partial companions for both polynomial actions.</summary>
     private static ModelDocument Document()
     {
         SceneAnimation[] clips =
@@ -75,8 +75,7 @@ public sealed class BlendQuaternionPolynomialIntegrationTests
             [
                 BlendQuaternionPolynomialTests.SafeTrack(SceneInterpolation.Hermite, 1),
                 new(1, SceneTransformProperty.Scale, [], [], state: SceneAnimationChannelState.Constant, staticValue: [1.25f, .75f, 1.5f])
-            ], durationSeconds: 2.125f),
-            new("same", [], transformTracks: [BlendQuaternionPolynomialTests.SafeTrack(SceneInterpolation.Tbc, 1)], durationSeconds: 2.125f)
+            ], durationSeconds: 2.125f)
         ];
         return new("fixture", "native quaternion polynomials", [new("same", [0])],
             [new("same", new SceneTrs(new(2, -.5f, 1), Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .3f), new(1.25f, .75f, 1)), children: [1]),
@@ -90,9 +89,9 @@ public sealed class BlendQuaternionPolynomialIntegrationTests
     {
         Assert.True(receipt.GetProperty("background").GetBoolean());
         Assert.Equal(32, receipt.GetProperty("fps").GetInt32());
-        Assert.Equal([0, 1, 2], receipt.GetProperty("actionClips").EnumerateArray().Select(value => value.GetInt32()));
+        Assert.Equal([0, 1], receipt.GetProperty("actionClips").EnumerateArray().Select(value => value.GetInt32()));
         var persisted = receipt.GetProperty("sources").EnumerateArray().ToArray();
-        Assert.Equal([0, 1, 2], persisted.Select(value => value.GetProperty("sourceIndex").GetInt32()));
+        Assert.Equal([0, 1], persisted.Select(value => value.GetProperty("sourceIndex").GetInt32()));
         for (var clip = 0; clip < source.Animations.Count; clip++)
         {
             var metadata = persisted[clip].GetProperty("metadata");
@@ -156,11 +155,11 @@ public sealed class BlendQuaternionPolynomialIntegrationTests
         root = next(obj for obj in scene.objects if "mt_root_matrix" in obj)
         obj = next(obj for obj in scene.objects if obj.get("mt_node_index") == 1 and obj.get("mt_primitive_index") == 0)
         actions = [action for action in bpy.data.actions if "mt_animation_index" in action]
-        assert len(actions) == 3, "Each duplicate-named source clip must retain its own complete action"
+        assert len(actions) == 2, "Each duplicate-named source clip must retain its own complete action"
         result = {"background": bpy.app.background, "fps": scene.render.fps,
                   "actionClips": sorted(action["mt_animation_index"] for action in actions),
                   "sources": json.loads(scene["mt_animation_sources"]), "samples": []}
-        for clip in (0, 1, 2, 0):
+        for clip in (0, 1, 0):
             matching = [action for action in actions if action["mt_animation_index"] == clip and action["mt_node_index"] == 1]
             assert len(matching) == 1
             obj.animation_data.action = matching[0]

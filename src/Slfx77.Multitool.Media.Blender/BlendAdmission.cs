@@ -899,13 +899,12 @@ internal static class BlendAdmission
     /// <returns>The coefficient conversion classification and its separately scoped angular bound.</returns>
     private static ModelFidelityRow QuaternionPolynomialRow(SceneElementRef target, BlendAnimationCurve curve, CancellationToken token)
     {
-        var analysis = SceneQuaternionPolynomialAdmission.Analyze(curve.Times, curve.Values, curve.Interpolation,
-            curve.TbcParameters, curve.TbcEndpoints, token);
+        var analysis = SceneQuaternionPolynomialAdmission.Analyze(curve.Times, curve.Values, curve.Interpolation, token);
         var error = analysis.MaximumAngularErrorDegrees;
         return Row(target, F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/rotation"),
             error > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
             BlendReasonCodes.AnimationQuaternionPolynomial,
-            "Raw quaternion component polynomials become native curves with unchanged source signs and amplitudes; only Hermite/TBC tangent units are converted. Normalization occurs during evaluation. The continuous coefficient bound excludes source sampling, native Bezier handle/storage/runtime arithmetic and world-space amplification; original declarations remain metadata.",
+            "Raw quaternion component polynomials become native curves with unchanged source signs and amplitudes; only Hermite tangent units are converted. Normalization occurs during evaluation. The continuous coefficient bound excludes source sampling, native Bezier handle/storage/runtime arithmetic and world-space amplification; original declarations remain metadata.",
             new ModelFidelityBounds("normalized quaternion polynomial reference", "degrees", .1, error));
     }
 

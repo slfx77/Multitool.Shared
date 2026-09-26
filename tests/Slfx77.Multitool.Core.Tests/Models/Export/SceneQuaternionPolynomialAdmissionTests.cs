@@ -27,7 +27,7 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
             Assert.InRange(Norm(reference), analysis.MinimumNorm, analysis.MaximumNorm);
         }
         Assert.Equal(original, values);
-        Assert.Equal(new float[] { -2, 5 }, times);
+        Assert.Equal(SignedTimes, times);
     }
 
     /// <summary>A nonzero antipodal raw path is admitted without sign flips, even when its initial control box contains zero.</summary>
@@ -86,36 +86,6 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
         CheckSamples(times, values, converted.Values, analysis);
     }
 
-    /// <summary>Component TBC's original Float32 normalized tangents and explicit endpoints drive the independent reference.</summary>
-    [Fact]
-    public void NonuniformTbcUsesOriginalFloat32TangentsAndAuthoredBoundaries()
-    {
-        float[] times = [-5, -.25f, 1.1f, 9];
-        float[] values = [.2f, -.4f, .1f, 2, -.6f, .3f, .2f, 2.5f,
-            .4f, .1f, -.2f, 1.75f, .7f, -.2f, .3f, 2.25f];
-        SceneTbcParameters[] parameters = [new(.2f, -.1f, .3f), new(-.25f, .17f, -.33f),
-            new(.11f, -.29f, .13f), new(-.7f, .8f, -.9f)];
-        var endpoints = new SceneTbcEndpointTangents([.37f, -.51f, .27f, .11f], [-.23f, .71f, -.17f, -.19f]);
-        var analysis = SceneQuaternionPolynomialAdmission.Analyze(times, values, SceneInterpolation.Tbc,
-            parameters, endpoints, TestContext.Current.CancellationToken);
-        var converted = SceneSourceCurveConversion.Lower(times, values, 4, SceneInterpolation.Tbc,
-            parameters, endpoints, TestContext.Current.CancellationToken);
-        var originalTriples = new float[times.Length * 12];
-        for (var key = 0; key < times.Length; key++)
-            for (var component = 0; component < 4; component++)
-            {
-                var pair = SceneTbcTangents.GetComponent(times, values, 4, parameters, endpoints, key, component,
-                    TestContext.Current.CancellationToken);
-                originalTriples[key * 12 + component] = pair.Incoming;
-                originalTriples[key * 12 + 4 + component] = values[key * 4 + component];
-                originalTriples[key * 12 + 8 + component] = pair.Outgoing;
-            }
-        Assert.Equal(endpoints.StartOutgoing, originalTriples[8..12]);
-        Assert.Equal(endpoints.EndIncoming, originalTriples[36..40]);
-        Assert.True(analysis.MaximumComponentError > 0);
-        CheckSamples(times, originalTriples, converted.Values, analysis);
-    }
-
     /// <summary>Exactly represented double quotient inputs must not conceal a different exact-real Float32-key duration.</summary>
     [Fact]
     public void KeyDurationSubtractionRoundoffIsIncludedInDerivativeError()
@@ -142,10 +112,6 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
             Assert.InRange(3, analysis.MinimumNorm, analysis.MaximumNorm);
             Assert.Equal(1, analysis.ProofNodeCount);
         }
-        var tbc = SceneQuaternionPolynomialAdmission.Analyze([-17], [0, 0, 0, -3], SceneInterpolation.Tbc,
-            [new(0, 0, 0)], null, TestContext.Current.CancellationToken);
-        Assert.Equal(0, tbc.MaximumComponentError);
-        Assert.InRange(3, tbc.MinimumNorm, tbc.MaximumNorm);
         Assert.Equal(-3, triples[7]);
     }
 
@@ -180,7 +146,7 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
         Assert.Throws<NotSupportedException>(() => Analyze([-float.MaxValue, float.MaxValue], values, SceneInterpolation.Hermite));
     }
 
-    /// <summary>Complete source validation rejects malformed shape, declarations, unused tangent fields and invalid time order.</summary>
+    /// <summary>Complete source validation rejects malformed shape, unsupported policies, unused tangent fields and invalid time order.</summary>
     [Fact]
     public void MalformedImmediateSourcesRefuse()
     {
@@ -189,7 +155,7 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
         Assert.Throws<ArgumentNullException>(() => Analyze([0], null!, SceneInterpolation.Hermite));
         Assert.Throws<ArgumentException>(() => Analyze([], [], SceneInterpolation.Hermite));
         Assert.Throws<ArgumentException>(() => Analyze([0], [0, 0, 0, 1], SceneInterpolation.CubicSpline));
-        foreach (var interpolation in new[] { SceneInterpolation.Linear, SceneInterpolation.Step,
+        foreach (var interpolation in new[] { SceneInterpolation.Linear, SceneInterpolation.Step, SceneInterpolation.Tbc,
             SceneInterpolation.BSpline, SceneInterpolation.GamebryoSquad, SceneInterpolation.GamebryoCounterWarpedNlerp })
             Assert.Throws<ArgumentOutOfRangeException>(() => Analyze([0], values, interpolation));
         foreach (var time in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
@@ -202,17 +168,6 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
             invalid[field] = float.NaN;
             Assert.Throws<ArgumentException>(() => Analyze([0], invalid, SceneInterpolation.Hermite));
         }
-        var token = TestContext.Current.CancellationToken;
-        Assert.Throws<ArgumentException>(() => SceneQuaternionPolynomialAdmission.Analyze([0], values,
-            SceneInterpolation.Hermite, [new(0, 0, 0)], null, token));
-        Assert.Throws<ArgumentNullException>(() => SceneQuaternionPolynomialAdmission.Analyze([0], [0, 0, 0, 1],
-            SceneInterpolation.Tbc, null, null, token));
-        Assert.Throws<ArgumentException>(() => SceneQuaternionPolynomialAdmission.Analyze([0], [0, 0, 0, 1],
-            SceneInterpolation.Tbc, [null!], null, token));
-        Assert.Throws<ArgumentException>(() => SceneQuaternionPolynomialAdmission.Analyze([0, 1], [0, 0, 0, 1, 0, 0, 0, 2],
-            SceneInterpolation.Tbc, [new(0, 0, 0), new(0, 0, 0)], null, token));
-        Assert.Throws<ArgumentException>(() => SceneQuaternionPolynomialAdmission.Analyze([0], [0, 0, 0, 1],
-            SceneInterpolation.Tbc, [new(0, 0, 0)], new([1], [1]), token));
     }
 
     /// <summary>Bounded source admission refuses before indexing oversized lists and cancellation never publishes partial results.</summary>
@@ -223,17 +178,20 @@ public sealed class SceneQuaternionPolynomialAdmissionTests
         Assert.Throws<NotSupportedException>(() => Analyze(new CountOnlyList(SceneQuaternionPolynomialAdmission.MaximumKeys + 1),
             new CountOnlyList(0), SceneInterpolation.Hermite));
         Assert.Throws<OperationCanceledException>(() => SceneQuaternionPolynomialAdmission.Analyze(new CountOnlyList(1),
-            new CountOnlyList(12), SceneInterpolation.Hermite, null, null, new CancellationToken(true)));
+            new CountOnlyList(12), SceneInterpolation.Hermite, new CancellationToken(true)));
     }
 
     /// <summary>Irregular probe amounts validate the certificate; they do not participate in admission.</summary>
     private static readonly double[] SampleAmounts = [0, .001, .0625, .193, .5, .713, .9375, .999, 1];
 
-    /// <summary>Uses the test cancellation lifetime for ordinary non-TBC admission.</summary>
+    /// <summary>Expected signed source times are retained across analysis.</summary>
+    private static readonly float[] SignedTimes = [-2, 5];
+
+    /// <summary>Uses the test cancellation lifetime for ordinary numeric admission.</summary>
     private static (double MinimumNorm, double MaximumNorm, double MaximumAngularErrorDegrees,
         double MaximumComponentError, int ProofNodeCount) Analyze(IReadOnlyList<float> times, IReadOnlyList<float> values,
         SceneInterpolation interpolation) => SceneQuaternionPolynomialAdmission.Analyze(times, values, interpolation,
-            null, null, TestContext.Current.CancellationToken);
+            TestContext.Current.CancellationToken);
 
     /// <summary>Compares independent raw Hermite evaluations to the stored derivative output under the admitted bounds.</summary>
     private static void CheckSamples(float[] times, float[] reference, float[] converted,

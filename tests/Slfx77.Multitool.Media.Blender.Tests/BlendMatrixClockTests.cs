@@ -12,6 +12,8 @@ public sealed class BlendMatrixClockTests
 {
     private static readonly float[] SampleTimes = [0, .125f, .3125f, .5f, .75f, 1, 1.375f, 1.5f, 1.75f, 1.875f, 2];
     private static readonly float[] Boundaries = [0, .75f, 1.5f, 1.75f, 2];
+    private static readonly int[] NativeClipOrder = [0, 1, 0];
+    private static readonly float[] NativeSampleTimes = [0, .1875f, .4375f, .8125f, 1.0625f, 1.4375f, 1.75f, 2, .3125f, 1.25f];
 
     /// <summary>All matrix policies preserve signed source domains, reversed time, repeated native knots and exact boundary ownership.</summary>
     /// <param name="policy">The original matrix selection or interpolation policy.</param>
@@ -97,6 +99,52 @@ public sealed class BlendMatrixClockTests
         foreach (var time in SampleTimes)
             Assert.Equal(expected.Select(value => (double)value), Sample(channel, times, values, time));
         Assert.Equal(singular, track.Matrices[1]);
+    }
+
+    /// <summary>Separates package retiming from native evaluation using exactly the saved-file fixture, clip order and readback instants.</summary>
+    [Fact]
+    public async Task NativeFixtureSerializedCurvesMatchSourceAtReadbackTimes()
+    {
+        var source = NativeDocument();
+        using var tree = new BlendTestTree();
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        var exported = package.Root.GetProperty("animations").EnumerateArray()
+            .ToDictionary(value => value.GetProperty("sourceIndex").GetInt32());
+        var maximum = 0d;
+        var worst = "No component deviations.";
+        foreach (var clipIndex in NativeClipOrder)
+        {
+            var clip = source.Animations[clipIndex];
+            var channels = exported[clipIndex].GetProperty("channels").EnumerateArray().ToArray();
+            Assert.Equal(clip.MatrixTracks.Count, channels.Length);
+            foreach (var channel in channels)
+            {
+                Assert.Equal("LocalMatrix", channel.GetProperty("property").GetString());
+                var ordinal = channel.GetProperty("sourceTrack").GetInt32();
+                var track = clip.MatrixTracks[ordinal];
+                Assert.Equal(track.NodeIndex, channel.GetProperty("node").GetInt32());
+                var sampler = new SceneMatrixCurve(track, TestContext.Current.CancellationToken);
+                var times = Read(package, channel, "times");
+                var values = Read(package, channel, "values");
+                foreach (var time in NativeSampleTimes)
+                {
+                    var sourceTime = track.Clock!.Map(clip.Clock!.Map(time));
+                    var expected = BlendMatrixAnimationTests.Components(sampler.Sample(sourceTime));
+                    var actual = Sample(channel, times, values, time);
+                    for (var component = 0; component < 16; component++)
+                    {
+                        var error = Math.Abs(actual[component] - expected[component]);
+                        if (error <= maximum) continue;
+                        maximum = error;
+                        worst = $"clip={clipIndex}, node={track.NodeIndex}, sourceTrack={ordinal}, outputTime={time:R}, " +
+                            $"sourceTime={sourceTime:R}, component={component}, expected={expected[component]:R}, emitted={actual[component]:R}, " +
+                            $"sourcePolicy={track.Interpolation}, emittedPolicy={channel.GetProperty("interpolation").GetString()}";
+                    }
+                }
+            }
+        }
+        TestContext.Current.TestOutputHelper?.WriteLine($"Native-fixture serialized curve maximum={maximum:G9}; {worst}");
+        Assert.True(maximum <= .00005, $"Serialized matrix curves exceed the source comparison tolerance: {maximum:G9}; {worst}");
     }
 
     /// <summary>An undeclared playback window keeps the complete legacy matrix clip dropped while preserving later clip identities.</summary>

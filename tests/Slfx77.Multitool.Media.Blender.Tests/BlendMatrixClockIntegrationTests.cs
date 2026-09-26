@@ -86,7 +86,12 @@ public sealed class BlendMatrixClockIntegrationTests
             foreach (var owner in sample.GetProperty("owners").EnumerateArray())
             {
                 var node = owner.GetProperty("node").GetInt32();
-                maximumMatrix = Math.Max(maximumMatrix, MaximumError(BlendMatrixAnimationTests.Components(pose.LocalMatrices.Span[node]), owner.GetProperty("parentInverse")));
+                var expectedMatrix = BlendMatrixAnimationTests.Components(pose.LocalMatrices.Span[node]);
+                var actualMatrix = owner.GetProperty("parentInverse");
+                var matrixError = MaximumError(expectedMatrix, actualMatrix);
+                if (matrixError > .0005)
+                    TestContext.Current.TestOutputHelper?.WriteLine($"Matrix mismatch: clip={clip}, time={time:R}, node={node}, expected=[{string.Join(',', expectedMatrix)}], actual={actualMatrix.GetRawText()}.");
+                maximumMatrix = Math.Max(maximumMatrix, matrixError);
                 maximumBasis = Math.Max(maximumBasis, MaximumError(BlendMatrixAnimationTests.Components(Matrix4x4.Identity), owner.GetProperty("basis")));
             }
             var expected = pose.GetWorldPositions(0).Span;
@@ -99,6 +104,8 @@ public sealed class BlendMatrixClockIntegrationTests
             }
         }
         TestContext.Current.TestOutputHelper?.WriteLine($"Measured matrix-clock native maxima: matrix={maximumMatrix:G9}, identity basis={maximumBasis:G9}, world vertex={maximumVertex:G9}.");
+        if (maximumMatrix > .0005)
+            TestContext.Current.TestOutputHelper?.WriteLine($"Native matrix curve diagnostics: {receipt.GetProperty("curves").GetRawText()}");
         Assert.InRange(maximumMatrix, 0, .0005);
         Assert.InRange(maximumBasis, 0, .000001);
         Assert.InRange(maximumVertex, 0, .002);
@@ -129,7 +136,16 @@ public sealed class BlendMatrixClockIntegrationTests
                              and obj.animation_data is not None and obj.animation_data.action is not None
                              and obj.animation_data.action.get("mt_node_index") == node)) for node in (1, 2)]
         mesh_owner = next(obj for obj in scene.objects if obj.get("mt_node_index") == 2 and obj.get("mt_primitive_index") == 0)
-        result = {"background": bpy.app.background, "fps": scene.render.fps, "actions": len(actions),
+        curves = []
+        for action in actions:
+            bag = action.layers[0].strips[0].channelbag(action.slots[0])
+            for curve in bag.fcurves:
+                if curve.data_path == "matrix_parent_inverse" and curve.array_index == 0:
+                    curves.append({"clip": action["mt_animation_index"], "node": action["mt_node_index"],
+                        "keys": [{"co": list(point.co), "left": list(point.handle_left),
+                                  "right": list(point.handle_right), "mode": point.interpolation}
+                                 for point in curve.keyframe_points]})
+        result = {"background": bpy.app.background, "fps": scene.render.fps, "actions": len(actions), "curves": curves,
                   "restOnlyActions": sum(action["mt_node_index"] == 2 and not json.loads(action["mt_animation_channels"]) for action in actions),
                   "sources": json.loads(scene["mt_animation_sources"]), "samples": []}
         for clip in (0, 1, 0):

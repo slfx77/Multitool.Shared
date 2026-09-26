@@ -15,7 +15,7 @@ native playback, provider selection, alternate-track controls, independent
 waveforms and decoded posters. Implementation, adoption and acceptance remain
 separate. See the [BYOC contract](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** main **a498a4c**, exact Shared pin **dacc231**.
+**Completed AWE Files/textures checkpoint:** **a498a4c / dacc231**.
 Files/Scripts portable Release and **171/171** selected cases pass at **eb5e551**.
 OMT-backed model textures now use bounded metadata/canvas reads and consumed-byte
 fingerprints, with source/entry-specific cache identities. Its portable build
@@ -25,20 +25,21 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared implementation:** Foundation has taken over the SA1 precision
-repair while Bethesda is stopped. Exact cycle-cell partitioning, STEP transitions,
-analytic curve bounds and aggregate error admission are prepared for compilation
-and focused Models checks. Consumer pins remain held until these checks pass.
-Exact active files and results are in [WORKING-STATE](../WORKING-STATE.md).
+**Current Shared source:** **b288b59** passes Release Media compilation and
+**444/444 Models cases**, including the original serialized clock playback suite.
+The source-rounding, terminal-key and aggregate-error regressions are repaired.
+Bethesda's pin and application worktree remain preserved while its session is stopped.
 
-**Next Scenes map implementation:** Shared **1b7a4a9** now supplies bounded
-source-alpha coverage and raster picking through the existing inspection contract.
-AWE still uses rectangle-only Scene placement hits; adoption requires retaining
-coverage from the actual compositor and delegating its query. See
-[raster map inspection](raster-map-inspection.md). Shared Core Release and **96/96**
-focused cases pass at **1f0cab1**; test-only warning cleanup **1612abe** awaits its
-admission-blocked rebuild. No pin moved past the separate SA1 precision hold,
-and no native interaction was attempted. AWE's Files/Scripts checks now pass as recorded above. Exact stopped handles and sources are in WORKING-STATE.
+**Current AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
+Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.
+Masks share a bounded 16 MiB budget; transparent holes, occlusion, source coordinates
+and original occurrence identities are preserved. Portable Release passes with 24
+existing warnings; **1,450 selected tests pass**, 132 explicit corpus cases excluded.
+All eight new actual-TGA adapter cases passed. Windows GUI Release passes with
+zero warnings and errors. See AWE `docs/scene-map-raster-inspection.md`.
+Native interaction, clean restore/publish and excluded corpus/platform acceptance
+remain open. [WORKING-STATE](../WORKING-STATE.md) distinguishes current work from
+historical checkpoint notices.
 
 **Preceding AWE source:** main **8c55afd**, runtime **d17a7e4**, exact Shared pin
 **dacc2315fb48d97e8894c2b38f62da0c73b751e0**, committed in the main checkout.

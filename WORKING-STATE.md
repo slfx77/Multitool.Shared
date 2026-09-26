@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated September 25, 2026. The completion program remains incomplete. All six milestones,
+Updated September 26, 2026. The completion program remains incomplete. All six milestones,
 original requirement identifiers and TB1–TB6 remain in scope. AWE is the active
 application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoints.
 
@@ -32,18 +32,32 @@ stopped due to its usage limit and Foundation is the sole active project session
 Foundation now owns the pending SA1 repair and remaining Shared animation
 integration. Bethesda's worktree, branch and BMT pin remain preserved.
 
-- Canonical Shared: **e842d08** preserves the delivered `90fad2e` repair as a
-  starting point. The pending SA1 correction partitions exact float cycle cells,
-  preserves STEP transitions, and bounds curve-value error over reached intervals.
-  Placement error and value error are reported separately; prior conversion error
-  consumes the same budget. Compilation and focused Models checks are next.
-  Consumer pins remain held. Inexact Hermite/TBC tangent conversion is still
-  limited to zero additional clock error; no complete SA1 fidelity claim is made.
-- Main AWE: **a498a4c**, unchanged Shared pin **dacc231**. OMT-backed model
-  textures now stream metadata and selected canvas data using retained sources
-  and consumed-byte fingerprints. Source/entry identity prevents duplicate canvas
-  names in different containers from sharing the wrong cached texture.
-  See AWE `docs/streamed-model-textures.md` for files and exact evidence.
+- Canonical Shared: **b288b59** completes the current SA1 precision repair.
+  Release Media compilation passes with 101 existing warnings and zero errors;
+  **444/444 Models cases pass**, no skips. Receipts: `ClockCurveRepairBuild05`
+  and `ClockCurveRepairTests03`. Exact cycle cells, STEP transitions, reached
+  curve bounds and prior tangent/spline/Gamebryo error share the declared allowance.
+  Dense original serialized-playback cases and all added regressions pass.
+  Matrix clocks and broader consumer/source fidelity remain outside this receipt;
+  see [clock lowering](docs/scene-animation-clock-lowering.md).
+- Main AWE: **2c9ec3d**, runtime **fa19b8b**, Shared pin **b288b59**.
+  `SceneCompositor.cs` captures immutable source-alpha coverage;
+  `SceneRasterCoverageCache.cs` deduplicates it within 16 MiB;
+  `SceneMapPresentation.cs` delegates picking to Shared with original identities.
+  Portable Release passes (24 existing warnings); **1,450 selected cases pass**,
+  132 explicit corpus cases excluded. Windows GUI Release passes with **zero
+  warnings and errors**. Receipts: `RasterMapAweBuild02`, `RasterMapAweTests01`,
+  `RasterMapAweGui01`. Eight new actual-TGA adapter cases executed. Main AWE is
+  committed and clean. See AWE `docs/scene-map-raster-inspection.md`.
+- Next acceptance: actual native Scenes picking/lifecycle interaction remains open
+  after the earlier desktop cancellation. No desktop input was sent. Clean
+  restore/publish, excluded corpus/platform checks and remaining AWE workflows
+  remain open. Foundation also retains the unfinished SA3–SA6 Shared animation
+  work formerly assigned to Bethesda; its preserved application pin is unchanged.
+  All build/test handles from this slice are terminal. No publication occurred.
+- Prior AWE texture work: **a498a4c / dacc231** streams OMT metadata and selected
+  canvas reads, fingerprints consumed bytes and separates container cache identities.
+  Its previously completed checks remain tied to that source, as recorded below.
 
 **AWE verification completed:** Files/Scripts portable Release and **171/171**
 selected tests pass at **eb5e551 / dacc231**. Texture streaming portable Release
@@ -58,11 +72,17 @@ corpus cases, native interaction and restore/publish acceptance remain open.
 Checks used the default 4 GiB gate, isolated compilation, one node and unchanged
 restore assets. No desktop input or consumer pin change occurred.
 
-**Historical SA1 delivery evidence:** the delivered `90fad2e` Release build and
-398/398 Models receipt did not cover the wider-unused-range and descending-Loop
-defects reproduced in [the boundary receipt](docs/validation/sa1-precision-boundaries-20260925.json).
-The pending correction retains those four regression assertions and adds focused
-sampling, curve-bound and aggregate-policy coverage. Its xUnit execution is pending.
+**Historical SA1 delivery evidence:** `90fad2e`'s 398-case receipt did not cover
+wider-unused-range and descending-Loop defects in [the boundary receipt](docs/validation/sa1-precision-boundaries-20260925.json).
+The correction preserves those assertions. Intermediate canonical runs exposed
+terminal-key collisions, duplicate refusal rows and an overly loose spherical-speed
+bound; those are repaired in the current 444-case passing checkpoint.
+
+## Historical checkpoints
+
+The entries below describe their named sources and conditions. Current ownership,
+pins, verification and next work are in Execution status above; old pending/active
+statements below do not supersede that status.
 
 **Current Shared implementation — raster map picking:** runtime **1b7a4a9**
 adds `Core/Maps/MapRasterCoverage`, `RasterPixelCoverage`,

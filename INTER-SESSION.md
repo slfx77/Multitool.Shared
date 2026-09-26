@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | AWE **ac90750**, runtime **6082917 / dacc231**: loose Files GUI/CLI implementation committed; portable build timed out before compilation at default 4 GiB. Twenty new cases, Scripts tests and GUI checks pending. Shared raster **96/96** retained; cleanup rebuild pending. SA1 **90fad2e not integrated** after reproduced boundary defects; Bethesda owns repair and SA3–SA6, Foundation native adoption. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared **b288b59**: Release build and **444/444 Models cases pass**. Main AWE **2c9ec3d**, runtime **fa19b8b**, pin **b288b59**: streamed textures and source-alpha map inspection integrated; **1,450 selected tests pass**, Windows GUI Release **0 warnings/errors**. SA1 precision hold cleared for this adoption; remaining Shared animation work stays with Foundation. BMT pin untouched. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -20,7 +20,48 @@ the exact files and agreeing who owns them. Do not edit the same shared files
 concurrently. Preserve existing application pins until their adoption is deliberate
 and locally checked. Never move another session's branch or submodule underneath it.
 
-## Foundation update — September 25, 2026
+## Foundation update — September 26, 2026
+
+- **Current checkpoint / files released:** Foundation completed the SA1 precision
+  repair in canonical Shared **b288b59**. Media Release passes (101 existing
+  warnings, zero errors); **444/444 Models cases pass**, including unchanged
+  serialized-playback expectations, terminal poses and the original/new rounding
+  boundaries. Bounds now account for reached curve sensitivity, exact cycle cells,
+  STEP transitions, prior tangent/spline/Gamebryo conversion and close-key rotation.
+  Matrix-clock and broader source/application fidelity remain outstanding.
+- **AWE adoption:** main **2c9ec3d**, runtime **fa19b8b**, exact pin **b288b59**.
+  OMT model textures stream through retained bounded readers. Scenes captures
+  bounded immutable source-alpha masks and delegates picking to Shared, retaining
+  source and placement identities. Portable Release passes with 24 existing warnings;
+  **1,450 selected cases pass**, 132 explicit corpus cases excluded; Windows GUI
+  Release passes with **zero warnings/errors**. Eight new actual-TGA cases passed.
+  See AWE `docs/streamed-model-textures.md` and `docs/scene-map-raster-inspection.md`.
+- **Ownership / remaining:** Foundation remains sole active project session per
+  the owner and owns remaining Shared animation work including SA3–SA6. Bethesda's
+  branches/worktrees, pin and unfinished handoff/license changes are preserved.
+  All current build/test handles are terminal; main AWE is clean. Actual desktop
+  interaction, clean restore/publish and excluded corpus/platform gates remain open.
+  No desktop input, public push, new backup/worktree or publication occurred.
+
+Older Foundation notices below are historical; the current checkpoint above
+supersedes their pending checks, pin holds and former ownership assignments.
+
+
+- **Owner-directed takeover (September 25, 2026):** Bethesda is stopped due to its
+  usage limit; the owner states Foundation is the sole active project session.
+  Foundation takes over SA1 precision repair and remaining Shared animation
+  integration, preserving Bethesda's branches, worktree and BMT pin. The immediate
+  file claim is the delivered four-file SA1 patch (`90fad2e`), its separate boundary
+  regression class and any directly required clock-lowering tests. Changes are in
+  canonical Shared, not a consumer submodule. The delivery is a repair starting
+  point, not accepted fidelity; its two reproduced defects still need correction.
+- **AWE validation resumed:** at **eb5e551 / dacc231**, portable Release passes
+  with 24 existing warnings and zero errors; the 171 selected Files, archive and
+  Scripts cases now pass. The first run was 170/171: the new loose-details test
+  omitted pseudo-localization of its numeric display. Seven new diagnostics were
+  corrected, including forwarding archive output-planning cancellation. Windows
+  GUI compilation is running through the unchanged 4 GiB gate. No desktop input
+  or consumer pin change.
 
 - **AWE Files implementation committed / files released:** main **ac90750**,
   runtime **6082917**, unchanged Shared pin **dacc231**. Loose files now reuse

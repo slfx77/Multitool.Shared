@@ -1,10 +1,18 @@
 # Animation clock lowering (GLB)
 
-**Integration status (September 25, 2026): precision integration pending focused validation; consumer adoption held.**
+**Integration status (September 26, 2026): focused precision and playback checks pass at `b288b59`.**
+
+Release Media compilation passes with 101 existing warnings and zero errors; all **444 Models cases pass**, no skips.
+Receipts: `ClockCurveRepairBuild05` and `ClockCurveRepairTests03` under
+`TestOutput/archive-waveform-20260914/`. This includes original dense serialized-playback comparisons, terminal holds,
+unused-range and descending-wrap precision, exact STEP transitions, analytic value/prior-conversion bounds and budget
+refusals. The default 4 GiB gate, isolated compiler and one node were retained. AWE adopts this commit in `c7d96b7`;
+its consumer checks are separate. Bethesda's pin is unchanged. Matrix clocks and remaining application fidelity gates
+below are still outstanding.
 
 Canonical Shared now combines the imported intermediate-rounding repair with curve-sensitive admission and exact
-STEP transitions. The implementation described below is the current working source; the older measurements in
-this paragraph remain tied to their named commits and do not verify these new changes.
+STEP transitions. The implementation described below is committed at the verified source; historical measurements
+remain tied to their named commits.
 
 **Historical integration evidence:**
 Bethesda's `51ef128` is merged in canonical Shared at `88303fa`. Integration review
@@ -22,8 +30,8 @@ compilation were retained. The earlier admission timeout remains historical evid
 composition alone does not retain the Float32 rounding between nested `SceneAnimationClock.Map` calls. For clip Clamp
 `(1, 16777216, 16777216, 16777220)`, track Clamp `(1, -16777216, 0, 4)` and a linear `x=t` source curve over `[0,4]`,
 Core produces x=0 at t=0.5 and x=2 at t=1.5, while `88303fa` produced 0.5 and 1.5 (`ModelGltfClockPrecisionTests`,
-`74dbe96`). The repair lowers such spans as held steps (see Pieces). The feature is not accepted until the precision
-behavior, terminal repair and focused writer checks pass.
+`74dbe96`). The repair lowers such spans as held steps (see Pieces). These precision, terminal and focused writer checks now pass at the checkpoint above; consumer and release
+acceptance remain separate.
 
 The GLB model writer lowers `SceneAnimationClock` on clips and on transform and morph tracks into standard glTF
 keys. This addresses Bethesda cut-1b **SA1** under the ownership recorded in [INTER-SESSION.md](../INTER-SESSION.md).
@@ -172,5 +180,5 @@ B-spline cases check the refusals.
 
 Current precision additions include analytic curve-bound tests, source STEP transition and narrow/high-slope
 regressions, plus `ModelGltfClockPolicyTests` for explicit approximation rows, output-unit factors, shared prior
-conversion allowances and exact versus inexact source tangents. Their presence is implementation evidence; results
-must be recorded against the built source before adoption.
+conversion allowances, exact versus inexact source tangents, and finely keyed rotation conditioning. These cases
+executed in the 444-case checkpoint above; no test expectations from the original playback suite were relaxed.

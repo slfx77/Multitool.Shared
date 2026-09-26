@@ -25,10 +25,13 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source:** **b288b59** passes Release Media compilation and
-**444/444 Models cases**, including the original serialized clock playback suite.
-The source-rounding, terminal-key and aggregate-error regressions are repaired.
-Bethesda's pin and application worktree remain preserved while its session is stopped.
+**Current Shared source:** runtime **23d1617** adds numeric curve contracts and
+Euler/individual-morph direct and layered pose evaluation. Release Core/Media pass;
+**239 Core / 519 Media** selected cases pass, including the prior clock repairs.
+Property pose output and new-track writer support remain explicit refusals; this
+does not complete native or application adoption. See [curve tracks](scene-curve-tracks.md).
+AWE remains on **b288b59**. Bethesda's pin/worktree remain preserved while its
+session is stopped; Foundation is the sole active project session.
 
 **Current AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
 Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.

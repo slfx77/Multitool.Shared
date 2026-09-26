@@ -33,7 +33,11 @@ admission and focused tests. [Implementation and remaining work](docs/scene-curv
 Contract checkpoint **84c6486** passed three Release builds and 162 Core / 451 Models /
 46 Blender selected cases. Euler and individual morph tracks now integrate with
 existing direct/layered pose sampling; property output and writers remain gated.
-Focused runtime checks pending. Main AWE stays at **2c9ec3d**
+Runtime checkpoint **23d1617** passes Release Core/Media and **239 Core / 519 Media**
+selected cases, zero failures/skips. Thirteen new direct/layered pose cases execute.
+Next: typed material/layer/visibility output, writer lowering and SA6 Squad; consumer
+adoption and native/corpus fidelity remain separate. All checks are terminal.
+Main AWE stays at **2c9ec3d**
 with Shared pin **b288b59**; no consumer source or pin changes in this slice.
 
 **Active work — owner-directed takeover:** the owner confirmed that Bethesda is

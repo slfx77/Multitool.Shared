@@ -57,7 +57,14 @@ Receipts under `TestOutput/archive-waveform-20260914`: `CurveTracksCoreBuild01`,
 lookup failure for nuget.org. These are incremental scoped builds, not complete
 warning censuses. No new-curve source/test diagnostics were emitted.
 
-The subsequent Core runtime slice adds direct and layered pose checks. Its
-Release build and execution are pending at this source checkpoint.
+Runtime checkpoint **23d1617** passes Release Core (44 existing warnings) and
+Media (79 existing warnings), zero errors. **239 selected Core cases** and
+**519 selected Media cases** pass with no failures/skips, including direct/layered
+Euler and morph sampling, prior pose/publication/presentation behavior, existing
+clock exports and coherent pose/normal samples. Receipts: `CurvePoseCoreBuild01`,
+`CurvePoseCoreTests01`, `CurvePoseMediaBuild01`, `CurvePoseMediaTests01`.
+The new runtime code/test files emitted no diagnostics. Existing original tests
+were retained; the new contract-stage pose-refusal cases now assert actual
+Euler/morph support while retaining property and writer refusals.
 Existing regression assertions are unchanged. This is not GUI, private-corpus,
 clean recursive restore, publication or release-readiness evidence.

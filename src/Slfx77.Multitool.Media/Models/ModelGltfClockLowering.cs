@@ -154,6 +154,22 @@ internal static class ModelGltfClockLowering
         return new(lowered.NodeIndex, lowered.TargetCount, result.Times, result.Values, result.Interpolation, sourcePolicy: source.SourcePolicy);
     }
 
+    /// <summary>Retimes a lowered scalar using its original tangent or spline conversion certificate.</summary>
+    /// <param name="lowered">The clock-free standard width-one channel derived from the scalar target.</param>
+    /// <param name="clip">The source clip, supplying the outer clock.</param>
+    /// <param name="source">The original scalar target, supplying its source curve, clock and source policy.</param>
+    /// <param name="window">The admitted clip output window.</param>
+    /// <param name="token">Cancels source certification, clock enumeration and emission.</param>
+    /// <returns>A width-one channel within the reserved curve/clock allowance and 65,536-key scalar cap.</returns>
+    internal static SceneMorphTrack RetimeScalar(SceneMorphTrack lowered, SceneAnimation clip, SceneMorphTargetTrack source,
+        (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token)
+    {
+        var precision = ModelGltfClockPrecision.MorphTarget(source, ModelGltfMorphTargetChannels.StageAllowance, token);
+        var result = RetimeKeysWithPrecision(lowered.Times, lowered.Weights, lowered.TargetCount, lowered.Interpolation, false,
+            clip.Clock, source.Clock, window, precision, token, MaximumScalarMorphKeys);
+        return new(lowered.NodeIndex, lowered.TargetCount, result.Times, result.Values, result.Interpolation, sourcePolicy: source.SourcePolicy);
+    }
+
     /// <summary>Classifies every lowered clock and reserves its derived keys before any output is written.</summary>
     /// <param name="clip">The structurally validated source clip.</param>
     /// <param name="clipIndex">Its original document index.</param>
@@ -272,7 +288,7 @@ internal static class ModelGltfClockLowering
             try
             {
                 lowered = ModelGltfMorphTargetChannels.LowerScalar(track, clip.DurationSeconds, token);
-                precision = ModelGltfClockPrecision.Morph(ModelGltfMorphTargetChannels.SourceScalar(track), ModelGltfMorphTargetChannels.StageAllowance, token);
+                precision = ModelGltfClockPrecision.MorphTarget(track, ModelGltfMorphTargetChannels.StageAllowance, token);
             }
             catch (Exception exception) when (exception is NotSupportedException or ArithmeticException or InvalidDataException) { continue; }
             var row = PlanTrack(lowered.Times, lowered.Weights, lowered.TargetCount, lowered.Interpolation, false, clip, track.Clock,

@@ -267,7 +267,7 @@ public sealed class ModelMorphTargetExportTests
         Assert.Equal(2, second.Times.Count);
     }
 
-    /// <summary>Uncertified splines, incompatible discontinuities and suppressed target geometry cannot publish partial animation.</summary>
+    /// <summary>Unrepresentable spline knots, incompatible discontinuities and suppressed target geometry cannot publish partial animation.</summary>
     [Theory]
     [InlineData("spline")]
     [InlineData("step-linear")]
@@ -275,7 +275,7 @@ public sealed class ModelMorphTargetExportTests
     public async Task UnsupportedPackingRefusesBeforePublishing(string kind)
     {
         var first = kind == "spline"
-            ? new SceneCurve(1, [], [], SceneInterpolation.BSpline, spline: new SceneBSplineCurve(3, 1, 0, 2, [0f, 2, -1, 1]))
+            ? new SceneCurve(1, [], [], SceneInterpolation.BSpline, spline: new SceneBSplineCurve(0, 1, 0, 1, [0f, 2, -1]))
             : new SceneCurve(1, [0, 1, 2], [-1, 2, 0], kind == "step-linear" ? SceneInterpolation.Step : SceneInterpolation.Linear);
         SceneMorphTargetTrack[] tracks = kind == "step-linear"
             ? [new(0, 0, first), new(0, 1, new SceneCurve(1, [0, 2], [0, 1]))] : [new(0, 0, first)];
@@ -303,8 +303,8 @@ public sealed class ModelMorphTargetExportTests
         finally { Directory.Delete(directory, recursive: true); }
     }
 
-    /// <summary>Loads an actual GLB from the admitted writer pipeline, then releases its temporary directory.</summary>
-    private static async Task<ModelRoot> Export(ModelDocument source)
+    /// <summary>Loads an actual GLB for the scalar-target suites through the admitted writer pipeline, then releases its temporary directory.</summary>
+    internal static async Task<ModelRoot> Export(ModelDocument source)
     {
         var writer = new ModelGlbWriter();
         var plan = await Plan(writer, source);
@@ -321,14 +321,14 @@ public sealed class ModelMorphTargetExportTests
     }
 
     /// <summary>Uses the normal preflight so planner assumptions match actual publication.</summary>
-    private static async Task<ModelGlbPlan> Plan(ModelGlbWriter writer, ModelDocument source)
+    internal static async Task<ModelGlbPlan> Plan(ModelGlbWriter writer, ModelDocument source)
     {
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), TestContext.Current.CancellationToken);
         return Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), TestContext.Current.CancellationToken));
     }
 
     /// <summary>Compares all serialized components using independent glTF equations, including cubic interval multipliers.</summary>
-    private static void AssertWeights(IAnimationSampler<float[]> sampler, float time, double[] expected, double tolerance = 0.00002)
+    internal static void AssertWeights(IAnimationSampler<float[]> sampler, float time, double[] expected, double tolerance = 0.00002)
     {
         var actual = Sample(sampler, time);
         Assert.Equal(expected.Length, actual.Length);
@@ -382,7 +382,7 @@ public sealed class ModelMorphTargetExportTests
         (-2 * u * u * u + 3 * u * u) * right + (u * u * u - u * u) * incoming;
 
     /// <summary>Creates duplicate-named exact node instances and complete three-target domains with authored coordinates.</summary>
-    private static ModelDocument Document(SceneAnimation[] animations, bool instances = false, bool suppressed = false)
+    internal static ModelDocument Document(SceneAnimation[] animations, bool instances = false, bool suppressed = false)
     {
         var transform = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         SceneNode[] nodes = instances

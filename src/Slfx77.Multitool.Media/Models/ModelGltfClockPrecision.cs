@@ -123,6 +123,24 @@ internal sealed class ModelGltfClockPrecision
             "ratio", 1, !sourceTangents, exact, exact ? 0 : prior);
     }
 
+    /// <summary>Retains the original scalar spline's absolute conversion error before admitting its clock arithmetic.</summary>
+    /// <param name="source">The original scalar target, including any source spline or tangent declarations.</param>
+    /// <param name="maximumError">The aggregate curve and clock allowance reserved before scalar packing.</param>
+    /// <param name="token">Cancels analytic spline or source tangent certification.</param>
+    /// <returns>The aggregate scalar policy, using a conservative unit denominator for spline conversion.</returns>
+    internal static ModelGltfClockPrecision MorphTarget(SceneMorphTargetTrack source, double maximumError, CancellationToken token)
+    {
+        if (!double.IsFinite(maximumError) || maximumError <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maximumError));
+        token.ThrowIfCancellationRequested();
+        if (source.Weight.Spline is not { } spline)
+            return Morph(ModelGltfMorphTargetChannels.SourceScalar(source), maximumError, token);
+        var analysis = ModelGltfBSpline.AnalyzeNumeric(spline, token);
+        return new(maximumError,
+            "clock and spline-conversion morph component (conservative normalization denominator 1)",
+            "ratio", 1, false, false, analysis.Error);
+    }
+
     /// <summary>Supplies the compatible direct-key helper's rotation or normalized scalar/vector policy.</summary>
     internal static ModelGltfClockPrecision Direct(bool rotation) => rotation
         ? new(0.1, "clock-induced normalized local rotation", "degrees", 1, false, false)

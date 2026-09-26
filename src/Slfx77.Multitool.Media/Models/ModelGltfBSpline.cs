@@ -33,8 +33,8 @@ internal static class ModelGltfBSpline
             }
             else
             {
-                var analysis = Traverse(curve, null, null, token);
-                keyCount = checked(curve.ControlPointCount - curve.Degree + 1);
+                var analysis = AnalyzeNumeric(curve, token);
+                keyCount = analysis.KeyCount;
                 var translation = track.Property == SceneTransformProperty.Translation;
                 error = translation ? UpperProduct(analysis.Error, outputFactor) : UpperQuotient(analysis.Error, analysis.Magnitude);
                 bounds = translation ? new("local spline translation after output-unit scale", "meters", 0.0005, error)
@@ -64,14 +64,58 @@ internal static class ModelGltfBSpline
             var result = ModelGltfQuaternionSpline.Emit(curve, token);
             return new(track.NodeIndex, track.Property, result.Times, result.Values, result.Interpolation);
         }
-        var count = curve.ControlPointCount - curve.Degree + 1;
+        var numeric = LowerNumeric(curve, token);
+        return new(track.NodeIndex, track.Property, numeric.Times, numeric.Values, numeric.Interpolation);
+    }
+
+    /// <summary>Counts numeric keys and bounds their continuous absolute Euclidean error without allocating output buffers.</summary>
+    /// <param name="curve">One through four unnormalized numeric components over a finite increasing signed source domain.</param>
+    /// <param name="token">Cancels before admission and during the constant-scratch analytic span traversal.</param>
+    /// <returns>The absolute conversion error, conservative relative-error denominator and exact derived key count.</returns>
+    /// <remarks>Magnitude is at least one and uses lower bounds on absolute analytic Bezier control components,
+    /// retaining the transform scale precision convention. All widths, including four, remain numeric:
+    /// quaternion normalization and sign handling belong exclusively to the rotation conversion path.</remarks>
+    /// <exception cref="NotSupportedException">The key-count, Float32 value or timeline domain cannot be represented.</exception>
+    internal static (double Error, double Magnitude, int KeyCount) AnalyzeNumeric(SceneBSplineCurve curve, CancellationToken token)
+    {
+        var count = NumericKeyCount(curve, token);
+        var analysis = Traverse(curve, null, null, token);
+        return (analysis.Error, analysis.Magnitude, count);
+    }
+
+    /// <summary>Emits numeric STEP, LINEAR or CUBICSPLINE keys using the same analytic traversal as numeric admission.</summary>
+    /// <param name="curve">One through four unchanged source components; signed times remain available to a later clock stage.</param>
+    /// <param name="token">Cancels before allocation and during construction of unpublished output.</param>
+    /// <returns>Owned key times and numeric components with STEP for degree zero, LINEAR for one, and CUBICSPLINE otherwise.</returns>
+    /// <remarks>Key count and flattened value extent are checked before either output buffer is allocated.
+    /// Four-component values are never normalized or hemisphere-adjusted.</remarks>
+    /// <exception cref="NotSupportedException">The key-count, Float32 value or timeline domain cannot be represented.</exception>
+    /// <exception cref="OverflowException">The flattened derived value extent exceeds the managed array domain.</exception>
+    internal static (float[] Times, float[] Values, SceneInterpolation Interpolation) LowerNumeric(
+        SceneBSplineCurve curve, CancellationToken token)
+    {
+        var count = NumericKeyCount(curve, token);
+        var valueCount = checked(count * curve.ComponentCount * (curve.Degree >= 2 ? 3 : 1));
+        token.ThrowIfCancellationRequested();
         var times = new float[count];
-        var values = new float[checked(count * curve.ComponentCount * (curve.Degree >= 2 ? 3 : 1))];
+        var values = new float[valueCount];
         Traverse(curve, times, values, token);
-        return new(track.NodeIndex, track.Property, times, values, curve.Degree switch
+        return (times, values, curve.Degree switch
         {
             0 => SceneInterpolation.Step, 1 => SceneInterpolation.Linear, _ => SceneInterpolation.CubicSpline
         });
+    }
+
+    /// <summary>Checks the shared derived-key budget and signed timeline before traversal or output allocation.</summary>
+    private static int NumericKeyCount(SceneBSplineCurve curve, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(curve);
+        ModelGltfSplineTimeline.RequireDomain(curve);
+        var count = checked(curve.ControlPointCount - curve.Degree + 1);
+        if (count < 2 || count > ModelGltfSplineBudget.MaximumKeys)
+            throw new NotSupportedException("Numeric spline conversion exceeds the supported key-count domain.");
+        return count;
     }
 
     /// <summary>Retains bounded source representation metadata without copying a second control-point payload into GLB.</summary>

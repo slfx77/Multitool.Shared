@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared runtime **23d1617**: numeric curves, typed track contracts, Euler and individual morph pose/layer mixing; Release Core/Media pass, **239 Core / 519 Media** selected cases pass. Property runtime, new-track exports and SA6 remain open. Main AWE **2c9ec3d**, runtime **fa19b8b**, pin **b288b59**, unchanged. BMT worktree/pin preserved. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared runtime **7b246d3**: typed property pose/layer outputs and PC Float32 Gamebryo Squad sampling; five Release builds and **390 Core / 523 Media / 176 Blender / 69 native** selected cases pass. Renderer property updates, new-track export and Xbox 360 Squad remain open. Main AWE **2c9ec3d**, runtime **fa19b8b**, pin **b288b59**, unchanged. BMT worktree/pin preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,26 +22,31 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 26, 2026
 
-- **Current checkpoint / files released:** Shared runtime **23d1617** implements
-  target-free numeric `SceneCurve`, Euler/property/individual-morph contracts,
-  structural validation, composition rebasing and exact dump retention. Euler
-  and individual morph tracks use existing direct/layered pose sampling, clocks,
-  transform bases and published deformation. Target participation is independently
-  blended in bounded conditional double buffers; authored defaults remain intact.
-- **Executed checks:** Release Core/Media pass (44/79 existing warnings, zero errors).
-  **239 Core / 519 Media** selected cases pass with no failures/skips. Contract
-  checkpoint **84c6486** also passed Blender Release and **46 selected cases**;
-  that build retains a NU1900 vulnerability-lookup warning. Existing clock repair
-  and original pose/budget regressions pass. See `docs/scene-curve-tracks.md` for
-  exact run names, scope and remaining work. All handles are terminal.
-- **Remaining:** property pose/layer outputs, new-track writer lowering, SA6 Squad,
-  actual native/application adoption and source/corpus fidelity. Unsupported paths
-  refuse explicitly, including mixed clips. Shared changes are canonical; main
-  AWE **2c9ec3d**, runtime **fa19b8b**, pin **b288b59** remain unchanged. Its earlier
-  1,450 selected cases and Windows GUI zero-warning Release receipt remain valid
-  for that source. Bethesda's branch, worktree, pin and pending handoff/license work
-  are preserved while its session is stopped. No desktop input, public push,
-  publication, backup generation or worktree creation occurred.
+- **Current checkpoint / files released:** Shared runtime **7b246d3** (implementation
+  **c1995ac**, explicit vector compile repair **7b246d3**) publishes typed material,
+  ordered texture-layer and visibility values through the existing atomic pose
+  banks and normal mixer. Original defaults, unknown ambient, independent clocks,
+  layer occurrences and per-property residual weights remain intact. Core
+  presentation combines animated and ancestor visibility. PC Float32 Squad
+  preserves all three counter-warp/FastNormalize stages from RE-24; the Xbox 360
+  estimate policy remains retained but refuses sampling/preparation.
+- **Executed checks:** five Release builds pass: Core, Media, Blender, portable
+  native tests and Windows ControlGallery, including actual Direct3D12 call sites.
+  **390 Core / 523 Media / 176 Blender / 69 native** selected cases pass with zero
+  failures/skips. Build warning counts are 44/79/1/2/7; Blender/native/gallery
+  retain NU1900 vulnerability-data warnings, and the gallery has five existing
+  diagnostics. Gallery compilation is not launch or GPU interaction evidence.
+  Exact receipts and limits: `docs/scene-curve-tracks.md` and
+  `docs/scene-gamebryo-squad.md`. All handles are terminal.
+- **Remaining / next:** writer lowering for new numeric tracks, native property
+  updates, Squad export certification, Xbox 360 sampling, application adoption and
+  source/corpus fidelity. Unsupported native/export paths refuse mixed clips too.
+  Shared changes are canonical; main AWE **2c9ec3d**, runtime **fa19b8b**, pin
+  **b288b59** remain unchanged. Its earlier 1,450 selected cases and Windows GUI
+  zero-warning Release receipt apply to that source. Bethesda's branch, worktree,
+  pin and pending handoff/license work remain preserved while its session is
+  stopped. No desktop input, public push, publication, backup generation or
+  worktree creation occurred.
 
 Older Foundation notices below are historical; the current checkpoint above
 supersedes their pending checks, pin holds and former ownership assignments.

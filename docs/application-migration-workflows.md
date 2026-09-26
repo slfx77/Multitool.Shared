@@ -25,13 +25,16 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source:** runtime **23d1617** adds numeric curve contracts and
-Euler/individual-morph direct and layered pose evaluation. Release Core/Media pass;
-**239 Core / 519 Media** selected cases pass, including the prior clock repairs.
-Property pose output and new-track writer support remain explicit refusals; this
-does not complete native or application adoption. See [curve tracks](scene-curve-tracks.md).
-AWE remains on **b288b59**. Bethesda's pin/worktree remain preserved while its
-session is stopped; Foundation is the sole active project session.
+**Current Shared source:** runtime **7b246d3** adds typed property pose outputs
+and PC Float32 Gamebryo Squad sampling to the earlier Euler/morph runtime.
+Core, Media, Blender, portable native and Windows gallery Release builds pass;
+**390 Core / 523 Media / 176 Blender / 69 native** selected cases pass, no skips.
+The gallery was compiled, not launched. Native property updates, new-track writers,
+Xbox 360 Squad and application/corpus fidelity remain unfinished; unsupported
+paths refuse explicitly. See [curve tracks](scene-curve-tracks.md) and
+[Squad](scene-gamebryo-squad.md). AWE remains on **b288b59**. Bethesda's pin/worktree
+remain preserved while its session is stopped; Foundation is the sole active
+project session.
 
 **Current AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
 Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.

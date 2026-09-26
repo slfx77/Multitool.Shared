@@ -1,6 +1,6 @@
 # Numeric curves and typed animation tracks
 
-September 26, 2026. This is the first implementation slice of the accepted
+September 26, 2026. This records the contract and Core runtime slices of the accepted
 SA3–SA5 proposal, retained at
 `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912/docs/design/sa3-sa5-curve-contracts-proposal-20260925.md`.
 It does not complete SA3–SA5 or native animation adoption.
@@ -30,20 +30,31 @@ It does not complete SA3–SA5 or native animation adoption.
 - Euler tracks participate in matrix/component conflict detection, transform-basis
   mixing and the existing animated-billboard ancestry restriction. They reuse the
   published matrices, morph weights and deformed positions consumed by inspection.
-- Property-track pose output, GLB planning/direct export and Blender planning/direct
-  packages still refuse their unsupported collections, including mixed old/new
-  clips. Structural inspection and composition remain available.
+- Typed material factors, ordered texture-layer transforms and node visibility now
+  publish through the existing atomic pose banks. Direct and layered sampling keep
+  controller clocks, independent property weights and authored rest values. Unknown
+  ambient rest remains unknown while its residual is positive. Original UV coordinate
+  overrides and repeated source-layer occurrences remain distinct. Conditional fixed
+  buffers are admitted before allocation; canceled sampling retains the prior pose.
+- Core presentation combines sampled node visibility with ancestor visibility.
+  Normal mixing averages binary values against visible rest, with an inclusive 0.5
+  threshold. This is Shared's normal mixer policy, not engine sequence arbitration.
+- GLB and Blender still refuse the new collections until writer lowering is complete.
+  Native rendering explicitly refuses property tracks, including mixed clips, until
+  material/UV/visibility updates consume these outputs. CPU pose support does not
+  imply renderer adoption or source-material lowering support.
 
 ## Next implementation
 
-Integrate typed material/layer/visibility results into the existing pose and layer
-mixer, then replace the corresponding refusals only as consumer tests pass. Preserve unknown ambient values,
-independent axis/target keys, source clocks and controller declarations. Euler XYZ
-means positive-radian rotations composed as `qZ * qY * qX`.
+Lower new numeric tracks for export, then consume typed property poses in native
+rendering. Preserve unknown ambient values, independent axis/target keys, source
+clocks and controller declarations. Euler XYZ means positive-radian rotations
+composed as `qZ * qY * qX`.
 
 Writers need explicit lowering and fidelity evidence, including the maintained
-SharpGLTF cubic animation-pointer path for representable property curves. SA6's
-engine-faithful Gamebryo Squad remains separate unfinished work. No application
+SharpGLTF cubic animation-pointer path for representable property curves.
+[Gamebryo Squad](scene-gamebryo-squad.md) now has PC Float32 source sampling;
+its export certificate and Xbox 360 sampler remain outstanding. No application
 pin has advanced for this slice; AWE remains on `b288b59` and Bethesda is unchanged.
 
 ## Validation
@@ -65,6 +76,33 @@ clock exports and coherent pose/normal samples. Receipts: `CurvePoseCoreBuild01`
 `CurvePoseCoreTests01`, `CurvePoseMediaBuild01`, `CurvePoseMediaTests01`.
 The new runtime code/test files emitted no diagnostics. Existing original tests
 were retained; the new contract-stage pose-refusal cases now assert actual
-Euler/morph support while retaining property and writer refusals.
+Euler/morph support while retaining property and writer refusals at that checkpoint.
 Existing regression assertions are unchanged. This is not GUI, private-corpus,
 clean recursive restore, publication or release-readiness evidence.
+
+Property/Squad runtime **7b246d3** (implementation **c1995ac**, compile repair
+**7b246d3**) passes these incremental Release checks, all at the default 4 GiB
+admission threshold with isolated compilation and no restore:
+
+| Receipt prefix | Build | Selected tests |
+| --- | --- | --- |
+| `PropertySquadCore` | `Build02`: 44 warnings, zero errors | `Tests01`: 390 passed |
+| `PropertySquadMedia` | `Build01`: 79 warnings, zero errors | `Tests01`: 523 passed |
+| `PropertySquadBlender` | `Build01`: one NU1900 warning, zero errors | `Tests01`: 176 passed |
+| `PropertySquadNative` | `Build01`: two NU1900 warnings, zero errors | `Tests01`: 69 passed |
+| `PropertySquadGallery` | `Build01`: seven warnings, zero errors | Compilation only |
+
+Receipts are under `TestOutput/archive-waveform-20260914`; all 1,158 selected cases
+passed with no failures or skips. The first Core build failed on an ambiguous
+vector constructor and is retained as `PropertySquadCoreBuild01`; Build02 includes
+the explicit `Vector3` repair. New property tests cover original source defaults,
+layer occurrence identity, nested clocks, independent normal weights, unknown
+ambient, visibility propagation and exact budget/cancellation publication. Squad
+checks retain machine-code-derived numeric observations and unsupported-policy
+and mixed-clip export guards. Earlier original regressions remain unchanged.
+
+The Windows gallery build compiled the actual Direct3D12 preparation call sites.
+It emitted two NU1900 occurrences and five existing gallery diagnostics; it was
+not launched. NU1900 reports unavailable cached NuGet vulnerability data. These
+receipts do not establish clean restore, GPU interaction, private-corpus fidelity,
+application adoption, publishing or complete SA3–SA6 acceptance.

@@ -39,3 +39,16 @@ GLB plans refuse with `animation.gamebryo-squad-unsupported`; direct scene GLB
 and Blender package paths also refuse, including mixed clips. A certificate for
 the actual nested FastNormalize curve remains outstanding. The existing cubic
 counter-warp certificate is not a valid proof for this nested curve.
+
+## Validation and remaining integration
+
+At **7b246d3**, `PropertySquadCoreBuild02` and `PropertySquadCoreTests01` pass;
+the latter includes all 14 new Squad cases among 390 selected Core cases. Media
+and Blender Release checks pass, including all four new GLB and six new Blender
+admission cases. Exact receipt names and warning limits are in
+[the curve runtime record](scene-curve-tracks.md#validation).
+
+This implements the declared PC Float32 Core sampler and source retention. Reader
+adapters, native/application playback and corpus comparison remain separate gates.
+GLB/Blender export still refuses this curve until its actual normalization stages
+have a valid error certificate; Xbox 360 sampling remains explicitly unsupported.

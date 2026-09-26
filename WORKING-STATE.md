@@ -27,25 +27,31 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Active files — property pose and engine rotation:** `ScenePropertyPoseState`,
-`SceneMaterialPose`, existing pose validation/state/workspace/mixer/presentation,
-native animation admission, and the `SceneGamebryoSquad` contract/sampler with
-writer guards. Typed property outputs and PC Float32 Squad are implemented; focused
-Release checks are pending. Renderer property updates, writer certificates and
-Xbox 360 normalization remain explicit unsupported paths. Application pins unchanged.
+**Current Shared runtime — 7b246d3:** typed material factors, ordered texture-layer
+transforms and node visibility now publish through the existing atomic pose banks
+and normal layer mixer. Defaults, unknown ambient values, independent controller
+clocks and per-property residual weights are retained. Core presentation combines
+animated visibility with ancestor visibility. PC Float32 Gamebryo Squad samples
+all three engine FastNormalize stages; the unverified Xbox 360 policy is refused.
+Files: `ScenePropertyPoseState`, `SceneMaterialPose`, existing pose/presentation
+classes, `SceneGamebryoSquad*`, native animation admission and writer guards.
 
-**Current files — SA3–SA5 Core runtime:** `Core/Models/SceneCurve*`, typed Euler/property/
-morph-target tracks, `SceneAnimation*`, composition, dump registration, pose/export
-admission and focused tests. [Implementation and remaining work](docs/scene-curve-tracks.md).
-Contract checkpoint **84c6486** passed three Release builds and 162 Core / 451 Models /
-46 Blender selected cases. Euler and individual morph tracks now integrate with
-existing direct/layered pose sampling; property output and writers remain gated.
-Runtime checkpoint **23d1617** passes Release Core/Media and **239 Core / 519 Media**
-selected cases, zero failures/skips. Thirteen new direct/layered pose cases execute.
-Next: typed material/layer/visibility output, writer lowering and SA6 Squad; consumer
-adoption and native/corpus fidelity remain separate. All checks are terminal.
-Main AWE stays at **2c9ec3d**
-with Shared pin **b288b59**; no consumer source or pin changes in this slice.
+**Verified:** five Release builds pass: Core, Media, Blender, portable native tests
+and Windows ControlGallery (including the actual Direct3D12 assembly). **390 Core /
+523 Media / 176 Blender / 69 native** selected cases pass, zero failures/skips.
+The gallery was compiled, not launched. Current receipts and warning limits are in
+[curve tracks](docs/scene-curve-tracks.md) and [Squad](docs/scene-gamebryo-squad.md).
+All handles are terminal. Existing peer-only documentation/license changes remain
+preserved; this is not clean restore, consumer adoption or publish acceptance.
+
+**Next implementation:** lower new numeric tracks for export, then consume typed
+property poses in native rendering with fidelity checks. GLB/Blender continue to
+refuse unsupported Euler/property/individual-morph/Squad tracks, including mixed
+clips. Native preparation refuses property tracks until its update path is wired.
+SA6 export certification, Xbox 360 sampling and source/corpus parity remain open.
+Earlier Euler/morph runtime **23d1617** and contracts **84c6486** remain integrated.
+Main AWE **2c9ec3d**, runtime **fa19b8b**, pin **b288b59**, and Bethesda's preserved
+worktree/pin are unchanged. No application source or pin changed in this slice.
 
 **Active work — owner-directed takeover:** the owner confirmed that Bethesda is
 stopped due to its usage limit and Foundation is the sole active project session.

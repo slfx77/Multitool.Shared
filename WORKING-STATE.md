@@ -27,14 +27,25 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress — animated point correspondence:** `BlendAnimationPointWelding`,
-`BlendAnimationSkinAdmission`, the native importer and focused tests are being
-updated to admit point-indexed skins without dropping their clips. Exact point
-identity, position/morph correspondence and complete ordered influence lanes are
-checked with bounded scratch before native mutation. UV/corner seams remain
-independent. The consumer pin is unchanged; builds/save-reopen are pending.
+**Current animated point implementation — 9e3153f, repaired c092531:** native
+Blender skins now retain source point welding with complete ordered influences,
+position/morph correspondence and independent corner seams. Conflicting deformation
+refuses before legacy clip classification. The format catalog's obsolete static-only
+animation description is corrected. **480 portable Blender + 37 Python cases** pass;
+actual save/reopen preserves five used points from seven split vertices, UV seams,
+skin groups and 42 source-pose comparisons. [Scope/receipts](docs/blender-native-animation.md).
+All implementation is committed in canonical Shared; no source files are in flight.
 
-**Current B-spline implementation — 7a366a9, test-helper repair a2f28c1:** Core
+**Current AWE adoption — f74b871, pin c092531:** portable Release passes
+(47 existing warnings), and **227 focused model/CLI/Granny cases** pass. Windows
+GUI Release passes (zero warnings/errors), compiled but not launched. All handles
+are terminal. Receipts: `BlenderPointAweBuild01`,
+`BlenderPointAweTests01`, `BlenderPointAweGui01`. Source runtime remains fa19b8b;
+the shared synthetic point-skin fixture does not establish application-reader or
+private-corpus coverage. Other consumers and Bethesda's paused checkout/pin remain
+preserved. Existing restore assets/default 4 GiB admission are used.
+
+**Preceding B-spline implementation — 7a366a9, test-helper repair a2f28c1:** Core
 owns the numeric span/timeline converter used by GLB and Blender. Native Blender
 now retains transform, Euler-axis and morph splines, including raw quaternion
 amplitudes/signs with bounded normalization admission. **471 Blender + 30 Python
@@ -43,7 +54,7 @@ amplitudes/signs with bounded normalization admission. **471 Blender + 30 Python
 limits remain enforced. See [scope and receipts](docs/blender-native-animation.md).
 All implementation is committed in canonical Shared; no source files are in flight.
 
-**Current AWE adoption — 5b5997b, pin a2f28c1:** portable Release passes
+**Preceding AWE adoption — 5b5997b, pin a2f28c1:** portable Release passes
 (47 existing warnings), **227 focused model/CLI/Granny cases** pass, and Windows
 GUI Release passes (zero warnings/errors), compiled but not launched. Receipts:
 `BlenderSplineAweBuild01`, `BlenderSplineAweTests01`, `BlenderSplineAweGui01`.
@@ -83,7 +94,7 @@ Existing restore assets and default 4 GiB admission were used. Application
 runtime source remains fa19b8b. Other consumers and Bethesda's paused worktree/pin
 remain preserved. No public push, backup, new checkout or application GUI input.
 
-**Next implementation:** richer Blender quaternion/Squad and controller clocks, point-welded skins, property tracks and remaining native fidelity. Broader
+**Next implementation:** richer Blender quaternion/Squad and controller clocks, broader skin weights, property tracks and remaining native fidelity. Broader
 reader/private-corpus and viewport acceptance remain open. All six milestones and
 TB1–TB6 remain active; this is not complete Blender or application migration.
 

@@ -38,7 +38,7 @@ limits, not a bound on Blender's complete scene/process memory.
 
 Unclocked numeric curves and the qualified affine skin profile below are implemented.
 Ordinary quaternion cubic/Gamebryo/Squad, controller-clock, material-property,
-camera-dependent presentation, point welding and broader source behavior still
+camera-dependent presentation and broader source behavior still
 need destination-specific conversion.
 Unsupported legacy clips retain whole-clip Dropped rows; unsupported typed
 collections refuse the complete export. Versions 2 and 3 retain static behavior.
@@ -49,6 +49,51 @@ Implementation: `BlendAnimation*`, versioned animation manifests/streams,
 The portable tests inspect emitted bytes and source interpolation. The optional
 `BlendNativeAnimationIntegrationTests` uses `MULTITOOL_BLENDER_PATH` and launches
 only background processes to save/reopen an actual blend file.
+
+## Animated point correspondence — 9e3153f / c092531
+
+Animated skins now reuse the writer's native point-identity welding. A shared
+source point must have exactly matching base positions, stored relative/absolute
+morph positions and complete ordered joint/weight lanes. Zero-weight lane
+identities are retained. UVs, normals and other corner attributes may differ;
+distinct point IDs at coincident positions remain distinct. Sparse IDs and unused
+point-domain size are retained without allocating by the largest ID. Incompatible
+deformation refuses the export instead of averaging values or silently splitting
+source points. Existing positive-weight normalization/duplicate-joint restrictions
+remain in force; this does not qualify arbitrary source weight reinterpretation.
+
+`BlendAnimationPointWelding` uses a cancellable four-pass radix traversal with
+128 MiB maximum sorting arrays plus a 1 KiB histogram. Python independently checks
+package extents and correspondence before clearing the scene. Its in-place pair
+sort and sliced stream comparisons use at most 128 MiB retained control/source
+arrays plus fixed batches; the existing process memory/time limits still apply.
+Native geometry, morph and skin creation reuse the existing representative map.
+The format catalog now describes implemented animation rather than its obsolete
+static-only state. Topology reporting distinguishes actual welded geometry from
+the declared source point domain, which can include unused identities.
+
+`BlenderPointBuild02` passes Release (six existing warnings, no changed-file
+warning), `BlenderPointTests02` passes **480 portable cases** (nine explicit cases
+excluded), and **37 Python importer cases** pass. `BlenderPointHeadless02` passes
+actual Blender 5.1 save/reopen: seven split vertices become five exact points,
+UV seams and typed corner data survive, six positive influence lanes plus a zero
+lane retain their group correspondence, and two morph instances remain independent.
+The original source oracle matches **42 mesh pose observations** across clip order
+0→1→0 within 0.003 source units, including affine binds and morph/skin composition.
+This is a measured fixture bound, not universal native renderer qualification.
+
+The first checks are retained: Tests01 passed 478 cases and exposed a position
+exception expectation plus a real classification-order defect. Point mismatch
+could encounter the legacy unsupported-weight route first; **c092531** moves
+correspondence before it so conflicting deformation refuses. Headless01 saved and
+reopened successfully but its readback used a display name instead of persisted
+attribute identity. The repair resolves native names by source ordinal without
+relaxing equality or pose tolerances. A new test-helper warning was also repaired.
+
+AWE adoption **f74b871** pins **c092531**. Its portable and Windows checks are
+recorded in AWE's `docs/shared-animation-adoption.md`. AWE ASE/OMT readers retain
+point identities, but this shared fixture does not claim application-reader
+coverage of point-indexed skins or broader private-corpus fidelity.
 
 ## B-spline component conversion — 7a366a9 / a2f28c1
 

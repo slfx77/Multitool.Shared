@@ -25,22 +25,21 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source:** **7a366a9**, test-helper repair **a2f28c1**, adds native
-Blender transform/Euler/morph B-splines and raw quaternion component curves.
-GLB and Blender share the numeric converter in Core. **471 Blender + 30 Python
-+ 8 Core + 299 affected Media cases** pass; actual saved-file spline/clip
-restoration passes at 21 poses. Earlier affine/matrix/skin implementations and
-checks remain included. [Scope, bounds and receipts](blender-native-animation.md).
+**Current Shared source:** **9e3153f**, repaired **c092531**, admits animated
+point-indexed skins with exact deformation correspondence and independent UV/corner
+seams. It also corrects stale static-only animation catalog descriptions. **480
+portable Blender + 37 Python cases** pass; actual Blender save/reopen preserves
+welded identities, native skin groups and 42 morph/affine pose observations.
+Earlier B-spline, quaternion, affine/matrix and native implementations remain
+included. [Scope, limits and receipts](blender-native-animation.md).
 
-**Current AWE adoption:** **5b5997b** pins **a2f28c1**. Portable Release and **227
-focused model/CLI/Granny cases** pass. Windows GUI Release passes with zero
-warnings/errors. This adopts the shared writer; the current Granny reader does
-not produce B-spline channels. The preceding registered Granny save/reopen
-receipt remains scoped to its TRS/affine fixture. No GUI interaction or release
-is claimed; all handles are terminal. Ordinary quaternion cubic/Gamebryo/Squad,
-clocks, point welding, property Blender paths and broader reader/private-corpus,
-viewport and release gates remain open. Bethesda's branch/worktree/pin remain
-preserved while stopped; Foundation is the sole active project session.
+**Current AWE adoption:** **f74b871** pins **c092531**. Portable Release and **227
+focused model/CLI/Granny cases** pass. Windows GUI Release passes with zero warnings
+and errors, compiled but not launched. All handles are terminal. The shared
+point-skin fixture does not claim new AWE reader/corpus coverage. Ordinary quaternion
+cubic/Gamebryo/Squad, controller clocks, property tracks, broader skin-weight and
+renderer behavior, platforms and releases remain open. Bethesda's branch/worktree/pin
+remain preserved while stopped; Foundation is the sole active project session.
 
 **Preceding AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
 Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.

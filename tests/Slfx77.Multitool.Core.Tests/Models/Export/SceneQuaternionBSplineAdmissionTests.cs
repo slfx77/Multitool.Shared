@@ -148,7 +148,7 @@ public sealed class SceneQuaternionBSplineAdmissionTests
             TestContext.Current.CancellationToken);
 
     /// <summary>Evaluates the original four-control cubic directly in Bernstein form, without the conversion's tangent derivation.</summary>
-    private static double[] Bezier(IReadOnlyList<float> controls, double amount)
+    private static double[] Bezier(float[] controls, double amount)
     {
         var remaining = 1 - amount;
         double[] basis = [remaining * remaining * remaining, 3 * remaining * remaining * amount,

@@ -11,8 +11,10 @@ namespace Slfx77.Multitool.Media.Models;
 /// interpolations, each followed by the Blow FastNormalize, with the outer weight <c>(2u)(1-u)</c>. Constants are the
 /// sampler's Float32 literals at their exact double values. Every Float32 branch (the half-segment reflection and the two
 /// normalization thresholds) is decided on the Float32-inclusive enclosure of its tested quantity; a straddled branch
-/// encloses both outcomes and is reported as a discontinuity. With a point interval the nodes reproduce the exact-real curve;
-/// with a wider interval they enclose the curve, its parameter derivatives and the sampler's Float32 deviation.</remarks>
+/// encloses both outcomes. Only a straddled normalization threshold is reported as a discontinuity, because the two
+/// reflection branches are one cubic in exact arithmetic and only their Float32 rounding differs. With a point interval the
+/// nodes reproduce the exact-real curve; with a wider interval they enclose the curve, its parameter derivatives and the
+/// sampler's Float32 deviation.</remarks>
 internal static class ModelGltfGamebryoSquadCurve
 {
     private const double Half = 0.5;
@@ -70,13 +72,15 @@ internal static class ModelGltfGamebryoSquadCurve
     /// <param name="track">The track whose exact Float32 key times bound the segment.</param>
     /// <param name="segment">The segment index.</param>
     /// <param name="roundingUnit">The Float32 unit roundoff.</param>
-    /// <returns>The exact duration and the outward enclosure of the duration less its rounding bound.</returns>
+    /// <returns>The outward enclosure of the exact duration and of the duration less its rounding bound.</returns>
     /// <exception cref="NotSupportedException">The rounded duration is not provably positive.</exception>
-    internal static (double Duration, Bound Denominator) RequireDuration(SceneTransformTrack track, int segment, double roundingUnit)
+    /// <remarks>The duration is enclosed by interval subtraction of the two exact Float32 times: a double difference of two
+    /// floats is exact only while their exponents differ by at most 29, and the enclosure needs no such condition.</remarks>
+    internal static (Bound Duration, Bound Denominator) RequireDuration(SceneTransformTrack track, int segment, double roundingUnit)
     {
-        var duration = (double)track.Times[segment + 1] - track.Times[segment];
-        var durationError = Node.Rounding(Bound.Exact(duration), 0, roundingUnit);
-        var denominator = Bound.Exact(duration) - Bound.Exact(durationError);
+        var duration = Bound.Exact(track.Times[segment + 1]) - Bound.Exact(track.Times[segment]);
+        var durationError = Node.Rounding(duration, 0, roundingUnit);
+        var denominator = duration - Bound.Exact(durationError);
         if (!(denominator.Low > 0))
             throw new NotSupportedException("A Gamebryo Squad segment duration is not provably positive under Float32 rounding.");
         return (duration, denominator);
@@ -87,15 +91,17 @@ internal static class ModelGltfGamebryoSquadCurve
     /// <param name="segment">The segment index.</param>
     /// <param name="domain">The exact parameter interval.</param>
     /// <param name="roundingUnit">The Float32 unit roundoff.</param>
-    /// <returns>The numerator, duration and quotient roundings combined as the certificate states.</returns>
+    /// <returns>The numerator rounding, the duration rounding through the quotient, and the rounding of the quotient itself,
+    /// which is charged on the Float32 quotient's own magnitude: the exact-real quotient of the two rounded operands lies within
+    /// the quotient error of the parameter interval, so its rounding is <c>rho(U, quotientError)</c>, not <c>rho(U, 0)</c>.</returns>
     /// <exception cref="NotSupportedException">The rounded duration is not provably positive.</exception>
     private static double ParameterError(SceneTransformTrack track, int segment, Bound domain, double roundingUnit)
     {
         var (duration, denominator) = RequireDuration(track, segment, roundingUnit);
-        var numeratorError = Node.Rounding(domain * Bound.Exact(duration), 0, roundingUnit);
-        var durationError = Node.Rounding(Bound.Exact(duration), 0, roundingUnit);
+        var numeratorError = Node.Rounding(domain * duration, 0, roundingUnit);
+        var durationError = Node.Rounding(duration, 0, roundingUnit);
         var quotient = (Bound.Exact(numeratorError) + Bound.Exact(domain.Magnitude()) * Bound.Exact(durationError)) / denominator;
-        return (quotient + Bound.Exact(Node.Rounding(domain, 0, roundingUnit))).High;
+        return (quotient + Bound.Exact(Node.Rounding(domain, quotient.High, roundingUnit))).High;
     }
 
     /// <summary>Encloses one counter-warped component interpolation followed by the Blow FastNormalize.</summary>
@@ -104,7 +110,13 @@ internal static class ModelGltfGamebryoSquadCurve
     /// <param name="amount">The Float32 segment fraction or outer weight node.</param>
     /// <param name="roundingUnit">The Float32 unit roundoff.</param>
     /// <param name="result">Receives the four normalized result nodes.</param>
-    /// <returns>True when the reflection or a threshold branch straddles over the interval.</returns>
+    /// <returns>True when a normalization threshold branch straddles over the interval.</returns>
+    /// <remarks>A straddled reflection is not a discontinuity. Both reflection branches evaluate the same cubic
+    /// <c>(1+k)x - 3k x^2 + 2k x^3</c> in exact arithmetic, because that cubic satisfies <c>f(x) + f(1-x) = 1</c>; each
+    /// branch's nodes are therefore a valid enclosure of one smooth function's value, first and second derivative over the
+    /// interval, and the hull of two valid enclosures of the same function is again a valid enclosure of it. Only the Float32
+    /// rounding differs by branch, which the hull's larger rounding bound covers. Treating the reflection as a jump would spend
+    /// a third of every track's keys on the box path around u = 0.5 for nothing.</remarks>
     private static bool Interpolate(ReadOnlySpan<Node> first, ReadOnlySpan<Node> second, Node amount, double roundingUnit, Span<Node> result)
     {
         var one = Node.Constant(1);
@@ -119,11 +131,8 @@ internal static class ModelGltfGamebryoSquadCurve
         if (amount.HighInclusive <= Half) warp = CounterWarp(amount, correction, roundingUnit);
         else if (amount.LowInclusive > Half) warp = one.Subtract(CounterWarp(one.Subtract(amount, roundingUnit), correction, roundingUnit), roundingUnit);
         else
-        {
-            discontinuous = true;
             warp = Node.Hull(CounterWarp(amount, correction, roundingUnit),
                 one.Subtract(CounterWarp(one.Subtract(amount, roundingUnit), correction, roundingUnit), roundingUnit));
-        }
         Span<Node> value = stackalloc Node[4];
         for (var c = 0; c < 4; c++)
             value[c] = first[c].Add(warp.Multiply(second[c].Subtract(first[c], roundingUnit), roundingUnit), roundingUnit);

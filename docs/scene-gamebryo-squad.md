@@ -67,29 +67,61 @@ composes the sampler's exact operation order over those nodes, with the sampler'
 Float32 literals at their exact double values, and decides each Float32 branch (the
 half-segment reflection and the two FastNormalize thresholds) on the
 Float32-inclusive enclosure of its tested quantity; a straddled branch encloses both
-outcomes and is flagged as a discontinuity, because a threshold crossing changes an
-inner amplitude and turns the outer result by a small jump. The segment fraction
-itself carries the sampler's three time roundings.
+outcomes. Only a straddled FastNormalize threshold is flagged as a discontinuity,
+because a threshold crossing changes an inner amplitude and turns the outer result
+by a small jump; the two reflection branches are one cubic in exact arithmetic
+(`f(x) + f(1-x) = 1`), so the hull of their enclosures is a valid enclosure of one
+smooth function and only its rounding bound takes the larger branch. The segment
+fraction itself carries the sampler's three time roundings, the quotient's own
+rounding charged on the Float32 quotient's magnitude (`rho(U, quotientError)`), and
+the segment duration is enclosed by interval subtraction of the two Float32 times.
 
-`ModelGltfGamebryoSquadCertificate` accepts a sub-interval `[t_a, t_b]` when the
-outward sum of five SO(3) terms is at most one tenth of a degree: curve to chord
-(`h^2/8` times the second-derivative enclosure on a smooth sub-interval, the
-diameter of the widened value box across a jump, times `2/p` for the projection
-floor `p` of the widened box and both keys on `K_a + K_b`); sampler rounding
-(`2 * 2 * E / p`, where `E` is the larger of the sub-interval's own Euclidean
-rounding bound and the bound of the sub-interval that produced its start key,
-covering the chord endpoints, the interior samples and the preceding-segment
-internal key); unequal raw endpoint magnitudes against the normalized keys
-(`tan(phi/2) * |n_b - n_a| / min(n_a, n_b)`); Float32 rounding of the emitted keys;
-and nlerp against slerp (`2 tan(phi/2)^3`). The rounding bound is local to each
-sub-interval: charged over a whole segment the interval rules cannot see the
-cancellation inside the Newton-like FastNormalize refinements and the bound exceeds
-the budget by orders of magnitude, while on a narrow sub-interval it is small.
-Inconclusive sub-intervals split at the Float32 midpoint; the certificate refuses
+`ModelGltfGamebryoSquadCertificate` accepts a leaf `[t_a, t_b]` when the outward
+sum of five SO(3) terms is at most one tenth of a degree, over the projection floor
+`p` of the widened value box and both keys on `K_a + K_b`: curve to chord (`2/p`
+times `h^2/8` times the second-derivative enclosure on a settled leaf, or the
+diameter of the widened value box across a threshold jump); sampler rounding
+(`2 * (D_a + 2 E) / p`, where `E` is the leaf's own Euclidean rounding bound and
+`D_a` is the start key's deviation from the exact curve: the chord between the raw
+Float32 keys is within `max(D_a, E)` of the chord between the exact endpoints and
+the interior sampler deviation adds `E`. The stop key is this segment's own Float32
+path at a parameter inside the leaf, so on a settled leaf its branches are the
+settled ones, since its Float32 quantities lie inside the deciding enclosures, and it
+is within `E` of the exact curve; on a box leaf it lies in the widened box. Within a
+segment the start key came from the same path, so `D_a = 0` and every accepted leaf
+hands zero to the next leaf of its segment. At an internal key `t_i` the start key
+is the previous segment's Float32 value at amount exactly one (`x / x` is exact) on
+a path whose branches may differ from this leaf's; it lies within the rounding bound
+of the previous segment's point evaluation at `u = 1` of an exact branch value inside
+that point enclosure (a branch it could have taken makes the point evaluation
+straddle, because the decision uses the Float32-inclusive enclosure), and the exact
+curve of this segment at `u = 0` is the same exact value in the same enclosure, so
+`D_a` is that point enclosure's widened diameter: the branch jump plus rounding,
+about `1.5e-4` at the outer threshold, `1.2e-5` at an inner one, about `2E` when
+settled. It is computed once per internal key and charged to the first leaf of the
+segment and to its left descendants that still start at `t_i`; `D_a = 0` for segment
+zero and for the first key. The term is charged on both paths); unequal raw endpoint
+magnitudes against the normalized keys (`tan(phi/2) * |n_b - n_a| / min(n_a, n_b)`);
+Float32 rounding of the emitted keys; and nlerp against slerp (`2 tan(phi/2)^3`).
+The rounding bound is local to each leaf: charged over a whole segment the interval
+rules cannot see the cancellation inside the Newton-like FastNormalize refinements
+and the bound exceeds the budget by orders of magnitude, while on a narrow leaf it
+is small. Inconclusive leaves split at the Float32 midpoint; the certificate refuses
 at the Float32 time resolution, beyond depth 32, beyond 4,194,304 proof nodes and
 beyond the shared key budget, and refuses a projection floor that is not provably
 above `10^-12` of the segment's largest source norm. Admission counts keys without
-allocating; emission repeats the identical traversal into exactly sized arrays.
+allocating; emission repeats the identical traversal into exactly sized arrays; a
+test accessor repeats it once more to list every accepted leaf with its bound.
+
+What the certificate admits is measured by class, not assumed: random two-key
+tracks whose six quaternions have norms in `[0.9, 1.1]` and arbitrary directions are
+either refused at the Float32 time resolution (a one-ulp leaf still straddles a
+threshold with a box wider than the budget) or accepted with every leaf holding
+against the sampler, and both outcomes occur; unit-norm keys turning at most 120
+degrees per segment with inner points within 30 degrees of their keys are all
+accepted with no per-leaf violation. Both classes are exercised by the Media tests
+under those names; how the random class splits between the two outcomes depends
+on the seed and is not pinned, since it is not a fidelity claim.
 
 Not claimed: the player's own Float32 slerp arithmetic (taken as exact-real, as the
 cubic certificate does), Blender (its package path still refuses Squad), and the
@@ -98,10 +130,13 @@ that sampler's agreement with the engine is RE-24's evidence, not this document'
 The certificate is written and reviewed on that branch without a build or test run
 in its worktree; its Media test class `ModelGlbGamebryoSquadTests` carries a
 failing control beside every claim (published playback against public pose
-evaluation at 4,097 times per segment plus every key's Float32 neighbors, with a
-textbook Squad that differs by more than 0.1 degrees; the point rounding bound
-against a double evaluation over fixtures and 10,000 seeded random segments, with
-a `2^-30` bound that is exceeded; the section 2 facts; refusals; row and metadata).
+evaluation per accepted leaf, at 64 times inside each leaf plus its ends against
+that leaf's own bound, and at 4,097 times per segment plus every key's Float32
+neighbors against the row's bound, with a textbook Squad that differs by more
+than 0.1 degrees; the point rounding bound against a double evaluation over
+fixtures and 10,000 seeded random segments, with a `2^-30` bound that is exceeded;
+the two admission classes above; a controller-clocked track; the section 2 facts;
+refusals; row and metadata).
 
 ## Validation and remaining integration
 

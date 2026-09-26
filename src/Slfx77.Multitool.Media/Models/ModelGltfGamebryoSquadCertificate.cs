@@ -9,17 +9,34 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Certifies LINEAR quaternion keys against the PC Float32 Gamebryo Squad sampler itself, including its nested FastNormalize rounding.</summary>
 /// <remarks>Every emitted key is the normalized sampler output at an exact Float32 time, so the player's parameter equals the
-/// source parameter and no time-displacement term exists. Each accepted sub-interval bounds the SO(3) angle between
-/// shortest-path slerp of its two keys and the sampler's direction by the outward sum of five terms: curve to chord
-/// (an interval Taylor remainder, or the widened value box across a Float32 branch jump), sampler rounding (twice twice the
-/// larger of the sub-interval's Euclidean rounding bound and the bound of the sub-interval that produced its start key,
-/// over the projection floor, which covers the chord endpoints, interior samples and the preceding-segment internal key),
-/// unequal endpoint magnitudes, Float32 rounding of the emitted keys, and nlerp against slerp. The rounding bound is local
-/// to each sub-interval: a whole-segment bound is not used because the interval rules cannot see the cancellation inside
-/// the Newton-like FastNormalize refinements, so over a whole segment it exceeds the budget by orders of magnitude while on
-/// a narrow sub-interval it is small. The player's own slerp arithmetic is taken as exact-real, as the cubic certificate
-/// does. Inconclusive sub-intervals split at the Float32 midpoint and refuse at the Float32 resolution, depth and work
-/// limits; nothing is sampled optimistically.</remarks>
+/// source parameter and no time-displacement term exists. Each accepted sub-interval (a leaf) bounds the SO(3) angle between
+/// shortest-path slerp of its two keys and the sampler's direction by the outward sum of five terms over the projection
+/// floor p of the widened value box and both keys on K_a + K_b:
+/// (1) curve to chord, the interval Taylor remainder h^2/8 |S''| on a settled leaf or the widened value-box diameter
+/// across a FastNormalize threshold jump;
+/// (2) sampler rounding, 2 (D_a + 2 E) / p, where E is the leaf's own Euclidean rounding bound and D_a is the start key's
+/// deviation from the exact curve. Writing L_F for the chord between the raw Float32 keys F(u_a) and F(u_b), |S(u) - L_F(u)|
+/// is at most the remainder plus max(|S(u_a) - F(u_a)|, |S(u_b) - F(u_b)|), and the interior |F(u) - S(u)| adds one E.
+/// F(u_b) is this segment's own Float32 path at u_b in U: on a settled leaf its branches are the settled branches, because its
+/// Float32 quantities lie inside the deciding Float32-inclusive enclosures, so it is within E of S(u_b); on a box leaf it lies
+/// in the widened value box. Within a segment F(u_a) came from the same path at u_a in U, so the same holds and D_a = 0;
+/// the 2 * 2E / p already covers it, and every accepted leaf hands 0 to the next leaf of its segment. At an internal key t_i
+/// of segment i >= 1, F(u_a) = F_{i-1}(1) is the sampler's Float32 value at amount exactly 1 (x / x is exact) on the previous
+/// segment's path, whose branches may differ from this leaf's. Let P be the point evaluation of segment i - 1 at U = [1, 1].
+/// F_{i-1}(1) lies within P's E of an exact branch value at u = 1, which is inside P's enclosure (a branch F could have
+/// taken makes P straddle, since P decides on the Float32-inclusive enclosure), and S_i(0) = S_{i-1}(1) in exact arithmetic
+/// lies in the same enclosure; hence |F(u_a) - S(u_a)| is at most the diameter of P widened by its E, which is the branch
+/// jump plus rounding (about 1.5e-4 at the outer threshold, 1.2e-5 at an inner one, about 2E when settled). That diameter,
+/// computed once per internal key, is D_a for the first leaf of segment i and for its left descendants that still start at
+/// t_i; a split passes the parent's start key to the left child unchanged and the left child's returned 0 to the right child.
+/// D_a = 0 for segment 0 and for K(t_0). The term is charged on the settled and the box path;
+/// (3) unequal raw endpoint magnitudes against the normalized keys; (4) Float32 rounding of the emitted keys; and (5) nlerp
+/// against slerp, 2 tan(phi/2)^3.
+/// The rounding bound is local to each leaf: over a whole segment the interval rules cannot see the cancellation inside the
+/// Newton-like FastNormalize refinements and the bound exceeds the budget by orders of magnitude, while on a narrow leaf it
+/// is small. The player's own slerp arithmetic is taken as exact-real, as the cubic certificate does. Inconclusive leaves
+/// split at the Float32 midpoint and refuse at the Float32 resolution, depth and work limits; nothing is sampled
+/// optimistically.</remarks>
 internal static class ModelGltfGamebryoSquadCertificate
 {
     private const double RelativeNormFloor = 1e-12;
@@ -32,7 +49,7 @@ internal static class ModelGltfGamebryoSquadCertificate
     {
         try
         {
-            var output = Traverse(track, null, null, token);
+            var output = Traverse(track, null, null, null, token);
             return new(true, output.Count, output.MaximumErrorRadians, null);
         }
         catch (NotSupportedException exception) { return new(false, 0, 0, exception.Message); }
@@ -51,10 +68,22 @@ internal static class ModelGltfGamebryoSquadCertificate
         token.ThrowIfCancellationRequested();
         var times = new float[analysis.KeyCount];
         var values = new float[checked(analysis.KeyCount * 4)];
-        var output = Traverse(track, times, values, token);
+        var output = Traverse(track, times, values, null, token);
         if (output.Count != analysis.KeyCount)
             throw new InvalidDataException("Gamebryo Squad admission and emission produced different key counts.");
         return (track.Times.Count == 1 ? SceneInterpolation.Step : SceneInterpolation.Linear, times, values);
+    }
+
+    /// <summary>Repeats the deterministic traversal and returns every accepted leaf with its certified bound, for tests.</summary>
+    /// <param name="track">The clock-free PC Float32 Squad track.</param>
+    /// <param name="token">Cancels the traversal.</param>
+    /// <returns>The accepted leaves in emission order, each spanning two consecutive emitted keys; empty for a single key.</returns>
+    /// <exception cref="NotSupportedException">The track is refused, with the same reason <see cref="Analyze"/> reports.</exception>
+    internal static IReadOnlyList<(float Start, float Stop, double ErrorRadians)> Leaves(SceneTransformTrack track, CancellationToken token)
+    {
+        var leaves = new List<(float Start, float Stop, double ErrorRadians)>();
+        _ = Traverse(track, null, null, leaves, token);
+        return leaves;
     }
 
     /// <summary>Exposes one segment's Euclidean Float32 rounding bound over a parameter interval so a test can compare the sampler against the exact-real curve.</summary>
@@ -81,9 +110,11 @@ internal static class ModelGltfGamebryoSquadCertificate
     /// <param name="track">The validated source track.</param>
     /// <param name="times">Optional exactly sized publication storage; null performs admission only.</param>
     /// <param name="values">Optional exactly sized XYZW publication storage.</param>
+    /// <param name="leaves">Optional sink receiving every accepted leaf in order.</param>
     /// <param name="token">Cancels every proof node and output step.</param>
     /// <returns>The counted or emitted keys and their maximum outward angular certificate.</returns>
-    private static ModelGltfQuaternionSplineOutput Traverse(SceneTransformTrack track, float[]? times, float[]? values, CancellationToken token)
+    private static ModelGltfQuaternionSplineOutput Traverse(SceneTransformTrack track, float[]? times, float[]? values,
+        List<(float Start, float Stop, double ErrorRadians)>? leaves, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         Require(track);
@@ -107,51 +138,60 @@ internal static class ModelGltfGamebryoSquadCertificate
         }
         var certificateNodes = 0;
         var first = ModelGltfGamebryoSquadCurve.Key(track, track.Times[0], token);
-        // The first key is the sampler at parameter zero of segment zero, which its first sub-interval's own bound covers.
-        var previous = (first.Raw, first.Key, Error: 0d);
+        var previous = (first.Raw, first.Key, Deviation: 0d);
         output.Add(track.Times[0], first.Key);
         for (var segment = 0; segment < count - 1; segment++)
         {
             token.ThrowIfCancellationRequested();
-            previous = Certify(track, segment, track.Times[segment], track.Times[segment + 1], previous,
-                NormFloor(track, segment), 0, output, ref certificateNodes, token);
+            // Segment zero starts at K(t_0), its own Float32 path at u = 0, which its first leaf covers. A later segment starts
+            // at the internal key the previous segment's path produced at amount one, whose branches may differ from this
+            // segment's, so its first leaf is charged the previous segment's widened point enclosure at u = 1.
+            var seed = (previous.Raw, previous.Key, Deviation: segment == 0 ? 0d : InternalKeyDeviation(track, segment, token));
+            previous = Certify(track, segment, track.Times[segment], track.Times[segment + 1], seed,
+                NormFloor(track, segment), 0, output, leaves, ref certificateNodes, token);
         }
         return output;
     }
 
-    /// <summary>Accepts one certified sub-interval, emitting its end key, or splits it at the Float32 midpoint.</summary>
+    /// <summary>Accepts one certified leaf, emitting its end key, or splits it at the Float32 midpoint.</summary>
     /// <param name="track">The validated source track.</param>
     /// <param name="segment">The segment containing the sub-interval.</param>
     /// <param name="start">The exact Float32 start time, whose key is already emitted.</param>
     /// <param name="stop">The exact Float32 stop time.</param>
-    /// <param name="startKey">The raw sampler output and emitted key at the start time, with the Euclidean rounding bound of the sub-interval that produced them.</param>
+    /// <param name="startKey">The raw sampler output and emitted key at the start time, with the start key's deviation from the exact
+    /// curve: the previous segment's widened point enclosure diameter at u = 1 while the leaf starts at an internal key, else zero.</param>
     /// <param name="floor">The segment's scale-relative projection floor.</param>
     /// <param name="depth">The current subdivision depth.</param>
     /// <param name="output">The common counting or publication sink.</param>
+    /// <param name="leaves">Optional sink receiving every accepted leaf.</param>
     /// <param name="certificateNodes">The shared proof-work count.</param>
     /// <param name="token">Cancels each proof node.</param>
-    /// <returns>The raw sampler output, emitted key and rounding bound at the stop time, for the following sub-interval.</returns>
-    private static (Quaternion Raw, Quaternion Key, double Error) Certify(SceneTransformTrack track, int segment, float start, float stop,
-        (Quaternion Raw, Quaternion Key, double Error) startKey, double floor, int depth,
-        ModelGltfQuaternionSplineOutput output, ref int certificateNodes, CancellationToken token)
+    /// <returns>The raw sampler output and emitted key at the stop time with deviation zero, because the next leaf of this
+    /// segment starts on the same Float32 path at a parameter inside its own interval.</returns>
+    private static (Quaternion Raw, Quaternion Key, double Deviation) Certify(SceneTransformTrack track, int segment, float start, float stop,
+        (Quaternion Raw, Quaternion Key, double Deviation) startKey, double floor, int depth, ModelGltfQuaternionSplineOutput output,
+        List<(float Start, float Stop, double ErrorRadians)>? leaves, ref int certificateNodes, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         AdmitNode(ref certificateNodes);
         var (stopRaw, stopKey) = ModelGltfGamebryoSquadCurve.Key(track, stop, token);
         var origin = Bound.Exact(track.Times[segment]);
-        var duration = Bound.Exact((double)track.Times[segment + 1] - track.Times[segment]);
+        var duration = Bound.Exact(track.Times[segment + 1]) - origin;
         var lower = (Bound.Exact(start) - origin) / duration;
         var upper = (Bound.Exact(stop) - origin) / duration;
         var domain = Node.Enclose(Math.Min(lower.Low, upper.Low), Math.Max(lower.High, upper.High));
         Span<Node> nodes = stackalloc Node[4];
         var discontinuous = ModelGltfGamebryoSquadCurve.Evaluate(track, segment, domain, Node.Float32RoundingUnit, nodes, token);
-        var rounding = Math.Max(EuclideanError(nodes), startKey.Error);
-        var total = Error(nodes, discontinuous, domain, (startKey.Raw, startKey.Key), (stopRaw, stopKey), rounding, floor, out var conditioned);
+        var rounding = EuclideanError(nodes);
+        var box = discontinuous ? BoxDiameter(nodes) : 0d;
+        var total = Error(nodes, discontinuous, domain, (startKey.Raw, startKey.Key), (stopRaw, stopKey),
+            startKey.Deviation, rounding, box, floor, out var conditioned);
         if (double.IsFinite(total) && total <= ModelGltfQuaternionSpline.AllowedRadians)
         {
             output.MaximumErrorRadians = Math.Max(output.MaximumErrorRadians, total);
             output.Add(stop, stopKey);
-            return (stopRaw, stopKey, EuclideanError(nodes));
+            leaves?.Add((start, stop, total));
+            return (stopRaw, stopKey, 0d);
         }
         var middle = (float)(((double)start + stop) / 2);
         if (!(middle > start) || !(middle < stop))
@@ -159,22 +199,26 @@ internal static class ModelGltfGamebryoSquadCertificate
                 (conditioned ? "" : " On the last sub-interval its normalization was not provably nonzero."));
         if (depth >= ModelGltfQuaternionSpline.MaximumDepth)
             throw new NotSupportedException("Gamebryo Squad conversion cannot prove the 0.1-degree bound within 32 subdivisions.");
-        var middleKey = Certify(track, segment, start, middle, startKey, floor, depth + 1, output, ref certificateNodes, token);
-        return Certify(track, segment, middle, stop, middleKey, floor, depth + 1, output, ref certificateNodes, token);
+        var middleKey = Certify(track, segment, start, middle, startKey, floor, depth + 1, output, leaves, ref certificateNodes, token);
+        return Certify(track, segment, middle, stop, middleKey, floor, depth + 1, output, leaves, ref certificateNodes, token);
     }
 
-    /// <summary>Sums the five SO(3) error terms of one sub-interval with outward arithmetic.</summary>
-    /// <param name="nodes">The four result nodes over the sub-interval.</param>
-    /// <param name="discontinuous">Whether a Float32 branch straddles the sub-interval.</param>
-    /// <param name="domain">The sub-interval's parameter enclosure.</param>
+    /// <summary>Sums the five SO(3) error terms of one leaf with outward arithmetic.</summary>
+    /// <param name="nodes">The four result nodes over the leaf.</param>
+    /// <param name="discontinuous">Whether a FastNormalize threshold straddles the leaf.</param>
+    /// <param name="domain">The leaf's parameter enclosure.</param>
     /// <param name="startKey">The raw sampler output and emitted key at the start.</param>
     /// <param name="stopKey">The raw sampler output and emitted key at the stop.</param>
-    /// <param name="samplerRoundingBound">The larger Euclidean rounding bound of this sub-interval and of the start key's origin.</param>
+    /// <param name="startDeviation">The start key's deviation from the exact curve: the previous segment's widened point enclosure
+    /// diameter at u = 1 for a leaf starting at an internal key, zero within a segment and for the first key.</param>
+    /// <param name="roundingBound">This leaf's Euclidean rounding bound.</param>
+    /// <param name="boxDiameter">This leaf's widened value-box diameter, used when a threshold straddles it.</param>
     /// <param name="floor">The segment's projection floor.</param>
     /// <param name="conditioned">Whether the projection floor was proved; an unproved floor yields an infinite term.</param>
-    /// <returns>The outward total, or positive infinity when a term cannot be established on this sub-interval.</returns>
+    /// <returns>The outward total, or positive infinity when a term cannot be established on this leaf.</returns>
     private static double Error(ReadOnlySpan<Node> nodes, bool discontinuous, Bound domain, (Quaternion Raw, Quaternion Key) startKey,
-        (Quaternion Raw, Quaternion Key) stopKey, double samplerRoundingBound, double floor, out bool conditioned)
+        (Quaternion Raw, Quaternion Key) stopKey, double startDeviation, double roundingBound, double boxDiameter, double floor,
+        out bool conditioned)
     {
         conditioned = false;
         Span<Bound> reference = stackalloc Bound[4];
@@ -195,19 +239,20 @@ internal static class ModelGltfGamebryoSquadCertificate
         var two = Bound.Exact(2);
         var p = Bound.Exact(projection);
 
-        // 1. Curve to chord: interval Taylor remainder on a smooth sub-interval, the widened value box across a jump.
-        var sum = Bound.Exact(0);
-        if (!discontinuous)
-            for (var c = 0; c < 4; c++) sum += Bound.Exact(nodes[c].Second.Magnitude()).Square();
+        // 1. Curve to chord: interval Taylor remainder on a settled leaf, the widened value box across a threshold jump.
+        Bound deviation;
+        if (discontinuous) deviation = Bound.Exact(boxDiameter);
         else
-            for (var c = 0; c < 4; c++)
-                sum += (Bound.Exact(nodes[c].Value.High) - Bound.Exact(nodes[c].Value.Low) + two * Bound.Exact(nodes[c].Error)).Square();
-        var width = Bound.Exact(domain.High) - Bound.Exact(domain.Low);
-        var deviation = discontinuous ? sum.Sqrt() : width.Square() / Bound.Exact(8) * sum.Sqrt();
+        {
+            var sum = Bound.Exact(0);
+            for (var c = 0; c < 4; c++) sum += Bound.Exact(nodes[c].Second.Magnitude()).Square();
+            var width = Bound.Exact(domain.High) - Bound.Exact(domain.Low);
+            deviation = width.Square() / Bound.Exact(8) * sum.Sqrt();
+        }
         var curveToChord = two * deviation / p;
 
-        // 2. Sampler rounding: chord endpoints, interior samples and the preceding-segment internal key.
-        var samplerRounding = two * two * Bound.Exact(samplerRoundingBound) / p;
+        // 2. Sampler rounding: the start key's deviation (nonzero only at an internal key), the stop key and the interior, on both paths.
+        var samplerRounding = two * (Bound.Exact(startDeviation) + two * Bound.Exact(roundingBound)) / p;
 
         // 3. Unequal endpoint magnitudes of the raw sampler outputs against the player's normalized keys.
         Span<Bound> raw = stackalloc Bound[8];
@@ -285,6 +330,32 @@ internal static class ModelGltfGamebryoSquadCertificate
         var sum = Bound.Exact(0);
         for (var c = 0; c < 4; c++) sum += Bound.Exact(nodes[c].Error).Square();
         return sum.Sqrt().High;
+    }
+
+    /// <summary>Takes the outward diameter of the value box widened by each component's rounding bound on both sides.</summary>
+    /// <remarks>Every exact value of every straddled branch, the sampler's Float32 value and the chord between two points of the
+    /// box lie in this box, so its diameter bounds their mutual distances regardless of a threshold jump inside the leaf.</remarks>
+    private static double BoxDiameter(ReadOnlySpan<Node> nodes)
+    {
+        var two = Bound.Exact(2);
+        var sum = Bound.Exact(0);
+        for (var c = 0; c < 4; c++)
+            sum += (Bound.Exact(nodes[c].Value.High) - Bound.Exact(nodes[c].Value.Low) + two * Bound.Exact(nodes[c].Error)).Square();
+        return sum.Sqrt().High;
+    }
+
+    /// <summary>Bounds the deviation of the internal key that starts a segment from the exact curve there.</summary>
+    /// <param name="track">The validated source track.</param>
+    /// <param name="segment">A segment index of at least one, whose start key the previous segment's path produced at amount one.</param>
+    /// <param name="token">Cancels the point evaluation.</param>
+    /// <returns>The widened diameter of the previous segment's point enclosure at u = 1: the sampler's value at amount exactly one
+    /// lies within that evaluation's rounding bound of an exact branch value inside the enclosure, and the exact curve of this
+    /// segment at u = 0 is the same exact value, so the diameter bounds their distance whether or not a threshold straddles the point.</returns>
+    private static double InternalKeyDeviation(SceneTransformTrack track, int segment, CancellationToken token)
+    {
+        Span<Node> point = stackalloc Node[4];
+        _ = ModelGltfGamebryoSquadCurve.Evaluate(track, segment - 1, Node.Enclose(1, 1), Node.Float32RoundingUnit, point, token);
+        return BoxDiameter(point);
     }
 
     /// <summary>Refuses everything the certificate does not cover before any proof work.</summary>

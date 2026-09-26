@@ -205,11 +205,23 @@ internal static class ModelGltfClockMap
         error = combined == 0 ? 0 : Math.BitIncrement(combined);
         if (track?.Cycle == SceneAnimationCycle.Loop && track.StopSeconds > track.StartSeconds)
         {
-            var low = Math.Min((double)track.Frequency * a + track.PhaseSeconds, (double)track.Frequency * b + track.PhaseSeconds);
-            var high = Math.Max((double)track.Frequency * a + track.PhaseSeconds, (double)track.Frequency * b + track.PhaseSeconds);
+            // The stop belongs to the following piece or terminal key, not this sampled span. Testing its
+            // one-sided limit would invent a crossing at every ordinary Loop endpoint. Use actual included
+            // output instants, and widen only when upstream arithmetic has a nonzero uncertainty.
+            var firstInput = outer.SourceStart + outer.Slope * (first - outer.OutputStart);
+            var lastInput = outer.SourceStart + outer.Slope * (last - outer.OutputStart);
+            var low = Math.Min((double)track.Frequency * firstInput + track.PhaseSeconds,
+                (double)track.Frequency * lastInput + track.PhaseSeconds);
+            var high = Math.Max((double)track.Frequency * firstInput + track.PhaseSeconds,
+                (double)track.Frequency * lastInput + track.PhaseSeconds);
+            if (propagated > 0)
+            {
+                low = Math.BitDecrement(low - propagated);
+                high = Math.BitIncrement(high + propagated);
+            }
             var length = (double)track.StopSeconds - track.StartSeconds;
-            if (ModelGltfClockSampling.Cell(Math.BitDecrement(low - propagated) - track.StartSeconds, length) !=
-                ModelGltfClockSampling.Cell(Math.BitIncrement(high + propagated) - track.StartSeconds, length)) return false;
+            if (ModelGltfClockSampling.Cell(low - track.StartSeconds, length) !=
+                ModelGltfClockSampling.Cell(high - track.StartSeconds, length)) return false;
         }
         return double.IsFinite(error) &&
             Math.Abs(ModelGltfClockSampling.Map(clip, track, first) - (piece.SourceStart + piece.Slope * (first - piece.OutputStart))) <= error &&

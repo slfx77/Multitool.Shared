@@ -9,6 +9,20 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks exact cycle partitioning before source-value bisection.</summary>
 public sealed class ModelGltfClockSamplingTests
 {
+    /// <summary>An exactly mapped Loop interval needs no artificial held-step neighborhood at excluded endpoints.</summary>
+    [Fact]
+    public void OrdinaryLoopCertificationUsesIncludedOutputInstants()
+    {
+        var clock = new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Loop);
+        var pieces = ModelGltfClockMap.Enumerate(null, clock, 1, 128, TestContext.Current.CancellationToken,
+            (_, _, _) => true);
+
+        var piece = Assert.Single(pieces);
+        Assert.Equal(0, piece.OutputStart);
+        Assert.Equal(1, piece.OutputStop);
+        Assert.Equal(1, piece.Slope);
+    }
+
     /// <summary>Quotients immediately beside positive and negative wraps stay in their actual cycle cells.</summary>
     [Fact]
     public void CycleCellsDoNotRoundAcrossBoundaries()

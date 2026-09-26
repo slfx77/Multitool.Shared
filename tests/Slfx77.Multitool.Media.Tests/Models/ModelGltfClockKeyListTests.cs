@@ -7,6 +7,42 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks held endpoint removal without losing cubic motion or swallowing cancellation.</summary>
 public sealed class ModelGltfClockKeyListTests
 {
+    /// <summary>A held run one Float32 instant long keeps its start and allows the next exact value.</summary>
+    /// <param name="cubic">Whether endpoint records also retain incoming and outgoing tangents.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AdjacentHeldRunsMergeOnlyTheRedundantEndpoint(bool cubic)
+    {
+        var previous = MathF.BitDecrement(1);
+        var keys = new ModelGltfClockKeyList(1, cubic);
+        keys.Push(0, [1], null, null, true);
+        keys.Push(previous, [2], [7], null, true);
+        keys.Push(1, [2], null, null, true);
+        keys.Push(1, [3], null, [9], true);
+
+        var output = keys.ToArrays(false, 1e-6, TestContext.Current.CancellationToken);
+
+        Assert.Equal(new[] { 0f, previous, 1f }, output.Times);
+        Assert.Equal(cubic ? new[] { 0f, 1f, 0f, 7f, 2f, 0f, 0f, 3f, 9f } : new[] { 1f, 2f, 3f }, output.Values);
+        Assert.InRange(output.ErrorUlp, 0, ModelGltfClockLowering.MaximumKeyTimeErrorUlp);
+    }
+
+    /// <summary>Different predecessor values and nonzero cubic motion are never discarded to make a key fit.</summary>
+    /// <param name="sameValue">Whether the predecessor has the endpoint's value but retains cubic motion.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AdjacentDistinctOrMovingKeysStillRefuse(bool sameValue)
+    {
+        var keys = new ModelGltfClockKeyList(1, true);
+        keys.Push(MathF.BitDecrement(1), [sameValue ? 2 : 1], null, sameValue ? [1] : null, true);
+        keys.Push(1, [2], null, null, true);
+
+        Assert.Throws<NotSupportedException>(() => keys.Push(1, [3], null, null, true));
+        Assert.Equal(2, keys.Count);
+    }
+
     /// <summary>Equal endpoint values still describe motion when either tangent facing the segment is nonzero.</summary>
     /// <param name="outgoing">The first retained key's tangent into the segment.</param>
     /// <param name="incoming">The last retained key's tangent from the segment.</param>

@@ -236,6 +236,22 @@ public sealed class ModelGltfClockLoweringTests
         Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
     }
 
+    /// <summary>Several failed channels retain one outer-clock row and every refusal explanation.</summary>
+    [Fact]
+    public async Task SeveralCollapsedChannelsShareOneOuterClockFailure()
+    {
+        var clip = new SceneAnimation("multiple collapsed channels", [], transformTracks:
+        [
+            new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1, 2], [0, 0, 0, 1, 0, 0, 2, 0, 0]),
+            new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1, 2], [0, 0, 0, 0, 1, 0, 0, 2, 0])
+        ], clock: new SceneAnimationClock(1e6f, -1e9f, 0, 2, SceneAnimationCycle.Clamp));
+        var plan = await Plan(new ModelGlbWriter(), Document(clip));
+        Assert.False(plan.IsSupported);
+        var row = Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "animation/clock");
+        Assert.Equal("animation.clock-unrepresentable", row.ReasonCode);
+        Assert.NotEmpty(plan.Limitations);
+    }
+
     /// <summary>Asserts contiguous coverage of [0, window].</summary>
     private static void AssertCovers(List<ModelGltfClockPiece> pieces, double window)
     {

@@ -5,8 +5,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// <remarks>When a key rounds onto the previous key's Float32 time, equal values merge into one key (incoming tangent
 /// from the earlier key, outgoing from the later one). Different values keep both keys: the earlier one moves one
 /// Float32 step back, which is how a Loop wrap is represented, since glTF key times must increase strictly. Dropping
-/// either key instead would reshape the neighbouring segment, not merely shift a time. If the step before is already
-/// occupied the channel is refused as unrepresentable.</remarks>
+/// either key instead would reshape the neighbouring segment, not merely shift a time. A predecessor with the same
+/// held value can absorb a redundant held endpoint; otherwise an occupied preceding step refuses the channel.</remarks>
 internal sealed class ModelGltfClockKeyList
 {
     private readonly int _width;
@@ -58,6 +58,18 @@ internal sealed class ModelGltfClockKeyList
             return;
         }
         var moved = MathF.BitDecrement(time);
+        if (last > 0 && _times[last - 1].Equals(moved) && SameFloat(_values[last - 1], _values[last]) &&
+            IsZero(_outgoing[last - 1]) && IsZero(_incoming[last]))
+        {
+            // A held run occupying one Float32 instant needs only its start key. The redundant end key can
+            // move onto that identical start without losing any representable sample or altering the earlier
+            // segment. Keep the predecessor's incoming tangent and measure the displaced endpoint as usual.
+            Note(Ulp(moved, _exact[last]));
+            _inserted[last - 1] &= _inserted[last];
+            RemoveRange(last, 1);
+            Append(exact, time, value, incoming, outgoing, inserted);
+            return;
+        }
         if (moved < 0 || last > 0 && _times[last - 1] >= moved)
             throw new NotSupportedException("Retimed keys with different values meet within one Float32 step of output time, so they cannot be kept apart.");
         _times[last] = moved;

@@ -73,10 +73,12 @@ The existing conversion analysis supplies that certificate through a private key
 document twice. B-spline scale keeps its source-control normalization; its clock contribution conservatively uses
 the absolute component error (the source-control denominator is at least one).
 
-Hermite/TBC derivative conversion is checked for exact tangent reconstruction. Exact conversion leaves the ordinary
-clock allowance available. If tangent conversion is inexact, it has no aggregate certificate yet, so only zero
-additional clock error is admitted. This is a remaining limitation: complex inexact-tangent clocks may exceed the
-held-key budget rather than receiving an unjustified second error allowance.
+Hermite/TBC tangent conversion now has an analytic prior-error certificate. The Bezier difference hull
+bounds restored derivative-times-interval error against each original normalized tangent. Translation applies the
+output-unit and vector factor; scale and morph use conservative normalization denominator one. Quaternion channels
+also require a positive norm bound along the source-to-converted raw curve. Certified prior error consumes the same
+channel allowance; a prior bound already over the limit refuses before exact-held fallback. Inconclusive quaternion
+conditioning still requires zero additional clock error and can exhaust the bounded key budget.
 
 When an affine certificate does not fit, the map subdivides. Small spans become exact held runs, and large
 intermediate-origin cancellation takes the exact-run path directly. Actual pre-modulo cycle identity separates

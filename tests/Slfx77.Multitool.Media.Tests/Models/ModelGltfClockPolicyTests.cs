@@ -109,26 +109,41 @@ public sealed class ModelGltfClockPolicyTests
         Assert.NotNull(source.Clock);
     }
 
-    /// <summary>Inexact source tangent conversion cannot silently spend the same allowance again for clock error.</summary>
-    /// <param name="interpolation">The source-tangent interpolation whose conversion has already reserved the allowance.</param>
+    /// <summary>Inexact but representable source tangents reserve their certified error and retain the remaining clock allowance.</summary>
+    /// <param name="interpolation">The source-tangent interpolation, with a one-third derivative that rounds in Float32.</param>
     [Theory]
     [InlineData(SceneInterpolation.Hermite)]
     [InlineData(SceneInterpolation.Tbc)]
-    public void SourceTangentPoliciesPermitOnlyZeroAdditionalError(SceneInterpolation interpolation)
+    public void SourceTangentPoliciesReserveCertifiedError(SceneInterpolation interpolation)
     {
         var transform = SourceTangentTransform(interpolation);
         var morph = SourceTangentMorph(interpolation);
         var transformPolicy = ModelGltfClockPrecision.Transform(transform, 1, TestContext.Current.CancellationToken);
         var morphPolicy = ModelGltfClockPrecision.Morph(morph, TestContext.Current.CancellationToken);
 
-        Assert.True(transformPolicy.RequireExact);
-        Assert.True(morphPolicy.RequireExact);
+        Assert.False(transformPolicy.RequireExact);
+        Assert.False(morphPolicy.RequireExact);
+        Assert.InRange(transformPolicy.PriorError, double.Epsilon, Math.BitDecrement(transformPolicy.Maximum));
+        Assert.InRange(morphPolicy.PriorError, double.Epsilon, Math.BitDecrement(morphPolicy.Maximum));
         Assert.True(transformPolicy.Admits(0));
         Assert.True(morphPolicy.Admits(0));
-        Assert.False(transformPolicy.Admits(double.Epsilon));
-        Assert.False(morphPolicy.Admits(double.Epsilon));
-        Assert.False(transformPolicy.Admits(transformPolicy.Maximum / 2));
-        Assert.False(morphPolicy.Admits(morphPolicy.Maximum / 2));
+        Assert.True(transformPolicy.Admits((transformPolicy.Maximum - transformPolicy.PriorError) / 2));
+        Assert.True(morphPolicy.Admits((morphPolicy.Maximum - morphPolicy.PriorError) / 2));
+        Assert.False(transformPolicy.Admits(transformPolicy.Maximum));
+        Assert.False(morphPolicy.Admits(morphPolicy.Maximum));
+
+        var lowered = ModelGltfSourceCurves.Lower(morph.Times, morph.Weights, 1, interpolation,
+            morph.TbcParameters, morph.TbcEndpoints, TestContext.Current.CancellationToken);
+        var observed = 0d;
+        for (var sample = 1; sample < 256; sample++)
+        {
+            var u = sample / 256d;
+            // Original unit endpoint tangents and values 0->1 give the independent exact polynomial u.
+            var actual = Hermite(0, 1, 3d * lowered.Values[2], 3d * lowered.Values[3], u);
+            observed = Math.Max(observed, Math.Abs(actual - u));
+        }
+        Assert.InRange(observed, double.Epsilon, morphPolicy.PriorError);
+        Assert.True(observed <= transformPolicy.PriorError);
     }
 
     /// <summary>Exactly representable source tangent conversion preserves the normal clock-value allowance.</summary>
@@ -147,6 +162,74 @@ public sealed class ModelGltfClockPolicyTests
         Assert.Equal(0, morphPolicy.PriorError);
         Assert.True(transformPolicy.Admits(transformPolicy.Maximum / 2));
         Assert.True(morphPolicy.Admits(morphPolicy.Maximum / 2));
+    }
+
+    /// <summary>Quaternion tangent conversion includes normalization conditioning instead of treating raw component error as degrees.</summary>
+    [Fact]
+    public void QuaternionTangentPriorBoundsIndependentAngularOracle()
+    {
+        var source = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 3],
+            [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0,
+             1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0], SceneInterpolation.Hermite);
+        var token = TestContext.Current.CancellationToken;
+        var policy = ModelGltfClockPrecision.Transform(source, 1, token);
+        var lowered = ModelGltfSourceCurves.Lower(source.Times, source.Values, 4,
+            source.Interpolation, null, null, token);
+        var observedDegrees = 0d;
+        for (var sample = 1; sample < 256; sample++)
+        {
+            var u = sample / 256d;
+            var originalX = Hermite(0, 0, 1, 1, u);
+            var loweredX = Hermite(0, 0, 3d * lowered.Values[8], 3d * lowered.Values[12], u);
+            // Both raw quaternions are (x,0,0,1); their exact rotation angles are 2*atan(x).
+            var difference = 2 * Math.Abs(Math.Atan(originalX) - Math.Atan(loweredX)) * 180 / Math.PI;
+            observedDegrees = Math.Max(observedDegrees, difference);
+        }
+
+        Assert.False(policy.RequireExact);
+        Assert.Equal("degrees", policy.Unit);
+        Assert.InRange(observedDegrees, double.Epsilon, policy.PriorError);
+        Assert.InRange(policy.PriorError, double.Epsilon, 0.001);
+        Assert.True(policy.Admits((policy.Maximum - policy.PriorError) / 2));
+        Assert.False(policy.Admits(policy.Maximum));
+    }
+
+    /// <summary>An inconclusive normalization hull does not authorize new clock approximation or throw a silently skipped policy failure.</summary>
+    [Fact]
+    public void InconclusiveQuaternionConditioningRetainsExactClockFallback()
+    {
+        var source = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 3],
+            [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0,
+             1, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0], SceneInterpolation.Hermite);
+
+        var policy = ModelGltfClockPrecision.Transform(source, 1, TestContext.Current.CancellationToken);
+
+        Assert.True(policy.RequireExact);
+        Assert.False(policy.Admits(double.Epsilon));
+    }
+
+    /// <summary>A prior tangent error beyond the allowance cannot be hidden by an exactly held source clock.</summary>
+    [Fact]
+    public void HeldClockCannotBypassExcessivePriorTangentError()
+    {
+        var source = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 3],
+            [0, 0, 0, 0, 0, 0, 1e20f, 0, 0, 1e20f, 0, 0, 1, 0, 0, 0, 0, 0],
+            SceneInterpolation.Hermite, clock: new(0, 0.5f, 0, 3, SceneAnimationCycle.Clamp));
+        var token = TestContext.Current.CancellationToken;
+        var precision = ModelGltfClockPrecision.Transform(source, 1, token);
+        Assert.True(precision.PriorError > precision.Maximum);
+        Assert.False(precision.Admits(0));
+        var clip = new SceneAnimation("held inaccurate tangent", [], transformTracks: [source]);
+        var limitations = new List<string>();
+
+        var rows = ModelGltfClockLowering.Plan(clip, 0, new ModelGltfSplineBudget(), limitations, token).ToArray();
+
+        Assert.NotEmpty(limitations);
+        Assert.Contains(rows, row => row.FeatureId == "animation/transform-tracks/0/clock" &&
+            row.Outcome == ModelFidelityOutcome.Degraded);
+        Assert.DoesNotContain(rows, row => row.ReasonCode == "animation.clock-value-bounded");
+        Assert.DoesNotContain(rows, row => row.FeatureId.EndsWith("/clock", StringComparison.Ordinal) &&
+            row.Outcome is ModelFidelityOutcome.Exact or ModelFidelityOutcome.Converted or ModelFidelityOutcome.Approximated);
     }
 
     /// <summary>Prior conversion cancellation remains cancellation rather than becoming an unsupported or admitted clock.</summary>
@@ -202,4 +285,16 @@ public sealed class ModelGltfClockPolicyTests
             ? new(0, 1, [0, stop], [0, 0, 1, 1, 1, 0], interpolation)
             : new(0, 1, [0, stop], [0, 1], interpolation,
                 tbcParameters: [new(0, 0, 0), new(0, 0, 0)], tbcEndpoints: new([1], [1]));
+
+    /// <summary>Evaluates the independent scalar Hermite polynomial using normalized source tangents.</summary>
+    /// <param name="first">The starting value.</param><param name="last">The ending value.</param>
+    /// <param name="outgoing">The normalized first tangent.</param><param name="incoming">The normalized last tangent.</param>
+    /// <param name="u">The unit-interval position.</param><returns>The exact-form polynomial evaluated in double precision.</returns>
+    private static double Hermite(double first, double last, double outgoing, double incoming, double u)
+    {
+        var squared = u * u;
+        var cubed = squared * u;
+        return (2 * cubed - 3 * squared + 1) * first + (cubed - 2 * squared + u) * outgoing +
+            (-2 * cubed + 3 * squared) * last + (cubed - squared) * incoming;
+    }
 }

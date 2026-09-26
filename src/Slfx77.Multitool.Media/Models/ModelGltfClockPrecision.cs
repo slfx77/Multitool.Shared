@@ -6,8 +6,8 @@ namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Defines the independent channel-value allowance for source-clock rounding.</summary>
 /// <remarks>Output key placement retains its separate ULP allowance. Existing source-curve conversions
-/// subtract their certified error before clock admission. Source tangent conversions without an aggregate certificate
-/// require zero additional clock error instead of spending the allowance twice.</remarks>
+/// subtract their certified error before clock admission. Source tangent precision is enclosed continuously;
+/// inconclusive quaternion conditioning requires zero additional clock error instead of an invented allowance.</remarks>
 internal sealed class ModelGltfClockPrecision
 {
     /// <summary>Captures the explicit error domain without changing any source units or values.</summary>
@@ -47,19 +47,32 @@ internal sealed class ModelGltfClockPrecision
     {
         if (!double.IsFinite(outputFactor) || outputFactor <= 0)
             throw new ArgumentOutOfRangeException(nameof(outputFactor));
-        var exact = ModelGltfSourceCurves.IsSource(source.Interpolation) &&
-            !HasExactTangents(source.Times, source.Values, source.Property == SceneTransformProperty.Rotation ? 4 : 3,
-                source.Interpolation, source.TbcParameters, source.TbcEndpoints, token);
+        token.ThrowIfCancellationRequested();
+        var sourceTangents = ModelGltfSourceCurves.IsSource(source.Interpolation);
+        var exact = false;
+        var translationFactor = Math.BitIncrement(Math.BitIncrement(Math.Sqrt(3)) * outputFactor);
         var prior = PriorBound(source, outputFactor, token);
+        if (sourceTangents)
+        {
+            var rotation = source.Property == SceneTransformProperty.Rotation;
+            exact = !ModelGltfSourceTangentBounds.TryError(source.Times, source.Values, rotation ? 4 : 3,
+                source.Interpolation, source.TbcParameters, source.TbcEndpoints, rotation,
+                out var componentError, out var angularError, token);
+            if (!exact)
+                prior = rotation ? angularError : source.Property == SceneTransformProperty.Translation && componentError > 0
+                    ? Math.BitIncrement(componentError * translationFactor) : componentError;
+        }
         return source.Property switch
         {
             SceneTransformProperty.Rotation => new(0.1, "clock and prior-conversion normalized local rotation", "degrees", 1, false, exact, prior),
             SceneTransformProperty.Translation => new(0.0005, "clock and prior-conversion local translation after output-unit scale", "meters",
-                Math.BitIncrement(Math.BitIncrement(Math.Sqrt(3)) * outputFactor), false, exact, prior),
-            _ => new(0.000001, source.Spline is null
+                translationFactor, false, exact, prior),
+            _ => new(0.000001, sourceTangents
+                    ? "clock and tangent-conversion local scale component (conservative normalization denominator 1)"
+                    : source.Spline is null
                     ? "clock-induced local scale component / max(1, reached analytic Bezier-control magnitude)"
                     : "clock and prior-conversion local scale component / max(1, source analytic Bezier-control magnitude)",
-                "ratio", 1, source.Spline is null, exact, prior)
+                "ratio", 1, source.Spline is null && !sourceTangents, exact, prior)
         };
     }
 
@@ -83,57 +96,21 @@ internal sealed class ModelGltfClockPrecision
     }
 
     /// <summary>Uses a normalized component allowance for morph weights, preserving prior tangent conversion budgets.</summary>
-    internal static ModelGltfClockPrecision Morph(SceneMorphTrack source, CancellationToken token = default) => new(0.000001,
-        "clock-induced morph component / max(1, reached analytic Bezier-control magnitude)", "ratio", 1, true,
-        ModelGltfSourceCurves.IsSource(source.Interpolation) && !HasExactTangents(source.Times, source.Weights,
-            source.TargetCount, source.Interpolation, source.TbcParameters, source.TbcEndpoints, token));
-
-    /// <summary>Recognizes source tangent conversion that consumes no part of the clock allowance.</summary>
-    /// <param name="times">Original ordered key times.</param>
-    /// <param name="values">Hermite triples or TBC values.</param>
-    /// <param name="width">Components per key value.</param>
-    /// <param name="interpolation">Hermite or TBC source interpolation.</param>
-    /// <param name="parameters">Named TBC parameters when applicable.</param>
-    /// <param name="endpoints">TBC endpoint tangents when applicable.</param>
-    /// <param name="token">Cancels tangent traversal.</param>
-    /// <returns>Whether every used derivative restores its exact normalized source tangent.</returns>
-    private static bool HasExactTangents(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
-        SceneInterpolation interpolation, IReadOnlyList<SceneTbcParameters>? parameters,
-        SceneTbcEndpointTangents? endpoints, CancellationToken token)
+    /// <param name="source">The original morph channel, retaining its tangent units and TBC declarations.</param>
+    /// <param name="token">Cancels source tangent analysis.</param>
+    /// <returns>The aggregate clock policy, using a conservative unit denominator for source-tangent curves.</returns>
+    internal static ModelGltfClockPrecision Morph(SceneMorphTrack source, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
-        if (times.Count <= 1) return true;
-        var hermite = interpolation == SceneInterpolation.Hermite;
-        for (var key = 0; key < times.Count; key++)
-        {
-            token.ThrowIfCancellationRequested();
-            for (var component = 0; component < width; component++)
-            {
-                if ((component & 255) == 0) token.ThrowIfCancellationRequested();
-                var source = (key * (hermite ? 3 : 1) + (hermite ? 1 : 0)) * width + component;
-                (float Incoming, float Outgoing) pair = hermite ? default : SceneTbcTangents.GetComponent(times,
-                    values, width, parameters!, endpoints, key, component, token);
-                if (key > 0 && !ExactDerivative(hermite ? values[source - width] : pair.Incoming,
-                    times[key - 1], times[key])) return false;
-                if (key + 1 < times.Count && !ExactDerivative(hermite ? values[source + width] : pair.Outgoing,
-                    times[key], times[key + 1])) return false;
-            }
-        }
-        return true;
-    }
-
-    /// <summary>Checks exact subtraction and exact restored multiplication, including extreme source time exponents.</summary>
-    /// <remarks>The error-free sum detects an inexact interval; FMA detects any derivative quantization without
-    /// losing the product residual. Products of finite Float32 tangents and intervals cannot underflow binary64.</remarks>
-    private static bool ExactDerivative(float tangent, float start, float stop)
-    {
-        var interval = (double)stop - start;
-        var virtualStart = interval - stop;
-        var residual = ((double)stop - (interval - virtualStart)) + (-start - virtualStart);
-        var derivative = (float)(tangent / interval);
-#pragma warning disable S1244 // Exact representability is the admission condition, not numerical proximity.
-        return residual == 0 && float.IsFinite(derivative) && Math.FusedMultiplyAdd(derivative, interval, -tangent) == 0;
-#pragma warning restore S1244
+        var sourceTangents = ModelGltfSourceCurves.IsSource(source.Interpolation);
+        var prior = 0d;
+        var exact = sourceTangents && !ModelGltfSourceTangentBounds.TryError(source.Times, source.Weights,
+            source.TargetCount, source.Interpolation, source.TbcParameters, source.TbcEndpoints, false,
+            out prior, out _, token);
+        return new(0.000001, sourceTangents
+                ? "clock and tangent-conversion morph component (conservative normalization denominator 1)"
+                : "clock-induced morph component / max(1, reached analytic Bezier-control magnitude)",
+            "ratio", 1, !sourceTangents, exact, exact ? 0 : prior);
     }
 
     /// <summary>Supplies the compatible direct-key helper's rotation or normalized scalar/vector policy.</summary>

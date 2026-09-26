@@ -183,6 +183,7 @@ internal static class ModelGltfClockLowering
         double clipError = 0;
         var clipExact = true;
         var clipFailed = false;
+        var clipFailureReported = false;
         for (var index = 0; index < clip.TransformTracks.Count; index++)
         {
             token.ThrowIfCancellationRequested();
@@ -207,7 +208,13 @@ internal static class ModelGltfClockLowering
                 window, precision, budget, target, track.Clock is null ? "animation/clock" : feature, feature + "/value",
                 limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow);
             if (row is not null && track.Clock is not null) yield return row;
-            else if (row is { Outcome: ModelFidelityOutcome.Degraded }) yield return row;
+            else if (row is { Outcome: ModelFidelityOutcome.Degraded } && !clipFailureReported)
+            {
+                // Several channels may fail the same outer clock. Preserve its existing feature identity
+                // and report it once; limitations still retain each channel failure.
+                clipFailureReported = true;
+                yield return row;
+            }
             if (valueRow is not null) yield return valueRow;
         }
         for (var index = 0; index < clip.MorphTracks.Count; index++)
@@ -223,7 +230,13 @@ internal static class ModelGltfClockLowering
                 window, ModelGltfClockPrecision.Morph(track, token), budget, target, track.Clock is null ? "animation/clock" : feature,
                 feature + "/value", limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow);
             if (row is not null && track.Clock is not null) yield return row;
-            else if (row is { Outcome: ModelFidelityOutcome.Degraded }) yield return row;
+            else if (row is { Outcome: ModelFidelityOutcome.Degraded } && !clipFailureReported)
+            {
+                // Several channels may fail the same outer clock. Preserve its existing feature identity
+                // and report it once; limitations still retain each channel failure.
+                clipFailureReported = true;
+                yield return row;
+            }
             if (valueRow is not null) yield return valueRow;
         }
         if (clip.Clock is not null && !clipFailed)
@@ -261,6 +274,8 @@ internal static class ModelGltfClockLowering
         SceneInterpolation interpolation, bool rotation, SceneAnimationClock? clipClock, SceneAnimationClock? trackClock,
         (double Seconds, bool Repeats, bool Commensurate) window, ModelGltfClockPrecision precision, CancellationToken token)
     {
+        if (!precision.Admits(0))
+            throw new NotSupportedException("The preceding source-curve conversion exceeds the channel-value allowance before clock lowering.");
         var curve = new ModelGltfLoweredCurve(times, values, width, interpolation, rotation);
         var bounds = new ModelGltfClockCurveBounds(times, values, width, interpolation, rotation, token);
         double valueError = 0;

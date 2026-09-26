@@ -361,10 +361,24 @@ internal static class ModelGltfClockLowering
     /// <returns>Derived target-free numeric keys with absolute component-error admission.</returns>
     internal static ModelGltfNumericCurve RetimeProperty(ModelGltfNumericCurve lowered, SceneAnimation clip,
         ScenePropertyTrack source, (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token)
+        => RetimeProperty(lowered, clip, source, window, token, out _);
+
+    /// <summary>Retains the complete source conversion/clock certificate for subsequent affine factor projection.</summary>
+    /// <param name="lowered">Clock-free standard numeric keys.</param>
+    /// <param name="clip">The original clip and its outer clock.</param>
+    /// <param name="source">The original property source curve and inner clock.</param>
+    /// <param name="window">The common output window.</param>
+    /// <param name="token">Cancels clock certification and key emission.</param>
+    /// <param name="maximumError">The combined source conversion and clock error in source component units.</param>
+    /// <returns>Standard keys using the existing absolute property error policy.</returns>
+    internal static ModelGltfNumericCurve RetimeProperty(ModelGltfNumericCurve lowered, SceneAnimation clip,
+        ScenePropertyTrack source, (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token,
+        out double maximumError)
     {
+        var precision = ModelGltfClockPrecision.Property(source.Curve, token);
         var result = RetimeKeysWithPrecision(lowered.Times, lowered.Values, lowered.Width, lowered.Interpolation,
-            false, clip.Clock, source.Clock, window, ModelGltfClockPrecision.Property(source.Curve, token), token,
-            ModelGltfPropertyCurves.MaximumKeys);
+            false, clip.Clock, source.Clock, window, precision, token, ModelGltfPropertyCurves.MaximumKeys);
+        maximumError = precision.Combined(result.ValueError);
         return new(result.Times, result.Values, lowered.Width, result.Interpolation);
     }
 

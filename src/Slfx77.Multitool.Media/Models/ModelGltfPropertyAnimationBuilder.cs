@@ -34,7 +34,11 @@ internal static class ModelGltfPropertyAnimationBuilder
             if (ModelGltfTransformChannels.HasStandardPlayback(clip, token))
                 SceneGltfAnimationBuilder.AddStandardChannels(animation, model,
                     prepared.Document.Animations[standardIndex++], token);
-            foreach (var channel in channels[index]) Add(animation, channel, token);
+            foreach (var channel in channels[index])
+            {
+                EnsureBacking(model, channel);
+                Add(animation, channel, token);
+            }
             if (animation.Channels.Count == 0)
                 throw new InvalidDataException("A playing source clip produced no output channels.");
         }
@@ -42,38 +46,77 @@ internal static class ModelGltfPropertyAnimationBuilder
             throw new InvalidDataException("The prepared standard animation domain was not consumed completely.");
     }
 
-    /// <summary>Preserves numeric RGBA components and cubic derivatives without quaternion normalization.</summary>
+    /// <summary>Retains explicit default-valued backing objects after all static material setters have run.</summary>
+    /// <param name="model">The output graph retaining exact compacted material identities.</param>
+    /// <param name="channel">The admitted pointer target and backing-object requirements.</param>
+    private static void EnsureBacking(ModelRoot model, ModelGltfPropertyChannel channel)
+    {
+        var material = model.LogicalMaterials[channel.OutputMaterial];
+        var binding = channel.Binding;
+        if (binding.Path.StartsWith("/extensions/KHR_materials_specular/", StringComparison.Ordinal))
+        {
+            material.EnsureSpecularExtension();
+            model.UseExtension("KHR_materials_specular");
+        }
+        if (binding.RequiredExtension == "KHR_materials_emissive_strength")
+            material.EnsureEmissiveStrengthExtension();
+        if (binding.TextureChannel is { } textureChannel)
+        {
+            var channelInfo = material.FindChannel(textureChannel) ??
+                throw new InvalidDataException("The admitted animated texture channel is missing from the encoded material.");
+            _ = channelInfo.EnsureTextureTransform();
+        }
+        if (binding.RequiredExtension is { } extension) model.UseExtension(extension);
+    }
+
+    /// <summary>Selects the numeric accessor width without treating four-component values as rotations.</summary>
     /// <param name="animation">The exact output clip.</param>
     /// <param name="channel">The compacted material target and complete sampled values.</param>
     /// <param name="token">Cancels key copying before an encoded output exists.</param>
     private static void Add(Animation animation, ModelGltfPropertyChannel channel, CancellationToken token)
     {
         var curve = channel.Curve;
-        var path = "/materials/" + channel.OutputMaterial.ToString(CultureInfo.InvariantCulture) +
-            "/pbrMetallicRoughness/baseColorFactor";
+        var path = "/materials/" + channel.OutputMaterial.ToString(CultureInfo.InvariantCulture) + channel.Binding.Path;
+        switch (curve.Width)
+        {
+            case 1: AddKeys(animation, path, curve, offset => curve.Values[offset], token); break;
+            case 2: AddKeys(animation, path, curve, offset => new Vector2(curve.Values[offset], curve.Values[offset + 1]), token); break;
+            case 3: AddKeys(animation, path, curve, offset => new Vector3(curve.Values[offset], curve.Values[offset + 1], curve.Values[offset + 2]), token); break;
+            case 4: AddKeys(animation, path, curve, offset => new Vector4(curve.Values[offset], curve.Values[offset + 1], curve.Values[offset + 2], curve.Values[offset + 3]), token); break;
+            default: throw new InvalidDataException("A material pointer requires one through four numeric components.");
+        }
+    }
+
+    /// <summary>Copies complete values and derivatives through the maintained dependency's numeric pointer API.</summary>
+    /// <typeparam name="T">An ordinary scalar or numeric vector, never a quaternion.</typeparam>
+    /// <param name="animation">The exact output animation.</param>
+    /// <param name="path">Trusted indexed pointer to an existing or spec-default property.</param>
+    /// <param name="curve">Complete lowered numeric payload.</param>
+    /// <param name="read">Reads one owned numeric vector from a scalar offset.</param>
+    /// <param name="token">Cancels every key copy.</param>
+    private static void AddKeys<T>(Animation animation, string path, ModelGltfNumericCurve curve,
+        Func<int, T> read, CancellationToken token)
+    {
         if (curve.Interpolation == SceneInterpolation.CubicSpline)
         {
-            var keys = new Dictionary<float, (Vector4 TangentIn, Vector4 Value, Vector4 TangentOut)>(curve.Times.Count);
+            var keys = new Dictionary<float, (T TangentIn, T Value, T TangentOut)>(curve.Times.Count);
             for (var key = 0; key < curve.Times.Count; key++)
             {
                 token.ThrowIfCancellationRequested();
-                keys.Add(curve.Times[key], (Read(curve, key * 12), Read(curve, key * 12 + 4), Read(curve, key * 12 + 8)));
+                var start = key * 3 * curve.Width;
+                keys.Add(curve.Times[key], (read(start), read(start + curve.Width), read(start + 2 * curve.Width)));
             }
-            animation.DangerousCreatePointerChannel<Vector4>(path, keys);
+            animation.DangerousCreatePointerChannel<T>(path, keys);
         }
         else
         {
-            var keys = new Dictionary<float, Vector4>(curve.Times.Count);
+            var keys = new Dictionary<float, T>(curve.Times.Count);
             for (var key = 0; key < curve.Times.Count; key++)
             {
                 token.ThrowIfCancellationRequested();
-                keys.Add(curve.Times[key], Read(curve, key * 4));
+                keys.Add(curve.Times[key], read(key * curve.Width));
             }
             animation.DangerousCreatePointerChannel(path, keys, linear: curve.Interpolation == SceneInterpolation.Linear);
         }
     }
-
-    /// <summary>Reads four independent values in the packed material domain.</summary>
-    private static Vector4 Read(ModelGltfNumericCurve curve, int offset) => new(
-        curve.Values[offset], curve.Values[offset + 1], curve.Values[offset + 2], curve.Values[offset + 3]);
 }

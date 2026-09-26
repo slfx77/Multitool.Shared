@@ -2,11 +2,10 @@
 using System.Globalization;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
-using Interval = Slfx77.Multitool.Media.Models.ModelGltfQuaternionInterval;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Admits ordinary animated material factors and packs independently timed color and alpha into one pointer.</summary>
+/// <summary>Admits projected material factors and exact texture occurrences through shared numeric pointer channels.</summary>
 internal static class ModelGltfPropertyChannels
 {
     /// <summary>Plans each exact material group without accepting dropped or partially emitted properties.</summary>
@@ -32,20 +31,24 @@ internal static class ModelGltfPropertyChannels
         }
         foreach (var group in Groups(clip, token))
         {
-            var feature = "animation/property-targets/" + group[0].Target.Index.ToString(CultureInfo.InvariantCulture);
+            var groupTarget = ModelGltfPropertyBinding.GroupTarget(group[0].Target);
+            var feature = "animation/property-targets/" + groupTarget.Index.ToString(CultureInfo.InvariantCulture) +
+                (groupTarget.Kind == ScenePropertyKind.MaterialBaseColor ? string.Empty :
+                    "/" + groupTarget.Kind + "/" + groupTarget.LayerIndex.ToString(CultureInfo.InvariantCulture));
             var target = new SceneElementRef(SceneElementKind.Animation, clipIndex);
             ModelFidelityRow row;
             try
             {
-                var curve = Build(source, clip, group, draw, materials, token, out var bytes, out var error);
+                var curve = Build(source, clip, group, draw, materials, token, out _, out var bytes, out var error);
                 budget.Reserve(curve.Times.Count);
                 budget.ReserveMorphBytes(bytes);
                 row = new(target, feature, ModelFidelityOutcome.Converted, "animation.material-pointer",
-                    "Independent color and alpha curves become one required KHR_animation_pointer RGBA channel. " +
-                    "Original material identity and rest components survive resource compaction. Source curve and clock declarations remain metadata. " +
-                    "Curve/clock conversion and union-knot packing each reserve 0.0000005 absolute component error. " +
-                    "The emitted curve is continuously bounded within the material factor domain.",
-                    new("additional property-vector packing component error", "component", ModelGltfPropertyCurves.StageAllowance, error));
+                    "Independent property components become a required KHR_animation_pointer channel. " +
+                    "Original material/layer identity and rest components survive resource compaction. Source declarations remain metadata. " +
+                    "Curve/clock conversion and affine source-factor projection share 0.0000005 absolute component error; " +
+                    "union-knot packing reserves another 0.0000005. The emitted polynomial is bounded within the target property domain.",
+                    new("combined property conversion, clock, affine and packing component error", "component",
+                        2 * ModelGltfPropertyCurves.StageAllowance, error));
             }
             catch (Exception exception) when (exception is NotSupportedException or ArithmeticException or InvalidDataException)
             {
@@ -91,112 +94,87 @@ internal static class ModelGltfPropertyChannels
             var clip = plan.Document.Animations[index];
             foreach (var group in Groups(clip, token))
             {
-                var curve = Build(plan.Document, clip, group, plan.Draw, plan.Materials, token, out var bytes, out _);
+                var curve = Build(plan.Document, clip, group, plan.Draw, plan.Materials, token, out var binding, out var bytes, out _);
                 budget.Reserve(curve.Times.Count);
                 budget.ReserveMorphBytes(bytes);
-                result.Add(new(index, plan.Draw.MaterialMap[group[0].Target.Index], curve));
+                result.Add(new(index, plan.Draw.MaterialMap[group[0].Target.Index], binding, curve));
             }
         }
         return result.AsReadOnly();
     }
 
-    /// <summary>Groups by exact material identity in first-occurrence order; unsupported node/layer kinds remain blocking.</summary>
-    private static Dictionary<int, List<ScenePropertyTrack>>.ValueCollection Groups(SceneAnimation clip, CancellationToken token)
+    /// <summary>Groups by whole property and exact material/layer occurrence, retaining first-occurrence order.</summary>
+    private static Dictionary<ScenePropertyTarget, List<ScenePropertyTrack>>.ValueCollection Groups(SceneAnimation clip, CancellationToken token)
     {
-        var result = new Dictionary<int, List<ScenePropertyTrack>>();
+        var result = new Dictionary<ScenePropertyTarget, List<ScenePropertyTrack>>();
         foreach (var track in clip.PropertyTracks)
         {
             token.ThrowIfCancellationRequested();
-            if (!result.TryGetValue(track.Target.Index, out var group)) result.Add(track.Target.Index, group = []);
+            var target = ModelGltfPropertyBinding.GroupTarget(track.Target);
+            if (!result.TryGetValue(target, out var group)) result.Add(target, group = []);
             group.Add(track);
         }
         return result.Values;
     }
 
-    /// <summary>Uses shared numeric conversion, composed clocks and certified packing for one complete RGBA target.</summary>
-    /// <param name="source">Original source material defaults.</param>
+    /// <summary>Converts one complete factor or texture transform through source algebra, clocks and numeric packing.</summary>
+    /// <param name="source">Original source material identities and defaults.</param>
     /// <param name="clip">Original clip timing.</param>
-    /// <param name="group">Color and alpha drivers for one material.</param>
+    /// <param name="group">Drivers of one whole portable property.</param>
     /// <param name="draw">Exact selected material mapping.</param>
     /// <param name="materials">Static material preparation decisions.</param>
     /// <param name="token">Cancels preparation and certification.</param>
+    /// <param name="binding">The exact ordinary pointer and its domain.</param>
     /// <param name="workingBytes">Conservative numeric preparation and output payload.</param>
-    /// <param name="maximumError">Continuous packing error, separate from the curve/clock bound.</param>
-    /// <returns>One complete numeric RGBA sampler.</returns>
+    /// <param name="maximumError">Combined conversion, clock, affine projection and packing error.</param>
+    /// <returns>One complete numeric sampler retaining untouched property components.</returns>
     private static ModelGltfNumericCurve Build(ModelDocument source, SceneAnimation clip, List<ScenePropertyTrack> group,
         ModelGltfDrawPlan draw, IReadOnlyDictionary<int, ModelGltfMaterialPlan> materials, CancellationToken token,
-        out long workingBytes, out double maximumError)
+        out ModelGltfPropertyBinding binding, out long workingBytes, out double maximumError)
     {
-        foreach (var track in group)
-        {
-            token.ThrowIfCancellationRequested();
-            if (track.Target.Kind is not (ScenePropertyKind.MaterialBaseColor or ScenePropertyKind.MaterialAlpha))
-                throw new NotSupportedException("This property requires additional GLB pointer or rendering-extension lowering: " + track.Target.Kind);
-        }
-        var index = group[0].Target.Index;
+        var target = ModelGltfPropertyBinding.GroupTarget(group[0].Target);
+        if (target.Kind is ScenePropertyKind.NodeVisibility or ScenePropertyKind.MaterialAmbientColor)
+            throw new NotSupportedException("This property requires additional GLB extension lowering: " + target.Kind);
+        var index = target.Index;
         if (draw.MaterialMap[index] < 0 || !materials.TryGetValue(index, out var material))
             throw new NotSupportedException("An animated material is omitted from the selected draw domain; its property channels cannot be silently dropped.");
         var rest = source.Materials[index];
-        if (rest.Source is not null || rest.RenderState is not null || material.BlendPlan is not null ||
-            material.PortableMaterial.BaseColor != rest.BaseColor)
-            throw new NotSupportedException("Source-backed, raster-declared or converted material factors require a verified dynamic conversion before property export.");
-        var components = new List<ModelGltfNumericComponent>(4);
+        var first = group[0];
+        var firstProof = ModelGltfPropertyMaterialAdmission.Analyze(rest, material, first.Target.Kind, first.Target.LayerIndex, token);
+        binding = ModelGltfPropertyBinding.Create(target, material.PortableMaterial, firstProof);
+        var components = new List<ModelGltfNumericComponent>(binding.Defaults.Count);
         var clocked = ModelGltfClockLowering.HasClock(clip, token);
         var window = clocked ? ModelGltfClockLowering.Window(clip, token) : default;
         long preparationBytes = 0;
+        double conversionError = 0;
         foreach (var track in group)
         {
+            token.ThrowIfCancellationRequested();
+            var proof = ReferenceEquals(track, first) ? firstProof :
+                ModelGltfPropertyMaterialAdmission.Analyze(rest, material, track.Target.Kind, track.Target.LayerIndex, token);
             var curve = ModelGltfPropertyCurves.Lower(track.Curve, clip.DurationSeconds, token);
+            var error = ModelGltfClockPrecision.Property(track.Curve, token).PriorError;
             if (track.Curve.State == SceneAnimationChannelState.Keyed && (clip.Clock is not null || track.Clock is not null))
-                curve = ModelGltfClockLowering.RetimeProperty(curve, clip, track, window, token);
+                curve = ModelGltfClockLowering.RetimeProperty(curve, clip, track, window, token, out error);
+            curve = ModelGltfPropertyAffine.Apply(curve, proof, error, token, out error);
+            conversionError = Math.Max(conversionError, error);
             preparationBytes = checked(preparationBytes + 32L * (curve.Times.Count + curve.Values.Count));
             if (preparationBytes > ModelGltfMorphTargetChannels.MaximumWorkingBytes / 2)
                 throw new NotSupportedException("Property conversion exceeds its bounded numeric preparation payload.");
-            var start = track.Target.Kind == ScenePropertyKind.MaterialAlpha ? 3 : 0;
+            var start = ModelGltfPropertyBinding.ComponentOffset(track.Target.Kind);
             for (var component = 0; component < curve.Width; component++)
                 components.Add(new(curve, component, start + component));
         }
-        var packed = ModelGltfNumericPacking.Build(components, 4,
-            [rest.BaseColor.X, rest.BaseColor.Y, rest.BaseColor.Z, rest.BaseColor.W], true, token,
-            out _, out workingBytes, out maximumError, maximumKeys: ModelGltfPropertyCurves.MaximumKeys)!;
+        var packed = ModelGltfNumericPacking.Build(components, binding.Defaults.Count,
+            binding.Defaults, true, token, out _, out workingBytes, out var packingError,
+            maximumKeys: ModelGltfPropertyCurves.MaximumKeys)!;
         workingBytes = checked(workingBytes + preparationBytes);
         if (workingBytes > ModelGltfMorphTargetChannels.MaximumWorkingBytes)
             throw new NotSupportedException("Property packing exceeds the bounded numeric working payload.");
-        RequireUnitRange(packed, token);
+        maximumError = conversionError == 0 ? packingError : packingError == 0 ? conversionError : Math.BitIncrement(conversionError + packingError);
+        if (maximumError > 2 * ModelGltfPropertyCurves.StageAllowance)
+            throw new NotSupportedException("The projected property exceeds its combined component-error allowance.");
+        ModelGltfPropertyRange.Require(packed, binding.Minimum, binding.Maximum, token);
         return packed;
-    }
-
-    /// <summary>Certifies every emitted RGBA value using the convex hull of each polynomial's Bezier controls.</summary>
-    /// <remarks>This conservative admission can reject an in-range curve whose control hull extends outside the range.
-    /// It never clamps values or accepts finite sample probes as a continuous certificate.</remarks>
-    private static void RequireUnitRange(ModelGltfNumericCurve curve, CancellationToken token)
-    {
-        var cubic = curve.Interpolation == SceneInterpolation.CubicSpline;
-        var stride = cubic ? 3 : 1;
-        for (var key = 0; key < curve.Times.Count; key++)
-        {
-            token.ThrowIfCancellationRequested();
-            for (var component = 0; component < curve.Width; component++)
-            {
-                var offset = (key * stride + (cubic ? 1 : 0)) * curve.Width + component;
-                var value = curve.Values[offset];
-                RequireUnit(Interval.Exact(value));
-                if (!cubic || key + 1 == curve.Times.Count) continue;
-                var next = offset + 3 * curve.Width;
-                var duration = (Interval.Exact(curve.Times[key + 1]) - Interval.Exact(curve.Times[key])) / Interval.Exact(3);
-                var outgoing = curve.Values[offset + curve.Width];
-                var incoming = curve.Values[next - curve.Width];
-                // Exact zero tangents leave endpoint values unchanged, including factor-domain boundaries.
-                if (outgoing != 0) RequireUnit(Interval.Exact(value) + duration * Interval.Exact(outgoing));
-                if (incoming != 0) RequireUnit(Interval.Exact(curve.Values[next]) - duration * Interval.Exact(incoming));
-            }
-        }
-    }
-
-    /// <summary>Refuses an unproven factor domain instead of relying on a consumer's clamping behavior.</summary>
-    private static void RequireUnit(Interval value)
-    {
-        if (value.Low < 0 || value.High > 1 || !double.IsFinite(value.Low) || !double.IsFinite(value.High))
-            throw new NotSupportedException("The complete animated material factor cannot be certified within [0, 1].");
     }
 }

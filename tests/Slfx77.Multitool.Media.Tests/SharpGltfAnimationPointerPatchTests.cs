@@ -138,6 +138,160 @@ public sealed class SharpGltfAnimationPointerPatchTests
         Assert.Equal(declare && required, restored.ExtensionsRequired.Contains(PointerExtension));
     }
 
+    /// <summary>Explicit ensures retain default backing objects and independently require each targeted extension.</summary>
+    [Fact]
+    public void EnsuredDefaultExtensionTargetsRoundTripWithRequiredPolicies()
+    {
+        var model = BoundMaterialFixture();
+        var material = model.LogicalMaterials[0];
+        var color = material.FindChannel("BaseColor")!.Value;
+        Assert.Null(material.FindChannel("SpecularColor"));
+        Assert.Null(color.TextureTransform);
+        material.EnsureSpecularExtension();
+        material.EnsureEmissiveStrengthExtension();
+        var transform = color.EnsureTextureTransform();
+        Assert.Same(transform, color.EnsureTextureTransform());
+        Assert.Equal(Vector2.Zero, transform.Offset);
+        Assert.Equal(Vector2.One, transform.Scale);
+        Assert.Equal(0, transform.Rotation);
+        Assert.Null(transform.TextureCoordinateOverride);
+        material.IndexOfRefraction = 1.4f;
+        var animation = model.CreateAnimation("ensured defaults");
+        animation.DangerousCreatePointerChannel(SpecularPath, new Dictionary<float, Vector3> { [0] = Vector3.One, [1] = new(.5f) });
+        animation.DangerousCreatePointerChannel(StrengthPath, new Dictionary<float, float> { [0] = 1, [1] = 2 });
+        animation.DangerousCreatePointerChannel(TransformPath + "offset", new Dictionary<float, Vector2> { [0] = Vector2.Zero, [1] = Vector2.One });
+        animation.DangerousCreatePointerChannel(TransformPath + "scale", new Dictionary<float, Vector2> { [0] = Vector2.One, [1] = new(2) });
+        animation.DangerousCreatePointerChannel(TransformPath + "rotation", new Dictionary<float, float> { [0] = 0, [1] = .5f });
+        model.UseAnimationPointer();
+        string[] targetedExtensions = ["KHR_materials_specular", "KHR_materials_emissive_strength", "KHR_texture_transform"];
+        foreach (var extension in targetedExtensions) model.UseExtension(extension, required: false);
+        var optional = RoundTrip(model);
+        foreach (var extension in targetedExtensions)
+        {
+            Assert.Contains(extension, optional.ExtensionsUsed);
+            Assert.DoesNotContain(extension, optional.ExtensionsRequired);
+        }
+        foreach (var extension in targetedExtensions)
+        {
+            model.UseExtension(extension);
+            model.UseExtension(extension, required: false);
+        }
+
+        var restored = RoundTrip(model);
+
+        foreach (var path in new[] { SpecularPath, StrengthPath, TransformPath + "offset", TransformPath + "scale", TransformPath + "rotation" })
+        {
+            SharpGLTF.Reflection.FieldInfo.Verify(restored, path);
+            AssertOmittedDefault(restored, path);
+        }
+        foreach (var extension in targetedExtensions)
+        {
+            Assert.Contains(extension, restored.ExtensionsUsed);
+            Assert.Contains(extension, restored.ExtensionsRequired);
+        }
+        Assert.Contains(PointerExtension, restored.ExtensionsRequired);
+        Assert.Contains("KHR_materials_ior", restored.ExtensionsUsed);
+        Assert.DoesNotContain("KHR_materials_ior", restored.ExtensionsRequired);
+        Assert.Equal(5, Assert.Single(restored.LogicalAnimations).Channels.Count);
+    }
+
+    /// <summary>Ensuring existing backing objects preserves every material value, binding, sampler and transform override.</summary>
+    [Fact]
+    public void EnsuresPreserveExistingMaterialAndTextureState()
+    {
+        var model = BoundMaterialFixture();
+        var material = model.LogicalMaterials[0];
+        var color = material.FindChannel("BaseColor")!.Value;
+        color.Color = new(.2f, .4f, .6f, .8f);
+        material.FindChannel("MetallicRoughness")!.Value.SetFactor("MetallicFactor", .3f);
+        material.FindChannel("MetallicRoughness")!.Value.SetFactor("RoughnessFactor", .7f);
+        var emissive = material.FindChannel("Emissive")!.Value;
+        emissive.SetFactor("EmissiveStrength", 3);
+        emissive.Color = new(.1f, .2f, .3f, 1);
+        material.EnsureSpecularExtension();
+        var specular = material.FindChannel("SpecularColor")!.Value;
+        specular.Color = new(.6f, .5f, .4f, 1);
+        specular.SetTexture(2, color.Texture);
+        material.FindChannel("SpecularFactor")!.Value.SetFactor("SpecularFactor", .75f);
+        material.IndexOfRefraction = 1.4f;
+        material.Alpha = AlphaMode.MASK;
+        material.AlphaCutoff = .35f;
+        material.DoubleSided = true;
+        color.SetTransform(new(.1f, -.2f), new(2, 3), .4f, texCoordOverride: 3);
+        var transform = color.TextureTransform;
+        var texture = color.Texture;
+        var sampler = texture.Sampler;
+        var image = texture.PrimaryImage;
+        using var before = JsonDocument.Parse(model.GetJsonPreview());
+
+        material.EnsureSpecularExtension();
+        material.EnsureEmissiveStrengthExtension();
+        Assert.Same(transform, color.EnsureTextureTransform());
+        Assert.Same(transform, color.EnsureTextureTransform());
+        Assert.Same(texture, color.Texture);
+        Assert.Same(sampler, color.TextureSampler);
+        Assert.Same(image, color.Texture.PrimaryImage);
+        using var after = JsonDocument.Parse(model.GetJsonPreview());
+        Assert.Equal(before.RootElement.GetProperty("materials").GetRawText(), after.RootElement.GetProperty("materials").GetRawText());
+
+        var restored = RoundTrip(model);
+
+        using var reloaded = JsonDocument.Parse(restored.GetJsonPreview());
+        foreach (var property in new[] { "materials", "textures", "samplers" })
+            Assert.Equal(before.RootElement.GetProperty(property).GetRawText(), reloaded.RootElement.GetProperty(property).GetRawText());
+        var restoredColor = restored.LogicalMaterials[0].FindChannel("BaseColor")!.Value;
+        Assert.Equal(image.Content.Content.ToArray(), restoredColor.Texture.PrimaryImage.Content.Content.ToArray());
+        Assert.Equal(1, restoredColor.TextureCoordinate);
+        Assert.Equal(3, restoredColor.TextureTransform.TextureCoordinateOverride);
+        Assert.Empty(restored.ExtensionsRequired);
+    }
+
+    /// <summary>A transform ensure cannot allocate an accidental default texture binding.</summary>
+    [Fact]
+    public void EnsureTransformRejectsMissingTextureWithoutMutation()
+    {
+        var model = ModelRoot.CreateModel();
+        var material = model.CreateMaterial();
+        material.InitializePBRMetallicRoughness();
+        var before = model.GetJsonPreview();
+
+        Assert.Throws<InvalidOperationException>(() => material.FindChannel("BaseColor")!.Value.EnsureTextureTransform());
+
+        Assert.Equal(before, model.GetJsonPreview());
+        Assert.Empty(model.LogicalTextures);
+        Assert.Null(material.FindChannel("BaseColor")!.Value.TextureTransform);
+    }
+
+    /// <summary>Unsupported extension declarations fail before changing either support list.</summary>
+    /// <param name="extensionName">An empty, misspelled or unregistered extension name.</param>
+    [Theory]
+    [InlineData("")]
+    [InlineData("KHR_MATERIALS_specular")]
+    [InlineData("KHR_unknown_extension")]
+    public void ExtensionSupportPolicyRejectsUnknownNames(string extensionName)
+    {
+        var model = ModelRoot.CreateModel();
+
+        Assert.ThrowsAny<ArgumentException>(() => model.UseExtension(extensionName));
+
+        Assert.Empty(model.ExtensionsUsed);
+        Assert.Empty(model.ExtensionsRequired);
+    }
+
+    /// <summary>Builds an ordinary PBR texture binding without any extension backing objects.</summary>
+    /// <returns>A material with an explicit image, nondefault sampler and texture coordinate set.</returns>
+    private static ModelRoot BoundMaterialFixture()
+    {
+        var model = ModelRoot.CreateModel();
+        var material = model.CreateMaterial("bound material");
+        material.InitializePBRMetallicRoughness();
+        var image = model.UseImage(Fixture().LogicalImages[0].Content);
+        var sampler = model.UseTextureSampler(TextureWrapMode.CLAMP_TO_EDGE, TextureWrapMode.MIRRORED_REPEAT,
+            TextureMipMapFilter.NEAREST_MIPMAP_LINEAR, TextureInterpolationFilter.LINEAR);
+        material.FindChannel("BaseColor")!.Value.SetTexture(1, model.UseTexture(image, sampler));
+        return model;
+    }
+
     /// <summary>Serializes original numeric tuples and independently checks channel JSON and decoded accessor values.</summary>
     /// <typeparam name="T">An ordinary scalar or numeric vector type.</typeparam>
     /// <param name="path">The exact mutable property pointer.</param><param name="dimensions">Expected accessor shape.</param>

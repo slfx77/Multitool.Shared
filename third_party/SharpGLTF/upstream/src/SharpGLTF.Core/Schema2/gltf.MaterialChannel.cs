@@ -197,6 +197,18 @@ namespace SharpGLTF.Schema2
             texInfo.LogicalTextureIndex = tex.LogicalIndex;
         }
 
+        /// <summary>Ensures that the existing texture binding retains a KHR_texture_transform object, including at identity.</summary>
+        /// <returns>The existing transform, or a new transform with schema defaults.</returns>
+        /// <exception cref="InvalidOperationException">This channel has no texture binding.</exception>
+        /// <remarks>Preserves the texture, sampler, texture coordinate and existing transform values. Call after SetTransform,
+        /// which retains its existing behavior of removing identity transforms without a coordinate override.</remarks>
+        public TextureTransform EnsureTextureTransform()
+        {
+            var texInfo = _TextureInfo.Info;
+            if (texInfo == null) throw new InvalidOperationException("A texture binding is required before ensuring its transform.");
+            return texInfo.UseExtension<TextureTransform>();
+        }
+
         public void SetTransform(Vector2 offset, Vector2 scale, float rotation = 0, int? texCoordOverride = null)
         {
             if (_TextureInfo.IsEmpty) throw new InvalidOperationException();

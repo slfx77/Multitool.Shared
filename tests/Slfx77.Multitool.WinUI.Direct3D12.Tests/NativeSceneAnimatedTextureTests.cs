@@ -132,6 +132,48 @@ public sealed class NativeSceneAnimatedTextureTests
             binding, SceneTextureLayerRole.BaseColor));
     }
 
+    /// <summary>Commuted modulation and alpha selectors are admitted only over each native role's consumed channels.</summary>
+    /// <param name="role">The exact native map purpose.</param>
+    /// <param name="mask">The native shader's independently specified RGBA consumption mask.</param>
+    [Theory]
+    [InlineData(SceneTextureLayerRole.BaseColor, 15)]
+    [InlineData(SceneTextureLayerRole.Normal, 7)]
+    [InlineData(SceneTextureLayerRole.Occlusion, 1)]
+    [InlineData(SceneTextureLayerRole.MetallicRoughness, 6)]
+    [InlineData(SceneTextureLayerRole.Specular, 8)]
+    [InlineData(SceneTextureLayerRole.Glow, 7)]
+    [InlineData(SceneTextureLayerRole.SpecularColor, 7)]
+    public void NativeRolesKeepConsumedChannelMasks(SceneTextureLayerRole role, int mask)
+    {
+        var zero = new SceneBlendTerm(Vector4.Zero, Vector4.Zero, SceneBlendInput.DestinationAlpha);
+        var unconsumed = new Vector4((mask & 1) == 0 ? 1 : 0, (mask & 2) == 0 ? 1 : 0,
+            (mask & 4) == 0 ? 1 : 0, (mask & 8) == 0 ? 1 : 0);
+        var color = new SceneBlendEquation(zero, new(unconsumed, Vector4.One, SceneBlendInput.SourceColor), clamp: false);
+        var alpha = new SceneBlendEquation(zero, new(unconsumed, Vector4.One, SceneBlendInput.SourceAlpha),
+            clamp: (mask & 8) == 0);
+        var layer = new SceneTextureLayer(role, Binding(), SceneTextureSwizzle.Identity, color, alpha, Vector4.One, Vector4.One);
+        var material = Material([layer]);
+        Assert.Empty(SceneMaterialSummary.Derive(material.Name, material.Source!, material.RenderState, material.ExtrasJson).Issues);
+
+        SceneAnimatedMaterialSource.Validate(material, 0);
+
+        Assert.Equal(0, SceneAnimatedMaterialSource.ResolveLayer(material, layer.Binding, role));
+    }
+
+    /// <summary>Equivalent mathematical zero factors outside the summary grammar cannot bypass source admission.</summary>
+    [Fact]
+    public void NoncanonicalZeroFactorsStillRequireSourceLowering()
+    {
+        var equation = new SceneBlendEquation(new(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor),
+            new(Vector4.Zero, Vector4.One, SceneBlendInput.Zero), clamp: false);
+        var layer = new SceneTextureLayer(SceneTextureLayerRole.BaseColor, Binding(), SceneTextureSwizzle.Identity,
+            equation, equation, Vector4.One, Vector4.One);
+        var material = Material([layer]);
+        Assert.NotEmpty(SceneMaterialSummary.Derive(material.Name, material.Source!, material.RenderState, material.ExtrasJson).Issues);
+
+        Assert.Throws<NotSupportedException>(() => SceneAnimatedMaterialSource.Validate(material, 0));
+    }
+
     /// <summary>Property-enabled numeric sampling never establishes support for undeclared or projected source appearance.</summary>
     /// <param name="failure">A concrete source interpretation that requires additional native lowering.</param>
     [Theory]
@@ -139,6 +181,8 @@ public sealed class NativeSceneAnimatedTextureTests
     [InlineData("portable raster")]
     [InlineData("source cull")]
     [InlineData("tinted layer")]
+    [InlineData("compensated layer")]
+    [InlineData("unconsumed tint")]
     [InlineData("replacement layer")]
     [InlineData("clamped layer")]
     [InlineData("unsupported role")]
@@ -157,6 +201,10 @@ public sealed class NativeSceneAnimatedTextureTests
                 new SceneRenderState(state.Blend, state.AlphaTest, cull: SceneCullMode.None)),
             "tinted layer" => Material([new(layer.Role, layer.Binding, layer.Swizzle,
                 layer.ColorOp, layer.AlphaOp, Vector4.One, new Vector4(.5f))]),
+            "compensated layer" => Material([new(layer.Role, layer.Binding, layer.Swizzle,
+                layer.ColorOp, layer.AlphaOp, new Vector4(.5f), new Vector4(2))]),
+            "unconsumed tint" => Material([new(SceneTextureLayerRole.Occlusion, layer.Binding, layer.Swizzle,
+                layer.ColorOp, layer.AlphaOp, new Vector4(1, 2, 1, 1), Vector4.One)]),
             "replacement layer" => Material([new(layer.Role, layer.Binding, layer.Swizzle,
                 replace, replace, Vector4.One, Vector4.One)], Vector4.One),
             "clamped layer" => Material([new(layer.Role, layer.Binding, layer.Swizzle,

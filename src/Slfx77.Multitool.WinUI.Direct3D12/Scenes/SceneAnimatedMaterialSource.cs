@@ -102,44 +102,15 @@ internal static class SceneAnimatedMaterialSource
             SceneTextureLayerRole.Specular => 8,
             _ => 7
         };
+        if (!SceneTextureLayerProjection.TryCreate(layer, mask, out var projection)) return false;
         for (var channel = 0; channel < 4; channel++)
         {
             if ((mask & (1 << channel)) == 0) continue;
-            var equation = channel == 3 ? layer.AlphaOp : layer.ColorOp;
-            if (equation.Clamp || equation.Operation != SceneBlendOperation.Add) return false;
-            if (!(Factor(equation.SourceFactor, channel, SceneBlendInput.DestinationColor) && Zero(equation.DestinationFactor, channel)) &&
-                !(Zero(equation.SourceFactor, channel) && Factor(equation.DestinationFactor, channel, SceneBlendInput.SourceColor)))
-                return false;
+            var component = projection.GetComponent(channel);
+            if (!component.UsesSource || component.Multiplier != 1) return false;
         }
         return true;
     }
-
-    /// <summary>Matches a single unscaled input component, including equivalent alpha selectors for alpha only.</summary>
-    /// <param name="term">The exact retained coefficient expression.</param>
-    /// <param name="channel">The consumed RGBA component.</param>
-    /// <param name="input">The source or destination color required by the modulation term.</param>
-    /// <returns>Whether the selected coefficient equals that input component.</returns>
-    private static bool Factor(SceneBlendTerm term, int channel, SceneBlendInput input) =>
-        Component(term.Constant, channel) == 0 && Component(term.Scale, channel) == 1 &&
-        (term.Input == input || channel == 3 &&
-            (input == SceneBlendInput.DestinationColor && term.Input == SceneBlendInput.DestinationAlpha ||
-             input == SceneBlendInput.SourceColor && term.Input == SceneBlendInput.SourceAlpha));
-
-    /// <summary>Recognizes an identically zero factor without depending on an inactive selector.</summary>
-    /// <param name="term">The retained coefficient expression.</param>
-    /// <param name="channel">The consumed RGBA component.</param>
-    /// <returns>Whether this coefficient contributes exactly zero for every sample.</returns>
-    private static bool Zero(SceneBlendTerm term, int channel) => Component(term.Constant, channel) == 0 &&
-        (Component(term.Scale, channel) == 0 || term.Input == SceneBlendInput.Zero);
-
-    /// <summary>Reads one retained RGBA coefficient without allocating temporary component buffers.</summary>
-    /// <param name="value">The original vector coefficient.</param>
-    /// <param name="channel">The already bounded RGBA index.</param>
-    /// <returns>The unchanged scalar component.</returns>
-    private static float Component(Vector4 value, int channel) => channel switch
-    {
-        0 => value.X, 1 => value.Y, 2 => value.Z, _ => value.W
-    };
 
     /// <summary>Names the selected material and the precise source interpretation still needed.</summary>
     /// <param name="materialIndex">The original selected material identity.</param>

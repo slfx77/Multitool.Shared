@@ -12,6 +12,20 @@ namespace SharpGLTF.Schema2
     {
         #region factory
 
+        /// <summary>Ensures that KHR_materials_specular exists without replacing its values or any material channels.</summary>
+        /// <remarks>Default factors remain omitted inside the retained extension object. Call after material initialization.</remarks>
+        public void EnsureSpecularExtension()
+        {
+            this.UseExtension<MaterialSpecular>();
+        }
+
+        /// <summary>Ensures that KHR_materials_emissive_strength exists without changing the emissive color or strength.</summary>
+        /// <remarks>Call after setting static factors; the existing strength setter removes this extension at its default value.</remarks>
+        public void EnsureEmissiveStrengthExtension()
+        {
+            this.UseExtension<MaterialEmissiveStrength>();
+        }
+
         internal void ClearExtensions()
         {
             this.RemoveExtensions<MaterialIOR>();

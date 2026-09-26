@@ -38,11 +38,12 @@ internal static class SceneMaterialSummaryLayers
         for (var channel = 0; channel < 4; channel++)
         {
             if ((channels & (1 << channel)) == 0) continue;
-            if (SelectedChannel(selected.Swizzle, channel) != SelectedChannel(SceneTextureSwizzle.Identity, channel))
+            if (!SceneTextureLayerProjection.IsIdentitySwizzle(selected.Swizzle, channel))
                 return Unavailable(selectedIndex, factor, issues, "Channel selection requires an explicitly derived texture or a richer material binding.");
             var equation = channel == 3 ? selected.AlphaOp : selected.ColorOp;
-            if (!TryAccumulator(equation, channel, Component(factor, channel), out var accumulator))
+            if (!SceneTextureLayerProjection.TrySourceParticipation(equation, channel, out var usesSource))
                 return Unavailable(selectedIndex, factor, issues, "This layer equation is not a single sampled-channel multiplication.");
+            var accumulator = usesSource ? Component(factor, channel) : 1;
             var beforeScale = accumulator * Component(selected.Constant, channel);
             if (equation.Clamp && (beforeScale < 0 || beforeScale > 1))
                 return Unavailable(selectedIndex, factor, issues, "Intermediate clamping changes the sampled-channel response and requires layer lowering.");
@@ -59,35 +60,6 @@ internal static class SceneMaterialSummaryLayers
         return (selected.Binding, projected);
     }
 
-    /// <summary>Identifies replacement or modulation without treating arbitrary blend functions as ordinary map sampling.</summary>
-    /// <param name="equation">The source equation for the relevant channel.</param>
-    /// <param name="channel">The output component.</param>
-    /// <param name="prior">Its initial source accumulator.</param>
-    /// <param name="factor">One for replacement, or the unchanged prior accumulator for modulation.</param>
-    /// <returns>Whether the exact algebra is recognized.</returns>
-    private static bool TryAccumulator(SceneBlendEquation equation, int channel, double prior, out double factor)
-    {
-        factor = prior;
-        if (equation.Operation != SceneBlendOperation.Add) return false;
-        if (IsFactor(equation.SourceFactor, channel, 1, 0, SceneBlendInput.Zero) &&
-            IsFactor(equation.DestinationFactor, channel, 0, 0, SceneBlendInput.Zero))
-        {
-            factor = 1;
-            return true;
-        }
-        return IsFactor(equation.SourceFactor, channel, 0, 1, SceneBlendInput.DestinationColor) &&
-                   IsFactor(equation.DestinationFactor, channel, 0, 0, SceneBlendInput.Zero) ||
-               IsFactor(equation.SourceFactor, channel, 0, 0, SceneBlendInput.Zero) &&
-                   IsFactor(equation.DestinationFactor, channel, 0, 1, SceneBlendInput.SourceColor);
-    }
-
-    /// <summary>Matches only the consumed coefficient and input, including alpha's equivalent color-component spelling.</summary>
-    private static bool IsFactor(SceneBlendTerm term, int channel, double constant, double scale, SceneBlendInput input) =>
-        Component(term.Constant, channel) == constant && Component(term.Scale, channel) == scale &&
-        (scale == 0 || term.Input == input || channel == 3 &&
-            (input == SceneBlendInput.SourceColor && term.Input == SceneBlendInput.SourceAlpha ||
-             input == SceneBlendInput.DestinationColor && term.Input == SceneBlendInput.DestinationAlpha));
-
     /// <summary>Records one concrete limitation and retains the original accumulator without inventing a binding.</summary>
     private static (SceneTextureBinding? Binding, Vector4 Factor) Unavailable(int index, Vector4 factor,
         List<SceneMaterialSummaryIssue> issues, string reason)
@@ -95,15 +67,6 @@ internal static class SceneMaterialSummaryLayers
         issues.Add(new($"layers/{index}", reason));
         return (null, factor);
     }
-
-    /// <summary>Returns one explicitly selected source texture channel.</summary>
-    private static SceneTextureChannel SelectedChannel(SceneTextureSwizzle swizzle, int channel) => channel switch
-    {
-        0 => swizzle.Red,
-        1 => swizzle.Green,
-        2 => swizzle.Blue,
-        _ => swizzle.Alpha
-    };
 
     /// <summary>Reads a component as a double without modifying the owned source vector.</summary>
     private static double Component(Vector4 value, int channel) => SceneBlendTerm.GetComponent(value, channel);

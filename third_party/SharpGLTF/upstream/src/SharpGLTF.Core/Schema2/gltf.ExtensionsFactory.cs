@@ -266,6 +266,20 @@ namespace SharpGLTF.Schema2
             _SetExtensionUsage("KHR_animation_pointer", true, required);
         }
 
+        /// <summary>Declares the caller's support policy for an emitted, registered extension.</summary>
+        /// <param name="extensionName">An exact name from <see cref="ExtensionsFactory.SupportedExtensions"/>.</param>
+        /// <param name="required">Whether consumers must support the extension; false does not remove an earlier requirement.</param>
+        /// <exception cref="ArgumentException">The extension name is empty or unsupported.</exception>
+        /// <remarks>This declaration does not create backing objects, validate their use or alter policies for other extensions.
+        /// The caller must emit the declared extension; serialization discovers actual used extensions from those objects.</remarks>
+        public void UseExtension(string extensionName, bool required = true)
+        {
+            Guard.NotNullOrEmpty(extensionName, nameof(extensionName));
+            if (!ExtensionsFactory.SupportedExtensions.Contains(extensionName, StringComparer.Ordinal))
+                throw new ArgumentException("The extension must be registered before declaring its support policy.", nameof(extensionName));
+            _SetExtensionUsage(extensionName, true, required);
+        }
+
         internal void UpdateExtensionsSupport()
         {
             var used = GatherUsedExtensions();

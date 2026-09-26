@@ -268,7 +268,7 @@ public sealed class ModelMaterialPropertyExportTests
     [InlineData("negative alpha")]
     [InlineData("HDR color")]
     [InlineData("cubic overshoot")]
-    [InlineData("source material")]
+    [InlineData("unresolved source preparation")]
     [InlineData("visibility")]
     [InlineData("ambient")]
     public async Task UnsupportedPropertyBehaviorRefusesBeforePublishing(string failure)
@@ -285,8 +285,9 @@ public sealed class ModelMaterialPropertyExportTests
         var tracks = new List<ScenePropertyTrack> { Track(ScenePropertyKind.MaterialBaseColor, color), Track(ScenePropertyKind.MaterialAlpha, alpha) };
         if (failure == "visibility") tracks.Add(Track(ScenePropertyKind.NodeVisibility, new(1, [0, 2], [1, 0], SceneInterpolation.Step)));
         if (failure == "ambient") tracks.Add(Track(ScenePropertyKind.MaterialAmbientColor, new(3, [0, 2], [.2f, .3f, .4f, .4f, .5f, .6f])));
-        var material = failure == "source material"
-            ? SceneMaterial.FromSource("same", new(Rest, true, SceneLightingModel.Lambert)) : null;
+        var material = failure == "unresolved source preparation"
+            ? SceneMaterial.FromSource("same", new(Rest, true, SceneLightingModel.Lambert,
+                requiredPreparation: new("fixture.pending", "Source material interpretation is unresolved."))) : null;
         var source = Document([new("unsupported", [], propertyTracks: tracks)], material);
         SceneValidation.ValidateStructure(source, TestContext.Current.CancellationToken);
         var writer = new ModelGlbWriter();

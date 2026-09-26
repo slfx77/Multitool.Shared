@@ -4,11 +4,13 @@ Upstream: [SharpGLTF v1.0.6](https://github.com/vpenades/SharpGLTF/tree/5153478a
 MIT, commit `5153478a209ca2e276d8092f7166ff9d7ae4974f`.
 The imported closure is 118 Core files, two linked shared C# files, and five
 original license/build/signing metadata files. `UPSTREAM.json` retains their
-original hashes. Four source files differ. `PATCH.json` records their original and
-patched hashes, bundle identity `multitool.validation.1.animation-pointer.1`, and
+original hashes. Six source files differ. `PATCH.json` records their original and
+patched hashes, bundle identity `multitool.validation.1.animation-pointer.2`, and
 the current combined artifact
-`patches/0002-validate-skin-sets-and-numeric-animation-pointer.patch`.
-The original `patches/0001-validate-all-skin-sets.patch` is retained unchanged.
+`patches/0003-retain-animation-pointer-extension-targets.patch`.
+The earlier `patches/0001-validate-all-skin-sets.patch` and
+`patches/0002-validate-skin-sets-and-numeric-animation-pointer.patch` are retained
+unchanged.
 
 ## Correction
 
@@ -58,11 +60,36 @@ optional use. `false` declares optional use without removing an earlier requirem
 Creating an ordinary or cubic pointer channel alone does not change required
 extension policy. The method does not create backing objects or validate targets.
 
+The same file adds `ModelRoot.UseExtension(string extensionName, bool required = true)`
+for exact names in `ExtensionsFactory.SupportedExtensions`. An unknown name fails
+before either support list changes. This is explicit caller policy for an emitted
+extension; it neither creates backing objects nor requires unrelated extensions.
+Optional declarations never remove an earlier requirement. Serialization still
+discovers actual extension use from the document's objects.
+
+`Schema2/gltf.MaterialsFactory.cs` adds `Material.EnsureSpecularExtension()` and
+`Material.EnsureEmissiveStrengthExtension()`. They reuse existing extension objects
+or create objects with schema defaults, preserving the PBR object, factors,
+channels and texture bindings. `Schema2/gltf.MaterialChannel.cs` adds
+`MaterialChannel.EnsureTextureTransform()`, returning the existing transform or
+an identity transform without replacing the texture binding, image, sampler,
+texture coordinate or coordinate override. A missing texture binding fails
+without allocation. Direct `TextureInfo` callers already have the public
+`UseExtension<TextureTransform>()` API.
+
+These ensures retain empty extension objects so default-valued fields remain
+valid pointer targets. They do not change existing setters' default-removal
+behavior; callers ensure backing objects after setting static factors and
+transforms. No fake nondefault factor or serialized JSON rewrite is needed.
+
 `SharpGltfAnimationPointerPatchTests` covers strict serialization and reload of
 numeric cubic tuples, non-unit Vector4 values, explicit required/optional policy,
 material and extension defaults, absent backing objects, malformed paths and the
 explicit verification opt-out. The fixtures include base-color RGBA, emissive RGB,
 emissive strength, specular RGB and texture-transform offset/scale/rotation paths.
+Additional cases create default extension targets through the new APIs, round-trip
+their required policies, preserve existing material and texture state, and reject
+missing bindings or unknown policy names without mutation.
 These tests inspect stored keys and channel JSON; they do not use the upstream
 cubic runtime sampler as a fidelity oracle. Execution receipts belong to the
 integrating change; adding tests does not establish consumer or GPU acceptance.
@@ -79,8 +106,8 @@ original project from entering this assembly. Other upstream target frameworks
 are retained as source metadata but have not been built by this candidate.
 The wrapper retains assembly version `1.0.0.0` and file version `1.0.0.1` for the
 existing compatibility boundary. Its informational version now includes
-`multitool.validation.1.animation-pointer.1`, identifying the complete maintained
-bundle. The existing notice-copy rule includes both patch artifacts, the current
+`multitool.validation.1.animation-pointer.2`, identifying the complete maintained
+bundle. The existing notice-copy rule includes all three patch artifacts, the current
 manifest and this description in build/publish output.
 
 In this isolated checkout, Media references the source project directly. Its
@@ -121,7 +148,8 @@ tuples using the specified interval factors and independently asserts derivative
 values, rather than relying on this helper as a fidelity oracle. This limitation
 is unpatched; importing an upstream runtime sampler into playback requires a
 separate correction and compatibility check. The skin-only patch artifact remains
-unchanged; the current combined artifact also declares the numeric pointer API delta.
+unchanged; the current combined artifact also declares the numeric pointer,
+backing-object and explicit extension-policy API deltas.
 
 Verify `UPSTREAM.json` and the patch before changing the upstream baseline.
 Review the patch against the exact new upstream code, preserve the original

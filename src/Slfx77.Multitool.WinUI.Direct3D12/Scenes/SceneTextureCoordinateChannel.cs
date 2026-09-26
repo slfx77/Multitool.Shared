@@ -13,13 +13,18 @@ internal readonly struct SceneTextureCoordinateChannel
     /// <summary>Resolves the effective source set and retains transform coefficients without allocating vertex arrays.</summary>
     /// <param name="primitive">The original geometry and parallel additional UV domains.</param>
     /// <param name="binding">The per-map image/sampler occurrence, or null for unchanged UV0.</param>
+    /// <param name="sampledTransform">The exact occurrence's posed transform; its coordinate override must remain unchanged.</param>
     /// <exception cref="InvalidDataException">The domain is absent/incomplete or the binding contains invalid transform data.</exception>
-    internal SceneTextureCoordinateChannel(ScenePrimitive primitive, SceneTextureBinding? binding)
+    internal SceneTextureCoordinateChannel(ScenePrimitive primitive, SceneTextureBinding? binding,
+        SceneTextureTransform? sampledTransform = null)
     {
         _coordinates = null;
         _transform = default;
-        _hasTransform = binding?.Transform is not null;
-        if (binding?.Transform is { } transform) _transform = transform.ToMatrix();
+        if (sampledTransform is { } sampled && sampled.TextureCoordinateOverride != binding?.Transform?.TextureCoordinateOverride)
+            throw new InvalidDataException("A sampled native texture transform cannot change its source coordinate override.");
+        var effectiveTransform = sampledTransform ?? binding?.Transform;
+        _hasTransform = effectiveTransform is not null;
+        if (effectiveTransform is { } transform) _transform = transform.ToMatrix();
         var index = binding?.EffectiveTextureCoordinateSet ?? 0;
         if (binding?.TextureCoordinateSet is < 0 || index < 0 || index > primitive.AdditionalTextureCoordinates.Count)
             throw new InvalidDataException("A native material binding selects an absent texture-coordinate set.");

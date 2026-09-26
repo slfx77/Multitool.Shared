@@ -131,6 +131,7 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     /// the retained workspace's current transform and is valid only when it produced the supplied positions/normals.</param>
     /// <param name="worldTangents">Optional complete forward-transformed tangent domain from the same normal sample.</param>
     /// <param name="worldBitangents">Matching complete bitangent domain from that sample.</param>
+    /// <param name="sampledPose">The exact published pose for animated texture-layer transforms; null retains immutable coordinates.</param>
     /// <exception cref="InvalidOperationException">No upload is active, the instance is out of sequence, or a deformed authored basis is absent.</exception>
     /// <exception cref="ArgumentException">Parallel vertex domains differ from the original primitive.</exception>
     /// <exception cref="OperationCanceledException">The upload is canceled before completing this instance.</exception>
@@ -139,7 +140,8 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
     /// their evaluated vectors; no current-workspace matrix is substituted for a different sample.</remarks>
     internal void StageInstance(int instanceIndex, ReadOnlySpan<Vector3> positions,
         ReadOnlySpan<Vector3> normals, Matrix4x4? sampledWorld = null,
-        ReadOnlySpan<Vector3> worldTangents = default, ReadOnlySpan<Vector3> worldBitangents = default)
+        ReadOnlySpan<Vector3> worldTangents = default, ReadOnlySpan<Vector3> worldBitangents = default,
+        ScenePoseWorkspace? sampledPose = null)
     {
         VerifyReady();
         if (!_staging || instanceIndex != _nextInstance || (uint)instanceIndex >= (uint)pose.Instances.Count)
@@ -170,7 +172,9 @@ internal sealed class SceneGeometryBuffers(Direct3D12Device device, ScenePoseWor
             }
         }
         var material = primitive.MaterialIndex is { } materialIndex ? pose.Document.Materials[materialIndex] : null;
-        var textureCoordinates = new SceneTextureCoordinateSelection(primitive, material);
+        if (sampledPose is not null && (!ReferenceEquals(sampledPose.Document, pose.Document) || sampledPose.SceneIndex != pose.SceneIndex))
+            throw new ArgumentException("Texture sampling requires the same exact scene document and selection.", nameof(sampledPose));
+        var textureCoordinates = new SceneTextureCoordinateSelection(primitive, material, sampledPose, primitive.MaterialIndex ?? -1);
         Span<SceneGpuVertex> chunk = stackalloc SceneGpuVertex[256];
         for (var offset = 0; offset < positions.Length;)
         {

@@ -82,6 +82,7 @@ public static class NativeSceneMaterialAdmission
             throw new NotSupportedException(
                 $"Native scene material {materialIndex} ('{material.Name}') requires source preparation " +
                 $"[{preparation.Code}]: {preparation.Reason}");
+        SceneAnimatedMaterialSource.Validate(material, materialIndex);
         if (UnsupportedFeature(material) is { } feature)
             throw new NotSupportedException(
                 $"Native scene material {materialIndex} ('{material.Name}') requires {feature}. " +

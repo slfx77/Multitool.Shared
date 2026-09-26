@@ -19,6 +19,8 @@
       covered by Slfx77.Multitool.WinUI.Tests; native behavior requires its separate rendering gates.
     -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAnimationAdmission.cs" Link="Scenes/NativeSceneAnimationAdmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAnimatedMaterialSource.cs" Link="Scenes/SceneAnimatedMaterialSource.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneMaterialDrawState.cs" Link="Scenes/SceneMaterialDrawState.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDrawOrder.cs" Link="Scenes/SceneDrawOrder.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionLocation.cs" Link="Scenes/SceneInspectionLocation.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionCandidate.cs" Link="Scenes/SceneInspectionCandidate.cs" />

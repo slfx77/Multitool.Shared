@@ -6,7 +6,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <summary>Separates numeric animation sampling from the native renderer's implemented update paths.</summary>
 public static class NativeSceneAnimationAdmission
 {
-    /// <summary>Refuses property curves until native material, UV and visibility updates consume the published values.</summary>
+    /// <summary>Admits only property curves consumed by the native shader, texture staging and visibility presentation.</summary>
     /// <param name="document">The immutable scene, including mixed supported/unsupported clips.</param>
     /// <param name="cancellationToken">Cancellation checked between source clips.</param>
     /// <exception cref="ArgumentNullException">The document is null.</exception>
@@ -19,8 +19,41 @@ public static class NativeSceneAnimationAdmission
         foreach (var clip in document.Animations)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (clip.PropertyTracks.Count != 0)
-                throw new NotSupportedException("Native property animation requires material, texture-layer and visibility update integration.");
+            foreach (var track in clip.PropertyTracks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var kind = track.Target.Kind;
+                if (kind == ScenePropertyKind.NodeVisibility) continue;
+                if ((uint)track.Target.Index >= (uint)document.Materials.Count)
+                    throw new InvalidDataException("A native property track addresses an absent material.");
+                var material = document.Materials[track.Target.Index];
+                switch (kind)
+                {
+                    case ScenePropertyKind.MaterialBaseColor:
+                    case ScenePropertyKind.MaterialAlpha:
+                        break;
+                    case ScenePropertyKind.MaterialEmissiveColor:
+                    case ScenePropertyKind.MaterialEmissiveStrength:
+                        if (material.Unlit)
+                            throw new NotSupportedException("Native property animation cannot add emission to the unlit shader profile.");
+                        break;
+                    case ScenePropertyKind.MaterialSpecularColor:
+                        if (material.Unlit || material.LightingModel != SceneLightingModel.MetallicRoughness)
+                            throw new NotSupportedException("Native specular property animation requires the metallic-roughness shader profile.");
+                        break;
+                    case ScenePropertyKind.LayerOffsetU:
+                    case ScenePropertyKind.LayerOffsetV:
+                    case ScenePropertyKind.LayerScaleU:
+                    case ScenePropertyKind.LayerScaleV:
+                    case ScenePropertyKind.LayerRotation:
+                        if ((uint)track.Target.LayerIndex >= (uint)material.Layers.Count)
+                            throw new InvalidDataException("A native property track addresses an absent texture-layer occurrence.");
+                        SceneAnimatedMaterialSource.Validate(material, track.Target.Index);
+                        break;
+                    default:
+                        throw new NotSupportedException($"Native property animation does not implement {kind}.");
+                }
+            }
         }
     }
 }

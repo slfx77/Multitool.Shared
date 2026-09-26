@@ -3,11 +3,12 @@ using Slfx77.Multitool.Core.Presentation;
 
 namespace Slfx77.Multitool.Core.Models;
 
-/// <summary>Caller-owned camera presentation for one immutable document and selected scene.</summary>
+/// <summary>Caller-owned visibility and camera presentation for one immutable document and selected scene.</summary>
 /// <remarks>Two bounded matrix banks retain final node transforms and rigid world corrections;
 /// source pose buffers are never modified or copied. Serialize updates, pose sampling and reads.
 /// Failed/canceled updates preserve the previous publication. Local versions are not source leases
 /// or proof that a native frame was displayed. Billboard translation uses the current sampled pivot.
+/// Numeric property poses retain original material declarations; presentation admission does not establish renderer support.
 /// Skins affected by presentation, basis-changing billboard animation and nonorthogonal/reflected
 /// billboard bases are explicitly unsupported.</remarks>
 public sealed class ScenePresentationWorkspace
@@ -56,7 +57,7 @@ public sealed class ScenePresentationWorkspace
         // Reserve conservatively per node; no frame-count-sized allocation occurs before membership is checked.
         BufferByteCount = checked(384L * document.Nodes.Count);
         if (BufferByteCount > maximumBytes) throw new InvalidOperationException("Scene presentation storage budget exceeded.");
-        SceneValidation.Validate(document, cancellationToken);
+        SceneValidation.ValidatePose(document, cancellationToken);
         Document = document;
         SceneIndex = sceneIndex;
         var count = document.Nodes.Count;
@@ -83,6 +84,8 @@ public sealed class ScenePresentationWorkspace
     public ModelDocument Document { get; }
     /// <summary>The original scene index selecting effect masks and geometry.</summary>
     public int SceneIndex { get; }
+    /// <summary>Whether selected sky or billboard nodes require a camera; visibility and flipbook presentation alone do not.</summary>
+    public bool RequiresCamera { get; private set; }
     /// <summary>A conservative bound on owned numeric payload including constructor scratch, excluding headers and source validation.</summary>
     public long BufferByteCount { get; }
     /// <summary>Whether selected indexed geometry remains after excluding complete sky, billboard and flipbook subtrees.</summary>
@@ -93,7 +96,7 @@ public sealed class ScenePresentationWorkspace
     public ScenePoseWorkspace? Pose { get; private set; }
     /// <summary>The exact local pose version sampled by the last successful update.</summary>
     public long PoseVersion { get; private set; }
-    /// <summary>The immutable camera of the last successful update, or null before publication.</summary>
+    /// <summary>The immutable camera of the last successful update, or null before publication or after an update without a camera.</summary>
     public CameraFrame? Camera { get; private set; }
     /// <summary>Successful presentation updates, including camera changes without pose changes.</summary>
     public long Version { get; private set; }
@@ -110,8 +113,8 @@ public sealed class ScenePresentationWorkspace
     /// <param name="nodeIndex">Exact source node index.</param><returns>False for unselected nodes.</returns>
     public bool IsFlipbook(int nodeIndex) => _flipbook[RequireIndex(nodeIndex)];
 
-    /// <summary>Returns the published inherited visibility for this exact pose and camera revision.</summary>
-    /// <param name="nodeIndex">Exact source node index.</param><returns>False for unselected nodes or an inactive frame ancestor.</returns>
+    /// <summary>Returns the published inherited visibility for this exact pose and presentation revision.</summary>
+    /// <param name="nodeIndex">Exact source node index.</param><returns>False for unselected nodes, hidden pose ancestry or an inactive frame ancestor.</returns>
     /// <exception cref="InvalidOperationException">The publication is absent, stale or being updated.</exception>
     public bool IsVisible(int nodeIndex)
     {
@@ -137,18 +140,20 @@ public sealed class ScenePresentationWorkspace
         return _corrections[RequireIndex(nodeIndex)];
     }
 
-    /// <summary>Publishes absolute camera-dependent transforms without changing pose arrays or accumulating prior facing.</summary>
+    /// <summary>Publishes inherited visibility and absolute presentation transforms without changing pose arrays or accumulating prior facing.</summary>
     /// <param name="pose">A complete borrowed pose of this exact document and selected scene.</param>
-    /// <param name="camera">The actual immutable camera basis; axial modes use its eye even under orthographic projection.</param>
+    /// <param name="camera">The actual immutable camera basis, or null when <see cref="RequiresCamera"/> is false;
+    /// axial modes use its eye even under orthographic projection.</param>
     /// <param name="cancellationToken">Cancellation checked per node and before publication.</param>
+    /// <exception cref="ArgumentNullException">The pose is null, or a selected sky or billboard requires a missing camera.</exception>
     /// <exception cref="ArgumentException">The pose belongs to another document or scene.</exception>
     /// <exception cref="InvalidOperationException">The pose is unpublished, changes during work, or update is reentrant.</exception>
     /// <exception cref="NotSupportedException">A sampled billboard would require a nonrigid correction.</exception>
     /// <exception cref="ArithmeticException">A presented world matrix is not finite affine.</exception>
     /// <exception cref="OperationCanceledException">Update was canceled; the preceding publication remains intact.</exception>
-    public void Update(ScenePoseWorkspace pose, CameraFrame camera, CancellationToken cancellationToken = default)
+    public void Update(ScenePoseWorkspace pose, CameraFrame? camera, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(camera);
+        if (RequiresCamera) ArgumentNullException.ThrowIfNull(camera);
         RequirePose(pose);
         cancellationToken.ThrowIfCancellationRequested();
         if (Interlocked.CompareExchange(ref _updating, 1, 0) != 0)
@@ -168,13 +173,13 @@ public sealed class ScenePresentationWorkspace
                     (frame is null || frame.FrameIndex == frame.Sample(sampleTime));
                 var correction = parent >= 0 ? _workingCorrections[parent] : Matrix4x4.Identity;
                 if (_sky[index] && (parent < 0 || !_sky[parent]))
-                    correction *= Matrix4x4.CreateTranslation(camera.Pose.Position);
+                    correction *= Matrix4x4.CreateTranslation(camera!.Pose.Position);
                 var world = sourceWorld * correction;
                 var mode = _selected[index] ? Document.Nodes[index].Presentation?.Billboard ?? SceneBillboardMode.None : SceneBillboardMode.None;
                 if (mode != SceneBillboardMode.None)
                 {
                     var orientation = SceneBillboardFacing.Orientation(world, index);
-                    var rotation = Matrix4x4.Transpose(orientation) * SceneBillboardFacing.Target(mode, world.Translation, camera);
+                    var rotation = Matrix4x4.Transpose(orientation) * SceneBillboardFacing.Target(mode, world.Translation, camera!);
                     rotation.Translation = world.Translation - Vector3.TransformNormal(world.Translation, rotation);
                     correction *= rotation;
                     SceneBillboardFacing.RequireRigid(correction);
@@ -327,7 +332,7 @@ public sealed class ScenePresentationWorkspace
         return result;
     }
 
-    /// <summary>Requires a current complete publication before borrowing its camera transforms.</summary>
+    /// <summary>Requires a current complete publication before borrowing its visibility or presentation transforms.</summary>
     /// <exception cref="InvalidOperationException">The workspace is unpublished, updating or stale.</exception>
     internal void RequireCurrent()
     {
@@ -358,6 +363,7 @@ public sealed class ScenePresentationWorkspace
             _sky[index] = _selected[index] && (presentation?.IsSky == true || parent >= 0 && _sky[parent]);
             _billboard[index] = _selected[index] && (presentation?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane ||
                 parent >= 0 && _billboard[parent]);
+            RequiresCamera |= _sky[index] || _billboard[index];
             _flipbook[index] = _selected[index] && (presentation?.Flipbook is not null || parent >= 0 && _flipbook[parent]);
             foreach (var child in Document.Nodes[index].Children) pending.Enqueue(child);
         }

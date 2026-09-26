@@ -6,12 +6,12 @@ using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
-/// <summary>Keeps sampled property values separate from unimplemented native update paths.</summary>
+/// <summary>Distinguishes consumed native properties from unsupported shader semantics.</summary>
 public sealed class NativeSceneAnimationAdmissionTests
 {
-    /// <summary>A mixed clip must be rejected even though Core publishes the property correctly.</summary>
+    /// <summary>A mixed clip's visibility is admitted after the native presentation path consumes it.</summary>
     [Fact]
-    public void PropertySamplingDoesNotImplyNativeSupport()
+    public void VisibilitySamplingIsAdmittedForNativePresentation()
     {
         var token = TestContext.Current.CancellationToken;
         var document = new ModelDocument("fixture", "properties", [new SceneDefinition("scene", [0])],
@@ -24,7 +24,27 @@ public sealed class NativeSceneAnimationAdmissionTests
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateClip(pose, 0, 0, token);
         Assert.False(pose.IsNodeVisible(0));
-        var error = Assert.Throws<NotSupportedException>(() => NativeSceneAnimationAdmission.Validate(document, token));
-        Assert.Contains("property animation", error.Message, StringComparison.Ordinal);
+        NativeSceneAnimationAdmission.Validate(document, token);
+    }
+
+    /// <summary>Unsupported lighting properties cannot disappear inside otherwise supported clips.</summary>
+    /// <param name="kind">The material property requiring an absent shader path.</param>
+    /// <param name="unlit">Whether the fixture uses the unlit profile.</param>
+    [Theory]
+    [InlineData(ScenePropertyKind.MaterialAmbientColor, false)]
+    [InlineData(ScenePropertyKind.MaterialSpecularColor, false)]
+    [InlineData(ScenePropertyKind.MaterialSpecularColor, true)]
+    [InlineData(ScenePropertyKind.MaterialEmissiveColor, true)]
+    [InlineData(ScenePropertyKind.MaterialEmissiveStrength, true)]
+    public void UnsupportedLightingStillRefuses(ScenePropertyKind kind, bool unlit)
+    {
+        var curve = kind == ScenePropertyKind.MaterialEmissiveStrength
+            ? new SceneCurve(1, [0], [1]) : new SceneCurve(3, [0], [1, 1, 1]);
+        var document = new ModelDocument("fixture", "properties", [new SceneDefinition("scene", [0])],
+            [new SceneNode("node", Matrix4x4.Identity)], [],
+            materials: [new SceneMaterial("material", Vector4.One, unlit: unlit)],
+            animations: [new SceneAnimation("clip", [], propertyTracks:
+                [new ScenePropertyTrack(new(kind, 0), curve), new(new(ScenePropertyKind.MaterialAlpha, 0), new(1, [0], [.5f]))])]);
+        Assert.Throws<NotSupportedException>(() => NativeSceneAnimationAdmission.Validate(document, TestContext.Current.CancellationToken));
     }
 }

@@ -82,14 +82,16 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _pixels = pixels;
         _budget = budget;
         _parameters = parameters;
-        if (pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
+        var animatedVisibility = pose.Document.Animations.Any(static clip =>
+            clip.PropertyTracks.Any(static track => track.Target.Kind == ScenePropertyKind.NodeVisibility));
+        if (animatedVisibility || pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
                 (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)))
         {
             var presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex);
-            if (pose.Instances.Any(instance => presentation.IsSky(instance.NodeIndex) ||
+            if (animatedVisibility || pose.Instances.Any(instance => presentation.IsSky(instance.NodeIndex) ||
                     presentation.IsBillboard(instance.NodeIndex) || presentation.IsFlipbook(instance.NodeIndex)))
             {
-                if (parameters.Camera is null)
+                if (presentation.RequiresCamera && parameters.Camera is null)
                     throw new NotSupportedException("View-dependent scene geometry requires an explicit camera frame.");
                 _presentation = presentation;
             }
@@ -121,7 +123,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         VerifyIdle();
         ArgumentNullException.ThrowIfNull(parameters);
-        if (_presentation is not null && parameters.Camera is null)
+        if (_presentation?.RequiresCamera == true && parameters.Camera is null)
             throw new NotSupportedException("View-dependent scene geometry requires an explicit camera frame.");
         _parameters = parameters;
         _orderDirty = true;
@@ -345,13 +347,14 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             var revision = _sampleRevision;
             if (!_geometry!.HasPose || _geometry.PoseVersion != revision)
             {
+                SceneMaterialDrawState.Validate(_pose, cancellationToken);
                 _geometry.BeginPose(revision, cancellationToken);
                 for (var instance = 0; instance < _pose.Instances.Count; instance++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     _geometry.StageInstance(instance, _pose.GetWorldPositions(instance).Span, _normals.GetWorldNormals(instance).Span,
                         _pose.WorldMatrices.Span[_pose.Instances[instance].NodeIndex],
-                        _normals.GetWorldTangents(instance).Span, _normals.GetWorldBitangents(instance).Span);
+                        _normals.GetWorldTangents(instance).Span, _normals.GetWorldBitangents(instance).Span, _pose);
                 }
                 VerifySamples();
                 if (_pose.Version != version) throw new InvalidOperationException("The scene pose changed during native staging.");
@@ -362,8 +365,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             {
                 if (_presentation is not null)
                 {
-                    _presentation.Update(_pose, _parameters.Camera!, cancellationToken);
-                    _skyProjection = SceneSkyProjection.Create(_parameters.Camera!);
+                    _presentation.Update(_pose, _parameters.Camera, cancellationToken);
+                    _skyProjection = _parameters.Camera is { } camera ? SceneSkyProjection.Create(camera) : _parameters.ViewProjection;
                 }
                 _order.Update(_parameters, _presentation);
                 _orderDirty = false;
@@ -448,23 +451,21 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             // Evaluate view-dependent reflectance in the same original posed basis as the normal.
             view = Vector3.TransformNormal(perspective ? view - correction.Translation : view, Matrix4x4.Transpose(correction));
         }
-        // The validated RGB factor is in [0, 1], so scaling by a finite strength stays finite.
-        // Keep this linear intensity independent of the shader's sRGB emissive texture and alpha.
-        var emission = material is null ? Vector3.Zero : material.EmissiveFactor * material.EmissiveStrength;
-        var constants = new SceneShaderConstants(projection, material?.BaseColor ?? Vector4.One,
+        var sampledMaterial = SceneMaterialDrawState.Read(_pose, primitive.MaterialIndex);
+        var constants = new SceneShaderConstants(projection, sampledMaterial.BaseColor,
             light, _parameters.Ambient,
             new Vector4((float)alphaMode, material?.AlphaCutoff ?? 0.5f, material?.Unlit == true ? 1 : 0,
                 inspection ? (float)inspectionFaces : SceneShaderConstants.CreateNormalFlag(status)),
             SceneShaderConstants.CreateMapFlags(material, primitive),
             SceneShaderConstants.CreatePbrFlags(material),
             new Vector4(view, perspective ? 1 : 0),
-            new Vector4(emission,
+            new Vector4(sampledMaterial.Emission,
                 (material?.MetallicRoughnessTexture is not null ? 1 : 0) |
                 (material?.SpecularTexture is not null ? 2 : 0) |
                 (material?.EmissiveTexture is not null ? 4 : 0) |
                 (material?.SpecularColorTexture is not null ? 8 : 0)),
             inspection ? new Vector3(0, BitConverter.UInt32BitsToSingle(checked((uint)instanceIndex + 1)), 0)
-                : material?.SpecularColorFactor);
+                : sampledMaterial.SpecularColor);
         commands.SetPipelineState(inspection
             ? _pipeline!.GetInspectionPipeline(material?.DoubleSided == true, winding, _parameters.Wireframe)
             : _pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding, sky, _parameters.Wireframe));

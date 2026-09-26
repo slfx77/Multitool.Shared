@@ -19,16 +19,39 @@ internal readonly struct SceneTextureCoordinateSelection
     /// <summary>Borrows the seven map domains from one validated primitive and its exact material.</summary>
     /// <param name="primitive">The source geometry whose extra UV sets match its complete vertex domain.</param>
     /// <param name="material">The bound material, or null for the native default surface.</param>
+    /// <param name="sampledPose">Optional coherent pose supplying transforms for exact original layer occurrences.</param>
+    /// <param name="materialIndex">Original material identity in the supplied pose document.</param>
     /// <exception cref="InvalidDataException">A binding names an absent or negative coordinate set.</exception>
-    internal SceneTextureCoordinateSelection(ScenePrimitive primitive, SceneMaterial? material)
+    internal SceneTextureCoordinateSelection(ScenePrimitive primitive, SceneMaterial? material,
+        ScenePoseWorkspace? sampledPose = null, int materialIndex = -1)
     {
-        _baseColor = new(primitive, material?.Texture);
-        _normal = new(primitive, material?.NormalTexture);
-        _occlusion = new(primitive, material?.OcclusionTexture);
-        _metallicRoughness = new(primitive, material?.MetallicRoughnessTexture);
-        _specular = new(primitive, material?.SpecularTexture);
-        _emissive = new(primitive, material?.EmissiveTexture);
-        _specularColor = new(primitive, material?.SpecularColorTexture);
+        if (sampledPose is not null && material is not null &&
+            ((uint)materialIndex >= (uint)sampledPose.Document.Materials.Count ||
+             !ReferenceEquals(material, sampledPose.Document.Materials[materialIndex])))
+            throw new InvalidOperationException("Native texture sampling requires the exact pose material identity.");
+        _baseColor = Channel(primitive, material, material?.Texture, SceneTextureLayerRole.BaseColor, sampledPose, materialIndex);
+        _normal = Channel(primitive, material, material?.NormalTexture, SceneTextureLayerRole.Normal, sampledPose, materialIndex);
+        _occlusion = Channel(primitive, material, material?.OcclusionTexture, SceneTextureLayerRole.Occlusion, sampledPose, materialIndex);
+        _metallicRoughness = Channel(primitive, material, material?.MetallicRoughnessTexture, SceneTextureLayerRole.MetallicRoughness, sampledPose, materialIndex);
+        _specular = Channel(primitive, material, material?.SpecularTexture, SceneTextureLayerRole.Specular, sampledPose, materialIndex);
+        _emissive = Channel(primitive, material, material?.EmissiveTexture, SceneTextureLayerRole.Glow, sampledPose, materialIndex);
+        _specularColor = Channel(primitive, material, material?.SpecularColorTexture, SceneTextureLayerRole.SpecularColor, sampledPose, materialIndex);
+    }
+
+    /// <summary>Resolves one original layer ordinal before borrowing its sampled transform once for the draw.</summary>
+    /// <param name="primitive">The original geometry and parallel UV domains.</param>
+    /// <param name="material">The selected source-retaining material, or the native default.</param>
+    /// <param name="binding">This shader map's exact rest binding.</param>
+    /// <param name="role">The source role identifying the map independently of image equality.</param>
+    /// <param name="sampledPose">The coherent pose whose material identity was already checked.</param>
+    /// <param name="materialIndex">The original selected material ordinal.</param>
+    /// <returns>One constant-size channel with immutable source coordinates and current transform coefficients.</returns>
+    private static SceneTextureCoordinateChannel Channel(ScenePrimitive primitive, SceneMaterial? material,
+        SceneTextureBinding? binding, SceneTextureLayerRole role, ScenePoseWorkspace? sampledPose, int materialIndex)
+    {
+        var layer = material is not null && sampledPose is not null
+            ? SceneAnimatedMaterialSource.ResolveLayer(material, binding, role) : -1;
+        return new(primitive, binding, layer >= 0 ? sampledPose!.GetTextureLayerTransform(materialIndex, layer) : null);
     }
 
     /// <summary>Reads the seven independently selected coordinates for the original vertex identity.</summary>

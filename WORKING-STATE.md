@@ -27,17 +27,25 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress — raw quaternion polynomials:** Core normalization proof is being
-shared between B-splines and cubic/Hermite curves. Blender reuses
-existing tangent conversion and native component curves, retaining raw signs and
-amplitudes. Active files: `SceneQuaternion*Admission/Norm*`, the internal derivative
-helper, `BlendAnimationQuaternionCurves`, admission/package/fidelity mapping and
-focused tests. Application pins are unchanged. First portable run exposed invalid fixtures: ordinary
-rotation keys must be unit, cubic requires two keys and component-TBC rotation
-is deliberately unsupported. These structural contracts remain intact; fixture and
-scope corrections are in progress before another build/save-reopen check.
+**Current Shared source — 4aac875 (initial 9358706):** native Blender export now
+retains cubic/Hermite quaternion component curves, source signs and authored
+tangents. Shared interval admission and the existing tangent converter provide
+bounded normalization/derivative conversion; document unit-key and TBC-rejection
+rules remain unchanged. **499 portable Blender + 65 focused Core cases** pass.
+Actual save/reopen compares **36 poses** across clips 0→1→0, with measured maxima
+0.0000606600017 degrees and 0.00000166893005 source-unit vertex components.
+[Scope, limitations and first-run corrections](docs/blender-native-animation.md).
 
-**Current animated point implementation — 9e3153f, repaired c092531:** native
+**Current AWE adoption — 873b8c7, pin 4aac875:** portable Release passes with
+47 existing warnings; **227 focused model/CLI/Granny cases** pass. Windows GUI
+Release passes with zero warnings/errors (compiled, not launched). All handles are
+terminal. Receipts: `BlenderPolynomialAweBuild01`, `BlenderPolynomialAweTests01`,
+`BlenderPolynomialAweGui01`. Main is **6d045f7**. Application runtime remains fa19b8b. This is writer
+adoption, not additional reader/private-corpus coverage. Gamebryo/Squad, controller
+clocks, property channels and broader native/GUI/platform/release gates remain
+open. Other consumer pins and Bethesda's paused worktree are preserved.
+
+**Preceding animated point implementation — 9e3153f, repaired c092531:** native
 Blender skins now retain source point welding with complete ordered influences,
 position/morph correspondence and independent corner seams. Conflicting deformation
 refuses before legacy clip classification. The format catalog's obsolete static-only
@@ -46,7 +54,7 @@ actual save/reopen preserves five used points from seven split vertices, UV seam
 skin groups and 42 source-pose comparisons. [Scope/receipts](docs/blender-native-animation.md).
 All implementation is committed in canonical Shared; no source files are in flight.
 
-**Current AWE adoption — f74b871, pin c092531:** portable Release passes
+**Preceding AWE adoption — f74b871, pin c092531:** portable Release passes
 (47 existing warnings), and **227 focused model/CLI/Granny cases** pass. Windows
 GUI Release passes (zero warnings/errors), compiled but not launched. All handles
 are terminal. Receipts: `BlenderPointAweBuild01`,

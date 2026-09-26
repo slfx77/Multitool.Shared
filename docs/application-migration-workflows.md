@@ -25,21 +25,23 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source:** **9e3153f**, repaired **c092531**, admits animated
-point-indexed skins with exact deformation correspondence and independent UV/corner
-seams. It also corrects stale static-only animation catalog descriptions. **480
-portable Blender + 37 Python cases** pass; actual Blender save/reopen preserves
-welded identities, native skin groups and 42 morph/affine pose observations.
-Earlier B-spline, quaternion, affine/matrix and native implementations remain
-included. [Scope, limits and receipts](blender-native-animation.md).
+**Current Shared source — 4aac875 (initial 9358706):** native Blender export now
+retains cubic/Hermite quaternion component curves, source signs and authored
+tangents. Shared interval admission and the existing tangent converter provide
+bounded normalization/derivative conversion; document unit-key and TBC-rejection
+rules remain unchanged. **499 portable Blender + 65 focused Core cases** pass.
+Actual save/reopen compares **36 poses** across clips 0→1→0, with measured maxima
+0.0000606600017 degrees and 0.00000166893005 source-unit vertex components.
+[Scope, limitations and first-run corrections](blender-native-animation.md).
 
-**Current AWE adoption:** **f74b871** pins **c092531**. Portable Release and **227
-focused model/CLI/Granny cases** pass. Windows GUI Release passes with zero warnings
-and errors, compiled but not launched. All handles are terminal. The shared
-point-skin fixture does not claim new AWE reader/corpus coverage. Ordinary quaternion
-cubic/Gamebryo/Squad, controller clocks, property tracks, broader skin-weight and
-renderer behavior, platforms and releases remain open. Bethesda's branch/worktree/pin
-remain preserved while stopped; Foundation is the sole active project session.
+**Current AWE adoption — 873b8c7, pin 4aac875:** portable Release passes with
+47 existing warnings; **227 focused model/CLI/Granny cases** pass. Windows GUI
+Release passes with zero warnings/errors (compiled, not launched). All handles are
+terminal. Receipts: `BlenderPolynomialAweBuild01`, `BlenderPolynomialAweTests01`,
+`BlenderPolynomialAweGui01`. Main is **6d045f7**. Application runtime remains fa19b8b. This is writer
+adoption, not additional reader/private-corpus coverage. Gamebryo/Squad, controller
+clocks, property channels and broader native/GUI/platform/release gates remain
+open. Other consumer pins and Bethesda's paused worktree are preserved.
 
 **Preceding AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
 Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.

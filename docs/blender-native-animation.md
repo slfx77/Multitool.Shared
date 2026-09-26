@@ -12,7 +12,7 @@ post-transform bases. STEP, LINEAR and CUBICSPLINE use native F-curves;
 Hermite and component TBC share the extracted Core tangent conversion with GLB.
 Degree-zero through cubic B-splines share Core component conversion for transforms,
 independent Euler axes and morph targets. Independent axes keep their own grids
-and windings; raw quaternion splines retain their amplitudes and signs.
+and windings; raw quaternion splines, cubic and Hermite curves retain their component amplitudes and signs.
 
 Identity uses original clip, node, track, primitive and target ordinals. Duplicate
 names do not merge clips or instances. Each owner gets a slotted action with a
@@ -37,7 +37,7 @@ storage, 4 MiB of source metadata and 32,767 seconds per clip. These are payload
 limits, not a bound on Blender's complete scene/process memory.
 
 Unclocked numeric curves and the qualified affine skin profile below are implemented.
-Ordinary quaternion cubic/Gamebryo/Squad, controller-clock, material-property,
+Gamebryo/Squad quaternion, controller-clock, material-property,
 camera-dependent presentation and broader source behavior still
 need destination-specific conversion.
 Unsupported legacy clips retain whole-clip Dropped rows; unsupported typed
@@ -49,6 +49,42 @@ Implementation: `BlendAnimation*`, versioned animation manifests/streams,
 The portable tests inspect emitted bytes and source interpolation. The optional
 `BlendNativeAnimationIntegrationTests` uses `MULTITOOL_BLENDER_PATH` and launches
 only background processes to save/reopen an actual blend file.
+
+## Cubic and Hermite quaternion curves — 9358706 / 4aac875
+
+Native actions now retain ordinary CubicSpline and Hermite rotation curves without
+hemisphere adjustment or normalization of their polynomial coefficients. Existing
+scene validation still requires unit key values, at least two CubicSpline keys and
+rejects component-TBC rotation tracks. Hermite singletons remain held. This does not
+substitute component interpolation for Gamebryo counter-warped rotation or Squad.
+
+Core shares the B-spline interval/norm proof with the new polynomial admission.
+Cubic coefficients remain unchanged; Hermite uses the existing tangent-unit
+converter. Its continuous angular certificate includes Float32 derivative storage
+and exact source-key duration, with a 0.1-degree limit and bounded proof work.
+The certificate excludes source/native evaluation, Bezier handle rounding and
+world-space amplification. Native raw amplitudes must remain within [1/8, 8];
+output budgets are checked before allocation. Source declarations and ordinals
+remain metadata. Unsupported conditioning refuses rather than flattening a curve.
+
+At **4aac875**, `BlenderPolynomialBuild02` passes Release with six existing warnings;
+`BlenderPolynomialTests02` passes **499 portable cases** (ten explicit excluded).
+`BlenderPolynomialCoreBuild01` passes with 40 existing warnings, no changed-file
+warnings; `BlenderPolynomialCoreTests01` passes **65 cases**, including previous
+B-spline admission, source conversion and scene-validation contracts.
+`BlenderPolynomialHeadless01` saves/reopens an actual Blender 5.1 file and compares
+**36 poses**, switching clips 0→1→0. Measured maxima: **0.0000606600017 degrees**,
+**0.0000012665987 local-matrix components**, **0.00000166893005 source-unit world
+vertex components**. Limits remain 0.1 degrees / 0.003 / 0.005 respectively.
+These are fixture observations, not universal native-runtime error guarantees.
+
+The first portable run is retained: **491 passed / 13 failed** because new fixtures
+used nonunit keys, a singleton cubic and component-TBC rotation, contrary to
+existing structural contracts. **4aac875** corrects the implementation scope and
+fixtures without weakening those contracts. The new test-helper warning was
+repaired. No Python implementation changed; its preceding 37-case result remains
+historical rather than a new execution. AWE adopts the exact verified commit;
+its acceptance record is `docs/shared-animation-adoption.md` in that application.
 
 ## Animated point correspondence — 9e3153f / c092531
 

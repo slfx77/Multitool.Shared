@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared runtime **9e3153f**, repaired **c092531**: animated point-indexed skins preserve exact deformation correspondence, corner seams and native welding; format catalog reflects implemented actions. **480 Blender + 37 Python cases** pass; actual save/reopen checks point IDs, skin groups and 42 deformation observations. AWE adoption **f74b871**, main **29bc88d**, pin **c092531**; portable/Windows Release and **227 focused cases** pass. Richer quaternion, clocks, property/native fidelity and all broader gates remain open. BMT worktree/pin preserved. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared **4aac875** (initial **9358706**) adds native cubic/Hermite quaternion actions with bounded coefficient admission and unchanged source-validation contracts. **499 Blender + 65 Core cases** and actual save/reopen of **36 poses** pass. AWE adoption **873b8c7**, main **6d045f7**, pin **4aac875**; portable/Windows Release and **227 focused cases** pass. Gamebryo/Squad, clocks, property/native fidelity and broader gates remain open. BMT worktree/pin preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,44 +22,39 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 26, 2026
 
-- **Implementation / files released:** canonical Shared **9e3153f**, repaired
-  **c092531**, admits animated point-indexed skins through bounded exact source
-  correspondence. Positions, stored morph positions and ordered joint/weight lanes
-  must agree at shared point IDs; corner seams and distinct coincident points remain
-  independent. Sparse point domains do not determine allocation size. Files:
-  `BlendAnimationPointWelding`, `BlendAnimationSkinAdmission`, native importer,
-  format/fidelity descriptions and focused tests. All are committed and released.
-  Existing spline, affine/matrix, morph and native action implementations remain.
-- **Executed checks:** `BlenderPointBuild02` passes Release (six existing warnings,
-  none in changed files); `BlenderPointTests02` passes **480 portable cases**.
-  **37 Python importer cases** pass. `BlenderPointHeadless02` saves/reopens an actual
-  Blender 5.1 scene: five source points from seven split vertices, exact UV/typed
-  corner seams and skin-group correspondence, independent morph owners, and
-  **42 mesh pose observations** across clip order 0→1→0 within 0.003 source units.
-  This fixture has six positive lanes plus a zero lane and affine bind matrices;
-  broader source weights/renderer fidelity still require qualification.
-- **Repairs / preserved evidence:** Tests01 exposed the structural-position test
-  expectation and a real ordering defect: a point conflict could hit legacy
-  unsupported-weight classification before correspondence. **c092531** moves the
-  check earlier to refuse the export. Headless01 saved/reopened but used a display
-  name for a typed attribute; readback now follows persisted source ordinals and
-  native names, retaining all equalities/tolerances. A new test-helper warning was
-  repaired. The first failed receipts remain historical.
-- **Actual consumer:** AWE adoption **f74b871**, main **29bc88d**, pin **c092531**.
-  `BlenderPointAweBuild01` passes portable Release (47 existing warnings),
-  `BlenderPointAweTests01` passes **227 focused cases**, and
-  `BlenderPointAweGui01` passes Windows GUI Release (zero warnings/errors).
-  Compiled, not launched. AWE ASE/OMT readers preserve point IDs, but this shared
-  synthetic fixture is not application-reader/private-corpus point-skin coverage.
-- **Remaining / ownership:** ordinary quaternion cubic/Gamebryo/Squad, clocks,
-  property channels and broader native behavior; GUI/GPU, reader/corpus, platform
-  and release acceptance remain open. All six milestones and TB1–TB6 remain active.
-  All handles are terminal. Bethesda's paused worktree, branch, pin and pending
-  handoff/license edits remain preserved; no action is requested from that session.
-  Framework edits occurred only in canonical Shared; AWE main adopts its immutable
-  commit. Existing restore assets/default 4 GiB admission used. No application GUI
-  input, GPU capture, public push, backup or new checkout. See WORKING-STATE and
-  `docs/blender-native-animation.md` for current scope and historical evidence.
+- **Implementation / released files:** canonical Shared **4aac875**, initially
+  **9358706**, adds native CubicSpline/Hermite quaternion curves. The existing
+  B-spline interval proof is shared through `SceneQuaternionNormProof`; polynomial
+  admission reuses tangent conversion and retains source coefficients/signs.
+  Files: Core proof/admission and internal derivative access, Blender admission,
+  lowering/package/fidelity mapping, format description and focused tests. All
+  are committed and released. Existing scene-validation contracts remain unchanged.
+- **Executed checks:** `BlenderPolynomialBuild02` passes (six existing warnings);
+  `BlenderPolynomialTests02` passes **499 portable cases**. Core Build01 passes
+  (40 existing warnings, no changed-file warning); Core Tests01 passes **65 cases**
+  including prior B-spline, tangent conversion and structural-validation tests.
+  `BlenderPolynomialHeadless01` saves/reopens actual Blender 5.1 and compares
+  **36 poses** across clips 0→1→0. Measured maxima: 0.0000606600017 degrees,
+  0.0000012665987 local-matrix components and 0.00000166893005 source-unit vertex
+  components. Coefficient bounds and native fixture qualification remain distinct.
+- **Correction retained:** the first portable run was 491 passed / 13 failed:
+  new fixtures violated existing unit-key, minimum cubic-key and component-TBC
+  rotation rules. **4aac875** narrows implementation and fixes fixtures without
+  changing those rules; the new test-helper warning is repaired. Gamebryo/Squad
+  are not replaced by component cubics. Python implementation is unchanged.
+- **Actual consumer:** AWE adoption **873b8c7**, main **6d045f7**, pin **4aac875**.
+  `BlenderPolynomialAweBuild01` passes portable Release (47 existing warnings),
+  `BlenderPolynomialAweTests01` passes **227 focused cases**, and
+  `BlenderPolynomialAweGui01` passes Windows GUI Release (zero warnings/errors).
+  Compiled, not launched. This is writer adoption, not new reader/corpus coverage.
+- **Remaining / ownership:** Gamebryo/Squad, controller clocks, property tracks
+  and broader native/reader/GUI/platform/release work remain. All six milestones
+  and TB1–TB6 remain active. All handles are terminal. Bethesda's stopped branch,
+  worktree, pin and pending handoff/license work remain preserved. Framework edits
+  occurred only in canonical Shared; AWE main adopts an immutable commit. Default
+  4 GiB admission and existing restore assets used. No application GUI input,
+  GPU capture, public push, backup or new checkout. Details: WORKING-STATE and
+  `docs/blender-native-animation.md`.
 
 Older Foundation notices below are historical; the current checkpoint above
 supersedes their pending checks, pin holds and former ownership assignments.

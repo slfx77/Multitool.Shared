@@ -155,7 +155,7 @@ public sealed class BlendClockAnimationTests
         Assert.Contains(rows, row => row.FeatureId == "clip" && row.Outcome == ModelFidelityOutcome.Dropped);
         Assert.All(rows, row => Assert.Equal(ModelFidelityOutcome.Dropped, row.Outcome));
         using var package = await BlendTestPackage.WriteAsync(tree, source);
-        Assert.Empty(package.Root.GetProperty("animations").EnumerateArray());
+        Assert.False(package.Root.TryGetProperty("animations", out _));
         Assert.Same(clock, matrix ? clip.MatrixTracks[0].Clock : clip.TransformTracks[0].Clock);
     }
 

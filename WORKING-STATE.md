@@ -27,6 +27,15 @@ and acceptance requirements remain active.
 
 ## Execution status
 
+**In progress — native Blender quaternion and skeletal animation:** edits are in
+canonical Shared, covering Core `SceneQuaternionComponentConversion`, Blender
+`BlendAnimation*`/`BlendAnimationSkinAdmission`, the native package importer and
+focused package/save-reopen tests. Ordinary spherical rotations are converted to
+bounded native quaternion curves. Exact rigid inverse binds and joint-local
+identity bindings are being integrated; richer affine binds and inherited scale
+remain explicit outstanding work. Checks and AWE adoption for this slice are
+pending; the verified checkpoints below remain authoritative.
+
 **Current Shared runtime — 7f3935d / cad5178, verified checkpoint 80f3a8c:**
 Blender now imports complete unclocked rigid numeric clips as native editable
 actions: translation/scale, independent Euler axes and morph weights. Common

@@ -12,11 +12,12 @@ internal static class BlenderPackageAnimationMapper
         List<BlenderPackageEntry> entries, CancellationToken token)
     {
         var result = new List<BlenderPackageAnimationManifest>();
+        var skins = BlendAnimationSkinAdmission.Create(document, token);
         for (var index = 0; index < document.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            if (BlendAnimationAdmission.Unsupported(document, clip) is not null) continue;
+            if (BlendAnimationAdmission.Unsupported(document, clip, skins) is not null) continue;
             var channels = new List<BlenderPackageAnimationChannelManifest>();
             foreach (var curve in BlendAnimationCurves.Enumerate(clip))
             {

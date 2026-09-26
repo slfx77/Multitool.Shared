@@ -2901,6 +2901,13 @@ def _skin_joint_plan(ctx, skin_index, skin):
         if not 0 <= node_index < len(ctx.nodes):
             raise PackageError("Skin %d names the absent joint node %d." % (skin_index, node_index))
         record = ctx.nodes[node_index]
+        if ctx.manifest.get("packageVersion") == 4:
+            if not _is_identity(record.child_inverse):
+                raise PackageError("Animated skin joints cannot require a transform remainder helper.")
+            rest = (np.eye(4) if mode == "JointLocalIdentity" else
+                    _animation_skin_rest(_animation_matrix(binds[joint_index], "animated inverse bind")))
+            plan.append((rest, None, "jointLocalIdentityDirect" if mode == "JointLocalIdentity" else "rigid"))
+            continue
         if projection is not None:
             rest = projection["rests"][joint_index]
             helper = None if _is_identity(record.child_inverse) else np.eye(4)
@@ -2981,6 +2988,9 @@ def _make_armature(ctx, skin_index, skin):
             parent = _joint_parent(ctx, joints, joint_index)
             if parent is not None:
                 bone.parent = created[parent]
+            if ctx.manifest.get("packageVersion") == 4:
+                bone.use_connect = False
+                bone.inherit_scale = "NONE"
         names = [bone.name for bone in created]
     finally:
         bpy.ops.object.mode_set(mode="OBJECT")
@@ -3012,6 +3022,9 @@ def _make_armature(ctx, skin_index, skin):
             constraint.target_space = "WORLD"
             constraint.owner_space = "WORLD"
             constraint.mix_mode = "REPLACE"
+            if ctx.manifest.get("packageVersion") == 4:
+                constraint.influence = 1.0
+                constraint.remove_target_shear = False
         _set_prop(pose_bone, "mt_joint_index", joint_index)
         bone = data.bones[bone_name]
         _set_prop(bone, "mt_name", str(ctx.manifest["nodes"][node_index].get("name") or ""))
@@ -3101,6 +3114,8 @@ def _bind_skin(ctx, obj, geometry, primitive, skin_index):
     modifier.object = armature
     modifier.use_vertex_groups = True
     modifier.use_bone_envelopes = False
+    if ctx.manifest.get("packageVersion") == 4:
+        modifier.use_deform_preserve_volume = False
 
 
 def _projection_read_batch(stream, dtype, count, components, what):
@@ -3910,6 +3925,133 @@ def _animation_rest_trs(trs):
             raise PackageError("An animated node's rest rotation is not a unit quaternion.")
 
 
+def _animation_matrix(values, what):
+    """Read a finite affine source Float32 matrix without using Blender data or a decomposition fallback."""
+    if not isinstance(values, list) or len(values) != 16:
+        raise PackageError("%s requires sixteen source matrix values." % what)
+    scalars = [_animation_number(value, what) for value in values]
+    if any(abs(value) > np.finfo(np.float32).max for value in scalars):
+        raise PackageError("%s exceeds Float32 representation." % what)
+    matrix = np.asarray(scalars, dtype=F32).astype(np.float64).reshape(4, 4).T
+    if not np.array_equal(matrix[3], np.array([0, 0, 0, 1])):
+        raise PackageError("%s must be affine." % what)
+    return matrix
+
+
+def _animation_skin_rest(inverse_bind):
+    """Invert an exact proper rigid bind directly; native bone storage retains its ordinary Float32 rounding."""
+    linear = inverse_bind[:3, :3]
+    if not np.array_equal(linear.T @ linear, np.eye(3)) or float(np.linalg.det(linear)) <= 0:
+        raise PackageError("Animated inverse binds require an exactly proper orthonormal linear part.")
+    rest = np.eye(4)
+    rest[:3, :3] = linear.T
+    rest[:3, 3] = -(linear.T @ inverse_bind[:3, 3])
+    if np.any(np.abs(rest) > np.finfo(np.float32).max):
+        raise PackageError("An animated rigid inverse rest exceeds Float32 bone storage.")
+    return rest
+
+
+def _animation_skin_weights(package, primitive, joint_count):
+    """Stream every original influence before scene mutation, refusing Blender normalization and duplicate-group rounding."""
+    if primitive.get("points") is not None:
+        raise PackageError("Posed skin animation does not yet admit point-welded influence domains.")
+    influences = primitive.get("influences")
+    if not isinstance(influences, dict):
+        raise PackageError("An animated skin primitive requires explicit source influences.")
+    lanes = _animation_integer(influences.get("influencesPerVertex"), "skin influence lanes", 1)
+    count = _animation_integer(primitive.get("vertexCount"), "skin vertex count")
+    if lanes > 65_536 or count * lanes > ANIMATION_MAXIMUM_BYTES // 4:
+        raise PackageError("Posed skin influence streams exceed the bounded numeric domain.")
+    # At most 1 MiB per encoded batch; scratch remains bounded even for large source palettes.
+    batch_size = min(4096, max(1, (1024 * 1024) // (4 * lanes)))
+    with closing(package.open_stream(influences.get("joints"), "Int32", lanes, count, "animated skin joints")) as joints_stream:
+        with closing(package.open_stream(influences.get("weights"), "Float32", lanes, count, "animated skin weights")) as weights_stream:
+            for start in range(0, count, batch_size):
+                length = min(batch_size, count - start)
+                joint_bytes, weight_bytes = joints_stream.read(length * lanes * 4), weights_stream.read(length * lanes * 4)
+                if len(joint_bytes) != length * lanes * 4 or len(weight_bytes) != length * lanes * 4:
+                    raise PackageError("A posed skin influence stream ended before its vertex domain.")
+                joints = np.frombuffer(joint_bytes, dtype=np.dtype("<i4")).reshape(length, lanes)
+                weights = np.frombuffer(weight_bytes, dtype=F32).reshape(length, lanes)
+                if (np.any(joints < 0) or np.any(joints >= joint_count) or not np.all(np.isfinite(weights))
+                        or np.any(weights < 0) or np.any(weights > 1)):
+                    raise PackageError("Posed skin influences require finite unclamped weights and valid joint indices.")
+                if np.any(np.add.accumulate(weights, axis=1, dtype=np.float64)[:, -1] != 1.0):
+                    raise PackageError("Posed skin weights must sum exactly to one; Blender normalization is not source lowering.")
+                positive = np.sort(np.where(weights > 0, joints, -1), axis=1)
+                if np.any((positive[:, 1:] >= 0) & (positive[:, 1:] == positive[:, :-1])):
+                    raise PackageError("Posed skins cannot merge repeated positive weights for one source joint.")
+            if joints_stream.read(1) or weights_stream.read(1):
+                raise PackageError("A posed skin stream extends beyond its declared vertex domain.")
+
+
+def _animation_skin_preflight(manifest, package):
+    """Prove the narrow posed binding profile and return joint ancestry whose unit scales must stay undriven."""
+    skins = manifest.get("skins") or []
+    nodes = manifest.get("nodes") or []
+    meshes = manifest.get("meshes") or []
+    ancestors = set()
+    for skin_index, skin in enumerate(skins):
+        if skin.get("bindProjection") is not None:
+            raise PackageError("Static near-rigid bind projection does not establish animated skin fidelity.")
+        joints = skin.get("joints")
+        if not isinstance(joints, list) or not 1 <= len(joints) <= 65_536:
+            raise PackageError("An animated skin requires a bounded nonempty joint palette.")
+        joints = [_animation_integer(joint, "skin joint node") for joint in joints]
+        if len(set(joints)) != len(joints) or any(joint >= len(nodes) for joint in joints):
+            raise PackageError("Animated skin joint identities must be unique and present in the source document.")
+        mode = skin.get("bindMode", "InverseBind")
+        binds = skin.get("inverseBinds") or []
+        if mode not in ("InverseBind", "JointLocalIdentity") or not isinstance(binds, list):
+            raise PackageError("An animated skin has an unsupported bind interpretation.")
+        if len(binds) != len(joints) and not (mode == "JointLocalIdentity" and not binds):
+            raise PackageError("Animated inverse binds must match the exact joint palette.")
+        for values in binds:
+            inverse_bind = _animation_matrix(values, "animated inverse bind")
+            if mode == "JointLocalIdentity":
+                if not np.array_equal(inverse_bind, np.eye(4)):
+                    raise PackageError("Joint-local identity animation cannot retain a nonidentity inverse bind.")
+            else:
+                _animation_skin_rest(inverse_bind)
+        for joint in joints:
+            chain = set()
+            current = joint
+            while current is not None:
+                if current in chain or current >= len(nodes):
+                    raise PackageError("Animated skin joint ancestry is cyclic or references an absent node.")
+                if current in ancestors:
+                    break
+                chain.add(current)
+                node = nodes[current]
+                trs = node.get("trs")
+                if not isinstance(trs, dict) or node.get("billboard") is not None or node.get("presentation") is not None:
+                    raise PackageError("Posed skin ancestry requires authored TRS without matrix helpers or camera-dependent transforms.")
+                _animation_rest_trs(trs)
+                scale = trs.get("scale", [1, 1, 1])
+                if isinstance(scale, dict):
+                    scale = [scale.get(axis) for axis in ("x", "y", "z")]
+                if list(scale) != [1, 1, 1]:
+                    raise PackageError("Posed skin joint ancestry requires unit rest scale.")
+                ancestors.add(current)
+                current = node.get("parent")
+                if current is not None:
+                    current = _animation_integer(current, "skin joint ancestor")
+    checked = set()
+    for node in nodes:
+        if node.get("skin") is None:
+            continue
+        skin_index = _animation_integer(node["skin"], "skinned node palette")
+        mesh_index = _animation_integer(node.get("mesh"), "skinned node mesh")
+        if skin_index >= len(skins) or mesh_index >= len(meshes):
+            raise PackageError("A skinned node references an absent skin or mesh.")
+        if (skin_index, mesh_index) in checked:
+            continue
+        checked.add((skin_index, mesh_index))
+        for primitive in meshes[mesh_index].get("primitives") or []:
+            _animation_skin_weights(package, primitive, len(skins[skin_index]["joints"]))
+    return ancestors
+
+
 def _animation_stream(package, declaration, count, what):
     """Read only a prebounded packed scalar stream after checking the zip entry's uncompressed size."""
     if not isinstance(declaration, dict):
@@ -3988,16 +4130,18 @@ def _animation_prepare(manifest, package):
     if manifest.get("packageVersion") != 4:
         return []
     entries = manifest.get("animations")
-    if not isinstance(entries, list) or not entries or manifest.get("skins"):
-        raise PackageError("Version 4 requires nonempty rigid numeric clips without skins.")
+    if not isinstance(entries, list) or not entries:
+        raise PackageError("Version 4 requires nonempty numeric clips.")
     original_count = _animation_integer(manifest.get("animationCount"), "animationCount")
     if original_count < len(entries):
         raise PackageError("Version 4 has more packaged clips than original animation identities.")
     nodes = manifest.get("nodes") or []
+    skin_ancestors = _animation_skin_preflight(manifest, package)
     for node_index, node in enumerate(nodes):
         if node.get("morphWeights") is not None:
             _animation_morph_defaults(manifest, node_index)
     clips, identities = [], set()
+    rotation_modes = {}
     numeric_bytes = 0
     point_bytes = 0
     total_keys = 0
@@ -4019,9 +4163,15 @@ def _animation_prepare(manifest, package):
             if not isinstance(raw, dict):
                 raise PackageError("An animation channel must be an object.")
             node_index = _animation_integer(raw.get("node"), "animation node")
-            if node_index >= len(nodes) or nodes[node_index].get("skin") is not None:
-                raise PackageError("A numeric channel references an absent or skinned node.")
+            if node_index >= len(nodes):
+                raise PackageError("A numeric channel references an absent node.")
             property_name = raw.get("property")
+            if property_name == "Scale" and node_index in skin_ancestors:
+                raise PackageError("Posed skin ancestry cannot carry scale animation.")
+            if property_name in ("EulerRotation", "Rotation"):
+                previous = rotation_modes.setdefault(node_index, property_name)
+                if previous != property_name:
+                    raise PackageError("An object cannot mix Euler and quaternion rotation modes across native clips.")
             if property_name != "MorphWeights":
                 if not isinstance(nodes[node_index].get("trs"), dict):
                     raise PackageError("Animated transform nodes require retained authored TRS; matrix decomposition is not animation lowering.")
@@ -4039,6 +4189,8 @@ def _animation_prepare(manifest, package):
                 valid_shape = width == 3 and offset == 0
             elif property_name == "EulerRotation":
                 valid_shape = width == 1 and offset < 3
+            elif property_name == "Rotation":
+                valid_shape = width == 4 and offset == 0
             elif property_name == "MorphWeights":
                 defaults, fanout = _animation_morph_defaults(manifest, node_index)
                 valid_shape = offset + width <= len(defaults) and (width == 1 or offset == 0 and width == len(defaults))
@@ -4049,6 +4201,8 @@ def _animation_prepare(manifest, package):
             interpolation = raw.get("interpolation")
             if interpolation not in ("Step", "Linear", "CubicSpline"):
                 raise PackageError("Numeric animation requires derived STEP, LINEAR or CUBICSPLINE keys.")
+            if property_name == "Rotation" and interpolation == "CubicSpline":
+                raise PackageError("Native quaternion channels require certified component LINEAR or STEP keys.")
             times_manifest = raw.get("times")
             if not isinstance(times_manifest, dict):
                 raise PackageError("An animation channel requires a times stream.")
@@ -4069,6 +4223,14 @@ def _animation_prepare(manifest, package):
             values = _animation_stream(package, raw.get("values"), value_count, "animation values")
             if times[0] < 0 or times[-1] > duration or np.any(times[1:] <= times[:-1]):
                 raise PackageError("Unclocked animation times must increase within the declared nonnegative clip duration.")
+            if property_name == "Rotation":
+                rotations = values.reshape(count, 4).astype(np.float64)
+                # Amplitudes are intentional: normalizing each endpoint changes normalized linear interpolation.
+                norms_squared = np.sum(rotations * rotations, axis=1)
+                if np.any(norms_squared < 1 / 64) or np.any(norms_squared > 64):
+                    raise PackageError("Native quaternion knots exceed the safe packaged amplitude range [1/8,8].")
+                if interpolation == "Linear" and np.any(np.sum(rotations[:-1] * rotations[1:], axis=1) < 0):
+                    raise PackageError("Native quaternion LINEAR intervals must retain their certified nonnegative hemisphere.")
             channel = {"source": raw, "node": node_index, "property": property_name, "width": width,
                        "offset": offset, "interpolation": interpolation, "times": times, "values": values}
             for component in range(width):
@@ -4209,6 +4371,7 @@ def _make_animations(ctx):
             rotation_path = "rotation_euler"
         else:
             rest_rotation = tuple(obj.rotation_quaternion)
+            obj.rotation_mode = "QUATERNION"
             rotation_path = "rotation_quaternion"
         rests[node_index] = {"location": tuple(obj.location), "scale": tuple(obj.scale), rotation_path: rest_rotation}
     for clip in ctx.animations:
@@ -4235,8 +4398,9 @@ def _make_animations(ctx):
                             block.slider_max = max(block.slider_max, high)
                             array_index = 0
                         else:
-                            path = {"Translation": "location", "Scale": "scale", "EulerRotation": "rotation_euler"}[channel["property"]]
-                            array_index = index
+                            path = {"Translation": "location", "Scale": "scale", "EulerRotation": "rotation_euler",
+                                    "Rotation": "rotation_quaternion"}[channel["property"]]
+                            array_index = (1, 2, 3, 0)[component] if channel["property"] == "Rotation" else index
                         _animation_fcurve(container, path, array_index, channel, component)
                         animated.add((path, array_index))
                 if morph:

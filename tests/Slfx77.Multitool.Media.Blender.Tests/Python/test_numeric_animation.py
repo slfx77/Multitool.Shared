@@ -109,17 +109,17 @@ class Package:
     def __init__(self):
         self.streams, self.opens = {}, 0
 
-    def add(self, values):
+    def add(self, values, component_type="Float32", components=1):
         path = "streams/animation_%d.bin" % len(self.streams)
-        payload = np.asarray(values, dtype="<f4").ravel().tobytes()
+        payload = np.asarray(values, dtype="<f4" if component_type == "Float32" else "<i4").ravel().tobytes()
         self.streams[path] = payload
-        return {"path": path, "componentType": "Float32", "components": 1,
-                "count": len(payload) // 4, "byteStride": 4, "byteLength": len(payload)}
+        return {"path": path, "componentType": component_type, "components": components,
+                "count": len(payload) // (4 * components), "byteStride": 4 * components, "byteLength": len(payload)}
 
     def open_stream(self, stream, component_type, components, count, what):
         self.opens += 1
-        if (component_type != stream["componentType"] or components != 1
-                or len(self.streams[stream["path"]]) != count * 4):
+        if (component_type != stream["componentType"] or components != stream["components"]
+                or len(self.streams[stream["path"]]) != count * components * 4):
             raise RuntimeError("Invalid fixture stream declaration: " + what)
         return io.BytesIO(self.streams[stream["path"]])
 
@@ -128,7 +128,7 @@ def load_module():
     """Load production definitions without importing bpy or running the importer's command-line entry point."""
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    names = {"PackageError", "_make_animations", "_check_manifest", "_build"}
+    names = {"PackageError", "_make_animations", "_check_manifest", "_build", "_skin_joint_plan"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and (node.name in names or node.name.startswith("_animation_"))]
     actions = Collection(Action)
@@ -290,6 +290,105 @@ class NumericAnimationTests(unittest.TestCase):
             check({"packageVersion": 4})
         with self.assertRaises(self.module["PackageError"]):
             check({"packageVersion": 2, "animations": [{}]})
+
+    def test_quaternion_curves_map_xyzw_to_wxyz_without_changing_amplitudes(self):
+        raw = channel(self.package, "Rotation", width=4, values=(0, 0, 0, 2, 0, .5, 0, .5))
+        source = manifest([clip(0, [raw]), clip(1, [channel(self.package)])])
+        context = self.context(source)
+        self.module["_make_animations"](context)
+        self.assertEqual("QUATERNION", context.nodes[0].object.rotation_mode)
+        curves = {curve.array_index: curve for curve in self.actions[0].container.fcurves
+                  if curve.data_path == "rotation_quaternion"}
+        self.assertEqual({0, 1, 2, 3}, set(curves))
+        self.assertEqual([2, .5], [point.co[1] for point in curves[0].keyframe_points])
+        self.assertEqual([0, .5], [point.co[1] for point in curves[2].keyframe_points])
+        self.assertTrue(all(point.interpolation == "LINEAR" for curve in curves.values()
+                            for point in curve.keyframe_points))
+        rest = {curve.array_index: curve.keyframe_points[0].co[1]
+                for curve in self.actions[1].container.fcurves if curve.data_path == "rotation_quaternion"}
+        self.assertEqual({0: 1, 1: 0, 2: 0, 3: 0}, rest)
+
+    def test_quaternion_step_retains_signs_and_mixed_rotation_modes_refuse(self):
+        raw = channel(self.package, "Rotation", width=4, interpolation="Step", values=(0, 0, 0, 1, 0, 0, 0, -1))
+        context = self.context(manifest([clip(0, [raw])]))
+        self.module["_make_animations"](context)
+        curve = next(curve for curve in self.actions[0].container.fcurves
+                     if curve.data_path == "rotation_quaternion" and curve.array_index == 0)
+        self.assertEqual([1, -1], [point.co[1] for point in curve.keyframe_points])
+        raw["interpolation"] = "Linear"
+        with self.assertRaises(self.module["PackageError"]):
+            self.context(manifest([clip(0, [raw])]))
+        raw["interpolation"] = "Step"
+        euler = channel(self.package, "EulerRotation", width=1, values=(0, 1))
+        with self.assertRaises(self.module["PackageError"]):
+            self.context(manifest([clip(0, [raw]), clip(1, [euler])]))
+        for amplitude in (0, 1e-30, 1e30):
+            invalid = channel(self.package, "Rotation", width=4, values=(0, 0, 0, amplitude), times=(0,))
+            with self.subTest(amplitude=amplitude), self.assertRaises(self.module["PackageError"]):
+                self.context(manifest([clip(0, [invalid])]))
+
+    def skin_source(self, mode="InverseBind", weights=(.25, .75, 1, 0), joints=(0, 1, 0, 1)):
+        """Build two exact palette entries with unclamped source lanes and a separately placed mesh owner."""
+        source = manifest([clip(0, [channel(self.package, node=1)])], nodes=3)
+        source["nodes"][1]["parent"] = 0
+        source["nodes"][2].update(mesh=0, skin=0, trs={"translation": [15, 0, 0]})
+        bind = np.eye(4)
+        bind[0, 3] = -2
+        source["skins"] = [{"joints": [0, 1], "bindMode": mode,
+                            "inverseBinds": [np.eye(4).T.ravel().tolist(), bind.T.ravel().tolist()]
+                            if mode == "InverseBind" else []}]
+        source["meshes"] = [{"primitives": [{"vertexCount": 2, "influences": {
+            "influencesPerVertex": 2, "joints": self.package.add(joints, "Int32", 2),
+            "weights": self.package.add(weights, components=2)}}]}]
+        return source
+
+    def test_posed_preflight_admits_rigid_and_identity_palettes_and_separate_mesh_animation(self):
+        for mode in ("InverseBind", "JointLocalIdentity"):
+            with self.subTest(mode=mode):
+                source = self.skin_source(mode)
+                source["animations"][0]["channels"].append(channel(self.package, node=2))
+                prepared = self.module["_animation_prepare"](source, self.package)
+                self.assertEqual([1, 2], [item["node"] for item in prepared[0]["channels"]])
+                self.assertEqual({0, 1}, self.module["_animation_skin_preflight"](source, self.package))
+
+    def test_posed_preflight_rejects_normalization_helpers_welding_and_scale_drivers(self):
+        invalid_sources = [self.skin_source(weights=(.25, .5, 1, 0)),
+                           self.skin_source(weights=(1.25, -.25, 1, 0)),
+                           self.skin_source(joints=(0, 0, 0, 1))]
+        source = self.skin_source()
+        source["skins"][0]["inverseBinds"][0][0] = 1.000001
+        invalid_sources.append(source)
+        source = self.skin_source()
+        source["skins"][0]["bindProjection"] = {}
+        invalid_sources.append(source)
+        source = self.skin_source()
+        source["meshes"][0]["primitives"][0]["points"] = {}
+        invalid_sources.append(source)
+        source = self.skin_source()
+        source["nodes"][0]["trs"]["scale"] = [1, 2, 1]
+        invalid_sources.append(source)
+        source = self.skin_source()
+        source["animations"][0]["channels"] = [channel(self.package, "Scale", node=0)]
+        invalid_sources.append(source)
+        for index, source in enumerate(invalid_sources):
+            with self.subTest(case=index), self.assertRaises(self.module["PackageError"]):
+                self.module["_animation_prepare"](source, self.package)
+
+    def test_joint_local_identity_plan_uses_literal_identity_without_rest_helper(self):
+        source = self.skin_source("JointLocalIdentity")
+        world = np.eye(4)
+        world[0, 3] = 8
+        context = types.SimpleNamespace(manifest=source, nodes=[types.SimpleNamespace(
+            child_inverse=np.eye(4), world=world) for _ in source["nodes"]])
+        self.module.update(_enum=lambda value, allowed, default, what: value or default,
+                           _read_bind_projection=lambda ctx, skin_index, skin, joints, binds: None,
+                           _is_identity=lambda value: np.array_equal(value, np.eye(4)),
+                           SKIN_BIND_MODES={"InverseBind", "JointLocalIdentity"})
+        _, _, _, plans = self.module["_skin_joint_plan"](context, 0, source["skins"][0])
+        for rest, helper, method in plans:
+            np.testing.assert_array_equal(np.eye(4), rest)
+            self.assertIsNone(helper)
+            self.assertEqual("jointLocalIdentityDirect", method)
 
 
 if __name__ == "__main__":

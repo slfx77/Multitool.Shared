@@ -15,6 +15,14 @@ internal static class BlendAnimationCurves
         Lower(BlendAnimationCurve curve, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (curve.Property == "Rotation")
+        {
+            var rotation = SceneQuaternionComponentConversion.Lower(
+                curve.State == SceneAnimationChannelState.Constant ? [0] : curve.Times,
+                curve.State == SceneAnimationChannelState.Constant ? curve.StaticValue! : curve.Values,
+                curve.State == SceneAnimationChannelState.Constant ? SceneInterpolation.Step : curve.Interpolation, token);
+            return (rotation.Times, rotation.Values, rotation.Interpolation);
+        }
         if (curve.State == SceneAnimationChannelState.Constant) return ([0], curve.StaticValue!, SceneInterpolation.Step);
         if (curve.Interpolation is not (SceneInterpolation.Hermite or SceneInterpolation.Tbc))
             return (curve.Times, curve.Values, curve.Interpolation);

@@ -4,10 +4,10 @@ This is a bounded part of the existing animation/export work, not a replacement
 plan or a completed Blender migration. All six milestones and TB1–TB6 remain open
 at their recorded scopes. AWE remains the active consumer; Bethesda is paused.
 
-The independent Blender writer now packages fully supported rigid numeric clips
+The independent Blender writer now packages fully supported native numeric clips
 as version 4 and creates native editable actions. Supported channels are local
-translation/scale, independent XYZ Euler angles, complete morph weights and
-individual morph targets. STEP, LINEAR and CUBICSPLINE use native F-curves;
+translation/scale, ordinary quaternion rotation, independent XYZ Euler angles,
+complete morph weights and individual morph targets. STEP, LINEAR and CUBICSPLINE use native F-curves;
 Hermite and component TBC share the extracted Core tangent conversion with GLB.
 Independent axes keep their original key grids and windings.
 
@@ -28,13 +28,14 @@ Seconds map to native frames at 32 FPS, a power-of-two Float32 time conversion.
 Cubic derivatives become free Bezier handles with Blender's Float32 rounding.
 Admission rejects collapsed/nonfinite handles, invalid Unicode metadata, excess
 payloads and shape-key controls/defaults outside the native [-10, 10] domain.
-Budgets cover 1,048,576 source keys, 128 MiB of reserved numeric/native curve
+Budgets cover 1,048,576 emitted keys, 128 MiB of reserved numeric/native curve
 storage, 4 MiB of source metadata and 32,767 seconds per clip. These are payload
 limits, not a bound on Blender's complete scene/process memory.
 
-Unclocked numeric curves are the implemented scope. Quaternion, B-spline,
-controller-clock, matrix/post-transform, material-property, camera-dependent
-presentation and posed-skin animation still need destination-specific conversion.
+Unclocked numeric curves and the exact skin profile below are the implemented
+scope. Quaternion cubic/Gamebryo/Squad, B-spline, controller-clock,
+matrix/post-transform, material-property, camera-dependent presentation and
+richer skin behavior still need destination-specific conversion.
 Unsupported legacy clips retain whole-clip Dropped rows; unsupported typed
 collections refuse the complete export. Versions 2 and 3 retain static behavior.
 No GLB intermediate or SharpGLTF dependency was added to the Blender writer.
@@ -44,6 +45,41 @@ Implementation: `BlendAnimation*`, versioned animation manifests/streams,
 The portable tests inspect emitted bytes and source interpolation. The optional
 `BlendNativeAnimationIntegrationTests` uses `MULTITOOL_BLENDER_PATH` and launches
 only background processes to save/reopen an actual blend file.
+
+## Quaternion and skin extension — implementation awaiting checks
+
+Ordinary quaternion STEP and constant values become native held orientations.
+LINEAR uses Core `SceneQuaternionComponentConversion`: analytic subdivision
+bounds orientation error by 0.1 degree, then Blender interpolates XYZW components
+(reordered to WXYZ by the importer) and normalizes them. The conversion preserves
+source amplitudes because normalizing authored endpoints before Slerp changes
+its timing. Source metadata remains unchanged. The public converter has a
+65,536-key limit and bounded proof work, refusing insufficient time precision.
+Its certificate assumes IEEE Float32 arithmetic, the documented interpolation
+fraction allowance and a four-ulp MathF.Sin premise; universal runtime/platform
+qualification is outstanding. The branch semantics match the
+[.NET 10 implementation](https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Quaternion.cs).
+
+The initial animated skin profile admits rigid inverse binds or explicit
+joint-local identity. Blender bones copy the original joint objects, retaining
+hierarchy; the armature modifier deforms complete source influence lanes after
+morphs. Joint-local identity uses identity bone rests rather than static bind
+helpers. Skinned primitives stay directly under the conversion root, so source
+mesh-node placement does not incorrectly multiply their deformation.
+
+Admission requires authored unit-scale TRS on joint ancestry, no camera-dependent
+joint transforms, nonnegative unclamped weights with a sequential double sum of
+one and no repeated positive joint lanes. Point welding, rest-only bind projection,
+affine helpers and driven joint-ancestor scales remain unqualified. Native matrix
+and component storage retains ordinary Float32 rounding; this is not a bitwise
+pose equivalence claim. The importer checks its complete supported profile before
+clearing the scene and reads influence streams in bounded batches. One owner
+cannot mix native Euler and quaternion action modes across clips, because Blender
+stores rotation mode on the owner; such exports refuse rather than reinterpret
+one of their clips.
+
+The extension's portable and actual headless save/reopen tests are written but
+not yet executed. Existing receipts below establish the preceding numeric scope.
 
 ## Executed checks
 

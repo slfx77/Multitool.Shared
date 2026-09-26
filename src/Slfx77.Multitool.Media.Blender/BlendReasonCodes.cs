@@ -8,6 +8,8 @@ internal static class BlendReasonCodes
 {
     /// <summary>Rigid numeric channels become editable native actions on their independent grids.</summary>
     public const string AnimationNativeCurves = "animation-native-curves";
+    /// <summary>Ordinary spherical rotation is lowered to bounded native component curves.</summary>
+    public const string AnimationQuaternionComponents = "animation-quaternion-components";
 
     /// <summary>Source timing, events and curve declarations remain metadata rather than executable engine policy.</summary>
     public const string AnimationSourceMetadata = "animation-source-metadata";

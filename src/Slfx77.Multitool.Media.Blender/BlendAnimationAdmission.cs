@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Slfx77.Multitool.Media.Blender;
 
-/// <summary>Admits complete rigid numeric clips and bounds their native Blender payload before package creation.</summary>
+/// <summary>Admits complete numeric clips and exact skin profiles, bounding their native Blender payload.</summary>
 internal static class BlendAnimationAdmission
 {
     /// <summary>Native frame coordinates are source seconds multiplied exactly by this power of two.</summary>
@@ -17,10 +17,11 @@ internal static class BlendAnimationAdmission
     /// <summary>Returns the first missing implementation for a clip; null means all its channels can be imported together.</summary>
     /// <param name="document">The validated scene supplying node and skin domains.</param>
     /// <param name="clip">The exact source clip to classify as a whole.</param>
-    /// <returns>The unsupported behavior, or null for an implemented rigid numeric clip.</returns>
-    internal static string? Unsupported(ModelDocument document, SceneAnimation clip)
+    /// <param name="skins">One reusable qualification of the document's bindings and joint ancestry.</param>
+    /// <returns>The unsupported behavior, or null for an implemented native clip.</returns>
+    internal static string? Unsupported(ModelDocument document, SceneAnimation clip, BlendAnimationSkinAdmission skins)
     {
-        if (document.Skins.Count != 0) return "Posed skin bindings require separate Blender animation qualification.";
+        if (skins.Unsupported(clip) is { } skinReason) return skinReason;
         if (clip.Clock is not null || clip.TransformTracks.Any(static t => t.Clock is not null) ||
             clip.EulerRotationTracks.Any(static t => t.Clock is not null) || clip.MorphTracks.Any(static t => t.Clock is not null) ||
             clip.MorphTargetTracks.Any(static t => t.Clock is not null)) return "Controller clocks require Blender retiming.";
@@ -32,7 +33,9 @@ internal static class BlendAnimationAdmission
         {
             if (curve.State == SceneAnimationChannelState.NotDriven) continue;
             driven = true;
-            if (curve.Property == "Rotation") return "Quaternion channels require destination-specific interpolation conversion.";
+            if (curve.Property == "Rotation" && curve.State == SceneAnimationChannelState.Keyed &&
+                curve.Interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear))
+                return "This quaternion source policy requires destination-specific interpolation conversion.";
             if (document.Nodes[curve.Node].Billboard is not null || document.Nodes[curve.Node].Presentation is not null)
                 return "Camera-dependent node presentation requires separate Blender animation qualification.";
             if (curve.Property != "MorphWeights" && document.Nodes[curve.Node].LocalTrs is null)
@@ -52,13 +55,15 @@ internal static class BlendAnimationAdmission
     {
         long bytes = 0, keys = 0, metadataBytes = 0, nativeBytes = 0;
         var hasNativeClips = false;
+        var skins = BlendAnimationSkinAdmission.Create(document, token);
+        var rotationModes = new Dictionary<int, string>();
         for (var index = 0; index < document.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
             if (clip.TransformTracks.Any(static t => t.Interpolation == SceneInterpolation.GamebryoSquad))
                 throw new NotSupportedException($"Animation {index} declares Gamebryo Squad; its nested FastNormalize curve requires certified Blender conversion before publication.");
-            var reason = Unsupported(document, clip);
+            var reason = Unsupported(document, clip, skins);
             if (reason is not null)
             {
                 if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
@@ -74,10 +79,15 @@ internal static class BlendAnimationAdmission
             {
                 token.ThrowIfCancellationRequested();
                 if (curve.State == SceneAnimationChannelState.NotDriven) continue;
-                var count = curve.State == SceneAnimationChannelState.Constant ? 1 : curve.Times.Count;
-                var cubic = curve.State == SceneAnimationChannelState.Keyed &&
-                    (curve.Interpolation == SceneInterpolation.CubicSpline || count > 1 &&
-                        curve.Interpolation is SceneInterpolation.Hermite or SceneInterpolation.Tbc);
+                if (curve.Property is "Rotation" or "EulerRotation")
+                {
+                    if (rotationModes.TryGetValue(curve.Node, out var mode) && mode != curve.Property)
+                        throw new NotSupportedException("A Blender action owner cannot mix native Euler and quaternion rotation modes across clips.");
+                    rotationModes[curve.Node] = curve.Property;
+                }
+                var (times, values, interpolation) = BlendAnimationCurves.Lower(curve, token);
+                var count = times.Count;
+                var cubic = interpolation == SceneInterpolation.CubicSpline;
                 keys += count;
                 bytes += count * (1L + curve.Width * (cubic ? 3L : 1L)) * sizeof(float);
                 var morph = curve.Property == "MorphWeights";
@@ -88,7 +98,7 @@ internal static class BlendAnimationAdmission
                     nativeBytes += (morph ? mesh!.Primitives[0].MorphTargets.Count * (long)fanout : 10) * 80;
                 if (keys > MaximumKeys || bytes + nativeBytes > MaximumBytes)
                     throw new NotSupportedException("The aggregate Blender animation payload exceeds its bounded key or byte budget.");
-                BlendAnimationNativeCurve.Validate(curve, token);
+                BlendAnimationNativeCurve.Validate(curve, times, values, interpolation, token);
                 if (curve.Property == "MorphWeights")
                 {
                     var node = document.Nodes[curve.Node];

@@ -698,7 +698,7 @@ internal static class BlendAdmission
             if (skin.BindMode == SceneSkinBindMode.JointLocalIdentity)
             {
                 rows.Add(Row(target, "bind", ModelFidelityOutcome.Exact, BlendReasonCodes.BindJointLocalIdentity,
-                    F($"Joint-local identity skin '{Clip(skin.Name)}' with {skin.JointNodeIndices.Count} joints{(skin.InverseBindMatrices.Count == 0 ? " and no inverse binds" : " and identity inverse binds")}: rest pose from the joint nodes, mt_bind = jointLocalIdentity.")));
+                    F($"Joint-local identity skin '{Clip(skin.Name)}' with {skin.JointNodeIndices.Count} joints{(skin.InverseBindMatrices.Count == 0 ? " and no inverse binds" : " and identity inverse binds")}: native animation uses identity bone rests with direct joint targets; static packages retain joint-derived rests and identity-bind helpers. mt_bind = jointLocalIdentity.")));
                 continue;
             }
             if (BlendBindProjectionAnalysis.TryCreate(document, index, options.Scale, cancellationToken) is { } projection)
@@ -805,17 +805,18 @@ internal static class BlendAdmission
     /// <param name="cancellationToken">Cancels between clips and source declarations.</param>
     private static void AddAnimationRows(ModelDocument document, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
+        var skins = BlendAnimationSkinAdmission.Create(document, cancellationToken);
         for (var index = 0; index < document.Animations.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            var unsupported = BlendAnimationAdmission.Unsupported(document, clip);
+            var unsupported = BlendAnimationAdmission.Unsupported(document, clip, skins);
             var supported = unsupported is null;
             rows.Add(Row(new SceneElementRef(SceneElementKind.Animation, index), "clip",
                 supported ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Dropped,
                 supported ? BlendReasonCodes.AnimationNativeCurves : BlendReasonCodes.LaterCut1b,
                 supported
-                    ? "Complete rigid numeric channels become editable native actions on independent grids. Seconds map to Float32 frames at 32 FPS; cubic derivatives become free Bezier handles with native Float32 rounding. This does not qualify engine, skin or renderer fidelity."
+                    ? "Complete admitted channels become editable native actions on independent grids. Seconds map to Float32 frames at 32 FPS; cubic derivatives become free Bezier handles with native Float32 rounding. Animated skins require exact rigid inverse binds or joint-local identity, unit-scale joint ancestry and normalized complete influence lanes. Engine and renderer fidelity remain separate."
                     : F($"Clip '{Clip(clip.Name)}' is not written: {unsupported}")));
             var target = new SceneElementRef(SceneElementKind.Animation, index);
             if (clip.Clock is not null) rows.Add(AnimationDeclaration(target, supported, "animation/clock"));
@@ -826,6 +827,20 @@ internal static class BlendAdmission
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var channel = clip.TransformTracks[track];
+                if (supported && channel.Property == SceneTransformProperty.Rotation &&
+                    channel.State != SceneAnimationChannelState.NotDriven)
+                {
+                    var sampled = channel.State == SceneAnimationChannelState.Keyed && channel.Interpolation == SceneInterpolation.Linear && channel.Times.Count > 1;
+                    rows.Add(Row(target, F($"animation/transform-tracks/{track}/rotation"),
+                        sampled ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
+                        BlendReasonCodes.AnimationQuaternionComponents,
+                        sampled
+                            ? "Source spherical interpolation becomes bounded component-LINEAR quaternion F-curves, normalized by Blender. Analytic subdivision and Float32/time allowances certify at most 0.1 degree under the documented arithmetic premise; source amplitudes and shortest-path hemisphere behavior are retained during interpolation."
+                            : "Held quaternion keys are normalized without changing their orientation and bound to native quaternion F-curves.",
+                        sampled ? new ModelFidelityBounds("quaternion orientation", "degrees",
+                            SceneQuaternionComponentConversion.MaximumAngularErrorDegrees,
+                            SceneQuaternionComponentConversion.MaximumAngularErrorDegrees) : null));
+                }
                 if (channel.Clock is not null)
                     rows.Add(AnimationDeclaration(target, supported, F($"animation/transform-tracks/{track}/clock")));
                 if (channel.State != SceneAnimationChannelState.Keyed)

@@ -386,8 +386,10 @@ public sealed class BlendNativeAnimationPackageTests
     /// <summary>Creates a supported translation channel on the first placement.</summary>
     private static SceneTransformTrack Translation() => new(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 2, 3]);
 
-    /// <summary>Creates an unsupported ordinary quaternion channel on a distinct transform property.</summary>
-    private static SceneTransformTrack Rotation() => new(0, SceneTransformProperty.Rotation, [0, 1], [0, 0, 0, 1, 0, 0, 1, 0]);
+    /// <summary>Creates an unsupported cubic quaternion channel on a distinct transform property.</summary>
+    private static SceneTransformTrack Rotation() => new(0, SceneTransformProperty.Rotation, [0, 1],
+        [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], SceneInterpolation.CubicSpline);
 
     /// <summary>Creates one independently owned ordinary scalar axis.</summary>
     private static SceneCurve Scalar() => new(1, [0, 1], [0, 1]);

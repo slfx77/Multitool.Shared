@@ -1,0 +1,290 @@
+// SPDX-License-Identifier: 0BSD
+using System.Numerics;
+using System.Text.Json;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+using Slfx77.Multitool.Media.Blender.Package;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Blender.Tests;
+
+/// <summary>Checks native quaternion streams and whole-clip admission without requiring a Blender installation.</summary>
+public sealed class BlendQuaternionSkinAnimationTests
+{
+    /// <summary>Step rotations retain the original XYZW key components and unequal time intervals.</summary>
+    [Fact]
+    public async Task StepQuaternionRetainsExactSourceComponents()
+    {
+        float[] values = [0, 0, 0, 1, 0, 0, -1, 0, 1, 0, 0, 0];
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [.125f, .5f, 2], values, SceneInterpolation.Step);
+        using var tree = new BlendTestTree();
+        using var package = await BlendTestPackage.WriteAsync(tree, Document([new("step", [], transformTracks: [track])]));
+        var channel = Assert.Single(package.Root.GetProperty("animations")[0].GetProperty("channels").EnumerateArray());
+        Assert.Equal("Rotation", channel.GetProperty("property").GetString());
+        Assert.Equal("Step", channel.GetProperty("interpolation").GetString());
+        Assert.Equal(4, channel.GetProperty("width").GetInt32());
+        Assert.Equal(track.Times, Read(package, channel, "times"));
+        Assert.Equal(values, Read(package, channel, "values"));
+        Assert.Equal(values, track.Values);
+    }
+
+    /// <summary>Serialized component-linear quaternions approximate the original shortest-arc spherical path throughout each segment.</summary>
+    /// <param name="negateLast">Stores the equivalent last quaternion with its opposite sign.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LinearQuaternionSamplesMatchSourceSlerp(bool negateLast)
+    {
+        var first = Quaternion.CreateFromAxisAngle(Vector3.Normalize(new(1, 2, 3)), .35f);
+        var middle = Quaternion.CreateFromAxisAngle(Vector3.Normalize(new(-2, 1, .5f)), 3.10f);
+        var last = Quaternion.CreateFromAxisAngle(Vector3.Normalize(new(1, -3, 2)), -.75f);
+        if (negateLast) last = Quaternion.Negate(last);
+        float[] sourceTimes = [0, .375f, 2];
+        float[] sourceValues = [first.X, first.Y, first.Z, first.W, middle.X, middle.Y, middle.Z, middle.W,
+            last.X, last.Y, last.Z, last.W];
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, sourceTimes, sourceValues,
+            sourcePolicy: new(11, SceneValueProvenance.Authored, "unchanged quaternion source"));
+        using var tree = new BlendTestTree();
+        using var package = await BlendTestPackage.WriteAsync(tree, Document([new("slerp", [], transformTracks: [track])]));
+        var clip = package.Root.GetProperty("animations")[0];
+        var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
+        Assert.Equal("Linear", channel.GetProperty("interpolation").GetString());
+        var times = Read(package, channel, "times");
+        var values = Read(package, channel, "values");
+        Assert.Equal(times.Length * 4, values.Length);
+        Assert.Equal(0, times[0]);
+        Assert.Equal(2, times[^1]);
+        for (var index = 1; index < times.Length; index++) Assert.True(times[index] > times[index - 1]);
+        for (var index = 0; index <= 512; index++)
+        {
+            var time = index / 256f;
+            var expected = time <= .375f ? Quaternion.Slerp(first, middle, time / .375f)
+                : Quaternion.Slerp(middle, last, (time - .375f) / 1.625f);
+            Assert.InRange(AngleDegrees(expected, SampleLinear(times, values, time)), 0, .10001);
+        }
+        var metadata = Assert.Single(clip.GetProperty("metadata").GetProperty("channels").EnumerateArray());
+        Assert.Equal("Linear", metadata.GetProperty("interpolation").GetString());
+        Assert.Equal(11, metadata.GetProperty("sourcePolicy").GetProperty("priority").GetInt32());
+        Assert.Equal("unchanged quaternion source", metadata.GetProperty("sourcePolicy").GetProperty("evidence").GetString());
+        Assert.Equal(sourceTimes, track.Times);
+        Assert.Equal(sourceValues, track.Values);
+    }
+
+    /// <summary>A constant quaternion emits one normalized held XYZW orientation while retaining its duration and unchanged source value.</summary>
+    [Fact]
+    public async Task ConstantQuaternionRetainsValueAndDuration()
+    {
+        var rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, 1.25f);
+        float[] value = [rotation.X, rotation.Y, rotation.Z, rotation.W];
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [], [],
+            state: SceneAnimationChannelState.Constant, staticValue: value);
+        using var tree = new BlendTestTree();
+        using var package = await BlendTestPackage.WriteAsync(tree, Document([new("constant", [], transformTracks: [track], durationSeconds: 3)]));
+        var clip = package.Root.GetProperty("animations")[0];
+        var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
+        Assert.Equal(3, clip.GetProperty("durationSeconds").GetSingle());
+        Assert.Equal("Step", channel.GetProperty("interpolation").GetString());
+        Assert.Equal([0f], Read(package, channel, "times"));
+        var output = Read(package, channel, "values");
+        Assert.Equal(4, output.Length);
+        Assert.InRange(AngleDegrees(rotation, new(output[0], output[1], output[2], output[3])), 0, .001);
+        Assert.Equal(value, track.StaticValue);
+        Assert.Equal("Constant", clip.GetProperty("metadata").GetProperty("channels")[0].GetProperty("state").GetString());
+        Assert.Empty(track.Values);
+    }
+
+    /// <summary>Quaternion, translation and morph channels are emitted together with their original source-domain identities.</summary>
+    [Fact]
+    public async Task MixedQuaternionClipRetainsEveryImplementedChannel()
+    {
+        var clip = new SceneAnimation("mixed", [new(0, 1, [0, 1], [.25f, .75f])],
+            transformTracks: [Translation(), Rotation(SceneInterpolation.Linear)]);
+        using var tree = new BlendTestTree();
+        using var package = await BlendTestPackage.WriteAsync(tree, Document([clip]));
+        var channels = package.Root.GetProperty("animations")[0].GetProperty("channels").EnumerateArray().ToArray();
+        Assert.Equal(3, channels.Length);
+        Assert.Equal(["Translation", "Rotation", "MorphWeights"], channels.Select(channel => channel.GetProperty("property").GetString()));
+        Assert.Equal([0, 1, 0], channels.Select(channel => channel.GetProperty("sourceTrack").GetInt32()));
+        Assert.Equal(["transform-tracks", "transform-tracks", "morph-tracks"], channels.Select(channel => channel.GetProperty("sourceDomain").GetString()));
+        Assert.All(channels, channel => Assert.Equal(0, channel.GetProperty("node").GetInt32()));
+    }
+
+    /// <summary>Unsupported quaternion cubic interpolation omits its complete legacy clip while keeping subsequent supported clip indices.</summary>
+    [Fact]
+    public async Task UnsupportedQuaternionCubicDropsWholeLegacyClip()
+    {
+        var cubic = Rotation(SceneInterpolation.CubicSpline);
+        var source = Document([new("same", [], transformTracks: [Translation(), cubic]),
+            new("same", [], transformTracks: [Rotation(SceneInterpolation.Step)])]);
+        using var tree = new BlendTestTree();
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
+        Assert.Equal(1, clip.GetProperty("sourceIndex").GetInt32());
+        Assert.DoesNotContain(package.Names, name => name.Contains("animation_0000_", StringComparison.Ordinal));
+        var plan = await BlendTestWriter.PlanAsync(tree, source);
+        Assert.All(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)),
+            row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
+        Assert.Same(cubic, source.Animations[0].TransformTracks[1]);
+    }
+
+    /// <summary>Squad remains a hard refusal even when another clip has newly supported ordinary quaternion channels.</summary>
+    [Fact]
+    public async Task SquadStillRefusesBeforeOutput()
+    {
+        var squad = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 1],
+            [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+            SceneInterpolation.GamebryoSquad, gamebryoSquadPolicy: SceneGamebryoSquadPolicy.PcFloat32);
+        var source = Document([new("supported", [], transformTracks: [Rotation(SceneInterpolation.Linear)]),
+            new("unsupported", [], transformTracks: [Translation(), squad])]);
+        using var tree = new BlendTestTree();
+        var request = new BlenderPackageRequest(source, BlendTestDocuments.Options(), new ModelFidelityReport([], TestContext.Current.CancellationToken), []);
+        var path = Path.Combine(tree.OutputDirectory, "squad.zip");
+        var error = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
+        Assert.Contains("Squad", error.Message, StringComparison.Ordinal);
+        await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageWriter.WriteAsync(request, path, cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
+    }
+
+    /// <summary>Exact skin bindings carry complete ordinary quaternion and morph clips instead of falling back to a static package.</summary>
+    /// <param name="mode">The explicitly supported source bind interpretation.</param>
+    [Theory]
+    [InlineData(SceneSkinBindMode.InverseBind)]
+    [InlineData(SceneSkinBindMode.JointLocalIdentity)]
+    public async Task ExactSkinAnimationsAreAdmitted(SceneSkinBindMode mode)
+    {
+        var source = SkinDocument(mode);
+        using var tree = new BlendTestTree();
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        var clips = package.Root.GetProperty("animations").EnumerateArray().ToArray();
+        Assert.Equal([0, 1], clips.Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
+        Assert.Equal(4, clips[0].GetProperty("channels").GetArrayLength());
+        Assert.Equal(4, clips[1].GetProperty("channels").GetArrayLength());
+        Assert.Equal(mode, source.Skins[0].BindMode);
+        var plan = await BlendTestWriter.PlanAsync(tree, source);
+        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
+    }
+
+    /// <summary>A driven scale on a joint ancestor omits that entire legacy clip while retaining a supported sibling clip.</summary>
+    [Fact]
+    public async Task AnimatedJointScaleDropsWholeClip()
+    {
+        using var tree = new BlendTestTree();
+        using var package = await BlendTestPackage.WriteAsync(tree, SkinDocument(SceneSkinBindMode.InverseBind, driveScale: true));
+        var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
+        Assert.Equal(1, clip.GetProperty("sourceIndex").GetInt32());
+        Assert.DoesNotContain(package.Names, name => name.Contains("animation_0000_", StringComparison.Ordinal));
+    }
+
+    /// <summary>Point-indexed skin geometry remains outside animated admission until destination influence welding is qualified.</summary>
+    [Fact]
+    public async Task PointIndexedSkinKeepsAllAnimationClipsDropped()
+    {
+        var source = SkinDocument(SceneSkinBindMode.InverseBind, pointIndices: true);
+        using var tree = new BlendTestTree();
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        Assert.True(!package.Root.TryGetProperty("animations", out var clips) || clips.GetArrayLength() == 0);
+        Assert.DoesNotContain(package.Names, name => name.StartsWith("streams/animation_", StringComparison.Ordinal));
+        var plan = await BlendTestWriter.PlanAsync(tree, source);
+        Assert.All(plan.Fidelity.Rows.Where(row => row.Target.Kind == SceneElementKind.Animation),
+            row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
+    }
+
+    /// <summary>Conflicting rotation modes across clips cannot silently reinterpret an object's persistent Blender rotation mode.</summary>
+    [Fact]
+    public async Task EulerAndQuaternionOnTheSameOwnerRefuseBeforeOutput()
+    {
+        var axis = new SceneCurve(1, [0, 1], [0, .5f]);
+        var source = Document([new("quaternion", [], transformTracks: [Rotation(SceneInterpolation.Linear)]),
+            new("Euler", [], eulerRotationTracks: [new(0, SceneEulerOrder.Xyz, axis, axis, axis)])]);
+        using var tree = new BlendTestTree();
+        var request = new BlenderPackageRequest(source, BlendTestDocuments.Options(), new ModelFidelityReport([], TestContext.Current.CancellationToken), []);
+        Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageWriter.WriteAsync(request,
+            Path.Combine(tree.OutputDirectory, "rotation-modes.zip"), cancellationToken: TestContext.Current.CancellationToken));
+        Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
+    }
+
+    /// <summary>Creates exact two-joint bindings, varying blended weights and duplicate skinned placements with independent morph rest values.</summary>
+    /// <param name="mode">The explicit inverse-bind or joint-local source interpretation.</param>
+    /// <param name="driveScale">Adds an unsupported scale driver to the first clip for admission regression coverage.</param>
+    /// <param name="pointIndices">Adds explicit point topology requiring separate animated influence-welding qualification.</param>
+    /// <returns>A source fixture shared with the saved-file deformation integration test.</returns>
+    internal static ModelDocument SkinDocument(SceneSkinBindMode mode, bool driveScale = false, bool pointIndices = false)
+    {
+        var rootRotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, 2.4f);
+        var childRotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -.8f);
+        var rotation = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, .625f, 2],
+            [0, 0, 0, 1, rootRotation.X, rootRotation.Y, rootRotation.Z, rootRotation.W, 0, 0, 0, -1]);
+        var translation = new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, .75f, 2],
+            [0, 1, 0, .5f, 1.5f, .25f, -.25f, .75f, -.5f]);
+        var transforms = new List<SceneTransformTrack> { rotation, translation };
+        if (driveScale) transforms.Add(new(0, SceneTransformProperty.Scale, [0, 2], [1, 1, 1, 1.5f, 1, .75f]));
+        SceneAnimation[] clips =
+        [
+            new("same", [new(2, 1, [0, 1, 2], [.2f, .7f, .3f]), new(3, 1, [0, .5f, 2], [.65f, .1f, .5f])],
+                transformTracks: transforms, durationSeconds: 2),
+            new("same", [new(2, 1, [0, 2], [.8f, .4f]), new(3, 1, [0, 2], [.15f, .9f])],
+                transformTracks: [new(0, SceneTransformProperty.Rotation, [], [], state: SceneAnimationChannelState.Constant, staticValue: [0, 0, 0, 1]),
+                    new(1, SceneTransformProperty.Rotation, [0, .5f, 2],
+                    [0, 0, 0, 1, childRotation.X, childRotation.Y, childRotation.Z, childRotation.W, 0, 0, 0, 1], SceneInterpolation.Step)], durationSeconds: 2)
+        ];
+        var primitive = new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2],
+            skinInfluences: new(2, [0, 1, 0, 1, 0, 1], [.75f, .25f, .25f, .75f, .5f, .5f]),
+            morphTargets: [new("shape", [new(.2f, 0, 0), new(.5f, 0, .2f), new(0, -.3f, .2f)])])
+        { PointIndices = pointIndices ? new(3, [0, 1, 2]) : null };
+        var skin = new SceneSkin("skin", [0, 1], mode == SceneSkinBindMode.InverseBind
+            ? [Matrix4x4.Identity, Matrix4x4.CreateTranslation(0, -1, 0)] : [], skeletonRootNodeIndex: 0) { BindMode = mode };
+        return new("fixture", "native skin animations", [new("scene", [0, 2, 3])],
+            [new("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), children: [1]),
+                new("same", new SceneTrs(Vector3.UnitY, Quaternion.Identity, Vector3.One)),
+                new("same", new SceneTrs(new(5, 6, 7), Quaternion.Identity, new(2, 3, 4)), meshIndex: 0, skinIndex: 0, morphWeights: [.2f]),
+                new("same", new SceneTrs(new(-7, -6, -5), Quaternion.Identity, new(4, 3, 2)), meshIndex: 0, skinIndex: 0, morphWeights: [.65f])],
+            [new("shared", [primitive], morphWeights: [.4f])], animations: clips, skins: [skin],
+            units: new(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
+    }
+
+    /// <summary>Creates an authored rigid TRS placement and one morph target for native quaternion tests.</summary>
+    private static ModelDocument Document(SceneAnimation[] clips)
+    {
+        var primitive = new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2],
+            morphTargets: [new("shape", [Vector3.UnitX, Vector3.Zero, Vector3.Zero])]);
+        return BlendTestDocuments.Single(primitive, animations: clips,
+            nodes: [new SceneNode("node", new SceneTrs(new(1, 2, 3), Quaternion.CreateFromAxisAngle(Vector3.UnitX, .25f), new(2, 3, 4)), meshIndex: 0)],
+            units: new(1, SceneValueProvenance.Authored), basis: BlendTestScenes.YUp);
+    }
+
+    /// <summary>Creates an ordinary translation distinct from the quaternion component.</summary>
+    private static SceneTransformTrack Translation() => new(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 2, 3]);
+
+    /// <summary>Creates unit quaternion values or valid cubic triples under the requested source interpolation.</summary>
+    private static SceneTransformTrack Rotation(SceneInterpolation interpolation) => new(0, SceneTransformProperty.Rotation, [0, 1],
+        interpolation == SceneInterpolation.CubicSpline
+            ? [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
+            : [0, 0, 0, 1, 0, 0, 1, 0], interpolation);
+
+    /// <summary>Reads a manifest-addressed Float32 channel stream independently from conversion code.</summary>
+    private static float[] Read(BlendTestPackage package, JsonElement channel, string property) =>
+        package.Floats(channel.GetProperty(property).GetProperty("path").GetString()!);
+
+    /// <summary>Evaluates the destination's normalized component-linear representation without using the quaternion lowerer.</summary>
+    private static Quaternion SampleLinear(float[] times, float[] values, float time)
+    {
+        var index = 0;
+        while (index + 1 < times.Length && times[index + 1] <= time) index++;
+        var a = new Quaternion(values[index * 4], values[index * 4 + 1], values[index * 4 + 2], values[index * 4 + 3]);
+        if (index + 1 == times.Length || time <= times[index]) return Quaternion.Normalize(a);
+        var b = new Quaternion(values[(index + 1) * 4], values[(index + 1) * 4 + 1], values[(index + 1) * 4 + 2], values[(index + 1) * 4 + 3]);
+        var u = (time - times[index]) / (times[index + 1] - times[index]);
+        return Quaternion.Normalize(a * (1 - u) + b * u);
+    }
+
+    /// <summary>Measures shortest orientation distance in degrees using double normalization to avoid Float32 acos noise.</summary>
+    private static double AngleDegrees(Quaternion a, Quaternion b)
+    {
+        var dot = (double)a.X * b.X + (double)a.Y * b.Y + (double)a.Z * b.Z + (double)a.W * b.W;
+        var aa = (double)a.X * a.X + (double)a.Y * a.Y + (double)a.Z * a.Z + (double)a.W * a.W;
+        var bb = (double)b.X * b.X + (double)b.Y * b.Y + (double)b.Z * b.Z + (double)b.W * b.W;
+        return 2 * Math.Acos(Math.Clamp(Math.Abs(dot) / Math.Sqrt(aa * bb), 0, 1)) * 180 / Math.PI;
+    }
+}

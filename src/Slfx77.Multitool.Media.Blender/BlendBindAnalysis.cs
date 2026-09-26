@@ -89,7 +89,7 @@ internal static class BlendBindAnalysis
     }
 
     /// <summary>Whether the linear part is orthonormal within tolerance with a positive determinant.</summary>
-    private static bool IsRigid(Matrix4x4 matrix)
+    internal static bool IsRigid(Matrix4x4 matrix)
     {
         var m = Affine(matrix);
         for (var row = 0; row < 3; row++)

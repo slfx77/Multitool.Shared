@@ -6,13 +6,16 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <summary>Checks native Float32 F-curve storage and shape-key range before publishing a package.</summary>
 internal static class BlendAnimationNativeCurve
 {
-    /// <summary>Checks active numeric keys and Bezier controls without relying on Blender to clamp or discard values.</summary>
-    /// <param name="source">The admitted immutable curve, including its target family.</param>
-    /// <param name="token">Cancels conversion and each key traversal.</param>
+    /// <summary>Checks already converted buffers, allowing admission to count and validate the same derived keys.</summary>
+    /// <param name="source">The original curve carrying its component width and binding family.</param>
+    /// <param name="times">The actual native key times after conversion.</param>
+    /// <param name="values">The actual native values and optional cubic derivatives.</param>
+    /// <param name="interpolation">The native interpolation policy.</param>
+    /// <param name="token">Cancels each key traversal.</param>
     /// <exception cref="NotSupportedException">Native controls collapse, overflow or exceed the shape-key hard domain.</exception>
-    internal static void Validate(BlendAnimationCurve source, CancellationToken token)
+    internal static void Validate(BlendAnimationCurve source, IReadOnlyList<float> times,
+        IReadOnlyList<float> values, SceneInterpolation interpolation, CancellationToken token)
     {
-        var (times, values, interpolation) = BlendAnimationCurves.Lower(source, token);
         var cubic = interpolation == SceneInterpolation.CubicSpline;
         var width = source.Width;
         var morph = source.Property == "MorphWeights";

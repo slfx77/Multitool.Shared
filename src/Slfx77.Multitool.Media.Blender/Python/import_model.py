@@ -4587,7 +4587,10 @@ def _animation_fcurve(container, path, index, channel, component):
     if left is not None:
         curve.keyframe_points.foreach_set("handle_left", left.ravel())
         curve.keyframe_points.foreach_set("handle_right", right.ravel())
-    curve.update()
+    # The admitted times are already strictly sorted and cubic handles are FREE.
+    # FCurve.update() deduplicates nearby keys and recalculates handles, erasing
+    # adjacent-Float32 boundary pairs and changing their neighboring cubics.
+    # Preserve the explicitly supplied coordinates for evaluation and storage.
     return curve
 
 

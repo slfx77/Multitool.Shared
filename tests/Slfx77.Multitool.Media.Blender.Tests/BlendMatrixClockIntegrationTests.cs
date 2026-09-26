@@ -70,6 +70,22 @@ public sealed class BlendMatrixClockIntegrationTests
         Assert.Equal([0, 1], persisted.Select(value => value.GetProperty("sourceIndex").GetInt32()));
         for (var clip = 0; clip < source.Animations.Count; clip++)
             BlendMatrixClockTests.AssertMetadata(source.Animations[clip], persisted[clip].GetProperty("metadata"));
+        foreach (var curve in receipt.GetProperty("curves").EnumerateArray())
+        {
+            var clip = source.Animations[curve.GetProperty("clip").GetInt32()];
+            var node = curve.GetProperty("node").GetInt32();
+            var declaration = BlendAnimationCurves.Enumerate(clip).SingleOrDefault(value => value.Node == node && value.Property == "LocalMatrix");
+            if (declaration is null) continue; // The existing pose checks verify the rest-only action.
+            var lowered = BlendAnimationCurves.Lower(declaration, token);
+            var keys = curve.GetProperty("keys").EnumerateArray().ToArray();
+            Assert.Equal(lowered.Times.Count, keys.Length);
+            for (var key = 0; key < keys.Length; key++)
+            {
+                Assert.Equal(lowered.Times[key] * 32, keys[key].GetProperty("co")[0].GetSingle());
+                var cubic = lowered.Interpolation == SceneInterpolation.CubicSpline;
+                Assert.Equal(lowered.Values[(key * (cubic ? 3 : 1) + (cubic ? 1 : 0)) * 16], keys[key].GetProperty("co")[1].GetSingle());
+            }
+        }
         var samples = receipt.GetProperty("samples").EnumerateArray().ToArray();
         Assert.Equal(ClipOrder.Length * SampleTimes.Length, samples.Length);
         var evaluator = new ScenePoseEvaluator(source, token);

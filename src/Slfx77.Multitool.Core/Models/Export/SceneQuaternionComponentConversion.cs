@@ -16,6 +16,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// rounded to float and ordinary Float32 component interpolation at the same representable input time.
 /// Key times are exact retained Float32 values; inserted keys are sampled at their actual rounded times.
 /// Any frame mapping or playback-input quantization is the destination writer's separate responsibility.
+/// Signed source seconds are accepted by this numeric helper. Document validation separately requires an
+/// explicit clock for signed ordinary source tracks; numeric conversion does not relax that structural rule.
 /// </remarks>
 public static class SceneQuaternionComponentConversion
 {
@@ -30,8 +32,35 @@ public static class SceneQuaternionComponentConversion
     private const double UnitRoundoff = 1d / 16_777_216;
     private const double NormalizationError = 1d / 524_288;
 
+    /// <summary>Returns the maximum continuous angular bound of the same admitted leaves used by Lower.</summary>
+    /// <param name="times">Immutable finite, strictly increasing Float32 seconds, including signed times; at least one key.</param>
+    /// <param name="values">Immutable key-major XYZW components, with four finite components per nonzero quaternion.</param>
+    /// <param name="interpolation">Ordinary STEP or shortest-path LINEAR quaternion interpolation.</param>
+    /// <param name="cancellationToken">Cancels validation and every bounded proof traversal step.</param>
+    /// <returns>The conservative maximum admitted-leaf angular error in degrees, bounded by 0.1 under the class's
+    /// runtime premises. STEP and singleton curves return zero. No output-sized key arrays are allocated.</returns>
+    /// <exception cref="ArgumentNullException">A required input is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Interpolation is outside STEP and LINEAR.</exception>
+    /// <exception cref="ArgumentException">Key shape, times or finite nonzero quaternion values are invalid.</exception>
+    /// <exception cref="NotSupportedException">The same source, output-key, work, runtime or Float32-time bounds as Lower cannot be met.</exception>
+    /// <exception cref="OperationCanceledException">Analysis was canceled; no partial certificate is returned.</exception>
+    public static double Analyze(IReadOnlyList<float> times, IReadOnlyList<float> values, SceneInterpolation interpolation,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Validate(times, values, interpolation, cancellationToken);
+        var output = new Output(null, null);
+        Traverse(times, values, times.Count == 1 ? SceneInterpolation.Step : interpolation, output, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (output.MaximumErrorRadians == 0) return 0;
+        var degrees = Up(Up(output.MaximumErrorRadians * 180) / Math.BitDecrement(Math.PI));
+        // Each accepted leaf independently proves the inclusive fixed limit. Intersect that existing
+        // certificate with the outward degree conversion, whose last rounding can exceed it by one ulp.
+        return Math.Min(MaximumAngularErrorDegrees, degrees);
+    }
+
     /// <summary>Creates independent component keys with a conservative analytic angular certificate.</summary>
-    /// <param name="times">Immutable finite, nonnegative, strictly increasing Float32 source seconds; at least one key.</param>
+    /// <param name="times">Immutable finite, strictly increasing Float32 source seconds, including signed times; at least one key.</param>
     /// <param name="values">Immutable key-major XYZW components, with four finite components per nonzero quaternion.</param>
     /// <param name="interpolation">Ordinary STEP or shortest-path LINEAR quaternion interpolation.</param>
     /// <param name="cancellationToken">Cancels validation, proof traversal and publication.</param>
@@ -79,8 +108,8 @@ public static class SceneQuaternionComponentConversion
         for (var key = 0; key < times.Count; key++)
         {
             token.ThrowIfCancellationRequested();
-            if (!float.IsFinite(times[key]) || times[key] < 0 || key > 0 && times[key] <= times[key - 1])
-                throw new ArgumentException("Quaternion times must be finite, nonnegative and strictly increasing.", nameof(times));
+            if (!float.IsFinite(times[key]) || key > 0 && times[key] <= times[key - 1])
+                throw new ArgumentException("Quaternion times must be finite and strictly increasing.", nameof(times));
             var value = Read(values, key);
             var norm = Length(value);
             if (!Finite(value) || !(norm > 0))
@@ -140,7 +169,7 @@ public static class SceneQuaternionComponentConversion
         var limit = Math.BitDecrement(MaximumAngularErrorDegrees * Math.BitDecrement(Math.PI) / 180);
         if (error <= limit)
         {
-            output.Add(stop, endpoint);
+            output.Add(stop, endpoint, error);
             return;
         }
         var middle = (float)(((double)start + stop) / 2);
@@ -235,10 +264,12 @@ public static class SceneQuaternionComponentConversion
     {
         /// <summary>The completed key count.</summary>
         internal int Count { get; private set; }
+        /// <summary>The maximum bound of the admitted predecessor intervals, zero for held keys.</summary>
+        internal double MaximumErrorRadians { get; private set; }
         private float _lastTime;
 
         /// <summary>Adds one complete key only after its continuous predecessor has been admitted.</summary>
-        internal void Add(float time, Quaternion value)
+        internal void Add(float time, Quaternion value, double errorRadians = 0)
         {
             if (Count >= MaximumKeys) throw KeyLimit();
             if (Count != 0 && time <= _lastTime)
@@ -253,6 +284,7 @@ public static class SceneQuaternionComponentConversion
             }
             Count++;
             _lastTime = time;
+            MaximumErrorRadians = Math.Max(MaximumErrorRadians, errorRadians);
         }
     }
 }

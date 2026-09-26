@@ -22,10 +22,10 @@ internal static class BlendAnimationAdmission
     internal static string? Unsupported(ModelDocument document, SceneAnimation clip, BlendAnimationSkinAdmission skins)
     {
         if (skins.UnsupportedReason is { } skinReason) return skinReason;
-        if (clip.Clock is not null || clip.TransformTracks.Any(static t => t.Clock is not null) ||
-            clip.EulerRotationTracks.Any(static t => t.Clock is not null) || clip.MorphTracks.Any(static t => t.Clock is not null) ||
-            clip.MorphTargetTracks.Any(static t => t.Clock is not null) ||
-            clip.MatrixTracks.Any(static t => t.Clock is not null)) return "Controller clocks require Blender retiming.";
+        if (clip.MatrixTracks.Any(static t => t.Clock is not null) || clip.Clock is not null && clip.MatrixTracks.Count != 0)
+            return "Matrix controller clocks require piecewise native retiming.";
+        if (BlendAnimationClockCurves.HasClock(clip) && clip.DurationSeconds is null)
+            return "Controller clocks require an explicit destination playback duration.";
         if (clip.PropertyTracks.Count != 0) return "Material and visibility channels require native Blender property bindings.";
         var driven = false;
         foreach (var curve in BlendAnimationCurves.Enumerate(clip))
@@ -141,9 +141,10 @@ internal static class BlendAnimationAdmission
 
     /// <summary>Retains authored duration and ordinary key endpoints; explicit playback bounds matrix source knots.</summary>
     /// <param name="clip">The complete supported clip.</param>
-    /// <returns>The largest authored duration or keyed endpoint in seconds.</returns>
+    /// <returns>The explicit clock window, or the largest ordinary authored duration and keyed endpoint in seconds.</returns>
     internal static float Duration(SceneAnimation clip)
     {
+        if (BlendAnimationClockCurves.HasClock(clip)) return clip.DurationSeconds ?? 0;
         var result = clip.DurationSeconds ?? 0;
         foreach (var track in clip.TransformTracks)
         {

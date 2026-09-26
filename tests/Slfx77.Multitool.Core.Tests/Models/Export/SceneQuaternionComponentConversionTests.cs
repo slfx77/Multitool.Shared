@@ -135,7 +135,7 @@ public sealed class SceneQuaternionComponentConversionTests
             SceneInterpolation.Step, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => SceneQuaternionComponentConversion.Lower([0], [0, float.NaN, 0, 1],
             SceneInterpolation.Step, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => SceneQuaternionComponentConversion.Lower([-1], [0, 0, 0, 1],
+        Assert.Throws<ArgumentException>(() => SceneQuaternionComponentConversion.Lower([float.NaN], [0, 0, 0, 1],
             SceneInterpolation.Step, TestContext.Current.CancellationToken));
         Assert.Throws<ArgumentException>(() => SceneQuaternionComponentConversion.Lower([1, 1], [0, 0, 0, 1, 0, 0, 0, 1],
             SceneInterpolation.Linear, TestContext.Current.CancellationToken));

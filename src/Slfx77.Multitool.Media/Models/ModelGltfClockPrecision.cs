@@ -13,30 +13,21 @@ internal sealed class ModelGltfClockPrecision
     /// <summary>Captures the explicit error domain without changing any source units or values.</summary>
     private ModelGltfClockPrecision(double maximum, string domain, string unit, double factor,
         bool normalized, bool requireExact, double priorError = 0)
-    {
-        Maximum = maximum;
-        Domain = domain;
-        Unit = unit;
-        Factor = factor;
-        Normalized = normalized;
-        RequireExact = requireExact;
-        PriorError = priorError;
-    }
+        => Core = new SceneClockPrecision(maximum, domain, unit, factor, normalized, requireExact, priorError);
+
+    /// <summary>The destination-neutral descriptor used by the shared clock conversion kernel.</summary>
+    internal SceneClockPrecision Core { get; }
 
     /// <summary>The channel's normal maximum error in its declared domain.</summary>
-    internal double Maximum { get; }
+    internal double Maximum => Core.Maximum;
     /// <summary>The bounded quantity, including certified prior conversion and excluding output key placement.</summary>
-    internal string Domain { get; }
+    internal string Domain => Core.Domain;
     /// <summary>The invariant unit of the value error.</summary>
-    internal string Unit { get; }
-    /// <summary>The positive output-unit factor applied to local translation component error.</summary>
-    private double Factor { get; }
-    /// <summary>Whether component error is normalized by reached analytic-control magnitude.</summary>
-    private bool Normalized { get; }
+    internal string Unit => Core.Unit;
     /// <summary>Whether prior conversion has reserved the allowance and clocks must introduce no additional value error.</summary>
-    internal bool RequireExact { get; }
+    internal bool RequireExact => Core.RequireExact;
     /// <summary>The prior source-curve conversion's bound in the same domain and unit.</summary>
-    internal double PriorError { get; }
+    internal double PriorError => Core.PriorError;
 
     /// <summary>Uses the established transform precision and source-unit conversion factor.</summary>
     /// <param name="source">The original channel, retaining any earlier source-curve conversion.</param>
@@ -181,19 +172,11 @@ internal sealed class ModelGltfClockPrecision
     /// <param name="rotation">Whether angular error rather than component error applies.</param>
     /// <returns>A conservative channel-value error; infinity cannot authorize an affine approximation.</returns>
     internal double Error((double AbsoluteComponentError, double ControlMagnitude, double AngularErrorDegrees) bound,
-        bool rotation)
-    {
-        var value = rotation ? bound.AngularErrorDegrees : bound.AbsoluteComponentError;
-        if (!(value > 0)) return value;
-        if (rotation) return value;
-        return Normalized ? Math.BitIncrement(value / bound.ControlMagnitude) : Math.BitIncrement(value * Factor);
-    }
+        bool rotation) => Core.Error(bound, rotation);
 
     /// <summary>Tests the aggregate bound without reusing the earlier conversion's portion of the allowance.</summary>
-    internal bool Admits(double clockError) => double.IsFinite(clockError) && clockError >= 0 &&
-        (!RequireExact || clockError <= 0) && Combined(clockError) <= Maximum;
+    internal bool Admits(double clockError) => Core.Admits(clockError);
 
     /// <summary>Adds bounds in the same domain, preserving exact zero and rounding nonzero sums outward.</summary>
-    internal double Combined(double clockError) => clockError <= 0 ? PriorError : PriorError <= 0
-        ? clockError : Math.BitIncrement(PriorError + clockError);
+    internal double Combined(double clockError) => Core.Combined(clockError);
 }

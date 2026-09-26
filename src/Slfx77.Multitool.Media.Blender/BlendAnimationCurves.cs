@@ -17,6 +17,17 @@ internal static class BlendAnimationCurves
         Lower(BlendAnimationCurve curve, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        var source = LowerSource(curve, token);
+        if (!BlendAnimationClockCurves.HasClock(curve) || curve.State != SceneAnimationChannelState.Keyed) return source;
+        var retimed = BlendAnimationClockCurves.Lower(curve, source.Times, source.Values, source.Interpolation, token);
+        return (retimed.Times, retimed.Values, retimed.Interpolation, null);
+    }
+
+    /// <summary>Converts interpolation in the original signed source-time domain before any clock retiming.</summary>
+    internal static (IReadOnlyList<float> Times, IReadOnlyList<float> Values, SceneInterpolation Interpolation,
+        IReadOnlyList<SceneInterpolation>? SegmentInterpolations) LowerSource(BlendAnimationCurve curve, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
         if (curve.Spline is not null) return LowerSpline(curve, token);
         if (curve.MatrixTrack is { } matrix)
         {
@@ -48,40 +59,43 @@ internal static class BlendAnimationCurves
     /// <returns>Borrowed curve views, including undriven declarations for metadata.</returns>
     internal static IEnumerable<BlendAnimationCurve> Enumerate(SceneAnimation clip)
     {
+        var duration = BlendAnimationAdmission.Duration(clip);
         for (var i = 0; i < clip.TransformTracks.Count; i++)
         {
             var track = clip.TransformTracks[i];
             yield return new("transform-tracks", i, track.NodeIndex, track.Property.ToString(), 0,
                 track.Property == SceneTransformProperty.Rotation ? 4 : 3, track.Times, track.Values,
                 track.Interpolation, track.State, track.StaticValue, track.TbcParameters, track.TbcEndpoints, track.SourcePolicy,
-                Spline: track.Spline, TransformTrack: track);
+                Spline: track.Spline, TransformTrack: track, PlaybackDurationSeconds: duration,
+                ClipClock: clip.Clock, TrackClock: track.Clock);
         }
         for (var i = 0; i < clip.EulerRotationTracks.Count; i++)
         {
             var track = clip.EulerRotationTracks[i];
-            yield return Scalar("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 0, track.X, track.SourcePolicy);
-            yield return Scalar("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 1, track.Y, track.SourcePolicy);
-            yield return Scalar("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 2, track.Z, track.SourcePolicy);
+            yield return Scalar("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 0, track.X, track.SourcePolicy, clip, duration, track.Clock);
+            yield return Scalar("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 1, track.Y, track.SourcePolicy, clip, duration, track.Clock);
+            yield return Scalar("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 2, track.Z, track.SourcePolicy, clip, duration, track.Clock);
         }
         for (var i = 0; i < clip.MorphTracks.Count; i++)
         {
             var track = clip.MorphTracks[i];
             yield return new("morph-tracks", i, track.NodeIndex, "MorphWeights", 0, track.TargetCount,
                 track.Times, track.Weights, track.Interpolation, SceneAnimationChannelState.Keyed, null,
-                track.TbcParameters, track.TbcEndpoints, track.SourcePolicy);
+                track.TbcParameters, track.TbcEndpoints, track.SourcePolicy,
+                PlaybackDurationSeconds: duration, ClipClock: clip.Clock, TrackClock: track.Clock);
         }
         for (var i = 0; i < clip.MorphTargetTracks.Count; i++)
         {
             var track = clip.MorphTargetTracks[i];
             yield return Scalar("morph-target-tracks", i, track.NodeIndex, "MorphWeights", track.TargetIndex,
-                track.Weight, track.SourcePolicy);
+                track.Weight, track.SourcePolicy, clip, duration, track.Clock);
         }
         for (var i = 0; i < clip.MatrixTracks.Count; i++)
         {
             var track = clip.MatrixTracks[i];
             yield return new("matrix-tracks", i, track.NodeIndex, "LocalMatrix", 0, 16,
                 track.Times, [], SceneInterpolation.Linear, SceneAnimationChannelState.Keyed, null,
-                null, null, track.SourcePolicy, track, BlendAnimationAdmission.Duration(clip));
+                null, null, track.SourcePolicy, track, duration, ClipClock: clip.Clock, TrackClock: track.Clock);
         }
         for (var i = 0; i < clip.TransformBases.Count; i++)
         {
@@ -99,10 +113,11 @@ internal static class BlendAnimationCurves
 
     /// <summary>Retains a scalar axis or morph curve without packing it onto another channel's grid.</summary>
     private static BlendAnimationCurve Scalar(string domain, int index, int node, string property, int component,
-        SceneCurve curve, SceneAnimationTrackSourcePolicy? policy) =>
+        SceneCurve curve, SceneAnimationTrackSourcePolicy? policy, SceneAnimation clip, float duration, SceneAnimationClock? clock) =>
         new(domain, index, node, property, component, curve.ComponentCount, curve.Times, curve.Values,
             curve.Interpolation, curve.State, curve.StaticValue, curve.TbcParameters, curve.TbcEndpoints, policy,
-            Spline: curve.Spline);
+            Spline: curve.Spline, PlaybackDurationSeconds: duration,
+            ClipClock: clip.Clock, TrackClock: clock);
 
     /// <summary>Uses the common analytic spline converter, preserving raw quaternion controls before destination normalization.</summary>
     private static (IReadOnlyList<float> Times, IReadOnlyList<float> Values, SceneInterpolation Interpolation,

@@ -21,12 +21,12 @@ namespace Slfx77.Multitool.Media.Models;
 internal static class ModelGltfClockLowering
 {
     /// <summary>The accepted displacement of an emitted key time from its exact mapped instant, in ulp of the emitted time.</summary>
-    internal const double MaximumKeyTimeErrorUlp = 2;
+    internal const double MaximumKeyTimeErrorUlp = SceneClockConversion.MaximumKeyTimeErrorUlp;
     /// <summary>Bounds scalar morph clock pieces and keys before allocation, reserving bounded scratch for later packing.</summary>
     internal const int MaximumScalarMorphKeys = 65_536;
     private const int MaximumRepetitions = 64;
     private const double CommensurateTolerance = 1e-6;
-    private const double UnitTolerance = 1e-6;
+    private const double UnitTolerance = SceneClockConversion.UnitTolerance;
 
     /// <summary>Finds clip, transform, Euler, morph or property clocks; matrix-track clocks are not lowered here.</summary>
     /// <param name="clip">The source clip.</param>
@@ -476,43 +476,11 @@ internal static class ModelGltfClockLowering
         RetimeKeysWithPrecision(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
         SceneInterpolation interpolation, bool rotation, SceneAnimationClock? clipClock, SceneAnimationClock? trackClock,
         (double Seconds, bool Repeats, bool Commensurate) window, ModelGltfClockPrecision precision, CancellationToken token,
-        int maximumKeys = ModelGltfSplineBudget.MaximumKeys)
-    {
-        if (maximumKeys is < 1 or > ModelGltfSplineBudget.MaximumKeys)
-            throw new ArgumentOutOfRangeException(nameof(maximumKeys));
-        if (!precision.Admits(0))
-            throw new NotSupportedException("The preceding source-curve conversion exceeds the channel-value allowance before clock lowering.");
-        var curve = new ModelGltfLoweredCurve(times, values, width, interpolation, rotation);
-        var bounds = new ModelGltfClockCurveBounds(times, values, width, interpolation, rotation, token);
-        double valueError = 0;
-        var pieces = interpolation == SceneInterpolation.Step
-            ? ModelGltfClockMap.EnumerateStep(clipClock, trackClock, window.Seconds, curve, maximumKeys, token)
-            : ModelGltfClockMap.Enumerate(clipClock, trackClock, window.Seconds, maximumKeys, token,
-                (minimum, maximum, perturbation) =>
-                {
-                    var error = precision.Error(bounds.Error(minimum, maximum, perturbation, token), rotation);
-                    if (!precision.Admits(error)) return false;
-                    valueError = Math.Max(valueError, error);
-                    return true;
-                });
-        // A held piece contributes its two end keys; any other piece may also carry every authored key.
-        // The final exact composed-clock value can add one more key when the window ends at a wrap.
-        long needed = pieces.Count == 0 ? 0 : 1;
-        foreach (var piece in pieces)
-#pragma warning disable S1244 // A hold piece is constructed with an exact zero slope.
-            needed += piece.Slope == 0 ? 2 : curve.Count + 2;
-#pragma warning restore S1244
-        if (needed > maximumKeys)
-            throw new NotSupportedException(ModelGltfClockMap.BudgetMessage);
-        var outputEnd = (float)window.Seconds;
-        var clipEnd = clipClock?.Map(outputEnd) ?? outputEnd;
-        var sourceEnd = trackClock?.Map(clipEnd) ?? clipEnd;
-        var result = Emit(curve, pieces, window.Repeats, rotation, sourceEnd, token);
-        if (!double.IsFinite(result.ErrorUlp) || result.ErrorUlp > MaximumKeyTimeErrorUlp)
-            throw new NotSupportedException("The output clock keys exceed the independent two-ULP time-placement bound.");
-        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, valueError);
-    }
-
+        int maximumKeys = ModelGltfSplineBudget.MaximumKeys) =>
+        // GLB retains its existing document key cap and channel-specific numeric reservations. The shared
+        // native destination's default byte cap must not narrow previously admitted GLB transform curves.
+        SceneClockConversion.RetimeKeys(times, values, width, interpolation, rotation, rotation, rotation,
+            clipClock, trackClock, window, precision.Core, token, maximumKeys, maximumNumericBytes: long.MaxValue);
     /// <summary>Plans one retimed channel, charging its extra keys and folding its result into the clip totals.</summary>
     /// <remarks>A positive numericBytesPerKey reserves the complete expanded payload in addition to the caller's
     /// existing source-curve reservation; zero preserves the established accounting of other channel families.</remarks>
@@ -555,101 +523,6 @@ internal static class ModelGltfClockLowering
         valueRow = ValueRow(target, valueFeature, precision, result.ValueError);
         if (trackClock is null) return null;
         return identity ? IdentityRow(target, feature) : RetimedRow(target, feature, window.Seconds, result.ErrorUlp);
-    }
-
-    /// <summary>Emits output keys for every piece, joining pieces and applying the wrap and collision rules.</summary>
-    /// <remarks>Each piece contributes a key at its start, its authored keys strictly inside its source range, and,
-    /// for LINEAR and CUBICSPLINE, a key at its end. STEP pieces need no end key because the next piece's start key
-    /// takes over at that instant. Values are one-sided in the direction time runs, so a STEP span played backwards
-    /// holds the key before each authored key, and CUBICSPLINE tangents are the slope times the source derivative.</remarks>
-    private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation) Emit(ModelGltfLoweredCurve curve,
-        List<ModelGltfClockPiece> pieces, bool repeats, bool rotation, float sourceEnd, CancellationToken token)
-    {
-        var width = curve.Width;
-        var step = curve.Interpolation == SceneInterpolation.Step;
-        var cubic = curve.Interpolation == SceneInterpolation.CubicSpline;
-        var keys = new ModelGltfClockKeyList(width, cubic);
-        foreach (var piece in pieces)
-        {
-            token.ThrowIfCancellationRequested();
-#pragma warning disable S1244 // A hold piece is constructed with an exact zero slope; a tolerance would treat slow playback as a hold.
-            var hold = piece.Slope == 0;
-#pragma warning restore S1244
-            if (hold || !(piece.OutputStop > piece.OutputStart))
-            {
-                var held = Value(curve, piece.SourceStart, false);
-                keys.Push(piece.OutputStart, held, null, null, true);
-                if (!step && piece.OutputStop > piece.OutputStart) keys.Push(piece.OutputStop, (double[])held.Clone(), null, null, true);
-                continue;
-            }
-            var slope = piece.Slope;
-            var rising = slope > 0;
-            keys.Push(piece.OutputStart, Value(curve, piece.SourceStart, !rising), null,
-                cubic ? Scaled(curve, piece.SourceStart, !rising, slope) : null, true);
-            var low = Math.Min(piece.SourceStart, piece.SourceStop);
-            var high = Math.Max(piece.SourceStart, piece.SourceStop);
-            var first = curve.UpperBound(low);
-            var last = first;
-            while (last < curve.Count && curve.Time(last) < high) last++;
-            for (var ordinal = 0; ordinal < last - first; ordinal++)
-            {
-                if ((ordinal & 1023) == 0) token.ThrowIfCancellationRequested();
-                var key = rising ? first + ordinal : last - 1 - ordinal;
-                var value = new double[width];
-                if (step && !rising) curve.Value(curve.Time(key), true, value);
-                else curve.KeyValue(key, value);
-                double[]? incoming = null, outgoing = null;
-                if (cubic)
-                {
-                    incoming = new double[width];
-                    outgoing = new double[width];
-                    curve.KeyTangent(key, !rising, incoming);
-                    curve.KeyTangent(key, rising, outgoing);
-                    for (var component = 0; component < width; component++)
-                    {
-                        incoming[component] *= slope;
-                        outgoing[component] *= slope;
-                    }
-                }
-                keys.Push(piece.OutputStart + (curve.Time(key) - piece.SourceStart) / slope, value, incoming, outgoing, false);
-            }
-            if (!step)
-                keys.Push(piece.OutputStop, Value(curve, piece.SourceStop, rising),
-                    cubic ? Scaled(curve, piece.SourceStop, rising, slope) : null, null, true);
-        }
-        if (pieces.Count != 0)
-        {
-            // A piece ends at a one-sided limit. An inner loop can wrap exactly when an outer clamp starts
-            // holding, so the final value must come from the actual composed clocks at emitted output time.
-            // Push preserves the preceding limit within the existing key-time bound when values differ.
-            var final = pieces[^1];
-            keys.Push(final.OutputStop, Value(curve, sourceEnd, false), null, null, true);
-        }
-        if (!repeats) keys.TrimHolds(token);
-        var arrays = keys.ToArrays(rotation, UnitTolerance, token);
-        if (!cubic || arrays.Times.Length != 1) return (arrays.Times, arrays.Values, arrays.ErrorUlp, curve.Interpolation);
-        // One key is a hold. glTF and document validation both need two keys for CUBICSPLINE, and a hold has no
-        // tangents to keep, so the value is written as a STEP key.
-        var single = new float[width];
-        Array.Copy(arrays.Values, width, single, 0, width);
-        return (arrays.Times, single, arrays.ErrorUlp, SceneInterpolation.Step);
-    }
-
-    /// <summary>Evaluates a one-sided value into a new buffer.</summary>
-    private static double[] Value(ModelGltfLoweredCurve curve, double seconds, bool fromBelow)
-    {
-        var value = new double[curve.Width];
-        curve.Value(seconds, fromBelow, value);
-        return value;
-    }
-
-    /// <summary>Evaluates a one-sided derivative scaled by the clock rate into a new buffer.</summary>
-    private static double[] Scaled(ModelGltfLoweredCurve curve, double seconds, bool fromBelow, double slope)
-    {
-        var derivative = new double[curve.Width];
-        curve.Derivative(seconds, fromBelow, derivative);
-        for (var component = 0; component < derivative.Length; component++) derivative[component] *= slope;
-        return derivative;
     }
 
     /// <summary>Compares retimed keys with the lowered keys bit for bit.</summary>

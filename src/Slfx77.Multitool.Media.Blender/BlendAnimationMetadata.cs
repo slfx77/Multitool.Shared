@@ -24,6 +24,7 @@ internal static class BlendAnimationMetadata
         Text(writer, "sourceName", clip.Name);
         writer.WriteNumber("nativeFramesPerSecond", BlendAnimationAdmission.FramesPerSecond);
         if (clip.DurationSeconds is { } duration) writer.WriteNumber("authoredDurationSeconds", duration);
+        Clock(writer, clip.Clock);
         if (clip.Timing is { } timing)
         {
             writer.WriteStartObject("timing");
@@ -72,6 +73,7 @@ internal static class BlendAnimationMetadata
             writer.WriteNumber("width", curve.Width);
             Text(writer, "state", curve.State.ToString());
             Text(writer, "interpolation", curve.MatrixTrack?.Interpolation.ToString() ?? curve.Interpolation.ToString());
+            Clock(writer, curve.TrackClock);
             if (curve.MatrixTrack is { } matrix)
             {
                 Vector(writer, "sourceTimes", matrix.Times, token);
@@ -128,6 +130,19 @@ internal static class BlendAnimationMetadata
         RequireBudget(writer);
         writer.Flush();
         return Encoding.UTF8.GetString(stream.GetBuffer(), 0, checked((int)stream.Length));
+    }
+
+    /// <summary>Retains a source clock independently of baked destination keys and playback duration.</summary>
+    private static void Clock(Utf8JsonWriter writer, SceneAnimationClock? clock)
+    {
+        if (clock is null) return;
+        writer.WriteStartObject("clock");
+        writer.WriteNumber("frequency", clock.Frequency);
+        writer.WriteNumber("phaseSeconds", clock.PhaseSeconds);
+        writer.WriteNumber("startSeconds", clock.StartSeconds);
+        writer.WriteNumber("stopSeconds", clock.StopSeconds);
+        Text(writer, "cycle", clock.Cycle.ToString());
+        writer.WriteEndObject();
     }
 
     /// <summary>Writes bounded exact Unicode text, refusing replacement of unmatched UTF-16 surrogates.</summary>

@@ -885,6 +885,8 @@ internal static class BlendAdmission
             if (supported)
                 foreach (var curve in BlendAnimationCurves.Enumerate(clip))
                 {
+                    if (curve.State == SceneAnimationChannelState.Keyed && BlendAnimationClockCurves.HasClock(curve))
+                        AddClockRows(rows, target, curve, cancellationToken);
                     if (curve.Spline is not null) rows.Add(SplineRow(target, curve, cancellationToken));
                     else if (BlendAnimationQuaternionCurves.IsPolynomial(curve))
                         rows.Add(QuaternionPolynomialRow(target, curve, cancellationToken));
@@ -894,6 +896,23 @@ internal static class BlendAdmission
         }
     }
 
+    /// <summary>Reports retiming and prior conversion together while retaining independent output-key placement evidence.</summary>
+    private static void AddClockRows(List<ModelFidelityRow> rows, SceneElementRef target, BlendAnimationCurve curve, CancellationToken token)
+    {
+        var source = BlendAnimationCurves.LowerSource(curve, token);
+        var output = BlendAnimationClockCurves.Lower(curve, source.Times, source.Values, source.Interpolation, token);
+        var combined = output.Precision.Combined(output.ValueError);
+        var feature = F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/{curve.ComponentOffset}/clock-retiming");
+        rows.Add(Row(target, feature, combined > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
+            BlendReasonCodes.AnimationClockCurves,
+            "Composed source clocks drive native component curves over the explicit playback duration, including intermediate Float32 mapping, negative rates and exact STEP boundaries. The bound includes prior source conversion and clock arithmetic; native key/handle rounding, evaluation, playback quantization and world-space amplification require separate qualification. Raw quaternion knots are not normalized or treated as spherical keys.",
+            new ModelFidelityBounds(output.Precision.Domain, output.Precision.Unit, output.Precision.Maximum, combined)));
+        rows.Add(Row(target, feature + "/key-placement", output.KeyErrorUlp > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
+            BlendReasonCodes.AnimationClockCurves,
+            "Clock-generated keys retain the shared independent Float32 time-placement bound. Adjacent-float discontinuity bridges are defined on representable source playback times, not arbitrary real subframes.",
+            new ModelFidelityBounds("output key placement", "Float32 ULP", SceneClockConversion.MaximumKeyTimeErrorUlp, output.KeyErrorUlp)));
+    }
+
     /// <summary>Reports the source sampler and derived coefficient allowance separately from native runtime arithmetic.</summary>
     /// <param name="target">The original animation identity.</param>
     /// <param name="curve">The admitted source-signed Gamebryo counter-warp curve.</param>
@@ -901,7 +920,7 @@ internal static class BlendAdmission
     /// <returns>An angular approximation row retaining the precise interpolation identity.</returns>
     private static ModelFidelityRow GamebryoRow(SceneElementRef target, BlendAnimationCurve curve, CancellationToken token)
     {
-        var analysis = SceneGamebryoComponentConversion.Analyze(curve.TransformTrack!, token);
+        var analysis = SceneGamebryoComponentConversion.Analyze(BlendAnimationGamebryoCurves.SourceTrack(curve), token);
         return Row(target, F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/rotation"),
             ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationGamebryoQuaternion,
             "Source-signed Gamebryo counter-warp becomes native raw component curves. The continuous angular bound includes the measured source Float32 sampler, final source normalization and stored derivative conversion. It excludes native Bezier handle/runtime arithmetic, playback quantization and world-space amplification. Original keys, signs and interpolation remain source data and metadata; this does not implement Squad or engine matrix-amplitude behavior.",

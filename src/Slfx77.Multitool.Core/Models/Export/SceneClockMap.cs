@@ -1,0 +1,494 @@
+// SPDX-License-Identifier: 0BSD
+using Slfx77.Multitool.Core.Models;
+
+namespace Slfx77.Multitool.Core.Models.Export;
+
+#pragma warning disable S1244 // Boundaries are compared exactly because each is produced by the same closed-form expression on both sides; a tolerance would merge distinct pieces or miss a zero-length interval.
+
+/// <summary>Enumerates the exact affine pieces of <see cref="SceneAnimationClock.Map"/> and of its clip-then-track composition.</summary>
+/// <remarks>Each clock maps its input piecewise affinely: slope +f inside a Clamp interval and zero outside it; slope +f
+/// between Loop wraps, where the position jumps back to the start; slope +f and -f alternating at Reverse turnarounds.
+/// Breakpoints are solved in closed form from frequency, phase, start and stop, so a long window is not stepped
+/// through and positions reached at a boundary carry the clock's exact start or stop. The enumeration mirrors
+/// <see cref="SceneAnimationClock.Map"/>, including its start-anchored Reverse and its positive-modulo Loop; the tests
+/// compare the two directly. The evaluator rounds the clip clock's output to Float32 before the track clock maps it.
+/// Large visible rounding is represented by exact held runs; ordinary affine spans require the caller's independent
+/// curve-sensitive error certificate. A clock's unused range does not set the arithmetic tolerance. Actual pre-modulo
+/// cycle cells split discontinuities before bisection, including the initial held prefix of a descending Loop.</remarks>
+public static class SceneClockMap
+{
+    /// <summary>The refusal reason when a window needs more pieces or keys than the derived-key budget allows.</summary>
+    public const string BudgetMessage = "The clock window needs more output keys than the derived-key budget allows.";
+
+    /// <summary>The refusal reason when the held steps that reproduce a rounded clip-clock output exceed the budget.</summary>
+    public const string RoundingBudgetMessage = "Reproducing the rounded source clock within the declared channel bound needs more held steps or subdivision work than the derived-key budget allows.";
+
+    /// <summary>The reached-timeline heuristic that selects exact held runs before curve-sensitive certification.</summary>
+    /// <remarks>This is not an admission bound. Spans below this trigger still require the independent channel-error
+    /// certificate passed to <see cref="Enumerate"/>. Neither this trigger nor that value bound replaces the separate
+    /// emitted-key displacement bound.</remarks>
+    public const double MaximumIntermediateErrorUlp = 2;
+
+    /// <summary>Whether the clock repeats its interval for ever: a nondegenerate Loop or Reverse with nonzero frequency.</summary>
+    /// <param name="clock">The source clock.</param>
+    /// <returns>True for a repeating cycle; Clamp, zero-length intervals and zero frequency hold instead.</returns>
+    public static bool Repeats(SceneAnimationClock clock) =>
+        clock.Cycle != SceneAnimationCycle.Clamp && clock.StopSeconds > clock.StartSeconds && clock.Frequency != 0;
+
+    /// <summary>The output time after which a clock started at input zero either holds or repeats.</summary>
+    /// <param name="clock">The source clock.</param>
+    /// <returns>For Clamp, when the input reaches the far endpoint (zero if it starts there); for Loop, one interval;
+    /// for Reverse, one interval out and back; zero for a zero-length interval or zero frequency.</returns>
+    public static double Extent(SceneAnimationClock clock)
+    {
+        double frequency = clock.Frequency, phase = clock.PhaseSeconds, start = clock.StartSeconds, stop = clock.StopSeconds;
+        var length = stop - start;
+        if (length == 0 || frequency == 0) return 0;
+        if (clock.Cycle == SceneAnimationCycle.Clamp)
+            return Math.Max(0, ((frequency > 0 ? stop : start) - phase) / frequency);
+        return (clock.Cycle == SceneAnimationCycle.Loop ? length : 2 * length) / Math.Abs(frequency);
+    }
+
+    /// <summary>Enumerates the source time of one track over the output window, applying the clip clock first.</summary>
+    /// <param name="clip">The optional clip clock; null is the identity.</param>
+    /// <param name="track">The optional track clock applied to the clip clock's output; null is the identity.</param>
+    /// <param name="window">The finite nonnegative output window in seconds.</param>
+    /// <param name="maximumPieces">The refusal limit on the number of pieces.</param>
+    /// <param name="token">Cancels long enumerations.</param>
+    /// <param name="admitTimeError">For each continuous affine candidate, certifies the complete channel error over
+    /// its reached source interval and the stated source-time perturbation. Null preserves the analytic map-only
+    /// inspection API and provides no channel-value certificate.</param>
+    /// <returns>Contiguous pieces covering [0, window] in increasing output time.</returns>
+    /// <exception cref="NotSupportedException">The window would need more than <paramref name="maximumPieces"/> pieces,
+    /// held steps for a rounded clip-clock output included.</exception>
+    public static List<SceneClockPiece> Enumerate(SceneAnimationClock? clip, SceneAnimationClock? track, double window,
+        int maximumPieces, CancellationToken token, Func<double, double, double, bool>? admitTimeError = null)
+    {
+        if (!double.IsFinite(window) || window < 0) throw new NotSupportedException("The clock output window is not a finite nonnegative time.");
+        var outer = new List<SceneClockPiece>();
+        if (clip is null) outer.Add(new(0, window, 0, window, 1));
+        else Append(clip, 0, window, 0, 1, outer, maximumPieces, token);
+        if (track is null && admitTimeError is null) return outer;
+        var result = new List<SceneClockPiece>();
+        long visits = 0;
+        foreach (var piece in outer)
+        {
+            token.ThrowIfCancellationRequested();
+            var visibleRounding = clip is not null && track is not null && RoundingIsVisible(track, piece);
+            if (admitTimeError is null && visibleRounding)
+                AppendSteps(clip, track, piece, result, maximumPieces, token);
+            else if (admitTimeError is null)
+                Append(track!, piece.OutputStart, piece.OutputStop, piece.SourceStart, piece.Slope, result, maximumPieces, token);
+            else
+            {
+                var composed = new List<SceneClockPiece>();
+                if (track is null) composed.Add(piece);
+                else
+                {
+                    try { Append(track, piece.OutputStart, piece.OutputStop, piece.SourceStart, piece.Slope, composed, maximumPieces, token); }
+                    catch (NotSupportedException exception) when (visibleRounding && exception.Message == BudgetMessage)
+                    { throw new NotSupportedException(RoundingBudgetMessage, exception); }
+                }
+                foreach (var inner in composed)
+                    AppendCertified(clip, track, piece, inner, admitTimeError, result, maximumPieces, 0, ref visits, token);
+            }
+        }
+        return result;
+    }
+
+    /// <summary>Enumerates exact STEP-value runs without enumerating every rounded intermediate clock value.</summary>
+    /// <remarks>Within one pair of cycle cells, source time and the selected authored key index are monotone.
+    /// Bisection finds the first representable instant selecting a different key, including backwards playback and
+    /// rounded transitions. Only actual key changes consume output pieces; a long hold costs constant work.</remarks>
+    public static List<SceneClockPiece> EnumerateStep(SceneAnimationClock? clip, SceneAnimationClock? track,
+        double window, SceneLoweredCurve curve, int maximumPieces, CancellationToken token)
+    {
+        if (!double.IsFinite(window) || window < 0 || window > float.MaxValue)
+            throw new NotSupportedException("The clock output window is not a finite nonnegative Float32 time.");
+        var result = new List<SceneClockPiece>();
+        var last = SceneClockSampling.Last(window);
+        if (last < 0)
+        {
+            var held = SceneClockSampling.Map(clip, track, 0);
+            Add(result, new(0, window, held, held, 0), maximumPieces);
+            return result;
+        }
+        double start = 0;
+        foreach (var range in SceneClockSampling.MonotoneRanges(clip, track, 0, last, maximumPieces, token))
+        {
+            var instant = range.First;
+            int Key(float seconds) => Math.Max(0, curve.UpperBound(SceneClockSampling.Map(clip, track, seconds)) - 1);
+            while (true)
+            {
+                token.ThrowIfCancellationRequested();
+                var next = SceneClockSampling.NextChange(instant, range.Last, Key, token);
+                var end = next is { } change ? change : range.Last < last ? MathF.BitIncrement(range.Last) : window;
+                var held = (double)SceneClockSampling.Map(clip, track, instant);
+                Add(result, new(start, end, held, held, 0), maximumPieces);
+                start = end;
+                if (next is not { } following) break;
+                instant = following;
+            }
+        }
+        return result;
+    }
+
+    /// <summary>Retains an affine span only with a channel-sensitive bound; otherwise subdivides or emits exact runs.</summary>
+    /// <remarks>Subdivision is bounded by the derived-key budget times four and by the complete Float32 exponent
+    /// range. Tiny rejected spans use exact clock samples. The callback is invoked only after clock discontinuities
+    /// have been excluded; its bound must cover every source key segment touched by the stated time perturbation.</remarks>
+    private static void AppendCertified(SceneAnimationClock? clip, SceneAnimationClock? track, SceneClockPiece outer,
+        SceneClockPiece piece, Func<double, double, double, bool> admitTimeError,
+        List<SceneClockPiece> output, int maximumPieces, int depth, ref long visits, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (++visits > (long)maximumPieces * 4 || depth > 384)
+            throw new NotSupportedException(RoundingBudgetMessage);
+        if (outer.Slope == 0 || track is { Frequency: 0 } ||
+            track is not null && track.StartSeconds.Equals(track.StopSeconds) || !(piece.OutputStop > piece.OutputStart))
+        {
+            var held = SceneClockSampling.Map(clip, track, SceneClockSampling.First(piece.OutputStart));
+            Add(output, new(piece.OutputStart, piece.OutputStop, held, held, 0), maximumPieces);
+            return;
+        }
+        if (TryTimeError(clip, track, outer, piece, out var error) &&
+            admitTimeError(Math.Min(piece.SourceStart, piece.SourceStop), Math.Max(piece.SourceStart, piece.SourceStop), error))
+        {
+            Add(output, piece, maximumPieces);
+            return;
+        }
+        var first = SceneClockSampling.First(piece.OutputStart);
+        var last = SceneClockSampling.Last(piece.OutputStop);
+        var a = outer.SourceStart + outer.Slope * (piece.OutputStart - outer.OutputStart);
+        var b = outer.SourceStart + outer.Slope * (piece.OutputStop - outer.OutputStart);
+        var instants = (long)BitConverter.SingleToInt32Bits(last) - BitConverter.SingleToInt32Bits(first) + 1;
+        var clipValues = Math.Abs(Ordinal((float)a) - Ordinal((float)b)) + 3;
+        if (instants <= 64 || clipValues <= 64)
+        {
+            AppendSteps(clip, track, piece, output, maximumPieces, token);
+            return;
+        }
+        var middle = (float)(piece.OutputStart + (piece.OutputStop - piece.OutputStart) / 2);
+        if (!(middle > piece.OutputStart && middle < piece.OutputStop))
+        {
+            AppendSteps(clip, track, piece, output, maximumPieces, token);
+            return;
+        }
+        var sourceMiddle = piece.SourceStart + piece.Slope * (middle - piece.OutputStart);
+        AppendCertified(clip, track, outer, new(piece.OutputStart, middle, piece.SourceStart, sourceMiddle, piece.Slope),
+            admitTimeError, output, maximumPieces, depth + 1, ref visits, token);
+        AppendCertified(clip, track, outer, new(middle, piece.OutputStop, sourceMiddle, piece.SourceStop, piece.Slope),
+            admitTimeError, output, maximumPieces, depth + 1, ref visits, token);
+    }
+
+    /// <summary>Bounds source-time rounding on one affine span, excluding any possible Loop discontinuity.</summary>
+    private static bool TryTimeError(SceneAnimationClock? clip, SceneAnimationClock? track,
+        SceneClockPiece outer, SceneClockPiece piece, out double error)
+    {
+        var first = SceneClockSampling.First(piece.OutputStart);
+        var last = SceneClockSampling.Last(piece.OutputStop);
+        error = 0;
+        if (!(first <= last)) return false;
+        var a = outer.SourceStart + outer.Slope * (piece.OutputStart - outer.OutputStart);
+        var b = outer.SourceStart + outer.Slope * (piece.OutputStop - outer.OutputStart);
+        var outerError = RoundingError(clip, a, b, piece.OutputStart, piece.OutputStop);
+        if (clip?.Cycle == SceneAnimationCycle.Loop)
+        {
+            var length = (double)clip.StopSeconds - clip.StartSeconds;
+            if (length > 0 && SceneClockSampling.Cell((double)clip.Frequency * first + clip.PhaseSeconds - clip.StartSeconds, length) !=
+                SceneClockSampling.Cell((double)clip.Frequency * last + clip.PhaseSeconds - clip.StartSeconds, length)) return false;
+        }
+        if (clip is not null && (Math.Abs(clip.Map(first) - (outer.SourceStart + outer.Slope * (first - outer.OutputStart))) > outerError ||
+            Math.Abs(clip.Map(last) - (outer.SourceStart + outer.Slope * (last - outer.OutputStart))) > outerError)) return false;
+        var propagated = track is null ? outerError : outerError == 0 ? 0 : Math.BitIncrement(Math.Abs((double)track.Frequency) * outerError);
+        var combined = propagated + RoundingError(track, piece.SourceStart, piece.SourceStop, a, b);
+        error = combined == 0 ? 0 : Math.BitIncrement(combined);
+        if (track?.Cycle == SceneAnimationCycle.Loop && track.StopSeconds > track.StartSeconds)
+        {
+            // The stop belongs to the following piece or terminal key, not this sampled span. Testing its
+            // one-sided limit would invent a crossing at every ordinary Loop endpoint. Use actual included
+            // output instants, and widen only when upstream arithmetic has a nonzero uncertainty.
+            var firstInput = outer.SourceStart + outer.Slope * (first - outer.OutputStart);
+            var lastInput = outer.SourceStart + outer.Slope * (last - outer.OutputStart);
+            var low = Math.Min((double)track.Frequency * firstInput + track.PhaseSeconds,
+                (double)track.Frequency * lastInput + track.PhaseSeconds);
+            var high = Math.Max((double)track.Frequency * firstInput + track.PhaseSeconds,
+                (double)track.Frequency * lastInput + track.PhaseSeconds);
+            if (propagated > 0)
+            {
+                low = Math.BitDecrement(low - propagated);
+                high = Math.BitIncrement(high + propagated);
+            }
+            var length = (double)track.StopSeconds - track.StartSeconds;
+            if (SceneClockSampling.Cell(low - track.StartSeconds, length) !=
+                SceneClockSampling.Cell(high - track.StartSeconds, length)) return false;
+        }
+        return double.IsFinite(error) &&
+            Math.Abs(SceneClockSampling.Map(clip, track, first) - (piece.SourceStart + piece.Slope * (first - piece.OutputStart))) <= error &&
+            Math.Abs(SceneClockSampling.Map(clip, track, last) - (piece.SourceStart + piece.Slope * (last - piece.OutputStart))) <= error;
+    }
+
+    /// <summary>Bounds one clock's final Float32 rounding and its finite binary64 arithmetic on the reached span.</summary>
+    /// <remarks>An identity or nonnegative power-of-two scale under Clamp maps finite Float32 inputs exactly, including
+    /// endpoint clipping. Other clocks include conservative binary64 product, phase, modulo and endpoint arithmetic.
+    /// Loop can deliberately return the predecessor of its excluded stop and therefore uses a full Float32 spacing.</remarks>
+    private static double RoundingError(SceneAnimationClock? clock, double sourceStart, double sourceStop,
+        double inputStart, double inputStop)
+    {
+        if (clock is null || clock.StopSeconds.Equals(clock.StartSeconds) || clock.Frequency.Equals(0)) return 0;
+        var frequency = Math.Abs((double)clock.Frequency);
+        if (clock.Cycle == SceneAnimationCycle.Clamp && clock.PhaseSeconds.Equals(0) && frequency >= 1 &&
+            Math.ScaleB(1, Math.ILogB(frequency)).Equals(frequency)) return 0;
+        var magnitude = Math.Max(Math.Abs(sourceStart), Math.Abs(sourceStop));
+        var rounding = Spacing(magnitude) * (clock.Cycle == SceneAnimationCycle.Loop ? 1 : 0.5);
+        var rawMagnitude = frequency * Math.Max(Math.Abs(inputStart), Math.Abs(inputStop)) + Math.Abs(clock.PhaseSeconds);
+        if (clock.Cycle != SceneAnimationCycle.Clamp)
+            rawMagnitude = Math.Max(rawMagnitude, Math.Max(Math.Abs((double)clock.StartSeconds), Math.Abs((double)clock.StopSeconds)));
+        var arithmetic = (Math.BitIncrement(rawMagnitude) - rawMagnitude) * 8;
+        return Math.BitIncrement(rounding + arithmetic);
+    }
+
+    /// <summary>Whether intermediate rounding is coarse enough to select exact runs before testing a channel bound.</summary>
+    /// <param name="track">The track clock applied to the rounded clip-clock output.</param>
+    /// <param name="piece">One affine piece of the clip clock.</param>
+    /// <returns>True when movement exceeds the trigger relative to reached track times; unused declared endpoints are
+    /// excluded. False does not certify channel accuracy, particularly for narrow or high-slope authored spans.</returns>
+    private static bool RoundingIsVisible(SceneAnimationClock track, SceneClockPiece piece)
+    {
+        double lower = track.StartSeconds, upper = track.StopSeconds;
+        if (piece.Slope == 0 || !(piece.OutputStop > piece.OutputStart) || upper == lower || track.Frequency == 0)
+            return false;
+        // The piece is affine, so its largest magnitude, and with it the widest Float32 spacing, is at an end.
+        var spacing = Spacing(Math.Max(Math.Abs(piece.SourceStart), Math.Abs(piece.SourceStop)));
+        var movement = Math.Abs((double)track.Frequency) * spacing / 2;
+        var first = (double)track.Frequency * piece.SourceStart + track.PhaseSeconds;
+        var last = (double)track.Frequency * piece.SourceStop + track.PhaseSeconds;
+        if (track.Cycle == SceneAnimationCycle.Clamp &&
+            (first <= lower && last <= lower || first >= upper && last >= upper)) return false;
+        var reached = Math.Max(Math.Abs(Position(track, first)), Math.Abs(Position(track, last)));
+        if (track.Cycle != SceneAnimationCycle.Clamp &&
+            SceneClockSampling.Cell(first - lower, upper - lower) != SceneClockSampling.Cell(last - lower, upper - lower))
+            reached = Math.Max(Math.Abs(lower), Math.Abs(upper));
+        return movement > MaximumIntermediateErrorUlp * Spacing(reached);
+    }
+
+    /// <summary>Lowers one affine clip piece as held steps of the track clock over the rounded clip-clock output.</summary>
+    /// <remarks>The evaluator samples T(round32(C(tau))). Actual pre-modulo cycle cells first divide a piece into
+    /// monotone ranges; distinct Float32 clip values then hold the track's local time over runs of representable output
+    /// instants. This preserves descending wrap prefixes even when mapped endpoints coincide. The instant at a piece's
+    /// stop belongs to the next piece, or to the window's final key.</remarks>
+    private static void AppendSteps(SceneAnimationClock? clip, SceneAnimationClock? track, SceneClockPiece piece,
+        List<SceneClockPiece> output, int maximumPieces, CancellationToken token)
+    {
+        var first = SceneClockSampling.First(piece.OutputStart);
+        var last = SceneClockSampling.Last(piece.OutputStop);
+        if (!(first <= last))
+        {
+            // No representable player instant samples the interior. Its endpoint is still emitted separately.
+            var held = SceneClockSampling.Map(clip, track, first);
+            Add(output, new(piece.OutputStart, piece.OutputStop, held, held, 0), maximumPieces);
+            return;
+        }
+        var start = piece.OutputStart;
+        foreach (var range in SceneClockSampling.MonotoneRanges(clip, null, first, last, maximumPieces, token))
+        {
+            float ClipValue(float seconds) => clip?.Map(seconds) ?? seconds;
+            var steps = Math.Min((long)BitConverter.SingleToInt32Bits(range.Last) - BitConverter.SingleToInt32Bits(range.First) + 1,
+                Math.Abs(Ordinal(ClipValue(range.First)) - Ordinal(ClipValue(range.Last))) + 1);
+            if (steps > maximumPieces - output.Count) throw new NotSupportedException(RoundingBudgetMessage);
+            var instant = range.First;
+            while (true)
+            {
+                token.ThrowIfCancellationRequested();
+                var next = SceneClockSampling.NextChange(instant, range.Last, ClipValue, token);
+                var end = next is { } change ? change : range.Last < last ? MathF.BitIncrement(range.Last) : piece.OutputStop;
+                var held = (double)SceneClockSampling.Map(clip, track, instant);
+                if (output.Count >= maximumPieces) throw new NotSupportedException(RoundingBudgetMessage);
+                output.Add(new(start, end, held, held, 0));
+                start = end;
+                if (next is not { } following) break;
+                instant = following;
+            }
+        }
+    }
+
+    /// <summary>A position on the Float32 number line that orders values of both signs, with both zeros equal.</summary>
+    private static long Ordinal(float value)
+    {
+        var bits = BitConverter.SingleToInt32Bits(value);
+        return bits >= 0 ? bits : -(long)(bits & int.MaxValue);
+    }
+
+    /// <summary>The distance from a magnitude, rounded to Float32, to the next larger Float32 value.</summary>
+    private static double Spacing(double magnitude)
+    {
+        var value = (float)magnitude;
+        return float.IsFinite(value) ? (double)MathF.BitIncrement(value) - value : double.PositiveInfinity;
+    }
+
+    /// <summary>Returns the position <see cref="SceneAnimationClock.Map"/> gives for an already scaled and shifted input.</summary>
+    /// <param name="clock">The source clock.</param>
+    /// <param name="local">Frequency times input plus phase, in double.</param>
+    /// <returns>The source time in double, without the final Float32 rounding of <see cref="SceneAnimationClock.Map"/>.</returns>
+    public static double Position(SceneAnimationClock clock, double local)
+    {
+        double start = clock.StartSeconds, stop = clock.StopSeconds;
+        var length = stop - start;
+        if (length == 0) return start;
+        if (clock.Cycle == SceneAnimationCycle.Clamp) return Math.Clamp(local, start, stop);
+        if (clock.Cycle == SceneAnimationCycle.Loop) return Math.Min(start + PositiveModulo(local - start, length), stop);
+        var offset = PositiveModulo(local - start, 2 * length);
+        return offset <= length ? start + offset : stop - (offset - length);
+    }
+
+    /// <summary>Appends the pieces of one clock whose input moves affinely over an output interval.</summary>
+    /// <param name="clock">The clock to apply.</param>
+    /// <param name="start">The output start.</param>
+    /// <param name="stop">The output stop, at least the start.</param>
+    /// <param name="input">The clock input at the output start.</param>
+    /// <param name="inputSlope">Clock input seconds per output second.</param>
+    /// <param name="output">Receives pieces in increasing output time.</param>
+    /// <param name="maximumPieces">The refusal limit on the total piece count.</param>
+    /// <param name="token">Cancels long enumerations.</param>
+    private static void Append(SceneAnimationClock clock, double start, double stop, double input, double inputSlope,
+        List<SceneClockPiece> output, int maximumPieces, CancellationToken token)
+    {
+        double lower = clock.StartSeconds, upper = clock.StopSeconds;
+        var length = upper - lower;
+        var local = (double)clock.Frequency * input + clock.PhaseSeconds;
+        var rate = clock.Frequency * inputSlope;
+        if (!(stop > start) || length == 0 || rate == 0)
+        {
+            var held = Position(clock, local);
+            Add(output, new(start, stop, held, held, 0), maximumPieces);
+            return;
+        }
+        if (clock.Cycle == SceneAnimationCycle.Clamp) AppendClamp(start, stop, local, rate, lower, upper, output, maximumPieces);
+        else if (clock.Cycle == SceneAnimationCycle.Loop) AppendLoop(start, stop, local, rate, lower, upper, output, maximumPieces, token);
+        else AppendReverse(start, stop, local, rate, lower, upper, output, maximumPieces, token);
+    }
+
+    /// <summary>Holds the near endpoint, follows the input inside the interval, then holds the far endpoint.</summary>
+    private static void AppendClamp(double start, double stop, double local, double rate, double lower, double upper,
+        List<SceneClockPiece> output, int maximumPieces)
+    {
+        var near = rate > 0 ? lower : upper;
+        var far = rate > 0 ? upper : lower;
+        var enter = start + (near - local) / rate;
+        var leave = start + (far - local) / rate;
+        var cursor = start;
+        var entered = false;
+        if (enter > start)
+        {
+            cursor = Math.Min(enter, stop);
+            Add(output, new(start, cursor, near, near, 0), maximumPieces);
+            if (!(cursor < stop)) return;
+            entered = true;
+        }
+        if (leave > cursor)
+        {
+            var end = Math.Min(leave, stop);
+            var reached = end == leave;
+            var from = entered ? near : Math.Clamp(local + rate * (cursor - start), lower, upper);
+            var to = reached ? far : Math.Clamp(local + rate * (end - start), lower, upper);
+            Add(output, new(cursor, end, from, to, rate), maximumPieces);
+            cursor = end;
+        }
+        if (cursor < stop) Add(output, new(cursor, stop, far, far, 0), maximumPieces);
+    }
+
+    /// <summary>Follows the input between wraps; each wrap restarts at the interval start (or its stop when descending).</summary>
+    private static void AppendLoop(double start, double stop, double local, double rate, double lower, double upper,
+        List<SceneClockPiece> output, int maximumPieces, CancellationToken token)
+    {
+        var length = upper - lower;
+        var period = length / Math.Abs(rate);
+        var offset = PositiveModulo(local - lower, length);
+        // Rising: the next wrap is (length - offset) away. Falling: the right limit at an exact wrap is the stop.
+        var above = rate > 0 ? offset : offset == 0 ? length : offset;
+        var first = start + (rate > 0 ? length - above : above) / Math.Abs(rate);
+        Reserve(output, start, stop, first, period, maximumPieces);
+        var from = lower + above;
+        var end = Math.Min(first, stop);
+        Add(output, new(start, end, from, end == first ? (rate > 0 ? upper : lower) : from + rate * (end - start), rate), maximumPieces);
+        for (long cycle = 0; ; cycle++)
+        {
+            if ((cycle & 1023) == 0) token.ThrowIfCancellationRequested();
+            var wrap = first + cycle * period;
+            if (!(wrap < stop)) break;
+            var next = first + (cycle + 1) * period;
+            end = Math.Min(next, stop);
+            var restart = rate > 0 ? lower : upper;
+            Add(output, new(wrap, end, restart, end == next ? (rate > 0 ? upper : lower) : restart + rate * (end - wrap), rate), maximumPieces);
+        }
+    }
+
+    /// <summary>Follows the input out and back, turning at each endpoint without a discontinuity.</summary>
+    private static void AppendReverse(double start, double stop, double local, double rate, double lower, double upper,
+        List<SceneClockPiece> output, int maximumPieces, CancellationToken token)
+    {
+        var length = upper - lower;
+        var speed = Math.Abs(rate);
+        var half = length / speed;
+        var offset = PositiveModulo(local - lower, 2 * length);
+        bool rising;
+        double from, toTurn;
+        if (rate > 0)
+        {
+            rising = offset < length;
+            from = rising ? lower + offset : upper - (offset - length);
+            toTurn = (rising ? length - offset : 2 * length - offset) / speed;
+        }
+        else
+        {
+            // Falling offsets approach an exact multiple of two intervals from above.
+            var right = offset == 0 ? 2 * length : offset;
+            rising = right > length;
+            from = rising ? upper - (right - length) : lower + right;
+            toTurn = (rising ? right - length : right) / speed;
+        }
+        var first = start + toTurn;
+        Reserve(output, start, stop, first, half, maximumPieces);
+        var end = Math.Min(first, stop);
+        var slope = rising ? speed : -speed;
+        Add(output, new(start, end, from, end == first ? (rising ? upper : lower) : from + slope * (end - start), slope), maximumPieces);
+        for (long turn = 0; ; turn++)
+        {
+            if ((turn & 1023) == 0) token.ThrowIfCancellationRequested();
+            var at = first + turn * half;
+            if (!(at < stop)) break;
+            rising = !rising;
+            var next = first + (turn + 1) * half;
+            end = Math.Min(next, stop);
+            slope = rising ? speed : -speed;
+            var restart = rising ? lower : upper;
+            Add(output, new(at, end, restart, end == next ? (rising ? upper : lower) : restart + slope * (end - at), slope), maximumPieces);
+        }
+    }
+
+    /// <summary>Refuses a repeating enumeration whose piece count would exceed the limit, before any piece is added.</summary>
+    private static void Reserve(List<SceneClockPiece> output, double start, double stop, double first, double step,
+        int maximumPieces)
+    {
+        var count = first >= stop ? 1d : 2 + Math.Floor((stop - first) / step);
+        if (!double.IsFinite(count) || count > maximumPieces - output.Count)
+            throw new NotSupportedException(BudgetMessage);
+    }
+
+    /// <summary>Appends one piece, refusing output past the limit.</summary>
+    private static void Add(List<SceneClockPiece> output, SceneClockPiece piece, int maximumPieces)
+    {
+        if (output.Count >= maximumPieces)
+            throw new NotSupportedException(BudgetMessage);
+        output.Add(piece);
+    }
+
+    /// <summary>Returns a remainder in [0, modulus) for a finite value and a positive finite modulus.</summary>
+    private static double PositiveModulo(double value, double modulus)
+    {
+        var remainder = value % modulus;
+        if (remainder < 0) remainder += modulus;
+        return remainder >= modulus ? 0 : remainder;
+    }
+}
+#pragma warning restore S1244

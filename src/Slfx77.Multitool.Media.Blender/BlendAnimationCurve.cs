@@ -19,12 +19,15 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <param name="TbcEndpoints">Explicit normalized source boundary tangents.</param>
 /// <param name="SourcePolicy">Original priority and evidence, without arbitration.</param>
 /// <param name="MatrixTrack">The original full matrix source, lowered without a TRS decomposition.</param>
-/// <param name="PlaybackDurationSeconds">The closed native matrix playback window.</param>
+/// <param name="PlaybackDurationSeconds">The closed destination playback window for matrices and controller clocks.</param>
 /// <param name="Spline">The unchanged source controls, retained independently of derived native keys.</param>
 /// <param name="TransformTrack">The original transform declaration for source-specific analytic conversion.</param>
+/// <param name="ClipClock">The original upstream clock, evaluated before the controller clock.</param>
+/// <param name="TrackClock">The original controller clock, retained separately from its derived native keys.</param>
 internal sealed record BlendAnimationCurve(string SourceDomain, int SourceTrack, int Node, string Property,
     int ComponentOffset, int Width, IReadOnlyList<float> Times, IReadOnlyList<float> Values,
     SceneInterpolation Interpolation, SceneAnimationChannelState State, IReadOnlyList<float>? StaticValue,
     IReadOnlyList<SceneTbcParameters>? TbcParameters, SceneTbcEndpointTangents? TbcEndpoints,
     SceneAnimationTrackSourcePolicy? SourcePolicy, SceneMatrixTrack? MatrixTrack = null,
-    float PlaybackDurationSeconds = 0, SceneBSplineCurve? Spline = null, SceneTransformTrack? TransformTrack = null);
+    float PlaybackDurationSeconds = 0, SceneBSplineCurve? Spline = null, SceneTransformTrack? TransformTrack = null,
+    SceneAnimationClock? ClipClock = null, SceneAnimationClock? TrackClock = null);

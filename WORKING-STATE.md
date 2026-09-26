@@ -27,6 +27,18 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
+**SA1 precision delivery `90fad2e` is not integrated:** its reported Release build
+and **398/398** Models receipt are confirmed. A read-only probe of that delivered
+binary, admitted through the default 4 GiB coordinator, reproduces two additional
+defects: a wider unused track range bypasses intermediate rounding, and a descending
+Loop collapses the whole span to zero. The original two precision cases now pass.
+Four regression cases are preserved in `ModelGltfClockPrecisionBoundaryTests.cs`;
+those xUnit cases are not yet compiled/run. Executed runtime outputs and payload
+hashes are in [the receipt](docs/validation/sa1-precision-boundaries-20260925.json).
+Bethesda retains the repair; no claimed implementation file or consumer pin changed.
+This small probe was admitted after the earlier memory failures; it does not replace
+the pending AWE tests, GUI compilation or Core cleanup rebuild.
+
 **Current Shared implementation — raster map picking:** runtime **1b7a4a9**
 adds `Core/Maps/MapRasterCoverage`, `RasterPixelCoverage`,
 `MapRasterInspectionPlacement` and `MapRasterInspection`, plus the additive
@@ -48,10 +60,10 @@ timed out at default 4 GiB admission before compilation; warning-clean status
 for that test-source cleanup remains unverified. The earlier Build01 timeout is
 historical. All receipts are under `TestOutput/archive-waveform-20260914/`.
 
-**Execution blocked on build admission:** AWE `ScriptContentsAweTests02` at
+**Earlier build-admission block:** AWE `ScriptContentsAweTests02` at
 **8c55afd / dacc231** also timed out before execution. The same memory condition
-has recurred across three consecutive goal turns; the last observation was
-3.66 GiB free. All build/test handles are terminal. Do not repeat admission waits
+recurred across three consecutive goal turns, with 3.66 GiB free at that point.
+The later SA1 boundary probe above passed admission; broad checks have not resumed. All build/test handles are terminal. Do not repeat admission waits
 or add further unverified consumer changes until the environment allows the
 maintained 4 GiB gate. No default, override, consumer pin or source ownership
 changed. AWE GUI compilation and actual interaction remain pending. The broader

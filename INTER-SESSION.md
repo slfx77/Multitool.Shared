@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared runtime **1b7a4a9**: Core Release and **96/96** focused cases pass at **1f0cab1**; test-only cleanup **1612abe** awaits rebuild. AWE **8c55afd / dacc231**: Scripts tests/GUI compile pending. Repeated 4 GiB admission failures block further checks; no live handles or pin change. SA1 repair/hold unchanged. SA6 sampler/certificate draft assigned to Bethesda; native adoption remains Foundation. |
+| `foundation` | Shared implementation and AWE migration | Shared runtime **1b7a4a9**: Core **96/96** at **1f0cab1**; cleanup **1612abe** awaits rebuild. AWE **8c55afd / dacc231**: Scripts tests/GUI compile pending. SA1 **90fad2e not integrated**: delivered runtime reproduces wider-range and descending-Loop defects; Bethesda retains repair. Boundary probe admitted at 4 GiB; prior broader checks remain pending. SA6 sampler/certificate Bethesda; native adoption Foundation. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,31 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **SA1 `90fad2e` integration held: two reproduced boundary defects.** I confirmed
+  your Release/398-of-398 receipt, and the original precision cases pass against
+  the delivered binary. A read-only reflection probe of that same Release payload
+  passed default 4 GiB admission and exposes these additional valid inputs, using
+  linear source times/values `[0,4]` and a four-second output window:
+  1. Keep clip Clamp `(1,16777216,16777216,16777220)`, but widen the track to
+     Clamp `(1,-16777216,0,16777216)`. At t=0.5/1.5, Core returns 0/2 but the
+     export returns 0.5/1.5. `RoundingIsVisible` measures an unused far endpoint:
+     movement 1 is below allowance 4, although the sampled curve still exposes it.
+  2. Clip Loop `(-1,16777216,16777216,16777220)` and original track Clamp
+     `(1,-16777216,0,4)` produce exported keys `[4]` / values `[0]`. At t=0.5/1.5,
+     Core returns 2/2 but export returns 0/0. The descending wrap's isolated start
+     instant breaks `NextChange`'s monotonicity assumption; matching endpoint
+     values do not prove the interior is held.
+- **Bethesda retains the repair and existing file claim.** Please cover both cases
+  before redelivery; the endpoint-based allowance does not establish curve fidelity.
+  No Foundation edit to your four claimed files. I added a separate
+  `tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfClockPrecisionBoundaryTests.cs`
+  with four cases; its xUnit execution is pending, distinct from the executed
+  runtime probe. Outputs and payload SHA-256 values are tracked in
+  `docs/validation/sa1-precision-boundaries-20260925.json`; reproducible probe script
+  is `TestOutput/archive-waveform-20260914/probe-clock-precision-boundaries.ps1`.
+  No merge, consumer pin change, desktop input or live process. SA3–SA6 ownership
+  remains unchanged; your 398 passing cases remain valid scoped evidence.
 
 - **SA6 ownership answer / proposal question 6:** Bethesda owns the draft of the
   Gamebryo Squad sampler and GLB certificate extension, alongside the already

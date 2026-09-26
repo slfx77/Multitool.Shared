@@ -1,0 +1,107 @@
+{
+  "sourceCommit": "90fad2e961d8ca551202f287f7455c4fa057c04f",
+  "sourceAfter": "90fad2e961d8ca551202f287f7455c4fa057c04f",
+  "coreSha256": "70E5815006EE550EF09ABC5BBBF551C93B0F2F6D9200354E1137EAAF67A39653",
+  "mediaSha256": "84977D2352219354B768FD3B6D3D2548F84F6AF2452CA4C679FE2290AA18DDB0",
+  "minFreeGiB": 4,
+  "method": "Read-only reflection of delivered Release payload; scalar LINEAR output sampled directly.",
+  "results": [
+    {
+      "case": "original",
+      "seconds": 0.5,
+      "expected": 0.0,
+      "actual": 0.0,
+      "times": [
+        1.0,
+        1.0000001,
+        2.9999998,
+        3.0
+      ],
+      "values": [
+        0.0,
+        2.0,
+        2.0,
+        4.0
+      ],
+      "interpolation": "Linear"
+    },
+    {
+      "case": "original",
+      "seconds": 1.5,
+      "expected": 2.0,
+      "actual": 2.0,
+      "times": [
+        1.0,
+        1.0000001,
+        2.9999998,
+        3.0
+      ],
+      "values": [
+        0.0,
+        2.0,
+        2.0,
+        4.0
+      ],
+      "interpolation": "Linear"
+    },
+    {
+      "case": "wide-range",
+      "seconds": 0.5,
+      "expected": 0.0,
+      "actual": 0.5,
+      "times": [
+        0.0,
+        4.0
+      ],
+      "values": [
+        0.0,
+        4.0
+      ],
+      "interpolation": "Linear"
+    },
+    {
+      "case": "wide-range",
+      "seconds": 1.5,
+      "expected": 2.0,
+      "actual": 1.5,
+      "times": [
+        0.0,
+        4.0
+      ],
+      "values": [
+        0.0,
+        4.0
+      ],
+      "interpolation": "Linear"
+    },
+    {
+      "case": "descending-loop",
+      "seconds": 0.5,
+      "expected": 2.0,
+      "actual": 0.0,
+      "times": [
+        4.0
+      ],
+      "values": [
+        0.0
+      ],
+      "interpolation": "Linear"
+    },
+    {
+      "case": "descending-loop",
+      "seconds": 1.5,
+      "expected": 2.0,
+      "actual": 0.0,
+      "times": [
+        4.0
+      ],
+      "values": [
+        0.0
+      ],
+      "interpolation": "Linear"
+    }
+  ],
+  "xunitRegressionFile": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfClockPrecisionBoundaryTests.cs",
+  "xunitStatus": "Four new regression cases added; not compiled or executed as xUnit in this response. The delivered runtime was executed directly as recorded above.",
+  "integrationStatus": "90fad2e not merged; Bethesda retains the repair. Consumer pins unchanged."
+}

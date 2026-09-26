@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: 0BSD
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Enumerates independent native numeric channels without merging timelines or changing source buffers.</summary>
+internal static class BlendAnimationCurves
+{
+    /// <summary>Returns native numeric buffers, deriving source tangents once through the common conversion implementation.</summary>
+    /// <param name="curve">The admitted numeric source channel.</param>
+    /// <param name="token">Cancels source tangent conversion before returning any derived buffers.</param>
+    /// <returns>Borrowed ordinary buffers or privately owned derived derivatives, with their native policy.</returns>
+    internal static (IReadOnlyList<float> Times, IReadOnlyList<float> Values, SceneInterpolation Interpolation)
+        Lower(BlendAnimationCurve curve, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (curve.State == SceneAnimationChannelState.Constant) return ([0], curve.StaticValue!, SceneInterpolation.Step);
+        if (curve.Interpolation is not (SceneInterpolation.Hermite or SceneInterpolation.Tbc))
+            return (curve.Times, curve.Values, curve.Interpolation);
+        var derived = SceneSourceCurveConversion.Lower(curve.Times, curve.Values, curve.Width,
+            curve.Interpolation, curve.TbcParameters, curve.TbcEndpoints, token);
+        return (curve.Times, derived.Values, derived.Interpolation);
+    }
+
+    /// <summary>Yields source-ordered channel views; independent Euler axes and morph targets retain their own grids.</summary>
+    /// <param name="clip">The immutable source clip.</param>
+    /// <returns>Borrowed curve views, including undriven declarations for metadata.</returns>
+    internal static IEnumerable<BlendAnimationCurve> Enumerate(SceneAnimation clip)
+    {
+        for (var i = 0; i < clip.TransformTracks.Count; i++)
+        {
+            var track = clip.TransformTracks[i];
+            yield return new("transform-tracks", i, track.NodeIndex, track.Property.ToString(), 0,
+                track.Property == SceneTransformProperty.Rotation ? 4 : 3, track.Times, track.Values,
+                track.Interpolation, track.State, track.StaticValue, track.TbcParameters, track.TbcEndpoints, track.SourcePolicy);
+        }
+        for (var i = 0; i < clip.EulerRotationTracks.Count; i++)
+        {
+            var track = clip.EulerRotationTracks[i];
+            yield return Scalar("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 0, track.X, track.SourcePolicy);
+            yield return Scalar("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 1, track.Y, track.SourcePolicy);
+            yield return Scalar("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 2, track.Z, track.SourcePolicy);
+        }
+        for (var i = 0; i < clip.MorphTracks.Count; i++)
+        {
+            var track = clip.MorphTracks[i];
+            yield return new("morph-tracks", i, track.NodeIndex, "MorphWeights", 0, track.TargetCount,
+                track.Times, track.Weights, track.Interpolation, SceneAnimationChannelState.Keyed, null,
+                track.TbcParameters, track.TbcEndpoints, track.SourcePolicy);
+        }
+        for (var i = 0; i < clip.MorphTargetTracks.Count; i++)
+        {
+            var track = clip.MorphTargetTracks[i];
+            yield return Scalar("morph-target-tracks", i, track.NodeIndex, "MorphWeights", track.TargetIndex,
+                track.Weight, track.SourcePolicy);
+        }
+    }
+
+    /// <summary>Retains a scalar axis or morph curve without packing it onto another channel's grid.</summary>
+    private static BlendAnimationCurve Scalar(string domain, int index, int node, string property, int component,
+        SceneCurve curve, SceneAnimationTrackSourcePolicy? policy) =>
+        new(domain, index, node, property, component, curve.ComponentCount, curve.Times, curve.Values,
+            curve.Interpolation, curve.State, curve.StaticValue, curve.TbcParameters, curve.TbcEndpoints, policy);
+}

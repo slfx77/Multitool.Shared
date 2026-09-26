@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: 0BSD
+using Slfx77.Multitool.Core.Models;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Borrows a source numeric channel while retaining its domain, placement and component identities.</summary>
+/// <param name="SourceDomain">The original ordered track collection.</param>
+/// <param name="SourceTrack">The original index in that collection.</param>
+/// <param name="Node">The exact source node.</param>
+/// <param name="Property">The native binding family.</param>
+/// <param name="ComponentOffset">The first axis or morph target driven by this channel.</param>
+/// <param name="Width">The complete numeric component width.</param>
+/// <param name="Times">Borrowed immutable source seconds.</param>
+/// <param name="Values">Borrowed key-major values and any source tangents.</param>
+/// <param name="Interpolation">The source interpolation policy.</param>
+/// <param name="State">The driven, constant or undriven declaration.</param>
+/// <param name="StaticValue">Original constant or keyed fallback values.</param>
+/// <param name="TbcParameters">Named source TBC parameters.</param>
+/// <param name="TbcEndpoints">Explicit normalized source boundary tangents.</param>
+/// <param name="SourcePolicy">Original priority and evidence, without arbitration.</param>
+internal sealed record BlendAnimationCurve(string SourceDomain, int SourceTrack, int Node, string Property,
+    int ComponentOffset, int Width, IReadOnlyList<float> Times, IReadOnlyList<float> Values,
+    SceneInterpolation Interpolation, SceneAnimationChannelState State, IReadOnlyList<float>? StaticValue,
+    IReadOnlyList<SceneTbcParameters>? TbcParameters, SceneTbcEndpointTangents? TbcEndpoints,
+    SceneAnimationTrackSourcePolicy? SourcePolicy);

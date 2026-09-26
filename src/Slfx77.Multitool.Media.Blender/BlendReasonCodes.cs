@@ -2,10 +2,16 @@
 namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>The invariant reason codes the Blender admission emits; every fidelity row carries exactly one of these.</summary>
-/// <remarks>Codes are stable machine-readable identifiers, never display text. The only Dropped codes cut 1a emits
+/// <remarks>Codes are stable machine-readable identifiers, never display text. Explicit deferred Dropped codes
 /// follow the <c>later-cut(1b|1c|2)</c> grammar. No code is derived from a native-state kind.</remarks>
 internal static class BlendReasonCodes
 {
+    /// <summary>Rigid numeric channels become editable native actions on their independent grids.</summary>
+    public const string AnimationNativeCurves = "animation-native-curves";
+
+    /// <summary>Source timing, events and curve declarations remain metadata rather than executable engine policy.</summary>
+    public const string AnimationSourceMetadata = "animation-source-metadata";
+
     /// <summary>Ordinary transmission factor and its optional linear-red texture feed Principled Transmission Weight.</summary>
     public const string OrdinaryTransmission = "ordinary-transmission-principled";
 

@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: 0BSD
+using System.Globalization;
+using Slfx77.Multitool.Core.Models;
+
+namespace Slfx77.Multitool.Media.Blender.Package;
+
+/// <summary>Plans bounded animation streams directly from the document, without a GLB dependency or intermediate export.</summary>
+internal static class BlenderPackageAnimationMapper
+{
+    /// <summary>Maps only complete admitted clips and appends their deferred immutable numeric streams.</summary>
+    internal static IReadOnlyList<BlenderPackageAnimationManifest> Map(ModelDocument document,
+        List<BlenderPackageEntry> entries, CancellationToken token)
+    {
+        var result = new List<BlenderPackageAnimationManifest>();
+        for (var index = 0; index < document.Animations.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var clip = document.Animations[index];
+            if (BlendAnimationAdmission.Unsupported(document, clip) is not null) continue;
+            var channels = new List<BlenderPackageAnimationChannelManifest>();
+            foreach (var curve in BlendAnimationCurves.Enumerate(clip))
+            {
+                token.ThrowIfCancellationRequested();
+                if (curve.State == SceneAnimationChannelState.NotDriven) continue;
+                var (times, values, interpolation) = BlendAnimationCurves.Lower(curve, token);
+                var prefix = "streams/animation_" + index.ToString("D4", CultureInfo.InvariantCulture) +
+                    "_channel_" + channels.Count.ToString("D4", CultureInfo.InvariantCulture);
+                channels.Add(new(curve.SourceDomain, curve.SourceTrack, curve.Node, curve.Property,
+                    curve.ComponentOffset, curve.Width, interpolation.ToString(),
+                    Add(entries, prefix + ".times.bin", times), Add(entries, prefix + ".values.bin", values)));
+            }
+            result.Add(new(index, clip.Name, BlendAnimationAdmission.Duration(clip), channels.AsReadOnly(),
+                BlendAnimationMetadata.Create(clip, token), clip.ExtrasJson));
+        }
+        return result.AsReadOnly();
+    }
+
+    /// <summary>Borrows an immutable buffer and writes it in bounded chunks when its ZIP entry is opened.</summary>
+    private static BlenderPackageStreamManifest Add(List<BlenderPackageEntry> entries, string path, IReadOnlyList<float> values)
+    {
+        entries.Add(new(path, (stream, token) => BlenderPackageStreams.WriteFloat32Async(stream, values, token), false));
+        return new(path, "Float32", 1, values.Count, sizeof(float), (long)values.Count * sizeof(float));
+    }
+}

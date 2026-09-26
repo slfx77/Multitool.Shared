@@ -12,14 +12,14 @@ public sealed class BlendAnimationDeclarationTests
     private static readonly string[] ClockFeatures = ["clip", "animation/clock"];
     private static readonly string[] EventFeatures = ["clip", "animation/events"];
 
-    /// <summary>Every declared clock and metadata collection remains dropped until Blender animation export exists.</summary>
+    /// <summary>Unsupported clocks drop their complete source clip while a preceding supported clip receives native curves.</summary>
     /// <param name="kind">The clock location on the second, identically named animation.</param>
     [Theory]
     [InlineData("clip")]
     [InlineData("transform")]
     [InlineData("morph")]
     [InlineData("matrix")]
-    public async Task NewDeclarationsAreDroppedWithoutChangingLegacyRows(string kind)
+    public async Task UnsupportedClocksAreDroppedWithoutDroppingSupportedClips(string kind)
     {
         using var tree = new BlendTestTree();
         var clock = new SceneAnimationClock(-2, 0.25f, -1, 2, SceneAnimationCycle.Reverse);
@@ -37,7 +37,7 @@ public sealed class BlendAnimationDeclarationTests
         var plan = await BlendTestWriter.PlanAsync(tree, source);
         var legacy = Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)));
         Assert.Equal("clip", legacy.FeatureId);
-        BlendFidelityRows.Expect(legacy, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b);
+        BlendFidelityRows.Expect(legacy, ModelFidelityOutcome.Converted, "animation-native-curves");
         var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(1));
         Assert.Equal(4, rows.Count);
         var clockFeature = kind == "clip" ? "animation/clock" : $"animation/{kind}-tracks/0/clock";

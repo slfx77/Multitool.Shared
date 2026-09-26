@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: 0BSD
+using System.Text;
+using System.Text.Json;
+using Slfx77.Multitool.Core.Models;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Retains bounded animation declarations separately from native editable playback curves.</summary>
+internal static class BlendAnimationMetadata
+{
+    private const int MaximumBytes = 4 * 1024 * 1024;
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+
+    /// <summary>Serializes exact source identities, policies, events and curve declarations without inventing runtime behavior.</summary>
+    /// <param name="clip">The admitted immutable clip.</param>
+    /// <param name="token">Cancels every declaration and parameter traversal.</param>
+    /// <returns>One object-shaped JSON payload.</returns>
+    /// <exception cref="NotSupportedException">Metadata exceeds its budget or contains text JSON cannot preserve exactly.</exception>
+    internal static string Create(SceneAnimation clip, CancellationToken token)
+    {
+        using var stream = new MemoryStream();
+        using var writer = new Utf8JsonWriter(stream);
+        writer.WriteStartObject();
+        Text(writer, "sourceName", clip.Name);
+        writer.WriteNumber("nativeFramesPerSecond", BlendAnimationAdmission.FramesPerSecond);
+        if (clip.DurationSeconds is { } duration) writer.WriteNumber("authoredDurationSeconds", duration);
+        if (clip.Timing is { } timing)
+        {
+            writer.WriteStartObject("timing");
+            if (timing.FramesPerSecond is { } fps) writer.WriteNumber("framesPerSecond", fps);
+            if (timing.RawRate is { } rate) writer.WriteNumber("rawRate", rate);
+            Text(writer, "rawRateUnit", timing.RawRateUnit);
+            Evidence(writer, timing.Provenance, timing.Evidence);
+            writer.WriteEndObject();
+        }
+        if (clip.SourcePolicy is { } policy)
+        {
+            writer.WriteStartObject("sourcePolicy");
+            if (policy.Weight is { } weight) writer.WriteNumber("weight", weight);
+            Evidence(writer, policy.Provenance, policy.Evidence);
+            if (policy.AccumulationRoot is { } root)
+            {
+                writer.WriteStartObject("accumulationRoot");
+                if (root.NodeIndex is { } node) writer.WriteNumber("nodeIndex", node);
+                Text(writer, "sourceName", root.SourceName);
+                Evidence(writer, root.Provenance, root.Evidence);
+                writer.WriteEndObject();
+            }
+            writer.WriteEndObject();
+        }
+        writer.WriteStartArray("events");
+        foreach (var item in clip.Events)
+        {
+            token.ThrowIfCancellationRequested();
+            writer.WriteStartObject();
+            writer.WriteNumber("timeSeconds", item.TimeSeconds);
+            Text(writer, "text", item.Text);
+            writer.WriteEndObject();
+            RequireBudget(writer);
+        }
+        writer.WriteEndArray();
+        writer.WriteStartArray("channels");
+        foreach (var curve in BlendAnimationCurves.Enumerate(clip))
+        {
+            token.ThrowIfCancellationRequested();
+            writer.WriteStartObject();
+            Text(writer, "sourceDomain", curve.SourceDomain);
+            writer.WriteNumber("sourceTrack", curve.SourceTrack);
+            writer.WriteNumber("node", curve.Node);
+            Text(writer, "property", curve.Property);
+            writer.WriteNumber("componentOffset", curve.ComponentOffset);
+            writer.WriteNumber("width", curve.Width);
+            Text(writer, "state", curve.State.ToString());
+            Text(writer, "interpolation", curve.Interpolation.ToString());
+            if (curve.StaticValue is { } fallback) Vector(writer, "staticValue", fallback, token);
+            if (curve.TbcParameters is { } parameters)
+            {
+                writer.WriteStartArray("tbcParameters");
+                foreach (var parameter in parameters)
+                {
+                    token.ThrowIfCancellationRequested();
+                    writer.WriteStartObject();
+                    writer.WriteNumber("tension", parameter.Tension);
+                    writer.WriteNumber("continuity", parameter.Continuity);
+                    writer.WriteNumber("bias", parameter.Bias);
+                    writer.WriteEndObject();
+                    RequireBudget(writer);
+                }
+                writer.WriteEndArray();
+            }
+            if (curve.TbcEndpoints is { } ends)
+            {
+                writer.WriteStartObject("tbcEndpoints");
+                Vector(writer, "startOutgoing", ends.StartOutgoing, token);
+                Vector(writer, "endIncoming", ends.EndIncoming, token);
+                writer.WriteEndObject();
+            }
+            if (curve.SourcePolicy is { } source)
+            {
+                writer.WriteStartObject("sourcePolicy");
+                if (source.Priority is { } priority) writer.WriteNumber("priority", priority);
+                Evidence(writer, source.Provenance, source.Evidence);
+                writer.WriteEndObject();
+            }
+            writer.WriteEndObject();
+            RequireBudget(writer);
+        }
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+        RequireBudget(writer);
+        writer.Flush();
+        return Encoding.UTF8.GetString(stream.GetBuffer(), 0, checked((int)stream.Length));
+    }
+
+    /// <summary>Writes bounded exact Unicode text, refusing replacement of unmatched UTF-16 surrogates.</summary>
+    private static void Text(Utf8JsonWriter writer, string name, string? value)
+    {
+        if (value is null) return;
+        if (value.Length > MaximumBytes / 6 || writer.BytesCommitted + writer.BytesPending + (long)value.Length * 6 + 128 > MaximumBytes)
+            throw new NotSupportedException("Blender animation source metadata exceeds the bounded JSON budget.");
+        try { _ = StrictUtf8.GetByteCount(value); }
+        catch (EncoderFallbackException error) { throw new NotSupportedException("Blender animation metadata contains invalid Unicode that JSON cannot preserve exactly.", error); }
+        writer.WriteString(name, value);
+    }
+
+    /// <summary>Retains evidence labels without treating source priority or provenance as runtime policy.</summary>
+    private static void Evidence(Utf8JsonWriter writer, SceneValueProvenance provenance, string? evidence)
+    {
+        Text(writer, "provenance", provenance.ToString());
+        Text(writer, "evidence", evidence);
+    }
+
+    /// <summary>Writes original numeric vectors while checking cancellation and the shared metadata extent.</summary>
+    private static void Vector(Utf8JsonWriter writer, string name, IReadOnlyList<float> values, CancellationToken token)
+    {
+        writer.WriteStartArray(name);
+        foreach (var value in values)
+        {
+            token.ThrowIfCancellationRequested();
+            writer.WriteNumberValue(value);
+            RequireBudget(writer);
+        }
+        writer.WriteEndArray();
+    }
+
+    /// <summary>Rejects over-budget unpublished metadata before it can enter a package or fidelity claim.</summary>
+    private static void RequireBudget(Utf8JsonWriter writer)
+    {
+        if (writer.BytesCommitted + writer.BytesPending > MaximumBytes)
+            throw new NotSupportedException("Blender animation source metadata exceeds the bounded JSON budget.");
+    }
+}

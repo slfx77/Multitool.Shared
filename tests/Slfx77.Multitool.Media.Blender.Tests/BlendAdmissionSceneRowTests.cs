@@ -166,15 +166,15 @@ public sealed class BlendAdmissionSceneRowTests
         Assert.DoesNotContain(BlendFidelityRows.Of(plan, BlendFidelityRows.Image(0)), candidate => candidate.ReasonCode == "image-missing");
     }
 
-    /// <summary>Animations are the only dropped rows in cut 1a, with the later-cut(1b) reason and nothing else on the clip.</summary>
+    /// <summary>A supported clip receives its native-curve conversion row without claiming lost animation.</summary>
     [Fact]
-    public async Task AnimationsAreDroppedForCutOneB()
+    public async Task RigidAnimationsReceiveNativeConversionRows()
     {
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Animated());
         var row = Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation()));
-        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, "later-cut(1b)");
-        Assert.Equal(1, plan.Fidelity.Count(ModelFidelityOutcome.Dropped));
+        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Converted, "animation-native-curves");
+        Assert.Equal(0, plan.Fidelity.Count(ModelFidelityOutcome.Dropped));
         Assert.Equal(0, (await BlendTestWriter.PlanAsync(tree, BlendTestScenes.Minimal())).Fidelity.Count(ModelFidelityOutcome.Dropped));
     }
 }

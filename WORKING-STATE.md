@@ -27,6 +27,15 @@ and acceptance requirements remain active.
 
 ## Execution status
 
+**Active implementation — native Blender numeric animation:** canonical Shared files
+`BlendAnimation*`, animation package manifests/mapper, `BlendAdmission`, and
+`Python/import_model.py`; the pure Hermite/TBC conversion is being extracted to
+Core and reused by GLB. Scope is complete unclocked rigid numeric clips, including
+independent Euler axes and morph weights. Quaternion, controller-clock, B-spline,
+material-property and posed-skin Blender paths remain outstanding. No build or
+consumer adoption for this slice yet. Bethesda's paused work remains preserved.
+
+
 **Current Shared runtime — c2910b7, verified checkpoint 52aa148:** the GLB writer
 now lowers independent Euler XYZ axes into bounded quaternion channels, retaining
 full windings, signed source times until clock conversion, rest TRS components,

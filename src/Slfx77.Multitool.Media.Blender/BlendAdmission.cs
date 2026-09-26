@@ -90,30 +90,12 @@ internal static class BlendAdmission
         return plan.Fidelity;
     }
 
-    /// <summary>Refuses newly introduced curve collections before a package or recipe can silently omit them.</summary>
-    /// <param name="document">The original immutable source whose older animation policy remains unchanged.</param>
-    /// <param name="cancellationToken">Cancels between clip declarations.</param>
-    /// <exception cref="NotSupportedException">Euler, property or per-target morph channels require writer integration.</exception>
-    /// <remarks>This applies to both writer admission and directly requested importer packages. Existing older
-    /// channel collections retain their explicit cut-1a Dropped fidelity rows.</remarks>
-    internal static void RequireSupportedAnimation(ModelDocument document, CancellationToken cancellationToken)
-    {
-        for (var index = 0; index < document.Animations.Count; index++)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var clip = document.Animations[index];
-            foreach (var track in clip.TransformTracks)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (track.Interpolation == SceneInterpolation.GamebryoSquad)
-                    throw new NotSupportedException(F(
-                        $"Animation {index} declares Gamebryo Squad; its nested FastNormalize curve requires certified Blender conversion before publication."));
-            }
-            if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
-                throw new NotSupportedException(F(
-                    $"Animation {index} declares Euler rotation, property or per-target morph tracks; their Blender animation conversion is not implemented, so the clip cannot be published with these collections omitted."));
-        }
-    }
+    /// <summary>Admits complete native numeric clips and refuses unsupported typed collections before publication.</summary>
+    /// <param name="document">The immutable source; unsupported legacy clips retain explicit dropped rows.</param>
+    /// <param name="cancellationToken">Cancels numeric and metadata admission.</param>
+    /// <exception cref="NotSupportedException">An animation cannot be represented within the native payload limits.</exception>
+    internal static void RequireSupportedAnimation(ModelDocument document, CancellationToken cancellationToken) =>
+        BlendAnimationAdmission.Validate(document, cancellationToken);
 
     /// <summary>Computes the root scale and the exact source-up-to-+Z rotation.</summary>
     private static void ComputeRoot(ModelDocument document, double scale, out Matrix4x4 matrix,
@@ -817,58 +799,72 @@ internal static class BlendAdmission
         return scale > 0 && Math.Abs(dot) > 1e-6 * scale;
     }
 
+    /// <summary>Reports complete native clips separately from unsupported legacy clips and retained source declarations.</summary>
+    /// <param name="document">The immutable source after numeric admission.</param>
+    /// <param name="rows">The ordered fidelity rows receiving source-indexed animation outcomes.</param>
+    /// <param name="cancellationToken">Cancels between clips and source declarations.</param>
     private static void AddAnimationRows(ModelDocument document, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
         for (var index = 0; index < document.Animations.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            rows.Add(Row(new SceneElementRef(SceneElementKind.Animation, index), "clip", ModelFidelityOutcome.Dropped,
-                BlendReasonCodes.LaterCut1b,
-                F($"Clip '{Clip(clip.Name)}' ({clip.MorphTracks.Count} morph, {clip.TransformTracks.Count} transform, {clip.MatrixTracks.Count} matrix tracks) is not written in cut 1a.")));
+            var unsupported = BlendAnimationAdmission.Unsupported(document, clip);
+            var supported = unsupported is null;
+            rows.Add(Row(new SceneElementRef(SceneElementKind.Animation, index), "clip",
+                supported ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Dropped,
+                supported ? BlendReasonCodes.AnimationNativeCurves : BlendReasonCodes.LaterCut1b,
+                supported
+                    ? "Complete rigid numeric channels become editable native actions on independent grids. Seconds map to Float32 frames at 32 FPS; cubic derivatives become free Bezier handles with native Float32 rounding. This does not qualify engine, skin or renderer fidelity."
+                    : F($"Clip '{Clip(clip.Name)}' is not written: {unsupported}")));
             var target = new SceneElementRef(SceneElementKind.Animation, index);
-            if (clip.Clock is not null) rows.Add(DroppedAnimationDeclaration(target, "animation/clock"));
-            if (clip.Timing is not null) rows.Add(DroppedAnimationDeclaration(target, "animation/timing"));
-            if (clip.Events.Count != 0) rows.Add(DroppedAnimationDeclaration(target, "animation/events"));
+            if (clip.Clock is not null) rows.Add(AnimationDeclaration(target, supported, "animation/clock"));
+            if (clip.Timing is not null) rows.Add(AnimationDeclaration(target, supported, "animation/timing"));
+            if (clip.Events.Count != 0) rows.Add(AnimationDeclaration(target, supported, "animation/events"));
+            if (clip.SourcePolicy is not null) rows.Add(AnimationDeclaration(target, supported, "animation/source-policy"));
             for (var track = 0; track < clip.TransformTracks.Count; track++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var channel = clip.TransformTracks[track];
                 if (channel.Clock is not null)
-                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/transform-tracks/{track}/clock")));
+                    rows.Add(AnimationDeclaration(target, supported, F($"animation/transform-tracks/{track}/clock")));
                 if (channel.State != SceneAnimationChannelState.Keyed)
-                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/transform-tracks/{track}/state")));
+                    rows.Add(AnimationDeclaration(target, supported, F($"animation/transform-tracks/{track}/state")));
                 if (channel.State == SceneAnimationChannelState.Keyed && channel.StaticValue is not null)
-                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/transform-tracks/{track}/fallback")));
+                    rows.Add(AnimationDeclaration(target, supported, F($"animation/transform-tracks/{track}/fallback")));
                 if (channel.State == SceneAnimationChannelState.Keyed && channel.Interpolation is SceneInterpolation.Hermite or SceneInterpolation.Tbc)
-                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/transform-tracks/{track}/interpolation")));
+                    rows.Add(AnimationDeclaration(target, supported, F($"animation/transform-tracks/{track}/interpolation")));
                 if (channel.Spline is not null || channel.State == SceneAnimationChannelState.Keyed && channel.Interpolation == SceneInterpolation.BSpline)
-                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/transform-tracks/{track}/spline")));
+                    rows.Add(AnimationDeclaration(target, supported, F($"animation/transform-tracks/{track}/spline")));
             }
             for (var track = 0; track < clip.MorphTracks.Count; track++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (clip.MorphTracks[track].Interpolation is SceneInterpolation.Hermite or SceneInterpolation.Tbc)
-                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/morph-tracks/{track}/interpolation")));
+                    rows.Add(AnimationDeclaration(target, supported, F($"animation/morph-tracks/{track}/interpolation")));
                 if (clip.MorphTracks[track].Clock is not null)
-                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/morph-tracks/{track}/clock")));
+                    rows.Add(AnimationDeclaration(target, supported, F($"animation/morph-tracks/{track}/clock")));
             }
             for (var track = 0; track < clip.MatrixTracks.Count; track++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (clip.MatrixTracks[track].Clock is not null)
-                    rows.Add(DroppedAnimationDeclaration(target, F($"animation/matrix-tracks/{track}/clock")));
+                    rows.Add(AnimationDeclaration(target, supported, F($"animation/matrix-tracks/{track}/clock")));
             }
         }
     }
 
-    /// <summary>Discloses a declared clock, rate or event collection that the current Blender package does not serialize.</summary>
+    /// <summary>Reports whether a source declaration accompanies an admitted clip or remains explicitly omitted.</summary>
     /// <param name="target">The original clip index, independent of duplicate labels.</param>
+    /// <param name="supported">Whether the complete clip is imported as native numeric actions.</param>
     /// <param name="feature">The exact clip or ordered-track declaration being omitted.</param>
-    /// <returns>A dropped row without implying an NLA clock, frame-rate conversion or text-marker implementation.</returns>
-    private static ModelFidelityRow DroppedAnimationDeclaration(SceneElementRef target, string feature) =>
-        Row(target, feature, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b,
-            "This declared animation clock, source timing, text events, channel state, fallback, source spline or Hermite/TBC tangents is not serialized by the current Blender package; no action, NLA timing or event markers are created.");
+    /// <returns>A source metadata or dropped row without implying engine-policy execution.</returns>
+    private static ModelFidelityRow AnimationDeclaration(SceneElementRef target, bool supported, string feature) =>
+        Row(target, feature, supported ? ModelFidelityOutcome.Metadata : ModelFidelityOutcome.Dropped,
+            supported ? BlendReasonCodes.AnimationSourceMetadata : BlendReasonCodes.LaterCut1b,
+            supported
+                ? "Original source declarations are retained on the action as metadata; timing does not rescale stored seconds, and events, fallback, priority and accumulation policy are not executed. Driven numeric curves are carried separately."
+                : "This source declaration is not serialized because the complete clip has no implemented native Blender representation.");
 
     private static string Describe(SceneBlendEquation equation) =>
         F($"{Describe(equation.SourceFactor)}/{Describe(equation.DestinationFactor)} {equation.Operation}{(equation.Clamp ? " clamped" : "")}");

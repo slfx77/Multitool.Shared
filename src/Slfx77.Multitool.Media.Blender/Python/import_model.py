@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: 0BSD
-"""Build a .blend file from a Multitool Blender package (version 2, or version 3 with static bind projection).
+"""Build a .blend file from a Multitool Blender package (v2 static, v3 bind projection, v4 numeric animation).
 
 Provenance
 ----------
@@ -14,9 +14,10 @@ for the donor table. Moved ranges (NMT line numbers at that commit):
 1977-2021 RGBA constants and mixes, 2155-2176 math helpers, 2246-2270
 FLOAT_COLOR corners, 2273-2290 and 2513-2523 matrix transposes, 2729-2760
 rigid-bind gate, 2763-2882 armature building, 3186-3192 float buffers,
-3602-3619 scene view transform. The animation ranges (including
-3279-3382, ``_make_animations``) are reserved for cut 1b and are not in this
-file. Everything else here is a rewrite against the Multitool ModelDocument
+3602-3619 scene view transform. Native animation uses the donor's slotted
+action/channelbag and fake-user/muted-NLA pattern, rewritten for exact
+document node/clip identities and strict failure handling. Everything else
+here is a rewrite against the Multitool ModelDocument
 package contract. No platform recipe (PSX, PS2, PSP, RenderWare) was moved
 and no Blender source is copied; only the bpy API is used.
 
@@ -44,8 +45,11 @@ metersPerUnit, optionScale, rotation}``, ``layerSelection{mode, ids}``,
 ``defaultScene``, ``scenes[]{name, rootNodes, extras}``, ``nodes[]``,
 ``meshes[]``, ``materials[]``, ``images[]``, ``samplers[]``, ``skins[]``,
 ``layerSets[]``, ``nativeStates[]``, ``animationCount``, ``fidelity[]``,
-``extras``. Cut 1a packages count animations but carry none; a package
-that carries an ``animations`` member is refused (cut 1b).
+``extras``. Versions 2 and 3 count animations but carry none. Version 4
+requires ``animations[]{sourceIndex,name,durationSeconds,channels,extras,metadata}``.
+Each channel retains ``sourceDomain,sourceTrack,node,property,componentOffset,
+width,interpolation,times,values,metadata``. Times and values are scalar f32
+streams; cubic values are key-major incoming/value/outgoing triples.
 
 Every buffer is a stream manifest ``{path, componentType, components,
 count, byteStride, byteLength}`` naming a little-endian zip entry
@@ -128,6 +132,10 @@ from mathutils import Matrix, Quaternion, Vector
 PACKAGE_VERSION = 2
 BIND_PROJECTION_PACKAGE_VERSION = 3
 MINIMUM_BLENDER = (5, 0, 0)
+ANIMATION_FPS = 32
+ANIMATION_MAXIMUM_FRAME = 1_048_574
+ANIMATION_MAXIMUM_KEYS = 1_048_576
+ANIMATION_MAXIMUM_BYTES = 128 * 1024 * 1024
 
 F32 = np.dtype("<f4")
 I32 = np.dtype("<i4")
@@ -168,7 +176,7 @@ SOURCE_TANGENT_ATTRIBUTE = "mt_source_tangent"
 
 
 class PackageError(RuntimeError):
-    """A package, manifest or stream did not match the version-2 contract."""
+    """A package, manifest or stream did not match its declared contract."""
 
 
 class RawJson(str):
@@ -1515,6 +1523,7 @@ class _BuildContext:
         self.bind_projections = {}       # skin index -> admitted static recipe and exact source matrices
         self.bind_projection_errors = [] # actual dependency-graph errors, populated only after all guards pass
         self.bind_projection_worlds = None # original double worlds shared by projected skins
+        self.animations = []             # validated v4 channels, read before scene mutation
 
 
 # ---------------------------------------------------------------------------
@@ -3867,23 +3876,410 @@ def _summary(ctx, output_path):
 
 
 # ---------------------------------------------------------------------------
+# Native numeric animation: strict preflight, scalar FCurves and persistent clips
+# ---------------------------------------------------------------------------
+
+
+def _animation_integer(value, what, minimum=0):
+    """Require an exact nonnegative source index or bounded extent, never a coerced JSON boolean/fraction."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise PackageError("%s requires an integer at least %d." % (what, minimum))
+    return value
+
+
+def _animation_number(value, what):
+    """Read one finite authored scalar without normalization or clamping."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise PackageError("%s requires a finite number." % what)
+    return float(value)
+
+
+def _animation_rest_trs(trs):
+    """Validate rest components needed by an animated owner before Blender object creation can mutate the scene."""
+    for field, default in (("translation", (0, 0, 0)), ("rotation", (0, 0, 0, 1)), ("scale", (1, 1, 1))):
+        value = trs.get(field, default)
+        if isinstance(value, dict):
+            lowered = {str(key).lower(): component for key, component in value.items()}
+            value = [lowered.get(key) for key in ("x", "y", "z", "w")[:len(default)]]
+        if not isinstance(value, (list, tuple)) or len(value) != len(default):
+            raise PackageError("An animated node has malformed rest %s components." % field)
+        numbers = [_animation_number(component, "rest " + field) for component in value]
+        if any(abs(component) > np.finfo(np.float32).max for component in numbers):
+            raise PackageError("An animated node's rest components exceed Float32 representation.")
+        if field == "rotation" and abs(sum(component * component for component in numbers) - 1) > 1e-5:
+            raise PackageError("An animated node's rest rotation is not a unit quaternion.")
+
+
+def _animation_stream(package, declaration, count, what):
+    """Read only a prebounded packed scalar stream after checking the zip entry's uncompressed size."""
+    if not isinstance(declaration, dict):
+        raise PackageError("%s requires a stream manifest." % what)
+    for field, expected in (("components", 1), ("count", count), ("byteStride", 4), ("byteLength", count * 4)):
+        if _animation_integer(declaration.get(field), what + " " + field) != expected:
+            raise PackageError("%s has a mismatched scalar stream extent." % what)
+    with closing(package.open_stream(declaration, "Float32", 1, count, what)) as stream:
+        payload = stream.read(count * 4)
+        if len(payload) != count * 4 or stream.read(1):
+            raise PackageError("%s has a mismatched encoded extent." % what)
+    result = np.frombuffer(payload, dtype=F32)
+    if not np.all(np.isfinite(result)):
+        raise PackageError("%s contains nonfinite values." % what)
+    return result
+
+
+def _animation_morph_defaults(manifest, node_index):
+    """Resolve exact node overrides or mesh defaults across every primitive of the addressed source node."""
+    node = manifest["nodes"][node_index]
+    meshes = manifest.get("meshes") or []
+    mesh_index = _animation_integer(node.get("mesh"), "animated morph mesh")
+    if mesh_index >= len(meshes):
+        raise PackageError("An animated morph node references an absent mesh.")
+    mesh = meshes[mesh_index]
+    primitives = mesh.get("primitives") or []
+    counts = [len(primitive.get("morphs") or []) for primitive in primitives]
+    if not counts or not counts[0] or any(count != counts[0] for count in counts):
+        raise PackageError("An animated morph mesh requires matching targets on every primitive.")
+    weights = node.get("morphWeights")
+    if weights is None:
+        weights = mesh.get("morphWeights")
+    if weights is None:
+        weights = [0.0] * counts[0]
+    if not isinstance(weights, list) or len(weights) != counts[0]:
+        raise PackageError("Animated morph rest weights do not match their exact target domain.")
+    result = [_animation_number(value, "morph rest weight") for value in weights]
+    if any(value < -10 or value > 10 for value in result):
+        raise PackageError("Morph rest weights exceed Blender's [-10,10] shape-key domain.")
+    return result, len(primitives)
+
+
+def _animation_coordinates(channel, component):
+    """Convert scalar knots to Float32 frame/value coordinates and exact requested free cubic handles."""
+    frames = channel["times"].astype(np.float64) * ANIMATION_FPS
+    cubic = channel["interpolation"] == "CubicSpline"
+    values = channel["values"].reshape((len(frames), 3 if cubic else 1, channel["width"]))
+    scalar = values[:, 1 if cubic else 0, component].astype(np.float64)
+    points = np.column_stack((frames, scalar)).astype(F32)
+    if not np.all(np.isfinite(points)) or not np.array_equal(points[:, 0].astype(np.float64), frames):
+        raise PackageError("Animation keys cannot retain their exact power-of-two Float32 frame times.")
+    if not cubic:
+        return points, None, None
+    left = points.astype(np.float64)
+    right = points.astype(np.float64)
+    delta = np.diff(frames) / 3.0
+    left[1:, 0] -= delta
+    right[:-1, 0] += delta
+    left[1:, 1] -= delta * (values[1:, 0, component].astype(np.float64) / ANIMATION_FPS)
+    right[:-1, 1] += delta * (values[:-1, 2, component].astype(np.float64) / ANIMATION_FPS)
+    with np.errstate(over="ignore", invalid="ignore"):
+        rounded_left, rounded_right = left.astype(F32), right.astype(F32)
+    if not np.all(np.isfinite(rounded_left)) or not np.all(np.isfinite(rounded_right)):
+        raise PackageError("Cubic animation handles exceed Blender Float32 representation.")
+    if (np.any(rounded_right[:-1, 0] <= points[:-1, 0]) or np.any(rounded_right[:-1, 0] >= points[1:, 0])
+            or np.any(rounded_left[1:, 0] <= points[:-1, 0]) or np.any(rounded_left[1:, 0] >= points[1:, 0])):
+        raise PackageError("Cubic animation handle times collapse at Float32 precision.")
+    if (np.any((left[:, 1] != scalar) & (rounded_left[:, 1] == points[:, 1]))
+            or np.any((right[:, 1] != scalar) & (rounded_right[:, 1] == points[:, 1]))):
+        raise PackageError("A nonzero cubic animation handle disappears at Float32 precision.")
+    return points, rounded_left, rounded_right
+
+
+def _animation_prepare(manifest, package):
+    """Validate all v4 identities, streams, coordinates and budgets before touching any Blender scene data."""
+    if manifest.get("packageVersion") != 4:
+        return []
+    entries = manifest.get("animations")
+    if not isinstance(entries, list) or not entries or manifest.get("skins"):
+        raise PackageError("Version 4 requires nonempty rigid numeric clips without skins.")
+    original_count = _animation_integer(manifest.get("animationCount"), "animationCount")
+    if original_count < len(entries):
+        raise PackageError("Version 4 has more packaged clips than original animation identities.")
+    nodes = manifest.get("nodes") or []
+    for node_index, node in enumerate(nodes):
+        if node.get("morphWeights") is not None:
+            _animation_morph_defaults(manifest, node_index)
+    clips, identities = [], set()
+    numeric_bytes = 0
+    point_bytes = 0
+    total_keys = 0
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise PackageError("An animation clip must be an object.")
+        source_index = _animation_integer(entry.get("sourceIndex"), "animation sourceIndex")
+        if source_index in identities or source_index >= original_count:
+            raise PackageError("Animation source indices must be unique and within the original clip domain.")
+        identities.add(source_index)
+        duration = _animation_number(entry.get("durationSeconds"), "animation durationSeconds")
+        if duration < 0 or duration * ANIMATION_FPS > ANIMATION_MAXIMUM_FRAME:
+            raise PackageError("Animation duration exceeds Blender's source-frame domain.")
+        declared = entry.get("channels")
+        if not isinstance(declared, list) or not declared:
+            raise PackageError("A packaged animation must contain numeric channels.")
+        channels, targets, owners = [], set(), set()
+        for raw in declared:
+            if not isinstance(raw, dict):
+                raise PackageError("An animation channel must be an object.")
+            node_index = _animation_integer(raw.get("node"), "animation node")
+            if node_index >= len(nodes) or nodes[node_index].get("skin") is not None:
+                raise PackageError("A numeric channel references an absent or skinned node.")
+            property_name = raw.get("property")
+            if property_name != "MorphWeights":
+                if not isinstance(nodes[node_index].get("trs"), dict):
+                    raise PackageError("Animated transform nodes require retained authored TRS; matrix decomposition is not animation lowering.")
+                _animation_rest_trs(nodes[node_index]["trs"])
+            if nodes[node_index].get("billboard") is not None or nodes[node_index].get("presentation") is not None:
+                raise PackageError("Numeric animation does not admit camera-dependent node presentation.")
+            source_domain = raw.get("sourceDomain")
+            if not isinstance(source_domain, str) or not source_domain:
+                raise PackageError("An animation channel requires its original source domain.")
+            _animation_integer(raw.get("sourceTrack"), "animation sourceTrack")
+            width = _animation_integer(raw.get("width"), "animation width", 1)
+            offset = _animation_integer(raw.get("componentOffset"), "animation componentOffset")
+            fanout = 1
+            if property_name in ("Translation", "Scale"):
+                valid_shape = width == 3 and offset == 0
+            elif property_name == "EulerRotation":
+                valid_shape = width == 1 and offset < 3
+            elif property_name == "MorphWeights":
+                defaults, fanout = _animation_morph_defaults(manifest, node_index)
+                valid_shape = offset + width <= len(defaults) and (width == 1 or offset == 0 and width == len(defaults))
+            else:
+                raise PackageError("The numeric animation property %r is unsupported." % property_name)
+            if not valid_shape:
+                raise PackageError("A numeric channel has an incompatible component domain.")
+            interpolation = raw.get("interpolation")
+            if interpolation not in ("Step", "Linear", "CubicSpline"):
+                raise PackageError("Numeric animation requires derived STEP, LINEAR or CUBICSPLINE keys.")
+            times_manifest = raw.get("times")
+            if not isinstance(times_manifest, dict):
+                raise PackageError("An animation channel requires a times stream.")
+            count = _animation_integer(times_manifest.get("count"), "animation key count", 1)
+            total_keys += count
+            if total_keys > ANIMATION_MAXIMUM_KEYS:
+                raise PackageError("The complete animation payload exceeds its bounded key count.")
+            value_count = count * width * (3 if interpolation == "CubicSpline" else 1)
+            numeric_bytes += (count + value_count) * 4
+            point_bytes += count * width * fanout * 80
+            owner_key = (node_index, property_name == "MorphWeights")
+            if owner_key not in owners:
+                point_bytes += (len(defaults) * fanout if property_name == "MorphWeights" else 10) * 80
+                owners.add(owner_key)
+            if numeric_bytes + point_bytes > ANIMATION_MAXIMUM_BYTES:
+                raise PackageError("Animation preparation and expanded FCurves exceed 128 MiB.")
+            times = _animation_stream(package, times_manifest, count, "animation times")
+            values = _animation_stream(package, raw.get("values"), value_count, "animation values")
+            if times[0] < 0 or times[-1] > duration or np.any(times[1:] <= times[:-1]):
+                raise PackageError("Unclocked animation times must increase within the declared nonnegative clip duration.")
+            channel = {"source": raw, "node": node_index, "property": property_name, "width": width,
+                       "offset": offset, "interpolation": interpolation, "times": times, "values": values}
+            for component in range(width):
+                target = (node_index, property_name, offset + component)
+                if target in targets:
+                    raise PackageError("A clip repeats an exact numeric target component.")
+                targets.add(target)
+                coordinates = _animation_coordinates(channel, component)
+                if property_name == "MorphWeights" and any(
+                        array is not None and (np.any(array[:, 1] < -10) or np.any(array[:, 1] > 10))
+                        for array in coordinates):
+                    raise PackageError("Morph animation control values exceed Blender's [-10,10] shape-key domain.")
+            channels.append(channel)
+        clips.append({"source": entry, "sourceIndex": source_index, "duration": duration, "channels": channels})
+    return clips
+
+
+def _animation_fcurve(container, path, index, channel, component):
+    """Write one native scalar FCurve with held extrapolation and free cubic handles in frame units."""
+    curve = container.fcurves.new(data_path=path, index=index)
+    curve.extrapolation = "CONSTANT"
+    points, left, right = _animation_coordinates(channel, component)
+    curve.keyframe_points.add(count=len(points))
+    curve.keyframe_points.foreach_set("co", points.ravel())
+    interpolation = {"Step": "CONSTANT", "Linear": "LINEAR", "CubicSpline": "BEZIER"}[channel["interpolation"]]
+    for key in curve.keyframe_points:
+        key.interpolation = interpolation
+        if left is not None:
+            key.handle_left_type = "FREE"
+            key.handle_right_type = "FREE"
+    if left is not None:
+        curve.keyframe_points.foreach_set("handle_left", left.ravel())
+        curve.keyframe_points.foreach_set("handle_right", right.ravel())
+    curve.update()
+    return curve
+
+
+def _animation_rest_curve(container, path, index, value):
+    """Restore an unanimated component explicitly so selecting another clip cannot carry forward a prior value."""
+    channel = {"times": np.array([0], dtype=F32), "values": np.array([value], dtype=F32),
+               "width": 1, "interpolation": "Step"}
+    _animation_fcurve(container, path, index, channel, 0)
+
+
+def _animation_action(owner, id_type, clip, node_index, primitive_index=None):
+    """Create one persistent Blender 5 slotted action for an exact source owner and clip identity."""
+    name = "mt_clip_%04d_node_%04d" % (clip["sourceIndex"], node_index)
+    if primitive_index is not None:
+        name += "_primitive_%04d" % primitive_index
+    action = bpy.data.actions.new(name=_clip_name(name + ":" + str(clip["source"].get("name") or "")))
+    action.use_fake_user = True
+    slot = action.slots.new(id_type=id_type, name=name)
+    layer = action.layers.new(name="Source clip")
+    strip = layer.strips.new(type="KEYFRAME")
+    container = strip.channelbag(slot, ensure=True)
+    action.use_frame_range = True
+    action.frame_start = 0
+    action.frame_end = max(1.0, clip["duration"] * ANIMATION_FPS)
+    _set_prop(action, "mt_animation_index", clip["sourceIndex"])
+    _set_prop(action, "mt_node_index", node_index)
+    _set_prop(action, "mt_primitive_index", primitive_index)
+    _set_prop(action, "mt_name", str(clip["source"].get("name") or ""))
+    _set_prop(action, "mt_duration_seconds", clip["duration"])
+    # The full source declaration is stored once on the scene, indexed by
+    # mt_animation_index; duplicating it per node/primitive defeats its budget.
+    return action, slot, container
+
+
+def _animation_stash(owner, action, slot, active):
+    """Persist each clip on a muted NLA track; activate only the globally first packaged clip."""
+    data = owner.animation_data_create()
+    track = data.nla_tracks.new()
+    track.name = action.name
+    track.mute = True
+    strip = track.strips.new(action.name, 0, action)
+    strip.action_slot = slot
+    strip.action_frame_start = 0
+    strip.action_frame_end = action.frame_end
+    strip.frame_start = 0
+    strip.frame_end = action.frame_end
+    strip.extrapolation = "NOTHING"
+    strip.blend_type = "REPLACE"
+    if active:
+        data.action = action
+        data.action_slot = slot
+
+
+def _animation_morph_owners(ctx):
+    """Isolate shape-key datablocks before animation and apply exact per-node rest overrides to every primitive."""
+    targeted = {channel["node"] for clip in ctx.animations for channel in clip["channels"]
+                if channel["property"] == "MorphWeights"}
+    result = {}
+    for node_index, mesh_index, primitive_index, obj in ctx.primitive_objects:
+        if obj.data.shape_keys is None:
+            continue
+        if node_index not in targeted and ctx.nodes[node_index].entry.get("morphWeights") is None:
+            continue
+        defaults, _ = _animation_morph_defaults(ctx.manifest, node_index)
+        original_key = obj.data.shape_keys
+        if obj.data.users > 1:
+            obj.data = obj.data.copy()
+            if obj.data.shape_keys is original_key:
+                raise PackageError("Copying an animated mesh failed to isolate its shape-key datablock.")
+        key = obj.data.shape_keys
+        if len(key.key_blocks) != len(defaults) + 1:
+            raise PackageError("An animated primitive's shape-key indices differ from its source target indices.")
+        for index, value in enumerate(defaults):
+            block = key.key_blocks[index + 1]
+            block.slider_min = min(0.0, value)
+            block.slider_max = max(1.0, value)
+            block.value = value
+        _set_prop(key, "mt_node_index", node_index)
+        _set_prop(key, "mt_morph_weights", defaults)
+        if node_index in targeted:
+            result.setdefault(node_index, []).append((primitive_index, key, defaults))
+    return result
+
+
+def _make_animations(ctx):
+    """Create per-owner native actions after static objects exist, preserving source clip and target identity."""
+    if not ctx.animations:
+        return
+    scene = bpy.context.scene
+    scene.render.fps = ANIMATION_FPS
+    scene.render.fps_base = 1.0
+    first_clip = ctx.animations[0]["sourceIndex"]
+    morph_owners = _animation_morph_owners(ctx)
+    euler_nodes = {channel["node"] for clip in ctx.animations for channel in clip["channels"]
+                   if channel["property"] == "EulerRotation"}
+    rests = {}
+    for node_index in {channel["node"] for clip in ctx.animations for channel in clip["channels"]
+                       if channel["property"] != "MorphWeights"}:
+        obj = ctx.nodes[node_index].object
+        if node_index in euler_nodes:
+            rest_rotation = tuple(obj.rotation_quaternion.to_euler("XYZ"))
+            obj.rotation_mode = "XYZ"
+            obj.rotation_euler = rest_rotation
+            rotation_path = "rotation_euler"
+        else:
+            rest_rotation = tuple(obj.rotation_quaternion)
+            rotation_path = "rotation_quaternion"
+        rests[node_index] = {"location": tuple(obj.location), "scale": tuple(obj.scale), rotation_path: rest_rotation}
+    for clip in ctx.animations:
+        groups = {}
+        for channel in clip["channels"]:
+            groups.setdefault((channel["node"], channel["property"] == "MorphWeights"), []).append(channel)
+        for (node_index, morph), channels in groups.items():
+            owners = morph_owners.get(node_index, []) if morph else [(None, ctx.nodes[node_index].object, rests[node_index])]
+            if not owners:
+                raise PackageError("An animated morph node has no corresponding primitive shape-key owners.")
+            for primitive_index, owner, defaults in owners:
+                action, slot, container = _animation_action(owner, "KEY" if morph else "OBJECT", clip, node_index, primitive_index)
+                animated = set()
+                for channel in channels:
+                    for component in range(channel["width"]):
+                        index = channel["offset"] + component
+                        if morph:
+                            block = owner.key_blocks[index + 1]
+                            path = block.path_from_id("value")
+                            point_arrays = _animation_coordinates(channel, component)
+                            low = min(float(array[:, 1].min()) for array in point_arrays if array is not None)
+                            high = max(float(array[:, 1].max()) for array in point_arrays if array is not None)
+                            block.slider_min = min(block.slider_min, low)
+                            block.slider_max = max(block.slider_max, high)
+                            array_index = 0
+                        else:
+                            path = {"Translation": "location", "Scale": "scale", "EulerRotation": "rotation_euler"}[channel["property"]]
+                            array_index = index
+                        _animation_fcurve(container, path, array_index, channel, component)
+                        animated.add((path, array_index))
+                if morph:
+                    remaining = [(owner.key_blocks[index + 1].path_from_id("value"), 0, value)
+                                 for index, value in enumerate(defaults)]
+                else:
+                    remaining = [(path, index, value) for path, vector in defaults.items() for index, value in enumerate(vector)]
+                rest_components = []
+                for path, index, value in remaining:
+                    if (path, index) not in animated:
+                        _animation_rest_curve(container, path, index, value)
+                        rest_components.append({"dataPath": path, "component": index, "restValue": value})
+                _set_prop(action, "mt_animation_channels", [channel["source"] for channel in channels])
+                _set_prop(action, "mt_animation_rest_components", rest_components)
+                _animation_stash(owner, action, slot, clip["sourceIndex"] == first_clip)
+    scene.frame_start = 0
+    scene.frame_end = max(1, math.ceil(max(clip["duration"] for clip in ctx.animations) * ANIMATION_FPS))
+    _set_prop(scene, "mt_animation_fps", ANIMATION_FPS)
+    _set_prop(scene, "mt_active_animation_index", first_clip)
+    _set_prop(scene, "mt_animation_sources", [
+        {"sourceIndex": clip["sourceIndex"], "name": clip["source"].get("name"),
+         "durationSeconds": clip["duration"], "metadata": clip["source"].get("metadata"),
+         "extras": clip["source"].get("extras")} for clip in ctx.animations])
+    scene.frame_set(0)
+
+
+# ---------------------------------------------------------------------------
 # Import, save and entry point
 # ---------------------------------------------------------------------------
 
 
 def _check_manifest(manifest):
-    """The version gate and the cut-1a scope, before any scene data is touched."""
+    """Gate static/bind-projection/numeric-animation protocols before any scene data is touched."""
     version = manifest.get("packageVersion")
-    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION):
-        raise PackageError("Package version 2 or 3 is required; the package declares %r." % version)
+    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4):
+        raise PackageError("Package version 2, 3 or 4 is required; the package declares %r." % version)
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])
     if projected != (version == BIND_PROJECTION_PACKAGE_VERSION):
-        raise PackageError("Bind projection requires package version 3; unprojected packages must use version 2.")
-    if manifest.get("animations"):
-        raise PackageError("The package carries animation data, which is cut 1b; this importer writes static "
-                           "scenes only (cut 1a).")
+        raise PackageError("Bind projection requires package version 3, and version 3 requires a bind projection.")
+    if bool(manifest.get("animations")) != (version == 4):
+        raise PackageError("Numeric animation payload requires version 4; static packages remain version 2 or 3.")
     count = _optional_int(manifest.get("animationCount"), 0)
-    if count:
+    if count and version != 4:
         _progress("import_model: %d animation(s) are counted but not packaged (Dropped later-cut(1b)); "
                   "importing the static scene" % count)
     pending = sum(1 for row in manifest.get("fidelity") or [] if row.get("pending"))
@@ -3893,6 +4289,7 @@ def _check_manifest(manifest):
 
 def _build(ctx):
     """Create the whole scene in document index order (plan section 1.14 item 2)."""
+    ctx.animations = _animation_prepare(ctx.manifest, ctx.package)
     _clear_scene()
     _apply_scene_settings(ctx.manifest)
     ctx.root = _make_root(ctx.manifest)
@@ -3907,6 +4304,7 @@ def _build(ctx):
     _make_layer_collections(ctx)
     _attach_native_states(ctx)
     _apply_document_metadata(ctx)
+    _make_animations(ctx)
     _verify_bind_projections(ctx)
 
 

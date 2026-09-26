@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Description>Blender writer for the shared model document: package v2, static admission and bounded Blender execution for Multitool applications.</Description>
+    <Description>Independent Blender writer with bounded native scene, material and numeric animation packages for Multitool applications.</Description>
     <PackageLicenseExpression>0BSD</PackageLicenseExpression>
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
   </PropertyGroup>

@@ -62,12 +62,28 @@ and rejected before staging/import; the existing source blend graph stays separa
 Package inspection alone remains available. Python graph tests use a fake graph,
 not an actual Blender render.
 
-This is the static cut-1a implementation. Animation clips are explicitly reported
-as dropped for the later animation cut. Degraded or omitted features remain visible
-in fidelity rows; no unsupported animation or rendering behavior is considered a
-completed migration. Metadata algebra and mocked importer tests do not establish
-rendered fidelity. Actual Blender, sampled corpus and consumer adoption checks remain
-separate gates in [the accepted design](../../docs/design/model-document-design-20260923.md).
+Static packages retain versions 2 and 3. Version 4 adds native editable actions for
+complete unclocked rigid numeric clips: translation, scale, independent XYZ Euler
+axes, complete morph weights and independently timed morph targets. STEP, LINEAR,
+CUBICSPLINE, Hermite and component TBC curves use native F-curves. Hermite/TBC
+conversion is shared with the GLB writer through Core; this writer still has no
+Media/SharpGLTF dependency or GLB intermediate.
+
+Original source seconds map to frames at 32 FPS (an exact power-of-two scale),
+with free cubic Bezier handles subject to Blender's Float32 storage. Clip identity,
+source timing, events, fallbacks and priority/accumulation declarations remain
+metadata; event commands and engine arbitration are not executed. Payload limits
+are 1,048,576 total source keys, 128 MiB of reserved numeric/native curve storage, 4 MiB of metadata and
+32,767 seconds per clip. Shape-key values and active cubic controls must fit the
+native [-10, 10] hard domain. Invalid Unicode metadata and unrepresentable native
+handles refuse before package creation.
+
+Quaternion, B-spline, controller-clock, matrix/post-transform, material-property
+and posed-skin animation conversion remain outstanding. Unsupported legacy clips
+retain whole-clip Dropped rows; typed unsupported collections refuse atomically.
+A clip is never partially animated while its other channels disappear. Static
+material and bind limitations above remain unchanged. Package and synthetic
+readback tests do not establish private-corpus, rendered or consumer parity.
 
 Tests live in `tests/Slfx77.Multitool.Media.Blender.Tests`. `tools/blender/readback.py`
 supports owner-run Blender output inspection. The implementation's source provenance

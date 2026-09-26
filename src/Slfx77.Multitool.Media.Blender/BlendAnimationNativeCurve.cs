@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: 0BSD
+using Slfx77.Multitool.Core.Models;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Checks native Float32 F-curve storage and shape-key range before publishing a package.</summary>
+internal static class BlendAnimationNativeCurve
+{
+    /// <summary>Checks active numeric keys and Bezier controls without relying on Blender to clamp or discard values.</summary>
+    /// <param name="source">The admitted immutable curve, including its target family.</param>
+    /// <param name="token">Cancels conversion and each key traversal.</param>
+    /// <exception cref="NotSupportedException">Native controls collapse, overflow or exceed the shape-key hard domain.</exception>
+    internal static void Validate(BlendAnimationCurve source, CancellationToken token)
+    {
+        var (times, values, interpolation) = BlendAnimationCurves.Lower(source, token);
+        var cubic = interpolation == SceneInterpolation.CubicSpline;
+        var width = source.Width;
+        var morph = source.Property == "MorphWeights";
+        for (var key = 0; key < times.Count; key++)
+        {
+            token.ThrowIfCancellationRequested();
+            var frame = times[key] * BlendAnimationAdmission.FramesPerSecond;
+            if (frame < 0 || !float.IsFinite(frame))
+                throw new NotSupportedException("An unclocked Blender key must have finite nonnegative seconds.");
+            for (var component = 0; component < width; component++)
+            {
+                if ((component & 1023) == 0) token.ThrowIfCancellationRequested();
+                var offset = (key * (cubic ? 3 : 1) + (cubic ? 1 : 0)) * width + component;
+                var value = values[offset];
+                RequireValue(value, morph);
+                if (!cubic) continue;
+                if (key > 0) RequireHandle(frame, value, values[offset - width],
+                    -((double)times[key] - times[key - 1]) / 3, times[key - 1] * BlendAnimationAdmission.FramesPerSecond, morph);
+                if (key + 1 < times.Count) RequireHandle(frame, value, values[offset + width],
+                    ((double)times[key + 1] - times[key]) / 3, times[key + 1] * BlendAnimationAdmission.FramesPerSecond, morph);
+            }
+        }
+    }
+
+    /// <summary>Refuses a collapsed native handle instead of silently flattening a short or small source segment.</summary>
+    private static void RequireHandle(float frame, float value, float derivative, double seconds, float neighbor, bool morph)
+    {
+        var x = (float)(frame + seconds * BlendAnimationAdmission.FramesPerSecond);
+        var y = (float)(value + derivative * seconds);
+#pragma warning disable S1244 // Exact equality detects an erased nonzero source handle displacement.
+        if (!float.IsFinite(x) || x == frame || (seconds > 0 ? x >= neighbor : x <= neighbor) || derivative != 0 && y == value)
+            throw new NotSupportedException("A source cubic handle cannot retain its nonzero displacement in native Float32 coordinates.");
+#pragma warning restore S1244
+        RequireValue(y, morph);
+    }
+
+    /// <summary>Uses the convex hull of cubic controls to keep the complete weight curve inside native hard bounds.</summary>
+    private static void RequireValue(float value, bool morph)
+    {
+        if (!float.IsFinite(value) || morph && value is < -10 or > 10)
+            throw new NotSupportedException("A Blender numeric key or handle is nonfinite or outside the shape-key hard domain [-10, 10].");
+    }
+}

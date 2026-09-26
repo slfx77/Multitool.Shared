@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>The versioned <c>manifest.json</c>: the document graph, streams, images and explicit writer projections.</summary>
-/// <param name="PackageVersion">Version two for existing handling, or version three when bind projection and evaluated-error verification are required.</param>
+/// <param name="PackageVersion">Version two for static handling, three for evaluated bind projection, or four for native numeric animation.</param>
 /// <param name="Name">The document label.</param>
 /// <param name="SourceFormat">The adapter's source-family identifier, stored as <c>mt_source_format</c>.</param>
 /// <param name="SourceIdentity">The adapter's exact source identity, or null; never an inferred file name.</param>
@@ -22,9 +22,10 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="Skins">Joint palettes in exact index order.</param>
 /// <param name="LayerSets">Source node groups in original order.</param>
 /// <param name="NativeStates">Native-state rows in source order, payloads verbatim.</param>
-/// <param name="AnimationCount">The number of document animations; none are packaged before the animation cut.</param>
+/// <param name="AnimationCount">The original number of document animations, including explicitly dropped clips.</param>
 /// <param name="Fidelity">The feature report rows in writer order.</param>
 /// <param name="Extras">The document's object-shaped extras JSON verbatim, or null.</param>
+/// <param name="Animations">Complete admitted native numeric clips; null for historical static packages.</param>
 /// <remarks>The manifest carries no timestamps, machine identifiers or absolute paths. Every matrix is sixteen row-major
 /// values of a row-vector matrix (v' = v × M; translation in elements 12–14); a column-vector consumer transposes it.
 /// Every enum-valued field is the shared contract's member name.</remarks>
@@ -36,11 +37,15 @@ public sealed record BlenderPackageManifest(int PackageVersion, string Name, str
     IReadOnlyList<BlenderPackageSamplerManifest> Samplers, IReadOnlyList<BlenderPackageSkinManifest> Skins,
     IReadOnlyList<BlenderPackageLayerSetManifest> LayerSets, IReadOnlyList<BlenderPackageNativeStateManifest> NativeStates,
     int AnimationCount, IReadOnlyList<BlenderPackageFidelityManifest> Fidelity,
-    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras)
+    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras,
+    IReadOnlyList<BlenderPackageAnimationManifest>? Animations = null)
 {
     /// <summary>The baseline package revision used when no evaluated bind projection is required.</summary>
     public const int CurrentPackageVersion = 2;
 
     /// <summary>Requires explicit bind projection and measured-output verification; older version-two importers reject it.</summary>
     public const int BindProjectionPackageVersion = 3;
+
+    /// <summary>Requires source-indexed native numeric animation support; older static importers reject it.</summary>
+    public const int AnimationPackageVersion = 4;
 }

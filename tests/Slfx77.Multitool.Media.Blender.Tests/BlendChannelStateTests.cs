@@ -5,13 +5,13 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Discloses omitted explicit transform-channel state, fallback and spline declarations in Blender plans.</summary>
+/// <summary>Distinguishes retained transform declarations from unsupported or entirely undriven Blender clips.</summary>
 public sealed class BlendChannelStateTests
 {
     private static readonly float[] SplineControls = [0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0];
 
-    /// <summary>Every new declaration is a separate dropped feature on its exact source clip and track.</summary>
-    /// <param name="kind">The declaration being retained by Core but not yet serialized by Blender.</param>
+    /// <summary>Constants and fallbacks accompany native curves, while keyed splines and driver-free clips retain dropped rows.</summary>
+    /// <param name="kind">The source declaration whose state governs native curve admission.</param>
     [Theory]
     [InlineData("constant")]
     [InlineData("not-driven")]
@@ -19,7 +19,7 @@ public sealed class BlendChannelStateTests
     [InlineData("spline")]
     [InlineData("constant-bspline-label")]
     [InlineData("not-driven-bspline-label")]
-    public async Task SourceChannelDeclarationsRemainExplicitlyDropped(string kind)
+    public async Task SourceChannelDeclarationsReflectActualCurveAdmission(string kind)
     {
         using var tree = new BlendTestTree();
         var track = kind switch
@@ -48,7 +48,16 @@ public sealed class BlendChannelStateTests
         var suffix = kind is "constant" or "not-driven" or "constant-bspline-label" or "not-driven-bspline-label" ? "state" : kind;
         var declaration = Assert.Single(rows, row => row.FeatureId != "clip");
         Assert.Equal("animation/transform-tracks/0/" + suffix, declaration.FeatureId);
-        Assert.All(rows, row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
+        if (kind is "constant" or "constant-bspline-label" or "fallback")
+        {
+            BlendFidelityRows.Expect(Assert.Single(rows, row => row.FeatureId == "clip"),
+                ModelFidelityOutcome.Converted, "animation-native-curves");
+            BlendFidelityRows.Expect(declaration, ModelFidelityOutcome.Metadata, "animation-source-metadata");
+        }
+        else
+        {
+            Assert.All(rows, row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
+        }
         Assert.Same(track, source.Animations[1].TransformTracks[0]);
     }
 }

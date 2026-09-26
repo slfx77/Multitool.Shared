@@ -10,9 +10,9 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Prevents the Blender writer and directly requested packages from silently omitting new curve tracks.</summary>
 public sealed class BlendCurveTrackAdmissionTests
 {
-    /// <summary>Each structurally valid collection requires implementation before either a sole or mixed clip can be planned.</summary>
-    /// <param name="collection">The independently unsupported collection.</param>
-    /// <param name="mixed">Includes old translation channels in this clip and a preceding old-only clip.</param>
+    /// <summary>Numeric Euler and morph drivers are admitted while unsupported properties still reject the complete request.</summary>
+    /// <param name="collection">The independently evaluated source collection.</param>
+    /// <param name="mixed">Includes translation channels in this clip and a preceding translation-only clip.</param>
     [Theory]
     [InlineData("euler", false)]
     [InlineData("euler", true)]
@@ -20,16 +20,25 @@ public sealed class BlendCurveTrackAdmissionTests
     [InlineData("property", true)]
     [InlineData("morph", false)]
     [InlineData("morph", true)]
-    public void AdmissionRefusesValidNewCurveTracks(string collection, bool mixed)
+    public void AdmissionDistinguishesSupportedNumericTracksFromProperties(string collection, bool mixed)
     {
         var source = Source(collection, mixed);
         var token = TestContext.Current.CancellationToken;
         SceneValidation.ValidateStructure(source, token);
 
-        var error = Assert.Throws<NotSupportedException>(() => BlendAdmission.Plan(source,
-            BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token));
-
-        Assert.Contains("Euler rotation, property or per-target morph", error.Message, StringComparison.Ordinal);
+        if (collection == "property")
+        {
+            var error = Assert.Throws<NotSupportedException>(() => BlendAdmission.Plan(source,
+                BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token));
+            Assert.Contains("Euler rotation, property or per-target morph", error.Message, StringComparison.Ordinal);
+        }
+        else
+        {
+            var plan = BlendAdmission.Plan(source, BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token);
+            var row = Assert.Single(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation &&
+                row.Target.Index == (mixed ? 1 : 0) && row.FeatureId == "clip");
+            BlendFidelityRows.Expect(row, ModelFidelityOutcome.Converted, "animation-native-curves");
+        }
         Assert.Equal(mixed ? 2 : 1, source.Animations.Count);
         SceneValidation.ValidateStructure(source, token);
     }
@@ -39,7 +48,7 @@ public sealed class BlendCurveTrackAdmissionTests
     public async Task DirectPackageRequestRefusesBeforeCreatingOutput()
     {
         using var tree = new BlendTestTree();
-        var source = Source("morph", mixed: true);
+        var source = Source("property", mixed: true);
         var token = TestContext.Current.CancellationToken;
         SceneValidation.ValidateStructure(source, token);
         var request = new BlenderPackageRequest(source, BlendTestDocuments.Options(), new ModelFidelityReport([], token), []);

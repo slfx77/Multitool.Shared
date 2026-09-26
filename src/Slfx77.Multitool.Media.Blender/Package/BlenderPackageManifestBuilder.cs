@@ -96,12 +96,14 @@ internal static class BlenderPackageManifestBuilder
                 row.Bounds?.MaximumError, row.Bounds?.ObservedError));
         }
 
-        var version = request.BindProjections.Any(static projection => projection is not null)
+        var animations = BlenderPackageAnimationMapper.Map(document, streams, cancellationToken);
+        var version = animations.Count != 0 ? BlenderPackageManifest.AnimationPackageVersion
+            : request.BindProjections.Any(static projection => projection is not null)
             ? BlenderPackageManifest.BindProjectionPackageVersion : BlenderPackageManifest.CurrentPackageVersion;
         var manifest = new BlenderPackageManifest(version, document.Name, document.SourceFormat,
             document.SourceIdentity, units, basis, root, layerSelection, document.DefaultSceneIndex, scenes.AsReadOnly(), nodes,
             meshes, materials, imageRows, samplers.AsReadOnly(), skins.AsReadOnly(), layerSets.AsReadOnly(), nativeStates.AsReadOnly(),
-            document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson);
+            document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson, animations.Count == 0 ? null : animations);
         var imageEntries = new List<BlenderPackageEntry>(images.Count);
         foreach (var entry in images.Values) imageEntries.Add(entry);
         return new BlenderPackageLayout(manifest, streams.AsReadOnly(), imageEntries.AsReadOnly(), primitiveCount);

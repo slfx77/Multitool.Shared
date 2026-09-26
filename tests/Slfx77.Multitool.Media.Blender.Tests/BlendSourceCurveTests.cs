@@ -6,15 +6,15 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Reports source Hermite/TBC payloads as dropped at exact clip and domain-specific track identities.</summary>
+/// <summary>Reports converted source Hermite/TBC curves and preserved declarations at exact clip and track identities.</summary>
 public sealed class BlendSourceCurveTests
 {
-    /// <summary>Separate morph and transform interpolation rows disclose dropped source tangents and named declarations.</summary>
+    /// <summary>Separate morph and transform metadata rows retain the source interpolation beside native curve conversion.</summary>
     /// <param name="interpolation">The source normalized-segment curve policy.</param>
     [Theory]
     [InlineData(SceneInterpolation.Hermite)]
     [InlineData(SceneInterpolation.Tbc)]
-    public async Task SourceCurvesAreExplicitlyDropped(SceneInterpolation interpolation)
+    public async Task SourceCurvesAreConvertedWithOriginalDeclarations(SceneInterpolation interpolation)
     {
         using var tree = new BlendTestTree();
         float[] times = [0, 2];
@@ -38,7 +38,10 @@ public sealed class BlendSourceCurveTests
         Assert.Equal(3, rows.Count);
         Assert.Contains(rows, row => row.FeatureId == "animation/morph-tracks/0/interpolation");
         Assert.Contains(rows, row => row.FeatureId == "animation/transform-tracks/0/interpolation");
-        Assert.All(rows, row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
+        BlendFidelityRows.Expect(Assert.Single(rows, row => row.FeatureId == "clip"),
+            ModelFidelityOutcome.Converted, "animation-native-curves");
+        Assert.All(rows.Where(row => row.FeatureId != "clip"),
+            row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Metadata, "animation-source-metadata"));
         Assert.Same(morph, source.Animations[1].MorphTracks[0]);
         Assert.Same(transform, source.Animations[1].TransformTracks[0]);
     }

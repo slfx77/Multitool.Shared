@@ -92,15 +92,15 @@ public sealed class BlendAdmissionTests
         Assert.Equal(BlendReasonCodes.BasisLeftHanded, Row(plan, SceneElementKind.Document, "basis").ReasonCode);
     }
 
-    /// <summary>An animation is the only Dropped row and carries the later-cut grammar.</summary>
+    /// <summary>A supported rigid animation is converted into native curves without a dropped animation row.</summary>
     [Fact]
-    public void AnimationIsDroppedForCut1b()
+    public void RigidAnimationIsConvertedToNativeCurves()
     {
         var plan = Plan(Single(nodes: [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)], animations: [new SceneAnimation("clip", [], transformTracks: [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0f, 1f], [0f, 0f, 0f, 1f, 0f, 0f])], durationSeconds: 1)]));
-        var dropped = plan.Fidelity.Rows.Where(r => r.Outcome == ModelFidelityOutcome.Dropped).ToArray();
-        var row = Assert.Single(dropped);
-        Assert.Equal(SceneElementKind.Animation, row.Target.Kind);
-        Assert.Equal("later-cut(1b)", row.ReasonCode);
+        var row = Assert.Single(plan.Fidelity.Rows, r => r.Target.Kind == SceneElementKind.Animation);
+        Assert.Equal(ModelFidelityOutcome.Converted, row.Outcome);
+        Assert.Equal("animation-native-curves", row.ReasonCode);
+        Assert.DoesNotContain(plan.Fidelity.Rows, r => r.Outcome == ModelFidelityOutcome.Dropped);
     }
 
     /// <summary>Weight sums exactly 1/255 off are Approximated (inclusive); one ulp further are Degraded.</summary>

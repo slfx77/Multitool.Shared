@@ -84,7 +84,8 @@ public sealed class ModelMorphTargetBSplineExportTests
         var controls = FloatControls.Take(degree + 3).ToArray();
         var spline = new SceneBSplineCurve(degree, 1, 0, 3, controls);
         var interpolation = degree == 0 ? SceneInterpolation.Step : SceneInterpolation.Linear;
-        var ordinary = new SceneCurve(1, [0.25f, 1.5f, 2.75f], [-0.5f, 0.75f, 0.25f], interpolation);
+        float[] ordinaryTimes = [0.25f, 1.5f, 2.75f];
+        var ordinary = new SceneCurve(1, ordinaryTimes, [-0.5f, 0.75f, 0.25f], interpolation);
         var source = Document([new SceneAnimation("unequal spline knots", [], morphTargetTracks:
             [new(0, 2, ordinary), new(0, 0, Weight(spline))])]);
         var graph = await Export(source);
@@ -93,7 +94,7 @@ public sealed class ModelMorphTargetBSplineExportTests
         var sampler = animation.FindMorphChannel(graph.LogicalNodes[0]).GetMorphSampler();
         Assert.Equal(Mode(degree), sampler.InterpolationMode);
         Assert.Equal(new float[] { 0, 0.25f, 1, 1.5f, 2, 2.75f, 3 }, Times(sampler));
-        foreach (var time in Samples(0, 3).Concat(new float[] { 0.25f, 1.5f, 2.75f }))
+        foreach (var time in Samples(0, 3).Concat(ordinaryTimes))
         {
             double other = time <= 0.25f ? -0.5 : time >= 2.75f ? 0.25 : time < 1.5f
                 ? degree == 0 ? -0.5 : -0.5 + time - 0.25
@@ -102,7 +103,7 @@ public sealed class ModelMorphTargetBSplineExportTests
         }
         AssertDescriptor(graph, spline, 1, 0);
         Assert.Equal(controls, spline.ControlPoints);
-        Assert.Equal(new float[] { 0.25f, 1.5f, 2.75f }, ordinary.Times);
+        Assert.Equal(ordinaryTimes, ordinary.Times);
         Assert.Equal(new float[] { -0.5f, 0.75f, 0.25f }, ordinary.Values);
     }
 

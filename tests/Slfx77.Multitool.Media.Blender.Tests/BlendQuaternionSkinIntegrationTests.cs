@@ -75,7 +75,7 @@ public sealed class BlendQuaternionSkinIntegrationTests
         Assert.Equal(8, receipt.GetProperty("actions").GetInt32());
         var observations = receipt.GetProperty("samples").EnumerateArray().ToArray();
         Assert.Equal(30, observations.Length);
-        var evaluator = new ScenePoseEvaluator(source, token);
+        var evaluator = new ScenePoseEvaluator(PoseOracle(source), token);
         var pose = evaluator.CreateWorkspace(0, token);
         var cursor = 0;
         foreach (var clip in new[] { 0, 1, 0 })
@@ -100,6 +100,21 @@ public sealed class BlendQuaternionSkinIntegrationTests
                 }
             }
         }
+    }
+
+    /// <summary>Expresses joint-local deformation as identity inverse binds for the legacy Core pose oracle only.</summary>
+    /// <param name="source">The unchanged document already exported with its actual bind mode.</param>
+    /// <returns>The source or an equivalent oracle snapshot: joint-local p times J equals p times identity times J.</returns>
+    private static ModelDocument PoseOracle(ModelDocument source)
+    {
+        if (source.Skins.All(skin => skin.BindMode == SceneSkinBindMode.InverseBind)) return source;
+        var skins = source.Skins.Select(skin => skin.BindMode == SceneSkinBindMode.JointLocalIdentity
+            ? new SceneSkin(skin.Name, skin.JointNodeIndices, skin.JointNodeIndices.Select(_ => Matrix4x4.Identity),
+                skin.SkeletonRootNodeIndex, skin.ExtrasJson) : skin);
+        return new(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes,
+            source.Materials, source.Images, source.Samplers, source.Animations, source.DefaultSceneIndex,
+            source.SourceIdentity, source.ExtrasJson, skins, source.Diagnostics, source.Units, source.SourceBasis,
+            source.NativeStates, source.LayerSets) { SourceProvenance = source.SourceProvenance };
     }
 
     private const string ReadbackScript = """

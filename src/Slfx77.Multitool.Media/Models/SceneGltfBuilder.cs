@@ -42,21 +42,23 @@ public static class SceneGltfBuilder
     /// <param name="document">The already lowered graph; admission and fidelity accounting belong to the model writer.</param>
     /// <param name="intent">The declared animation representation, validated by the same strict builder as legacy callers.</param>
     /// <param name="cancellationToken">Cancels validation and graph construction.</param>
+    /// <param name="includeAnimations">False when the model writer emits geometry and property channels together in original clip order.</param>
     /// <returns>A graph without DDS mip alternatives; source PNG bytes and indexed bindings are preserved.</returns>
     /// <remarks>This internal profile changes image representation only. The writer must remove unsampled source
     /// content and account for omitted mip levels before calling it; it does not relax scene validation.</remarks>
     internal static GltfDocument BuildForModelWriter(ModelDocument document, GltfExportIntent intent,
-        CancellationToken cancellationToken = default)
-        => BuildCore(document, intent, pngOnly: true, cancellationToken);
+        CancellationToken cancellationToken = default, bool includeAnimations = true)
+        => BuildCore(document, intent, pngOnly: true, cancellationToken, includeAnimations);
 
     /// <summary>Shares all graph construction while allowing the model writer to exclude DDS mip alternatives.</summary>
     /// <param name="document">The immutable normalized graph, validated before any output construction.</param>
     /// <param name="intent">The supported animation representation.</param>
     /// <param name="pngOnly">Whether authored lower mips are retained only in the source document.</param>
     /// <param name="cancellationToken">Cancels validation and graph construction.</param>
+    /// <param name="includeAnimations">Whether to construct channels here; a writer that disables this owns complete channel emission.</param>
     /// <returns>The complete owned graph with unchanged source indices.</returns>
     private static GltfDocument BuildCore(ModelDocument document, GltfExportIntent intent, bool pngOnly,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool includeAnimations = true)
     {
         ArgumentNullException.ThrowIfNull(document);
         if (!Enum.IsDefined(intent)) throw new ArgumentOutOfRangeException(nameof(intent));
@@ -75,8 +77,11 @@ public static class SceneGltfBuilder
                 model.LogicalNodes[index].Mesh = model.LogicalMeshes[mesh];
         }
         SceneGltfSkinBuilder.AddSkins(model, document, cancellationToken);
-        SceneGltfAnimationBuilder.AddAnimations(model, document, cancellationToken);
-        AddPresentationAnimations(model, document, cancellationToken);
+        if (includeAnimations)
+        {
+            SceneGltfAnimationBuilder.AddAnimations(model, document, cancellationToken);
+            AddPresentationAnimations(model, document, cancellationToken);
+        }
         cancellationToken.ThrowIfCancellationRequested();
         return new GltfDocument(model, document.SourceFormat, document.Name, intent);
     }

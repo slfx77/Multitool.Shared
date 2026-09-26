@@ -6,9 +6,9 @@
     <Version>1.0.6</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <FileVersion>1.0.0.1</FileVersion>
-    <InformationalVersion>1.0.6+multitool.validation.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f</InformationalVersion>
+    <InformationalVersion>1.0.6+multitool.validation.1.animation-pointer.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <Authors>Vicente Penades; Multitool contributors (validator patch)</Authors>
+    <Authors>Vicente Penades; Multitool contributors (maintained patches)</Authors>
     <Copyright>Copyright (c) 2019 Vicente Penades</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

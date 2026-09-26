@@ -141,6 +141,26 @@ internal sealed class ModelGltfClockPrecision
             "ratio", 1, false, false, analysis.Error);
     }
 
+    /// <summary>Certifies an ordinary property component without normalizing HDR values or treating width four as rotation.</summary>
+    /// <param name="curve">The exact target-free source curve.</param>
+    /// <param name="token">Cancels prior tangent or spline certification.</param>
+    /// <returns>An absolute component allowance shared by source conversion and composed clocks.</returns>
+    internal static ModelGltfClockPrecision Property(SceneCurve curve, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        double prior = 0;
+        var exact = false;
+        if (curve.State == SceneAnimationChannelState.Keyed)
+        {
+            if (curve.Spline is { } spline) prior = ModelGltfBSpline.AnalyzeNumeric(spline, token).Error;
+            else if (ModelGltfSourceCurves.IsSource(curve.Interpolation))
+                exact = !ModelGltfSourceTangentBounds.TryError(curve.Times, curve.Values, curve.ComponentCount,
+                    curve.Interpolation, curve.TbcParameters, curve.TbcEndpoints, false, out prior, out _, token);
+        }
+        return new(ModelGltfPropertyCurves.StageAllowance, "clock and prior-conversion property component",
+            "component", 1, false, exact, exact ? 0 : prior);
+    }
+
     /// <summary>Supplies the compatible direct-key helper's rotation or normalized scalar/vector policy.</summary>
     internal static ModelGltfClockPrecision Direct(bool rotation) => rotation
         ? new(0.1, "clock-induced normalized local rotation", "degrees", 1, false, false)

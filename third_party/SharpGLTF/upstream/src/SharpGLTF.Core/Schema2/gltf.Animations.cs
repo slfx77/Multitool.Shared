@@ -153,6 +153,39 @@ namespace SharpGLTF.Schema2
             this._UseChannel(pointerPath).SetSampler(sampler);
         }
 
+        /// <summary>
+        /// Creates a numeric CUBICSPLINE channel targeting a KHR_animation_pointer property.
+        /// </summary>
+        /// <typeparam name="T">Single, Vector2, Vector3 or Vector4; four-component values have no quaternion semantics.</typeparam>
+        /// <param name="pointerPath">The complete pointer to the numeric property.</param>
+        /// <param name="keyframes">Incoming derivative, value and outgoing derivative at each source time.</param>
+        /// <param name="verifyBackingFieldExists">Whether to verify the target against the current model before creating sampler data.</param>
+        /// <remarks>Backing-field verification retains the same explicit opt-out as ordinary pointer channels.
+        /// It does not validate whether a property is mutable or whether its numeric range matches the keys.
+        /// The existing cubic setters zero the unused first incoming and last outgoing tangents only.
+        /// Call ModelRoot.UseAnimationPointer to declare an explicit required-extension policy.</remarks>
+        public void DangerousCreatePointerChannel<T>(string pointerPath,
+            IReadOnlyDictionary<Single, (T TangentIn, T Value, T TangentOut)> keyframes,
+            bool verifyBackingFieldExists = true)
+        {
+            Guard.NotNullOrEmpty(keyframes, nameof(keyframes));
+
+            if (verifyBackingFieldExists) Reflection.FieldInfo.Verify(this.LogicalParent, pointerPath);
+
+            var sampler = this._CreateSampler(AnimationInterpolationMode.CUBICSPLINE);
+
+            switch (keyframes)
+            {
+                case IReadOnlyDictionary<Single, (Single, Single, Single)> typed: sampler.SetCubicKeys(typed); break;
+                case IReadOnlyDictionary<Single, (Vector2, Vector2, Vector2)> typed: sampler.SetCubicKeys(typed); break;
+                case IReadOnlyDictionary<Single, (Vector3, Vector3, Vector3)> typed: sampler.SetCubicKeys(typed); break;
+                case IReadOnlyDictionary<Single, (Vector4, Vector4, Vector4)> typed: sampler.SetCubicKeys(typed); break;
+                default: throw new NotSupportedException(typeof(T).Name);
+            }
+
+            this._UseChannel(pointerPath).SetSampler(sampler);
+        }
+
         public void CreateScaleChannel(Node node, IReadOnlyDictionary<Single, Vector3> keyframes, bool linear = true)
         {
             Guard.NotNull(node, nameof(node));

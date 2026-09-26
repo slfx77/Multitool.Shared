@@ -48,7 +48,7 @@ internal static class ModelGltfAdmission
     /// <param name="token">Cancels feature traversal.</param>
     /// <returns>Original-indexed fixed feature keys, with pixel work explicitly pending.</returns>
     private static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, ModelGltfCoordinateResult coordinates,
-        ModelGltfLayerPlan layers, ModelGltfDrawPlan draw, IDictionary<int, ModelGltfMaterialPlan> materials,
+        ModelGltfLayerPlan layers, ModelGltfDrawPlan draw, Dictionary<int, ModelGltfMaterialPlan> materials,
         Dictionary<int, ModelGltfImagePlan> images, IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes,
         ModelConvertOptions options, List<string> limitations, CancellationToken token)
     {
@@ -157,15 +157,29 @@ internal static class ModelGltfAdmission
                     ModelFidelityOutcome.Degraded, "animation.gamebryo-squad-unsupported", reason);
                 continue;
             }
-            if (animation.EulerRotationTracks.Count != 0 || animation.PropertyTracks.Count != 0)
+            if (animation.EulerRotationTracks.Count != 0)
             {
-                const string reason = "Euler rotation and property tracks require explicit GLB lowering; mixed clips cannot be published with only their other channels.";
+                const string reason = "Euler rotation tracks require explicit GLB lowering; mixed clips cannot be published with only their other channels.";
                 limitations.Add(reason);
                 var target = new SceneElementRef(SceneElementKind.Animation, index);
                 if (animation.EulerRotationTracks.Count != 0)
                     yield return UnsupportedCurveTracks(target, "animation/euler-rotation-tracks", reason);
                 if (animation.PropertyTracks.Count != 0)
                     yield return UnsupportedCurveTracks(target, "animation/property-tracks", reason);
+                yield return UnsupportedCurveTracks(target, "animation/channels", reason);
+                continue;
+            }
+            var propertiesSupported = true;
+            foreach (var row in ModelGltfPropertyChannels.Plan(source, animation, index, draw, materials, splineBudget, limitations, token))
+            {
+                propertiesSupported &= row.Outcome != ModelFidelityOutcome.Degraded;
+                yield return row;
+            }
+            if (!propertiesSupported)
+            {
+                const string reason = "One or more property channels require unsupported GLB lowering; mixed clips cannot be published partially.";
+                var target = new SceneElementRef(SceneElementKind.Animation, index);
+                yield return UnsupportedCurveTracks(target, "animation/property-tracks", reason);
                 yield return UnsupportedCurveTracks(target, "animation/channels", reason);
                 continue;
             }
@@ -245,6 +259,12 @@ internal static class ModelGltfAdmission
             token.ThrowIfCancellationRequested();
             if (track.Times.Count != 0) end = Math.Max(end, track.Times[^1]);
             if (track.Spline is { } spline) end = Math.Max(end, spline.StopSeconds);
+        }
+        foreach (var track in animation.PropertyTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Curve.Times.Count != 0) end = Math.Max(end, track.Curve.Times[^1]);
+            if (track.Curve.Spline is { } spline) end = Math.Max(end, spline.StopSeconds);
         }
         return end;
     }

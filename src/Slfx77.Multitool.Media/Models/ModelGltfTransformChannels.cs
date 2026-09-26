@@ -35,7 +35,11 @@ internal static class ModelGltfTransformChannels
     /// <param name="clip">The source clip before state lowering.</param>
     /// <param name="token">Cancels channel traversal.</param>
     /// <returns>True for morphs or driven transform state; curve support is admitted separately.</returns>
-    internal static bool HasPlayback(SceneAnimation clip, CancellationToken token)
+    internal static bool HasPlayback(SceneAnimation clip, CancellationToken token) =>
+        clip.PropertyTracks.Count != 0 || HasStandardPlayback(clip, token);
+
+    /// <summary>Identifies clips with geometry channels independently of separately lowered material pointers.</summary>
+    internal static bool HasStandardPlayback(SceneAnimation clip, CancellationToken token)
     {
         if (clip.MorphTracks.Count != 0 || clip.MorphTargetTracks.Count != 0) return true;
         foreach (var track in clip.TransformTracks)
@@ -62,6 +66,11 @@ internal static class ModelGltfTransformChannels
         {
             token.ThrowIfCancellationRequested();
             if (track.Weight.State == SceneAnimationChannelState.Keyed) return true;
+        }
+        foreach (var track in clip.PropertyTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Curve.State == SceneAnimationChannelState.Keyed) return true;
         }
         return false;
     }

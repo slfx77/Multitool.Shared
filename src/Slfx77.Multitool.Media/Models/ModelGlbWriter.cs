@@ -130,7 +130,10 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         if (!plan.IsSupported) throw new NotSupportedException(string.Join(" ", plan.Limitations));
         request.Progress?.Report(new("lower", "models", 0, 1));
         var prepared = ModelGltfLowering.Apply(plan, environment.MaximumImageWorkingBytes, cancellationToken);
-        var graph = SceneGltfBuilder.BuildForModelWriter(prepared.Document, GltfExportIntent.Interchange, cancellationToken);
+        var graph = SceneGltfBuilder.BuildForModelWriter(prepared.Document, GltfExportIntent.Interchange, cancellationToken,
+            includeAnimations: prepared.PropertyChannels.Count == 0);
+        if (prepared.PropertyChannels.Count != 0)
+            ModelGltfPropertyAnimationBuilder.Apply(graph.Model, plan.Document, prepared, cancellationToken);
         ModelGltfCarriers.Apply(graph.Model, plan.Document, prepared.Fidelity.Rows, plan.Layers, plan.AffineNodes, cancellationToken);
         request.Progress?.Report(new("stage", "models", 0, 1));
         var published = GltfExporter.SaveToPathWithLength(graph, request.OutputPath, plan.Options.Overwrite, cancellationToken);

@@ -53,7 +53,7 @@ internal static class ModelGltfLowering
             }
             derived = ModelGltfCoordinates.Apply(derived, plan.Coordinates, token);
             SceneValidation.Validate(derived, token);
-            return new(derived, fidelity.Complete(token));
+            return new(derived, fidelity.Complete(token), ModelGltfPropertyChannels.Lower(plan, token));
         }
         finally
         {
@@ -254,7 +254,7 @@ internal static class ModelGltfLowering
         {
             token.ThrowIfCancellationRequested();
             // Source-only declarations remain root metadata; an empty standard animation is not a carrier.
-            if (!ModelGltfTransformChannels.HasPlayback(animation, token)) continue;
+            if (!ModelGltfTransformChannels.HasStandardPlayback(animation, token)) continue;
             yield return new SceneAnimation(animation.Name, ModelGltfMorphChannels.Lower(animation, token)
                 .Concat(ModelGltfMorphTargetChannels.Lower(source, animation, token)),
                 transformTracks: ModelGltfTransformChannels.Lower(animation, token, outputFactor), durationSeconds: animation.DurationSeconds);

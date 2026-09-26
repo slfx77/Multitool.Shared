@@ -1,8 +1,8 @@
 {
-  "id": "multitool.validation.1",
+  "id": "multitool.validation.1.animation-pointer.1",
   "upstreamCommit": "5153478a209ca2e276d8092f7166ff9d7ae4974f",
-  "patch": "patches/0001-validate-all-skin-sets.patch",
-  "patchSha256": "716926dbda5b5495ebbb1095a07c80ced9883bb3bf0e49ce7fb38da32e1014c3",
+  "patch": "patches/0002-validate-skin-sets-and-numeric-animation-pointer.patch",
+  "patchSha256": "7082640d331463d6aacacdf4a1064535cfa7d992323b5c3a86297e1d11bfae01",
   "files": [
     {
       "path": "src/SharpGLTF.Core/Schema2/gltf.Accessors.cs",
@@ -13,6 +13,16 @@
       "path": "src/SharpGLTF.Core/Memory/MemoryAccessor.Validation.cs",
       "upstreamSha256": "45b685515c58bbf11c4edf3986c034a2301baab8bfefa43f6133f68809a42031",
       "patchedSha256": "2b00bcae9c12947b3565d7243fe3cfbd55c2756b1879ecb525eb2236dd50c7da"
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Animations.cs",
+      "upstreamSha256": "2123ff37978705b4ee0d8c2ef48eacab37f76c559a58b7400ade5fd95f320204",
+      "patchedSha256": "c78ba01391cb848488285607018f07e50034dc9c5d3b08581398d8eed22080d6"
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.ExtensionsFactory.cs",
+      "upstreamSha256": "4ac5556e7741bb7445e5dd6af5501926c48c930395b718cec28e199accb67062",
+      "patchedSha256": "b1b944c775b06f7c3c11d01785b7e0e3f0f750aed7af028796d35b70ed522a25"
     }
   ]
 }

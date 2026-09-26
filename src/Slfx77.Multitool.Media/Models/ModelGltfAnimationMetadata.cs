@@ -92,7 +92,7 @@ internal static class ModelGltfAnimationMetadata
     /// <summary>Finds source transform or morph declarations retained by the shared animation carrier.</summary>
     internal static bool HasChannelMetadata(SceneAnimation clip, CancellationToken token) =>
         ModelGltfTransformChannels.HasMetadata(clip, token) || ModelGltfMorphChannels.HasMetadata(clip, token) ||
-        clip.MorphTargetTracks.Count != 0;
+        clip.MorphTargetTracks.Count != 0 || clip.PropertyTracks.Count != 0;
 
     /// <summary>Blocks publication of a matrix-track clock, which the clock stage does not lower.</summary>
     private static ModelFidelityRow MatrixClockRow(SceneElementRef target, string feature, List<string> limitations)
@@ -197,6 +197,7 @@ internal static class ModelGltfAnimationMetadata
             Add(ref bytes, ModelGltfTransformChannels.Reservation(clip, token));
             Add(ref bytes, ModelGltfMorphChannels.Reservation(clip, token));
             Add(ref bytes, ModelGltfMorphTargetMetadata.Reservation(clip, token));
+            Add(ref bytes, ModelGltfPropertyMetadata.Reservation(clip, token));
             Add(ref bytes, 4 + (long)clip.Name.Length * 6);
             RequireUnicodeText(clip.Name, token);
             if (clip.Timing is { } timing)
@@ -271,6 +272,8 @@ internal static class ModelGltfAnimationMetadata
                 row["morphTracks"] = ModelGltfMorphChannels.Create(clip, token);
             if (clip.MorphTargetTracks.Count != 0)
                 row["morphTargetTracks"] = ModelGltfMorphTargetMetadata.Create(clip, token);
+            if (clip.PropertyTracks.Count != 0)
+                row["propertyTracks"] = ModelGltfPropertyMetadata.Create(clip, token);
             clips.Add(row);
         }
         return clips.Count == 0 ? null : new JsonObject { ["version"] = 1, ["clips"] = clips };

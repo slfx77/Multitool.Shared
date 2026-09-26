@@ -31,8 +31,7 @@ internal static class SceneGltfAnimationBuilder
                     extras["multitoolDurationSeconds"] = duration;
                 }
                 if (extras.Count > 0) animation.Extras = extras;
-                foreach (var track in source.MorphTracks) AddMorph(animation, model.LogicalNodes[track.NodeIndex], track, cancellationToken);
-                foreach (var track in source.TransformTracks) AddTransform(animation, model.LogicalNodes[track.NodeIndex], track, cancellationToken);
+                AddStandardChannels(animation, model, source, cancellationToken);
             }
             if (source.MatrixTracks.Count > 0)
                 matrixClips.Add(SceneGltfMatrixAnimationBuilder.CreateClip(model, source, clipIndex, animation?.LogicalIndex, cancellationToken));
@@ -52,6 +51,17 @@ internal static class SceneGltfAnimationBuilder
             rootExtras[SceneGltfTransformBasisBuilder.ExtrasName] = new JsonObject { ["version"] = 1, ["clips"] = basisClips };
         }
         model.Extras = rootExtras;
+    }
+
+    /// <summary>Appends already lowered geometry channels to a clip that may also carry material pointers.</summary>
+    /// <param name="animation">The exact output clip, never selected by display name.</param>
+    /// <param name="model">The graph retaining original node identities.</param>
+    /// <param name="source">The strict derived clip with ordinary geometry channels.</param>
+    /// <param name="token">Cancels key traversal before file publication.</param>
+    internal static void AddStandardChannels(Animation animation, ModelRoot model, SceneAnimation source, CancellationToken token)
+    {
+        foreach (var track in source.MorphTracks) AddMorph(animation, model.LogicalNodes[track.NodeIndex], track, token);
+        foreach (var track in source.TransformTracks) AddTransform(animation, model.LogicalNodes[track.NodeIndex], track, token);
     }
 
     /// <summary>Preserves complete morph vectors, including every cubic tangent and targets beyond sparse-eight storage.</summary>

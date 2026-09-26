@@ -1,11 +1,14 @@
-# Source-built validator candidate
+# Source-built validation and numeric animation-pointer patches
 
 Upstream: [SharpGLTF v1.0.6](https://github.com/vpenades/SharpGLTF/tree/5153478a209ca2e276d8092f7166ff9d7ae4974f),
 MIT, commit `5153478a209ca2e276d8092f7166ff9d7ae4974f`.
 The imported closure is 118 Core files, two linked shared C# files, and five
 original license/build/signing metadata files. `UPSTREAM.json` retains their
-original hashes. Only the two files below differ; the exact patch is
-`patches/0001-validate-all-skin-sets.patch`.
+original hashes. Four source files differ. `PATCH.json` records their original and
+patched hashes, bundle identity `multitool.validation.1.animation-pointer.1`, and
+the current combined artifact
+`patches/0002-validate-skin-sets-and-numeric-animation-pointer.patch`.
+The original `patches/0001-validate-all-skin-sets.patch` is retained unchanged.
 
 ## Correction
 
@@ -25,10 +28,44 @@ large declared set count cannot wrap a rejected sum back to its expected value.
 The helper allocates one checked-size row and one iterator per supplied set,
 reuses them across vertices, and disposes every acquired iterator on failure.
 
-The patch does not prune, normalize, reorder, or resample source data. It leaves
-strict validation enabled and changes no animation, matrix, scene, rendering,
-or serialization code. `TryFix` sanitization and other upstream capabilities and
-limitations remain outside this correction.
+The skin correction does not prune, normalize, reorder, or resample source data.
+It leaves strict validation enabled and changes no animation, matrix, scene,
+rendering, or serialization code. `TryFix` sanitization and other upstream
+capabilities and limitations remain outside that correction.
+
+## Numeric animation pointers
+
+`Schema2/gltf.Animations.cs` adds
+`Animation.DangerousCreatePointerChannel<T>(string, IReadOnlyDictionary<float,
+(T TangentIn, T Value, T TangentOut)>, bool verifyBackingFieldExists = true)`
+for `float`, `Vector2`, `Vector3` and `Vector4`. It uses the existing numeric
+`SetCubicKeys` implementations and writes `CUBICSPLINE`; `Vector4` receives no
+quaternion normalization or hemisphere changes. The existing setters zero only
+the unused first incoming and last outgoing derivative, without modifying the
+caller dictionary. Existing STEP/LINEAR pointer and node-channel APIs are unchanged.
+
+Backing-field verification runs before sampler, channel or accessor allocation
+and retains the existing explicit opt-out. It recognizes schema defaults when
+their enclosing object exists, even if serialization omits the final property.
+Missing intermediate objects fail. This verification is not a property-mutability,
+numeric-range or complete pointer-conformance check; callers must admit the
+target and values. The inherited `/extras/` exception remains application specific.
+
+`Schema2/gltf.ExtensionsFactory.cs` adds
+`ModelRoot.UseAnimationPointer(bool required = true)`. Requiring
+`KHR_animation_pointer` is explicit caller policy; the ratified extension allows
+optional use. `false` declares optional use without removing an earlier requirement.
+Creating an ordinary or cubic pointer channel alone does not change required
+extension policy. The method does not create backing objects or validate targets.
+
+`SharpGltfAnimationPointerPatchTests` covers strict serialization and reload of
+numeric cubic tuples, non-unit Vector4 values, explicit required/optional policy,
+material and extension defaults, absent backing objects, malformed paths and the
+explicit verification opt-out. The fixtures include base-color RGBA, emissive RGB,
+emissive strength, specular RGB and texture-transform offset/scale/rotation paths.
+These tests inspect stored keys and channel JSON; they do not use the upstream
+cubic runtime sampler as a fidelity oracle. Execution receipts belong to the
+integrating change; adding tests does not establish consumer or GPU acceptance.
 
 ## Build and compatibility boundary
 
@@ -40,6 +77,11 @@ authorship, nullable defaults, version, or application build configuration.
 Explicit compile exclusions prevent design-time `obj`/`bin` files beside the
 original project from entering this assembly. Other upstream target frameworks
 are retained as source metadata but have not been built by this candidate.
+The wrapper retains assembly version `1.0.0.0` and file version `1.0.0.1` for the
+existing compatibility boundary. Its informational version now includes
+`multitool.validation.1.animation-pointer.1`, identifying the complete maintained
+bundle. The existing notice-copy rule includes both patch artifacts, the current
+manifest and this description in build/publish output.
 
 In this isolated checkout, Media references the source project directly. Its
 existing test consumer still references the official `SharpGLTF.Toolkit` 1.0.6
@@ -78,7 +120,8 @@ code do not call that sampler. `ModelGlbSourceCurveTests` evaluates reloaded out
 tuples using the specified interval factors and independently asserts derivative
 values, rather than relying on this helper as a fidelity oracle. This limitation
 is unpatched; importing an upstream runtime sampler into playback requires a
-separate correction and compatibility check. The skin-validation patch is unchanged.
+separate correction and compatibility check. The skin-only patch artifact remains
+unchanged; the current combined artifact also declares the numeric pointer API delta.
 
 Verify `UPSTREAM.json` and the patch before changing the upstream baseline.
 Review the patch against the exact new upstream code, preserve the original

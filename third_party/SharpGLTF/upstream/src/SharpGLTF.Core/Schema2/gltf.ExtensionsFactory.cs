@@ -257,6 +257,15 @@ namespace SharpGLTF.Schema2
 
         #region API
 
+        /// <summary>Declares the caller's support policy for emitted KHR_animation_pointer channels.</summary>
+        /// <param name="required">Whether consumers must support the extension; false declares optional use without removing an earlier requirement.</param>
+        /// <remarks>The extension permits optional use. Requiring it is an explicit caller policy, not an automatic
+        /// change to existing pointer channels. This declaration does not create or validate animation targets.</remarks>
+        public void UseAnimationPointer(bool required = true)
+        {
+            _SetExtensionUsage("KHR_animation_pointer", true, required);
+        }
+
         internal void UpdateExtensionsSupport()
         {
             var used = GatherUsedExtensions();

@@ -50,6 +50,11 @@ internal static class ModelGltfClockLowering
             token.ThrowIfCancellationRequested();
             if (track.Clock is not null) return true;
         }
+        foreach (var track in clip.PropertyTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Clock is not null) return true;
+        }
         return false;
     }
 
@@ -83,6 +88,13 @@ internal static class ModelGltfClockLowering
             var weight = track.Weight;
             if (weight.State != SceneAnimationChannelState.Keyed) continue;
             Accumulate(track.Clock, weight.Times.Count == 0 ? 0 : weight.Times[^1], weight.Spline?.StopSeconds, ref extent, periods);
+        }
+        foreach (var track in clip.PropertyTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            var curve = track.Curve;
+            if (curve.State != SceneAnimationChannelState.Keyed) continue;
+            Accumulate(track.Clock, curve.Times.Count == 0 ? 0 : curve.Times[^1], curve.Spline?.StopSeconds, ref extent, periods);
         }
         if (periods.Count == 0) return (extent, false, true);
         var longest = periods.Max();
@@ -303,10 +315,57 @@ internal static class ModelGltfClockLowering
             }
             if (valueRow is not null) yield return valueRow;
         }
+        for (var index = 0; index < clip.PropertyTracks.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var track = clip.PropertyTracks[index];
+            if (clip.Clock is null && track.Clock is null) continue;
+            var feature = "animation/property-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock";
+            if (track.Curve.State != SceneAnimationChannelState.Keyed)
+            {
+                if (track.Clock is not null) yield return StaticRow(target, feature);
+                continue;
+            }
+            ModelGltfNumericCurve lowered;
+            ModelGltfClockPrecision precision;
+            try
+            {
+                lowered = ModelGltfPropertyCurves.Lower(track.Curve, clip.DurationSeconds, token);
+                precision = ModelGltfClockPrecision.Property(track.Curve, token);
+            }
+            catch (Exception exception) when (exception is NotSupportedException or ArithmeticException or InvalidDataException) { continue; }
+            var row = PlanTrack(lowered.Times, lowered.Values, lowered.Width, lowered.Interpolation, false, clip, track.Clock,
+                window, precision, budget, target, track.Clock is null ? "animation/clock" : feature, feature + "/value",
+                limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow, ModelGltfPropertyCurves.MaximumKeys);
+            if (row is not null && track.Clock is not null) yield return row;
+            else if (row is { Outcome: ModelFidelityOutcome.Degraded } && !clipFailureReported)
+            {
+                // Keep the original outer-clock identity while retaining each property's value certificate.
+                clipFailureReported = true;
+                yield return row;
+            }
+            if (valueRow is not null) yield return valueRow;
+        }
         if (clip.Clock is not null && !clipFailed)
             yield return clipExact ? IdentityRow(target, "animation/clock") : RetimedRow(target, "animation/clock", window.Seconds, clipError);
         if (window.Repeats && !clipFailed)
             yield return new(target, "animation/cycle", ModelFidelityOutcome.Metadata, "animation.cycle-metadata", CycleText(clip, window, token));
+    }
+
+    /// <summary>Retimes a numeric property through the same certified clip/controller clock used by other channels.</summary>
+    /// <param name="lowered">Clock-free, standard numeric keys.</param>
+    /// <param name="clip">The original clip supplying the outer clock.</param>
+    /// <param name="source">The original property curve and inner clock.</param>
+    /// <param name="window">The common clip output window.</param>
+    /// <param name="token">Cancels partitioning, certification and emission.</param>
+    /// <returns>Derived target-free numeric keys with absolute component-error admission.</returns>
+    internal static ModelGltfNumericCurve RetimeProperty(ModelGltfNumericCurve lowered, SceneAnimation clip,
+        ScenePropertyTrack source, (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token)
+    {
+        var result = RetimeKeysWithPrecision(lowered.Times, lowered.Values, lowered.Width, lowered.Interpolation,
+            false, clip.Clock, source.Clock, window, ModelGltfClockPrecision.Property(source.Curve, token), token,
+            ModelGltfPropertyCurves.MaximumKeys);
+        return new(result.Times, result.Values, lowered.Width, result.Interpolation);
     }
 
     /// <summary>Retimes one lowered channel's keys through the composed clocks.</summary>
@@ -564,6 +623,12 @@ internal static class ModelGltfClockLowering
             if (clip.MorphTargetTracks[index].Clock is not null)
                 yield return StaticRow(target, "animation/morph-target-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock");
         }
+        for (var index = 0; index < clip.PropertyTracks.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (clip.PropertyTracks[index].Clock is not null)
+                yield return StaticRow(target, "animation/property-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock");
+        }
     }
 
     /// <summary>Reports an unchanged timeline.</summary>
@@ -617,6 +682,11 @@ internal static class ModelGltfClockLowering
             {
                 token.ThrowIfCancellationRequested();
                 holds |= track.Weight.State == SceneAnimationChannelState.Keyed && (track.Clock is null || !ModelGltfClockMap.Repeats(track.Clock));
+            }
+            foreach (var track in clip.PropertyTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                holds |= track.Curve.State == SceneAnimationChannelState.Keyed && (track.Clock is null || !ModelGltfClockMap.Repeats(track.Clock));
             }
         }
         return holds

@@ -32,6 +32,11 @@ internal static class ScenePoseLayerValidation
                 if (track.State == SceneAnimationChannelState.NotDriven) continue;
                 MarkTarget(targets, track.NodeIndex, 1);
             }
+            foreach (var track in clip.EulerRotationTracks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                MarkTarget(targets, track.NodeIndex, 1);
+            }
             foreach (var track in clip.MatrixTracks)
             {
                 cancellationToken.ThrowIfCancellationRequested();

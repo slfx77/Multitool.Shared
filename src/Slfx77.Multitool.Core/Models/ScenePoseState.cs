@@ -10,9 +10,10 @@ internal sealed class ScenePoseState
     /// <param name="instances">The selected scene's exact draw instances.</param>
     /// <param name="maximumAnimationLayers">The preflighted capacity of the published layer identities.</param>
     /// <param name="hasTransformBases">Whether complete per-layer component sampling requires node scratch.</param>
+    /// <param name="hasMorphTargetTracks">Whether morph layers require an independent accumulated weight per target.</param>
     /// <param name="cancellationToken">Cancellation observed between individual allocations.</param>
-    internal ScenePoseState(ModelDocument document, IReadOnlyList<ScenePoseInstance> instances, int maximumAnimationLayers, bool hasTransformBases,
-        CancellationToken cancellationToken)
+    internal ScenePoseState(ModelDocument document, IReadOnlyList<ScenePoseInstance> instances, int maximumAnimationLayers,
+        bool hasTransformBases, bool hasMorphTargetTracks, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         LocalMatrices = new Matrix4x4[document.Nodes.Count];
@@ -24,6 +25,7 @@ internal sealed class ScenePoseState
         BlendWeights = new ScenePoseBlendWeights[animatedNodeCount];
         LayerTargets = new byte[animatedNodeCount];
         MorphWeights = new float[document.Nodes.Count][];
+        MorphTargetBlendWeights = new double[hasMorphTargetTracks ? document.Nodes.Count : 0][];
         var maximumMorphTargets = 0;
         for (var node = 0; node < document.Nodes.Count; node++)
         {
@@ -31,6 +33,7 @@ internal sealed class ScenePoseState
             var count = document.Nodes[node].MeshIndex is { } mesh
                 ? document.Meshes[mesh].Primitives[0].MorphTargets.Count : 0;
             MorphWeights[node] = new float[count];
+            if (hasMorphTargetTracks) MorphTargetBlendWeights[node] = new double[count];
             maximumMorphTargets = Math.Max(maximumMorphTargets, count);
         }
         MorphScratch = new float[document.Animations.Count == 0 ? 0 : maximumMorphTargets];
@@ -59,6 +62,8 @@ internal sealed class ScenePoseState
     internal SceneTrs[] LayerComponents { get; }
     /// <summary>Working node-targeted morph vectors, including nodes outside the selected scene.</summary>
     internal float[][] MorphWeights { get; }
+    /// <summary>Independent per-target layer totals, empty for documents retaining the legacy whole-vector path.</summary>
+    internal double[][] MorphTargetBlendWeights { get; }
     /// <summary>Inverse-bind times joint-world matrices, in each source palette's order.</summary>
     internal Matrix4x4[][] SkinMatrices { get; }
     /// <summary>World-space positions for each selected instance, preserving its vertex order.</summary>

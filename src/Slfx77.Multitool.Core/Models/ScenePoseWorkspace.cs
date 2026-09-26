@@ -32,8 +32,10 @@ public sealed class ScenePoseWorkspace
         Instances = Array.AsReadOnly(instances);
         BufferByteCount = bufferByteCount;
         MaxAnimationLayers = maximumAnimationLayers;
-        _working = new ScenePoseState(owner.Document, instances, maximumAnimationLayers, owner.HasTransformBases, cancellationToken);
-        _spare = new ScenePoseState(owner.Document, instances, maximumAnimationLayers, owner.HasTransformBases, cancellationToken);
+        _working = new ScenePoseState(owner.Document, instances, maximumAnimationLayers, owner.HasTransformBases,
+            owner.HasMorphTargetTracks, cancellationToken);
+        _spare = new ScenePoseState(owner.Document, instances, maximumAnimationLayers, owner.HasTransformBases,
+            owner.HasMorphTargetTracks, cancellationToken);
     }
 
     /// <summary>The immutable source document associated with every index in this workspace.</summary>

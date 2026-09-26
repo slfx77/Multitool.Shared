@@ -27,17 +27,18 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Current files — SA3–SA5 slice 1:** `Core/Models/SceneCurve*`, typed Euler/property/
+**Current files — SA3–SA5 Core runtime:** `Core/Models/SceneCurve*`, typed Euler/property/
 morph-target tracks, `SceneAnimation*`, composition, dump registration, pose/export
 admission and focused tests. [Implementation and remaining work](docs/scene-curve-tracks.md).
-Curves sample through existing implementations; new track collections retain exact
-source domains but are explicitly refused by current playback/export until their
-integration is implemented. Release checks pending. Main AWE stays at **2c9ec3d**
+Contract checkpoint **84c6486** passed three Release builds and 162 Core / 451 Models /
+46 Blender selected cases. Euler and individual morph tracks now integrate with
+existing direct/layered pose sampling; property output and writers remain gated.
+Focused runtime checks pending. Main AWE stays at **2c9ec3d**
 with Shared pin **b288b59**; no consumer source or pin changes in this slice.
 
 **Active work — owner-directed takeover:** the owner confirmed that Bethesda is
 stopped due to its usage limit and Foundation is the sole active project session.
-Foundation now owns the pending SA1 repair and remaining Shared animation
+Foundation completed the current SA1 repair and owns remaining Shared animation
 integration. Bethesda's worktree, branch and BMT pin remain preserved.
 
 - Canonical Shared: **b288b59** completes the current SA1 precision repair.

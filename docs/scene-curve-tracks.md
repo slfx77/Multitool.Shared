@@ -22,16 +22,22 @@ It does not complete SA3–SA5 or native animation adoption.
 - Scene composition rebases node and material domains independently, retains layer
   occurrence ordinals and shares immutable curve payloads. Track rows participate
   in the existing aggregate admission limit. Structured dumps retain all new fields.
-- Existing pose/native preparation, GLB planning/direct export and Blender
-  planning/direct packages explicitly refuse these collections, including mixed
-  old/new clips. Ordinary existing animation remains supported. Structural
-  inspection and composition intentionally remain available.
+- Direct pose sampling and normal layer mixing support independent Euler axes and
+  individual morph targets. Per-target participation also handles whole-vector
+  channels from other clips; untouched targets retain authored mesh/instance
+  defaults. The two double-precision participation banks are allocated and budgeted
+  only when individual target tracks exist. Existing legacy budgets remain unchanged.
+- Euler tracks participate in matrix/component conflict detection, transform-basis
+  mixing and the existing animated-billboard ancestry restriction. They reuse the
+  published matrices, morph weights and deformed positions consumed by inspection.
+- Property-track pose output, GLB planning/direct export and Blender planning/direct
+  packages still refuse their unsupported collections, including mixed old/new
+  clips. Structural inspection and composition remain available.
 
 ## Next implementation
 
-Integrate Euler sampling, per-target morph participation and typed material/layer/
-visibility results into the existing pose and layer mixer, then replace the
-corresponding refusals only as consumer tests pass. Preserve unknown ambient values,
+Integrate typed material/layer/visibility results into the existing pose and layer
+mixer, then replace the corresponding refusals only as consumer tests pass. Preserve unknown ambient values,
 independent axis/target keys, source clocks and controller declarations. Euler XYZ
 means positive-radian rotations composed as `qZ * qY * qX`.
 
@@ -42,7 +48,16 @@ pin has advanced for this slice; AWE remains on `b288b59` and Bethesda is unchan
 
 ## Validation
 
-Focused Core sampling, domain, composition/dump and unsupported-consumer cases are
-added. Release builds and executed results are pending at this checkpoint.
+Contract checkpoint **84c6486** passed Release Core/Media/Blender builds and
+**162 Core**, **451 Models**, and **46 Blender** selected cases (no failures/skips).
+Receipts under `TestOutput/archive-waveform-20260914`: `CurveTracksCoreBuild01`,
+`CurveTracksCoreTests01`, `CurveTracksMediaBuild01`, `CurveTracksMediaTests01`,
+`CurveTracksBlenderBuild01`, `CurveTracksBlenderTests01`. Build logs reported
+44 Core, 79 Media and one Blender warning; Blender retained NU1900 vulnerability
+lookup failure for nuget.org. These are incremental scoped builds, not complete
+warning censuses. No new-curve source/test diagnostics were emitted.
+
+The subsequent Core runtime slice adds direct and layered pose checks. Its
+Release build and execution are pending at this source checkpoint.
 Existing regression assertions are unchanged. This is not GUI, private-corpus,
 clean recursive restore, publication or release-readiness evidence.

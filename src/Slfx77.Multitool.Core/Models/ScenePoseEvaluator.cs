@@ -27,8 +27,8 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="InvalidDataException">Any source graph, value or channel domain is invalid, or a morph uses
     /// absolute positions. Absolute forms are rejected before pose allocation even when their weight is zero.</exception>
-    /// <exception cref="NotSupportedException">A clip declares Euler rotation, property or per-target morph tracks
-    /// whose pose integration is not implemented, including a clip that also has supported channels.</exception>
+    /// <exception cref="NotSupportedException">A clip declares property tracks whose pose integration is not
+    /// implemented, including a clip that also has supported channels.</exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
     public ScenePoseEvaluator(ModelDocument document, CancellationToken cancellationToken = default)
     {
@@ -57,6 +57,7 @@ public sealed class ScenePoseEvaluator
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (document.Animations[clip].TransformBases.Count != 0) HasTransformBases = true;
+            if (document.Animations[clip].MorphTargetTracks.Count != 0) HasMorphTargetTracks = true;
             var tracks = document.Animations[clip].MatrixTracks;
             _matrixCurves[clip] = new SceneMatrixCurve[tracks.Count];
             for (var track = 0; track < tracks.Count; track++)
@@ -64,19 +65,19 @@ public sealed class ScenePoseEvaluator
         }
     }
 
-    /// <summary>Rejects declared curve collections before any pose preparation can silently omit their behavior.</summary>
+    /// <summary>Rejects property curves before pose preparation can silently omit their behavior.</summary>
     /// <param name="document">The structurally valid source, including every retained clip.</param>
     /// <param name="cancellationToken">Cancels between immutable clip declarations.</param>
-    /// <exception cref="NotSupportedException">A new curve collection is present.</exception>
+    /// <exception cref="NotSupportedException">An unsupported property curve collection is present.</exception>
     private static void RequireSupportedAnimation(ModelDocument document, CancellationToken cancellationToken)
     {
         for (var index = 0; index < document.Animations.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
+            if (clip.PropertyTracks.Count != 0)
                 throw new NotSupportedException(FormattableString.Invariant(
-                    $"Animation {index} declares Euler rotation, property or per-target morph tracks; pose evaluation and layer mixing for these collections are not implemented."));
+                    $"Animation {index} declares property tracks; property pose outputs and layer mixing are not implemented."));
         }
     }
 
@@ -85,6 +86,9 @@ public sealed class ScenePoseEvaluator
 
     /// <summary>Whether workspace budgeting and allocation include complete per-layer component scratch.</summary>
     internal bool HasTransformBases { get; }
+
+    /// <summary>Whether layered morph participation needs independent totals for each target.</summary>
+    internal bool HasMorphTargetTracks { get; }
 
     /// <summary>Returns the already validated source parent for internal geometric queries without copying the hierarchy.</summary>
     /// <param name="nodeIndex">An original node index already admitted by the calling query.</param>
@@ -151,7 +155,7 @@ public sealed class ScenePoseEvaluator
         return new ScenePoseWorkspace(this, sceneIndex, instances, bytes, layerCapacity, cancellationToken);
     }
 
-    /// <summary>Restores every authored local matrix, zero morph weights and complete rest-pose positions.</summary>
+    /// <summary>Restores every authored local matrix, authored morph defaults and complete rest-pose positions.</summary>
     /// <param name="workspace">Workspace created by this exact evaluator.</param>
     /// <param name="cancellationToken">Cancellation checked throughout sampling and immediately before publication.</param>
     /// <exception cref="ArgumentException">The workspace belongs to another evaluator.</exception>
@@ -285,6 +289,8 @@ public sealed class ScenePoseEvaluator
             if (node.MeshIndex is { } mesh)
             {
                 bytes = checked(bytes + 2L * sizeof(float) * Document.Meshes[mesh].Primitives[0].MorphTargets.Count);
+                if (HasMorphTargetTracks)
+                    bytes = checked(bytes + 2L * sizeof(double) * Document.Meshes[mesh].Primitives[0].MorphTargets.Count);
                 maximumMorphTargets = Math.Max(maximumMorphTargets, Document.Meshes[mesh].Primitives[0].MorphTargets.Count);
             }
         }
@@ -387,6 +393,17 @@ public sealed class ScenePoseEvaluator
             state.Components[track.NodeIndex] = components;
             state.LocalMatrices[track.NodeIndex] = components.ToMatrix();
         }
+        foreach (var track in clip.EulerRotationTracks)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
+            var components = state.Components[track.NodeIndex] with
+            {
+                Rotation = ScenePoseChannel.SampleEulerRotation(track, trackSeconds, cancellationToken)
+            };
+            state.Components[track.NodeIndex] = components;
+            state.LocalMatrices[track.NodeIndex] = components.ToMatrix();
+        }
         foreach (var basis in clip.TransformBases)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -405,6 +422,13 @@ public sealed class ScenePoseEvaluator
             var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
             ScenePoseChannel.SampleMorph(track, trackSeconds,
                 state.MorphWeights[track.NodeIndex], cancellationToken);
+        }
+        foreach (var track in clip.MorphTargetTracks)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
+            track.Weight.Sample(trackSeconds, vector[..1], cancellationToken);
+            state.MorphWeights[track.NodeIndex][track.TargetIndex] = vector[0];
         }
     }
 

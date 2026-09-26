@@ -167,6 +167,38 @@ internal static class ScenePoseChannel
             SampleTransform(track, seconds, vector, cancellationToken);
             result = new Quaternion(vector[0], vector[1], vector[2], vector[3]);
         }
+        return NormalizeRotation(result, cancellationToken);
+    }
+
+    /// <summary>Samples independent scalar axes and composes their declared X-then-Y-then-Z rotation.</summary>
+    /// <param name="track">The validated scalar axis curves, retaining their independent interpolation and key times.</param>
+    /// <param name="seconds">Signed source time after the clip and controller clocks.</param>
+    /// <param name="cancellationToken">Cancels each curve and final quaternion publication.</param>
+    /// <returns>A unit quaternion formed as qZ times qY times qX in Hamilton notation.</returns>
+    /// <exception cref="NotSupportedException">The declared axis order is not implemented.</exception>
+    /// <exception cref="ArithmeticException">An axis or the resulting rotation is not finite and representable.</exception>
+    internal static Quaternion SampleEulerRotation(SceneEulerRotationTrack track, float seconds,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (track.Order != SceneEulerOrder.Xyz) throw new NotSupportedException("The declared Euler order is not implemented.");
+        Span<float> angles = stackalloc float[3];
+        track.X.Sample(seconds, angles[..1], cancellationToken);
+        track.Y.Sample(seconds, angles.Slice(1, 1), cancellationToken);
+        track.Z.Sample(seconds, angles.Slice(2, 1), cancellationToken);
+        var x = Quaternion.CreateFromAxisAngle(Vector3.UnitX, angles[0]);
+        var y = Quaternion.CreateFromAxisAngle(Vector3.UnitY, angles[1]);
+        var z = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, angles[2]);
+        return NormalizeRotation(z * y * x, cancellationToken);
+    }
+
+    /// <summary>Normalizes a sampled rotation in double precision without changing its source representation.</summary>
+    /// <param name="result">The finite quaternion candidate.</param>
+    /// <param name="cancellationToken">Cancels before returning the completed sample.</param>
+    /// <returns>A finite unit quaternion.</returns>
+    /// <exception cref="ArithmeticException">The quaternion is zero or nonfinite.</exception>
+    private static Quaternion NormalizeRotation(Quaternion result, CancellationToken cancellationToken)
+    {
         var length = Math.Sqrt((double)result.X * result.X + (double)result.Y * result.Y +
             (double)result.Z * result.Z + (double)result.W * result.W);
         if (!double.IsFinite(length) || length == 0) throw new ArithmeticException("Animation sampling produced an undefined rotation.");

@@ -378,6 +378,11 @@ public sealed class ScenePresentationWorkspace
                 if (track.State == SceneAnimationChannelState.NotDriven) continue;
                 changesBasis[track.NodeIndex] |= track.Property != SceneTransformProperty.Translation;
             }
+            foreach (var track in clip.EulerRotationTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                changesBasis[track.NodeIndex] = true;
+            }
             foreach (var track in clip.MatrixTracks)
             {
                 token.ThrowIfCancellationRequested();

@@ -17,6 +17,7 @@ internal static class ScenePoseLayerMixer
         CancellationToken cancellationToken)
     {
         Array.Clear(state.BlendWeights);
+        ClearMorphTargetWeights(state, cancellationToken);
         for (var layerIndex = 0; layerIndex < state.AnimationLayers.Count; layerIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -32,6 +33,12 @@ internal static class ScenePoseLayerMixer
                 if ((state.LayerTargets[track.NodeIndex] & ScenePoseLayerValidation.TransformBasis) != 0)
                     SampleLayerTransform(document, state, track, trackSeconds, cancellationToken);
                 else ApplyTransform(state, track, trackSeconds, layer.Weight, cancellationToken);
+            }
+            foreach (var track in clip.EulerRotationTracks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
+                ApplyEuler(document, state, track, trackSeconds, layer.Weight, cancellationToken);
             }
             if (state.LayerComponents.Length != 0)
                 CompleteLayerTransforms(document, state, clip, layer.Weight, cancellationToken);
@@ -49,8 +56,32 @@ internal static class ScenePoseLayerMixer
                 var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
                 ApplyMorph(state, track, trackSeconds, layer.Weight, cancellationToken);
             }
+            foreach (var track in clip.MorphTargetTracks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var trackSeconds = track.Clock?.Map(clipSeconds) ?? clipSeconds;
+                ApplyMorphTarget(state, track, trackSeconds, layer.Weight, cancellationToken);
+            }
         }
         Complete(document, state, cancellationToken);
+    }
+
+    /// <summary>Clears individual target participation before reusing either unpublished bank.</summary>
+    /// <param name="state">The bank whose previous sample may have completed, failed or been canceled.</param>
+    /// <param name="cancellationToken">Cancels between nodes and bounded batches of target totals.</param>
+    private static void ClearMorphTargetWeights(ScenePoseState state, CancellationToken cancellationToken)
+    {
+        foreach (var weights in state.MorphTargetBlendWeights)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            for (var offset = 0; offset < weights.Length;)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var count = Math.Min(4096, weights.Length - offset);
+                weights.AsSpan(offset, count).Clear();
+                offset += count;
+            }
+        }
     }
 
     /// <summary>Starts one node's current layer from authored components, independently of previously mixed layers.</summary>
@@ -95,7 +126,7 @@ internal static class ScenePoseLayerMixer
     /// <param name="state">Independent samples and accumulated full-matrix output.</param>
     /// <param name="clip">The current contributing clip.</param>
     /// <param name="weight">The positive normal weight, counted once per targeted node.</param>
-    /// <param name="cancellationToken">Cancellation checked throughout both source target lists.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout the source target lists.</param>
     private static void CompleteLayerTransforms(ModelDocument document, ScenePoseState state, SceneAnimation clip,
         float weight, CancellationToken cancellationToken)
     {
@@ -108,6 +139,14 @@ internal static class ScenePoseLayerMixer
             state.LayerTargets[node] = (byte)(state.LayerTargets[node] & ~LayerSampleReady);
         }
         foreach (var track in clip.TransformTracks)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var node = track.NodeIndex;
+            if ((state.LayerTargets[node] & LayerSampleReady) == 0) continue;
+            AccumulateMatrix(state, node, state.LayerComponents[node].ToMatrix(), weight);
+            state.LayerTargets[node] = (byte)(state.LayerTargets[node] & ~LayerSampleReady);
+        }
+        foreach (var track in clip.EulerRotationTracks)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var node = track.NodeIndex;
@@ -149,10 +188,7 @@ internal static class ScenePoseLayerMixer
         if (track.Property == SceneTransformProperty.Rotation)
         {
             var sample = ScenePoseChannel.SampleRotation(track, seconds, cancellationToken);
-            var result = weights.Rotation == 0 ? sample
-                : BlendRotation(components.Rotation, sample, contribution / (weights.Rotation + contribution));
-            state.Components[node] = components with { Rotation = result };
-            weights.Rotation += contribution;
+            AccumulateRotation(state, node, sample, contribution);
             return;
         }
         Span<float> vector = stackalloc float[3];
@@ -174,6 +210,41 @@ internal static class ScenePoseLayerMixer
         }
     }
 
+    /// <summary>Samples Euler axes once, contributing either a rotation property or a complete basis-layer matrix.</summary>
+    /// <param name="document">Authored components for independently sampled layers.</param>
+    /// <param name="state">Unpublished components, layer scratch and accumulated weights.</param>
+    /// <param name="track">The validated original Euler driver.</param>
+    /// <param name="seconds">Source time after the clip and controller clocks.</param>
+    /// <param name="contribution">Positive normal layer weight.</param>
+    /// <param name="cancellationToken">Cancels scalar sampling and component preparation.</param>
+    private static void ApplyEuler(ModelDocument document, ScenePoseState state, SceneEulerRotationTrack track,
+        float seconds, float contribution, CancellationToken cancellationToken)
+    {
+        var rotation = ScenePoseChannel.SampleEulerRotation(track, seconds, cancellationToken);
+        var node = track.NodeIndex;
+        if ((state.LayerTargets[node] & ScenePoseLayerValidation.TransformBasis) == 0)
+        {
+            AccumulateRotation(state, node, rotation, contribution);
+            return;
+        }
+        PrepareLayerComponents(document, state, node);
+        state.LayerComponents[node] = state.LayerComponents[node] with { Rotation = rotation };
+    }
+
+    /// <summary>Mixes a sampled quaternion through the existing rotation participation and shortest-path policy.</summary>
+    /// <param name="state">Unpublished node components and their independent property weights.</param>
+    /// <param name="node">The exact target node.</param>
+    /// <param name="sample">A finite normalized Euler or quaternion sample.</param>
+    /// <param name="contribution">Positive normal layer weight.</param>
+    private static void AccumulateRotation(ScenePoseState state, int node, Quaternion sample, float contribution)
+    {
+        var components = state.Components[node];
+        ref var weight = ref state.BlendWeights[node].Rotation;
+        var result = weight == 0 ? sample : BlendRotation(components.Rotation, sample, contribution / (weight + contribution));
+        state.Components[node] = components with { Rotation = result };
+        weight += contribution;
+    }
+
     /// <summary>Samples and mixes the complete node-targeted morph vector without truncation or weight clamping.</summary>
     /// <param name="state">Unpublished morph output and its maximum-width sampling scratch.</param>
     /// <param name="track">The validated complete morph channel.</param>
@@ -187,6 +258,15 @@ internal static class ScenePoseLayerMixer
         var sample = state.MorphScratch.AsSpan(0, track.TargetCount);
         ScenePoseChannel.SampleMorph(track, seconds, sample, cancellationToken);
         var destination = state.MorphWeights[track.NodeIndex];
+        if (state.MorphTargetBlendWeights.Length != 0)
+        {
+            for (var target = 0; target < destination.Length; target++)
+            {
+                if ((target & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                AccumulateMorphTarget(state, track.NodeIndex, target, sample[target], contribution);
+            }
+            return;
+        }
         ref var weight = ref state.BlendWeights[track.NodeIndex].Morph;
         var amount = contribution / (weight + contribution);
         for (var target = 0; target < destination.Length; target++)
@@ -194,6 +274,34 @@ internal static class ScenePoseLayerMixer
             if ((target & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
             destination[target] = weight == 0 ? sample[target] : BlendScalar(destination[target], sample[target], amount);
         }
+        weight += contribution;
+    }
+
+    /// <summary>Samples one original target's curve without assigning participation to any other morph target.</summary>
+    /// <param name="state">Unpublished complete morph vectors and target-specific totals.</param>
+    /// <param name="track">The original node/target driver and its scalar curve.</param>
+    /// <param name="seconds">Source time after the clip and controller clocks.</param>
+    /// <param name="contribution">Positive normal layer weight.</param>
+    /// <param name="cancellationToken">Cancels the independent scalar sample.</param>
+    private static void ApplyMorphTarget(ScenePoseState state, SceneMorphTargetTrack track, float seconds,
+        float contribution, CancellationToken cancellationToken)
+    {
+        Span<float> sample = stackalloc float[1];
+        track.Weight.Sample(seconds, sample, cancellationToken);
+        AccumulateMorphTarget(state, track.NodeIndex, track.TargetIndex, sample[0], contribution);
+    }
+
+    /// <summary>Mixes complete-vector and individual channels into the same target-specific average.</summary>
+    /// <param name="state">Unpublished morph values and their target participation.</param>
+    /// <param name="node">The original mesh instance, independent of shared mesh identity.</param>
+    /// <param name="target">The original target ordinal.</param>
+    /// <param name="sample">The finite curve value, without clamping or default substitution.</param>
+    /// <param name="contribution">Positive normal layer weight.</param>
+    private static void AccumulateMorphTarget(ScenePoseState state, int node, int target, float sample, float contribution)
+    {
+        ref var weight = ref state.MorphTargetBlendWeights[node][target];
+        ref var destination = ref state.MorphWeights[node][target];
+        destination = weight == 0 ? sample : BlendScalar(destination, sample, contribution / (weight + contribution));
         weight += contribution;
     }
 
@@ -225,13 +333,15 @@ internal static class ScenePoseLayerMixer
                 state.Components[node] = components;
                 state.LocalMatrices[node] = components.ToMatrix();
             }
-            if (weights.Morph is not (> 0 and < 1)) continue;
+            if (state.MorphTargetBlendWeights.Length == 0 && weights.Morph is not (> 0 and < 1)) continue;
             var targets = state.MorphWeights[node];
             var defaults = SceneMorphDefaults.Get(document, node);
             for (var target = 0; target < targets.Length; target++)
             {
                 if ((target & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-                targets[target] = BlendScalar(defaults?[target] ?? 0, targets[target], weights.Morph);
+                var weight = state.MorphTargetBlendWeights.Length == 0 ? weights.Morph : state.MorphTargetBlendWeights[node][target];
+                if (weight is > 0 and < 1)
+                    targets[target] = BlendScalar(defaults?[target] ?? 0, targets[target], weight);
             }
         }
     }

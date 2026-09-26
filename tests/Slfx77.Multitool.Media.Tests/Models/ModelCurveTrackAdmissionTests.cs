@@ -52,8 +52,15 @@ public sealed class ModelCurveTrackAdmissionTests
             var error = Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, intent, token));
             Assert.Contains("Euler rotation, property or per-target morph", error.Message, StringComparison.Ordinal);
         }
-        var sampling = Assert.Throws<NotSupportedException>(() => new SceneSampleEvaluator(source, cancellationToken: token));
-        Assert.Contains("Euler rotation, property or per-target morph", sampling.Message, StringComparison.Ordinal);
+        if (collection is "property" or "all")
+        {
+            var sampling = Assert.Throws<NotSupportedException>(() => new SceneSampleEvaluator(source, cancellationToken: token));
+            Assert.Contains("property", sampling.Message, StringComparison.OrdinalIgnoreCase);
+        }
+        else
+        {
+            _ = new SceneSampleEvaluator(source, cancellationToken: token);
+        }
         Assert.Equal(mixed ? 1 : 0, source.Animations[^1].TransformTracks.Count);
         SceneValidation.ValidateStructure(source, token);
     }

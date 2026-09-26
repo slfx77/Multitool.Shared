@@ -27,16 +27,35 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Active implementation — native Blender numeric animation:** canonical Shared files
-`BlendAnimation*`, animation package manifests/mapper, `BlendAdmission`, and
-`Python/import_model.py`; the pure Hermite/TBC conversion is being extracted to
-Core and reused by GLB. Scope is complete unclocked rigid numeric clips, including
-independent Euler axes and morph weights. Quaternion, controller-clock, B-spline,
-material-property and posed-skin Blender paths remain outstanding. No build or
-consumer adoption for this slice yet. Bethesda's paused work remains preserved.
+**Current Shared runtime — 7f3935d / cad5178, verified checkpoint 80f3a8c:**
+Blender now imports complete unclocked rigid numeric clips as native editable
+actions: translation/scale, independent Euler axes and morph weights. Common
+Hermite/TBC conversion lives in Core and also serves GLB. Source identity,
+per-instance morph data, rest components, original metadata and inactive clips
+survive. Files `BlendAnimation*`, versioned package manifests/streams, importer,
+Core conversion and affected tests are committed/released in canonical Shared.
+See [native Blender animation scope](docs/blender-native-animation.md).
 
+**Verified:** Blender Release; **431 portable Blender cases**, **seven Python
+importer cases**, **11 Core conversion cases** and **71 affected GLB cases** pass.
+An additional explicit **Blender 5.1 headless save/reopen** case passes, comparing
+24 evaluated observations and eight persistent actions. Its initial oracle fixture
+was corrected; failed receipts remain historical. Existing restore assets/default
+4 GiB admission were used. No GUI input, GPU capture or release claim.
 
-**Current Shared runtime — c2910b7, verified checkpoint 52aa148:** the GLB writer
+**AWE adoption — 406e2df, current main b1bcd1c, pin 80f3a8c:** portable
+Release (47 warnings), **207 focused model/CLI cases** and Windows GUI Release
+(zero warnings/errors) pass. Receipts: `BlenderNumericAweBuild01`,
+`BlenderNumericAweTests01`, `BlenderNumericAweGui01`. All handles are terminal. Other
+consumers and Bethesda's paused worktree/pin remain unchanged. No application
+source edits, backup, new checkout or publication occurred for this slice.
+
+**Next implementation:** quaternion/Squad, B-spline and controller-clock Blender
+conversion, posed skins, matrix/property tracks, remaining coupled material and
+native source behavior. The native numeric subset is not complete Blender or
+application migration; all six milestones and TB1–TB6 remain active.
+
+**Prior Euler runtime — c2910b7, verified checkpoint 52aa148:** the GLB writer
 now lowers independent Euler XYZ axes into bounded quaternion channels, retaining
 full windings, signed source times until clock conversion, rest TRS components,
 original node/clip identities and axis metadata. Files: `ModelGltfEuler*`, shared
@@ -58,7 +77,7 @@ and Windows GUI Release passes (zero warnings/errors). Receipts:
 All handles are terminal. Existing restore assets and default 4 GiB admission were
 used. No GUI input, GPU capture, publication, backup or new checkout occurred.
 
-**Next implementation:** Gamebryo Squad and Blender writer integration, remaining
+**Earlier remaining scope (carried forward):** Gamebryo Squad and richer Blender integration, remaining
 coupled material/visibility conversions, native source programs and actual reader/
 GUI/corpus fidelity. Varying STEP mixed with continuous Euler axes still refuses
 where one quaternion sampler cannot retain both. Prior material runtime

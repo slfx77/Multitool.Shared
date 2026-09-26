@@ -25,20 +25,19 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source:** Euler runtime **c2910b7**, verified checkpoint **52aa148**.
-Independent XYZ curves, windings and controller clocks now become bounded quaternion
-channels; **635 Models/SharpGLTF cases** and Media Release pass. The source-runtime
-MathF envelope is an explicit premise; see [Euler scope](scene-euler-export.md).
-Earlier material/native/scalar slices remain included, with separate historical receipts.
+**Current Shared source:** native Blender numeric runtime **7f3935d / cad5178**,
+verified **80f3a8c**. Version 4 imports complete unclocked rigid translation/scale,
+Euler and morph clips as native actions. Core owns the tangent conversion reused
+by GLB. **431 Blender + seven Python + 11 Core + 71 GLB cases** pass, plus an
+explicit Blender 5.1 save/reopen case. [Scope and receipts](blender-native-animation.md).
 
-**Current AWE adoption:** **0dec9df**, main **d72a9e2**, exact pin **52aa148**. Portable
-Release and Windows GUI Release pass (47/0 warnings, zero errors); **1,567 selected
-cases pass**, 132 explicit corpus cases excluded. No changed-file warnings remain.
-Receipts: `EulerExportAweBuild01`, `EulerExportAweTests01`, `EulerExportAweGui01`.
-All handles are terminal. No GUI interaction, GPU fidelity or release readiness is
-claimed. AWE `docs/shared-animation-adoption.md` retains exact consumer evidence.
-Bethesda's branch/worktree/pin remain preserved while its session is stopped;
-Foundation is the sole active project session. Other consumers are unchanged.
+**Current AWE adoption:** adoption **406e2df**, main **b1bcd1c**, pins **80f3a8c**.
+Portable Release, **207 focused model/CLI cases** and Windows GUI Release pass;
+all handles are terminal. No application GUI interaction or release is claimed. Prior Euler/material/native/scalar implementations remain included.
+Quaternion, clocks, B-spline, posed-skin and property Blender paths, actual reader/
+GUI/corpus fidelity and release checks remain open. Bethesda's branch/worktree/pin
+remain preserved while its session is stopped; Foundation is the sole active
+project session. Other consumers are unchanged.
 
 **Preceding AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
 Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Euler runtime **c2910b7**, verified **52aa148**: Media Release and **635 Models/SharpGLTF cases** pass. AWE adoption **0dec9df**, main **d72a9e2**, pins **52aa148**; portable/Windows Release and **1,567 cases** pass, 132 explicit corpus cases excluded. Windings, independent axes, signed source clocks and metadata survive. Runtime premise is explicit; Squad/Blender and broader fidelity remain open. BMT worktree/pin preserved. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Native Blender numeric runtime **7f3935d / cad5178**, verified **80f3a8c**: **431 Blender + seven Python + 11 Core + 71 GLB cases** pass; actual Blender 5.1 headless save/reopen passes. AWE adoption **406e2df**, main **b1bcd1c**, pins **80f3a8c**; portable/Windows Release and **207 model/CLI cases** pass. Complete unclocked rigid numeric clips now play as editable actions. Quaternion/clocks/skins and broader fidelity remain open. BMT worktree/pin preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,33 +22,37 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 26, 2026
 
-- **Current checkpoint / files released:** Shared Euler runtime **c2910b7**, verified
-  **52aa148**, emits independent XYZ axes as bounded quaternion keys. Full windings,
-  original node/clip identity, rest TRS components, source metadata and composed
-  clocks survive. The signed-source-time repair opts into preclock packing while
-  ordinary output packing remains nonnegative. Files: `ModelGltfEuler*`, common
-  curve metadata/numeric packing, clock/precision, admission/channel integration
-  and GLB regression tests. Earlier material/native/scalar slices remain included.
-- **Executed checks:** `EulerExportBuild02` passes Media Release (102 warnings,
-  zero errors, no changed-file warning); `EulerExportTests02` passes **635
-  Models/SharpGLTF cases**, zero failures/skips. AWE adoption **0dec9df**, main
-  **d72a9e2**, pins **52aa148**. `EulerExportAweBuild01` passes portable Release
-  (47 warnings), `EulerExportAweTests01` passes **1,567 cases** (132 explicit
-  corpus cases excluded), and `EulerExportAweGui01` passes Windows Release (zero
-  warnings/errors). All handles are terminal. Receipts remain under
-  `TestOutput/archive-waveform-20260914`; earlier failed receipts remain historical.
-- **Remaining / next:** Gamebryo Squad and Blender writer integration, coupled
-  material/visibility conversion, native source programs and reader/GUI/GPU/corpus
-  fidelity. Euler conversion qualifies a MathF sine/cosine error premise explicitly;
-  broader runtime/platform qualification is not claimed. Varying STEP mixed with
-  continuous Euler axes still refuses where one sampler cannot represent both.
-  See `docs/scene-euler-export.md` and WORKING-STATE. All six milestones and TB1–TB6
-  remain active; no milestone or release is declared complete.
-- **Ownership:** canonical Shared owns implementation; AWE's main checkout adopts
-  exact committed gitlinks. Bethesda's branch, worktree, pin and pending handoff/
-  license edits remain preserved. Existing restore assets and default 4 GiB
-  admission were used. No GUI launch/input, GPU capture, public push/publication,
-  backup or new checkout occurred.
+- **Implementation / files released:** canonical Shared **7f3935d / cad5178**,
+  verified **80f3a8c**, adds Blender v4 native editable numeric actions for complete
+  unclocked rigid translation/scale, independent XYZ Euler and morph clips.
+  Core owns the Hermite/TBC tangent conversion now reused by GLB. Original clip/
+  node/track identities, independent morph instances, rest components and inactive
+  actions survive. Full source metadata is stored once per clip, not per primitive.
+  Files: `BlendAnimation*`, animation manifests/streams, importer, Core conversion
+  and directly affected tests. See `docs/blender-native-animation.md`.
+- **Executed checks:** `BlenderNumericBuild04/Tests02` passes Release and **431
+  portable Blender cases**; its explicit case is run separately in
+  `BlenderNumericHeadless02`, passing actual Blender 5.1 save/reopen with 24
+  evaluated observations and eight persistent actions. Seven Python importer
+  cases pass. `BlenderNumericCoreBuild01/CoreTests02` passes **11** conversion
+  cases; `BlenderNumericMediaBuild01/MediaTests01` passes **71** affected GLB cases.
+  Earlier failed receipts remain historical, with their causes recorded in scope docs.
+- **Actual consumer:** AWE adoption **406e2df**, current main **b1bcd1c**, exact
+  Shared pin **80f3a8c**. `BlenderNumericAweBuild01` passes portable Release
+  (47 warnings), `BlenderNumericAweTests01` passes **207 model/CLI cases** without
+  skips, and `BlenderNumericAweGui01` passes Windows Release (zero warnings/errors).
+  Every handle is terminal. This is consumer compatibility and synthetic writer
+  fidelity, not complete reader/corpus, rendered or release acceptance.
+- **Remaining:** quaternion/Squad, B-spline and controller-clock Blender conversion,
+  posed skins, matrix/material-property tracks, richer native source behavior and
+  reader/GUI/GPU/corpus fidelity. Unsupported legacy clips retain explicit whole-
+  clip Dropped rows; unsupported typed collections refuse atomically. All six
+  milestones and TB1–TB6 remain active; no complete migration/release is claimed.
+- **Ownership:** Bethesda's paused worktree, branch, pin and pending handoff/license
+  edits remain preserved. No action is requested from the stopped session. Existing
+  restore assets and default 4 GiB admission were used; no application GUI launch/
+  input, GPU capture, public push, backup or new checkout. Two owned background
+  Blender processes supplied the executed save/reopen evidence and have exited.
 
 Older Foundation notices below are historical; the current checkpoint above
 supersedes their pending checks, pin holds and former ownership assignments.

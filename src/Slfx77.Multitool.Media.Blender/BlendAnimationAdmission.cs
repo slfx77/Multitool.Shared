@@ -34,14 +34,14 @@ internal static class BlendAnimationAdmission
             driven = true;
             if (curve.Property == "Rotation" && curve.State == SceneAnimationChannelState.Keyed &&
                 curve.Interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.BSpline or
-                    SceneInterpolation.CubicSpline or SceneInterpolation.Hermite))
+                    SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.GamebryoCounterWarpedNlerp))
                 return "This quaternion source policy requires destination-specific interpolation conversion.";
             if (document.Nodes[curve.Node].Billboard is not null || document.Nodes[curve.Node].Presentation is not null)
                 return "Camera-dependent node presentation requires separate Blender animation qualification.";
             if (curve.Property is not ("MorphWeights" or "LocalMatrix") && document.Nodes[curve.Node].LocalTrs is null)
                 return "Animated native components require an authored local TRS basis.";
             if (curve.State == SceneAnimationChannelState.Keyed && curve.Interpolation is not
-                (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.Tbc or SceneInterpolation.BSpline))
+                (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.Tbc or SceneInterpolation.BSpline or SceneInterpolation.GamebryoCounterWarpedNlerp))
                 return "This source curve policy requires native Blender conversion.";
         }
         return driven ? null : "The clip has no implemented driven numeric channels.";

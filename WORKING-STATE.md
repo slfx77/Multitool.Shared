@@ -27,6 +27,12 @@ and acceptance requirements remain active.
 
 ## Execution status
 
+**In progress — native Gamebryo rotation:** deriving native component curves from
+Shared's existing measured counter-warp controls, with continuous source/derivative
+error admission. Active files: new Core Gamebryo conversion/tests, Blender curve
+admission/lowering/package/fidelity mapping and focused tests. Squad remains
+separate. No application pin has moved for this increment; builds are pending.
+
 **Current Shared source — 4aac875 (initial 9358706):** native Blender export now
 retains cubic/Hermite quaternion component curves, source signs and authored
 tangents. Shared interval admission and the existing tangent converter provide

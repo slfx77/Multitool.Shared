@@ -888,8 +888,24 @@ internal static class BlendAdmission
                     if (curve.Spline is not null) rows.Add(SplineRow(target, curve, cancellationToken));
                     else if (BlendAnimationQuaternionCurves.IsPolynomial(curve))
                         rows.Add(QuaternionPolynomialRow(target, curve, cancellationToken));
+                    else if (BlendAnimationGamebryoCurves.IsGamebryo(curve))
+                        rows.Add(GamebryoRow(target, curve, cancellationToken));
                 }
         }
+    }
+
+    /// <summary>Reports the source sampler and derived coefficient allowance separately from native runtime arithmetic.</summary>
+    /// <param name="target">The original animation identity.</param>
+    /// <param name="curve">The admitted source-signed Gamebryo counter-warp curve.</param>
+    /// <param name="token">Cancels continuous coefficient and normalization proof.</param>
+    /// <returns>An angular approximation row retaining the precise interpolation identity.</returns>
+    private static ModelFidelityRow GamebryoRow(SceneElementRef target, BlendAnimationCurve curve, CancellationToken token)
+    {
+        var analysis = SceneGamebryoComponentConversion.Analyze(curve.TransformTrack!, token);
+        return Row(target, F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/rotation"),
+            ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationGamebryoQuaternion,
+            "Source-signed Gamebryo counter-warp becomes native raw component curves. The continuous angular bound includes the measured source Float32 sampler, final source normalization and stored derivative conversion. It excludes native Bezier handle/runtime arithmetic, playback quantization and world-space amplification. Original keys, signs and interpolation remain source data and metadata; this does not implement Squad or engine matrix-amplitude behavior.",
+            new ModelFidelityBounds("normalized Gamebryo rotation", "degrees", .1, analysis.MaximumAngularErrorDegrees));
     }
 
     /// <summary>Separates raw quaternion coefficient conversion from native curve storage and evaluation arithmetic.</summary>

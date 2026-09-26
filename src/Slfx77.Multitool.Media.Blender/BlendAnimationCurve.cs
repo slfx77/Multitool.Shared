@@ -21,9 +21,10 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <param name="MatrixTrack">The original full matrix source, lowered without a TRS decomposition.</param>
 /// <param name="PlaybackDurationSeconds">The closed native matrix playback window.</param>
 /// <param name="Spline">The unchanged source controls, retained independently of derived native keys.</param>
+/// <param name="TransformTrack">The original transform declaration for source-specific analytic conversion.</param>
 internal sealed record BlendAnimationCurve(string SourceDomain, int SourceTrack, int Node, string Property,
     int ComponentOffset, int Width, IReadOnlyList<float> Times, IReadOnlyList<float> Values,
     SceneInterpolation Interpolation, SceneAnimationChannelState State, IReadOnlyList<float>? StaticValue,
     IReadOnlyList<SceneTbcParameters>? TbcParameters, SceneTbcEndpointTangents? TbcEndpoints,
     SceneAnimationTrackSourcePolicy? SourcePolicy, SceneMatrixTrack? MatrixTrack = null,
-    float PlaybackDurationSeconds = 0, SceneBSplineCurve? Spline = null);
+    float PlaybackDurationSeconds = 0, SceneBSplineCurve? Spline = null, SceneTransformTrack? TransformTrack = null);

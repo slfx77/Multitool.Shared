@@ -109,12 +109,13 @@ public sealed class BlendQuaternionSkinAnimationTests
         Assert.All(channels, channel => Assert.Equal(0, channel.GetProperty("node").GetInt32()));
     }
 
-    /// <summary>Unsupported Gamebryo interpolation omits its complete legacy clip while keeping subsequent supported clip indices.</summary>
+    /// <summary>An unsupported controller clock omits its complete legacy clip while keeping subsequent supported clip indices.</summary>
     [Fact]
-    public async Task UnsupportedGamebryoRotationDropsWholeLegacyClip()
+    public async Task UnsupportedRotationClockDropsWholeLegacyClip()
     {
-        var gamebryo = Rotation(SceneInterpolation.GamebryoCounterWarpedNlerp);
-        var source = Document([new("same", [], transformTracks: [Translation(), gamebryo]),
+        var clocked = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 1],
+            [0, 0, 0, 1, 0, 0, 1, 0], clock: new(1, 0, 0, 1, SceneAnimationCycle.Clamp));
+        var source = Document([new("same", [], transformTracks: [Translation(), clocked]),
             new("same", [], transformTracks: [Rotation(SceneInterpolation.Step)])]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
@@ -124,7 +125,7 @@ public sealed class BlendQuaternionSkinAnimationTests
         var plan = await BlendTestWriter.PlanAsync(tree, source);
         Assert.All(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)),
             row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
-        Assert.Same(gamebryo, source.Animations[0].TransformTracks[1]);
+        Assert.Same(clocked, source.Animations[0].TransformTracks[1]);
     }
 
     /// <summary>Squad remains a hard refusal even when another clip has newly supported ordinary quaternion channels.</summary>

@@ -16,6 +16,8 @@ internal static class BlendReasonCodes
     public const string AnimationQuaternionComponents = "animation-quaternion-components";
     /// <summary>Raw component quaternion polynomials retain signs and amplitudes with bounded coefficient conversion.</summary>
     public const string AnimationQuaternionPolynomial = "animation-quaternion-polynomial";
+    /// <summary>Source-signed Gamebryo interpolation uses certified native component curves.</summary>
+    public const string AnimationGamebryoQuaternion = "animation-gamebryo-quaternion";
 
     /// <summary>Source timing, events and curve declarations remain metadata rather than executable engine policy.</summary>
     public const string AnimationSourceMetadata = "animation-source-metadata";

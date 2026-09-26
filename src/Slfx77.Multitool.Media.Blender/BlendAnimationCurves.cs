@@ -25,6 +25,8 @@ internal static class BlendAnimationCurves
         }
         if (curve.Property == "Rotation")
         {
+            if (BlendAnimationGamebryoCurves.IsGamebryo(curve))
+                return BlendAnimationGamebryoCurves.Lower(curve, token);
             if (BlendAnimationQuaternionCurves.IsPolynomial(curve))
                 return BlendAnimationQuaternionCurves.Lower(curve, token);
             var rotation = SceneQuaternionComponentConversion.Lower(
@@ -52,7 +54,7 @@ internal static class BlendAnimationCurves
             yield return new("transform-tracks", i, track.NodeIndex, track.Property.ToString(), 0,
                 track.Property == SceneTransformProperty.Rotation ? 4 : 3, track.Times, track.Values,
                 track.Interpolation, track.State, track.StaticValue, track.TbcParameters, track.TbcEndpoints, track.SourcePolicy,
-                Spline: track.Spline);
+                Spline: track.Spline, TransformTrack: track);
         }
         for (var i = 0; i < clip.EulerRotationTracks.Count; i++)
         {

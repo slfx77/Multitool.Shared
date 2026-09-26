@@ -161,7 +161,7 @@ public sealed class BlendNativeAnimationPackageTests
     public async Task ClipOmissionPreservesOriginalIndicesAndMetadata()
     {
         var timing = new SceneAnimationTiming(24, 4800, "source ticks", SceneValueProvenance.Authored, "authored rate");
-        var source = Document([new("same", [], transformTracks: [Rotation()]),
+        var source = Document([new("same", [], transformTracks: [ClockedRotation()]),
             new("same", [], extrasJson: "{\"marker\":7}", transformTracks: [Translation()], timing: timing,
                 events: [new(.5f, "voice"), new(.5f, "voice")]),
             new("same", [], transformTracks: [Translation()], clock: new(1, 0, 0, 1, SceneAnimationCycle.Clamp)),
@@ -182,7 +182,7 @@ public sealed class BlendNativeAnimationPackageTests
     [Fact]
     public async Task UnsupportedLegacyChannelDropsWholeClip()
     {
-        var source = Document([new("mixed legacy", [], transformTracks: [Translation(), Rotation()])]);
+        var source = Document([new("mixed legacy", [], transformTracks: [Translation(), ClockedRotation()])]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         Assert.Equal(2, package.Root.GetProperty("packageVersion").GetInt32());
@@ -386,9 +386,9 @@ public sealed class BlendNativeAnimationPackageTests
     /// <summary>Creates a supported translation channel on the first placement.</summary>
     private static SceneTransformTrack Translation() => new(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 2, 3]);
 
-    /// <summary>Creates an unsupported Gamebryo quaternion channel on a distinct transform property.</summary>
-    private static SceneTransformTrack Rotation() => new(0, SceneTransformProperty.Rotation, [0, 1],
-        [0, 0, 0, 1, 0, 0, 1, 0], SceneInterpolation.GamebryoCounterWarpedNlerp);
+    /// <summary>Creates a rotation whose controller clock still requires native destination retiming.</summary>
+    private static SceneTransformTrack ClockedRotation() => new(0, SceneTransformProperty.Rotation, [0, 1],
+        [0, 0, 0, 1, 0, 0, 1, 0], clock: new(1, 0, 0, 1, SceneAnimationCycle.Clamp));
 
     /// <summary>Creates one independently owned ordinary scalar axis.</summary>
     private static SceneCurve Scalar() => new(1, [0, 1], [0, 1]);

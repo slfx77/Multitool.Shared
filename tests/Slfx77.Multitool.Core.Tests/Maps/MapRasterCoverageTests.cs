@@ -71,10 +71,10 @@ public sealed class MapRasterCoverageTests
         var image = new DecodedImage(3, 2, new byte[24]);
         Assert.Equal(2, MapRasterCoverage.Create(image, 2, TestContext.Current.CancellationToken).StorageBytes);
         Assert.Equal(2, MapRasterCoverage.Create(image, long.MaxValue, TestContext.Current.CancellationToken).StorageBytes);
-        Assert.Equal("image", Assert.Throws<ArgumentOutOfRangeException>(() => MapRasterCoverage.Create(image, 1)).ParamName);
-        Assert.Equal("maximumBytes", Assert.Throws<ArgumentOutOfRangeException>(() => MapRasterCoverage.Create(image, 0)).ParamName);
-        Assert.Equal("maximumBytes", Assert.Throws<ArgumentOutOfRangeException>(() => MapRasterCoverage.Create(image, -1)).ParamName);
-        Assert.Throws<ArgumentNullException>(() => MapRasterCoverage.Create(null!));
+        Assert.Equal("image", Assert.Throws<ArgumentOutOfRangeException>(() => MapRasterCoverage.Create(image, 1, cancellationToken: TestContext.Current.CancellationToken)).ParamName);
+        Assert.Equal("maximumBytes", Assert.Throws<ArgumentOutOfRangeException>(() => MapRasterCoverage.Create(image, 0, cancellationToken: TestContext.Current.CancellationToken)).ParamName);
+        Assert.Equal("maximumBytes", Assert.Throws<ArgumentOutOfRangeException>(() => MapRasterCoverage.Create(image, -1, cancellationToken: TestContext.Current.CancellationToken)).ParamName);
+        Assert.Throws<ArgumentNullException>(() => MapRasterCoverage.Create(null!, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     /// <summary>A near-maximum valid RGBA extent is rejected by its mask budget before pixel access or coverage allocation.</summary>

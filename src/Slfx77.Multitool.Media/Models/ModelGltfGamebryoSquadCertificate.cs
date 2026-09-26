@@ -234,6 +234,10 @@ internal static class ModelGltfGamebryoSquadCertificate
             vectors[8 + c] = Bound.Exact(Component(stopKey.Key, c));
         }
         var projection = ProjectionMinimum(vectors, reference);
+        // At an internal key on a settled leaf the raw start key can lie up to D_a outside the widened box (its
+        // Float32 path was the previous segment's), so every point of the chord from it has projection at least
+        // p - D_a; the floor is lowered by D_a before it divides the terms.
+        if (startDeviation > 0) projection = (Bound.Exact(projection) - Bound.Exact(startDeviation)).Low;
         if (!(projection > floor)) return double.PositiveInfinity;
         conditioned = true;
         var two = Bound.Exact(2);

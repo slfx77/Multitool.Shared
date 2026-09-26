@@ -34,6 +34,7 @@ public sealed class ModelGlbGamebryoSquadTests
     [InlineData("thresholds")]
     [InlineData("tiny segment")]
     [InlineData("segment choice")]
+    [InlineData("threshold-adjacent key")]
     public async Task PublishedPlaybackFollowsTheSamplerWithinEveryLeafBound(string fixture)
     {
         var track = Fixture(fixture);
@@ -761,6 +762,24 @@ public sealed class ModelGlbGamebryoSquadTests
                     [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1,
                      .5f, 0, 0, 1e-8f, .5f, 0, 0, 1e-8f, .5f, 0, 0, 1e-8f,
                      .5f, 0, 0, 1e-8f, .5f, 0, 0, 1e-8f, .5f, 0, 0, 1e-8f]);
+            case "threshold-adjacent key":
+            {
+                // The middle key's squared length 1.30394 puts its one-step FastNormalize output on the first threshold
+                // (1.30394 * Step(1.30394)^2 = 0.91525), so the previous segment's Float32 evaluation at amount 1
+                // (q_0 + (q_1 - q_0), which rounds) and the next segment's point enclosure at amount 0 can sit on
+                // different branches: the internal-key deviation D_a is then the branch jump plus rounding, not 2E.
+                var scale = MathF.Sqrt(1.30394f);
+                Quaternion[] keys =
+                [
+                    Quaternion.Identity,
+                    new(0, 0, 0.70710678f * scale, 0.70710678f * scale),
+                    new(0, 0, 0.9659258f, 0.2588190f)
+                ];
+                Assert.InRange(keys[1].LengthSquared(), 1.3038f, 1.3041f);
+                var oneStep = ((keys[1].LengthSquared() - 0.9590659737586975f) * -0.5325155854225159f) + 1.0214351415634155f;
+                Assert.InRange(keys[1].LengthSquared() * oneStep * oneStep, FirstThreshold - 1e-4, FirstThreshold + 1e-4);
+                return Track([0, 1, 2], Triples(keys, 0));
+            }
             default:
                 throw new ArgumentOutOfRangeException(nameof(name));
         }

@@ -127,6 +127,24 @@ public sealed class SceneMaterialDrawStateTests
         Assert.True(SceneSelectionGeometry.TryGetBounds(pose, 1, presentation, out _, token));
     }
 
+    /// <summary>Adding an unrelated property must not bypass native admission for static unsupported lighting.</summary>
+    /// <param name="sourceLighting">Whether the selected surface declares Phong instead of ignored unlit emission.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PropertyTracksDoNotAdmitUnsupportedStaticLighting(bool sourceLighting)
+    {
+        var material = sourceLighting
+            ? new SceneMaterial("source lighting", Vector4.One, unlit: false) { LightingModel = SceneLightingModel.Phong }
+            : new SceneMaterial("unlit emission", Vector4.One) { EmissiveFactor = Vector3.One };
+        var document = Document([material], [new("unrelated visibility", [], propertyTracks:
+            [new(new(ScenePropertyKind.NodeVisibility, 0), new(1, [0], [1], SceneInterpolation.Step))])]);
+        var token = TestContext.Current.CancellationToken;
+        SceneValidation.ValidateStructure(document, token);
+        NativeSceneAnimationAdmission.Validate(document, token);
+        Assert.Throws<NotSupportedException>(() => NativeSceneMaterialAdmission.Validate(document, 0, token));
+    }
+
     /// <summary>Creates an explicitly lit portable material consumed by every implemented factor path.</summary>
     /// <returns>A fresh material with a repeated label and nonzero authored emission.</returns>
     private static SceneMaterial Material() => new("same", Vector4.One, unlit: false)

@@ -94,6 +94,12 @@ public static class NativeSceneMaterialAdmission
     /// <returns>A diagnostic feature description, or null for the implemented native profile.</returns>
     private static string? UnsupportedFeature(SceneMaterial material)
     {
+        if (material.LightingModel is not (SceneLightingModel.Lambert or SceneLightingModel.MetallicRoughness))
+            return "source lighting-model lowering";
+        if (material.Unlit && (material.HasLightingMaps || material.EmissiveFactor != System.Numerics.Vector3.Zero ||
+                material.EmissiveStrength != 1f || material.SpecularColorFactor != System.Numerics.Vector3.One ||
+                material.IndexOfRefraction != 1.5f || material.TransmissionFactor != 0))
+            return "lighting inputs that the unlit shader cannot consume";
         if (material.TransmissionFactor != 0) return "surface transmission (TransmissionFactor)";
         if (material.TransmissionTexture is not null) return "surface transmission texture mapping (TransmissionTexture)";
         if (material.LightingModel == SceneLightingModel.Lambert)

@@ -27,13 +27,31 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress — native Gamebryo rotation:** deriving native component curves from
-Shared's existing measured counter-warp controls, with continuous source/derivative
-error admission. Active files: new Core Gamebryo conversion/tests, Blender curve
-admission/lowering/package/fidelity mapping and focused tests. Squad remains
-separate. No application pin has moved for this increment; builds are pending.
+**Current Shared source — 230fd5f, test repair 3fd9525:** native Blender export
+now derives source-signed Gamebryo counter-warp curves from Shared's measured
+analytic controls. Continuous admission includes source Float32 evaluation and
+coefficient conversion; original signs, keys and nonunit keyed fallbacks are
+preserved. **504 Blender + 70 Core cases** pass. Actual save/reopen compares
+**36 poses**, with maximum observed rotation error 0.0000879013769 degrees.
+[Scope and receipts](docs/blender-native-animation.md). All source files are committed.
 
-**Current Shared source — 4aac875 (initial 9358706):** native Blender export now
+**Current AWE adoption — 554299e, pin 3fd9525:** portable Release passes with
+47 existing warnings and **227 focused model/CLI/Granny cases** pass. Windows GUI
+Release passes with zero warnings/errors (compiled, not launched). All handles
+are terminal. Main is **e6e520f**. Receipts: `BlenderGamebryoAweBuild01`,
+`BlenderGamebryoAweTests01`, `BlenderGamebryoAweGui01`. Application runtime remains fa19b8b. Shared
+synthetic fixtures establish writer behavior, not new application-reader/corpus
+coverage. Squad, controller clocks, property tracks and broader migration/release
+acceptance remain open. Bethesda's paused checkout and other consumer pins remain
+preserved.
+
+Next implementation: extract the existing clock retiming kernel into Core, with
+separate spherical/component evaluation, angular error and inserted-unit-key
+policies; then integrate Blender without copying GLB orchestration. Preserve
+nested Float32 clocks, wrap/STEP boundaries and raw polynomial amplitudes. Full
+matrix clock handling remains an explicit part of that work.
+
+**Preceding Shared source — 4aac875 (initial 9358706):** native Blender export now
 retains cubic/Hermite quaternion component curves, source signs and authored
 tangents. Shared interval admission and the existing tangent converter provide
 bounded normalization/derivative conversion; document unit-key and TBC-rejection
@@ -42,7 +60,7 @@ Actual save/reopen compares **36 poses** across clips 0→1→0, with measured m
 0.0000606600017 degrees and 0.00000166893005 source-unit vertex components.
 [Scope, limitations and first-run corrections](docs/blender-native-animation.md).
 
-**Current AWE adoption — 873b8c7, pin 4aac875:** portable Release passes with
+**Preceding AWE adoption — 873b8c7, pin 4aac875:** portable Release passes with
 47 existing warnings; **227 focused model/CLI/Granny cases** pass. Windows GUI
 Release passes with zero warnings/errors (compiled, not launched). All handles are
 terminal. Receipts: `BlenderPolynomialAweBuild01`, `BlenderPolynomialAweTests01`,

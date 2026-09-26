@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared **4aac875** (initial **9358706**) adds native cubic/Hermite quaternion actions with bounded coefficient admission and unchanged source-validation contracts. **499 Blender + 65 Core cases** and actual save/reopen of **36 poses** pass. AWE adoption **873b8c7**, main **6d045f7**, pin **4aac875**; portable/Windows Release and **227 focused cases** pass. Gamebryo/Squad, clocks, property/native fidelity and broader gates remain open. BMT worktree/pin preserved. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared runtime **230fd5f**, test repair **3fd9525**, adds source-signed Gamebryo counter-warp native actions. **504 Blender + 70 Core cases** and actual save/reopen of **36 poses** pass. AWE adoption **554299e**, main **e6e520f**, pin **3fd9525**; portable/Windows Release and **227 focused cases** pass. Squad, clocks, property/native fidelity and broader gates remain open. BMT worktree/pin preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,39 +22,39 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 26, 2026
 
-- **Implementation / released files:** canonical Shared **4aac875**, initially
-  **9358706**, adds native CubicSpline/Hermite quaternion curves. The existing
-  B-spline interval proof is shared through `SceneQuaternionNormProof`; polynomial
-  admission reuses tangent conversion and retains source coefficients/signs.
-  Files: Core proof/admission and internal derivative access, Blender admission,
-  lowering/package/fidelity mapping, format description and focused tests. All
-  are committed and released. Existing scene-validation contracts remain unchanged.
-- **Executed checks:** `BlenderPolynomialBuild02` passes (six existing warnings);
-  `BlenderPolynomialTests02` passes **499 portable cases**. Core Build01 passes
-  (40 existing warnings, no changed-file warning); Core Tests01 passes **65 cases**
-  including prior B-spline, tangent conversion and structural-validation tests.
-  `BlenderPolynomialHeadless01` saves/reopens actual Blender 5.1 and compares
-  **36 poses** across clips 0→1→0. Measured maxima: 0.0000606600017 degrees,
-  0.0000012665987 local-matrix components and 0.00000166893005 source-unit vertex
-  components. Coefficient bounds and native fixture qualification remain distinct.
-- **Correction retained:** the first portable run was 491 passed / 13 failed:
-  new fixtures violated existing unit-key, minimum cubic-key and component-TBC
-  rotation rules. **4aac875** narrows implementation and fixes fixtures without
-  changing those rules; the new test-helper warning is repaired. Gamebryo/Squad
-  are not replaced by component cubics. Python implementation is unchanged.
-- **Actual consumer:** AWE adoption **873b8c7**, main **6d045f7**, pin **4aac875**.
-  `BlenderPolynomialAweBuild01` passes portable Release (47 existing warnings),
-  `BlenderPolynomialAweTests01` passes **227 focused cases**, and
-  `BlenderPolynomialAweGui01` passes Windows GUI Release (zero warnings/errors).
-  Compiled, not launched. This is writer adoption, not new reader/corpus coverage.
-- **Remaining / ownership:** Gamebryo/Squad, controller clocks, property tracks
-  and broader native/reader/GUI/platform/release work remain. All six milestones
-  and TB1–TB6 remain active. All handles are terminal. Bethesda's stopped branch,
-  worktree, pin and pending handoff/license work remain preserved. Framework edits
-  occurred only in canonical Shared; AWE main adopts an immutable commit. Default
-  4 GiB admission and existing restore assets used. No application GUI input,
-  GPU capture, public push, backup or new checkout. Details: WORKING-STATE and
-  `docs/blender-native-animation.md`.
+- **Implementation / released files:** canonical Shared runtime **230fd5f**, test
+  repair **3fd9525**, adds source-signed Gamebryo counter-warp native component
+  curves. `SceneGamebryoComponentConversion` reuses measured `SceneGamebryoSegments`
+  and the shared interval/norm proof; no engine-formula copy or spherical shortcut.
+  Blender carries the original transform declaration through admission, lowering,
+  package mapping and fidelity reporting. Source keys/signs and nonunit keyed
+  fallbacks remain unchanged. All source files and tests are committed/released.
+- **Executed checks:** `BlenderGamebryoBuild02` passes with six existing warnings;
+  `BlenderGamebryoTests02` passes **504 cases** (11 explicit excluded). Core Build01
+  passes with 40 existing warnings; Core Tests01 passes **70 cases**. At unchanged
+  runtime **230fd5f**, `BlenderGamebryoHeadless01` saves/reopens Blender 5.1 and checks
+  **36 poses** across clips 0→1→0. Measured maxima: 0.0000879013769 degrees and
+  0.00000208616257 for local-matrix/source-unit world-vertex components. Source and
+  coefficient bounds remain distinct from native-runtime qualification.
+- **Preserved failure:** Tests01 passed 503 and failed one old diagnostic-count
+  expectation after its unsupported fixture changed to a controller clock.
+  **3fd9525** checks both clip and clock rows, preserving complete-clip refusal.
+  Production conversion and saved-file/Core evidence are unchanged by that repair.
+- **Actual consumer:** AWE adoption **554299e**, main **e6e520f**, pin **3fd9525**.
+  `BlenderGamebryoAweBuild01` passes portable Release (47 existing warnings),
+  `BlenderGamebryoAweTests01` passes **227 focused cases**, and
+  `BlenderGamebryoAweGui01` passes Windows GUI Release (zero warnings/errors).
+  Compiled, not launched; this is writer adoption, not new reader/corpus evidence.
+- **Next / ownership:** extract existing clock retiming into Core while separating
+  spherical/component sampling, angular error and destination unit-knot policies.
+  Preserve nested Float32 timing, exact wraps/STEP boundaries and raw polynomial
+  amplitudes; full matrix clocks remain part of the work. Squad, property channels
+  and broader migration/release gates stay open. All six milestones and TB1–TB6
+  remain active. All handles are terminal. Bethesda's paused checkout, branch,
+  pin and pending handoff/license work are preserved. Canonical Shared contains
+  framework edits; AWE main adopts its exact commit. Default 4 GiB admission and
+  existing assets used; no application GUI input, GPU capture, push, backup or
+  new checkout. Scope and receipts: WORKING-STATE / `docs/blender-native-animation.md`.
 
 Older Foundation notices below are historical; the current checkpoint above
 supersedes their pending checks, pin holds and former ownership assignments.

@@ -37,7 +37,7 @@ storage, 4 MiB of source metadata and 32,767 seconds per clip. These are payload
 limits, not a bound on Blender's complete scene/process memory.
 
 Unclocked numeric curves and the qualified affine skin profile below are implemented.
-Gamebryo/Squad quaternion, controller-clock, material-property,
+Squad quaternion, controller-clock, material-property,
 camera-dependent presentation and broader source behavior still
 need destination-specific conversion.
 Unsupported legacy clips retain whole-clip Dropped rows; unsupported typed
@@ -49,6 +49,39 @@ Implementation: `BlendAnimation*`, versioned animation manifests/streams,
 The portable tests inspect emitted bytes and source interpolation. The optional
 `BlendNativeAnimationIntegrationTests` uses `MULTITOOL_BLENDER_PATH` and launches
 only background processes to save/reopen an actual blend file.
+
+## Gamebryo counter-warp conversion — 230fd5f / 3fd9525
+
+Blender now retains unclocked `GamebryoCounterWarpedNlerp` rotation through native
+raw component cubics. `SceneGamebryoComponentConversion` derives controls from
+Shared's existing measured `SceneGamebryoSegments`; it does not duplicate the
+engine formula, sample an FPS grid or substitute shortest-path interpolation.
+Original times, unit keys and source signs remain unchanged. Singletons hold;
+nonunit keyed fallback values remain metadata and do not replace keyed playback.
+
+Shared's bounded interval proof certifies coefficient/derivative storage error
+separately from the source sampler's Float32 radius and final normalization.
+The combined angular allowance is 0.1 degrees. Native handle/evaluation arithmetic,
+playback quantization and world-space amplification remain separate qualification.
+Native raw-amplitude and aggregate payload limits still apply before allocation.
+Near-zero/uncertifiable curves refuse export. This does not implement nested Squad,
+controller clocks or engine matrix-amplitude behavior.
+
+At runtime **230fd5f**, Core Release passes with 40 existing warnings and
+`BlenderGamebryoCoreTests01` passes **70 cases**, including 13 new conversion cases.
+`BlenderGamebryoHeadless01` saves/reopens an actual Blender 5.1 scene and compares
+**36 poses** across clips 0→1→0. Measured maxima: **0.0000879013769 degrees** and
+**0.00000208616257** for both local-matrix and source-unit world-vertex components.
+Unchanged fixture limits are 0.1 degrees / 0.003 / 0.005 respectively.
+
+`BlenderGamebryoTests01` passed 503 cases with one test expectation failure: the
+legacy unsupported fixture now uses a controller clock, producing both clip and
+clock fidelity rows. Test-only **3fd9525** checks both rows without weakening
+whole-clip refusal. `BlenderGamebryoBuild02` passes Release (six existing warnings)
+and `BlenderGamebryoTests02` passes **504 cases** (11 explicit excluded). No changed
+production file reports a new warning. The saved-file/Core evidence remains at
+its unchanged runtime **230fd5f**. AWE adoption is recorded in its
+`docs/shared-animation-adoption.md`; this shared fixture is not reader/corpus parity.
 
 ## Cubic and Hermite quaternion curves — 9358706 / 4aac875
 

@@ -10,7 +10,9 @@ translation/scale, ordinary quaternion rotation, independent XYZ Euler angles,
 complete morph weights, individual morph targets, full local matrices and affine
 post-transform bases. STEP, LINEAR and CUBICSPLINE use native F-curves;
 Hermite and component TBC share the extracted Core tangent conversion with GLB.
-Independent axes keep their original key grids and windings.
+Degree-zero through cubic B-splines share Core component conversion for transforms,
+independent Euler axes and morph targets. Independent axes keep their own grids
+and windings; raw quaternion splines retain their amplitudes and signs.
 
 Identity uses original clip, node, track, primitive and target ordinals. Duplicate
 names do not merge clips or instances. Each owner gets a slotted action with a
@@ -35,7 +37,7 @@ storage, 4 MiB of source metadata and 32,767 seconds per clip. These are payload
 limits, not a bound on Blender's complete scene/process memory.
 
 Unclocked numeric curves and the qualified affine skin profile below are implemented.
-Quaternion cubic/Gamebryo/Squad, B-spline, controller-clock, material-property,
+Ordinary quaternion cubic/Gamebryo/Squad, controller-clock, material-property,
 camera-dependent presentation, point welding and broader source behavior still
 need destination-specific conversion.
 Unsupported legacy clips retain whole-clip Dropped rows; unsupported typed
@@ -47,6 +49,57 @@ Implementation: `BlendAnimation*`, versioned animation manifests/streams,
 The portable tests inspect emitted bytes and source interpolation. The optional
 `BlendNativeAnimationIntegrationTests` uses `MULTITOOL_BLENDER_PATH` and launches
 only background processes to save/reopen an actual blend file.
+
+## B-spline component conversion — 7a366a9 / a2f28c1
+
+Core owns `SceneBSplineComponentConversion` and `SceneBSplineTimeline`, extracted
+from the existing GLB writer; Media delegates to them. Blender consumes the same
+numeric implementation directly. Degree 0/1/2/3 becomes native held/linear/cubic
+component curves. Float32 and signed Int16 control decoding, source domains,
+independent Euler/morph channels and source descriptors are retained. The native
+payload budget includes derived keys before allocation; the converter's separate
+2,097,152-key maximum does not override Blender's smaller aggregate limits.
+
+`SceneQuaternionBSplineAdmission` proves a positive norm and the normalized angular
+error over whole source spans using bounded outward-rounded subdivision. Raw
+amplitudes and signs survive conversion; no endpoint normalization or hemisphere
+substitution changes the polynomial. Unsafe, insufficiently conditioned or
+uncertifiable curves refuse. The package's `ComponentPolynomial` discriminator
+selects this interpretation without changing ordinary quaternion paths. The
+importer separately checks actual Float32 Bezier controls over whole spans against
+its qualified raw norm interval [1/8, 8], with bounded proof work and depth.
+
+The component certificate includes stored Float32 values/derivatives and knot-time
+displacement. Numeric error is bounded relative to max(1, the source control
+magnitude), and normalized quaternion coefficient error is at most 0.1 degree.
+Those bounds exclude native handle quantization, runtime interpolation/normalization,
+source sampler rounding and downstream world-space amplification. The native
+fixture below is measured qualification, not a universal bound for those costs.
+Original control arrays remain in the source/exact dump; per-channel metadata
+stores the degree, width, count, domain, encoding and quantization descriptor.
+
+`BlenderSplineBuild01` passes Release with six existing warnings;
+`BlenderSplineTests01` passes **471 portable cases**, with eight explicit cases
+excluded. **30 Python importer cases** pass. `BlenderSplineHeadless01` passes an
+actual Blender 5.1 save/reopen fixture: parented translation/scale/raw-quaternion
+splines, clip order 1→2→1, duplicate labels, retained source indices/descriptors,
+and 21 pose samples against Core. Its declared tolerances are 0.1 degree,
+0.003 local-matrix and 0.005 world-position units.
+
+`BlenderSplineCoreTests01` passes **eight quaternion admission cases**.
+`BlenderSplineCoreBuild01` exposed one new test-helper analyzer warning; the
+concrete-array repair is **a2f28c1** and Build02 passes with 45 existing warnings
+(including five Core dependency warnings); no changed-file diagnostic remains.
+`BlenderSplineMediaBuild01` passes with 79 existing warnings. The affected numeric,
+quaternion, Euler, morph, property and clock regression selection passes **299
+cases** in MediaTests02. MediaTests01 used an invalid test filter and executed no
+cases; its receipt remains historical. Runtime binaries in those checks are from
+**7a366a9**; **a2f28c1** changes only the Core test helper's parameter type.
+
+AWE adoption **5b5997b** pins **a2f28c1**. Its current Granny reader does not yet
+produce B-spline channels: this adopts the shared writer and preserves existing
+reader behavior, not a claim of new Granny spline-reader coverage. Consumer checks
+are recorded in `docs/shared-animation-adoption.md` in AWE.
 
 ## Affine skins and full matrix animation — 5cce42f / 7f0ad6d
 

@@ -27,16 +27,25 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress — shared B-spline conversion:** numeric span/timeline implementation
-is being extracted from GLB into Core and adopted by Blender for transform,
-Euler-axis and morph curves. Raw quaternion splines receive bounded conditioning
-and angular admission plus native control validation. Active files are
-`SceneBSplineComponentConversion`, `SceneBSplineTimeline`,
-`SceneQuaternionBSplineAdmission`, `ModelGltfBSpline/Timeline`, `BlendAnimation*`,
-package mapping, importer and focused tests. No application pin has changed in
-this slice; builds and native save/reopen remain pending.
+**Current B-spline implementation — 7a366a9, test-helper repair a2f28c1:** Core
+owns the numeric span/timeline converter used by GLB and Blender. Native Blender
+now retains transform, Euler-axis and morph splines, including raw quaternion
+amplitudes/signs with bounded normalization admission. **471 Blender + 30 Python
++ 8 Core + 299 affected Media cases** pass. Actual Blender save/reopen passes
+21 spline poses and clip restoration. Source descriptors and bounded payload
+limits remain enforced. See [scope and receipts](docs/blender-native-animation.md).
+All implementation is committed in canonical Shared; no source files are in flight.
 
-**Current Shared runtime — 5cce42f, repaired checkpoint 7f0ad6d:** native Blender
+**Current AWE adoption — 5b5997b, pin a2f28c1:** portable Release passes
+(47 existing warnings), **227 focused model/CLI/Granny cases** pass, and Windows
+GUI Release passes (zero warnings/errors), compiled but not launched. Receipts:
+`BlenderSplineAweBuild01`, `BlenderSplineAweTests01`, `BlenderSplineAweGui01`.
+This adopts the shared writer; AWE's Granny reader does not yet produce spline
+channels. Application runtime remains fa19b8b. All handles are terminal;
+existing restore assets/default 4 GiB admission were used. Other consumers and
+Bethesda's paused worktree/pin remain preserved.
+
+**Preceding Shared runtime — 5cce42f, repaired checkpoint 7f0ad6d:** native Blender
 animation now retains full affine inverse binds, scaled and matrix-only joints,
 full local-matrix channels and post-transform bases. Shared's five-policy matrix
 converter preserves original knot selectors within the declared playback window.
@@ -56,7 +65,7 @@ affine checks pass after repair. Receipts: `BlenderAffineBuild01/02`,
 `BlenderAffineCoreBuild01/CoreTests01`. Core's coefficient certificate does not
 claim bitwise native evaluation or an arbitrary world-position error bound.
 
-**AWE adoption — d8e51d3, current main 22d2a33, pin 7f0ad6d:** portable Release
+**Preceding AWE adoption — d8e51d3, main 22d2a33, pin 7f0ad6d:** portable Release
 passes (47 existing warnings), **227 model/CLI/Granny cases** pass, and the new
 registered Granny reader/conversion test **d14be8a** passes actual Blender
 save/reopen at seven times with exact companion identity/provenance and retained
@@ -67,8 +76,7 @@ Existing restore assets and default 4 GiB admission were used. Application
 runtime source remains fa19b8b. Other consumers and Bethesda's paused worktree/pin
 remain preserved. No public push, backup, new checkout or application GUI input.
 
-**Next implementation:** richer Blender quaternion/Squad, B-spline and controller
-clocks, point-welded skins, property tracks and remaining native fidelity. Broader
+**Next implementation:** richer Blender quaternion/Squad and controller clocks, point-welded skins, property tracks and remaining native fidelity. Broader
 reader/private-corpus and viewport acceptance remain open. All six milestones and
 TB1–TB6 remain active; this is not complete Blender or application migration.
 

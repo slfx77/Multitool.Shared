@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: 0BSD
+using static Slfx77.Multitool.Core.Models.Export.SceneQuaternionNormProof;
+
 namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Certifies normalization of raw four-component B-spline conversion without replacing its component curves.</summary>
@@ -19,15 +21,13 @@ namespace Slfx77.Multitool.Core.Models.Export;
 public static class SceneQuaternionBSplineAdmission
 {
     /// <summary>The maximum certified SO(3) conversion error in degrees, excluding separately qualified runtime arithmetic.</summary>
-    public const double MaximumAngularErrorDegrees = 0.1;
+    public const double MaximumAngularErrorDegrees = SceneQuaternionNormProof.MaximumAngularErrorDegrees;
     /// <summary>The maximum number of source spans inspected; no output keys are created by this admission helper.</summary>
     public const int MaximumSpans = SceneBSplineCurve.MaximumControlPointCount;
     /// <summary>The maximum number of source and subdivision nodes inspected across the entire curve.</summary>
-    public const int MaximumProofNodes = 4_194_304;
+    public const int MaximumProofNodes = SceneQuaternionNormProof.MaximumProofNodes;
     /// <summary>The maximum number of midpoint subdivisions within one source knot span.</summary>
-    public const int MaximumDepth = 32;
-
-    private static readonly double AllowedRadians = Down(Down(Down(Math.PI) / 180) * Down(MaximumAngularErrorDegrees));
+    public const int MaximumDepth = SceneQuaternionNormProof.MaximumDepth;
 
     /// <summary>Proves a bounded continuous angular error for an already bounded raw numeric conversion.</summary>
     /// <param name="curve">An immutable four-component source spline, including signed domains and degree-zero jumps.</param>
@@ -70,126 +70,9 @@ public static class SceneQuaternionBSplineAdmission
             minimum = Math.Min(minimum, result.Minimum);
             maximum = Math.Max(maximum, result.Maximum);
         }
-        var radians = AngularError(absoluteComponentError, minimum);
-        var degrees = radians == 0 ? 0 : Up(Up(radians * 180) / Down(Math.PI));
-        // The degree conversion also rounds outward; leave no slightly-over-limit reported admission.
-        if (!double.IsFinite(degrees) || degrees > MaximumAngularErrorDegrees)
-            throw new NotSupportedException("Raw quaternion conversion exceeds its 0.1-degree angular allowance.");
+        var degrees = AngularDegrees(absoluteComponentError, minimum);
         cancellationToken.ThrowIfCancellationRequested();
         return (minimum, maximum, degrees, nodes);
     }
 
-    /// <summary>Uses the convex hull of all component controls to certify one entire interval or subdivides it analytically.</summary>
-    private static (double Minimum, double Maximum) Visit(ReadOnlySpan<Bounds> controls, double error, int depth,
-        ref int nodes, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        if (++nodes > MaximumProofNodes)
-            throw new NotSupportedException("Quaternion norm certification exceeds its bounded proof work.");
-        var minimum = MinimumNorm(controls);
-        var maximum = MaximumNorm(controls);
-        if (minimum > 0 && AngularError(error, minimum) <= AllowedRadians)
-            return (minimum, maximum);
-
-        // An endpoint cannot be removed by subdivision. Its upper norm proves that this global error
-        // allowance cannot meet our conservative angular criterion, avoiding a full inconclusive tree.
-        if (error > 0 && (AngularError(error, UpperNorm(controls[..4])) > AllowedRadians ||
-            AngularError(error, UpperNorm(controls[12..16])) > AllowedRadians))
-            throw new NotSupportedException("Raw quaternion normalization cannot certify the component error near a small source norm.");
-        if (depth == MaximumDepth)
-            throw new NotSupportedException("A raw quaternion spline reaches zero or its positive norm cannot be certified within the depth bound.");
-        Span<Bounds> left = stackalloc Bounds[16];
-        Span<Bounds> right = stackalloc Bounds[16];
-        Split(controls, left, right);
-        var first = Visit(left, error, depth + 1, ref nodes, token);
-        var last = Visit(right, error, depth + 1, ref nodes, token);
-        return (Math.Min(first.Minimum, last.Minimum), Math.Max(first.Maximum, last.Maximum));
-    }
-
-    /// <summary>Finds a lower distance from the origin to the componentwise box containing the entire Bézier convex hull.</summary>
-    private static double MinimumNorm(ReadOnlySpan<Bounds> controls)
-    {
-        var squared = 0d;
-        for (var component = 0; component < 4; component++)
-        {
-            var lower = controls[component].Lower;
-            var upper = controls[component].Upper;
-            for (var point = 1; point < 4; point++)
-            {
-                lower = Math.Min(lower, controls[point * 4 + component].Lower);
-                upper = Math.Max(upper, controls[point * 4 + component].Upper);
-            }
-            var distance = lower > 0 ? lower : upper < 0 ? -upper : 0;
-            squared = Math.Max(0, Down(squared + Math.Max(0, Down(distance * distance))));
-        }
-        return squared == 0 ? 0 : Math.Max(0, Down(Math.Sqrt(squared)));
-    }
-
-    /// <summary>Bounds all norms in a Bézier hull by its largest control-vector norm.</summary>
-    private static double MaximumNorm(ReadOnlySpan<Bounds> controls)
-    {
-        var result = 0d;
-        for (var point = 0; point < 4; point++) result = Math.Max(result, UpperNorm(controls.Slice(point * 4, 4)));
-        return result;
-    }
-
-    /// <summary>Bounds the Euclidean norm of a four-component interval vector with outward arithmetic.</summary>
-    private static double UpperNorm(ReadOnlySpan<Bounds> vector)
-    {
-        var squared = 0d;
-        for (var component = 0; component < 4; component++)
-        {
-            var magnitude = Math.Max(Math.Abs(vector[component].Lower), Math.Abs(vector[component].Upper));
-            squared = Up(squared + Up(magnitude * magnitude));
-        }
-        return Up(Math.Sqrt(squared));
-    }
-
-    /// <summary>Returns the conservative SO(3) angular bound only in the small-relative-error domain where it applies.</summary>
-    private static double AngularError(double error, double minimum)
-    {
-        if (error == 0) return 0;
-        if (!(minimum > 0)) return double.PositiveInfinity;
-        var ratio = Up(error / minimum);
-        return ratio < 0.5 ? Up(4 * ratio) : double.PositiveInfinity;
-    }
-
-    /// <summary>Splits all four component polynomials using midpoint de Casteljau interval arithmetic.</summary>
-    private static void Split(ReadOnlySpan<Bounds> controls, Span<Bounds> left, Span<Bounds> right)
-    {
-        for (var component = 0; component < 4; component++)
-        {
-            var a = Bounds.Midpoint(controls[component], controls[4 + component]);
-            var b = Bounds.Midpoint(controls[4 + component], controls[8 + component]);
-            var c = Bounds.Midpoint(controls[8 + component], controls[12 + component]);
-            var d = Bounds.Midpoint(a, b);
-            var e = Bounds.Midpoint(b, c);
-            var middle = Bounds.Midpoint(d, e);
-            left[component] = controls[component]; left[4 + component] = a;
-            left[8 + component] = d; left[12 + component] = middle;
-            right[component] = middle; right[4 + component] = e;
-            right[8 + component] = c; right[12 + component] = controls[12 + component];
-        }
-    }
-
-    /// <summary>Rounds a bound downward, including exact-zero intermediates whose real predecessor may be negative.</summary>
-    private static double Down(double value) => Math.BitDecrement(value);
-    /// <summary>Rounds upward, including zero products that may conceal an underflowed positive result.</summary>
-    private static double Up(double value) => Math.BitIncrement(value);
-
-    /// <summary>Retains the outward enclosure of one raw component through bounded midpoint subdivision.</summary>
-    private readonly struct Bounds
-    {
-        /// <summary>Stores already enclosed finite component endpoints.</summary>
-        private Bounds(double lower, double upper) { Lower = lower; Upper = upper; }
-        /// <summary>The inclusive lower bound.</summary>
-        internal double Lower { get; }
-        /// <summary>The inclusive upper bound.</summary>
-        internal double Upper { get; }
-        /// <summary>Includes the source basis-conversion uncertainty and subtraction/addition rounding.</summary>
-        internal static Bounds Around(double value, double error) => new(Down(value - error), Up(value + error));
-        /// <summary>Encloses the exact mean of any two enclosed component values.</summary>
-        internal static Bounds Midpoint(Bounds a, Bounds b) =>
-            new(Down(Down(a.Lower + b.Lower) * 0.5), Up(Up(a.Upper + b.Upper) * 0.5));
-    }
 }

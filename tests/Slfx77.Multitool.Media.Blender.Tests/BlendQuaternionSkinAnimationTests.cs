@@ -109,12 +109,12 @@ public sealed class BlendQuaternionSkinAnimationTests
         Assert.All(channels, channel => Assert.Equal(0, channel.GetProperty("node").GetInt32()));
     }
 
-    /// <summary>Unsupported quaternion cubic interpolation omits its complete legacy clip while keeping subsequent supported clip indices.</summary>
+    /// <summary>Unsupported Gamebryo interpolation omits its complete legacy clip while keeping subsequent supported clip indices.</summary>
     [Fact]
-    public async Task UnsupportedQuaternionCubicDropsWholeLegacyClip()
+    public async Task UnsupportedGamebryoRotationDropsWholeLegacyClip()
     {
-        var cubic = Rotation(SceneInterpolation.CubicSpline);
-        var source = Document([new("same", [], transformTracks: [Translation(), cubic]),
+        var gamebryo = Rotation(SceneInterpolation.GamebryoCounterWarpedNlerp);
+        var source = Document([new("same", [], transformTracks: [Translation(), gamebryo]),
             new("same", [], transformTracks: [Rotation(SceneInterpolation.Step)])]);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
@@ -124,7 +124,7 @@ public sealed class BlendQuaternionSkinAnimationTests
         var plan = await BlendTestWriter.PlanAsync(tree, source);
         Assert.All(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)),
             row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
-        Assert.Same(cubic, source.Animations[0].TransformTracks[1]);
+        Assert.Same(gamebryo, source.Animations[0].TransformTracks[1]);
     }
 
     /// <summary>Squad remains a hard refusal even when another clip has newly supported ordinary quaternion channels.</summary>

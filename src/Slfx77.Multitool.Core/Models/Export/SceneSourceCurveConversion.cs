@@ -158,7 +158,7 @@ public static class SceneSourceCurveConversion
     /// <param name="tangent">The original finite normalized-segment tangent.</param>
     /// <param name="interval">The positive adjacent key interval in seconds.</param>
     /// <returns>The finite per-second Float32 derivative.</returns>
-    private static float Derivative(float tangent, double interval)
+    internal static float Derivative(float tangent, double interval)
     {
         var result = (float)(tangent / interval);
 #pragma warning disable S1244 // Exact zero detects representational underflow without rejecting valid small derivatives.

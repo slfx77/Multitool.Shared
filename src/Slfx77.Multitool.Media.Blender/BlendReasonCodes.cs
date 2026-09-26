@@ -14,6 +14,8 @@ internal static class BlendReasonCodes
     public const string AnimationNativeCurves = "animation-native-curves";
     /// <summary>Ordinary spherical rotation is lowered to bounded native component curves.</summary>
     public const string AnimationQuaternionComponents = "animation-quaternion-components";
+    /// <summary>Raw component quaternion polynomials retain signs and amplitudes with bounded coefficient conversion.</summary>
+    public const string AnimationQuaternionPolynomial = "animation-quaternion-polynomial";
 
     /// <summary>Source timing, events and curve declarations remain metadata rather than executable engine policy.</summary>
     public const string AnimationSourceMetadata = "animation-source-metadata";

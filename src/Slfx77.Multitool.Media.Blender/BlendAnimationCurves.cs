@@ -25,6 +25,8 @@ internal static class BlendAnimationCurves
         }
         if (curve.Property == "Rotation")
         {
+            if (BlendAnimationQuaternionCurves.IsPolynomial(curve))
+                return BlendAnimationQuaternionCurves.Lower(curve, token);
             var rotation = SceneQuaternionComponentConversion.Lower(
                 curve.State == SceneAnimationChannelState.Constant ? [0] : curve.Times,
                 curve.State == SceneAnimationChannelState.Constant ? curve.StaticValue! : curve.Values,

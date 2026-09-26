@@ -839,7 +839,8 @@ internal static class BlendAdmission
                 cancellationToken.ThrowIfCancellationRequested();
                 var channel = clip.TransformTracks[track];
                 if (supported && channel.Property == SceneTransformProperty.Rotation &&
-                    channel.State != SceneAnimationChannelState.NotDriven && channel.Spline is null)
+                    channel.State != SceneAnimationChannelState.NotDriven && channel.Spline is null &&
+                    (channel.State != SceneAnimationChannelState.Keyed || channel.Interpolation is SceneInterpolation.Step or SceneInterpolation.Linear))
                 {
                     var sampled = channel.State == SceneAnimationChannelState.Keyed && channel.Interpolation == SceneInterpolation.Linear && channel.Times.Count > 1;
                     rows.Add(Row(target, F($"animation/transform-tracks/{track}/rotation"),
@@ -883,8 +884,29 @@ internal static class BlendAdmission
             }
             if (supported)
                 foreach (var curve in BlendAnimationCurves.Enumerate(clip))
+                {
                     if (curve.Spline is not null) rows.Add(SplineRow(target, curve, cancellationToken));
+                    else if (BlendAnimationQuaternionCurves.IsPolynomial(curve))
+                        rows.Add(QuaternionPolynomialRow(target, curve, cancellationToken));
+                }
         }
+    }
+
+    /// <summary>Separates raw quaternion coefficient conversion from native curve storage and evaluation arithmetic.</summary>
+    /// <param name="target">The original source animation identity.</param>
+    /// <param name="curve">The admitted cubic quaternion source with unchanged signs and amplitudes.</param>
+    /// <param name="token">Cancels the bounded continuous coefficient proof.</param>
+    /// <returns>The coefficient conversion classification and its separately scoped angular bound.</returns>
+    private static ModelFidelityRow QuaternionPolynomialRow(SceneElementRef target, BlendAnimationCurve curve, CancellationToken token)
+    {
+        var analysis = SceneQuaternionPolynomialAdmission.Analyze(curve.Times, curve.Values, curve.Interpolation,
+            curve.TbcParameters, curve.TbcEndpoints, token);
+        var error = analysis.MaximumAngularErrorDegrees;
+        return Row(target, F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/rotation"),
+            error > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
+            BlendReasonCodes.AnimationQuaternionPolynomial,
+            "Raw quaternion component polynomials become native curves with unchanged source signs and amplitudes; only Hermite/TBC tangent units are converted. Normalization occurs during evaluation. The continuous coefficient bound excludes source sampling, native Bezier handle/storage/runtime arithmetic and world-space amplification; original declarations remain metadata.",
+            new ModelFidelityBounds("normalized quaternion polynomial reference", "degrees", .1, error));
     }
 
     /// <summary>Declares derived spline storage precision independently of native evaluation and world-space amplification.</summary>

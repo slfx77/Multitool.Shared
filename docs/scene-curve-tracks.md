@@ -48,24 +48,25 @@ It does not complete SA3–SA5 or native animation adoption.
   packing retains its separate `5e-7` allowance and existing admission limits.
   See [independent target export](scene-morph-target-export.md) for supported curves,
   bounded packing and remaining refusals. Euler/property and Blender lowering
-  remain unfinished. Native rendering refuses property tracks, including mixed clips, until
-  material/UV/visibility updates consume these outputs. CPU pose support does not
-  imply renderer adoption or source-material lowering support.
+  remain unfinished. [Native property rendering](native-animated-properties.md) now
+  consumes admitted color, alpha, emission, specular, layer UV and visibility poses.
+  Ambient, unsupported lighting profiles and unresolved source programs still refuse;
+  numeric pose support does not establish complete material or game fidelity.
 
 ## Next implementation
 
 Complete Euler/property and remaining writer lowering, then
-consume typed property poses in native rendering. Preserve unknown ambient values, independent axis/target keys, source
-clocks and controller declarations. Euler XYZ means positive-radian rotations
+finish remaining native source-material behavior and visual fidelity. Preserve unknown
+ambient values, independent axis/target keys, source clocks and controller declarations. Euler XYZ means positive-radian rotations
 composed as `qZ * qY * qX`.
 
 Writers need explicit lowering and fidelity evidence, including the maintained
 SharpGLTF cubic animation-pointer path for representable property curves.
 [Gamebryo Squad](scene-gamebryo-squad.md) now has PC Float32 source sampling;
 its export certificate and Xbox 360 sampler remain outstanding. No application
-pin advanced during the initial contract/runtime checks. AWE now adopts `0d3a9a5`
-at **03fb56d**, as recorded in [target export](scene-morph-target-export.md).
-Bethesda is unchanged.
+pin advanced during the initial contract/runtime checks. AWE now adopts `bdefa60`
+at **6e0f9e6**, including the earlier target-export implementation and the admitted
+[native property subset](native-animated-properties.md). Bethesda is unchanged.
 
 ## Validation
 
@@ -129,4 +130,5 @@ Numeric spline runtime **02be711** passes all **494 Models cases** in
 numeric widths and serialized scalar spline playback, compact controls, independent
 grids, clocks, metadata and precision refusals. The receipts use the same directory
 above. AWE adoption has its separate consumer checks in the target-export record;
-Blender lowering and native property updates remain incomplete.
+Blender lowering remains incomplete; the admitted native property subset and its
+separate validation are recorded in [native properties](native-animated-properties.md).

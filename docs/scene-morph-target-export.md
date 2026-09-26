@@ -58,7 +58,9 @@ Varying STEP and continuous targets on one node are explicitly refused because
 one ordinary glTF weights sampler cannot preserve both interpolation policies losslessly.
 Suppressed animated geometry and unsupported Euler/property/Squad collections
 continue to refuse publication rather than dropping channels. Blender's new-track
-lowering and native property updates remain unfinished.
+lowering remains unfinished. Admitted native property updates are now implemented;
+[their source limits and evidence](native-animated-properties.md) remain separate
+from GLB export and GPU fidelity.
 
 ## Checks and adoption
 

@@ -1,6 +1,6 @@
 # Native animated properties
 
-Runtime revision `633e89f` connects sampled property poses to the existing native scene renderer. The source document, material declarations and ordered texture layers remain unchanged.
+Runtime revision `633e89f`, with admission repair `bdefa60`, connects sampled property poses to the existing native scene renderer. The source document, material declarations and ordered texture layers remain unchanged.
 
 `SceneRenderer.Draw` reads `SceneMaterialDrawState` from the same published pose used for geometry and normals. Shader constants receive sampled base RGB and alpha, emissive RGB multiplied by sampled emissive strength, and sampled specular color for the metallic-roughness profile. Selected draw factors, including multiplied emission, must remain finite before GPU upload or command recording starts. Alpha mode, cutoff and other raster choices remain the admitted material's declarations.
 
@@ -14,7 +14,7 @@ Runtime revision `633e89f` connects sampled property poses to the existing nativ
 - Zero `SceneMaterialSummary` issues and agreement between original rest factors and the portable base, specular and emissive defaults.
 - A unique native-map occurrence for every retained source layer, with an exact role/binding match, identity swizzle, unit constants and result scale, and unclamped modulation in every consumed channel.
 
-Ambient-color animation remains unsupported. Emission animation on unlit profiles and specular-color animation on unlit or Lambert profiles remain rejected. Folded layers, ambiguous duplicate roles, tinted or arbitrary source programs, other raster declarations and material-summary approximations still require explicit lowering. Numeric curve support does not remove those refusals or establish game-specific lighting behavior.
+Ambient-color animation remains unsupported. Emission animation on unlit profiles and specular-color animation on unlit or Lambert profiles remain rejected. Folded layers, ambiguous duplicate roles, tinted or arbitrary source programs, other raster declarations and material-summary approximations still require explicit lowering. Numeric curve support does not remove those refusals or establish game-specific lighting behavior. The `bdefa60` repair also rejects unsupported static source lighting models and ignored lighting inputs on unlit surfaces, even when an unrelated property track enables numeric pose sampling.
 
 Recorded validation for `633e89f`:
 
@@ -27,4 +27,18 @@ Recorded validation for `633e89f`:
 
 The tests exercise sampled shader factors, original texture-layer identities, admission boundaries and camera-independent inherited visibility. These build and portable-test receipts do not establish GPU pixel results or actual-game fidelity.
 
-AWE revision `6219679` pins Shared runtime `633e89f`. At this handoff, `BuildAwt` is running; final consumer build and runtime evidence remain pending.
+At `bdefa60`, `NativePropertiesBuild02` passes (24 existing/upstream/cache warnings,
+zero errors) and `NativePropertiesTests02` passes 95 affected cases, including both
+new static-lighting regressions. These incremental builds have different rebuild
+scopes; their warning totals are not comparative censuses. No changed-file warnings
+were emitted. The `NU1900` entries report unavailable cached NuGet vulnerability data.
+
+AWE adoption `6219679 / 633e89f` passes portable Release (46 warnings, zero errors)
+and 1,567 selected cases; 132 explicit corpus cases are excluded. The current
+adoption `6e0f9e6` pins `bdefa60`. `NativePropertiesAweBuild02` passes portable
+Release (24 warnings); `NativePropertiesAweTests02` passes the same 1,567 selected
+cases, with 132 explicit corpus cases excluded. `NativePropertiesAweGui01` passes
+Windows GUI Release with 22 dependency warnings and zero errors, compiling the
+production renderer and upload paths. No changed-file warning was emitted.
+No GUI or GPU pixel capture has been run. Consumer interaction, visual fidelity,
+clean restore/publish and release/platform acceptance remain open.

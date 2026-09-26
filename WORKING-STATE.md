@@ -27,31 +27,34 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Current Shared runtime — 02be711, checkpoint 0d3a9a5:** numeric B-splines now
-lower through the existing scalar morph GLB pipeline. The generalized width-one
-through width-four helper preserves numeric signs and magnitudes; morph export
-supports degrees zero through three and Float32/compact controls. Spline conversion
-and clocks share the existing error allowance, before bounded union-knot packing.
-[Implementation, limits and checks](docs/scene-morph-target-export.md).
-Files: `ModelGltfBSpline`, target channels, clock precision/lowering and new
-`ModelMorphTargetBSplineExportTests` / `ModelNumericBSplineTests`.
+**Current Shared runtime — 633e89f, admission repair bdefa60:** native scene drawing
+now consumes sampled material factors and exact layer UV transforms from the same
+published pose as geometry/normals. Inherited visibility controls drawing, selection
+and inspection without requiring a camera for ordinary geometry. Source material
+admission rejects unsupported raster programs, ambiguous layers and lighting paths.
+[Implementation and limits](docs/native-animated-properties.md).
+Files: native `SceneRenderer`, `SceneGeometryBuffers`, material/animation admission,
+texture-coordinate helpers, new `SceneMaterialDrawState` / `SceneAnimatedMaterialSource`,
+and Core `ScenePresentationWorkspace` with focused native/Core tests.
 
-**Verified:** Shared Release Media passes (101 warnings, zero errors); all **494
-Models cases pass** at runtime **02be711**, followed by all **23 new focused cases**
-at fixture-cleanup checkpoint **0d3a9a5**. Main AWE adoption **03fb56d** pins
-**0d3a9a5**. Its portable Release build and **1,567 selected cases pass**, with 132
-explicit corpus cases excluded. Windows GUI Release also passes with zero
-warnings/errors (`NumericSplineAweGui01`); no application launch occurred. All
-handles are terminal. Peer handoff/license
-changes remain preserved. See AWE `docs/shared-animation-adoption.md` for adoption
-evidence and historical receipts.
+**Verified:** at **633e89f**, Core Release and **92 selected Core cases** pass;
+portable native Release and all **403 native cases** pass. At **bdefa60**, the native
+rebuild and **95 affected cases**, including two additional admission regressions,
+pass. Current AWE adoption **6e0f9e6 / bdefa60** passes portable Release (24 warnings),
+**1,567 selected cases** (132 explicit corpus cases excluded), and Windows GUI
+Release (22 dependency warnings, zero errors). Receipts: `NativePropertiesAweBuild02`,
+`NativePropertiesAweTests02`, `NativePropertiesAweGui01`. The preceding adoption's
+passing receipts remain historical. All handles are terminal.
+No GUI input or GPU pixel capture occurred. Peer handoff/license changes remain
+preserved; all canonical source edits are in Shared, not consumer submodule copies.
 
-**Next implementation:** Euler/property and remaining typed animation writers;
-consume property poses in native rendering with fidelity checks. Mixed varying
-STEP/continuous targets, Squad GLB certification, new-track Blender output,
-Xbox 360 Squad and consumer/source fidelity remain open. Earlier property/Squad
-runtime **7b246d3**, Euler/morph runtime **23d1617**, and contracts **84c6486** remain
-integrated. Bethesda's worktree/pin and other consumers are unchanged.
+**Next implementation:** finish remaining typed animation writers and native
+source-material behavior with visual fidelity checks. Euler/property/Squad GLB,
+new-track Blender output, Xbox 360 Squad, broader source programs and actual
+reader/GUI/corpus fidelity remain open. Earlier numeric B-spline export **02be711 /
+0d3a9a5** and its passing consumer receipts remain recorded in
+[scalar target export](docs/scene-morph-target-export.md). Bethesda's worktree/pin
+and the other application pins are unchanged. All six milestones remain active.
 
 **Prior takeover / SA1 and raster checkpoint:** the owner confirmed that Bethesda is
 stopped due to its usage limit and Foundation is the sole active project session.

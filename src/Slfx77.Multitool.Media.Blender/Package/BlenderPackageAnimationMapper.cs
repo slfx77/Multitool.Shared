@@ -38,7 +38,7 @@ internal static class BlenderPackageAnimationMapper
     /// <summary>Borrows an immutable buffer and writes it in bounded chunks when its ZIP entry is opened.</summary>
     private static BlenderPackageStreamManifest Add(List<BlenderPackageEntry> entries, string path, IReadOnlyList<float> values)
     {
-        entries.Add(new(path, (stream, token) => BlenderPackageStreams.WriteFloat32Async(stream, values, token), false));
+        entries.Add(new(path, (stream, token) => BlenderPackageStreams.WriteSingleAsync(stream, values, token), false));
         return new(path, "Float32", 1, values.Count, sizeof(float), (long)values.Count * sizeof(float));
     }
 }

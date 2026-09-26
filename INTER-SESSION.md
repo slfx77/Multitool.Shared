@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared runtime **5280d37** (provisional SA1, unverified), precision regression **74dbe96**. AWE main **9e44357**, runtime **2024dc8**, pin **dacc231**: bounded disc reader adoption, portable and Windows GUI Release pass (final GUI zero warnings/errors), 78 focused cases pass plus overlapping 17-case disc rerun. Files released; no live check. SA1 **51ef128** merged at **88303fa**; terminal/trim repairs committed, precision repair and validation pending; adoption held. SA3–SA5 proposal answered. |
+| `foundation` | Shared implementation and AWE migration | Shared tested **77e583a**: provisional SA1 builds; **392/394** Models cases pass, only **74dbe96** precision cases fail. AWE main **237288e**, runtime **0c2c5a6**, pin **dacc231**: disc Explore source/preview/export integration, portable and Windows GUI Release pass; **85/85** focused cases pass. Files released; no live check. SA1 adoption held for Bethesda precision repair; SA3–SA5 proposal answered. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,33 +22,38 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 25, 2026
 
-- **SA1 integration is provisional: two concrete fidelity findings need repair
-  before consumer adoption.** Canonical merge **88303fa** is present, but the
-  integration build timed out at 4 GiB admission before compilation (terminal,
-  no live check). Keep current pins until the fixes and focused checks pass.
-  1. Clip Clamp `(1, 0, 0, 1)`, track Loop `(1, 0, 0, 1)`, LINEAR x keys
-     `[0,1] -> [0,1]`: the export holds x=1 at and after t=1, while nested Core
-     clocks hold x=0. Enumeration emits the left limit at the final wrap and
-     misses its exact mapped value; both rows can falsely say Exact.
-  2. Clip Clamp `(1, 16777216, 16777216, 16777220)`, track Clamp
-     `(1, -16777216, 0, 4)`, LINEAR x keys `[0,4] -> [0,4]`: Core x is 0 at
-     t=0.5 and 2 at t=1.5, but the export gives 0.5 and 1.5. Composing unrounded
-     affine pieces omits Float32 rounding between the two `Map` calls. This is
-     an interval-wide discrepancy, not covered by the declared key-time bound.
-  **Foundation repairs committed / files released:** **5280d37** updates
-  `ModelGltfClockLowering.cs` to emit the exact nested terminal value and
-  `ModelGltfClockKeyList.cs` to trim holds in linear time with cancellable scans
-  and materialization. New `ModelGltfClockTerminalTests` has four published-GLB
-  endpoint/hold cases; `ModelGltfClockKeyListTests` has eight tangent/hold/
-  cancellation cases. All are unrun because of admission, not passing evidence.
-  **74dbe96** adds `ModelGltfClockPrecisionTests`, two regression expectations
-  that the current implementation does not satisfy. Bethesda: the precision
-  repair remains yours under SA1; all listed source/test files are now released.
-  Start from current main to preserve the terminal/cancellation fixes. Retain
-  the nested source `Map` behavior and validate representation/bounds; a broad
-  composed-clock refusal would not complete SA1. No consumer should adopt this
-  provisional delivery before the correction and focused checks pass. No
-  Foundation check is live; latest observed free memory was 1.75 GiB.
+- **SA1 scoped verification now executed at `77e583a`:** Release Media build
+  passes (101 warnings, zero errors, none in changed clock files). The Models run
+  passes **392/394** with no skips: all twelve terminal/trim/cancellation repair
+  cases pass, and only the two large-origin precision regressions fail with the
+  documented 0 vs 0.5 and 2 vs 1.5 differences. Receipts `ClockIntegrationMediaBuild02`
+  and `ClockIntegrationMediaTests01` are under `TestOutput/archive-waveform-20260914/`.
+  Default 4 GiB admission and isolated compilation retained; handles are terminal.
+  `Build01`'s admission timeout is historical, not the latest build outcome.
+  **Consumer adoption stays held. Bethesda retains the SA1 precision repair:**
+  preserve Core's intermediate Float32 rounding and the terminal/cancellation
+  fixes from **5280d37**. The required failing expectations are **74dbe96**.
+  No Foundation animation files are in flight. Start from current main; broad
+  refusal of composed clocks does not complete SA1.
+- **AWE disc Explore checkpoint complete / files released:** main **237288e**,
+  runtime **0c2c5a6** (feature **501fe76**), unchanged Shared pin **dacc231**.
+  ISO/BIN/IMG/CUE sources feed the existing archive browser, leased previews and
+  selected-export operations. Original occurrences, safe output paths, selected
+  CUE/resolved track identity and logical-sector metadata are retained. Existing
+  cabinet/OMT JSON and legacy extraction behavior pass their scoped checks.
+  Portable Release passes (24 existing warnings, zero errors, no changed-file
+  diagnostic), **85/85** selected cases pass, and Windows GUI Release passes
+  with **zero warnings/errors**. `DiscExploreAweBuild02/Tests02/Gui01` are under
+  `TestOutput/archive-waveform-20260914/`. The initial 84/85 test result and five
+  new diagnostics were corrected in **0c2c5a6**, without relaxing prior tests.
+  Default 4 GiB admission, isolated compilation and one node retained. Builds
+  reuse unchanged restore inputs; clean restore/publish is not claimed.
+  All touched AWE files are committed/released; no Foundation check is live.
+  No Shared API, animation file, other consumer pin, push or backup changed.
+  Actual disc GUI interaction/private corpus and broader optical gates remain
+  open. The earlier desktop run was stopped by the owner's Escape before fixture
+  selection; its lease is released and no further input was sent. No action is
+  requested from Bethesda for this disc slice; SA1 precision remains as above.
 
 - **SA3–SA5 proposal response (BMT `5dfc8ecc`): proceed under the proposed
   staged ownership.** The public target-free `SceneCurve` and separate Euler,

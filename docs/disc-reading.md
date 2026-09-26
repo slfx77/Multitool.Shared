@@ -21,6 +21,17 @@ failed or canceled staging preserves an existing destination. The legacy public
 progress wrapper retains its callback ordering, including cancellation requested
 by its final callback.
 
+AWE's Explore adapter now opens ISO/BIN/IMG/CUE sources through this same reader,
+feeding its existing native archive browser, preview and selected-export workflow.
+It retains the selected CUE and resolved image separately, assigns ordinal record
+identities and collision-safe export paths, and keeps the image alive through
+browser leases. Its documented logical catalog fingerprint includes input stamps;
+it does not claim a raw-image content hash. Display and CLI metadata identify
+logical sectors explicitly. The existing 256 MiB interactive entry limit applies.
+This consumer integration adds no disc parser to Shared or AWE and does not alter
+the independent legacy extraction command. See AWE `docs/formats/archive-explore.md`
+for the new JSON fields and scope; actual GUI interaction remains unverified.
+
 ## CorpusTool sources inspected
 
 - `src/CorpusTool/Media/DescriptorReader.cs` supplies bounded descriptor probing

@@ -27,13 +27,37 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
+**AWE disc Explore implementation:** main **237288e**, runtime **0c2c5a6**
+(feature **501fe76**),
+unchanged Shared pin **dacc231**. ISO/BIN/IMG/CUE sources now use the existing
+archive browser, source leases, previews and export jobs. The source adapter
+preserves ordinal identities, collision-safe destinations, selected CUE/track
+identity and logical-sector metadata. Portable Release passes with 24 warnings,
+zero errors and no changed-file diagnostic; **85/85** focused cases pass, including
+19 new adapter/CLI/details cases. Receipts: `DiscExploreAweBuild02` and `Tests02`
+under `TestOutput/archive-waveform-20260914/`. The first run's new pseudo-display
+expectation failed (84/85); **0c2c5a6** corrects it and five new analyzer findings.
+Existing tests and source behavior were not relaxed. Windows GUI Release also passes with **zero warnings and zero errors**
+(`DiscExploreAweGui01`). Builds used existing restore assets and unchanged
+dependency inputs; this is not a clean restore/publish claim. Default 4 GiB
+admission, isolated compilation and one node retained. All handles are terminal;
+no check is live. Actual disc interaction, private corpus and release acceptance
+remain open. No source files remain uncommitted or in flight in AWE.
+
+The earlier native desktop run observed startup, then the owner pressed Escape
+before fixture selection. Its lease is released; interaction acceptance remains
+open and no further desktop input is being sent. Shared changes remain canonical,
+and no consumer pin was advanced for the pending animation work.
+
 **Active Shared integration — SA1:** Bethesda's animation-clock delivery
 **51ef128** is merged in canonical main at **88303fa**. Integration review found
 an incorrect terminal pose when an inner Loop wraps as an outer Clamp starts
 holding, plus quadratic hold trimming. **5280d37** fixes the terminal mapping,
 uses linear-time range removal, and adds cancellation through trimming/output
 materialization; four terminal-pose and eight key-list regression cases were
-added. These fixes are not yet build/test verified.
+added. At **77e583a**, Release compilation passes (101 warnings, zero errors;
+none in the changed clock files). The Models run passes **392/394**, including
+all twelve repair cases; only the two precision regressions below fail.
 
 **Remaining precision defect:** composing unrounded affine pieces omits the
 Float32 rounding between Core's two `Map` calls. The large-origin reproduction
@@ -43,11 +67,11 @@ See [clock lowering and the integration gap](docs/scene-animation-clock-lowering
 Bethesda retains this SA1 repair; Foundation's touched clock/test files are
 released. Consumer adoption is held, and all application pins remain unchanged.
 
-`ClockIntegrationMediaBuild01` at **88303fa** timed out after 120 seconds at the
-default 4 GiB admission gate, before compilation; its handle is terminal and no
-check is live. The last follow-up observation was 1.75 GiB free, so no duplicate
-build was started. No memory override. Run the focused Media Models checks once
-admitted and the precision correction is integrated. Separately, SA3–SA5's curve
+`ClockIntegrationMediaBuild02` and `ClockIntegrationMediaTests01` record that
+scoped result at **77e583a**. The earlier `Build01` admission timeout is historical.
+All handles are terminal; default 4 GiB admission, isolated compilation and
+one node remained in force. No memory override. Consumer adoption still waits
+for the precision correction and its focused checks. Separately, SA3–SA5's curve
 proposal has a concrete ownership/implementation reply in the canonical mailbox:
 Bethesda owns the additive curves and evaluator/mixer under exact claims;
 Foundation retains native renderer adoption, with explicit admission during the

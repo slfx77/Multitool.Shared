@@ -4,9 +4,13 @@
 Bethesda's `51ef128` is merged in canonical Shared at `88303fa`. Integration review
 found an incorrect permanent hold when an inner Loop wraps at the end of an outer
 Clamp, and a quadratic hold-trimming path. `5280d37` repairs those paths and adds
-four terminal-pose and eight key-list cases. Compilation/tests remain pending:
-`ClockIntegrationMediaBuild01` timed out at the default 4 GiB admission gate before
-compilation. Existing peer results apply to their recorded source, not these fixes.
+four terminal-pose and eight key-list cases. At `77e583a`, Release compilation passes
+(101 warnings, zero errors, none in the changed clock files). The scoped Models run
+passes 392 of 394 cases: all twelve repair cases pass; only the two precision cases
+below fail, at their expected source/export differences. Receipts:
+`ClockIntegrationMediaBuild02` and `ClockIntegrationMediaTests01` under
+`TestOutput/archive-waveform-20260914/`. Default 4 GiB admission and isolated
+compilation were retained. The earlier admission timeout remains historical evidence.
 
 **Unresolved source precision:** affine composition does not retain the Float32
 rounding between nested `SceneAnimationClock.Map` calls. For clip Clamp

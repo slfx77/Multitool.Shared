@@ -35,7 +35,7 @@ internal static class BlendAdmission
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
         SceneValidation.RequirePreparedMaterials(document, cancellationToken);
-        RequireSupportedAnimation(document, cancellationToken);
+        var nativeAnimation = RequireSupportedAnimation(document, cancellationToken);
 
         var rows = new List<ModelFidelityRow>();
         var metersPerUnit = document.Units?.MetersPerUnit ?? 1;
@@ -46,8 +46,8 @@ internal static class BlendAdmission
         AddSamplerRows(document, rows, cancellationToken);
         var materials = AddMaterialRows(document, options, rows, cancellationToken);
         AddMeshRows(document, options.Scale, rows, cancellationToken);
-        var bindProjections = AddSkinRows(document, options, rootScale, rows, cancellationToken);
-        AddNodeRows(document, rows, cancellationToken);
+        var bindProjections = AddSkinRows(document, options, rootScale, nativeAnimation, rows, cancellationToken);
+        AddNodeRows(document, nativeAnimation, rows, cancellationToken);
         AddAnimationRows(document, rows, cancellationToken);
 
         if (rows.Count > ModelFidelityReport.MaximumRows)
@@ -93,8 +93,9 @@ internal static class BlendAdmission
     /// <summary>Admits complete native numeric clips and refuses unsupported typed collections before publication.</summary>
     /// <param name="document">The immutable source; unsupported legacy clips retain explicit dropped rows.</param>
     /// <param name="cancellationToken">Cancels numeric and metadata admission.</param>
+    /// <returns>Whether a complete native clip selects animated bind preparation.</returns>
     /// <exception cref="NotSupportedException">An animation cannot be represented within the native payload limits.</exception>
-    internal static void RequireSupportedAnimation(ModelDocument document, CancellationToken cancellationToken) =>
+    internal static bool RequireSupportedAnimation(ModelDocument document, CancellationToken cancellationToken) =>
         BlendAnimationAdmission.Validate(document, cancellationToken);
 
     /// <summary>Computes the root scale and the exact source-up-to-+Z rotation.</summary>
@@ -683,11 +684,12 @@ internal static class BlendAdmission
     /// <param name="document">The validated source, including all skinned instances and hierarchy.</param>
     /// <param name="options">Output scale used by the positional budget.</param>
     /// <param name="rootScale">Source meters per unit multiplied by output scale, used by legacy diagnostics.</param>
+    /// <param name="nativeAnimation">Selects full affine animated helpers instead of static rest preparation.</param>
     /// <param name="rows">The feature rows receiving one bind classification per skin.</param>
     /// <param name="cancellationToken">Cancels hierarchy, joint and influenced-vertex analysis.</param>
     /// <returns>Skin-ordered projection decisions; null retains the existing rigid, singular or affine-helper path.</returns>
     private static ReadOnlyCollection<BlendBindProjection?> AddSkinRows(ModelDocument document, ModelConvertOptions options, double rootScale,
-        List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+        bool nativeAnimation, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
         var projections = new BlendBindProjection?[document.Skins.Count];
         for (var index = 0; index < document.Skins.Count; index++)
@@ -695,10 +697,16 @@ internal static class BlendAdmission
             cancellationToken.ThrowIfCancellationRequested();
             var skin = document.Skins[index];
             var target = new SceneElementRef(SceneElementKind.Skin, index);
+            if (nativeAnimation)
+            {
+                rows.Add(Row(target, "bind", ModelFidelityOutcome.Converted, BlendReasonCodes.BindAnimatedAffine,
+                    F($"Animated skin '{Clip(skin.Name)}' retains full source bind matrices on native helpers composed against Blender's stored bone rests. World-space constraints preserve joint transforms, inherited scale and affine remainders; complete admitted weights are deformed after morphs. Matrix storage and evaluation retain native floating-point rounding; static rest projection is not used.")));
+                continue;
+            }
             if (skin.BindMode == SceneSkinBindMode.JointLocalIdentity)
             {
                 rows.Add(Row(target, "bind", ModelFidelityOutcome.Exact, BlendReasonCodes.BindJointLocalIdentity,
-                    F($"Joint-local identity skin '{Clip(skin.Name)}' with {skin.JointNodeIndices.Count} joints{(skin.InverseBindMatrices.Count == 0 ? " and no inverse binds" : " and identity inverse binds")}: native animation uses identity bone rests with direct joint targets; static packages retain joint-derived rests and identity-bind helpers. mt_bind = jointLocalIdentity.")));
+                    F($"Joint-local identity skin '{Clip(skin.Name)}' with {skin.JointNodeIndices.Count} joints{(skin.InverseBindMatrices.Count == 0 ? " and no inverse binds" : " and identity inverse binds")}: the static package retains joint-derived rests and identity-bind helpers. mt_bind = jointLocalIdentity.")));
                 continue;
             }
             if (BlendBindProjectionAnalysis.TryCreate(document, index, options.Scale, cancellationToken) is { } projection)
@@ -729,7 +737,7 @@ internal static class BlendAdmission
         return Array.AsReadOnly(projections);
     }
 
-    private static void AddNodeRows(ModelDocument document, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    private static void AddNodeRows(ModelDocument document, bool nativeAnimation, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
         var worlds = WorldMatrices(document);
         for (var index = 0; index < document.Nodes.Count; index++)
@@ -737,7 +745,7 @@ internal static class BlendAdmission
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[index];
             var target = new SceneElementRef(SceneElementKind.Node, index);
-            rows.Add(TransformRow(target, node));
+            rows.Add(TransformRow(target, node, nativeAnimation));
             if (node.Role is { } role && role != SceneNodeRole.Transform)
                 rows.Add(Row(target, "role", ModelFidelityOutcome.Metadata, BlendReasonCodes.NodeRole,
                     F($"Role {role} kept as mt_role; the object is created like any other node.")));
@@ -767,7 +775,7 @@ internal static class BlendAdmission
         }
     }
 
-    private static ModelFidelityRow TransformRow(SceneElementRef target, SceneNode node)
+    private static ModelFidelityRow TransformRow(SceneElementRef target, SceneNode node, bool nativeAnimation)
     {
         if (node.LocalTrs is { } trs)
         {
@@ -777,6 +785,9 @@ internal static class BlendAdmission
                 : Row(target, "transform", ModelFidelityOutcome.Exact, BlendReasonCodes.NodeTrs,
                     "Authored translation, rotation and scale set directly.");
         }
+        if (nativeAnimation && node.Billboard is null && node.Presentation is null)
+            return Row(target, "transform", ModelFidelityOutcome.Converted, BlendReasonCodes.NodeMatrix,
+                "The complete affine matrix is stored in the object's native parent-inverse matrix with identity local components, retaining shear, reflection and singular scale.");
         var m = node.LocalTransform;
         double[] r1 = [m.M11, m.M12, m.M13];
         double[] r2 = [m.M21, m.M22, m.M23];
@@ -816,7 +827,7 @@ internal static class BlendAdmission
                 supported ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Dropped,
                 supported ? BlendReasonCodes.AnimationNativeCurves : BlendReasonCodes.LaterCut1b,
                 supported
-                    ? "Complete admitted channels become editable native actions on independent grids. Seconds map to Float32 frames at 32 FPS; cubic derivatives become free Bezier handles with native Float32 rounding. Animated skins require exact rigid inverse binds or joint-local identity, unit-scale joint ancestry and normalized complete influence lanes. Engine and renderer fidelity remain separate."
+                    ? "Complete admitted channels become editable native actions on independent grids. Seconds map to Float32 frames at 32 FPS; cubic derivatives become free Bezier handles with native Float32 rounding. Animated skins retain affine inverse binds or joint-local identity, authored joint TRS including scale, and normalized complete influence lanes. Engine and renderer fidelity remain separate."
                     : F($"Clip '{Clip(clip.Name)}' is not written: {unsupported}")));
             var target = new SceneElementRef(SceneElementKind.Animation, index);
             if (clip.Clock is not null) rows.Add(AnimationDeclaration(target, supported, "animation/clock"));
@@ -863,6 +874,10 @@ internal static class BlendAdmission
             for (var track = 0; track < clip.MatrixTracks.Count; track++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (supported)
+                    rows.Add(Row(target, F($"animation/matrix-tracks/{track}/components"),
+                        ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationMatrixComponents,
+                        "The full affine curve drives native parent-inverse matrix components without TRS decomposition. Source endpoint and knot-selection policies are retained on representable Float32 times; discontinuities may use adjacent-float bridges. Bounded coefficient conversion does not establish a world-position or engine-arithmetic error bound."));
                 if (clip.MatrixTracks[track].Clock is not null)
                     rows.Add(AnimationDeclaration(target, supported, F($"animation/matrix-tracks/{track}/clock")));
             }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
+using System.Numerics;
 
 namespace Slfx77.Multitool.Media.Blender;
 
@@ -11,24 +12,30 @@ internal static class BlendAnimationCurves
     /// <param name="curve">The admitted numeric source channel.</param>
     /// <param name="token">Cancels source tangent conversion before returning any derived buffers.</param>
     /// <returns>Borrowed ordinary buffers or privately owned derived derivatives, with their native policy.</returns>
-    internal static (IReadOnlyList<float> Times, IReadOnlyList<float> Values, SceneInterpolation Interpolation)
+    internal static (IReadOnlyList<float> Times, IReadOnlyList<float> Values, SceneInterpolation Interpolation,
+        IReadOnlyList<SceneInterpolation>? SegmentInterpolations)
         Lower(BlendAnimationCurve curve, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if (curve.MatrixTrack is { } matrix)
+        {
+            var lowered = SceneMatrixComponentConversion.Lower(matrix, curve.PlaybackDurationSeconds, token);
+            return (lowered.Times, lowered.Values, lowered.Interpolation, lowered.SegmentInterpolations);
+        }
         if (curve.Property == "Rotation")
         {
             var rotation = SceneQuaternionComponentConversion.Lower(
                 curve.State == SceneAnimationChannelState.Constant ? [0] : curve.Times,
                 curve.State == SceneAnimationChannelState.Constant ? curve.StaticValue! : curve.Values,
                 curve.State == SceneAnimationChannelState.Constant ? SceneInterpolation.Step : curve.Interpolation, token);
-            return (rotation.Times, rotation.Values, rotation.Interpolation);
+            return (rotation.Times, rotation.Values, rotation.Interpolation, null);
         }
-        if (curve.State == SceneAnimationChannelState.Constant) return ([0], curve.StaticValue!, SceneInterpolation.Step);
+        if (curve.State == SceneAnimationChannelState.Constant) return ([0], curve.StaticValue!, SceneInterpolation.Step, null);
         if (curve.Interpolation is not (SceneInterpolation.Hermite or SceneInterpolation.Tbc))
-            return (curve.Times, curve.Values, curve.Interpolation);
+            return (curve.Times, curve.Values, curve.Interpolation, null);
         var derived = SceneSourceCurveConversion.Lower(curve.Times, curve.Values, curve.Width,
             curve.Interpolation, curve.TbcParameters, curve.TbcEndpoints, token);
-        return (curve.Times, derived.Values, derived.Interpolation);
+        return (curve.Times, derived.Values, derived.Interpolation, null);
     }
 
     /// <summary>Yields source-ordered channel views; independent Euler axes and morph targets retain their own grids.</summary>
@@ -63,7 +70,26 @@ internal static class BlendAnimationCurves
             yield return Scalar("morph-target-tracks", i, track.NodeIndex, "MorphWeights", track.TargetIndex,
                 track.Weight, track.SourcePolicy);
         }
+        for (var i = 0; i < clip.MatrixTracks.Count; i++)
+        {
+            var track = clip.MatrixTracks[i];
+            yield return new("matrix-tracks", i, track.NodeIndex, "LocalMatrix", 0, 16,
+                track.Times, [], SceneInterpolation.Linear, SceneAnimationChannelState.Keyed, null,
+                null, null, track.SourcePolicy, track, BlendAnimationAdmission.Duration(clip));
+        }
+        for (var i = 0; i < clip.TransformBases.Count; i++)
+        {
+            var basis = clip.TransformBases[i];
+            yield return new("transform-bases", i, basis.NodeIndex, "PostTransform", 0, 16,
+                [], [], SceneInterpolation.Step, SceneAnimationChannelState.Constant,
+                Components(basis.PostTransform), null, null, null);
+        }
     }
+
+    /// <summary>Retains row-vector matrix components in the package's canonical row-major order.</summary>
+    private static float[] Components(Matrix4x4 value) =>
+        [value.M11, value.M12, value.M13, value.M14, value.M21, value.M22, value.M23, value.M24,
+         value.M31, value.M32, value.M33, value.M34, value.M41, value.M42, value.M43, value.M44];
 
     /// <summary>Retains a scalar axis or morph curve without packing it onto another channel's grid.</summary>
     private static BlendAnimationCurve Scalar(string domain, int index, int node, string property, int component,

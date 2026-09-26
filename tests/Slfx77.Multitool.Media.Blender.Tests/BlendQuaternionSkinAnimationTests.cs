@@ -165,15 +165,16 @@ public sealed class BlendQuaternionSkinAnimationTests
         Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
     }
 
-    /// <summary>A driven scale on a joint ancestor omits that entire legacy clip while retaining a supported sibling clip.</summary>
+    /// <summary>A driven joint scale is retained with both complete clips by the native affine binding path.</summary>
     [Fact]
-    public async Task AnimatedJointScaleDropsWholeClip()
+    public async Task AnimatedJointScaleRetainsWholeClip()
     {
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, SkinDocument(SceneSkinBindMode.InverseBind, driveScale: true));
-        var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
-        Assert.Equal(1, clip.GetProperty("sourceIndex").GetInt32());
-        Assert.DoesNotContain(package.Names, name => name.Contains("animation_0000_", StringComparison.Ordinal));
+        var clips = package.Root.GetProperty("animations").EnumerateArray().ToArray();
+        Assert.Equal([0, 1], clips.Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
+        Assert.Contains(clips[0].GetProperty("channels").EnumerateArray(),
+            channel => channel.GetProperty("property").GetString() == "Scale");
     }
 
     /// <summary>Point-indexed skin geometry remains outside animated admission until destination influence welding is qualified.</summary>
@@ -207,7 +208,7 @@ public sealed class BlendQuaternionSkinAnimationTests
 
     /// <summary>Creates exact two-joint bindings, varying blended weights and duplicate skinned placements with independent morph rest values.</summary>
     /// <param name="mode">The explicit inverse-bind or joint-local source interpretation.</param>
-    /// <param name="driveScale">Adds an unsupported scale driver to the first clip for admission regression coverage.</param>
+    /// <param name="driveScale">Adds a scale driver to the first clip for affine binding coverage.</param>
     /// <param name="pointIndices">Adds explicit point topology requiring separate animated influence-welding qualification.</param>
     /// <returns>A source fixture shared with the saved-file deformation integration test.</returns>
     internal static ModelDocument SkinDocument(SceneSkinBindMode mode, bool driveScale = false, bool pointIndices = false)

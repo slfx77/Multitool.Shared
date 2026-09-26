@@ -23,12 +23,13 @@ internal static class BlenderPackageAnimationMapper
             {
                 token.ThrowIfCancellationRequested();
                 if (curve.State == SceneAnimationChannelState.NotDriven) continue;
-                var (times, values, interpolation) = BlendAnimationCurves.Lower(curve, token);
+                var (times, values, interpolation, segments) = BlendAnimationCurves.Lower(curve, token);
                 var prefix = "streams/animation_" + index.ToString("D4", CultureInfo.InvariantCulture) +
                     "_channel_" + channels.Count.ToString("D4", CultureInfo.InvariantCulture);
                 channels.Add(new(curve.SourceDomain, curve.SourceTrack, curve.Node, curve.Property,
                     curve.ComponentOffset, curve.Width, interpolation.ToString(),
-                    Add(entries, prefix + ".times.bin", times), Add(entries, prefix + ".values.bin", values)));
+                    Add(entries, prefix + ".times.bin", times), Add(entries, prefix + ".values.bin", values),
+                    segments?.Select(static value => value.ToString()).ToArray()));
             }
             result.Add(new(index, clip.Name, BlendAnimationAdmission.Duration(clip), channels.AsReadOnly(),
                 BlendAnimationMetadata.Create(clip, token), clip.ExtrasJson));

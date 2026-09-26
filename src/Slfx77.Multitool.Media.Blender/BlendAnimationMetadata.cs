@@ -71,7 +71,12 @@ internal static class BlendAnimationMetadata
             writer.WriteNumber("componentOffset", curve.ComponentOffset);
             writer.WriteNumber("width", curve.Width);
             Text(writer, "state", curve.State.ToString());
-            Text(writer, "interpolation", curve.Interpolation.ToString());
+            Text(writer, "interpolation", curve.MatrixTrack?.Interpolation.ToString() ?? curve.Interpolation.ToString());
+            if (curve.MatrixTrack is { } matrix)
+            {
+                Vector(writer, "sourceTimes", matrix.Times, token);
+                if (matrix.CurveDurationSeconds is { } curveDuration) writer.WriteNumber("curveDurationSeconds", curveDuration);
+            }
             if (curve.StaticValue is { } fallback) Vector(writer, "staticValue", fallback, token);
             if (curve.TbcParameters is { } parameters)
             {

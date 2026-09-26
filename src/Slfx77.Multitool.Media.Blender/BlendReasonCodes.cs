@@ -6,6 +6,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// follow the <c>later-cut(1b|1c|2)</c> grammar. No code is derived from a native-state kind.</remarks>
 internal static class BlendReasonCodes
 {
+    /// <summary>Full affine source curves become native parent-inverse matrix component actions.</summary>
+    public const string AnimationMatrixComponents = "animation-matrix-components";
     /// <summary>Rigid numeric channels become editable native actions on their independent grids.</summary>
     public const string AnimationNativeCurves = "animation-native-curves";
     /// <summary>Ordinary spherical rotation is lowered to bounded native component curves.</summary>
@@ -292,6 +294,8 @@ internal static class BlendReasonCodes
 
     /// <summary>Every inverse bind is rigid and becomes a bone rest pose.</summary>
     public const string BindRigid = "bind-rigid";
+    /// <summary>Animated affine bind helpers use the actual stored native bone rest matrices.</summary>
+    public const string BindAnimatedAffine = "bind-animated-affine";
 
     /// <summary>Near-rigid inverse binds use a measured static rest projection with evaluated-output verification.</summary>
     public const string BindProjected = "bind-rigid-projected";

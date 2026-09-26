@@ -27,6 +27,14 @@ and acceptance requirements remain active.
 
 ## Execution status
 
+**In progress — affine and matrix Blender animation:** canonical Shared extends
+`SceneMatrixComponentConversion`, `BlendAnimation*`, package mapping and the Python
+importer with full affine skin helpers, scaled/matrix joints, LocalMatrix/PostTransform
+actions and complete clip rest restoration. Focused importer tests pass; C# builds,
+saved-file checks and AWE reader integration are pending. AWE main has a new explicit
+Granny reader/export integration test awaiting the verified Shared pin. No other
+consumer pin or paused Bethesda work changed. The preceding verified checkpoint follows.
+
 **Current Shared runtime — 005a4a8, verified checkpoint 9d1b9f0:** native
 Blender actions now include ordinary quaternion rotation and the qualified exact
 skin profile: rigid inverse binds or joint-local identity, complete normalized

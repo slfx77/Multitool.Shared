@@ -11,10 +11,12 @@ internal static class BlendAnimationNativeCurve
     /// <param name="times">The actual native key times after conversion.</param>
     /// <param name="values">The actual native values and optional cubic derivatives.</param>
     /// <param name="interpolation">The native interpolation policy.</param>
+    /// <param name="segments">Optional outgoing per-interval policies sharing the curve's value layout.</param>
     /// <param name="token">Cancels each key traversal.</param>
     /// <exception cref="NotSupportedException">Native controls collapse, overflow or exceed the shape-key hard domain.</exception>
     internal static void Validate(BlendAnimationCurve source, IReadOnlyList<float> times,
-        IReadOnlyList<float> values, SceneInterpolation interpolation, CancellationToken token)
+        IReadOnlyList<float> values, SceneInterpolation interpolation,
+        IReadOnlyList<SceneInterpolation>? segments, CancellationToken token)
     {
         var cubic = interpolation == SceneInterpolation.CubicSpline;
         var width = source.Width;
@@ -32,9 +34,9 @@ internal static class BlendAnimationNativeCurve
                 var value = values[offset];
                 RequireValue(value, morph);
                 if (!cubic) continue;
-                if (key > 0) RequireHandle(frame, value, values[offset - width],
+                if (key > 0 && (segments is null || segments[key - 1] == SceneInterpolation.CubicSpline)) RequireHandle(frame, value, values[offset - width],
                     -((double)times[key] - times[key - 1]) / 3, times[key - 1] * BlendAnimationAdmission.FramesPerSecond, morph);
-                if (key + 1 < times.Count) RequireHandle(frame, value, values[offset + width],
+                if (key + 1 < times.Count && (segments is null || segments[key] == SceneInterpolation.CubicSpline)) RequireHandle(frame, value, values[offset + width],
                     ((double)times[key + 1] - times[key]) / 3, times[key + 1] * BlendAnimationAdmission.FramesPerSecond, morph);
             }
         }

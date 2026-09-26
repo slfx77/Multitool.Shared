@@ -128,7 +128,8 @@ def load_module():
     """Load production definitions without importing bpy or running the importer's command-line entry point."""
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    names = {"PackageError", "_make_animations", "_check_manifest", "_build", "_skin_joint_plan"}
+    names = {"PackageError", "_make_animations", "_check_manifest", "_build", "_skin_joint_plan", "_rigid_part",
+             "_NodeRecord", "_create_node_object", "_make_objects", "_is_identity"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and (node.name in names or node.name.startswith("_animation_"))]
     actions = Collection(Action)
@@ -208,18 +209,20 @@ class NumericAnimationTests(unittest.TestCase):
         context = self.context(source)
         self.module["_make_animations"](context)
         self.assertEqual(11, context.nodes[0].object.animation_data.action["mt_animation_index"])
-        self.assertIsNone(context.nodes[1].object.animation_data.action)
-        self.assertEqual(2, len(self.actions))
+        self.assertEqual(11, context.nodes[1].object.animation_data.action["mt_animation_index"])
+        self.assertEqual(4, len(self.actions))
         for action in self.actions:
             self.assertTrue(action.use_fake_user)
             self.assertEqual(1, len(action.slots))
-            self.assertEqual(1, len(action["mt_animation_channels"]))
+        self.assertEqual([1, 0, 0, 1], [len(action["mt_animation_channels"]) for action in self.actions])
+        self.assertEqual(26, len(self.actions[1]["mt_animation_rest_components"]))
+        self.assertEqual(26, len(self.actions[2]["mt_animation_rest_components"]))
         self.assertTrue(context.nodes[1].object.animation_data.nla_tracks[0].mute)
-        second = self.actions[1]
+        second = self.actions[3]
         rest = {curve.array_index: curve.keyframe_points[0].co[1]
                 for curve in second.container.fcurves if curve.data_path == "location"}
         self.assertEqual({0: 3, 1: 4, 2: 5}, rest)
-        self.assertEqual(7, len(second["mt_animation_rest_components"]))
+        self.assertEqual(23, len(second["mt_animation_rest_components"]))
 
     def test_each_clip_resets_components_animated_only_in_another_clip(self):
         source = manifest([clip(0, [channel(self.package)]), clip(1, [channel(self.package, "Scale")])])
@@ -351,12 +354,12 @@ class NumericAnimationTests(unittest.TestCase):
                 self.assertEqual([1, 2], [item["node"] for item in prepared[0]["channels"]])
                 self.assertEqual({0, 1}, self.module["_animation_skin_preflight"](source, self.package))
 
-    def test_posed_preflight_rejects_normalization_helpers_welding_and_scale_drivers(self):
+    def test_posed_preflight_rejects_normalization_projection_welding_and_nonaffine_binds(self):
         invalid_sources = [self.skin_source(weights=(.25, .5, 1, 0)),
                            self.skin_source(weights=(1.25, -.25, 1, 0)),
                            self.skin_source(joints=(0, 0, 0, 1))]
         source = self.skin_source()
-        source["skins"][0]["inverseBinds"][0][0] = 1.000001
+        source["skins"][0]["inverseBinds"][0][3] = .125
         invalid_sources.append(source)
         source = self.skin_source()
         source["skins"][0]["bindProjection"] = {}
@@ -364,17 +367,11 @@ class NumericAnimationTests(unittest.TestCase):
         source = self.skin_source()
         source["meshes"][0]["primitives"][0]["points"] = {}
         invalid_sources.append(source)
-        source = self.skin_source()
-        source["nodes"][0]["trs"]["scale"] = [1, 2, 1]
-        invalid_sources.append(source)
-        source = self.skin_source()
-        source["animations"][0]["channels"] = [channel(self.package, "Scale", node=0)]
-        invalid_sources.append(source)
         for index, source in enumerate(invalid_sources):
             with self.subTest(case=index), self.assertRaises(self.module["PackageError"]):
                 self.module["_animation_prepare"](source, self.package)
 
-    def test_joint_local_identity_plan_uses_literal_identity_without_rest_helper(self):
+    def test_joint_local_identity_plan_defers_helper_until_native_rest_is_available(self):
         source = self.skin_source("JointLocalIdentity")
         world = np.eye(4)
         world[0, 3] = 8
@@ -388,7 +385,247 @@ class NumericAnimationTests(unittest.TestCase):
         for rest, helper, method in plans:
             np.testing.assert_array_equal(np.eye(4), rest)
             self.assertIsNone(helper)
-            self.assertEqual("jointLocalIdentityDirect", method)
+            self.assertEqual("jointLocalIdentityAffineHelper", method)
+
+    def test_affine_skin_preflight_admits_reflection_shear_singular_binds_and_scale_animation(self):
+        for linear in (((-1, .5, 0), (0, 2, 0), (0, 0, 3)),
+                       ((1, .5, 0), (0, 0, 0), (0, 0, 1))):
+            with self.subTest(linear=linear):
+                source = self.skin_source()
+                inverse_bind = np.eye(4)
+                inverse_bind[:3, :3] = linear
+                inverse_bind[:3, 3] = (2, -3, 4)
+                source["skins"][0]["inverseBinds"][0] = inverse_bind.T.ravel().tolist()
+                source["nodes"][0]["trs"]["scale"] = [1, 2, -1]
+                source["animations"][0]["channels"] = [channel(self.package, "Scale", node=0)]
+                prepared = self.module["_animation_prepare"](source, self.package)
+                self.assertEqual("Scale", prepared[0]["channels"][0]["property"])
+
+    def test_affine_helper_uses_stored_rest_and_preserves_full_bind_equation(self):
+        angle = .37
+        requested_rest = np.array(((math.cos(angle), -math.sin(angle), 0, .1),
+                                   (math.sin(angle), math.cos(angle), 0, -.7),
+                                   (0, 0, 1, 2.3), (0, 0, 0, 1)))
+        stored_rest = requested_rest.astype("<f4").astype(np.float64)
+        joint = np.array(((2, .3, 0, 4), (0, -1, .4, -2), (0, 0, .5, 1), (0, 0, 0, 1)))
+        for singular in (False, True):
+            inverse_bind = np.array(((-2, .2, 0, -3), (0, .5, 0, 2),
+                                     (0, 0, 0 if singular else 1.5, 1), (0, 0, 0, 1)))
+            helper = self.module["_animation_skin_helper"](inverse_bind, stored_rest)
+            np.testing.assert_allclose(joint @ helper @ np.linalg.inv(stored_rest), joint @ inverse_bind,
+                                       rtol=1e-14, atol=1e-14)
+            self.assertFalse(np.array_equal(helper, inverse_bind @ requested_rest))
+            rest = self.module["_animation_skin_rest"](inverse_bind)
+            np.testing.assert_allclose(rest[:3, :3].T @ rest[:3, :3], np.eye(3), atol=1e-14)
+            self.assertGreater(np.linalg.det(rest[:3, :3]), 0)
+            if singular:
+                np.testing.assert_array_equal(rest, np.eye(4))
+
+    def test_nonrepresentable_bind_rest_falls_back_to_identity_without_dropping_the_bind(self):
+        inverse_bind = np.eye(4)
+        inverse_bind[0, 0] = np.nextafter(np.float32(0), np.float32(1))
+        rest = self.module["_animation_skin_rest"](inverse_bind)
+        np.testing.assert_array_equal(rest, np.eye(4))
+        np.testing.assert_array_equal(self.module["_animation_skin_helper"](inverse_bind, rest), inverse_bind)
+
+    def test_static_matrix_skin_ancestors_retain_affine_domain_without_admitting_matrix_animation(self):
+        source = self.skin_source()
+        affine = np.array(((1, .4, 0, 3), (0, -2, 0, 0), (0, 0, 0, -1), (0, 0, 0, 1)))
+        source["nodes"][0].pop("trs")
+        source["nodes"][0]["localMatrix"] = affine.T.ravel().tolist()
+        self.module["_animation_prepare"](source, self.package)
+        source["animations"][0]["channels"][0]["node"] = 0
+        with self.assertRaises(self.module["PackageError"]):
+            self.module["_animation_prepare"](source, self.package)
+        source["animations"][0]["channels"][0]["node"] = 1
+        source["nodes"][0]["billboard"] = {}
+        with self.assertRaises(self.module["PackageError"]):
+            self.module["_animation_prepare"](source, self.package)
+
+    def test_v4_matrix_parenting_keeps_complete_local_matrix_and_identity_basis(self):
+        parent_matrix = np.array(((2, .25, 0, 1), (0, 1, .5, 2), (0, 0, 1, 3), (0, 0, 0, 1)))
+        child_matrix = np.array(((-1, 0, .2, 5), (0, 0, 0, -1), (0, 0, 1, 2), (0, 0, 0, 1)))
+        source = {"packageVersion": 4, "nodes": [
+            {"localMatrix": parent_matrix.T.ravel().tolist()},
+            {"localMatrix": child_matrix.T.ravel().tolist(), "parent": 0, "mesh": 0}],
+            "meshes": [{"primitives": [{}]}]}
+        mesh = object()
+        context = types.SimpleNamespace(manifest=source, nodes=[], root=Owner(), primitive_objects=[],
+                                        geometry={(0, 0): types.SimpleNamespace(mesh=mesh)})
+
+        def make_object(name, data):
+            obj = Owner()
+            obj.name, obj.data, obj.matrix_parent_inverse = name, data, np.eye(4)
+            return obj
+
+        self.module["bpy"].data.objects = Collection(make_object)
+        self.module["bpy"].context.scene.collection = types.SimpleNamespace(objects=types.SimpleNamespace(link=lambda obj: None))
+        self.module.update(Matrix=types.SimpleNamespace(Identity=lambda width: np.eye(width)),
+                           _to_matrix=lambda value: value.copy(), _billboard_offset=lambda entry: None,
+                           _display_size=lambda ctx: 1, _node_worlds=lambda ctx: [parent_matrix, parent_matrix @ child_matrix],
+                           _place_billboard_anchor=lambda ctx, record: None,
+                           _create_primitive_objects=lambda ctx, record, primitives: None)
+        self.module["_make_objects"](context)
+        first, second = context.nodes
+        self.assertIs(first.object.parent, context.root)
+        self.assertIs(second.object.parent, first.object)
+        np.testing.assert_array_equal(first.object.matrix_parent_inverse, parent_matrix.astype("<f4"))
+        np.testing.assert_array_equal(second.object.matrix_parent_inverse, child_matrix.astype("<f4"))
+        for record in context.nodes:
+            self.assertEqual((0, 0, 0), record.object.location)
+            self.assertEqual((1, 0, 0, 0), record.object.rotation_quaternion)
+            self.assertEqual((1, 1, 1), record.object.scale)
+            np.testing.assert_array_equal(record.child_inverse, np.eye(4))
+        self.assertIs(second.object.data, mesh)
+        self.assertEqual([(1, 0, 0, second.object)], context.primitive_objects)
+
+    def test_matrix_and_trs_actions_reset_complete_basis_without_changing_component_order(self):
+        first = np.eye(4)
+        first[3, :3] = (7, 8, 9)
+        last = first.copy()
+        last[0, 1] = .5
+        matrix = channel(self.package, "LocalMatrix", width=16, values=np.stack((first, last)))
+        source = manifest([clip(0, [matrix]), clip(1, [channel(self.package, "Scale")])])
+        context = self.context(source)
+        self.module["_make_animations"](context)
+        matrix_curves = {curve.array_index: curve for curve in self.actions[0].container.fcurves
+                         if curve.data_path == "matrix_parent_inverse"}
+        self.assertEqual(set(range(16)), set(matrix_curves))
+        self.assertEqual([7, 7], [point.co[1] for point in matrix_curves[12].keyframe_points])
+        self.assertEqual([0, .5], [point.co[1] for point in matrix_curves[1].keyframe_points])
+        first_rest = {(item["dataPath"], item["component"]): item["restValue"]
+                      for item in self.actions[0]["mt_animation_rest_components"]}
+        self.assertEqual(0, first_rest["location", 0])
+        self.assertEqual(1, first_rest["scale", 1])
+        self.assertEqual(1, first_rest["rotation_quaternion", 0])
+        second_rest = {(item["dataPath"], item["component"]): item["restValue"]
+                       for item in self.actions[1]["mt_animation_rest_components"]}
+        self.assertEqual(3, second_rest["location", 0])
+        self.assertEqual([float(value) for value in np.eye(4).ravel()],
+                         [second_rest["matrix_parent_inverse", index] for index in range(16)])
+        self.assertEqual(26, len(self.actions[0].container.fcurves))
+        self.assertEqual(26, len(self.actions[1].container.fcurves))
+
+    def test_basis_channel_composes_with_trs_and_is_restored_by_other_clips(self):
+        basis = np.eye(4)
+        basis[1, 0], basis[3, 2] = .25, -4
+        raw = channel(self.package, "PostTransform", width=16, times=(0,), values=basis, interpolation="Step")
+        source = manifest([clip(0, [raw, channel(self.package)]), clip(1, [channel(self.package)])])
+        context = self.context(source)
+        self.module["_make_animations"](context)
+        first = {curve.array_index: curve.keyframe_points[0].co[1]
+                 for curve in self.actions[0].container.fcurves if curve.data_path == "matrix_parent_inverse"}
+        self.assertEqual(list(basis.ravel()), [first[index] for index in range(16)])
+        self.assertEqual(3, next(item["restValue"] for item in self.actions[0]["mt_animation_rest_components"]
+                                 if item["dataPath"] == "scale" and item["component"] == 2))
+        second = {curve.array_index: curve.keyframe_points[0].co[1]
+                  for curve in self.actions[1].container.fcurves if curve.data_path == "matrix_parent_inverse"}
+        self.assertEqual(list(np.eye(4).ravel()), [second[index] for index in range(16)])
+
+    def test_matrix_clip_uses_identity_euler_rest_when_other_clip_owns_xyz_rotation(self):
+        matrix = channel(self.package, "LocalMatrix", width=16, values=np.stack((np.eye(4), np.eye(4))))
+        euler = channel(self.package, "EulerRotation", width=1, offset=1, values=(.5, .75))
+        context = self.context(manifest([clip(0, [matrix]), clip(1, [euler])]))
+        context.nodes[0].object.rotation_quaternion = types.SimpleNamespace(to_euler=lambda mode: (.2, .3, .4))
+        self.module["_make_animations"](context)
+        matrix_rotation = [curve for curve in self.actions[0].container.fcurves if curve.data_path == "rotation_euler"]
+        self.assertEqual([0, 0, 0], [curve.keyframe_points[0].co[1] for curve in matrix_rotation])
+        euler_rest = {item["component"]: item["restValue"] for item in self.actions[1]["mt_animation_rest_components"]
+                      if item["dataPath"] == "rotation_euler"}
+        self.assertEqual({0: .2, 2: .4}, euler_rest)
+
+    def test_per_segment_modes_ignore_cubic_handles_on_a_float32_linear_bridge(self):
+        bridge_end = float(np.nextafter(np.float32(1), np.float32(2)))
+        raw = channel(self.package, "EulerRotation", width=1, times=(0, 1, bridge_end, 2),
+                      values=(0, 0, 1, 1, 1, 1e30, 1e30, 2, 1, 1, 3, 0), interpolation="CubicSpline")
+        raw["segmentInterpolations"] = ["CubicSpline", "Linear", "Step"]
+        prepared = self.module["_animation_prepare"](manifest([clip(0, [raw], duration=2)]), self.package)
+        container = types.SimpleNamespace(fcurves=Collection(Curve))
+        curve = self.module["_animation_fcurve"](container, "rotation_euler", 0, prepared[0]["channels"][0], 0)
+        self.assertEqual(["BEZIER", "LINEAR", "CONSTANT"], [point.interpolation for point in curve.keyframe_points[:3]])
+        self.assertEqual(curve.keyframe_points[1].co, curve.keyframe_points[1].handle_right)
+        self.assertEqual(curve.keyframe_points[2].co, curve.keyframe_points[2].handle_left)
+        raw["segmentInterpolations"][1] = "CubicSpline"
+        with self.assertRaises(self.module["PackageError"]):
+            self.module["_animation_prepare"](manifest([clip(0, [raw], duration=2)]), self.package)
+
+    def test_matrix_perspective_collisions_and_malformed_segment_policies_refuse_atomically(self):
+        matrix = channel(self.package, "LocalMatrix", width=16, values=np.stack((np.eye(4), np.eye(4))))
+        translation = channel(self.package)
+        for channels in ([matrix, translation], [translation, matrix]):
+            with self.assertRaises(self.module["PackageError"]):
+                self.context(manifest([clip(0, channels)]))
+        for policies in ([], ["CubicSpline"], ["Unknown"]):
+            matrix["segmentInterpolations"] = policies
+            with self.subTest(policies=policies), self.assertRaises(self.module["PackageError"]):
+                self.context(manifest([clip(0, [matrix])]))
+        perspective = np.eye(4)
+        perspective[0, 3] = .2
+        matrix = channel(self.package, "LocalMatrix", width=16, times=(0,), values=perspective, interpolation="Step")
+        with self.assertRaises(self.module["PackageError"]):
+            self.context(manifest([clip(0, [matrix])]))
+
+    def test_matrix_only_targets_are_admitted_but_camera_ancestors_are_not(self):
+        local = np.eye(4)
+        local[0, 1], local[3, 0] = .25, 3
+        raw = channel(self.package, "LocalMatrix", width=16, values=np.stack((local, local)))
+        source = manifest([clip(0, [raw])])
+        source["nodes"][0].pop("trs")
+        source["nodes"][0]["localMatrix"] = local.ravel().tolist()
+        context = self.context(source)
+        self.module["_make_animations"](context)
+        self.assertEqual(16, sum(curve.data_path == "matrix_parent_inverse" for curve in self.actions[0].container.fcurves))
+        source["nodes"][0]["parent"] = 1
+        source["nodes"][1]["billboard"] = {}
+        with self.assertRaises(self.module["PackageError"]):
+            self.context(source)
+
+    def test_untargeted_matrix_owner_gets_its_authored_affine_rest_in_every_clip(self):
+        rest_matrix = np.eye(4)
+        rest_matrix[3, :3], rest_matrix[0, 1] = (1, 2, 3), .5
+        changed = rest_matrix.copy()
+        changed[3, 0] = 99
+        matrix = channel(self.package, "LocalMatrix", width=16, values=np.stack((rest_matrix, changed)))
+        source = manifest([clip(0, [matrix]), clip(1, [channel(self.package, node=1)])])
+        source["nodes"][0].pop("trs")
+        source["nodes"][0]["localMatrix"] = rest_matrix.ravel().tolist()
+        context = self.context(source)
+        context.nodes[0].object.location, context.nodes[0].object.scale = (0, 0, 0), (1, 1, 1)
+        self.module["_make_animations"](context)
+        rest_action = next(action for action in self.actions
+                           if action["mt_animation_index"] == 1 and action["mt_node_index"] == 0)
+        self.assertEqual([], rest_action["mt_animation_channels"])
+        values = {curve.array_index: curve.keyframe_points[0].co[1] for curve in rest_action.container.fcurves
+                  if curve.data_path == "matrix_parent_inverse"}
+        self.assertEqual(list(rest_matrix.ravel()), [values[index] for index in range(16)])
+        self.assertTrue(all(len(curve.keyframe_points) == 1 for curve in rest_action.container.fcurves))
+
+    def test_untargeted_morph_owner_gets_complete_rest_on_every_primitive(self):
+        morph = channel(self.package, "MorphWeights", width=1, offset=1, values=(-.5, .75))
+        source = manifest([clip(0, [morph]), clip(1, [channel(self.package, node=1)])])
+        source["nodes"][0].update(mesh=0, morphWeights=[.25, -.5])
+        source["meshes"] = [{"primitives": [{"morphs": [{}, {}]}, {"morphs": [{}, {}]}]}]
+        context = self.context(source)
+        for primitive_index in range(2):
+            obj = Owner()
+            obj.data = Mesh()
+            context.primitive_objects.append((0, 0, primitive_index, obj))
+        self.module["_make_animations"](context)
+        rest_actions = [action for action in self.actions
+                        if action["mt_animation_index"] == 1 and action["mt_node_index"] == 0]
+        self.assertEqual(2, len(rest_actions))
+        for action in rest_actions:
+            self.assertEqual([], action["mt_animation_channels"])
+            self.assertEqual([.25, -.5], [curve.keyframe_points[0].co[1] for curve in action.container.fcurves])
+            self.assertEqual(2, len(action["mt_animation_rest_components"]))
+
+    def test_global_owner_clip_rest_budget_refuses_before_opening_animation_streams(self):
+        source = manifest([clip(0, [channel(self.package)]), clip(1, [channel(self.package, node=1)])])
+        self.module["ANIMATION_MAXIMUM_BYTES"] = 26 * 2 * 2 * 80 - 1
+        with self.assertRaises(self.module["PackageError"]):
+            self.context(source)
+        self.assertEqual(0, self.package.opens)
+        self.assertEqual([], self.actions)
 
 
 if __name__ == "__main__":

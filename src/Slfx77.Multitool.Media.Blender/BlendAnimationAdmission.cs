@@ -21,12 +21,11 @@ internal static class BlendAnimationAdmission
     /// <returns>The unsupported behavior, or null for an implemented native clip.</returns>
     internal static string? Unsupported(ModelDocument document, SceneAnimation clip, BlendAnimationSkinAdmission skins)
     {
-        if (skins.Unsupported(clip) is { } skinReason) return skinReason;
+        if (skins.UnsupportedReason is { } skinReason) return skinReason;
         if (clip.Clock is not null || clip.TransformTracks.Any(static t => t.Clock is not null) ||
             clip.EulerRotationTracks.Any(static t => t.Clock is not null) || clip.MorphTracks.Any(static t => t.Clock is not null) ||
-            clip.MorphTargetTracks.Any(static t => t.Clock is not null)) return "Controller clocks require Blender retiming.";
-        if (clip.MatrixTracks.Count != 0 || clip.TransformBases.Count != 0)
-            return "Matrix channels and post-transform bases require native Blender conversion.";
+            clip.MorphTargetTracks.Any(static t => t.Clock is not null) ||
+            clip.MatrixTracks.Any(static t => t.Clock is not null)) return "Controller clocks require Blender retiming.";
         if (clip.PropertyTracks.Count != 0) return "Material and visibility channels require native Blender property bindings.";
         var driven = false;
         foreach (var curve in BlendAnimationCurves.Enumerate(clip))
@@ -38,7 +37,7 @@ internal static class BlendAnimationAdmission
                 return "This quaternion source policy requires destination-specific interpolation conversion.";
             if (document.Nodes[curve.Node].Billboard is not null || document.Nodes[curve.Node].Presentation is not null)
                 return "Camera-dependent node presentation requires separate Blender animation qualification.";
-            if (curve.Property != "MorphWeights" && document.Nodes[curve.Node].LocalTrs is null)
+            if (curve.Property is not ("MorphWeights" or "LocalMatrix") && document.Nodes[curve.Node].LocalTrs is null)
                 return "Animated native components require an authored local TRS basis.";
             if (curve.State == SceneAnimationChannelState.Keyed && curve.Interpolation is not
                 (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.Tbc))
@@ -50,13 +49,18 @@ internal static class BlendAnimationAdmission
     /// <summary>Validates all emitted clips within one aggregate numeric budget; typed unsupported clips refuse atomically.</summary>
     /// <param name="document">The structurally validated source.</param>
     /// <param name="token">Cancels before and during numeric conversion scans.</param>
+    /// <returns>Whether any complete native clip will be emitted, selecting animated rather than static bind preparation.</returns>
     /// <exception cref="NotSupportedException">A typed clip or emitted numeric payload cannot be represented.</exception>
-    internal static void Validate(ModelDocument document, CancellationToken token)
+    internal static bool Validate(ModelDocument document, CancellationToken token)
     {
         long bytes = 0, keys = 0, metadataBytes = 0, nativeBytes = 0;
         var hasNativeClips = false;
         var skins = BlendAnimationSkinAdmission.Create(document, token);
         var rotationModes = new Dictionary<int, string>();
+        var owners = new HashSet<(int Node, bool Morph)>();
+        long restBytes = 0;
+        var nativeClipCount = 0;
+        var parents = ParentIndices(document, token);
         for (var index = 0; index < document.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
@@ -72,9 +76,9 @@ internal static class BlendAnimationAdmission
             }
             var duration = Duration(clip);
             hasNativeClips = true;
+            nativeClipCount++;
             if (duration > MaximumDurationSeconds)
                 throw new NotSupportedException("The Blender animation exceeds the supported native frame domain.");
-            var owners = new HashSet<(int Node, bool Morph)>();
             foreach (var curve in BlendAnimationCurves.Enumerate(clip))
             {
                 token.ThrowIfCancellationRequested();
@@ -85,20 +89,22 @@ internal static class BlendAnimationAdmission
                         throw new NotSupportedException("A Blender action owner cannot mix native Euler and quaternion rotation modes across clips.");
                     rotationModes[curve.Node] = curve.Property;
                 }
-                var (times, values, interpolation) = BlendAnimationCurves.Lower(curve, token);
+                if (curve.Property != "MorphWeights") RequireNativeAncestry(document, curve.Node, parents, token);
+                var (times, values, interpolation, segments) = BlendAnimationCurves.Lower(curve, token);
                 var count = times.Count;
                 var cubic = interpolation == SceneInterpolation.CubicSpline;
                 keys += count;
                 bytes += count * (1L + curve.Width * (cubic ? 3L : 1L)) * sizeof(float);
+                bytes += (segments?.Count ?? 0) * (long)sizeof(int);
                 var morph = curve.Property == "MorphWeights";
                 var mesh = morph ? document.Meshes[document.Nodes[curve.Node].MeshIndex!.Value] : null;
                 var fanout = mesh?.Primitives.Count ?? 1;
                 nativeBytes += checked(count * (long)curve.Width * fanout * 80);
                 if (owners.Add((curve.Node, morph)))
-                    nativeBytes += (morph ? mesh!.Primitives[0].MorphTargets.Count * (long)fanout : 10) * 80;
-                if (keys > MaximumKeys || bytes + nativeBytes > MaximumBytes)
+                    restBytes += (morph ? mesh!.Primitives[0].MorphTargets.Count * (long)fanout : 26) * 80;
+                if (keys > MaximumKeys || bytes + nativeBytes + restBytes * nativeClipCount > MaximumBytes)
                     throw new NotSupportedException("The aggregate Blender animation payload exceeds its bounded key or byte budget.");
-                BlendAnimationNativeCurve.Validate(curve, times, values, interpolation, token);
+                BlendAnimationNativeCurve.Validate(curve, times, values, interpolation, segments, token);
                 if (curve.Property == "MorphWeights")
                 {
                     var node = document.Nodes[curve.Node];
@@ -129,16 +135,55 @@ internal static class BlendAnimationAdmission
                         throw new NotSupportedException("Per-instance morph defaults exceed Blender's shape-key hard domain [-10, 10].");
                 }
             }
+        return hasNativeClips;
     }
 
-    /// <summary>Retains authored duration and includes the latest emitted key without multiplying source timing metadata.</summary>
+    /// <summary>Retains authored duration and ordinary key endpoints; explicit playback bounds matrix source knots.</summary>
     /// <param name="clip">The complete supported clip.</param>
     /// <returns>The largest authored duration or keyed endpoint in seconds.</returns>
     internal static float Duration(SceneAnimation clip)
     {
         var result = clip.DurationSeconds ?? 0;
-        foreach (var curve in BlendAnimationCurves.Enumerate(clip))
-            if (curve.State == SceneAnimationChannelState.Keyed && curve.Times.Count > 0) result = Math.Max(result, curve.Times[^1]);
+        foreach (var track in clip.TransformTracks)
+            if (track.State == SceneAnimationChannelState.Keyed && track.Times.Count > 0) result = Math.Max(result, track.Times[^1]);
+        foreach (var track in clip.EulerRotationTracks)
+            foreach (var axis in new[] { track.X, track.Y, track.Z })
+                if (axis.State == SceneAnimationChannelState.Keyed && axis.Times.Count > 0) result = Math.Max(result, axis.Times[^1]);
+        foreach (var track in clip.MorphTracks)
+            if (track.Times.Count > 0) result = Math.Max(result, track.Times[^1]);
+        foreach (var track in clip.MorphTargetTracks)
+            if (track.Weight.State == SceneAnimationChannelState.Keyed && track.Weight.Times.Count > 0)
+                result = Math.Max(result, track.Weight.Times[^1]);
+        if (clip.DurationSeconds is null)
+            foreach (var track in clip.MatrixTracks)
+            {
+                result = Math.Max(result, track.CurveDurationSeconds);
+                if (track.Times.Count > 0) result = Math.Max(result, track.Times[^1]);
+            }
         return result;
+    }
+
+    /// <summary>Builds the validated scene's single-parent hierarchy once for native action admission.</summary>
+    private static int[] ParentIndices(ModelDocument document, CancellationToken token)
+    {
+        var result = new int[document.Nodes.Count];
+        Array.Fill(result, -1);
+        for (var index = 0; index < document.Nodes.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            foreach (var child in document.Nodes[index].Children) result[child] = index;
+        }
+        return result;
+    }
+
+    /// <summary>Refuses camera-dependent residual bases that replacing a native parent-inverse matrix would erase.</summary>
+    private static void RequireNativeAncestry(ModelDocument document, int node, int[] parents, CancellationToken token)
+    {
+        for (; node >= 0; node = parents[node])
+        {
+            token.ThrowIfCancellationRequested();
+            if (document.Nodes[node].Billboard is not null || document.Nodes[node].Presentation is not null)
+                throw new NotSupportedException("Native animated transforms cannot replace a camera-dependent ancestor's residual basis.");
+        }
     }
 }

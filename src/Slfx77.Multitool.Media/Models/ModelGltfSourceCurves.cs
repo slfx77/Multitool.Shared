@@ -30,8 +30,8 @@ internal static class ModelGltfSourceCurves
     {
         var feature = "animation/" + domain + "/" + trackIndex.ToString(CultureInfo.InvariantCulture) + "/interpolation";
         string? failure = null;
-        try { Traverse(times, values, width, interpolation, parameters, endpoints, null, token); }
-        catch (NotSupportedException exception) { failure = exception.Message; }
+        try { SceneSourceCurveConversion.Validate(times, values, width, interpolation, parameters, endpoints, token); }
+        catch (NotSupportedException exception) { failure = WriterReason(exception.Message); }
         catch (InvalidDataException exception) { failure = exception.Message; }
         catch (ArithmeticException exception) { failure = exception.Message; }
         if (failure is not null)
@@ -61,70 +61,18 @@ internal static class ModelGltfSourceCurves
         IReadOnlyList<float> values, int width, SceneInterpolation interpolation,
         IReadOnlyList<SceneTbcParameters>? parameters, SceneTbcEndpointTangents? endpoints, CancellationToken token)
     {
-        token.ThrowIfCancellationRequested();
-        var count = OutputCount(times.Count, width);
-        var output = new float[count];
-        Traverse(times, values, width, interpolation, parameters, endpoints, output, token);
-        return (times.Count == 1 ? SceneInterpolation.Step : SceneInterpolation.CubicSpline, output);
-    }
-
-    /// <summary>Checks array arithmetic before allocation and never truncates an oversized curve.</summary>
-    private static int OutputCount(int keys, int width)
-    {
-        var count = (long)keys * width * (keys == 1 ? 1 : 3);
-        if (count > Array.MaxLength) throw new NotSupportedException("The derived GLB curve exceeds the supported float-array extent.");
-        return checked((int)count);
-    }
-
-    /// <summary>Shares the admission scan and actual conversion with constant auxiliary space for each source component.</summary>
-    private static void Traverse(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
-        SceneInterpolation interpolation, IReadOnlyList<SceneTbcParameters>? parameters, SceneTbcEndpointTangents? endpoints,
-        float[]? output, CancellationToken token)
-    {
-        token.ThrowIfCancellationRequested();
-        _ = OutputCount(times.Count, width);
-        var hermite = interpolation == SceneInterpolation.Hermite;
-        if (times.Count == 1)
+        try { return SceneSourceCurveConversion.Lower(times, values, width, interpolation, parameters, endpoints, token); }
+        catch (NotSupportedException exception) when (WriterReason(exception.Message) != exception.Message)
         {
-            for (var component = 0; component < width; component++)
-            {
-                if ((component & 1023) == 0) token.ThrowIfCancellationRequested();
-                if (output is not null) output[component] = values[(hermite ? width : 0) + component];
-            }
-            return;
-        }
-        for (var key = 0; key < times.Count; key++)
-        {
-            token.ThrowIfCancellationRequested();
-            for (var component = 0; component < width; component++)
-            {
-                if ((component & 1023) == 0) token.ThrowIfCancellationRequested();
-                (float Incoming, float Outgoing) pair = hermite ? default : SceneTbcTangents.GetComponent(times, values, width, parameters!,
-                    endpoints, key, component, token);
-                var source = (key * (hermite ? 3 : 1) + (hermite ? 1 : 0)) * width + component;
-                var input = key == 0 ? 0 : Derivative(hermite ? values[source - width] : pair.Incoming,
-                    (double)times[key] - times[key - 1]);
-                var exit = key == times.Count - 1 ? 0 : Derivative(hermite ? values[source + width] : pair.Outgoing,
-                    (double)times[key + 1] - times[key]);
-                if (output is null) continue;
-                var destination = (key * 3 + 1) * width + component;
-                output[destination - width] = input;
-                output[destination] = values[source];
-                output[destination + width] = exit;
-            }
+            throw new NotSupportedException(WriterReason(exception.Message), exception);
         }
     }
 
-    /// <summary>Converts one normalized tangent while refusing overflow and nonzero underflow instead of silently flattening a curve.</summary>
-    private static float Derivative(float tangent, double interval)
-    {
-        var result = (float)(tangent / interval);
-#pragma warning disable S1244 // Exact zero distinguishes an underflowed nonzero source tangent; a tolerance would reject representable curves.
-        if (!float.IsFinite(result) || tangent != 0 && result == 0)
-            throw new NotSupportedException("A normalized source tangent cannot be represented in float32 per-second units.");
-#pragma warning restore S1244
-        return result;
-    }
+    /// <summary>Preserves the established writer diagnostic while the shared conversion remains target-neutral.</summary>
+    /// <param name="reason">The neutral conversion failure.</param>
+    /// <returns>The existing GLB-specific extent wording or the unchanged shared reason.</returns>
+    private static string WriterReason(string reason) => reason == "The derived curve exceeds the supported float-array extent."
+        ? "The derived GLB curve exceeds the supported float-array extent." : reason;
 
     /// <summary>Reserves exact named parameter/vector metadata conservatively before allocating JSON nodes.</summary>
     internal static long Reservation(IReadOnlyList<SceneTbcParameters>? parameters, SceneTbcEndpointTangents? endpoints) =>

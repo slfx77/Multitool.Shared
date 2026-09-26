@@ -59,7 +59,7 @@ public sealed class ModelEulerExportTests
         var source = Document([new("winding", [], eulerRotationTracks: [track])]);
         var graph = await Export(source);
         var sampler = RotationSampler(graph, 0, 0);
-        Assert.True(Times(graph, sampler).Count > 2);
+        Assert.True(Times(graph, sampler).Length > 2);
         for (var index = 0; index <= 1024; index++)
         {
             var time = index / 512f;
@@ -355,7 +355,7 @@ public sealed class ModelEulerExportTests
     }
 
     /// <summary>Reads key times directly from the reloaded GLB binary accessor.</summary>
-    private static IReadOnlyList<float> Times(ModelRoot graph, JsonNode sampler) =>
+    private static float[] Times(ModelRoot graph, JsonNode sampler) =>
         graph.LogicalAccessors[sampler["input"]!.GetValue<int>()].AsScalarArray().ToArray();
 
     /// <summary>Checks the sampled orientation against a double-precision reference using sign-independent angular distance.</summary>
@@ -375,9 +375,9 @@ public sealed class ModelEulerExportTests
         var mode = sampler["interpolation"]?.GetValue<string>() ?? "LINEAR";
         Assert.True(mode is "STEP" or "LINEAR", "Euler conversion must use its certified STEP or LINEAR quaternion path.");
         var left = 0;
-        while (left + 1 < times.Count && time >= times[left + 1]) left++;
+        while (left + 1 < times.Length && time >= times[left + 1]) left++;
         var a = Normalize([values[left].X, values[left].Y, values[left].Z, values[left].W]);
-        if (time <= times[0] || left == times.Count - 1 || mode == "STEP") return a;
+        if (time <= times[0] || left == times.Length - 1 || mode == "STEP") return a;
         var b = Normalize([values[left + 1].X, values[left + 1].Y, values[left + 1].Z, values[left + 1].W]);
         var dot = Enumerable.Range(0, 4).Sum(index => a[index] * b[index]);
         if (dot < 0) { b = b.Select(value => -value).ToArray(); dot = -dot; }
@@ -414,13 +414,16 @@ public sealed class ModelEulerExportTests
     /// <summary>Checks the complete output interval against the independent Core evaluator, preserving exact source clip and node indices.</summary>
     private static void ComparePose(ModelDocument source, ModelRoot graph, JsonNode sampler, int clip, int node, float duration)
     {
-        var evaluator = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
-        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        var token = TestContext.Current.CancellationToken;
+        var coordinates = ModelGltfCoordinates.Plan(source, new ModelConvertOptions(), token);
+        var prepared = ModelGltfCoordinates.Apply(source, coordinates, token);
+        var evaluator = new SceneSampleEvaluator(prepared, cancellationToken: token);
+        var sample = evaluator.CreateWorkspace(0, token);
         for (var index = 0; index <= 256; index++)
         {
             var time = duration * index / 256;
-            evaluator.EvaluateClip(pose, clip, time, TestContext.Current.CancellationToken);
-            Assert.True(Matrix4x4.Decompose(pose.LocalMatrices.Span[node], out _, out var rotation, out _));
+            evaluator.EvaluateClip(sample, clip, time, token);
+            Assert.True(Matrix4x4.Decompose(sample.Pose.LocalMatrices.Span[node], out _, out var rotation, out _));
             AssertRotation(graph, sampler, time, Normalize([rotation.X, rotation.Y, rotation.Z, rotation.W]));
         }
     }

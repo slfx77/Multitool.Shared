@@ -50,7 +50,7 @@ internal sealed class ModelGltfEulerPreparation
             sourceError += Bound.Exact(ScalarRounding(axes[axis], lowered, prior, token));
         }
         var packed = ModelGltfNumericPacking.Build(sources, 3, null, true, token, out _, out _, out var packingError,
-            allowedError: .00004, maximumKeys: 3 * ModelGltfPropertyCurves.MaximumKeys)!;
+            allowedError: .00004, maximumKeys: 3 * ModelGltfPropertyCurves.MaximumKeys, allowSignedTimes: true)!;
         // Euler composition is 1-Lipschitz in the sum of axis-angle errors, independent of winding.
         sourceError += Bound.Exact(3) * Bound.Exact(packingError);
         // For each MathF sine/cosine, reserve absolute 2^-20 (at least eight unit-scale Float32 ulps).

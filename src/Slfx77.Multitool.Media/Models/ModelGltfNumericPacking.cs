@@ -5,7 +5,8 @@ using Interval = Slfx77.Multitool.Media.Models.ModelGltfQuaternionInterval;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Packs independent numeric components using union knots and continuously certified polynomial subdivision.</summary>
-/// <remarks>Inputs already have their clocks lowered. Varying STEP and continuous components cannot share
+/// <remarks>Inputs normally have their clocks lowered; source-curve conversion may explicitly retain signed time.
+/// Varying STEP and continuous components cannot share
 /// one lossless interpolation policy. Cubic packing retains both one-sided derivatives at every union knot;
 /// interval Bezier-control differences bound the additional absolute error without sampling a time grid.</remarks>
 internal static class ModelGltfNumericPacking
@@ -27,6 +28,7 @@ internal static class ModelGltfNumericPacking
     /// <param name="allowedError">Finite nonnegative absolute packing allowance.</param>
     /// <param name="maximumWorkingBytes">Positive caller limit on numeric working storage.</param>
     /// <param name="maximumKeys">Positive caller limit, no larger than the shared derived-key bound.</param>
+    /// <param name="allowSignedTimes">Whether these are source-time curves whose common clock will be lowered after packing.</param>
     /// <returns>The read-only numeric output when emitting, otherwise null.</returns>
     /// <exception cref="InvalidDataException">An input shape, component mapping or standard numeric domain is invalid.</exception>
     /// <exception cref="NotSupportedException">Interpolation, extent, budget or precision cannot be preserved.</exception>
@@ -34,7 +36,7 @@ internal static class ModelGltfNumericPacking
         int outputWidth, IReadOnlyList<float>? defaults, bool emit, CancellationToken token,
         out int keyCount, out long workingBytes, out double maximumError,
         double allowedError = DefaultAllowedError, long maximumWorkingBytes = DefaultMaximumWorkingBytes,
-        int maximumKeys = ModelGltfSplineBudget.MaximumKeys)
+        int maximumKeys = ModelGltfSplineBudget.MaximumKeys, bool allowSignedTimes = false)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(components);
@@ -46,7 +48,7 @@ internal static class ModelGltfNumericPacking
             throw new InvalidDataException("Numeric packing requires a positive complete width and distinct component mappings.");
         if (8L * outputWidth > maximumWorkingBytes)
             throw new NotSupportedException("Packed numeric components exceed the numeric working budget.");
-        var sources = Validate(components, outputWidth, maximumWorkingBytes, maximumKeys, token, out var sourceBytes);
+        var sources = Validate(components, outputWidth, maximumWorkingBytes, maximumKeys, allowSignedTimes, token, out var sourceBytes);
         var interpolation = Policy(components, token);
         var cubic = interpolation == SceneInterpolation.CubicSpline;
         var bytesPerKey = checked(8L * outputWidth * (cubic ? 3 : 1) + 80);
@@ -126,11 +128,12 @@ internal static class ModelGltfNumericPacking
     /// <param name="width">The complete positive output width.</param>
     /// <param name="maximumBytes">Caller working bound including all distinct borrowed inputs.</param>
     /// <param name="maximumKeys">Caller bound on one source and the eventual union.</param>
+    /// <param name="allowSignedTimes">Whether source-time packing precedes common clock conversion.</param>
     /// <param name="token">Cancels validation of every component, source key and numeric payload.</param>
     /// <param name="bytes">Conservative source bytes, counting each borrowed curve identity once.</param>
     /// <returns>Distinct curve identities whose knots enter the union.</returns>
     private static HashSet<ModelGltfNumericCurve> Validate(IReadOnlyList<ModelGltfNumericComponent> components,
-        int width, long maximumBytes, int maximumKeys, CancellationToken token, out long bytes)
+        int width, long maximumBytes, int maximumKeys, bool allowSignedTimes, CancellationToken token, out long bytes)
     {
         var sources = new HashSet<ModelGltfNumericCurve>();
         var outputs = new HashSet<int>();
@@ -158,8 +161,8 @@ internal static class ModelGltfNumericPacking
             {
                 token.ThrowIfCancellationRequested();
                 var time = curve.Times[key];
-                if (!float.IsFinite(time) || time < 0 || key > 0 && time <= curve.Times[key - 1])
-                    throw new InvalidDataException("Numeric packing requires finite increasing nonnegative keys after clock lowering.");
+                if (!float.IsFinite(time) || !allowSignedTimes && time < 0 || key > 0 && time <= curve.Times[key - 1])
+                    throw new InvalidDataException("Numeric packing requires finite increasing keys; negative source times require explicit preclock packing.");
             }
             for (var index = 0; index < curve.Values.Count; index++)
             {

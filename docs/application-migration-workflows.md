@@ -25,18 +25,19 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source:** runtime **7b246d3** adds typed property pose outputs
-and PC Float32 Gamebryo Squad sampling to the earlier Euler/morph runtime.
-Core, Media, Blender, portable native and Windows gallery Release builds pass;
-**390 Core / 523 Media / 176 Blender / 69 native** selected cases pass, no skips.
-The gallery was compiled, not launched. Native property updates, new-track writers,
-Xbox 360 Squad and application/corpus fidelity remain unfinished; unsupported
-paths refuse explicitly. See [curve tracks](scene-curve-tracks.md) and
-[Squad](scene-gamebryo-squad.md). AWE remains on **b288b59**. Bethesda's pin/worktree
-remain preserved while its session is stopped; Foundation is the sole active
-project session.
+**Current Shared source:** **b680901** adds independent scalar morph GLB lowering
+and bounded packing on top of the numeric/property/Squad runtime. Shared Media
+Release and **471 Models cases** pass. See [target export](scene-morph-target-export.md)
+for supported curves and outstanding writer/native features.
 
-**Current AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
+**Current AWE adoption:** **65c071d**, current main **b7f7322**, exact pin **b680901**.
+Portable and Windows GUI Release builds pass; **1,567 selected cases pass**, 132
+explicit corpus cases excluded. Windows GUI compilation has zero warnings/errors;
+no launch occurred. AWE `docs/shared-animation-adoption.md` records checks at the
+actual committed consumer. Bethesda's pin/worktree remain preserved while its
+session is stopped; Foundation remains the sole active project session.
+
+**Preceding AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
 Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.
 Masks share a bounded 16 MiB budget; transparent holes, occlusion, source coordinates
 and original occurrence identities are preserved. Portable Release passes with 24

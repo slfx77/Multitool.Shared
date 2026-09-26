@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared runtime **7b246d3**: typed property pose/layer outputs and PC Float32 Gamebryo Squad sampling; five Release builds and **390 Core / 523 Media / 176 Blender / 69 native** selected cases pass. Renderer property updates, new-track export and Xbox 360 Squad remain open. Main AWE **2c9ec3d**, runtime **fa19b8b**, pin **b288b59**, unchanged. BMT worktree/pin preserved. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared **b680901** adds independent scalar morph GLB export; Release Media and **471 Models cases** pass. AWE **65c071d** adopts **b680901**, current main **b7f7322**; portable/Windows GUI builds and **1,567 cases** pass, 132 explicit corpus cases excluded. Native property and remaining writer integration remain open. BMT worktree/pin preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,31 +22,30 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 26, 2026
 
-- **Current checkpoint / files released:** Shared runtime **7b246d3** (implementation
-  **c1995ac**, explicit vector compile repair **7b246d3**) publishes typed material,
-  ordered texture-layer and visibility values through the existing atomic pose
-  banks and normal mixer. Original defaults, unknown ambient, independent clocks,
-  layer occurrences and per-property residual weights remain intact. Core
-  presentation combines animated and ancestor visibility. PC Float32 Squad
-  preserves all three counter-warp/FastNormalize stages from RE-24; the Xbox 360
-  estimate policy remains retained but refuses sampling/preparation.
-- **Executed checks:** five Release builds pass: Core, Media, Blender, portable
-  native tests and Windows ControlGallery, including actual Direct3D12 call sites.
-  **390 Core / 523 Media / 176 Blender / 69 native** selected cases pass with zero
-  failures/skips. Build warning counts are 44/79/1/2/7; Blender/native/gallery
-  retain NU1900 vulnerability-data warnings, and the gallery has five existing
-  diagnostics. Gallery compilation is not launch or GPU interaction evidence.
-  Exact receipts and limits: `docs/scene-curve-tracks.md` and
-  `docs/scene-gamebryo-squad.md`. All handles are terminal.
-- **Remaining / next:** writer lowering for new numeric tracks, native property
-  updates, Squad export certification, Xbox 360 sampling, application adoption and
-  source/corpus fidelity. Unsupported native/export paths refuse mixed clips too.
-  Shared changes are canonical; main AWE **2c9ec3d**, runtime **fa19b8b**, pin
-  **b288b59** remain unchanged. Its earlier 1,450 selected cases and Windows GUI
-  zero-warning Release receipt apply to that source. Bethesda's branch, worktree,
-  pin and pending handoff/license work remain preserved while its session is
-  stopped. No desktop input, public push, publication, backup generation or
-  worktree creation occurred.
+- **Current checkpoint / files released:** Shared **b680901** (initial export
+  **3598586**) lowers independent scalar morph targets into one complete GLB
+  weights sampler per exact node. Unequal knots, per-track clocks, constants,
+  STEP/linear/cubic/Hermite/TBC curves and node/mesh/zero rest defaults are retained.
+  Source-indexed metadata preserves original target identities and declarations.
+  Union-knot interpolation has an interval Bezier error certificate; scalar clock
+  expansion is capped before allocation, with aggregate packed-payload accounting.
+- **Executed checks:** `MorphTargetExportBuild02` passes (101 warnings, zero errors)
+  and `MorphTargetExportTests02` passes **471 Models cases**, zero failures/skips.
+  Main AWE adoption **65c071d**, current **b7f7322**, pins **b680901**. Portable
+  Release passes (46 warnings); **1,567 selected consumer cases pass**, 132 explicit
+  corpus cases excluded. Windows GUI Release passes with zero warnings/errors.
+  Receipts: `MorphTargetAweBuild01`, `MorphTargetAweTests01`, `MorphTargetAweGui01`.
+  No changed morph/clock-file diagnostics. All handles are terminal.
+- **Remaining / next:** numeric B-spline and remaining typed writer lowering,
+  native property updates, Squad export certification, Xbox 360 sampling and
+  actual reader/GUI/corpus fidelity. Mixed varying STEP/continuous target curves
+  and unsupported writer/native paths refuse explicitly. Earlier property/Squad
+  runtime **7b246d3** remains integrated; its prior 1,158 selected checks retain
+  their source scope. See `docs/scene-morph-target-export.md` and WORKING-STATE.
+- **Ownership:** Shared source edits remain in canonical Shared; AWE adoption only
+  advances its exact committed submodule. Bethesda's branch, worktree, pin and
+  pending handoff/license changes remain preserved while its session is stopped.
+  No desktop input, public push, publication, backup or new worktree occurred.
 
 Older Foundation notices below are historical; the current checkpoint above
 supersedes their pending checks, pin holds and former ownership assignments.

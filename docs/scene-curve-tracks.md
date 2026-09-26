@@ -39,15 +39,17 @@ It does not complete SA3–SA5 or native animation adoption.
 - Core presentation combines sampled node visibility with ancestor visibility.
   Normal mixing averages binary values against visible rest, with an inclusive 0.5
   threshold. This is Shared's normal mixer policy, not engine sequence arbitration.
-- GLB and Blender still refuse the new collections until writer lowering is complete.
-  Native rendering explicitly refuses property tracks, including mixed clips, until
+- The planned GLB writer now lowers supported individual scalar morph tracks;
+  see [independent target export](scene-morph-target-export.md) for supported curves,
+  bounded packing and remaining refusals. Euler/property and Blender lowering
+  remain unfinished. Native rendering refuses property tracks, including mixed clips, until
   material/UV/visibility updates consume these outputs. CPU pose support does not
   imply renderer adoption or source-material lowering support.
 
 ## Next implementation
 
-Lower new numeric tracks for export, then consume typed property poses in native
-rendering. Preserve unknown ambient values, independent axis/target keys, source
+Complete numeric B-spline, Euler/property and remaining writer lowering, then
+consume typed property poses in native rendering. Preserve unknown ambient values, independent axis/target keys, source
 clocks and controller declarations. Euler XYZ means positive-radian rotations
 composed as `qZ * qY * qX`.
 
@@ -55,7 +57,8 @@ Writers need explicit lowering and fidelity evidence, including the maintained
 SharpGLTF cubic animation-pointer path for representable property curves.
 [Gamebryo Squad](scene-gamebryo-squad.md) now has PC Float32 source sampling;
 its export certificate and Xbox 360 sampler remain outstanding. No application
-pin has advanced for this slice; AWE remains on `b288b59` and Bethesda is unchanged.
+pin advanced during the initial contract/runtime checks. AWE now adopts `b680901`
+as recorded in [target export](scene-morph-target-export.md); Bethesda is unchanged.
 
 ## Validation
 
@@ -106,3 +109,8 @@ It emitted two NU1900 occurrences and five existing gallery diagnostics; it was
 not launched. NU1900 reports unavailable cached NuGet vulnerability data. These
 receipts do not establish clean restore, GPU interaction, private-corpus fidelity,
 application adoption, publishing or complete SA3–SA6 acceptance.
+
+GLB scalar-target checkpoint **b680901** and AWE adoption **65c071d** are recorded
+in [independent morph export](scene-morph-target-export.md). This supersedes the
+initial scalar-writer refusal; the historical runtime receipts above remain tied
+to their original source and test filters.

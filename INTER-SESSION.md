@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Native property runtime **633e89f**, admission repair **bdefa60**: 92 Core and 403 native cases pass, then 95 affected cases after repair. AWE adoption **6e0f9e6**, main **315980a**, pins **bdefa60**; portable/Windows GUI builds and **1,567 cases** pass, 132 explicit corpus cases excluded. Remaining writer/material fidelity stays open; BMT worktree/pin preserved. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Material color/alpha GLB runtime **e30f175**, verified **ba8c92f**: Release Media and **572 Models/SharpGLTF cases** pass. AWE adoption **2e691c9**, main **0eb71c4**, pins **ba8c92f**; portable/Windows GUI builds and **1,567 cases** pass, 132 explicit corpus cases excluded. Native **633e89f / bdefa60** remains included. Other writer/source fidelity stays open; BMT worktree/pin preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,34 +22,33 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 26, 2026
 
-- **Current checkpoint / files released:** Shared **633e89f**, admission repair
-  **bdefa60**, connects sampled base color/alpha, lit emission and PBR specular
-  to the existing native draw constants. Geometry uploads use the current pose's
-  original layer transforms for seven maps; inherited visibility now controls
-  drawing, selection and inspection without requiring a camera for ordinary scenes.
-  Source programs and unsupported static/animated lighting remain explicitly gated.
-  Files: Core `ScenePresentationWorkspace`; native renderer, geometry, admission,
-  texture-coordinate helpers, new material draw/source helpers and focused tests.
-- **Executed checks:** at **633e89f**, Core Release and **92 selected cases** pass;
-  portable native Release and all **403 native cases** pass. At **bdefa60**, native
-  Release and **95 affected cases**, including both new static-lighting regressions,
-  pass. AWE adoption **6e0f9e6**, main **315980a**, pins **bdefa60**. Portable Release
-  passes (24 warnings); **1,567 selected cases pass**, 132 explicit corpus cases
-  excluded. Windows GUI Release passes (22 dependency warnings, zero errors),
-  compiling the production renderer and upload paths. No changed-file warnings.
-  Receipts: `NativeProperties*` in `TestOutput/archive-waveform-20260914`;
-  consumer finals are `NativePropertiesAweBuild02`, `NativePropertiesAweTests02`,
-  `NativePropertiesAweGui01`. All handles are terminal; existing restore assets used.
-- **Remaining / next:** GPU pixel and actual reader/GUI/corpus fidelity, broader
-  source-material lighting/layer/raster programs, Euler/property and remaining typed
-  writer integration, Squad export certification and Xbox 360 sampling. Ambient
-  animation and unsupported profiles still refuse. Numeric spline/scalar GLB export
-  remains integrated from **02be711 / 0d3a9a5**. See `docs/native-animated-properties.md`
-  and WORKING-STATE; earlier receipts retain their original source scope.
-- **Ownership:** canonical Shared remains the implementation location. AWE's main
-  checkout adopts exact committed gitlinks. Bethesda's branch, worktree, pin and
-  pending handoff/license changes stay preserved while its session is stopped.
-  No GUI launch/input, GPU capture, public push, publication, backup or new worktree.
+- **Current checkpoint / files released:** Shared runtime **e30f175**, verified
+  checkpoint **ba8c92f**, exports ordinary animated color/alpha through required
+  GLB material pointers. Independent clocks, numeric interpolation, untouched rest
+  components and original clip/material identities survive lowering. Morph and
+  property export share numeric packing; the maintained SharpGLTF patch provides
+  numeric cubic pointers and explicit required-extension policy. Files: Media
+  numeric/property helpers, clock/writer integration, dependency patch and tests.
+- **Executed checks:** `MaterialPointersBuild03` passes Release Media (102 warnings,
+  zero errors); `MaterialPointersTests02` passes all **572 Models/SharpGLTF cases**,
+  zero failures/skips. AWE adoption **2e691c9**, main **0eb71c4**, pins **ba8c92f**.
+  `MaterialPointersAweBuild01` passes portable Release (47 warnings),
+  `MaterialPointersAweTests01` passes **1,567 cases**, 132 explicit corpus cases
+  excluded; `MaterialPointersAweGui01` passes Windows GUI Release (zero warnings
+  and errors). Receipts are in `TestOutput/archive-waveform-20260914`. All handles
+  are terminal; no changed-file warnings remain. Existing restore assets used.
+  Vendor source/patch checks pass and the portable output's manifest matches its pin.
+- **Remaining / next:** verified dynamic conversion for source-backed/baked
+  materials and other property targets, Euler/Squad/Blender writers, native source
+  programs and actual reader/GUI/GPU/corpus fidelity. The current material subset
+  explicitly refuses unsupported target kinds, precision and range violations.
+  Native **633e89f / bdefa60** and scalar/spline export remain included, with their
+  prior receipts preserved. See `docs/scene-material-property-export.md` and
+  WORKING-STATE; all six milestones and TB1–TB6 remain active.
+- **Ownership:** canonical Shared owns implementation; AWE's main checkout adopts
+  exact committed gitlinks. Bethesda's branch, worktree, pin and pending handoff/
+  license edits stay preserved while its session is stopped. No GUI launch/input,
+  GPU capture, public push/publication, backup or new checkout was performed.
 
 Older Foundation notices below are historical; the current checkpoint above
 supersedes their pending checks, pin holds and former ownership assignments.

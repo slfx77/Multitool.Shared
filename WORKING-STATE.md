@@ -27,34 +27,32 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Current Shared runtime — 633e89f, admission repair bdefa60:** native scene drawing
-now consumes sampled material factors and exact layer UV transforms from the same
-published pose as geometry/normals. Inherited visibility controls drawing, selection
-and inspection without requiring a camera for ordinary geometry. Source material
-admission rejects unsupported raster programs, ambiguous layers and lighting paths.
-[Implementation and limits](docs/native-animated-properties.md).
-Files: native `SceneRenderer`, `SceneGeometryBuffers`, material/animation admission,
-texture-coordinate helpers, new `SceneMaterialDrawState` / `SceneAnimatedMaterialSource`,
-and Core `ScenePresentationWorkspace` with focused native/Core tests.
+**Current Shared runtime — e30f175, verified checkpoint ba8c92f:** the model writer
+exports independently timed ordinary material color/alpha as required GLB pointer
+channels. Numeric component packing is shared with scalar morph export; source
+clocks, interpolation, rest components and original clip/material identities survive
+lowering. Edited files: Media property/numeric helpers, clock/writer integration,
+maintained SharpGLTF cubic pointer patch and regression tests. All files are released.
+See [material export scope](docs/scene-material-property-export.md).
 
-**Verified:** at **633e89f**, Core Release and **92 selected Core cases** pass;
-portable native Release and all **403 native cases** pass. At **bdefa60**, the native
-rebuild and **95 affected cases**, including two additional admission regressions,
-pass. Current AWE adoption **6e0f9e6 / bdefa60** passes portable Release (24 warnings),
-**1,567 selected cases** (132 explicit corpus cases excluded), and Windows GUI
-Release (22 dependency warnings, zero errors). Receipts: `NativePropertiesAweBuild02`,
-`NativePropertiesAweTests02`, `NativePropertiesAweGui01`. The preceding adoption's
-passing receipts remain historical. All handles are terminal.
-No GUI input or GPU pixel capture occurred. Peer handoff/license changes remain
-preserved; all canonical source edits are in Shared, not consumer submodule copies.
+**Verified:** Release Media and **572 Models/SharpGLTF cases** pass at **ba8c92f**
+(`MaterialPointersBuild03`, `MaterialPointersTests02`), zero errors/failures/skips.
+AWE adoption **2e691c9**, main **0eb71c4**, pins **ba8c92f**. Portable Release passes
+(47 warnings), **1,567 selected cases pass** (132 explicit corpus cases excluded),
+and Windows GUI Release passes (zero warnings/errors). Consumer receipts:
+`MaterialPointersAweBuild01`, `MaterialPointersAweTests01`, `MaterialPointersAweGui01`.
+No changed-file warnings remain; build totals reflect their incremental scopes.
+All handles are terminal. Existing restore assets and default 4 GiB admission were
+used. No GUI input, GPU capture, publication, backup or new checkout occurred.
 
-**Next implementation:** finish remaining typed animation writers and native
-source-material behavior with visual fidelity checks. Euler/property/Squad GLB,
-new-track Blender output, Xbox 360 Squad, broader source programs and actual
-reader/GUI/corpus fidelity remain open. Earlier numeric B-spline export **02be711 /
-0d3a9a5** and its passing consumer receipts remain recorded in
-[scalar target export](docs/scene-morph-target-export.md). Bethesda's worktree/pin
-and the other application pins are unchanged. All six milestones remain active.
+**Next implementation:** extend typed property export to verified source-material
+conversions and additional targets; complete Euler/Squad and Blender lowering,
+remaining native source programs and actual reader/GUI/corpus fidelity. The current
+ordinary color/alpha subset refuses unsupported programs, property kinds and range
+or precision failures. Native **633e89f / bdefa60** and earlier spline/scalar export
+remain included. Their exact prior receipts are retained in the linked feature
+records. Bethesda's branch, worktree, pending handoff/license edits and pin remain
+preserved while Foundation is the sole active session. All six milestones remain active.
 
 **Prior takeover / SA1 and raster checkpoint:** the owner confirmed that Bethesda is
 stopped due to its usage limit and Foundation is the sole active project session.

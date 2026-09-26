@@ -47,15 +47,16 @@ It does not complete SA3–SA5 or native animation adoption.
   Spline conversion and clocks share a continuous `5e-7` absolute weight allowance;
   packing retains its separate `5e-7` allowance and existing admission limits.
   See [independent target export](scene-morph-target-export.md) for supported curves,
-  bounded packing and remaining refusals. Euler/property and Blender lowering
-  remain unfinished. [Native property rendering](native-animated-properties.md) now
+  bounded packing and remaining refusals. Ordinary animated color/alpha now use
+  required GLB pointer channels; see [material export](scene-material-property-export.md).
+  Euler, remaining property targets and Blender lowering remain unfinished. [Native property rendering](native-animated-properties.md) now
   consumes admitted color, alpha, emission, specular, layer UV and visibility poses.
   Ambient, unsupported lighting profiles and unresolved source programs still refuse;
   numeric pose support does not establish complete material or game fidelity.
 
 ## Next implementation
 
-Complete Euler/property and remaining writer lowering, then
+Complete Euler, remaining property and other writer lowering, then
 finish remaining native source-material behavior and visual fidelity. Preserve unknown
 ambient values, independent axis/target keys, source clocks and controller declarations. Euler XYZ means positive-radian rotations
 composed as `qZ * qY * qX`.
@@ -64,9 +65,9 @@ Writers need explicit lowering and fidelity evidence, including the maintained
 SharpGLTF cubic animation-pointer path for representable property curves.
 [Gamebryo Squad](scene-gamebryo-squad.md) now has PC Float32 source sampling;
 its export certificate and Xbox 360 sampler remain outstanding. No application
-pin advanced during the initial contract/runtime checks. AWE now adopts `bdefa60`
-at **6e0f9e6**, including the earlier target-export implementation and the admitted
-[native property subset](native-animated-properties.md). Bethesda is unchanged.
+pin advanced during the initial contract/runtime checks. AWE now adopts `ba8c92f`
+at **2e691c9**, including ordinary material-pointer export, earlier scalar export
+and the admitted [native property subset](native-animated-properties.md). Bethesda is unchanged.
 
 ## Validation
 
@@ -132,3 +133,10 @@ grids, clocks, metadata and precision refusals. The receipts use the same direct
 above. AWE adoption has its separate consumer checks in the target-export record;
 Blender lowering remains incomplete; the admitted native property subset and its
 separate validation are recorded in [native properties](native-animated-properties.md).
+
+Material-pointer runtime **e30f175**, verified at **ba8c92f**, passes Release Media
+and **572 Models/SharpGLTF cases** (`MaterialPointersBuild03`, `MaterialPointersTests02`).
+AWE **2e691c9 / ba8c92f** passes portable and Windows GUI Release plus 1,567 selected
+cases; 132 explicit corpus cases remain excluded. These are ordinary color/alpha
+and shared packing checks, not complete property/source/renderer fidelity. See
+[material-pointer export](scene-material-property-export.md) for exact bounds and gaps.

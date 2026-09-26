@@ -308,8 +308,8 @@ internal sealed class ScenePropertyPoseState
             var rest = GetMaterialDefault(_document.Materials[material]);
             ref var posed = ref _materials[material];
             var first = material * MaterialPropertyCount;
-            var baseRgb = Finish(new(rest.BaseColor.X, rest.BaseColor.Y, rest.BaseColor.Z),
-                new(posed.BaseColor.X, posed.BaseColor.Y, posed.BaseColor.Z), _weights[first]);
+            var baseRgb = Finish(new Vector3(rest.BaseColor.X, rest.BaseColor.Y, rest.BaseColor.Z),
+                new Vector3(posed.BaseColor.X, posed.BaseColor.Y, posed.BaseColor.Z), _weights[first]);
             var ambientWeight = _weights[first + (int)ScenePropertyKind.MaterialAmbientColor];
             var ambient = posed.AmbientColor;
             if (ambientWeight is > 0 and < 1)

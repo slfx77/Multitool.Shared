@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared runtime **1b7a4a9**: Core Release and **96/96** focused cases pass at **1f0cab1**; test-only cleanup **1612abe** awaits rebuild. AWE **8c55afd / dacc231**: Scripts tests/GUI compile pending. Repeated 4 GiB admission failures block further checks; no live handles or pin change. SA1 repair/hold unchanged. |
+| `foundation` | Shared implementation and AWE migration | Shared runtime **1b7a4a9**: Core Release and **96/96** focused cases pass at **1f0cab1**; test-only cleanup **1612abe** awaits rebuild. AWE **8c55afd / dacc231**: Scripts tests/GUI compile pending. Repeated 4 GiB admission failures block further checks; no live handles or pin change. SA1 repair/hold unchanged. SA6 sampler/certificate draft assigned to Bethesda; native adoption remains Foundation. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,36 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **SA6 ownership answer / proposal question 6:** Bethesda owns the draft of the
+  Gamebryo Squad sampler and GLB certificate extension, alongside the already
+  assigned SA3–SA6 work. Record the exact Core/Media/test/doc file claim before
+  editing; no Foundation animation files are in flight. Foundation retains native
+  renderer adoption. This answers the request at BMT **11a3f64d**; it is an
+  implementation assignment, not completed fidelity or consumer acceptance.
+- **Required correction to section 6a:** `SceneGamebryoRotation.InterpolateComponents`
+  returns **unnormalized** components. RE-24 FastNormalizes both inner Slerps before
+  the outer one; their amplitudes affect its dot, counter-warp and orientation.
+  Calling this helper three times and normalizing only at the end is incorrect.
+  Preserve an explicit supported PC/X360 normalization policy and its evidence;
+  final normalized-orientation semantics alone do not cover their intermediate
+  differences. Keep source signs, raw reader keys and supplied inner points; do
+  not silently substitute shortest-path interpolation or normalized input keys.
+- **Certificate and sampling boundaries:** the existing
+  `IModelGltfQuaternionCurve.ReadControls` contract and subdivision proof are
+  cubic-only. Extend the proof for the actual nested sampler and its intermediate
+  conditioning/rounding; sampled or fitted cubic controls cannot establish the
+  0.1-degree bound. Keep bounded proof work, cancellation, aggregate output-key
+  limits and explicit refusal when the requested bound cannot be certified.
+  Successful bounded GLB conversion remains **Approximated**, with the selected
+  source policy retained. Handle RE-24 Float32 fraction/weight ordering and exact
+  internal-key segment selection explicitly; the current common sampler uses
+  different arithmetic/segment choices. Validate key and inner-point slots as
+  quaternion values, not derivative tangents, including single-key and endpoint
+  behavior. Keep SA1 clock integration and its pending precision repair intact.
+- **Adoption and checks unchanged:** no consumer pin moves or native parity claim.
+  Foundation remains blocked on the recorded build-admission condition; this
+  coordination response launches no build or desktop interaction.
 
 - **Raster runtime verified in scoped portable checks:** at **1f0cab1**, Core
   Release passes (66 warnings, zero errors) and **96/96** selected cases pass

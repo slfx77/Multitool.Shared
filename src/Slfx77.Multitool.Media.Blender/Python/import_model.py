@@ -111,6 +111,9 @@ Blender representation
   finite identity display rest. Native Float32 storage still rounds these
   matrices. Identical shared group palettes are reused; different palettes
   receive isolated mesh data before their original weights are written.
+  V4 source-point welding requires exact agreement in base positions,
+  stored POSITION morphs and original ordered joint/weight lanes, including
+  zero-weight lanes; coincident positions with different point IDs stay distinct.
 * V4 numeric actions use 32 frames per source second, independent scalar
   channels and free cubic handles only on cubic intervals. Matrix channels
   address ``matrix_parent_inverse``; each clip has actions for every globally
@@ -4021,10 +4024,123 @@ def _animation_skin_groups(obj, names):
     return True
 
 
+def _animation_open_packed(package, declaration, component_type, components, count, what):
+    """Require exact packed extents before opening a preflight stream, including malformed JSON fields."""
+    if not isinstance(declaration, dict) or declaration.get("componentType") != component_type:
+        raise PackageError("%s requires a %s stream manifest." % (what, component_type))
+    for field, expected in (("components", components), ("count", count),
+                            ("byteStride", components * 4), ("byteLength", count * components * 4)):
+        if _animation_integer(declaration.get(field), what + " " + field) != expected:
+            raise PackageError("%s has a mismatched packed stream extent." % what)
+    return package.open_stream(declaration, component_type, components, count, what)
+
+
+def _animation_point_representatives(package, points, count):
+    """Build exact point representatives with 8 bytes per vertex, independent of the declared point range."""
+    if not isinstance(points, dict):
+        raise PackageError("Animated skin points require an explicit point domain.")
+    point_count = _animation_integer(points.get("pointCount"), "animated skin point count")
+    if point_count > np.iinfo(np.int32).max or count * 8 > ANIMATION_MAXIMUM_BYTES:
+        raise PackageError("Animated skin point correspondence exceeds the bounded numeric domain.")
+    # The packed pair array is at most 128 MiB. In-place heapsort needs no per-point
+    # work array; all other sort/preparation scratch is a fixed 4096-vertex batch.
+    storage = np.empty(count * 2, dtype=np.dtype("<i4"))
+    pairs = storage.view(np.dtype([("point", "<i4"), ("vertex", "<i4")]))
+    with closing(_animation_open_packed(package, points.get("indices"), "Int32", 1, count,
+                                        "animated skin points")) as stream:
+        for start in range(0, count, 4096):
+            stop = min(start + 4096, count)
+            payload = stream.read((stop - start) * 4)
+            if len(payload) != (stop - start) * 4:
+                raise PackageError("An animated skin point stream ended before its vertex domain.")
+            values = np.frombuffer(payload, dtype=np.dtype("<i4"))
+            if np.any(values < 0) or np.any(values >= point_count):
+                raise PackageError("An animated skin point index lies outside its declared source point domain.")
+            pairs["point"][start:stop] = values
+            pairs["vertex"][start:stop] = np.arange(start, stop, dtype=np.int32)
+        if stream.read(1):
+            raise PackageError("An animated skin point stream extends beyond its vertex domain.")
+    pairs.sort(order=("point", "vertex"), kind="heapsort")
+    previous_point, previous_representative = -1, 0
+    for start in range(0, count, 4096):
+        stop = min(start + 4096, count)
+        point_ids = pairs["point"][start:stop].copy()
+        vertices = pairs["vertex"][start:stop]
+        boundary = np.empty(stop - start, dtype=bool)
+        boundary[0] = point_ids[0] != previous_point
+        boundary[1:] = point_ids[1:] != point_ids[:-1]
+        offsets = np.maximum.accumulate(np.where(boundary, np.arange(stop - start), -1))
+        representatives = np.where(offsets >= 0, vertices[np.maximum(offsets, 0)], previous_representative)
+        previous_point, previous_representative = int(point_ids[-1]), int(representatives[-1])
+        pairs["point"][start:stop] = representatives
+    pairs.sort(order="vertex", kind="heapsort")
+    # Compact into the first half in forward batches. The second half is reusable
+    # scalar-stream workspace, so the largest admitted domain still fits the cap.
+    for start in range(0, count, 4096):
+        stop = min(start + 4096, count)
+        storage[start:stop] = pairs["point"][start:stop].copy()
+    return storage
+
+
+def _animation_point_correspondence(package, declaration, component_type, components, storage, what):
+    """Compare original source components exactly; stream column slices when a whole input would exceed the cap."""
+    count = len(storage) // 2
+    if not count:
+        with closing(_animation_open_packed(package, declaration, component_type, components, 0, what)) as stream:
+            if stream.read(1):
+                raise PackageError("%s extends beyond its vertex domain." % what)
+        return
+    dtype = F32 if component_type == "Float32" else np.dtype("<i4")
+    available_columns = (ANIMATION_MAXIMUM_BYTES - storage.nbytes) // (count * 4)
+    columns = min(components, max(1, available_columns))
+    # At most 128 MiB of retained control/source arrays plus fixed encoded batches.
+    # At the full vertex bound, use the already reclaimed half of the pair storage.
+    values = (np.empty((count, columns), dtype=dtype) if available_columns else
+              storage[count:].view(dtype).reshape(count, 1))
+    batch_size = min(4096, max(1, (1024 * 1024) // (4 * components)))
+    representatives = storage[:count]
+    for first_column in range(0, components, columns):
+        width = min(columns, components - first_column)
+        with closing(_animation_open_packed(package, declaration, component_type, components, count, what)) as stream:
+            for start in range(0, count, batch_size):
+                stop = min(start + batch_size, count)
+                payload = stream.read((stop - start) * components * 4)
+                if len(payload) != (stop - start) * components * 4:
+                    raise PackageError("%s ended before its vertex domain." % what)
+                source = np.frombuffer(payload, dtype=dtype).reshape(stop - start, components)
+                values[start:stop, :width] = source[:, first_column:first_column + width]
+            if stream.read(1):
+                raise PackageError("%s extends beyond its vertex domain." % what)
+        for start in range(0, count, batch_size):
+            stop = min(start + batch_size, count)
+            original = values[start:stop, :width]
+            if component_type == "Float32" and not np.all(np.isfinite(original)):
+                raise PackageError("%s contains nonfinite values." % what)
+            if not np.array_equal(original, values[representatives[start:stop], :width]):
+                raise PackageError("Vertices sharing a source point have different %s; exact correspondence is required."
+                                   % what)
+
+
+def _animation_skin_points(package, primitive, count, lanes):
+    """Certify welded positions, stored morphs and ordered skin lanes before any scene mutation."""
+    points = primitive.get("points")
+    if points is None:
+        return
+    storage = _animation_point_representatives(package, points, count)
+    _animation_point_correspondence(package, primitive.get("position"), "Float32", 3, storage, "positions")
+    for index, morph in enumerate(primitive.get("morphs") or []):
+        if not isinstance(morph, dict) or morph.get("form") not in ("absolute", "relative"):
+            raise PackageError("An animated skin morph requires an explicit absolute or relative form.")
+        field = "absolutePositions" if morph["form"] == "absolute" else "positionDeltas"
+        _animation_point_correspondence(package, morph.get(field), "Float32", 3, storage,
+                                        "morph %d %s" % (index, field))
+    influences = primitive["influences"]
+    _animation_point_correspondence(package, influences.get("joints"), "Int32", lanes, storage, "skin joint lanes")
+    _animation_point_correspondence(package, influences.get("weights"), "Float32", lanes, storage, "skin weight lanes")
+
+
 def _animation_skin_weights(package, primitive, joint_count):
     """Stream every original influence before scene mutation, refusing Blender normalization and duplicate-group rounding."""
-    if primitive.get("points") is not None:
-        raise PackageError("Posed skin animation does not yet admit point-welded influence domains.")
     influences = primitive.get("influences")
     if not isinstance(influences, dict):
         raise PackageError("An animated skin primitive requires explicit source influences.")
@@ -4053,6 +4169,7 @@ def _animation_skin_weights(package, primitive, joint_count):
                     raise PackageError("Posed skins cannot merge repeated positive weights for one source joint.")
             if joints_stream.read(1) or weights_stream.read(1):
                 raise PackageError("A posed skin stream extends beyond its declared vertex domain.")
+    _animation_skin_points(package, primitive, count, lanes)
 
 
 def _animation_skin_preflight(manifest, package):

@@ -542,9 +542,9 @@ internal static class BlendAdmission
                 var omitted = repeatedTriangles + repeatedPolygons;
                 rows.Add(primitive.Faces is { } faces
                     ? Row(target, "topology", ModelFidelityOutcome.Exact, BlendReasonCodes.FacesNgon,
-                        F($"{faces.FaceCount - omitted} retained source polygons created as n-gons{(primitive.PointIndices is { } points ? " welded over " + points.PointCount.ToString(System.Globalization.CultureInfo.InvariantCulture) + " points" : "")}; omitted faces have a separate fidelity row."))
+                        F($"{faces.FaceCount - omitted} retained source polygons created as n-gons{(primitive.PointIndices is { } points ? " welded by source point identity; the declared domain of " + points.PointCount.ToString(System.Globalization.CultureInfo.InvariantCulture) + " points includes unused identities" : "")}; omitted faces have a separate fidelity row."))
                     : Row(target, "topology", ModelFidelityOutcome.Exact, BlendReasonCodes.Triangles,
-                        F($"{primitive.Indices.Count / 3 - omitted} retained triangles over {primitive.Vertices.Count} vertices created directly; omitted triangles have a separate fidelity row.")));
+                        F($"{primitive.Indices.Count / 3 - omitted} retained triangles from {primitive.Vertices.Count} source vertices{(primitive.PointIndices is null ? " created directly" : " welded by explicit source point identity, retaining unused point-domain size as metadata")}; omitted triangles have a separate fidelity row.")));
                 if (omitted > 0)
                     rows.Add(Row(target, "topology/degenerate", ModelFidelityOutcome.Dropped, BlendReasonCodes.FacesRepeatVertex,
                         F($"{omitted} faces repeat a vertex, including {repeatedPolygons} polygons that may cover area. Blender omits them and retains only the count in mt_degenerate_faces_omitted, not their corner records or face attributes. This loss does not satisfy the cut-1a acceptance gate.")));

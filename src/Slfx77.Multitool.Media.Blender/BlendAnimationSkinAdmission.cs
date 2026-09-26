@@ -51,8 +51,6 @@ internal sealed class BlendAnimationSkinAdmission
             if (node.SkinIndex is null || node.MeshIndex is not { } mesh || !checkedMeshes.Add(mesh)) continue;
             foreach (var primitive in document.Meshes[mesh].Primitives)
             {
-                if (primitive.PointIndices is not null)
-                    return new("Animated Blender point welding requires a complete skin-influence correspondence proof.");
                 if (primitive.SkinInfluences is not { } influences)
                     return new("Animated Blender skinned primitives require explicit normalized influence lanes.");
                 if (influences.InfluencesPerVertex > 65_536 || influences.Weights.Count > 32L * 1024 * 1024)
@@ -77,6 +75,7 @@ internal sealed class BlendAnimationSkinAdmission
                         return new("Animated Blender weights must sum exactly to one; source weights are never silently normalized.");
 #pragma warning restore S1244
                 }
+                BlendAnimationPointWelding.Validate(primitive, token);
             }
         }
         return new(null);

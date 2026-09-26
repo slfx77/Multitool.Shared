@@ -177,18 +177,19 @@ public sealed class BlendQuaternionSkinAnimationTests
             channel => channel.GetProperty("property").GetString() == "Scale");
     }
 
-    /// <summary>Point-indexed skin geometry remains outside animated admission until destination influence welding is qualified.</summary>
+    /// <summary>Explicit point identities retain native skin animation when their deformation correspondence agrees.</summary>
     [Fact]
-    public async Task PointIndexedSkinKeepsAllAnimationClipsDropped()
+    public async Task PointIndexedSkinRetainsNativeAnimationClips()
     {
         var source = SkinDocument(SceneSkinBindMode.InverseBind, pointIndices: true);
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
-        Assert.True(!package.Root.TryGetProperty("animations", out var clips) || clips.GetArrayLength() == 0);
-        Assert.DoesNotContain(package.Names, name => name.StartsWith("streams/animation_", StringComparison.Ordinal));
+        var clips = package.Root.GetProperty("animations");
+        Assert.Equal([0, 1], clips.EnumerateArray().Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
+        Assert.Contains(package.Names, name => name.StartsWith("streams/animation_", StringComparison.Ordinal));
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        Assert.All(plan.Fidelity.Rows.Where(row => row.Target.Kind == SceneElementKind.Animation),
-            row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
+        Assert.DoesNotContain(plan.Fidelity.Rows,
+            row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
     }
 
     /// <summary>Conflicting rotation modes across clips cannot silently reinterpret an object's persistent Blender rotation mode.</summary>

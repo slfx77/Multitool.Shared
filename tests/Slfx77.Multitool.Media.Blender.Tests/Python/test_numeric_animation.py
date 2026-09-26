@@ -123,13 +123,19 @@ class Package:
             raise RuntimeError("Invalid fixture stream declaration: " + what)
         return io.BytesIO(self.streams[stream["path"]])
 
+    def read_stream(self, stream, component_type, components, count, what):
+        with closing(self.open_stream(stream, component_type, components, count, what)) as cursor:
+            values = np.frombuffer(cursor.read(), dtype="<f4" if component_type == "Float32" else "<i4")
+        return values.reshape(count, components) if components != 1 else values
+
 
 def load_module():
     """Load production definitions without importing bpy or running the importer's command-line entry point."""
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
     names = {"PackageError", "_make_animations", "_check_manifest", "_build", "_skin_joint_plan", "_rigid_part",
-             "_NodeRecord", "_create_node_object", "_make_objects", "_is_identity", "_bind_skin"}
+             "_NodeRecord", "_create_node_object", "_make_objects", "_is_identity", "_bind_skin",
+             "_PrimitiveGeometry", "_weld"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and (node.name in names or node.name.startswith("_animation_"))]
     actions = Collection(Action)
@@ -428,7 +434,7 @@ class NumericAnimationTests(unittest.TestCase):
                 self.assertEqual([1, 2], [item["node"] for item in prepared[0]["channels"]])
                 self.assertEqual({0, 1}, self.module["_animation_skin_preflight"](source, self.package))
 
-    def test_posed_preflight_rejects_normalization_projection_welding_and_nonaffine_binds(self):
+    def test_posed_preflight_rejects_normalization_projection_malformed_points_and_nonaffine_binds(self):
         invalid_sources = [self.skin_source(weights=(.25, .5, 1, 0)),
                            self.skin_source(weights=(1.25, -.25, 1, 0)),
                            self.skin_source(joints=(0, 0, 0, 1))]
@@ -444,6 +450,135 @@ class NumericAnimationTests(unittest.TestCase):
         for index, source in enumerate(invalid_sources):
             with self.subTest(case=index), self.assertRaises(self.module["PackageError"]):
                 self.module["_animation_prepare"](source, self.package)
+
+    def point_skin_source(self):
+        """Use permuted sparse IDs, seam duplicates and an unrelated point at an identical position."""
+        source = self.skin_source()
+        primitive = source["meshes"][0]["primitives"][0]
+        primitive.update(vertexCount=5,
+                         position=self.package.add(((1, 0, 0), (0, 0, 0), (1, 0, 0),
+                                                    (1, 0, 0), (0, 0, 0)), components=3),
+                         points={"pointCount": 2_147_483_647,
+                                 "indices": self.package.add((17, 3, 17, 999_999_999, 3), "Int32")},
+                         influences={"influencesPerVertex": 3,
+                                     "joints": self.package.add(((1, 0, 1), (0, 1, 0), (1, 0, 1),
+                                                                  (0, 1, 1), (0, 1, 0)), "Int32", 3),
+                                     "weights": self.package.add(((.75, .25, 0), (1, 0, 0), (.75, .25, 0),
+                                                                   (.5, .5, 0), (1, 0, 0)), components=3)},
+                         morphs=[{"form": "relative", "positionDeltas": self.package.add(
+                             ((0, 1, 0), (0, 0, 1), (0, 1, 0), (0, 2, 0), (0, 0, 1)), components=3)},
+                                 {"form": "absolute", "absolutePositions": self.package.add(
+                             ((1, 2, 0), (0, 0, 3), (1, 2, 0), (1, 4, 0), (0, 0, 3)), components=3)}])
+        return source, primitive
+
+    def test_point_skin_preflight_admits_sparse_permutations_and_exact_seam_duplicates(self):
+        source, primitive = self.point_skin_source()
+        original_streams = dict(self.package.streams)
+        self.module["_animation_prepare"](source, self.package)
+        self.assertEqual([], self.actions)
+        self.assertEqual(original_streams, self.package.streams)
+        positions = self.package.read_stream(primitive["position"], "Float32", 3, 5, "positions")
+        mapping, representatives, points, welded = self.module["_weld"](
+            types.SimpleNamespace(package=self.package), primitive, positions, 5, "point fixture")
+        np.testing.assert_array_equal((1, 0, 1, 2, 0), mapping)
+        np.testing.assert_array_equal((1, 0, 3), representatives)
+        np.testing.assert_array_equal((3, 17, 999_999_999), points)
+        geometry = self.module["_PrimitiveGeometry"](None, "point fixture", 5, mapping,
+                                                    representatives, welded, positions)
+        joints = self.package.read_stream(primitive["influences"]["joints"], "Int32", 3, 5, "joints")
+        weights = self.package.read_stream(primitive["influences"]["weights"], "Float32", 3, 5, "weights")
+        # Reduction retains original lane order and zero-weight joint identities.
+        np.testing.assert_array_equal(((0, 1, 0), (1, 0, 1), (0, 1, 1)), geometry.to_blender(joints, "joints"))
+        np.testing.assert_array_equal(((1, 0, 0), (.75, .25, 0), (.5, .5, 0)),
+                                      geometry.to_blender(weights, "weights"))
+
+    def test_point_skin_preflight_refuses_source_position_morph_and_ordered_lane_mismatches(self):
+        for field in ("position", "relative", "absolute", "joints", "zero_joint", "weights"):
+            source, primitive = self.point_skin_source()
+            declaration = (primitive["position"] if field == "position" else
+                           primitive["morphs"][0]["positionDeltas"] if field == "relative" else
+                           primitive["morphs"][1]["absolutePositions"] if field == "absolute" else
+                           primitive["influences"]["joints" if field in ("joints", "zero_joint") else "weights"])
+            dtype = "<i4" if field in ("joints", "zero_joint") else "<f4"
+            values = np.frombuffer(self.package.streams[declaration["path"]], dtype=dtype).copy().reshape(5, 3)
+            if field == "zero_joint":
+                values[2, 2] = 0  # Still a valid zero lane; its source identity must not disappear.
+            elif field in ("joints", "weights"):
+                values[2, :2] = values[2, 1::-1]
+            else:
+                values[2, 0] += .125
+            self.package.streams[declaration["path"]] = values.tobytes()
+            touched = []
+            self.module["_clear_scene"] = lambda: touched.append(True)
+            with self.subTest(field=field), self.assertRaisesRegex(self.module["PackageError"], "source point"):
+                self.module["_build"](types.SimpleNamespace(manifest=source, package=self.package))
+            self.assertEqual([], touched)
+            self.assertEqual([], self.actions)
+
+    def test_point_skin_preflight_rejects_malformed_point_declarations_and_indices(self):
+        cases = [("pointCount", value) for value in (-1, True, 1.5, None, 2_147_483_648)]
+        cases += [(field, value) for field, value in (("componentType", "Float32"), ("components", 2),
+                                                    ("count", 4), ("count", True), ("byteStride", 8),
+                                                    ("byteLength", 16), ("indices", None),
+                                                    ("points", []), ("index", -1), ("index", 2_147_483_647))]
+        for field, value in cases:
+            source, primitive = self.point_skin_source()
+            if field in ("pointCount", "indices"):
+                primitive["points"][field] = value
+            elif field == "points":
+                primitive["points"] = value
+            elif field == "index":
+                primitive["points"]["indices"] = self.package.add((17, 3, value, 999_999_999, 3), "Int32")
+            else:
+                primitive["points"]["indices"][field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(self.module["PackageError"]):
+                self.module["_animation_prepare"](source, self.package)
+
+    def test_point_skin_preflight_checks_truncated_and_trailing_streams(self):
+        for field in ("points", "position", "relative", "absolute", "joints", "weights"):
+            for extra in (False, True):
+                source, primitive = self.point_skin_source()
+                declaration = (primitive["points"]["indices"] if field == "points" else
+                               primitive["position"] if field == "position" else
+                               primitive["morphs"][0]["positionDeltas"] if field == "relative" else
+                               primitive["morphs"][1]["absolutePositions"] if field == "absolute" else
+                               primitive["influences"][field])
+                payload = self.package.streams[declaration["path"]]
+                self.package.streams[declaration["path"]] = payload + b"\x00" if extra else payload[:-1]
+                # Exercise the importer's own short-read and trailing-byte checks independently of ZIP size checks.
+                self.package.open_stream = lambda stream, *unused: io.BytesIO(self.package.streams[stream["path"]])
+                with self.subTest(field=field, extra=extra), self.assertRaises(self.module["PackageError"]):
+                    self.module["_animation_prepare"](source, self.package)
+
+    def test_point_skin_correspondence_respects_control_budget_and_reuses_bounded_column_scratch(self):
+        _, primitive = self.point_skin_source()
+        self.module["ANIMATION_MAXIMUM_BYTES"] = 40  # Exactly five packed point/index pairs.
+        self.module["_animation_skin_points"](self.package, primitive, 5, 3)
+        self.assertGreater(self.package.opens, 10)  # Three scalar passes for each POSITION and lane stream.
+        previous_opens = self.package.opens
+        with self.assertRaisesRegex(self.module["PackageError"], "bounded"):
+            self.module["_animation_point_representatives"](self.package, primitive["points"], 6)
+        self.assertEqual(previous_opens, self.package.opens)
+
+    def test_point_representatives_cover_duplicate_groups_across_batch_boundaries(self):
+        points = {"pointCount": 2_147_483_647,
+                  "indices": self.package.add(([999_999_999, 3] * 5000) + [17], "Int32")}
+        storage = self.module["_animation_point_representatives"](self.package, points, 10_001)
+        expected = ([0, 1] * 5000) + [10_000]
+        np.testing.assert_array_equal(expected, storage[:10_001])
+        self.assertEqual(10_001 * 8, storage.nbytes)
+
+    def test_empty_point_domain_preflight_still_checks_all_stream_extents(self):
+        primitive = {"points": {"pointCount": 0, "indices": self.package.add([], "Int32")},
+                     "position": self.package.add([], components=3),
+                     "morphs": [{"form": "relative", "positionDeltas": self.package.add([], components=3)}],
+                     "influences": {"joints": self.package.add([], "Int32", 2),
+                                    "weights": self.package.add([], components=2)}}
+        self.module["_animation_skin_points"](self.package, primitive, 0, 2)
+        self.assertEqual(5, self.package.opens)
+        primitive["position"]["count"] = 1
+        with self.assertRaises(self.module["PackageError"]):
+            self.module["_animation_skin_points"](self.package, primitive, 0, 2)
 
     def test_joint_local_identity_plan_defers_helper_until_native_rest_is_available(self):
         source = self.skin_source("JointLocalIdentity")

@@ -27,6 +27,13 @@ and acceptance requirements remain active.
 
 ## Execution status
 
+**In progress — animated point correspondence:** `BlendAnimationPointWelding`,
+`BlendAnimationSkinAdmission`, the native importer and focused tests are being
+updated to admit point-indexed skins without dropping their clips. Exact point
+identity, position/morph correspondence and complete ordered influence lanes are
+checked with bounded scratch before native mutation. UV/corner seams remain
+independent. The consumer pin is unchanged; builds/save-reopen are pending.
+
 **Current B-spline implementation — 7a366a9, test-helper repair a2f28c1:** Core
 owns the numeric span/timeline converter used by GLB and Blender. Native Blender
 now retains transform, Euler-axis and morph splines, including raw quaternion

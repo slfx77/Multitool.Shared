@@ -27,32 +27,38 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Current Shared runtime — e30f175, verified checkpoint ba8c92f:** the model writer
-exports independently timed ordinary material color/alpha as required GLB pointer
-channels. Numeric component packing is shared with scalar morph export; source
-clocks, interpolation, rest components and original clip/material identities survive
-lowering. Edited files: Media property/numeric helpers, clock/writer integration,
-maintained SharpGLTF cubic pointer patch and regression tests. All files are released.
-See [material export scope](docs/scene-material-property-export.md).
+**Current Shared runtime — bc54406, verified checkpoint cb02e3b:** GLB property
+export now includes emission color/strength, specular color and exact source-layer
+UV transforms. Admitted source factors preserve texture tints/replacement equations;
+static raster, lighting and image preparation remain authoritative. Core's shared
+layer equation parser is reused by static summaries, property conversion and native
+admission. Edited files: Core projection/summary helpers, Media property binding,
+projection/range/emission helpers, native admission adapter, SharpGLTF patch and tests.
+All files are released. See [material export scope](docs/scene-material-property-export.md).
 
-**Verified:** Release Media and **572 Models/SharpGLTF cases** pass at **ba8c92f**
-(`MaterialPointersBuild03`, `MaterialPointersTests02`), zero errors/failures/skips.
-AWE adoption **2e691c9**, main **0eb71c4**, pins **ba8c92f**. Portable Release passes
+**Verified:** Release Media and **618 Models/SharpGLTF cases** pass at **cb02e3b**
+(`ExtendedPropertiesBuild02`, `ExtendedPropertiesTests02`); Core/native Release and
+**21 Core / 92 native material cases** pass (`ExtendedPropertiesCoreBuild01`,
+`ExtendedPropertiesCoreTests01`, `ExtendedPropertiesNativeBuild01`,
+`ExtendedPropertiesNativeTests01`). Zero errors/failures/skips. Media/Core/native
+build warning totals are 102/22/2; none are in the changed authored files. The native
+build retains cached vulnerability-data warnings; warning totals are incremental.
+
+AWE adoption **f8a3f03**, main **195c011**, pins **cb02e3b**. Portable Release passes
 (47 warnings), **1,567 selected cases pass** (132 explicit corpus cases excluded),
-and Windows GUI Release passes (zero warnings/errors). Consumer receipts:
-`MaterialPointersAweBuild01`, `MaterialPointersAweTests01`, `MaterialPointersAweGui01`.
-No changed-file warnings remain; build totals reflect their incremental scopes.
-All handles are terminal. Existing restore assets and default 4 GiB admission were
-used. No GUI input, GPU capture, publication, backup or new checkout occurred.
+and Windows GUI Release passes (zero warnings/errors). Receipts:
+`ExtendedPropertiesAweBuild01`, `ExtendedPropertiesAweTests01`,
+`ExtendedPropertiesAweGui01`. Distributed SharpGLTF manifest matches the pin.
+All handles are terminal. Existing restore assets and the default 4 GiB admission
+were used. No GUI input, GPU capture, publication, backup or new checkout occurred.
 
-**Next implementation:** extend typed property export to verified source-material
-conversions and additional targets; complete Euler/Squad and Blender lowering,
-remaining native source programs and actual reader/GUI/corpus fidelity. The current
-ordinary color/alpha subset refuses unsupported programs, property kinds and range
-or precision failures. Native **633e89f / bdefa60** and earlier spline/scalar export
-remain included. Their exact prior receipts are retained in the linked feature
-records. Bethesda's branch, worktree, pending handoff/license edits and pin remain
-preserved while Foundation is the sole active session. All six milestones remain active.
+**Next implementation:** Euler/Squad and Blender writer integration, remaining
+native source programs and actual reader/GUI/corpus fidelity. Unsupported ambient,
+visibility pointers, coupled source material conversions, precision and range
+failures remain explicit. Native **633e89f / bdefa60** and earlier spline/scalar
+export remain included. Bethesda's branch, worktree, pending handoff/license edits
+and pin remain preserved while Foundation is the sole active session. All six
+milestones and TB1–TB6 remain active.
 
 **Prior takeover / SA1 and raster checkpoint:** the owner confirmed that Bethesda is
 stopped due to its usage limit and Foundation is the sole active project session.

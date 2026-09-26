@@ -1,45 +1,91 @@
-# Animated material factors in GLB
+# Animated material factors and texture transforms in GLB
 
-The shared model writer lowers ordinary material base-color and alpha tracks into
-one RGBA `KHR_animation_pointer` channel per exact material and clip. Color and
-alpha retain their independent curves and composed clip/controller clocks. Other
-components retain the original material's rest factors. Material and clip names
-are labels; resource compaction and metadata-only clips use explicit index maps.
+The shared model writer emits required `KHR_animation_pointer` channels for base
+color/alpha, emission color and strength, specular color, and texture offset,
+scale and rotation. Independent components retain their curves and composed
+clip/controller clocks; unanimated components retain their rest values. Explicit
+index maps preserve clip/material/source-layer identities through compaction and
+metadata-only clips. Equal texture bindings do not merge different source roles.
 
-This typed property writer slice covers ordinary material base color and alpha.
-Source-backed material programs, explicit raster declarations, folded/baked
-factors, emission, specular,
-ambient, texture-layer properties and visibility remain unsupported here. The
-native renderer has separate, broader admission in
-[native-animated-properties.md](native-animated-properties.md). Euler and Squad
-writer work, Blender parity and reader/visual fidelity remain outstanding.
+`SceneTextureLayerProjection` owns the common replacement/modulation equation
+recognition used by static material summaries, GLB property conversion and native
+material admission. Animated source factors retain admitted layer tints and
+replacement constants, including derivative scaling. The static writer's raster,
+lighting and image preparation decisions remain authoritative; an animation does
+not silently remove those decisions. The native adapter retains its narrower
+unit-modulation guards.
+
+UV channels address the exact BaseColor, Normal, Occlusion, MetallicRoughness,
+Specular, Glow or SpecularColor occurrence. Coordinate sets, overrides, samplers,
+images and unanimated transform components survive. Pointwise normal green-flip
+preparation retains its UV domain. Independently animated normal/specular domains
+that were combined into one image are refused.
+
+The current subset explicitly refuses ambient and visibility pointers, unlit
+lighting animation, undeclared Lambert specular response, consumed clamps or
+unrecognized source programs, blend-prepared pixel dependencies, duplicate role
+occurrences, and coupled HDR emission normalization. Missing targets, range and
+precision failures refuse complete publication. Euler/Squad writer work, Blender
+parity and reader/visual fidelity remain outstanding. The native renderer has
+separate admission in [native-animated-properties.md](native-animated-properties.md).
 
 Constant, STEP, LINEAR, CUBICSPLINE, normalized Hermite, named TBC and numeric
-B-spline curves use the existing shared conversion and clock calculations.
-`ModelGltfNumericPacking` now supplies the same component packing to morphs and
-properties. It combines union knots, endpoint holds and one-sided derivatives.
-Varying STEP and continuous components on one target are refused; one sampler
-cannot preserve both interpolation policies.
+B-spline curves use existing conversion and clock calculations.
+`ModelGltfNumericPacking` supplies component packing to morphs and properties:
+union knots, endpoint holds and one-sided derivatives. Varying STEP and continuous
+components on one target refuse because one sampler cannot preserve both policies.
 
-Source conversion and clocks share a 0.0000005 absolute component allowance;
-packing has an independent 0.0000005 allowance. Continuous interval certificates
-cover polynomial segments and Float32 storage. Property preparation and clock
-expansion are capped at 65,536 keys per curve; document numeric expansion shares
-the existing 128 MiB accounting and aggregate key cap. The complete emitted
-factor range is conservatively certified within [0, 1]. No HDR or negative factor
-is clamped; an inconclusive control hull is an explicit refusal.
+Curve conversion, clocks and affine projection share a 0.0000005 absolute component
+allowance; packing reserves another 0.0000005. Affine projection carries amplified
+prior error and Float32 derivative/value storage into the output certificate.
+Continuous polynomial certificates cover complete spans. Preparation and clock
+expansion are capped at 65,536 keys per curve and retain the shared 128 MiB numeric
+accounting and aggregate key cap. Base RGBA and emission RGB must remain in [0, 1];
+specular RGB and emission strength may be HDR but nonnegative. UVs may be signed.
+All outputs must remain finite Float32. Inconclusive control hulls refuse rather
+than clamp values or accept a finite time-sampling grid.
 
-Source targets, curve state/interpolation, spline descriptors, controller clocks,
-static fallback values and source policies use the existing bounded animation
-metadata carrier. Unsupported mixed clips refuse publication as a whole.
+Source targets, original layer ordinals, curve state/interpolation, spline
+information, controller clocks, static fallbacks and source policies retain the
+existing bounded metadata carrier. Unsupported mixed clips refuse as a whole.
 
-The maintained SharpGLTF patch adds numeric cubic pointer channels and an
-explicit required-extension policy. Width four remains ordinary numeric RGBA,
-with no quaternion normalization. The writer requires pointer support; consumers
-that lack it cannot claim the exported material animation is supported.
-Spec-defined default fields may be omitted when their enclosing object is
-present, as described by the
-[Khronos extension specification](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_animation_pointer).
+The maintained SharpGLTF `animation-pointer.2` patch retains default-valued backing
+objects for emissive strength, specular and texture transforms without changing
+ordinary static serialization. The writer explicitly requires pointer and affected
+material extensions. Numeric widths one through four never acquire quaternion
+normalization. Spec-defined final fields may be omitted when their enclosing object
+exists, per the [Khronos pointer specification](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_animation_pointer).
+
+Current runtime **bc54406**, verified checkpoint **cb02e3b**:
+
+- `ExtendedPropertiesBuild02`: Release Media passes, 102 warnings, zero errors.
+- `ExtendedPropertiesTests02`: **618 Models/SharpGLTF cases pass**, zero failures/skips.
+- `ExtendedPropertiesCoreBuild01` / `ExtendedPropertiesCoreTests01`: Release passes
+  (22 warnings); **21 material summary/projection cases pass**.
+- `ExtendedPropertiesNativeBuild01` / `ExtendedPropertiesNativeTests01`: Release
+  passes (two cached vulnerability-data warnings); **92 native material cases pass**.
+
+Build01's new nullable warning and Tests01's three fixture expectation failures
+were corrected before these final checks. The old blanket source-material refusal
+was replaced by positive projection and specific unsupported-program coverage.
+These checks use existing restore assets and the default 4 GiB coordinator; warning
+totals describe incremental scopes, not comparative warning inventories. No GUI
+interaction, GPU capture, clean publication or platform-release claim follows.
+
+AWE adoption **f8a3f03**, main **195c011**, pins **cb02e3b**:
+
+- `ExtendedPropertiesAweBuild01`: portable Release passes, 47 warnings, zero errors.
+- `ExtendedPropertiesAweTests01`: **1,567 selected cases pass**, zero failures;
+  132 explicit corpus cases excluded.
+- `ExtendedPropertiesAweGui01`: Windows GUI Release passes, zero warnings/errors.
+- Portable SharpGLTF patch manifest matches the pinned source; its SHA256 is
+  `68d999a0148facc0e623a92fc0058c56f3779714c4469c94f830eed35f3f9ddf`.
+
+All run receipts remain under `TestOutput/archive-waveform-20260914`; all handles
+are terminal. This adopts the shared processing in the actual main consumer; it
+does not imply every reader emits every property track. Other consumers are unchanged.
+
+## Previous ordinary color/alpha checkpoint
 
 Shared checkpoint `ba8c92f` records the checks for runtime `e30f175`:
 

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Material color/alpha GLB runtime **e30f175**, verified **ba8c92f**: Release Media and **572 Models/SharpGLTF cases** pass. AWE adoption **2e691c9**, main **0eb71c4**, pins **ba8c92f**; portable/Windows GUI builds and **1,567 cases** pass, 132 explicit corpus cases excluded. Native **633e89f / bdefa60** remains included. Other writer/source fidelity stays open; BMT worktree/pin preserved. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Material/UV GLB runtime **bc54406**, verified **cb02e3b**: Media/Core/native Release and **618 / 21 / 92 cases** pass. AWE adoption **f8a3f03**, main **195c011**, pins **cb02e3b**; portable/Windows GUI builds and **1,567 cases** pass, 132 explicit corpus cases excluded. Source tints, replacement and original layer identities survive. Other writer/source fidelity stays open; BMT worktree/pin preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,33 +22,35 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 26, 2026
 
-- **Current checkpoint / files released:** Shared runtime **e30f175**, verified
-  checkpoint **ba8c92f**, exports ordinary animated color/alpha through required
-  GLB material pointers. Independent clocks, numeric interpolation, untouched rest
-  components and original clip/material identities survive lowering. Morph and
-  property export share numeric packing; the maintained SharpGLTF patch provides
-  numeric cubic pointers and explicit required-extension policy. Files: Media
-  numeric/property helpers, clock/writer integration, dependency patch and tests.
-- **Executed checks:** `MaterialPointersBuild03` passes Release Media (102 warnings,
-  zero errors); `MaterialPointersTests02` passes all **572 Models/SharpGLTF cases**,
-  zero failures/skips. AWE adoption **2e691c9**, main **0eb71c4**, pins **ba8c92f**.
-  `MaterialPointersAweBuild01` passes portable Release (47 warnings),
-  `MaterialPointersAweTests01` passes **1,567 cases**, 132 explicit corpus cases
-  excluded; `MaterialPointersAweGui01` passes Windows GUI Release (zero warnings
-  and errors). Receipts are in `TestOutput/archive-waveform-20260914`. All handles
-  are terminal; no changed-file warnings remain. Existing restore assets used.
-  Vendor source/patch checks pass and the portable output's manifest matches its pin.
-- **Remaining / next:** verified dynamic conversion for source-backed/baked
-  materials and other property targets, Euler/Squad/Blender writers, native source
-  programs and actual reader/GUI/GPU/corpus fidelity. The current material subset
-  explicitly refuses unsupported target kinds, precision and range violations.
-  Native **633e89f / bdefa60** and scalar/spline export remain included, with their
-  prior receipts preserved. See `docs/scene-material-property-export.md` and
-  WORKING-STATE; all six milestones and TB1–TB6 remain active.
+- **Current checkpoint / files released:** Shared runtime **bc54406**, verified
+  **cb02e3b**, exports source-projected color/alpha, emission color/strength,
+  specular color and exact texture-layer UV animation. Independent clocks, rest
+  components, source tints/replacement equations and original identities survive.
+  Shared equation recognition now serves static summaries, GLB conversion and
+  native admission. Files: Core projection/summary, Media property/clock helpers,
+  native material adapter, SharpGLTF default-target patch and tests.
+- **Executed checks:** `ExtendedPropertiesBuild02` passes Media Release (102
+  warnings); `ExtendedPropertiesTests02` passes **618 Models/SharpGLTF cases**.
+  `ExtendedPropertiesCoreBuild01` / `ExtendedPropertiesCoreTests01` pass Core
+  Release (22 warnings) and **21 cases**. `ExtendedPropertiesNativeBuild01` /
+  `ExtendedPropertiesNativeTests01` pass native Release (two cached vulnerability
+  warnings) and **92 cases**. Zero errors/failures/skips; no changed-file warning.
+  AWE adoption **f8a3f03**, main **195c011**, pins **cb02e3b**.
+  `ExtendedPropertiesAweBuild01` passes portable Release (47 warnings),
+  `ExtendedPropertiesAweTests01` passes **1,567 cases** (132 explicit corpus cases
+  excluded), and `ExtendedPropertiesAweGui01` passes Windows Release (zero
+  warnings/errors). Distributed SharpGLTF manifest matches the pin. All handles
+  are terminal; receipts are under `TestOutput/archive-waveform-20260914`.
+- **Remaining / next:** Euler/Squad/Blender writers, coupled source conversions,
+  ambient/visibility pointers, native source programs and actual reader/GUI/GPU/
+  corpus fidelity. Unsupported programs, ranges and precision remain explicit
+  refusals. All six milestones and TB1–TB6 remain active; no milestone or release
+  is declared complete. See `docs/scene-material-property-export.md` and WORKING-STATE.
 - **Ownership:** canonical Shared owns implementation; AWE's main checkout adopts
   exact committed gitlinks. Bethesda's branch, worktree, pin and pending handoff/
-  license edits stay preserved while its session is stopped. No GUI launch/input,
-  GPU capture, public push/publication, backup or new checkout was performed.
+  license edits stay preserved while its session is stopped. Existing restore
+  assets and the default 4 GiB admission were used. No GUI launch/input, GPU capture,
+  public push/publication, backup or new checkout occurred.
 
 Older Foundation notices below are historical; the current checkpoint above
 supersedes their pending checks, pin holds and former ownership assignments.

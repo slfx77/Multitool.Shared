@@ -47,8 +47,8 @@ It does not complete SA3–SA5 or native animation adoption.
   Spline conversion and clocks share a continuous `5e-7` absolute weight allowance;
   packing retains its separate `5e-7` allowance and existing admission limits.
   See [independent target export](scene-morph-target-export.md) for supported curves,
-  bounded packing and remaining refusals. Ordinary animated color/alpha now use
-  required GLB pointer channels; see [material export](scene-material-property-export.md).
+  bounded packing and remaining refusals. Admitted source-projected color/alpha,
+  emission, specular and source-layer UV transforms now use required GLB pointers; see [material export](scene-material-property-export.md).
   Euler, remaining property targets and Blender lowering remain unfinished. [Native property rendering](native-animated-properties.md) now
   consumes admitted color, alpha, emission, specular, layer UV and visibility poses.
   Ambient, unsupported lighting profiles and unresolved source programs still refuse;
@@ -65,8 +65,8 @@ Writers need explicit lowering and fidelity evidence, including the maintained
 SharpGLTF cubic animation-pointer path for representable property curves.
 [Gamebryo Squad](scene-gamebryo-squad.md) now has PC Float32 source sampling;
 its export certificate and Xbox 360 sampler remain outstanding. No application
-pin advanced during the initial contract/runtime checks. AWE now adopts `ba8c92f`
-at **2e691c9**, including ordinary material-pointer export, earlier scalar export
+pin advanced during the initial contract/runtime checks. AWE now adopts `cb02e3b`
+at **f8a3f03**, including projected material/UV pointer export, earlier scalar export
 and the admitted [native property subset](native-animated-properties.md). Bethesda is unchanged.
 
 ## Validation
@@ -140,3 +140,12 @@ AWE **2e691c9 / ba8c92f** passes portable and Windows GUI Release plus 1,567 sel
 cases; 132 explicit corpus cases remain excluded. These are ordinary color/alpha
 and shared packing checks, not complete property/source/renderer fidelity. See
 [material-pointer export](scene-material-property-export.md) for exact bounds and gaps.
+
+Extended material runtime **bc54406**, verified at **cb02e3b**, passes Release
+Media/Core/native builds and 618 Models/SharpGLTF, 21 Core and 92 native material
+cases. AWE **f8a3f03 / cb02e3b** passes portable/Windows Release and 1,567 selected
+cases; 132 explicit corpus cases remain excluded. Receipts use the
+`ExtendedProperties` prefix. Source equations, independent timing, UV occurrence
+identity, default-valued extension objects and actual serialized accessors are
+covered. Ambient/visibility pointers, coupled conversions, Euler/Squad export,
+Blender and game/GPU fidelity remain open; no milestone is declared complete.

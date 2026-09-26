@@ -25,21 +25,22 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source:** material-pointer runtime **e30f175**, verified checkpoint
-**ba8c92f**. Ordinary animated color/alpha export now shares numeric packing with
-scalar morphs and uses existing source-clock certificates. Release Media and all
-**572 Models/SharpGLTF cases** pass. [Export scope and limits](scene-material-property-export.md).
-Earlier native **633e89f / bdefa60** remains included; its separate receipts are in
-[native rendering](native-animated-properties.md).
+**Current Shared source:** material-property runtime **bc54406**, verified checkpoint
+**cb02e3b**. Source-projected factors, emission, specular and exact texture-layer UV
+animation use existing numeric curves, clocks and packing. Release Media/Core/native
+checks pass: **618 Models/SharpGLTF, 21 Core material and 92 native material cases**.
+[Export scope and limits](scene-material-property-export.md). Earlier native
+**633e89f / bdefa60** remains included.
 
-**Current AWE adoption:** **2e691c9**, main **0eb71c4**, exact pin **ba8c92f**. Portable
+**Current AWE adoption:** **f8a3f03**, main **195c011**, exact pin **cb02e3b**. Portable
 Release and Windows GUI Release pass (47/0 warnings, zero errors); 1,567 selected
 cases pass, 132 explicit corpus cases excluded. No changed-file warnings remain.
-Receipts: `MaterialPointersAweBuild01`, `MaterialPointersAweTests01`, `MaterialPointersAweGui01`.
-All handles are terminal. No GUI interaction, GPU fidelity or release readiness is
-claimed. AWE `docs/shared-animation-adoption.md` retains exact consumer evidence.
-Bethesda's branch/worktree/pin remain preserved while its session is stopped;
-Foundation remains the sole active project session. Other consumers are unchanged.
+Receipts: `ExtendedPropertiesAweBuild01`, `ExtendedPropertiesAweTests01`,
+`ExtendedPropertiesAweGui01`. All handles are terminal. No GUI interaction, GPU
+fidelity or release readiness is claimed. AWE `docs/shared-animation-adoption.md`
+retains exact consumer evidence. Bethesda's branch/worktree/pin remain preserved
+while its session is stopped; Foundation is the sole active project session.
+Other consumers are unchanged.
 
 **Preceding AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
 Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.

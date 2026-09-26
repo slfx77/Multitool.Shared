@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared runtime **1f8a898 / 5235a18**, test correction **fa6576e**, shares Core clock conversion with GLB and native Blender numeric channels. **514 Blender + 39 Core + 688 GLB/glTF cases** and actual save/reopen of **36 poses** pass. AWE adoption **141463a**, main **a865c13**, pin **fa6576e**; portable/Windows Release and **227 focused cases** pass. Matrix clocks, Squad, properties and broader gates remain open. BMT worktree/pin preserved. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared **f94ecde** adds matrix clocks, bounded native tangent conversion and native boundary-key retention. **541 Blender + 57 Core + 688 GLB/glTF cases**, actual save/reopen of **30 matrix-clock poses**, and prior native regressions pass. AWE adoption **05adb60**, main **cb98089**, pin **f94ecde**; portable/Windows Release and **227 focused cases** pass. Squad/properties and broader gates remain open. BMT worktree/pin preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,42 +22,41 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 26, 2026
 
-- **Implementation / released files:** canonical Shared **1f8a898**, guard/test
-  correction **5235a18**, test-only **fa6576e**. GLB and Blender now use one Core
-  clock kernel (`SceneClock*` / `SceneLoweredCurve`) and shared source tangent
-  bounds. Media helpers are thin delegates, retaining existing GLB budgets.
-  Blender numeric transform/Euler/morph channels retime through explicit playback
-  windows with raw quaternion components and original clock metadata. Sampling,
-  angular error and destination unit-knot policies are separate. Source conversion
-  and clock errors share an allowance; nested Float32 maps, signed/negative rates,
-  exact STEP boundaries and actual terminal mapping are preserved.
-- **Executed checks:** `SharedClockBuild03` / `Tests03` at **fa6576e** pass with
-  six existing build warnings, zero errors and **514 cases** (12 explicit excluded).
-  Core Build01 / Tests01 at **5235a18** pass (45 existing warnings, **39 cases**).
-  Media Build01 / Tests01 pass (79 existing warnings, **688 GLB/glTF cases**).
-  No changed-file diagnostic remains. `SharedClockHeadless01` saves/reopens actual
-  Blender 5.1 and checks **36 poses** across 0→1→0. Maxima: **0.000062038274 degrees**,
-  **0.00000101327896** local-matrix and **0.0000011920929** source-unit world-vertex
-  components. Certificate scope and native observations remain separate.
-- **Preserved failures:** Tests01/02 each passed 512 and failed two new tests that
-  assumed exception/empty-array behavior for unsupported legacy clips. Corrections
-  assert the established whole-clip Dropped rows and omitted animation field;
-  production omission policy is unchanged. Three new argument-guard diagnostics
-  were repaired before final checks.
-- **Actual consumer:** AWE adoption **141463a**, main **a865c13**, pin **fa6576e**.
-  `SharedClockAweBuild01` passes portable Release (47 existing warnings),
-  `SharedClockAweTests01` passes **227 focused cases**, and `SharedClockAweGui01`
-  passes Windows GUI Release (zero warnings/errors), compiled not launched.
-  Application runtime remains fa19b8b. Shared synthetic writer evidence is not
-  additional application-reader/private-corpus or viewport coverage.
-- **Next / ownership:** matrix clock retiming needs per-segment interpolation;
-  Squad/property channels and broader migration/release gates remain open. All
-  six milestones and TB1–TB6 remain active. All source/test files are released and
-  handles terminal. Bethesda's paused checkout/branch/pin and pending handoff/license
-  work are preserved. Framework changes are in canonical Shared; AWE main adopts
-  its exact commit. Default 4 GiB admission, existing assets; no application GUI
-  input, GPU capture, push, new checkout or backup. Scope and receipts are in
-  WORKING-STATE and `docs/blender-native-animation.md`.
+- **Implementation / files released:** canonical Shared **f94ecde**, including
+  **8a72716 / ebd6e0d / 2bc4441 / 7b9f607 / 702083f**. Signed matrix source
+  windows and mixed interpolation now retime through the existing Core clock
+  kernel. All matrix selectors, affine components and source metadata remain.
+  Certified collapsed Y-tangent conversion shares the existing aggregate precision
+  allowance. Native import retains adjacent Float32 keys and explicit free handles
+  instead of calling Blender's deduplicating/recalculating curve update.
+- **Executed Shared checks:** `MatrixClockBlenderBuild05` / `Tests05` pass
+  (six existing build warnings, zero errors, **541 cases**, 13 explicit excluded).
+  `MatrixClockCoreBuild02` / `Tests02` pass (40 recorded warnings, **57 cases**).
+  `MatrixClockMediaBuild01` / `Tests01` pass (79 warnings, **688 GLB/glTF cases**).
+  `MatrixClockHeadless05` saves/reopens Blender 5.1 and checks **30 poses** across
+  0→1→0 plus exact retained key counts/times/values. Max matrix error:
+  **0.000000357627869**; identity basis: **0**; world-vertex distance:
+  **0.000000753945756**. Existing saved matrix and numeric-clock regressions pass
+  in `MatrixClockNativeRegression01`. Certificates and measured native observations
+  retain separate scopes. No changed-file diagnostic remains.
+- **Retained failures:** first portable runs exposed eight wrong held-prefix
+  assertions, unreachable source-knot collisions and one collapsed native ordinate.
+  Headless01/02 refused before launching Blender. Headless03/04 exposed destructive
+  native key updates (matrix error 0.0707980394, vertex distance 0.192765668), despite
+  matching serialized curves. The importer repair fixes that defect; fixtures and
+  fidelity limits were not relaxed. Details remain in `docs/blender-native-animation.md`.
+- **Actual consumer:** AWE adoption **05adb60**, main **cb98089**, exact Shared pin
+  **f94ecde**. `MatrixClockAweBuild01` passes portable Release (47 existing warnings),
+  `MatrixClockAweTests01` passes **227 focused cases**, `MatrixClockAweGui01` passes
+  Windows GUI Release (zero warnings/errors), compiled not launched. Application
+  runtime remains fa19b8b. This synthetic writer evidence adds no game-reader,
+  private-corpus or viewport parity claim.
+- **Next / ownership:** remaining Squad/property bindings and broader application
+  and release gates. All six milestones and TB1–TB6 remain active. Source/test files
+  are released; all handles are terminal. Bethesda's stopped checkout, branch, pin
+  and pending handoff/license work remain unchanged. Framework edits are canonical;
+  AWE main adopts the exact commit. Default 4 GiB admission, existing assets, no
+  application GUI input, GPU capture, push, new checkout or backup.
 
 Older Foundation notices below are historical; the current checkpoint above
 supersedes their pending checks, pin holds and former ownership assignments.

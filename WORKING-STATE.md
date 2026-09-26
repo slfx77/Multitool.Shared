@@ -27,23 +27,26 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress — matrix clocks:** source **8a72716 / ebd6e0d / 2bc4441** adds
-signed source windows and mixed-segment retiming. Core Release and **55 focused
-cases** passed the first implementation. Blender Release passes; the second
-portable run passes **531 cases**, with one matrix native-handle failure and 13
-explicit cases excluded. The Loop collision and eight invalid first-key assertions
-from the first run are repaired. Native readback still refuses before Blender
-launch: a tiny nonzero Y handle rounds to its endpoint in native Float32 storage.
-A bounded matrix-only conversion is in progress; no acceptance or adoption is
-claimed. AWE remains on verified pin **fa6576e**.
+**Verified Shared matrix-clock source — f94ecde:** signed source windows and
+mixed-segment retiming now preserve all matrix policies through composed clocks.
+Bounded native tangent conversion shares the existing precision allowance. The
+Blender importer retains adjacent boundary keys and explicit handles. **541 Blender
++ 57 Core + 688 GLB/glTF cases pass**. Actual Blender save/reopen checks **30 matrix
+poses**; prior native matrix/numeric-clock regressions pass. Maximum observed local
+matrix error is 0.000000357627869. [Scope and retained failures](docs/blender-native-animation.md).
 
-**Active files:** Blender `BlendAnimationMatrixNativePrecision.cs`,
-`BlendAnimationMatrixClockCurves.cs`, `BlendAdmission.cs` and focused regression
-tests. The helper will account for collapsed handle displacement in the same
-aggregate error allowance; retained handles keep existing native validation.
-Framework work is in canonical Shared. No build/test handle is live while these
-repairs are edited. Matrix clocks must pass before AWE adoption; Squad/property
-bindings and the full existing program remain outstanding.
+**Verified AWE adoption — 05adb60, pin f94ecde:** portable Release passes with
+47 existing warnings, **227 focused model/CLI/Granny cases pass**, and Windows GUI
+Release passes with zero warnings/errors (compiled, not launched). Main is
+**cb98089**. Receipts: `MatrixClockAweBuild01`, `MatrixClockAweTests01`,
+`MatrixClockAweGui01`. Application runtime remains fa19b8b. All handles are terminal.
+Bethesda's stopped checkout, branch and pin are unchanged.
+
+**Current files:** committed Core `SceneMatrixComponentConversion`, shared clock
+conversion/segment policies, Blender matrix-clock/native precision helpers and
+`Python/import_model.py`, with matching source and saved-file regressions. Framework
+changes are in canonical Shared, not consumer submodules. Source and consumer adoption are committed; all checks are terminal. Remaining implementation includes Squad/property bindings and the
+full existing program; this is not complete application or release acceptance.
 
 **Preceding numeric-clock Shared source — 1f8a898, corrections 5235a18 / fa6576e:** GLB and
 Blender now execute one Core clock-retiming kernel. Native Blender transforms,
@@ -54,7 +57,7 @@ allowance; nested Float32 maps and exact STEP boundaries remain intact.
 checks **36 poses**, with maximum observed rotation error 0.000062038274 degrees.
 [Scope, failed first expectations and receipts](docs/blender-native-animation.md).
 
-**Verified AWE adoption — 141463a, pin fa6576e:** portable Release passes with
+**Preceding AWE adoption — 141463a, pin fa6576e:** portable Release passes with
 47 existing warnings and **227 focused model/CLI/Granny cases** pass. Windows GUI
 Release passes with zero warnings/errors (compiled, not launched). Main is
 **a865c13**. Receipts: `SharedClockAweBuild01`, `SharedClockAweTests01`,

@@ -30,14 +30,14 @@ priority/root-motion arbitration.
 
 Seconds map to native frames at 32 FPS, a power-of-two Float32 time conversion.
 Cubic derivatives become free Bezier handles with Blender's Float32 rounding.
-Admission rejects collapsed/nonfinite handles, invalid Unicode metadata, excess
+Admission rejects unqualified collapsed/nonfinite handles, invalid Unicode metadata, excess
 payloads and shape-key controls/defaults outside the native [-10, 10] domain.
 Budgets cover 1,048,576 emitted keys, 128 MiB of reserved numeric/native curve
 storage, 4 MiB of source metadata and 32,767 seconds per clip. These are payload
 limits, not a bound on Blender's complete scene/process memory.
 
-Numeric curves, explicit-window controller clocks and the qualified affine skin profile below are implemented.
-Squad quaternion, matrix-controller clocks, material-property,
+Numeric curves, explicit-window numeric/matrix clocks and the qualified affine skin profile below are implemented.
+Squad quaternion and material-property animation,
 camera-dependent presentation and broader source behavior still
 need destination-specific conversion.
 Unsupported legacy clips retain whole-clip Dropped rows; unsupported typed
@@ -50,7 +50,69 @@ The portable tests inspect emitted bytes and source interpolation. The optional
 `BlendNativeAnimationIntegrationTests` uses `MULTITOOL_BLENDER_PATH` and launches
 only background processes to save/reopen an actual blend file.
 
-## Shared clock conversion — 1f8a898 / 5235a18 / fa6576e
+## Matrix clocks and native key retention — f94ecde
+
+Core `SceneMatrixComponentConversion.LowerWindow` converts the reached signed
+source hull while preserving all sixteen affine components and the original
+PreviousKey, NextKey, LinearClamped, LinearExtrapolatedEnd and QuadraticGranny2
+policies. `SceneClockConversion.RetimeSegments` retains outgoing LINEAR overrides
+inside cubic buffers, including adjacent-Float32 bridges, through the existing
+clock kernel. Ordinary GLB calls retain their previous uniform-policy behavior.
+The original clocks, matrix selector and source keys remain metadata. Explicit
+playback duration is required; missing windows retain the existing omission policy.
+
+The source polynomial certificate remains per component/per span. Matrix-clock
+conversion additionally shares one **1e-6 local-component allowance normalized
+by max(1, lowered source key magnitude)** among source conversion, clock error
+and bounded collapsed native Y-handle conversion. A tangent erased by native
+ordinate rounding may become zero only after its complete-span Bernstein control
+displacement is charged. Other components and curvature remain unchanged; exhausted
+budgets and collapsed native X coordinates still refuse. Native runtime arithmetic,
+remaining storage rounding and world-transform amplification are separate limits.
+
+Closely spaced clock boundary keys exposed a native importer defect:
+`FCurve.update()` deduplicates keys and recalculates handles. The importer already
+supplies sorted keys and explicit free handles, so it now preserves those buffers
+without that operation. This matches [Blender 5.1's update implementation](https://github.com/blender/blender/blob/v5.1.0/source/blender/makesrna/intern/rna_fcurve.cc#L697-L705).
+The saved-file fixture asserts retained key counts, Float32 times and values,
+then compares actual evaluated affine matrices and parented mesh vertices.
+
+Executed checks at **f94ecde2206fbc866725e934ebba33f175747fad**, using existing
+restore assets and the default 4 GiB admission:
+
+- `MatrixClockBlenderBuild05` / `BlenderTests05`: Release passes with six existing
+  warnings, zero errors; **541 portable cases pass**, 13 explicit cases excluded.
+- `MatrixClockCoreBuild02` / `CoreTests02`: Release passes (40 recorded warnings,
+  zero errors), **57 focused cases pass**. Warning totals depend on which unchanged
+  dependencies rebuild; this is not a diagnostic-cleanup claim.
+- `MatrixClockMediaBuild01` / `MediaTests01`: Release passes (79 existing warnings,
+  zero errors), **688 GLB/glTF regressions pass**.
+- `MatrixClockHeadless05`: actual Blender 5.1 save/reopen checks **30 poses** across
+  clips 0→1→0, parent/child clocks, shear, singular matrices and rest restoration.
+  Maximum local-matrix error **0.000000357627869**, identity-basis error **0** and
+  source-unit world-vertex distance **0.000000753945756**. The unchanged limits are
+  0.0005 / 0.000001 / 0.002 respectively.
+- `MatrixClockNativeRegression01`: both existing unclocked affine-matrix and numeric
+  clock saved-file tests pass. The latter retains its 36-pose observations.
+
+The earlier failures remain recorded: Tests01 passed 521 and failed eleven (eight
+incorrect first-key assertions and three unreachable-knot collisions). Tests02
+passed 531 and failed one collapsed native ordinate. Headless01/02 refused before
+Blender launch. The certified tangent conversion passed all 540 then-current
+portable cases, but Headless03/04 measured matrix error 0.0707980394 and vertex
+distance 0.192765668. A matching portable fixture isolated the importer mutation
+(maximum serialized-component error 0.000000097602606); removing the destructive
+update produced the final native result. No fixture or fidelity limit was relaxed.
+Initial private cancellation-parameter ordering diagnostics were repaired.
+
+Implementation commits: **8a72716 / ebd6e0d / 2bc4441 / 7b9f607 / 702083f /
+f94ecde**. AWE adoption **05adb60** pins the exact verified source; consumer
+checks are recorded in WORKING-STATE and AWE's `docs/shared-animation-adoption.md`.
+This shared synthetic fixture does not establish new game-reader/private-corpus
+or viewport parity. Squad, property bindings and broader migration/release gates
+remain outstanding. All six milestones and TB1–TB6 remain active.
+
+## Preceding shared clock conversion — 1f8a898 / 5235a18 / fa6576e
 
 The existing GLB clock algorithms now live in Core `Models/Export/SceneClock*`
 and `SceneLoweredCurve`, with source derivative precision in `SceneSourceTangentBounds`.
@@ -75,8 +137,8 @@ lowered-key-magnitude denominator; rotation uses degrees. Retiming has a separat
 two-Float32-ULP key-placement bound. Native handle/storage/runtime arithmetic and
 world-space amplification remain separate from these certificates.
 
-Matrix clocks remain unsupported because their per-segment interpolation needs
-its own integration. Missing playback duration retains whole-clip Dropped rows
+At this preceding checkpoint, matrix clocks were unsupported pending
+per-segment integration; the matrix section above supersedes that limitation. Missing playback duration retains whole-clip Dropped rows
 for legacy clips and refusal for unsupported typed collections. Ordinary unclocked
 matrix behavior is unchanged. Shared's bounded working arrays and Blender's
 numeric/native payload checks apply before publication.

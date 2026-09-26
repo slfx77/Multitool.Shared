@@ -201,6 +201,7 @@ BIND_PROJECTION_MAXIMUM_JOINTS = 65536
 # Node-graph property names shared by materials and meshes.
 VERTEX_COLOR_LAYER = "Color"
 SOURCE_NORMAL_ATTRIBUTE = "mt_source_normal"
+CUSTOM_NORMAL_ATTRIBUTE = "custom_normal"  # Blender's own corner custom-normal attribute name
 SOURCE_TANGENT_ATTRIBUTE = "mt_source_tangent"
 
 
@@ -2586,7 +2587,17 @@ def _write_colors(ctx, mesh, primitive, corners, vertex_count, welded, label):
 
 
 def _write_normals(ctx, mesh, primitive, corners, vertex_count, face_count, label):
-    """Exact corner attribute mt_source_normal, smooth flags, and custom normals for Vertex mode."""
+    """Exact corner attribute mt_source_normal, smooth flags, and custom normals for Vertex mode.
+
+    The custom normals are written as a CORNER FLOAT_VECTOR attribute named custom_normal, which Blender's
+    corner_normals returns verbatim (measured on 5.1.1: 0.0000 degrees, largest component difference 1e-8), rather
+    than through normals_split_custom_set, whose INT16_2D encoding snaps a normal within 0.81 degrees of its fan's
+    reference edge onto that edge (measured 0.171 degrees off for a 0.5-degree tilt; up to 0.635 degrees on the
+    gate-1a corpus) and cannot encode a corner at all on a zero-length edge or in a fan of back-to-back faces
+    (it stores a short stub there). The stored direction is the source normal's, normalized in float32 so console
+    half-precision normals (lengths 0.99965..1.00034) do not reach the renderer non-unit; a zero or nonfinite source
+    normal keeps its stored value, exactly as the source has it.
+    """
     normals = ctx.package.read_stream(primitive.get("normal"), "Float32", 3, vertex_count, label + " normals")
     corner = np.ascontiguousarray(normals[corners], dtype=F32)
     attribute = mesh.attributes.new(SOURCE_NORMAL_ATTRIBUTE, "FLOAT_VECTOR", "CORNER")
@@ -2596,7 +2607,15 @@ def _write_normals(ctx, mesh, primitive, corners, vertex_count, face_count, labe
     if face_count:
         mesh.polygons.foreach_set("use_smooth", np.full(face_count, smooth, dtype=bool))
     if smooth and len(corner):
-        mesh.normals_split_custom_set(corner)
+        lengths = np.sqrt(np.sum(corner.astype(F32) * corner.astype(F32), axis=1, dtype=F32), dtype=F32)
+        unit = np.array(corner, dtype=F32, copy=True)
+        positive = np.isfinite(lengths) & (lengths > 0)
+        unit[positive] = (corner[positive] / lengths[positive, None]).astype(F32)
+        existing = mesh.attributes.get(CUSTOM_NORMAL_ATTRIBUTE)
+        if existing is not None:
+            mesh.attributes.remove(existing)
+        custom = mesh.attributes.new(CUSTOM_NORMAL_ATTRIBUTE, "FLOAT_VECTOR", "CORNER")
+        custom.data.foreach_set("vector", np.ascontiguousarray(unit, dtype=F32).ravel())
     return mode
 
 

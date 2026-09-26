@@ -27,48 +27,37 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress — Euler GLB export:** canonical Shared now has checkpointed integration
-in `ModelGltfEulerChannels`, `ModelGltfEulerMetadata`, `ModelGltfCurveMetadata`,
-`ModelGltfAdmission`, `ModelGltfLowering`, `ModelGltfTransformChannels`,
-`ModelGltfAnimationMetadata` and the existing clock/precision helpers. The numeric
-`ModelGltfEuler*` helpers now provide bounded angular conversion under a declared
-MathF error envelope;
-`ModelEulerExportTests` checks actual serialized playback and source identities.
-No new build or parity result is claimed yet. AWE retains the verified **cb02e3b**
-pin until the new slice passes focused checks. All prior program scope remains.
+**Current Shared runtime — c2910b7, verified checkpoint 52aa148:** the GLB writer
+now lowers independent Euler XYZ axes into bounded quaternion channels, retaining
+full windings, signed source times until clock conversion, rest TRS components,
+original node/clip identities and axis metadata. Files: `ModelGltfEuler*`, shared
+numeric packing/curve metadata, clock/precision, admission and channel integration,
+plus actual GLB regression tests. All files are released.
+See [Euler scope and runtime premise](docs/scene-euler-export.md).
 
-**Last verified Shared runtime — bc54406, checkpoint cb02e3b:** GLB property
-export now includes emission color/strength, specular color and exact source-layer
-UV transforms. Admitted source factors preserve texture tints/replacement equations;
-static raster, lighting and image preparation remain authoritative. Core's shared
-layer equation parser is reused by static summaries, property conversion and native
-admission. Edited files: Core projection/summary helpers, Media property binding,
-projection/range/emission helpers, native admission adapter, SharpGLTF patch and tests.
-All files are released. See [material export scope](docs/scene-material-property-export.md).
+**Verified:** `EulerExportBuild02` passes Media Release (102 warnings, zero errors,
+no changed-file warning), and `EulerExportTests02` passes **635 Models/SharpGLTF
+cases**, zero failures/skips. The first test run identified signed source-time
+packing and oracle-coordinate preparation issues; the passing checkpoint includes
+their corrections. The continuous rotation bound explicitly qualifies its MathF
+error premise; broader runtime/platform qualification remains open.
 
-**Verified:** Release Media and **618 Models/SharpGLTF cases** pass at **cb02e3b**
-(`ExtendedPropertiesBuild02`, `ExtendedPropertiesTests02`); Core/native Release and
-**21 Core / 92 native material cases** pass (`ExtendedPropertiesCoreBuild01`,
-`ExtendedPropertiesCoreTests01`, `ExtendedPropertiesNativeBuild01`,
-`ExtendedPropertiesNativeTests01`). Zero errors/failures/skips. Media/Core/native
-build warning totals are 102/22/2; none are in the changed authored files. The native
-build retains cached vulnerability-data warnings; warning totals are incremental.
-
-AWE adoption **f8a3f03**, main **195c011**, pins **cb02e3b**. Portable Release passes
+AWE adoption **0dec9df**, main **d72a9e2**, pins **52aa148**. Portable Release passes
 (47 warnings), **1,567 selected cases pass** (132 explicit corpus cases excluded),
 and Windows GUI Release passes (zero warnings/errors). Receipts:
-`ExtendedPropertiesAweBuild01`, `ExtendedPropertiesAweTests01`,
-`ExtendedPropertiesAweGui01`. Distributed SharpGLTF manifest matches the pin.
-All handles are terminal. Existing restore assets and the default 4 GiB admission
-were used. No GUI input, GPU capture, publication, backup or new checkout occurred.
+`EulerExportAweBuild01`, `EulerExportAweTests01`, `EulerExportAweGui01`.
+All handles are terminal. Existing restore assets and default 4 GiB admission were
+used. No GUI input, GPU capture, publication, backup or new checkout occurred.
 
-**Next implementation:** Euler/Squad and Blender writer integration, remaining
-native source programs and actual reader/GUI/corpus fidelity. Unsupported ambient,
-visibility pointers, coupled source material conversions, precision and range
-failures remain explicit. Native **633e89f / bdefa60** and earlier spline/scalar
-export remain included. Bethesda's branch, worktree, pending handoff/license edits
-and pin remain preserved while Foundation is the sole active session. All six
-milestones and TB1–TB6 remain active.
+**Next implementation:** Gamebryo Squad and Blender writer integration, remaining
+coupled material/visibility conversions, native source programs and actual reader/
+GUI/corpus fidelity. Varying STEP mixed with continuous Euler axes still refuses
+where one quaternion sampler cannot retain both. Prior material runtime
+**bc54406 / cb02e3b**, native **633e89f / bdefa60** and scalar/spline export remain
+included; their receipts retain their original source scopes in the linked records.
+Bethesda's branch, worktree, pending handoff/license edits and pin stay preserved
+while Foundation is the sole active project session. All six milestones and
+TB1–TB6 remain active.
 
 **Prior takeover / SA1 and raster checkpoint:** the owner confirmed that Bethesda is
 stopped due to its usage limit and Foundation is the sole active project session.

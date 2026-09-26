@@ -49,14 +49,15 @@ It does not complete SA3–SA5 or native animation adoption.
   See [independent target export](scene-morph-target-export.md) for supported curves,
   bounded packing and remaining refusals. Admitted source-projected color/alpha,
   emission, specular and source-layer UV transforms now use required GLB pointers; see [material export](scene-material-property-export.md).
-  Euler, remaining property targets and Blender lowering remain unfinished. [Native property rendering](native-animated-properties.md) now
+  [Euler XYZ export](scene-euler-export.md) now preserves independently keyed axes and
+  windings through bounded quaternion channels. Remaining property targets and Blender lowering remain unfinished. [Native property rendering](native-animated-properties.md) now
   consumes admitted color, alpha, emission, specular, layer UV and visibility poses.
   Ambient, unsupported lighting profiles and unresolved source programs still refuse;
   numeric pose support does not establish complete material or game fidelity.
 
 ## Next implementation
 
-Complete Euler, remaining property and other writer lowering, then
+Complete Squad, remaining property and Blender writer integration, then
 finish remaining native source-material behavior and visual fidelity. Preserve unknown
 ambient values, independent axis/target keys, source clocks and controller declarations. Euler XYZ means positive-radian rotations
 composed as `qZ * qY * qX`.
@@ -65,8 +66,8 @@ Writers need explicit lowering and fidelity evidence, including the maintained
 SharpGLTF cubic animation-pointer path for representable property curves.
 [Gamebryo Squad](scene-gamebryo-squad.md) now has PC Float32 source sampling;
 its export certificate and Xbox 360 sampler remain outstanding. No application
-pin advanced during the initial contract/runtime checks. AWE now adopts `cb02e3b`
-at **f8a3f03**, including projected material/UV pointer export, earlier scalar export
+pin advanced during the initial contract/runtime checks. AWE now adopts `52aa148`
+at **0dec9df**, including Euler, projected material/UV pointer and scalar export
 and the admitted [native property subset](native-animated-properties.md). Bethesda is unchanged.
 
 ## Validation
@@ -149,3 +150,12 @@ cases; 132 explicit corpus cases remain excluded. Receipts use the
 identity, default-valued extension objects and actual serialized accessors are
 covered. Ambient/visibility pointers, coupled conversions, Euler/Squad export,
 Blender and game/GPU fidelity remain open; no milestone is declared complete.
+
+Euler runtime **c2910b7**, repaired and verified at **52aa148**, passes Media Release
+and **635 Models/SharpGLTF cases** (`EulerExportBuild02`, `EulerExportTests02`).
+AWE **0dec9df / 52aa148** passes portable/Windows Release and **1,567 selected
+cases** (132 explicit corpus cases excluded). The new source-indexed metadata,
+negative source-time preparation, continuous winding certificate and runtime
+premise are described in [Euler export](scene-euler-export.md). These results
+supersede earlier Euler refusal statements for the admitted subset; Squad,
+Blender and broader reader/platform/visual fidelity remain outstanding.

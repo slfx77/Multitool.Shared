@@ -25,22 +25,20 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source:** material-property runtime **bc54406**, verified checkpoint
-**cb02e3b**. Source-projected factors, emission, specular and exact texture-layer UV
-animation use existing numeric curves, clocks and packing. Release Media/Core/native
-checks pass: **618 Models/SharpGLTF, 21 Core material and 92 native material cases**.
-[Export scope and limits](scene-material-property-export.md). Earlier native
-**633e89f / bdefa60** remains included.
+**Current Shared source:** Euler runtime **c2910b7**, verified checkpoint **52aa148**.
+Independent XYZ curves, windings and controller clocks now become bounded quaternion
+channels; **635 Models/SharpGLTF cases** and Media Release pass. The source-runtime
+MathF envelope is an explicit premise; see [Euler scope](scene-euler-export.md).
+Earlier material/native/scalar slices remain included, with separate historical receipts.
 
-**Current AWE adoption:** **f8a3f03**, main **195c011**, exact pin **cb02e3b**. Portable
-Release and Windows GUI Release pass (47/0 warnings, zero errors); 1,567 selected
-cases pass, 132 explicit corpus cases excluded. No changed-file warnings remain.
-Receipts: `ExtendedPropertiesAweBuild01`, `ExtendedPropertiesAweTests01`,
-`ExtendedPropertiesAweGui01`. All handles are terminal. No GUI interaction, GPU
-fidelity or release readiness is claimed. AWE `docs/shared-animation-adoption.md`
-retains exact consumer evidence. Bethesda's branch/worktree/pin remain preserved
-while its session is stopped; Foundation is the sole active project session.
-Other consumers are unchanged.
+**Current AWE adoption:** **0dec9df**, main **d72a9e2**, exact pin **52aa148**. Portable
+Release and Windows GUI Release pass (47/0 warnings, zero errors); **1,567 selected
+cases pass**, 132 explicit corpus cases excluded. No changed-file warnings remain.
+Receipts: `EulerExportAweBuild01`, `EulerExportAweTests01`, `EulerExportAweGui01`.
+All handles are terminal. No GUI interaction, GPU fidelity or release readiness is
+claimed. AWE `docs/shared-animation-adoption.md` retains exact consumer evidence.
+Bethesda's branch/worktree/pin remain preserved while its session is stopped;
+Foundation is the sole active project session. Other consumers are unchanged.
 
 **Preceding AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
 Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Material/UV GLB runtime **bc54406**, verified **cb02e3b**: Media/Core/native Release and **618 / 21 / 92 cases** pass. AWE adoption **f8a3f03**, main **195c011**, pins **cb02e3b**; portable/Windows GUI builds and **1,567 cases** pass, 132 explicit corpus cases excluded. Source tints, replacement and original layer identities survive. Other writer/source fidelity stays open; BMT worktree/pin preserved. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Euler runtime **c2910b7**, verified **52aa148**: Media Release and **635 Models/SharpGLTF cases** pass. AWE adoption **0dec9df**, main **d72a9e2**, pins **52aa148**; portable/Windows Release and **1,567 cases** pass, 132 explicit corpus cases excluded. Windings, independent axes, signed source clocks and metadata survive. Runtime premise is explicit; Squad/Blender and broader fidelity remain open. BMT worktree/pin preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,35 +22,33 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 26, 2026
 
-- **Current checkpoint / files released:** Shared runtime **bc54406**, verified
-  **cb02e3b**, exports source-projected color/alpha, emission color/strength,
-  specular color and exact texture-layer UV animation. Independent clocks, rest
-  components, source tints/replacement equations and original identities survive.
-  Shared equation recognition now serves static summaries, GLB conversion and
-  native admission. Files: Core projection/summary, Media property/clock helpers,
-  native material adapter, SharpGLTF default-target patch and tests.
-- **Executed checks:** `ExtendedPropertiesBuild02` passes Media Release (102
-  warnings); `ExtendedPropertiesTests02` passes **618 Models/SharpGLTF cases**.
-  `ExtendedPropertiesCoreBuild01` / `ExtendedPropertiesCoreTests01` pass Core
-  Release (22 warnings) and **21 cases**. `ExtendedPropertiesNativeBuild01` /
-  `ExtendedPropertiesNativeTests01` pass native Release (two cached vulnerability
-  warnings) and **92 cases**. Zero errors/failures/skips; no changed-file warning.
-  AWE adoption **f8a3f03**, main **195c011**, pins **cb02e3b**.
-  `ExtendedPropertiesAweBuild01` passes portable Release (47 warnings),
-  `ExtendedPropertiesAweTests01` passes **1,567 cases** (132 explicit corpus cases
-  excluded), and `ExtendedPropertiesAweGui01` passes Windows Release (zero
-  warnings/errors). Distributed SharpGLTF manifest matches the pin. All handles
-  are terminal; receipts are under `TestOutput/archive-waveform-20260914`.
-- **Remaining / next:** Euler/Squad/Blender writers, coupled source conversions,
-  ambient/visibility pointers, native source programs and actual reader/GUI/GPU/
-  corpus fidelity. Unsupported programs, ranges and precision remain explicit
-  refusals. All six milestones and TB1–TB6 remain active; no milestone or release
-  is declared complete. See `docs/scene-material-property-export.md` and WORKING-STATE.
+- **Current checkpoint / files released:** Shared Euler runtime **c2910b7**, verified
+  **52aa148**, emits independent XYZ axes as bounded quaternion keys. Full windings,
+  original node/clip identity, rest TRS components, source metadata and composed
+  clocks survive. The signed-source-time repair opts into preclock packing while
+  ordinary output packing remains nonnegative. Files: `ModelGltfEuler*`, common
+  curve metadata/numeric packing, clock/precision, admission/channel integration
+  and GLB regression tests. Earlier material/native/scalar slices remain included.
+- **Executed checks:** `EulerExportBuild02` passes Media Release (102 warnings,
+  zero errors, no changed-file warning); `EulerExportTests02` passes **635
+  Models/SharpGLTF cases**, zero failures/skips. AWE adoption **0dec9df**, main
+  **d72a9e2**, pins **52aa148**. `EulerExportAweBuild01` passes portable Release
+  (47 warnings), `EulerExportAweTests01` passes **1,567 cases** (132 explicit
+  corpus cases excluded), and `EulerExportAweGui01` passes Windows Release (zero
+  warnings/errors). All handles are terminal. Receipts remain under
+  `TestOutput/archive-waveform-20260914`; earlier failed receipts remain historical.
+- **Remaining / next:** Gamebryo Squad and Blender writer integration, coupled
+  material/visibility conversion, native source programs and reader/GUI/GPU/corpus
+  fidelity. Euler conversion qualifies a MathF sine/cosine error premise explicitly;
+  broader runtime/platform qualification is not claimed. Varying STEP mixed with
+  continuous Euler axes still refuses where one sampler cannot represent both.
+  See `docs/scene-euler-export.md` and WORKING-STATE. All six milestones and TB1–TB6
+  remain active; no milestone or release is declared complete.
 - **Ownership:** canonical Shared owns implementation; AWE's main checkout adopts
   exact committed gitlinks. Bethesda's branch, worktree, pin and pending handoff/
-  license edits stay preserved while its session is stopped. Existing restore
-  assets and the default 4 GiB admission were used. No GUI launch/input, GPU capture,
-  public push/publication, backup or new checkout occurred.
+  license edits remain preserved. Existing restore assets and default 4 GiB
+  admission were used. No GUI launch/input, GPU capture, public push/publication,
+  backup or new checkout occurred.
 
 Older Foundation notices below are historical; the current checkpoint above
 supersedes their pending checks, pin holds and former ownership assignments.

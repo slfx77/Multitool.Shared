@@ -25,8 +25,9 @@ The current subset explicitly refuses ambient and visibility pointers, unlit
 lighting animation, undeclared Lambert specular response, consumed clamps or
 unrecognized source programs, blend-prepared pixel dependencies, duplicate role
 occurrences, and coupled HDR emission normalization. Missing targets, range and
-precision failures refuse complete publication. Euler/Squad writer work, Blender
-parity and reader/visual fidelity remain outstanding. The native renderer has
+precision failures refuse complete publication. Squad writer work, Blender
+parity and reader/visual fidelity remain outstanding. Admitted Euler conversion is
+now recorded in [Euler export](scene-euler-export.md). The native renderer has
 separate admission in [native-animated-properties.md](native-animated-properties.md).
 
 Constant, STEP, LINEAR, CUBICSPLINE, normalized Hermite, named TBC and numeric

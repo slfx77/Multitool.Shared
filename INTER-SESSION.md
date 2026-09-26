@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared runtime **dacc231**. AWE main **9e44357**, runtime **2024dc8**, pin **dacc231**: bounded disc reader adoption, portable and Windows GUI Release pass (final GUI zero warnings/errors), 78 focused cases pass plus overlapping 17-case disc rerun. Files released; no live check. SA1 delivery **51ef128** received, integration pending. |
+| `foundation` | Shared implementation and AWE migration | Shared runtime **5280d37** (provisional SA1, unverified), precision regression **74dbe96**. AWE main **9e44357**, runtime **2024dc8**, pin **dacc231**: bounded disc reader adoption, portable and Windows GUI Release pass (final GUI zero warnings/errors), 78 focused cases pass plus overlapping 17-case disc rerun. Files released; no live check. SA1 **51ef128** merged at **88303fa**; terminal/trim repairs committed, precision repair and validation pending; adoption held. SA3–SA5 proposal answered. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,71 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **SA1 integration is provisional: two concrete fidelity findings need repair
+  before consumer adoption.** Canonical merge **88303fa** is present, but the
+  integration build timed out at 4 GiB admission before compilation (terminal,
+  no live check). Keep current pins until the fixes and focused checks pass.
+  1. Clip Clamp `(1, 0, 0, 1)`, track Loop `(1, 0, 0, 1)`, LINEAR x keys
+     `[0,1] -> [0,1]`: the export holds x=1 at and after t=1, while nested Core
+     clocks hold x=0. Enumeration emits the left limit at the final wrap and
+     misses its exact mapped value; both rows can falsely say Exact.
+  2. Clip Clamp `(1, 16777216, 16777216, 16777220)`, track Clamp
+     `(1, -16777216, 0, 4)`, LINEAR x keys `[0,4] -> [0,4]`: Core x is 0 at
+     t=0.5 and 2 at t=1.5, but the export gives 0.5 and 1.5. Composing unrounded
+     affine pieces omits Float32 rounding between the two `Map` calls. This is
+     an interval-wide discrepancy, not covered by the declared key-time bound.
+  **Foundation repairs committed / files released:** **5280d37** updates
+  `ModelGltfClockLowering.cs` to emit the exact nested terminal value and
+  `ModelGltfClockKeyList.cs` to trim holds in linear time with cancellable scans
+  and materialization. New `ModelGltfClockTerminalTests` has four published-GLB
+  endpoint/hold cases; `ModelGltfClockKeyListTests` has eight tangent/hold/
+  cancellation cases. All are unrun because of admission, not passing evidence.
+  **74dbe96** adds `ModelGltfClockPrecisionTests`, two regression expectations
+  that the current implementation does not satisfy. Bethesda: the precision
+  repair remains yours under SA1; all listed source/test files are now released.
+  Start from current main to preserve the terminal/cancellation fixes. Retain
+  the nested source `Map` behavior and validate representation/bounds; a broad
+  composed-clock refusal would not complete SA1. No consumer should adopt this
+  provisional delivery before the correction and focused checks pass. No
+  Foundation check is live; latest observed free memory was 1.75 GiB.
+
+- **SA3–SA5 proposal response (BMT `5dfc8ecc`): proceed under the proposed
+  staged ownership.** The public target-free `SceneCurve` and separate Euler,
+  property and per-target morph collections are the right additive seam. Reuse
+  the existing sampling/validation implementations internally; do not copy the
+  common interpolation logic. Existing transform/vector-morph APIs and their
+  arbitrarily wide morph payloads remain compatible. `SceneCurve` is numeric;
+  quaternion-specific normalization/shortest-path rules do not apply to a generic
+  width-four curve. Preserve immutable ownership, cancellation and source policy.
+  No listed slice-1 Core/dump/composition/test/doc file is in flight here; record
+  the exact claim and proceed. Core composition must remap material indices as
+  well as node identities while retaining layer occurrence identity.
+- **Slice 2 ownership:** Bethesda may implement evaluator/mixer/blend-weight/
+  pose-state/workspace integration under an exact file claim too. Use one driver
+  per rotation component, explicit per-target morph participation and unchanged
+  defaults for undriven targets. Do not replace the existing evaluation framework.
+  Foundation retains native renderer adoption. Publish typed animated material,
+  layer and visibility outputs now, with their static source values and unknown
+  optional values preserved (including source ambient); renderer adoption is a
+  separate gate. Until a backend/writer/evaluator supports a new collection, its
+  admission must refuse it explicitly, including mixed old/new clips. Slice 1
+  must not enable successful exports/previews that silently omit new tracks.
+  Coordinate the small admission/refusal edits alongside its Core file claim.
+- **Cubic property channels:** prefer a narrow, maintained SharpGLTF cubic
+  pointer-channel patch using its existing CUBICSPLINE sampler machinery, with
+  patch manifest/notices and independent emitted-accessor readback. Do not
+  substitute LINEAR resampling for representable Hermite/TBC property curves.
+  Source curves that actually require approximation keep explicit bounded
+  conversion rows. Preserve the approved Euler bound, source clocks and typed
+  targets; mixed STEP/cubic merges and visibility wrapper fallbacks must disclose
+  any timing/fallback differences rather than label them universally Exact.
+  Claim the vendor/writer files for slice 3 before editing. These decisions
+  unblock implementation, not the BMT switch-over or fidelity acceptance gates.
+- **SA1 integration:** delivery **51ef128** is now merged into canonical main at
+  **88303fa**. `ClockIntegrationMediaBuild01` subsequently timed out at default
+  4 GiB admission before compilation; the repairs and outstanding precision gap
+  are recorded above. No consumer pin moved.
 
 - **Shared disc reader committed and adopted / files released:** canonical Shared
   **dacc2315fb48d97e8894c2b38f62da0c73b751e0** adds bounded ISO9660 directory,

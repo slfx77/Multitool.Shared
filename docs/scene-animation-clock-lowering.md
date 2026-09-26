@@ -1,5 +1,24 @@
 # Animation clock lowering (GLB)
 
+**Integration status (September 25, 2026): provisional, consumer adoption held.**
+Bethesda's `51ef128` is merged in canonical Shared at `88303fa`. Integration review
+found an incorrect permanent hold when an inner Loop wraps at the end of an outer
+Clamp, and a quadratic hold-trimming path. `5280d37` repairs those paths and adds
+four terminal-pose and eight key-list cases. Compilation/tests remain pending:
+`ClockIntegrationMediaBuild01` timed out at the default 4 GiB admission gate before
+compilation. Existing peer results apply to their recorded source, not these fixes.
+
+**Unresolved source precision:** affine composition does not retain the Float32
+rounding between nested `SceneAnimationClock.Map` calls. For clip Clamp
+`(1, 16777216, 16777216, 16777220)`, track Clamp `(1, -16777216, 0, 4)` and a linear
+`x=t` source curve over `[0,4]`, Core produces x=0 at t=0.5 and x=2 at t=1.5;
+the delivered lowering produces 0.5 and 1.5. Identical emitted keys can incorrectly
+receive Exact rows. `ModelGltfClockPrecisionTests` at `74dbe96` records the required
+behavior; its two cases are expected to expose this unresolved defect, not passing
+evidence. The output-key-time bound alone does not cover it. Bethesda retains the
+SA1 precision repair; all affected files are released. This feature is not accepted
+until the precision behavior, terminal repair and focused writer checks pass.
+
 The GLB model writer lowers `SceneAnimationClock` on clips and on transform and morph tracks into standard glTF
 keys. This addresses Bethesda cut-1b **SA1** under the ownership recorded in [INTER-SESSION.md](../INTER-SESSION.md).
 The engine semantics that readers map onto `SceneAnimationClock` are the verified **RE-22** rules in Bethesda's
@@ -23,9 +42,10 @@ refuses every declared clock, because it has no admission report.
 
 ## Pieces
 
-`SceneAnimationClock.Map` is piecewise affine in its input: slope `+f` inside a Clamp interval and zero outside it;
+Before its final Float32 rounding, `SceneAnimationClock.Map` is piecewise affine in its input: slope `+f` inside a Clamp interval and zero outside it;
 slope `+f` between Loop wraps, where the position jumps back; slope `+f` and `-f` alternating at Reverse turnarounds,
-which are continuous. A zero-length interval or zero frequency holds. Composition keeps that form.
+which are continuous. A zero-length interval or zero frequency holds. Unrounded composition keeps that form;
+the intermediate rounding of the actual source composition still requires the precision repair noted above.
 `ModelGltfClockMap` enumerates the pieces over the output window in closed form, so a long window is not stepped
 through, and a boundary reached by a piece carries the clock's exact start or stop. Its tests compare every piece
 with `SceneAnimationClock.Map` directly, for all cycles, signed and zero frequencies, phases and zero-length
@@ -47,6 +67,10 @@ range at their mapped output times, and, for LINEAR and CUBICSPLINE, a key at it
   the later). Different values at one Float32 time, such as a Loop wrap, keep both keys: the earlier moves one Float32
   step back, because glTF key times must increase strictly. If that step is taken too, the channel refuses rather
   than drop a value, which would reshape a whole segment, not just shift a time.
+- The final value is evaluated through the actual nested clocks at the emitted
+  output endpoint, independently of the last piece's one-sided limit. An inner
+  Loop can wrap exactly when an outer Clamp starts holding. The preceding limit
+  remains separated by the same Float32 key rule when needed.
 - A clip that does not repeat drops leading and trailing keys that only repeat a hold, which a glTF sampler holds
   anyway. A repeating clip keeps keys at 0 and at the window end, so its output duration is the window.
 

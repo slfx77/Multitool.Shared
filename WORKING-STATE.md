@@ -27,6 +27,32 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
+**Active Shared integration — SA1:** Bethesda's animation-clock delivery
+**51ef128** is merged in canonical main at **88303fa**. Integration review found
+an incorrect terminal pose when an inner Loop wraps as an outer Clamp starts
+holding, plus quadratic hold trimming. **5280d37** fixes the terminal mapping,
+uses linear-time range removal, and adds cancellation through trimming/output
+materialization; four terminal-pose and eight key-list regression cases were
+added. These fixes are not yet build/test verified.
+
+**Remaining precision defect:** composing unrounded affine pieces omits the
+Float32 rounding between Core's two `Map` calls. The large-origin reproduction
+and two required regression cases are at **74dbe96** in
+`ModelGltfClockPrecisionTests`; the current implementation does not satisfy them.
+See [clock lowering and the integration gap](docs/scene-animation-clock-lowering.md).
+Bethesda retains this SA1 repair; Foundation's touched clock/test files are
+released. Consumer adoption is held, and all application pins remain unchanged.
+
+`ClockIntegrationMediaBuild01` at **88303fa** timed out after 120 seconds at the
+default 4 GiB admission gate, before compilation; its handle is terminal and no
+check is live. The last follow-up observation was 1.75 GiB free, so no duplicate
+build was started. No memory override. Run the focused Media Models checks once
+admitted and the precision correction is integrated. Separately, SA3–SA5's curve
+proposal has a concrete ownership/implementation reply in the canonical mailbox:
+Bethesda owns the additive curves and evaluator/mixer under exact claims;
+Foundation retains native renderer adoption, with explicit admission during the
+transition. The AWE native interaction gate remains outstanding.
+
 **Current checkpoint — shared disc reading:** Shared runtime **dacc231**, AWE
 main **9e44357** (runtime **2024dc8**, disc implementation **1fa185e**) with exact
 Shared pin **dacc2315fb48d97e8894c2b38f62da0c73b751e0**. Common ISO directory,

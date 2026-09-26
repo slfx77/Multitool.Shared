@@ -134,17 +134,25 @@ internal sealed class ModelGltfClockCurveBounds
             dot += Interval.Exact(first[component]) * Interval.Exact(second[component]);
             sampledDot += first[component] * second[component];
         }
-        var firstNorm = firstSquared.Sqrt();
-        var secondNorm = secondSquared.Sqrt();
         // Shortest-path alignment makes the cross term nonnegative. Spherical weights sum to at least one,
-        // apart from enclosed dot-product rounding at zero. Each weight derivative is <= pi/2.
+        // apart from enclosed dot-product rounding at zero.
         var alignedDotLow = sampledDot < 0 ? -dot.High : dot.Low;
         var squaredLower = Math.BitDecrement(Math.Min(firstSquared.Low, secondSquared.Low) / 2 + Math.Min(0, alignedDotLow));
         if (!(squaredLower > 0)) return double.PositiveInfinity;
-        var lower = Interval.Exact(squaredLower).Sqrt();
-        var rawSpeed = Interval.Exact(Math.BitIncrement(Math.PI)) * (firstNorm + secondNorm) /
-            (Interval.Exact(2) * duration);
-        return (Interval.Exact(2) * rawSpeed / Interval.Exact(lower.Low)).High;
+        // For q = f*a + g*b, the normalized speed is |a wedge b| * |f*g' - g*f'| / |q|^2.
+        // Spherical weights have Wronskian theta/sin(theta) <= pi/2 on the shortest arc;
+        // linear weights have Wronskian one. Computing the six minors avoids subtracting nearly
+        // equal squared norms, and makes the certificate scale with actual motion between close keys.
+        var wedgeSquared = Interval.Exact(0);
+        for (var component = 0; component < 4; component++)
+            for (var other = component + 1; other < 4; other++)
+            {
+                var minor = Interval.Exact(first[component]) * Interval.Exact(second[other]) -
+                    Interval.Exact(first[other]) * Interval.Exact(second[component]);
+                wedgeSquared += minor.Square();
+            }
+        return (Interval.Exact(Math.BitIncrement(Math.PI)) * wedgeSquared.Sqrt() /
+            Interval.Exact(squaredLower) / duration).High;
     }
 
     /// <summary>Reads one component's analytic cubic controls, elevating LINEAR values without changing their curve.</summary>

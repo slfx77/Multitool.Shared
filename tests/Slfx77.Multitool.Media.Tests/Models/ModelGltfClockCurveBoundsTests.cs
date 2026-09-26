@@ -58,6 +58,31 @@ public sealed class ModelGltfClockCurveBoundsTests
         Assert.InRange(result.AngularErrorDegrees, 180 * 0.00001, 0.1);
     }
 
+    /// <summary>Closely spaced keys retain their actual small angular speed instead of inheriting a half-turn bound.</summary>
+    [Fact]
+    public void FinelyKeyedSlowRotationRetainsUsefulAngularBound()
+    {
+        const float duration = 0.001f;
+        const double perturbation = 1e-7;
+        var z = (float)Math.Sin(0.005);
+        var w = (float)Math.Cos(0.005);
+        var bounds = new ModelGltfClockCurveBounds([0, duration], [0, 0, 0, 1, 0, 0, z, w], 4,
+            SceneInterpolation.Linear, true, TestContext.Current.CancellationToken);
+        var result = bounds.Error(0.0003, 0.0007, perturbation, TestContext.Current.CancellationToken);
+
+        // Independently recover physical rotation with atan2 from the stored keys' spherical weights.
+        // Normalization cancels in atan2, so this also includes the keys' Float32 norm discrepancy.
+        var omega = Math.Acos(w);
+        var first = 0.4;
+        var second = first + perturbation / duration;
+        var firstAngle = 2 * Math.Atan2(z * Math.Sin(first * omega), Math.Sin((1 - first) * omega) + w * Math.Sin(first * omega));
+        var secondAngle = 2 * Math.Atan2(z * Math.Sin(second * omega), Math.Sin((1 - second) * omega) + w * Math.Sin(second * omega));
+        var observed = Math.Abs(secondAngle - firstAngle) * 180 / Math.PI;
+
+        Assert.InRange(observed, 0.00005, 0.00006);
+        Assert.InRange(result.AngularErrorDegrees, observed, 0.001);
+    }
+
     /// <summary>The ratio denominator encloses the reached controls instead of unrelated extreme values.</summary>
     [Fact]
     public void ReachedMagnitudeIsAConservativeNormalizationDenominator()

@@ -7,6 +7,9 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks held endpoint removal without losing cubic motion or swallowing cancellation.</summary>
 public sealed class ModelGltfClockKeyListTests
 {
+    private static readonly float[] AdjacentLinearValues = [1, 2, 3];
+    private static readonly float[] AdjacentCubicValues = [0, 1, 0, 7, 2, 0, 0, 3, 9];
+
     /// <summary>A held run one Float32 instant long keeps its start and allows the next exact value.</summary>
     /// <param name="cubic">Whether endpoint records also retain incoming and outgoing tangents.</param>
     [Theory]
@@ -24,7 +27,7 @@ public sealed class ModelGltfClockKeyListTests
         var output = keys.ToArrays(false, 1e-6, TestContext.Current.CancellationToken);
 
         Assert.Equal(new[] { 0f, previous, 1f }, output.Times);
-        Assert.Equal(cubic ? new[] { 0f, 1f, 0f, 7f, 2f, 0f, 0f, 3f, 9f } : new[] { 1f, 2f, 3f }, output.Values);
+        Assert.Equal(cubic ? AdjacentCubicValues : AdjacentLinearValues, output.Values);
         Assert.InRange(output.ErrorUlp, 0, ModelGltfClockLowering.MaximumKeyTimeErrorUlp);
     }
 

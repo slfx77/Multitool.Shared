@@ -189,7 +189,9 @@ public sealed class BlendNativeAnimationPackageTests
         Assert.True(!package.Root.TryGetProperty("animations", out var clips) || clips.GetArrayLength() == 0);
         Assert.DoesNotContain(package.Names, name => name.Contains("animation", StringComparison.Ordinal));
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        var clip = Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation()));
+        var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation()).ToArray();
+        Assert.All(rows, row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
+        var clip = Assert.Single(rows, row => row.FeatureId == "clip");
         BlendFidelityRows.Expect(clip, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b);
     }
 

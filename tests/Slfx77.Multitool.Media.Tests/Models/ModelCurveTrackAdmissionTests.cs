@@ -10,7 +10,7 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks planned scalar morph support while unsupported raw curves still require explicit admission.</summary>
 public sealed class ModelCurveTrackAdmissionTests
 {
-    /// <summary>Planned per-target morph tracks lower explicitly; unsupported Euler and property channels still block publication.</summary>
+    /// <summary>Planned Euler and per-target morph tracks lower explicitly; unsupported properties still block publication.</summary>
     /// <param name="collection">One new collection, or all three independent drivers together.</param>
     /// <param name="mixed">Includes old translation channels and a preceding old-only clip.</param>
     [Theory]
@@ -21,7 +21,7 @@ public sealed class ModelCurveTrackAdmissionTests
     [InlineData("morph", false)]
     [InlineData("morph", true)]
     [InlineData("all", true)]
-    public void PlannedMorphSupportDoesNotRelaxRawOrUnsupportedCurveAdmission(string collection, bool mixed)
+    public void PlannedCurveSupportDoesNotRelaxRawOrUnsupportedCurveAdmission(string collection, bool mixed)
     {
         var source = Source(collection, mixed);
         var token = TestContext.Current.CancellationToken;
@@ -30,14 +30,14 @@ public sealed class ModelCurveTrackAdmissionTests
         var plan = ModelGltfAdmission.Plan(source,
             new ModelGlbEnvironment(new ModelGlbWriter(imageBudget), imageBudget), new ModelConvertOptions(), token);
 
-        Assert.Equal(collection == "morph", plan.IsSupported);
-        if (collection != "morph") Assert.NotEmpty(plan.Limitations);
+        Assert.Equal(collection is "euler" or "morph", plan.IsSupported);
+        if (collection is not ("euler" or "morph")) Assert.NotEmpty(plan.Limitations);
         string[] features = collection switch
         {
-            "euler" => ["animation/euler-rotation-tracks"],
+            "euler" => [],
             "property" => ["animation/property-tracks"],
             "morph" => [],
-            _ => ["animation/euler-rotation-tracks", "animation/property-tracks"]
+            _ => ["animation/property-tracks"]
         };
         foreach (var feature in features)
         {

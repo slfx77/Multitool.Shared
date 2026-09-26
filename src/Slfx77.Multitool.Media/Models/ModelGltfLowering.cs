@@ -257,7 +257,8 @@ internal static class ModelGltfLowering
             if (!ModelGltfTransformChannels.HasStandardPlayback(animation, token)) continue;
             yield return new SceneAnimation(animation.Name, ModelGltfMorphChannels.Lower(animation, token)
                 .Concat(ModelGltfMorphTargetChannels.Lower(source, animation, token)),
-                transformTracks: ModelGltfTransformChannels.Lower(animation, token, outputFactor), durationSeconds: animation.DurationSeconds);
+                transformTracks: ModelGltfTransformChannels.Lower(animation, token, outputFactor)
+                    .Concat(ModelGltfEulerChannels.Lower(animation, token)), durationSeconds: animation.DurationSeconds);
         }
     }
 }

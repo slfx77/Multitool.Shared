@@ -299,7 +299,7 @@ internal static class ModelGltfQuaternionSpline
     /// outward. For hemisphere endpoints, with t = tan(phi/2), the last SO(3) angular term is at most 2t³:
     /// integrating the nlerp derivative bounds with equal endpoint errors gives a maximum no greater than
     /// max(phi-sin(phi), 2tan(phi/2)-phi), which is at most phi*t² and hence at most 2t³.</remarks>
-    private static double GeometryError(ReadOnlySpan<Bound> controls, Quaternion first, Quaternion last, double floor)
+    internal static double GeometryError(ReadOnlySpan<Bound> controls, Quaternion first, Quaternion last, double floor)
     {
         Span<Bound> centers = stackalloc Bound[8];
         for (var c = 0; c < 4; c++)
@@ -440,7 +440,7 @@ internal static class ModelGltfQuaternionSpline
     }
 
     /// <summary>Chooses normalized Float32 components; their entire rounding error is checked independently.</summary>
-    private static Quaternion RoundQuaternion(ReadOnlySpan<Bound> source)
+    internal static Quaternion RoundQuaternion(ReadOnlySpan<Bound> source)
     {
         var x = source[0].Center(); var y = source[1].Center();
         var z = source[2].Center(); var w = source[3].Center();

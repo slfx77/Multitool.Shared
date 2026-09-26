@@ -58,6 +58,12 @@ internal static class ModelGltfAnimationMetadata
             if (!IsUnicodeText(clip.MorphTargetTracks[track].SourcePolicy?.Evidence, token))
                 yield return InvalidTextRow(target, "animation/morph-target-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/source-policy", limitations);
         }
+        for (var track = 0; track < clip.EulerRotationTracks.Count; track++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!IsUnicodeText(clip.EulerRotationTracks[track].SourcePolicy?.Evidence, token))
+                yield return InvalidTextRow(target, "animation/euler-rotation-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/source-policy", limitations);
+        }
         foreach (var row in ModelGltfClockLowering.Plan(clip, index, splineBudget, limitations, token, outputFactor)) yield return row;
         for (var track = 0; track < clip.MatrixTracks.Count; track++)
         {
@@ -92,7 +98,7 @@ internal static class ModelGltfAnimationMetadata
     /// <summary>Finds source transform or morph declarations retained by the shared animation carrier.</summary>
     internal static bool HasChannelMetadata(SceneAnimation clip, CancellationToken token) =>
         ModelGltfTransformChannels.HasMetadata(clip, token) || ModelGltfMorphChannels.HasMetadata(clip, token) ||
-        clip.MorphTargetTracks.Count != 0 || clip.PropertyTracks.Count != 0;
+        clip.MorphTargetTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.EulerRotationTracks.Count != 0;
 
     /// <summary>Blocks publication of a matrix-track clock, which the clock stage does not lower.</summary>
     private static ModelFidelityRow MatrixClockRow(SceneElementRef target, string feature, List<string> limitations)
@@ -198,6 +204,7 @@ internal static class ModelGltfAnimationMetadata
             Add(ref bytes, ModelGltfMorphChannels.Reservation(clip, token));
             Add(ref bytes, ModelGltfMorphTargetMetadata.Reservation(clip, token));
             Add(ref bytes, ModelGltfPropertyMetadata.Reservation(clip, token));
+            Add(ref bytes, ModelGltfEulerMetadata.Reservation(clip, token));
             Add(ref bytes, 4 + (long)clip.Name.Length * 6);
             RequireUnicodeText(clip.Name, token);
             if (clip.Timing is { } timing)
@@ -274,6 +281,8 @@ internal static class ModelGltfAnimationMetadata
                 row["morphTargetTracks"] = ModelGltfMorphTargetMetadata.Create(clip, token);
             if (clip.PropertyTracks.Count != 0)
                 row["propertyTracks"] = ModelGltfPropertyMetadata.Create(clip, token);
+            if (clip.EulerRotationTracks.Count != 0)
+                row["eulerRotationTracks"] = ModelGltfEulerMetadata.Create(clip, token);
             clips.Add(row);
         }
         return clips.Count == 0 ? null : new JsonObject { ["version"] = 1, ["clips"] = clips };

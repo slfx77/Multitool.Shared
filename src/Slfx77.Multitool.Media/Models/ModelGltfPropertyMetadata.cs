@@ -19,9 +19,8 @@ internal static class ModelGltfPropertyMetadata
         {
             token.ThrowIfCancellationRequested();
             var curve = track.Curve;
-            var amount = 1024 + (long)(curve.StaticValue?.Count ?? 0) * 32 +
-                ModelGltfSourceCurves.Reservation(curve.TbcParameters, curve.TbcEndpoints) +
-                (curve.Spline is null ? 0 : 512) + (long)(track.SourcePolicy?.Evidence?.Length ?? 0) * 6;
+            var amount = 512 + ModelGltfCurveMetadata.Reservation(curve) +
+                (long)(track.SourcePolicy?.Evidence?.Length ?? 0) * 6;
             if (amount > ModelGltfCarriers.MaximumMetadataBytes - bytes)
                 throw new NotSupportedException("The GLB property metadata exceeds the four MiB carrier budget.");
             bytes += amount;
@@ -49,22 +48,9 @@ internal static class ModelGltfPropertyMetadata
             var row = new JsonObject
             {
                 ["sourceTrack"] = index, ["kind"] = track.Target.Kind.ToString(),
-                ["sourceIndex"] = track.Target.Index, ["sourceLayer"] = track.Target.LayerIndex,
-                ["componentCount"] = curve.ComponentCount, ["state"] = curve.State.ToString(),
-                ["interpolation"] = curve.Interpolation.ToString()
+                ["sourceIndex"] = track.Target.Index, ["sourceLayer"] = track.Target.LayerIndex
             };
-            if (curve.StaticValue is { } values)
-            {
-                var components = new JsonArray();
-                foreach (var value in values)
-                {
-                    token.ThrowIfCancellationRequested();
-                    components.Add(JsonValue.Create(value));
-                }
-                row["staticValue"] = components;
-            }
-            ModelGltfSourceCurves.AppendMetadata(row, curve.TbcParameters, curve.TbcEndpoints, token);
-            if (curve.Spline is { } spline) row["spline"] = ModelGltfBSpline.Descriptor(spline);
+            ModelGltfCurveMetadata.Append(row, curve, token);
             if (track.Clock is { } clock) row["clock"] = ModelGltfClockLowering.Descriptor(clock);
             if (track.SourcePolicy is { } policy)
                 row["sourcePolicy"] = new JsonObject

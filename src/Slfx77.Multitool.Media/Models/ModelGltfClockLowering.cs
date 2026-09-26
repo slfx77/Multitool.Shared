@@ -28,7 +28,7 @@ internal static class ModelGltfClockLowering
     private const double CommensurateTolerance = 1e-6;
     private const double UnitTolerance = 1e-6;
 
-    /// <summary>Finds a clip clock or a transform or morph track clock; matrix-track clocks are not lowered here.</summary>
+    /// <summary>Finds clip, transform, Euler, morph or property clocks; matrix-track clocks are not lowered here.</summary>
     /// <param name="clip">The source clip.</param>
     /// <param name="token">Cancels track traversal.</param>
     /// <returns>Whether this stage has a clock to lower or to retain as metadata.</returns>
@@ -36,6 +36,11 @@ internal static class ModelGltfClockLowering
     {
         if (clip.Clock is not null) return true;
         foreach (var track in clip.TransformTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Clock is not null) return true;
+        }
+        foreach (var track in clip.EulerRotationTracks)
         {
             token.ThrowIfCancellationRequested();
             if (track.Clock is not null) return true;
@@ -76,6 +81,13 @@ internal static class ModelGltfClockLowering
             token.ThrowIfCancellationRequested();
             if (track.State != SceneAnimationChannelState.Keyed) continue;
             Accumulate(track.Clock, track.Times.Count == 0 ? 0 : track.Times[^1], track.Spline?.StopSeconds, ref extent, periods);
+        }
+        foreach (var track in clip.EulerRotationTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!ModelGltfEulerChannels.HasKeyedAxis(track)) continue;
+            var last = Math.Max(AxisStop(track.X), Math.Max(AxisStop(track.Y), AxisStop(track.Z)));
+            Accumulate(track.Clock, last, null, ref extent, periods);
         }
         foreach (var track in clip.MorphTracks)
         {
@@ -146,6 +158,23 @@ internal static class ModelGltfClockLowering
         var result = RetimeKeysWithPrecision(lowered.Times, lowered.Values, rotation ? 4 : 3, lowered.Interpolation, rotation,
             clip.Clock, source.Clock, window, ModelGltfClockPrecision.Transform(source, outputFactor, token), token);
         return new(lowered.NodeIndex, lowered.Property, result.Times, result.Values, result.Interpolation, sourcePolicy: source.SourcePolicy);
+    }
+
+    /// <summary>Retimes derived Euler quaternion keys without reusing their source-conversion angular allowance.</summary>
+    /// <param name="lowered">The clock-free quaternion keys certified by the Euler lowering stage.</param>
+    /// <param name="clip">The original clip supplying its outer clock.</param>
+    /// <param name="source">The original independently keyed scalar axes and their common inner clock.</param>
+    /// <param name="window">The common clip output window.</param>
+    /// <param name="token">Cancels source certification, clock partitioning and unpublished emission.</param>
+    /// <returns>Quaternion keys within the Euler key cap and combined source-conversion/clock error of one tenth of a degree.</returns>
+    internal static SceneTransformTrack RetimeEuler(SceneTransformTrack lowered, SceneAnimation clip, SceneEulerRotationTrack source,
+        (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token)
+    {
+        var precision = EulerPrecision(source, token);
+        var result = RetimeKeysWithPrecision(lowered.Times, lowered.Values, 4, lowered.Interpolation, true,
+            clip.Clock, source.Clock, window, precision, token, ModelGltfEulerRotation.MaximumKeys);
+        return new(lowered.NodeIndex, SceneTransformProperty.Rotation, result.Times, result.Values, result.Interpolation,
+            sourcePolicy: source.SourcePolicy);
     }
 
     /// <summary>Retimes an already lowered morph channel.</summary>
@@ -257,6 +286,42 @@ internal static class ModelGltfClockLowering
             {
                 // Several channels may fail the same outer clock. Preserve its existing feature identity
                 // and report it once; limitations still retain each channel failure.
+                clipFailureReported = true;
+                yield return row;
+            }
+            if (valueRow is not null) yield return valueRow;
+        }
+        for (var index = 0; index < clip.EulerRotationTracks.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var track = clip.EulerRotationTracks[index];
+            if (clip.Clock is null && track.Clock is null) continue;
+            var feature = "animation/euler-rotation-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock";
+            ModelGltfClockPrecision precision;
+            (SceneInterpolation Interpolation, float[] Times, float[] Values) lowered;
+            try
+            {
+                precision = EulerPrecision(track, token);
+                lowered = ModelGltfEulerRotation.Emit(track, token);
+            }
+            catch (Exception exception) when (exception is NotSupportedException or ArithmeticException or InvalidDataException)
+            {
+                // The source Euler row reports the refusal. Do not describe a partial clip's clocks as supported.
+                clipFailed = true;
+                continue;
+            }
+            if (!ModelGltfEulerChannels.HasKeyedAxis(track))
+            {
+                if (track.Clock is not null) yield return StaticRow(target, feature);
+                continue;
+            }
+            var row = PlanTrack(lowered.Times, lowered.Values, 4, lowered.Interpolation, true, clip, track.Clock,
+                window, precision, budget, target, track.Clock is null ? "animation/clock" : feature, feature + "/value",
+                limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow,
+                ModelGltfEulerRotation.MaximumKeys, numericBytesPerKey: 80);
+            if (row is not null && track.Clock is not null) yield return row;
+            else if (row is { Outcome: ModelFidelityOutcome.Degraded } && !clipFailureReported)
+            {
                 clipFailureReported = true;
                 yield return row;
             }
@@ -449,13 +514,15 @@ internal static class ModelGltfClockLowering
     }
 
     /// <summary>Plans one retimed channel, charging its extra keys and folding its result into the clip totals.</summary>
+    /// <remarks>A positive numericBytesPerKey reserves the complete expanded payload in addition to the caller's
+    /// existing source-curve reservation; zero preserves the established accounting of other channel families.</remarks>
     /// <returns>The track's row, or null when the track contributes to the clip row only and succeeded.</returns>
     private static ModelFidelityRow? PlanTrack(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
         SceneInterpolation interpolation, bool rotation, SceneAnimation clip, SceneAnimationClock? trackClock,
         (double Seconds, bool Repeats, bool Commensurate) window, ModelGltfClockPrecision precision,
         ModelGltfSplineBudget budget, SceneElementRef target, string feature, string valueFeature,
         List<string> limitations, CancellationToken token, ref double clipError, ref bool clipExact, ref bool clipFailed,
-        out ModelFidelityRow? valueRow, int maximumKeys = ModelGltfSplineBudget.MaximumKeys)
+        out ModelFidelityRow? valueRow, int maximumKeys = ModelGltfSplineBudget.MaximumKeys, int numericBytesPerKey = 0)
     {
         valueRow = null;
         (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError) result;
@@ -475,6 +542,7 @@ internal static class ModelGltfClockLowering
         {
             var extra = result.Times.Length - times.Count;
             if (extra > 0) budget.Reserve(extra);
+            if (numericBytesPerKey > 0) budget.ReserveMorphBytes((long)numericBytesPerKey * result.Times.Length);
         }
         catch (NotSupportedException exception)
         {
@@ -595,6 +663,18 @@ internal static class ModelGltfClockLowering
         return true;
     }
 
+    /// <summary>Returns one independently keyed axis endpoint while constants contribute no timeline.</summary>
+    private static float AxisStop(SceneCurve curve) => curve.State != SceneAnimationChannelState.Keyed ? 0 :
+        Math.Max(curve.Times.Count == 0 ? 0 : curve.Times[^1], curve.Spline?.StopSeconds ?? 0);
+
+    /// <summary>Retains the complete source Euler certificate without charging its keys to the document budget twice.</summary>
+    private static ModelGltfClockPrecision EulerPrecision(SceneEulerRotationTrack source, CancellationToken token)
+    {
+        var analysis = ModelGltfEulerRotation.Analyze(source, token);
+        if (!analysis.IsSupported) throw new NotSupportedException(analysis.Reason);
+        return ModelGltfClockPrecision.Euler(analysis.MaximumErrorRadians <= 0 ? 0 : analysis.MaximumErrorDegrees);
+    }
+
     /// <summary>Adds one keyed track's extent and, when its clock repeats, its period.</summary>
     private static void Accumulate(SceneAnimationClock? clock, float lastKey, float? splineStop, ref double extent, List<double> periods)
     {
@@ -630,6 +710,12 @@ internal static class ModelGltfClockLowering
             token.ThrowIfCancellationRequested();
             if (clip.TransformTracks[index].Clock is not null)
                 yield return StaticRow(target, "animation/transform-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock");
+        }
+        for (var index = 0; index < clip.EulerRotationTracks.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (clip.EulerRotationTracks[index].Clock is not null)
+                yield return StaticRow(target, "animation/euler-rotation-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock");
         }
         for (var index = 0; index < clip.MorphTargetTracks.Count; index++)
         {
@@ -690,6 +776,11 @@ internal static class ModelGltfClockLowering
             {
                 token.ThrowIfCancellationRequested();
                 holds |= track.State == SceneAnimationChannelState.Keyed && (track.Clock is null || !ModelGltfClockMap.Repeats(track.Clock));
+            }
+            foreach (var track in clip.EulerRotationTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                holds |= ModelGltfEulerChannels.HasKeyedAxis(track) && (track.Clock is null || !ModelGltfClockMap.Repeats(track.Clock));
             }
             foreach (var track in clip.MorphTracks) holds |= track.Clock is null || !ModelGltfClockMap.Repeats(track.Clock);
             foreach (var track in clip.MorphTargetTracks)

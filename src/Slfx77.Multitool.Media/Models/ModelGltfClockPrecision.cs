@@ -161,6 +161,16 @@ internal sealed class ModelGltfClockPrecision
             "component", 1, false, exact, exact ? 0 : prior);
     }
 
+    /// <summary>Combines the certified Euler-to-quaternion conversion error with the existing rotation clock allowance.</summary>
+    /// <param name="priorErrorDegrees">The complete preceding conversion's conservative angular error in degrees.</param>
+    /// <returns>The aggregate normalized local-rotation policy, including the original scalar-axis conversion.</returns>
+    internal static ModelGltfClockPrecision Euler(double priorErrorDegrees)
+    {
+        if (!double.IsFinite(priorErrorDegrees) || priorErrorDegrees < 0)
+            throw new ArgumentOutOfRangeException(nameof(priorErrorDegrees));
+        return new(0.1, "clock and Euler-conversion normalized local rotation", "degrees", 1, false, false, priorErrorDegrees);
+    }
+
     /// <summary>Supplies the compatible direct-key helper's rotation or normalized scalar/vector policy.</summary>
     internal static ModelGltfClockPrecision Direct(bool rotation) => rotation
         ? new(0.1, "clock-induced normalized local rotation", "degrees", 1, false, false)

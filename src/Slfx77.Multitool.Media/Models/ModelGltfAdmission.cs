@@ -157,15 +157,17 @@ internal static class ModelGltfAdmission
                     ModelFidelityOutcome.Degraded, "animation.gamebryo-squad-unsupported", reason);
                 continue;
             }
-            if (animation.EulerRotationTracks.Count != 0)
+            var eulerSupported = true;
+            foreach (var row in ModelGltfEulerChannels.Plan(animation, index, splineBudget, limitations, token))
             {
-                const string reason = "Euler rotation tracks require explicit GLB lowering; mixed clips cannot be published with only their other channels.";
-                limitations.Add(reason);
+                eulerSupported &= row.Outcome != ModelFidelityOutcome.Degraded;
+                yield return row;
+            }
+            if (!eulerSupported)
+            {
+                const string reason = "One or more Euler rotations require unsupported GLB lowering; mixed clips cannot be published partially.";
                 var target = new SceneElementRef(SceneElementKind.Animation, index);
-                if (animation.EulerRotationTracks.Count != 0)
-                    yield return UnsupportedCurveTracks(target, "animation/euler-rotation-tracks", reason);
-                if (animation.PropertyTracks.Count != 0)
-                    yield return UnsupportedCurveTracks(target, "animation/property-tracks", reason);
+                yield return UnsupportedCurveTracks(target, "animation/euler-rotation-tracks", reason);
                 yield return UnsupportedCurveTracks(target, "animation/channels", reason);
                 continue;
             }
@@ -197,7 +199,7 @@ internal static class ModelGltfAdmission
                 unsupported ? "animation.extension-unsupported" : metadataOnly ? "animation.metadata-only" : declaredChannels ? "animation.channels-lowered" : "animation.standard-channels",
                 unsupported ? "Matrix/basis/presentation channels are retained in the source but cannot be published by this writer yet; no keys are dropped or converted to guessed TRS."
                     : metadataOnly ? "The nonplaying source clip is retained by original index, name and optional duration in root metadata; no standard animation channel is invented."
-                    : declaredChannels ? "Ordinary keys remain unchanged unless a clock retimes them. Source Hermite/TBC tangents use explicit derivative conversion, transform B-splines use bounded analytic-span conversion, constants use duration-preserving STEP keys, NotDriven channels are omitted, and admitted per-target morph curves are packed by node. Declared clocks follow their clock rows. Source interpolation, state, fallback, supplied TBC declarations and clocks remain indexed metadata."
+                    : declaredChannels ? "Ordinary keys remain unchanged unless a clock retimes them. Source Hermite/TBC tangents use explicit derivative conversion, transform B-splines use bounded analytic-span conversion, constants use duration-preserving STEP keys, NotDriven channels are omitted, admitted per-target morph curves are packed by node, and Euler XYZ axes use continuously bounded quaternion conversion. Declared clocks follow their clock rows. Source interpolation, state, fallback, supplied TBC declarations and clocks remain indexed metadata."
                     : "Original morph and TRS keys, interpolation, cubic tangents and exact target node indices are retained.");
             // A clocked clip's interval is the clock's; the clock stage refuses a competing authored duration.
             if (animation.DurationSeconds is { } duration && (!clocked || metadataOnly))
@@ -266,6 +268,15 @@ internal static class ModelGltfAdmission
             if (track.Curve.Times.Count != 0) end = Math.Max(end, track.Curve.Times[^1]);
             if (track.Curve.Spline is { } spline) end = Math.Max(end, spline.StopSeconds);
         }
+        foreach (var track in animation.EulerRotationTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            end = Math.Max(end, Math.Max(AxisEnd(track.X), Math.Max(AxisEnd(track.Y), AxisEnd(track.Z))));
+        }
         return end;
     }
+
+    /// <summary>Finds an authored scalar axis endpoint without treating a static fallback as an extra source key.</summary>
+    private static float AxisEnd(SceneCurve curve) => curve.Spline?.StopSeconds ??
+        (curve.Times.Count == 0 ? 0 : curve.Times[^1]);
 }

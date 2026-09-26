@@ -27,11 +27,12 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress — Euler GLB export:** canonical Shared now has uncommitted integration
+**In progress — Euler GLB export:** canonical Shared now has checkpointed integration
 in `ModelGltfEulerChannels`, `ModelGltfEulerMetadata`, `ModelGltfCurveMetadata`,
 `ModelGltfAdmission`, `ModelGltfLowering`, `ModelGltfTransformChannels`,
 `ModelGltfAnimationMetadata` and the existing clock/precision helpers. The numeric
-`ModelGltfEuler*` helpers are being implemented with continuous angular bounds;
+`ModelGltfEuler*` helpers now provide bounded angular conversion under a declared
+MathF error envelope;
 `ModelEulerExportTests` checks actual serialized playback and source identities.
 No new build or parity result is claimed yet. AWE retains the verified **cb02e3b**
 pin until the new slice passes focused checks. All prior program scope remains.

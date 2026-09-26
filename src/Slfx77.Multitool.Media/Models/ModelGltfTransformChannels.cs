@@ -41,7 +41,7 @@ internal static class ModelGltfTransformChannels
     /// <summary>Identifies clips with geometry channels independently of separately lowered material pointers.</summary>
     internal static bool HasStandardPlayback(SceneAnimation clip, CancellationToken token)
     {
-        if (clip.MorphTracks.Count != 0 || clip.MorphTargetTracks.Count != 0) return true;
+        if (clip.MorphTracks.Count != 0 || clip.MorphTargetTracks.Count != 0 || clip.EulerRotationTracks.Count != 0) return true;
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
@@ -71,6 +71,11 @@ internal static class ModelGltfTransformChannels
         {
             token.ThrowIfCancellationRequested();
             if (track.Curve.State == SceneAnimationChannelState.Keyed) return true;
+        }
+        foreach (var track in clip.EulerRotationTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (ModelGltfEulerChannels.HasKeyedAxis(track)) return true;
         }
         return false;
     }

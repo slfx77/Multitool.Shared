@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: 0BSD
+using System.Globalization;
+using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Models;
+
+/// <summary>Lowers independent scalar morph drivers before packing one complete sampler per exact node.</summary>
+internal static class ModelGltfMorphTargetChannels
+{
+    /// <summary>Half the existing normalized component allowance is reserved for packing after clock/curve conversion.</summary>
+    internal const double StageAllowance = 0.0000005;
+    /// <summary>Bounds retained scalar and packed numeric payload per clip, including copies made by immutable tracks.</summary>
+    internal const long MaximumWorkingBytes = 128L * 1024 * 1024;
+
+    /// <summary>Plans complete node groups without emitting packed arrays or accepting a partially lowered group.</summary>
+    /// <param name="source">The structurally validated source and exact node/mesh defaults.</param>
+    /// <param name="clip">The original clip with independently clocked scalar tracks.</param>
+    /// <param name="clipIndex">Original clip identity used in every fidelity row.</param>
+    /// <param name="budget">Document-wide derived key budget.</param>
+    /// <param name="limitations">Receives unsupported groups while preserving sibling diagnostics.</param>
+    /// <param name="token">Cancels conversion and continuous packing certification.</param>
+    /// <returns>One bounded packing decision for each exact target node.</returns>
+    internal static IEnumerable<ModelFidelityRow> Plan(ModelDocument source, SceneAnimation clip, int clipIndex,
+        ModelGltfSplineBudget budget, List<string> limitations, CancellationToken token)
+    {
+        long retainedBytes = 0;
+        foreach (var group in Groups(clip, token))
+        {
+            token.ThrowIfCancellationRequested();
+            ModelFidelityRow row;
+            var feature = "animation/morph-target-nodes/" + group[0].NodeIndex.ToString(CultureInfo.InvariantCulture) + "/packing";
+            var target = new SceneElementRef(SceneElementKind.Animation, clipIndex);
+            try
+            {
+                var scalars = LowerGroup(clip, group, token);
+                var node = source.Nodes[group[0].NodeIndex];
+                var mesh = source.Meshes[node.MeshIndex!.Value];
+                _ = ModelGltfMorphPacking.Build(group, scalars, mesh.Primitives[0].MorphTargets.Count,
+                    node.MorphWeights ?? mesh.MorphWeights, false, token, out var keys, out var bytes, out var error);
+                retainedBytes = checked(retainedBytes + bytes);
+                if (retainedBytes > MaximumWorkingBytes)
+                    throw new NotSupportedException("Packed scalar morph channels exceed the clip's 128 MiB numeric working budget.");
+                budget.Reserve(keys);
+                row = new(target, feature, ModelFidelityOutcome.Converted, "animation.morph-targets-packed",
+                    "Independently timed scalar targets become one complete weights sampler for this exact node. " +
+                    "Untouched targets retain node overrides, mesh defaults or zero. Source declarations and target identities remain in metadata. " +
+                    "Union knots preserve one-sided derivatives; interval Bezier differences bound added component error. " +
+                    "Packing reserves 0.0000005 absolute component error, independently of the 0.0000005 curve/clock allowance.",
+                    new("additional scalar-to-vector packing component error", "weight", StageAllowance, error));
+            }
+            catch (Exception exception) when (exception is NotSupportedException or ArithmeticException or InvalidDataException)
+            {
+                limitations.Add(exception.Message);
+                row = new(target, feature, ModelFidelityOutcome.Degraded, "animation.morph-targets-unrepresentable", exception.Message);
+            }
+            yield return row;
+        }
+    }
+
+    /// <summary>Emits ordinary weight tracks after independently lowering every source controller.</summary>
+    /// <param name="source">Original node identities and authored rest weights.</param>
+    /// <param name="clip">The admitted source clip.</param>
+    /// <param name="token">Cancels all allocations and per-group work.</param>
+    /// <returns>Complete standard morph channels with stable original node identities.</returns>
+    internal static IEnumerable<SceneMorphTrack> Lower(ModelDocument source, SceneAnimation clip, CancellationToken token)
+    {
+        long retainedBytes = 0;
+        foreach (var group in Groups(clip, token))
+        {
+            var scalars = LowerGroup(clip, group, token);
+            var node = source.Nodes[group[0].NodeIndex];
+            var mesh = source.Meshes[node.MeshIndex!.Value];
+            var track = ModelGltfMorphPacking.Build(group, scalars, mesh.Primitives[0].MorphTargets.Count,
+                node.MorphWeights ?? mesh.MorphWeights, true, token, out _, out var bytes, out _)!;
+            retainedBytes = checked(retainedBytes + bytes);
+            if (retainedBytes > MaximumWorkingBytes)
+                throw new NotSupportedException("Packed scalar morph channels exceed the clip's 128 MiB numeric working budget.");
+            yield return track;
+        }
+    }
+
+    /// <summary>Retains each source node's stable first-occurrence order without merging shared-mesh instances.</summary>
+    private static IEnumerable<List<SceneMorphTargetTrack>> Groups(SceneAnimation clip, CancellationToken token)
+    {
+        var nodes = new Dictionary<int, List<SceneMorphTargetTrack>>();
+        foreach (var track in clip.MorphTargetTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!nodes.TryGetValue(track.NodeIndex, out var group)) nodes.Add(track.NodeIndex, group = []);
+            group.Add(track);
+        }
+        return nodes.Values;
+    }
+
+    /// <summary>Converts scalar curves and clocks before selecting a shared output knot sequence.</summary>
+    private static List<SceneMorphTrack> LowerGroup(SceneAnimation clip, List<SceneMorphTargetTrack> group, CancellationToken token)
+    {
+        (double Seconds, bool Repeats, bool Commensurate)? window = ModelGltfClockLowering.HasClock(clip, token)
+            ? ModelGltfClockLowering.Window(clip, token) : null;
+        var result = new List<SceneMorphTrack>(group.Count);
+        long bytes = 0;
+        foreach (var track in group)
+        {
+            token.ThrowIfCancellationRequested();
+            var lowered = LowerScalar(track, clip.DurationSeconds, token);
+            if (track.Weight.State == SceneAnimationChannelState.Keyed && window is { } timeline &&
+                (clip.Clock is not null || track.Clock is not null))
+                lowered = ModelGltfClockLowering.Retime(lowered, clip, SourceScalar(track), timeline, token, StageAllowance);
+            bytes = checked(bytes + 2L * sizeof(float) * (lowered.Times.Count + (long)lowered.Weights.Count));
+            if (bytes > MaximumWorkingBytes / 2)
+                throw new NotSupportedException("Scalar morph preparation exceeds its 64 MiB numeric working budget.");
+            result.Add(lowered);
+        }
+        return result;
+    }
+
+    /// <summary>Expresses a keyed scalar as a width-one morph curve for the existing numeric tangent/clock machinery.</summary>
+    /// <param name="track">Original scalar curve with its target and source declarations.</param>
+    /// <returns>A scalar-domain channel; it is never emitted as a complete mesh channel.</returns>
+    internal static SceneMorphTrack SourceScalar(SceneMorphTargetTrack track)
+    {
+        var curve = track.Weight;
+        if (curve.State != SceneAnimationChannelState.Keyed || curve.Spline is not null)
+            throw new NotSupportedException("A scalar source channel requires ordinary keyed data; numeric B-spline lowering is not implemented.");
+        return new(track.NodeIndex, 1, curve.Times, curve.Values, curve.Interpolation, track.Clock,
+            curve.TbcParameters, curve.TbcEndpoints, track.SourcePolicy);
+    }
+
+    /// <summary>Lowers one scalar in source time without applying its containing clip or controller clock.</summary>
+    /// <param name="track">An exact scalar target and its immutable source curve.</param>
+    /// <param name="duration">Authored clip duration used only for a constant's held output interval.</param>
+    /// <param name="token">Cancels tangent conversion and certification.</param>
+    /// <returns>A clock-free standard width-one morph channel.</returns>
+    internal static SceneMorphTrack LowerScalar(SceneMorphTargetTrack track, float? duration, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var curve = track.Weight;
+        if (curve.State == SceneAnimationChannelState.Constant)
+            return duration is > 0
+                ? new(track.NodeIndex, 1, [0, duration.Value], [curve.StaticValue![0], curve.StaticValue[0]], SceneInterpolation.Step)
+                : new(track.NodeIndex, 1, [0], [curve.StaticValue![0]], SceneInterpolation.Step);
+        if (curve.Times.Count > ModelGltfSplineBudget.MaximumKeys || 8L * curve.Values.Count > MaximumWorkingBytes / 2)
+            throw new NotSupportedException("The source scalar curve exceeds the bounded GLB preparation extent.");
+        if (ModelGltfSourceCurves.IsSource(curve.Interpolation) &&
+            (!ModelGltfSourceTangentBounds.TryError(curve.Times, curve.Values, 1, curve.Interpolation,
+                curve.TbcParameters, curve.TbcEndpoints, false, out var error, out _, token) || error > StageAllowance))
+            throw new NotSupportedException("Scalar tangent conversion exceeds the reserved component allowance before packing.");
+        return ModelGltfMorphChannels.LowerOne(ModelGltfClockLowering.WithoutClock(SourceScalar(track)), token);
+    }
+}

@@ -52,6 +52,12 @@ internal static class ModelGltfAnimationMetadata
                 yield return ModelGltfSourceCurves.Plan(morph.Times, morph.Weights, morph.TargetCount, morph.Interpolation,
                     morph.TbcParameters, morph.TbcEndpoints, index, track, "morph-tracks", limitations, token);
         }
+        for (var track = 0; track < clip.MorphTargetTracks.Count; track++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!IsUnicodeText(clip.MorphTargetTracks[track].SourcePolicy?.Evidence, token))
+                yield return InvalidTextRow(target, "animation/morph-target-tracks/" + track.ToString(CultureInfo.InvariantCulture) + "/source-policy", limitations);
+        }
         foreach (var row in ModelGltfClockLowering.Plan(clip, index, splineBudget, limitations, token, outputFactor)) yield return row;
         for (var track = 0; track < clip.MatrixTracks.Count; track++)
         {
@@ -85,7 +91,8 @@ internal static class ModelGltfAnimationMetadata
 
     /// <summary>Finds source transform or morph declarations retained by the shared animation carrier.</summary>
     internal static bool HasChannelMetadata(SceneAnimation clip, CancellationToken token) =>
-        ModelGltfTransformChannels.HasMetadata(clip, token) || ModelGltfMorphChannels.HasMetadata(clip, token);
+        ModelGltfTransformChannels.HasMetadata(clip, token) || ModelGltfMorphChannels.HasMetadata(clip, token) ||
+        clip.MorphTargetTracks.Count != 0;
 
     /// <summary>Blocks publication of a matrix-track clock, which the clock stage does not lower.</summary>
     private static ModelFidelityRow MatrixClockRow(SceneElementRef target, string feature, List<string> limitations)
@@ -122,7 +129,7 @@ internal static class ModelGltfAnimationMetadata
     }
 
     /// <summary>Prevents direct carrier creation from replacing malformed source text after admission was bypassed.</summary>
-    private static void RequireUnicodeText(string? text, CancellationToken token)
+    internal static void RequireUnicodeText(string? text, CancellationToken token)
     {
         if (!IsUnicodeText(text, token))
             throw new NotSupportedException("The GLB animation metadata carrier cannot preserve unpaired UTF-16 code units.");
@@ -189,6 +196,7 @@ internal static class ModelGltfAnimationMetadata
             if (ModelGltfClockLowering.HasClock(clip, token)) Add(ref bytes, 512);
             Add(ref bytes, ModelGltfTransformChannels.Reservation(clip, token));
             Add(ref bytes, ModelGltfMorphChannels.Reservation(clip, token));
+            Add(ref bytes, ModelGltfMorphTargetMetadata.Reservation(clip, token));
             Add(ref bytes, 4 + (long)clip.Name.Length * 6);
             RequireUnicodeText(clip.Name, token);
             if (clip.Timing is { } timing)
@@ -261,6 +269,8 @@ internal static class ModelGltfAnimationMetadata
                 row["transformTracks"] = ModelGltfTransformChannels.Create(clip, token);
             if (ModelGltfMorphChannels.HasMetadata(clip, token))
                 row["morphTracks"] = ModelGltfMorphChannels.Create(clip, token);
+            if (clip.MorphTargetTracks.Count != 0)
+                row["morphTargetTracks"] = ModelGltfMorphTargetMetadata.Create(clip, token);
             clips.Add(row);
         }
         return clips.Count == 0 ? null : new JsonObject { ["version"] = 1, ["clips"] = clips };

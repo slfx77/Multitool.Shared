@@ -41,12 +41,20 @@ internal static class ModelGltfLayers
         var requiredJoints = RequiredJointAncestors(document, parents, cancellationToken);
         var morphNodes = new bool[count];
         foreach (var animation in document.Animations)
+        {
             foreach (var track in animation.MorphTracks)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 RequireIndex(track.NodeIndex, count, "morph node");
                 morphNodes[track.NodeIndex] = true;
             }
+            foreach (var track in animation.MorphTargetTracks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                RequireIndex(track.NodeIndex, count, "per-target morph node");
+                morphNodes[track.NodeIndex] = true;
+            }
+        }
         var globalNeeded = new bool[count];
         var globalActive = new bool[count];
         var chosenRoots = new bool[count];

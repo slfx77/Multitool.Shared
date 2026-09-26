@@ -95,6 +95,7 @@ internal static class ModelGltfDrawSelection
                 "draw.layer-selection-unsupported", limitation));
         RecordOmissions(document, reachable, layers, primitives, meshMap, materialMap, imageMap, nodeMeshes, rows, cancellationToken);
         for (var animation = 0; animation < document.Animations.Count; animation++)
+        {
             for (var track = 0; track < document.Animations[animation].MorphTracks.Count; track++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -106,6 +107,18 @@ internal static class ModelGltfDrawSelection
                     ModelFidelityOutcome.Degraded, "draw.morph-target-suppressed",
                     "This original morph track targets a node whose mesh is not retained. Keeping its original target index requires further lowering; the track is not removed or redirected."));
             }
+            for (var track = 0; track < document.Animations[animation].MorphTargetTracks.Count; track++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var node = document.Animations[animation].MorphTargetTracks[track].NodeIndex;
+                RequireIndex(node, nodeMeshes.Length, "per-target morph track node");
+                if (nodeMeshes[node] is not null) continue;
+                limitation ??= "Suppressing a mesh would invalidate an existing per-target morph animation. Draw selection cannot silently drop or redirect that track.";
+                Add(rows, new(new(SceneElementKind.Animation, animation), "draw/morph-target-tracks/" + track,
+                    ModelFidelityOutcome.Degraded, "draw.morph-target-suppressed",
+                    "This original per-target morph track targets a node whose mesh is not retained. Its exact node and target ordinal cannot be preserved by dropping or redirecting the track."));
+            }
+        }
         cancellationToken.ThrowIfCancellationRequested();
         return new(document, layers, meshMap, materialMap, imageMap, primitives, nodeMeshes,
             meshIndices, materialIndices, imageIndices, limitation, rows.AsReadOnly());

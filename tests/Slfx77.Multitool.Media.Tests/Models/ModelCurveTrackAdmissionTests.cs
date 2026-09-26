@@ -7,10 +7,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests.Models;
 
-/// <summary>Requires explicit refusal throughout GLB planning, direct builders and backend sample preparation.</summary>
+/// <summary>Checks planned scalar morph support while unsupported raw curves still require explicit admission.</summary>
 public sealed class ModelCurveTrackAdmissionTests
 {
-    /// <summary>No export intent or sampled-preview seam can drop valid new channels, even in a partly supported clip.</summary>
+    /// <summary>Planned per-target morph tracks lower explicitly; unsupported Euler and property channels still block publication.</summary>
     /// <param name="collection">One new collection, or all three independent drivers together.</param>
     /// <param name="mixed">Includes old translation channels and a preceding old-only clip.</param>
     [Theory]
@@ -21,7 +21,7 @@ public sealed class ModelCurveTrackAdmissionTests
     [InlineData("morph", false)]
     [InlineData("morph", true)]
     [InlineData("all", true)]
-    public void ExportAndPreviewAdmissionRefuseEveryNewCollection(string collection, bool mixed)
+    public void PlannedMorphSupportDoesNotRelaxRawOrUnsupportedCurveAdmission(string collection, bool mixed)
     {
         var source = Source(collection, mixed);
         var token = TestContext.Current.CancellationToken;
@@ -30,14 +30,14 @@ public sealed class ModelCurveTrackAdmissionTests
         var plan = ModelGltfAdmission.Plan(source,
             new ModelGlbEnvironment(new ModelGlbWriter(imageBudget), imageBudget), new ModelConvertOptions(), token);
 
-        Assert.False(plan.IsSupported);
-        Assert.NotEmpty(plan.Limitations);
+        Assert.Equal(collection == "morph", plan.IsSupported);
+        if (collection != "morph") Assert.NotEmpty(plan.Limitations);
         string[] features = collection switch
         {
             "euler" => ["animation/euler-rotation-tracks"],
             "property" => ["animation/property-tracks"],
-            "morph" => ["animation/morph-target-tracks"],
-            _ => ["animation/euler-rotation-tracks", "animation/property-tracks", "animation/morph-target-tracks"]
+            "morph" => [],
+            _ => ["animation/euler-rotation-tracks", "animation/property-tracks"]
         };
         foreach (var feature in features)
         {
@@ -47,6 +47,8 @@ public sealed class ModelCurveTrackAdmissionTests
             Assert.Equal("animation.curve-tracks-unsupported", row.ReasonCode);
             Assert.Null(row.Bounds);
         }
+        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.FeatureId == "animation/morph-target-tracks" &&
+            row.ReasonCode == "animation.curve-tracks-unsupported");
         foreach (var intent in Enum.GetValues<GltfExportIntent>())
         {
             var error = Assert.Throws<NotSupportedException>(() => SceneGltfBuilder.Build(source, intent, token));

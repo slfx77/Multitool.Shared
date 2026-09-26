@@ -98,16 +98,19 @@ internal sealed class ModelGltfClockPrecision
     /// <summary>Uses a normalized component allowance for morph weights, preserving prior tangent conversion budgets.</summary>
     /// <param name="source">The original morph channel, retaining its tangent units and TBC declarations.</param>
     /// <param name="token">Cancels source tangent analysis.</param>
+    /// <param name="maximumError">The aggregate allowance reserved for tangent conversion and clocks, before any later packing.</param>
     /// <returns>The aggregate clock policy, using a conservative unit denominator for source-tangent curves.</returns>
-    internal static ModelGltfClockPrecision Morph(SceneMorphTrack source, CancellationToken token = default)
+    internal static ModelGltfClockPrecision Morph(SceneMorphTrack source, CancellationToken token = default, double maximumError = 0.000001)
     {
+        if (!double.IsFinite(maximumError) || maximumError <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maximumError));
         token.ThrowIfCancellationRequested();
         var sourceTangents = ModelGltfSourceCurves.IsSource(source.Interpolation);
         var prior = 0d;
         var exact = sourceTangents && !ModelGltfSourceTangentBounds.TryError(source.Times, source.Weights,
             source.TargetCount, source.Interpolation, source.TbcParameters, source.TbcEndpoints, false,
             out prior, out _, token);
-        return new(0.000001, sourceTangents
+        return new(maximumError, sourceTangents
                 ? "clock and tangent-conversion morph component (conservative normalization denominator 1)"
                 : "clock-induced morph component / max(1, reached analytic Bezier-control magnitude)",
             "ratio", 1, !sourceTangents, exact, exact ? 0 : prior);

@@ -37,7 +37,7 @@ internal static class ModelGltfTransformChannels
     /// <returns>True for morphs or driven transform state; curve support is admitted separately.</returns>
     internal static bool HasPlayback(SceneAnimation clip, CancellationToken token)
     {
-        if (clip.MorphTracks.Count != 0) return true;
+        if (clip.MorphTracks.Count != 0 || clip.MorphTargetTracks.Count != 0) return true;
         foreach (var track in clip.TransformTracks)
         {
             token.ThrowIfCancellationRequested();
@@ -57,6 +57,11 @@ internal static class ModelGltfTransformChannels
         {
             token.ThrowIfCancellationRequested();
             if (track.State == SceneAnimationChannelState.Keyed) return true;
+        }
+        foreach (var track in clip.MorphTargetTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Weight.State == SceneAnimationChannelState.Keyed) return true;
         }
         return false;
     }

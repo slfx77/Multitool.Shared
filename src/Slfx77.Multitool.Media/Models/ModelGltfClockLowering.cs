@@ -43,6 +43,11 @@ internal static class ModelGltfClockLowering
             token.ThrowIfCancellationRequested();
             if (track.Clock is not null) return true;
         }
+        foreach (var track in clip.MorphTargetTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Clock is not null) return true;
+        }
         return false;
     }
 
@@ -69,6 +74,13 @@ internal static class ModelGltfClockLowering
         {
             token.ThrowIfCancellationRequested();
             Accumulate(track.Clock, track.Times.Count == 0 ? 0 : track.Times[^1], null, ref extent, periods);
+        }
+        foreach (var track in clip.MorphTargetTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            var weight = track.Weight;
+            if (weight.State != SceneAnimationChannelState.Keyed) continue;
+            Accumulate(track.Clock, weight.Times.Count == 0 ? 0 : weight.Times[^1], weight.Spline?.StopSeconds, ref extent, periods);
         }
         if (periods.Count == 0) return (extent, false, true);
         var longest = periods.Max();
@@ -128,12 +140,13 @@ internal static class ModelGltfClockLowering
     /// <param name="source">The source track, supplying the track clock and source policy.</param>
     /// <param name="window">The clip's output window.</param>
     /// <param name="token">Cancels enumeration and emission.</param>
+    /// <param name="maximumError">The aggregate morph allowance remaining before any subsequent packing conversion.</param>
     /// <returns>A new channel whose keys are in output time.</returns>
     internal static SceneMorphTrack Retime(SceneMorphTrack lowered, SceneAnimation clip, SceneMorphTrack source,
-        (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token)
+        (double Seconds, bool Repeats, bool Commensurate) window, CancellationToken token, double maximumError = 0.000001)
     {
         var result = RetimeKeysWithPrecision(lowered.Times, lowered.Weights, lowered.TargetCount, lowered.Interpolation, false,
-            clip.Clock, source.Clock, window, ModelGltfClockPrecision.Morph(source, token), token);
+            clip.Clock, source.Clock, window, ModelGltfClockPrecision.Morph(source, token, maximumError), token);
         return new(lowered.NodeIndex, lowered.TargetCount, result.Times, result.Values, result.Interpolation, sourcePolicy: source.SourcePolicy);
     }
 
@@ -234,6 +247,37 @@ internal static class ModelGltfClockLowering
             {
                 // Several channels may fail the same outer clock. Preserve its existing feature identity
                 // and report it once; limitations still retain each channel failure.
+                clipFailureReported = true;
+                yield return row;
+            }
+            if (valueRow is not null) yield return valueRow;
+        }
+        for (var index = 0; index < clip.MorphTargetTracks.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            var track = clip.MorphTargetTracks[index];
+            if (clip.Clock is null && track.Clock is null) continue;
+            var feature = "animation/morph-target-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock";
+            if (track.Weight.State != SceneAnimationChannelState.Keyed)
+            {
+                if (track.Clock is not null) yield return StaticRow(target, feature);
+                continue;
+            }
+            SceneMorphTrack lowered;
+            ModelGltfClockPrecision precision;
+            try
+            {
+                lowered = ModelGltfMorphTargetChannels.LowerScalar(track, clip.DurationSeconds, token);
+                precision = ModelGltfClockPrecision.Morph(ModelGltfMorphTargetChannels.SourceScalar(track), token, maximumError: 0.0000005);
+            }
+            catch (Exception exception) when (exception is NotSupportedException or ArithmeticException or InvalidDataException) { continue; }
+            var row = PlanTrack(lowered.Times, lowered.Weights, lowered.TargetCount, lowered.Interpolation, false, clip, track.Clock,
+                window, precision, budget, target, track.Clock is null ? "animation/clock" : feature, feature + "/value",
+                limitations, token, ref clipError, ref clipExact, ref clipFailed, out var valueRow);
+            if (row is not null && track.Clock is not null) yield return row;
+            else if (row is { Outcome: ModelFidelityOutcome.Degraded } && !clipFailureReported)
+            {
+                // Keep the original outer-clock identity while retaining each scalar target's value certificate.
                 clipFailureReported = true;
                 yield return row;
             }
@@ -489,6 +533,12 @@ internal static class ModelGltfClockLowering
             if (clip.TransformTracks[index].Clock is not null)
                 yield return StaticRow(target, "animation/transform-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock");
         }
+        for (var index = 0; index < clip.MorphTargetTracks.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (clip.MorphTargetTracks[index].Clock is not null)
+                yield return StaticRow(target, "animation/morph-target-tracks/" + index.ToString(CultureInfo.InvariantCulture) + "/clock");
+        }
     }
 
     /// <summary>Reports an unchanged timeline.</summary>
@@ -538,6 +588,11 @@ internal static class ModelGltfClockLowering
                 holds |= track.State == SceneAnimationChannelState.Keyed && (track.Clock is null || !ModelGltfClockMap.Repeats(track.Clock));
             }
             foreach (var track in clip.MorphTracks) holds |= track.Clock is null || !ModelGltfClockMap.Repeats(track.Clock);
+            foreach (var track in clip.MorphTargetTracks)
+            {
+                token.ThrowIfCancellationRequested();
+                holds |= track.Weight.State == SceneAnimationChannelState.Keyed && (track.Clock is null || !ModelGltfClockMap.Repeats(track.Clock));
+            }
         }
         return holds
             ? text + "Every repeating period divides the window, but the clip also holds tracks that do not repeat; a player that repeats the clip restarts them too."

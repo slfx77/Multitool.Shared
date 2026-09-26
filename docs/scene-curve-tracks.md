@@ -64,9 +64,10 @@ composed as `qZ * qY * qX`.
 
 Writers need explicit lowering and fidelity evidence, including the maintained
 SharpGLTF cubic animation-pointer path for representable property curves.
-[Gamebryo Squad](scene-gamebryo-squad.md) now has PC Float32 source sampling;
-its export certificate and Xbox 360 sampler remain outstanding. No application
-pin advanced during the initial contract/runtime checks. AWE now adopts `52aa148`
+[Gamebryo Squad](scene-gamebryo-squad.md) has PC Float32 source sampling and, since
+Bethesda's SA6 change of 2026-09-26 on `bethesda/gamebryo-squad-certificate-v1`, a
+GLB certificate for that policy; its Xbox 360 sampler and Blender lowering remain
+outstanding. No application pin advanced during the initial contract/runtime checks. AWE now adopts `52aa148`
 at **0dec9df**, including Euler, projected material/UV pointer and scalar export
 and the admitted [native property subset](native-animated-properties.md). Bethesda is unchanged.
 

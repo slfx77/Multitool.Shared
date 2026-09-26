@@ -2,6 +2,7 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Bound = Slfx77.Multitool.Media.Models.ModelGltfQuaternionInterval;
+using static Slfx77.Multitool.Media.Models.ModelGltfQuaternionGeometry;
 
 namespace Slfx77.Multitool.Media.Models;
 
@@ -15,10 +16,13 @@ namespace Slfx77.Multitool.Media.Models;
 internal static class ModelGltfQuaternionSpline
 {
     internal const int MaximumKeys = 1_048_576;
-    private const int MaximumDepth = 32;
-    private const int MaximumCertificateNodes = 4_194_304;
+    /// <summary>The subdivision depth beyond which every quaternion certificate refuses rather than samples.</summary>
+    internal const int MaximumDepth = 32;
+    /// <summary>The total proof-node budget shared by admission and emission of one curve.</summary>
+    internal const int MaximumCertificateNodes = 4_194_304;
     private const double RelativeNormFloor = 1e-12;
-    private static readonly double AllowedRadians = Math.BitDecrement(
+    /// <summary>One tenth of a degree in radians, rounded downward so a certified sum never exceeds the stated limit.</summary>
+    internal static readonly double AllowedRadians = Math.BitDecrement(
         Math.BitDecrement(Math.BitDecrement(Math.PI) / 180) * Math.BitDecrement(0.1));
 
     /// <summary>Proves conversion admission and counts keys without allocating output-sized buffers.</summary>
@@ -341,17 +345,6 @@ internal static class ModelGltfQuaternionSpline
         return (curveToChord + chordWeight + rounding + nlerpToSlerp).High;
     }
 
-    /// <summary>Bounds tan(phi/2) for two unit-vector enclosures, refusing an unproved common hemisphere.</summary>
-    private static double HalfAngleTangent(ReadOnlySpan<Bound> a, ReadOnlySpan<Bound> b)
-    {
-        var dot = Bound.Exact(0);
-        Span<Bound> sum = stackalloc Bound[4];
-        for (var c = 0; c < 4; c++) { dot += a[c] * b[c]; sum[c] = a[c] + b[c]; }
-        if (!(dot.Low > 0)) return double.PositiveInfinity;
-        var denominator = Norm(sum);
-        return denominator.Low > 0 ? (DifferenceNorm(a, b) / denominator).High : double.PositiveInfinity;
-    }
-
     /// <summary>Rejects zero or ill-conditioned endpoint normalization before recursive work.</summary>
     private static void RequireEndpoints(ReadOnlySpan<Bound> controls, double floor)
     {
@@ -401,44 +394,6 @@ internal static class ModelGltfQuaternionSpline
         for (var c = 0; c < 4; c++) reference[c] = Bound.Exact(controls[c].Center() + controls[12 + c].Center());
     }
 
-    /// <summary>Bounds the norm below for every convex combination of the supplied vectors.</summary>
-    private static double ProjectionMinimum(ReadOnlySpan<Bound> vectors, ReadOnlySpan<Bound> reference)
-    {
-        var referenceNorm = Norm(reference);
-        if (!(referenceNorm.Low > 0)) return double.NegativeInfinity;
-        var minimum = double.PositiveInfinity;
-        for (var offset = 0; offset < vectors.Length; offset += 4)
-        {
-            var dot = Bound.Exact(0);
-            for (var c = 0; c < 4; c++) dot += vectors[offset + c] * reference[c];
-            minimum = Math.Min(minimum, (dot / referenceNorm).Low);
-        }
-        return minimum;
-    }
-
-    /// <summary>Encloses a four-vector's Euclidean norm without assuming independent squared occurrences.</summary>
-    private static Bound Norm(ReadOnlySpan<Bound> vector)
-    {
-        var sum = Bound.Exact(0);
-        for (var c = 0; c < 4; c++) sum += vector[c].Square();
-        return sum.Sqrt();
-    }
-
-    /// <summary>Encloses a vector distance, including both endpoint uncertainties.</summary>
-    private static Bound DifferenceNorm(ReadOnlySpan<Bound> a, ReadOnlySpan<Bound> b)
-    {
-        Span<Bound> difference = stackalloc Bound[4];
-        for (var c = 0; c < 4; c++) difference[c] = a[c] - b[c];
-        return Norm(difference);
-    }
-
-    /// <summary>Encloses mathematical normalization after proving a positive norm.</summary>
-    private static void Normalize(ReadOnlySpan<Bound> source, Span<Bound> destination)
-    {
-        var length = Norm(source);
-        for (var c = 0; c < 4; c++) destination[c] = source[c] / length;
-    }
-
     /// <summary>Chooses normalized Float32 components; their entire rounding error is checked independently.</summary>
     internal static Quaternion RoundQuaternion(ReadOnlySpan<Bound> source)
     {
@@ -448,14 +403,5 @@ internal static class ModelGltfQuaternionSpline
         if (!(length > 0) || !double.IsFinite(length))
             throw new NotSupportedException("Quaternion spline endpoint normalization has no finite nonzero value.");
         return new((float)(x / length), (float)(y / length), (float)(z / length), (float)(w / length));
-    }
-
-    /// <summary>Encloses the mathematical unit direction of the exact emitted Float32 components.</summary>
-    private static void QuaternionIntervals(Quaternion quaternion, Span<Bound> destination)
-    {
-        Span<Bound> raw = stackalloc Bound[4];
-        raw[0] = Bound.Exact(quaternion.X); raw[1] = Bound.Exact(quaternion.Y);
-        raw[2] = Bound.Exact(quaternion.Z); raw[3] = Bound.Exact(quaternion.W);
-        Normalize(raw, destination);
     }
 }

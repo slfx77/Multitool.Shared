@@ -14,7 +14,8 @@ internal static class ModelGltfTransformChannels
     /// <returns>Whether its explicit state, static data or clock differs from the legacy keyed contract.</returns>
     internal static bool HasMetadata(SceneTransformTrack track) =>
         track.State != SceneAnimationChannelState.Keyed || track.StaticValue is not null || track.Spline is not null ||
-        ModelGltfSourceCurves.IsSource(track.Interpolation) || track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp ||
+        ModelGltfSourceCurves.IsSource(track.Interpolation) ||
+        track.Interpolation is SceneInterpolation.GamebryoCounterWarpedNlerp or SceneInterpolation.GamebryoSquad ||
         track.Clock is not null;
 
     /// <summary>Identifies clips with source channel declarations to preserve independently of playable output.</summary>
@@ -98,6 +99,8 @@ internal static class ModelGltfTransformChannels
         track = ModelGltfClockLowering.WithoutClock(track);
         if (track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp)
             yield return ModelGltfGamebryoRotation.Plan(track, clipIndex, trackIndex, splineBudget, limitations, token);
+        else if (track.Interpolation == SceneInterpolation.GamebryoSquad)
+            yield return ModelGltfGamebryoSquadRotation.Plan(track, clipIndex, trackIndex, splineBudget, limitations, token);
         if (track.State == SceneAnimationChannelState.NotDriven)
             yield return new(target, prefix + "/state", ModelFidelityOutcome.Metadata, "animation.not-driven-metadata",
                 "The explicit NotDriven state, original interpolation and target/property remain in root metadata. No playback channel is emitted, so the authored base component remains active.");
@@ -158,6 +161,7 @@ internal static class ModelGltfTransformChannels
         if (track.Clock is not null)
             throw new NotSupportedException("Declared transform clocks require explicit GLB timeline lowering.");
         if (track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp) return ModelGltfGamebryoRotation.Lower(track, token);
+        if (track.Interpolation == SceneInterpolation.GamebryoSquad) return ModelGltfGamebryoSquadRotation.Lower(track, token);
         if (track.Spline is not null) return ModelGltfBSpline.Lower(track, token);
         if (ModelGltfSourceCurves.IsSource(track.Interpolation))
         {
@@ -240,6 +244,7 @@ internal static class ModelGltfTransformChannels
                 row["staticValue"] = values;
             }
             ModelGltfSourceCurves.AppendMetadata(row, track.TbcParameters, track.TbcEndpoints, token);
+            if (track.GamebryoSquadPolicy is { } policy) row["gamebryoSquadPolicy"] = policy.ToString();
             if (track.Spline is { } spline) row["spline"] = ModelGltfBSpline.Descriptor(spline);
             if (track.Clock is { } clock) row["clock"] = ModelGltfClockLowering.Descriptor(clock);
             result.Add(row);

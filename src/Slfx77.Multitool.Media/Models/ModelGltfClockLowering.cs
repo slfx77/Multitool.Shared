@@ -125,7 +125,7 @@ internal static class ModelGltfClockLowering
     /// <returns>The same track when it has no clock; otherwise a clock-free copy for the per-channel lowering stages.</returns>
     internal static SceneTransformTrack WithoutClock(SceneTransformTrack track) => track.Clock is null ? track :
         new(track.NodeIndex, track.Property, track.Times, track.Values, track.Interpolation, null, track.State,
-            track.StaticValue, track.Spline, track.TbcParameters, track.TbcEndpoints, track.SourcePolicy);
+            track.StaticValue, track.Spline, track.TbcParameters, track.TbcEndpoints, track.SourcePolicy, track.GamebryoSquadPolicy);
 
     /// <summary>Copies a morph track without its clock.</summary>
     /// <param name="track">The source track.</param>

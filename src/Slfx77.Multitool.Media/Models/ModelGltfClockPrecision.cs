@@ -74,12 +74,15 @@ internal sealed class ModelGltfClockPrecision
     /// <returns>The prior bound in degrees, output meters or normalized component ratio.</returns>
     private static double PriorBound(SceneTransformTrack source, double outputFactor, CancellationToken token)
     {
-        if (source.Spline is null && source.Interpolation != SceneInterpolation.GamebryoCounterWarpedNlerp) return 0;
+        if (source.Spline is null &&
+            source.Interpolation is not (SceneInterpolation.GamebryoCounterWarpedNlerp or SceneInterpolation.GamebryoSquad)) return 0;
         var budget = new ModelGltfSplineBudget();
         var limitations = new List<string>();
         var track = ModelGltfClockLowering.WithoutClock(source);
         var row = source.Spline is not null
             ? ModelGltfBSpline.Plan(track, 0, 0, outputFactor, budget, limitations, token)
+            : source.Interpolation == SceneInterpolation.GamebryoSquad
+            ? ModelGltfGamebryoSquadRotation.Plan(track, 0, 0, budget, limitations, token)
             : ModelGltfGamebryoRotation.Plan(track, 0, 0, budget, limitations, token);
         if (row.Outcome == ModelFidelityOutcome.Degraded || row.Bounds is not { IsWithinLimit: true, ObservedError: { } error })
             throw new NotSupportedException("The preceding source-curve conversion has no admitted channel-value bound.");

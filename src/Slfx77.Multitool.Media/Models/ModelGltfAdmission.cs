@@ -149,14 +149,7 @@ internal static class ModelGltfAdmission
         {
             token.ThrowIfCancellationRequested();
             var animation = source.Animations[index];
-            if (ModelGltfAnimationMetadata.HasGamebryoSquad(animation, token))
-            {
-                const string reason = "Gamebryo Squad requires a certificate for its nested FastNormalize curve before GLB lowering; no interpolation substitution or partial mixed-clip export is permitted.";
-                limitations.Add(reason);
-                yield return new(new(SceneElementKind.Animation, index), "animation/gamebryo-squad",
-                    ModelFidelityOutcome.Degraded, "animation.gamebryo-squad-unsupported", reason);
-                continue;
-            }
+            // Gamebryo Squad is admitted per track by its own certificate; its Xbox 360 policy refuses there.
             var eulerSupported = true;
             foreach (var row in ModelGltfEulerChannels.Plan(animation, index, splineBudget, limitations, token))
             {

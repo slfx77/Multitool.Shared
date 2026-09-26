@@ -4,7 +4,9 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Samples reader-derived quaternion inner points using the verified RE-24 PC Float32 engine operations.</summary>
-internal static class SceneGamebryoSquad
+/// <remarks>Public since the SA6 GLB certificate (2026-09-26): the Media writer emits every derived key from this
+/// sampler's own Float32 output and its tests compare the certificate against it; the sampler itself is unchanged.</remarks>
+public static class SceneGamebryoSquad
 {
     /// <summary>Samples three FastNormalized interpolations, retaining raw key and inner-point signs and amplitude.</summary>
     /// <param name="track">A structurally validated keyed rotation with incoming/key/outgoing quaternion triples.</param>
@@ -15,7 +17,7 @@ internal static class SceneGamebryoSquad
     /// <exception cref="ArithmeticException">Float32 time arithmetic or interpolation produces an undefined quaternion.</exception>
     /// <remarks>Time is O(log keys), auxiliary space O(1). Exact internal key times end the preceding segment.
     /// The caller performs Shared's final normalized-orientation publication; no source keys are rewritten.</remarks>
-    internal static Quaternion Sample(SceneTransformTrack track, float seconds, CancellationToken token)
+    public static Quaternion Sample(SceneTransformTrack track, float seconds, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (track.GamebryoSquadPolicy != SceneGamebryoSquadPolicy.PcFloat32)

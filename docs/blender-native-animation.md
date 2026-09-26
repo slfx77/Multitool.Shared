@@ -36,8 +36,8 @@ Budgets cover 1,048,576 emitted keys, 128 MiB of reserved numeric/native curve
 storage, 4 MiB of source metadata and 32,767 seconds per clip. These are payload
 limits, not a bound on Blender's complete scene/process memory.
 
-Unclocked numeric curves and the qualified affine skin profile below are implemented.
-Squad quaternion, controller-clock, material-property,
+Numeric curves, explicit-window controller clocks and the qualified affine skin profile below are implemented.
+Squad quaternion, matrix-controller clocks, material-property,
 camera-dependent presentation and broader source behavior still
 need destination-specific conversion.
 Unsupported legacy clips retain whole-clip Dropped rows; unsupported typed
@@ -49,6 +49,65 @@ Implementation: `BlendAnimation*`, versioned animation manifests/streams,
 The portable tests inspect emitted bytes and source interpolation. The optional
 `BlendNativeAnimationIntegrationTests` uses `MULTITOOL_BLENDER_PATH` and launches
 only background processes to save/reopen an actual blend file.
+
+## Shared clock conversion — 1f8a898 / 5235a18 / fa6576e
+
+The existing GLB clock algorithms now live in Core `Models/Export/SceneClock*`
+and `SceneLoweredCurve`, with source derivative precision in `SceneSourceTangentBounds`.
+Media's old helper APIs are thin delegates; GLB retains its existing key/channel
+budgets. Blender directly uses the same implementation without referencing GLB.
+
+Numeric transform, independent Euler and morph channels now retime through
+clip/controller clocks over an **explicit `DurationSeconds` playback window**.
+Negative and zero frequencies, signed source keys, clamp/reverse/loop, nested
+Float32 mapping, exact STEP transitions and the final composed-clock value are
+preserved. Each clock's five original fields remain metadata. Loop declarations
+do not cause unbounded native actions or infer a playback period.
+
+Sampling policy, angular error and destination unit-knot requirements are separate.
+Blender interpolates raw converted quaternion components; inserted cubic knots
+are not normalized or given spherical semantics. The actual ordinary quaternion
+conversion bound is available through `SceneQuaternionComponentConversion.Analyze`.
+Numeric helpers accept signed source times; document validation still requires
+an explicit source clock. Prior Hermite/TBC, spline, Gamebryo or quaternion
+conversion error is charged before clock error. Numeric channels use one fixed
+lowered-key-magnitude denominator; rotation uses degrees. Retiming has a separate
+two-Float32-ULP key-placement bound. Native handle/storage/runtime arithmetic and
+world-space amplification remain separate from these certificates.
+
+Matrix clocks remain unsupported because their per-segment interpolation needs
+its own integration. Missing playback duration retains whole-clip Dropped rows
+for legacy clips and refusal for unsupported typed collections. Ordinary unclocked
+matrix behavior is unchanged. Shared's bounded working arrays and Blender's
+numeric/native payload checks apply before publication.
+
+Executed checks (default 4 GiB admission, existing restore assets):
+
+- `SharedClockBuild03` at **fa6576e**: Release passes, six existing warnings,
+  zero errors. `SharedClockTests03`: **514 pass**, 12 explicit tests excluded.
+- `SharedClockCoreBuild01` / `CoreTests01` at runtime **5235a18**: Release passes,
+  45 existing warnings; **39 focused cases pass**, including new raw-component,
+  signed-domain, nested-rounding, boundary, budget and cancellation checks.
+- `SharedClockMediaBuild01` / `MediaTests01` at **5235a18**: Release passes,
+  79 existing warnings; **688 GLB/glTF regressions pass**. No changed-file warning.
+- `SharedClockHeadless01` at **fa6576e**: actual Blender 5.1 save/reopen passes
+  **36 poses** across clips 0→1→0, including parent/rest restoration, Hermite and
+  Gamebryo clocks. Maxima: **0.000062038274 degrees**, **0.00000101327896** local
+  matrix and **0.0000011920929** source-unit world-vertex components. Limits remain
+  0.1 degrees / 0.003 / 0.005; no application GUI or GPU capture was used.
+
+Initial portable runs passed 512 cases and failed two new legacy-omission tests:
+Tests01 incorrectly expected exceptions; Tests02 incorrectly expected an empty
+animation array instead of the established omitted field. **5235a18 / fa6576e**
+correct those expectations; three new argument-guard diagnostics were also fixed.
+These are retained failures, not suppressed cases or changes to omission policy.
+Core/Media runtime is unchanged by the final test-only correction.
+
+AWE adopts exact pin **fa6576ef90c1df4156bfc4479d4d41a559fe402f** in **141463a**.
+Consumer results are recorded in `WORKING-STATE.md` and AWE's
+`docs/shared-animation-adoption.md`; shared synthetic evidence does not establish
+additional reader/private-corpus or native viewport coverage. Next: matrix clocks,
+Squad and property bindings, retaining all existing migration and release gates.
 
 ## Gamebryo counter-warp conversion — 230fd5f / 3fd9525
 

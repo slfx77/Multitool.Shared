@@ -25,23 +25,33 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source — 230fd5f, test repair 3fd9525:** native Blender export
-now derives source-signed Gamebryo counter-warp curves from Shared's measured
-analytic controls. Continuous admission includes source Float32 evaluation and
-coefficient conversion; original signs, keys and nonunit keyed fallbacks are
-preserved. **504 Blender + 70 Core cases** pass. Actual save/reopen compares
-**36 poses**, with maximum observed rotation error 0.0000879013769 degrees.
-[Scope and receipts](blender-native-animation.md). All source files are committed.
+**Current Shared source — 1f8a898, corrections 5235a18 / fa6576e:** GLB and
+Blender now execute one Core clock-retiming kernel. Native Blender transforms,
+Euler axes and morphs use explicit playback windows, retained clock metadata and
+raw quaternion components. Prior interpolation error and clock error share one
+allowance; nested Float32 maps and exact STEP boundaries remain intact.
+**514 Blender + 39 Core + 688 GLB/glTF cases** pass. Actual Blender save/reopen
+checks **36 poses**, with maximum observed rotation error 0.000062038274 degrees.
+[Scope, failed first expectations and receipts](blender-native-animation.md).
 
-**Current AWE adoption — 554299e, pin 3fd9525:** portable Release passes with
+**Current AWE adoption — 141463a, pin fa6576e:** portable Release passes with
 47 existing warnings and **227 focused model/CLI/Granny cases** pass. Windows GUI
-Release passes with zero warnings/errors (compiled, not launched). All handles
-are terminal. Main is **e6e520f**. Receipts: `BlenderGamebryoAweBuild01`,
-`BlenderGamebryoAweTests01`, `BlenderGamebryoAweGui01`. Application runtime remains fa19b8b. Shared
-synthetic fixtures establish writer behavior, not new application-reader/corpus
-coverage. Squad, controller clocks, property tracks and broader migration/release
-acceptance remain open. Bethesda's paused checkout and other consumer pins remain
-preserved.
+Release passes with zero warnings/errors (compiled, not launched). Main is
+**a865c13**. Receipts: `SharedClockAweBuild01`, `SharedClockAweTests01`,
+`SharedClockAweGui01`. Application runtime remains fa19b8b. All
+framework edits are in canonical Shared; the AWE main checkout adopts its exact
+commit. Shared synthetic fixtures are not new application-reader/corpus evidence.
+
+**Current files:** Core `Models/Export/SceneClock*`, `SceneLoweredCurve`, source
+tangent/ordinary quaternion certificates; Media clock helpers now delegate;
+Blender `BlendAnimationClock*`, channel composition, metadata and fidelity rows.
+Source, tests and adoption are committed; all build/test handles are terminal.
+Bethesda's paused checkout and other consumer pins are preserved.
+
+**Next implementation:** matrix clock retiming with per-segment interpolation,
+then remaining Squad/property channels. Extend the existing clock/evaluation
+contracts; preserve the shared source and destination precision distinction.
+Broader native, GUI, corpus, platform and release gates remain open.
 
 **Preceding AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
 Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.

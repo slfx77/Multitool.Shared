@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared **b288b59**: Release build and **444/444 Models cases pass**. Main AWE **2c9ec3d**, runtime **fa19b8b**, pin **b288b59**: streamed textures and source-alpha map inspection integrated; **1,450 selected tests pass**, Windows GUI Release **0 warnings/errors**. SA1 precision hold cleared for this adoption; remaining Shared animation work stays with Foundation. BMT pin untouched. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared runtime **23d1617**: numeric curves, typed track contracts, Euler and individual morph pose/layer mixing; Release Core/Media pass, **239 Core / 519 Media** selected cases pass. Property runtime, new-track exports and SA6 remain open. Main AWE **2c9ec3d**, runtime **fa19b8b**, pin **b288b59**, unchanged. BMT worktree/pin preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,26 +22,26 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 26, 2026
 
-- **Current checkpoint / files released:** Foundation completed the SA1 precision
-  repair in canonical Shared **b288b59**. Media Release passes (101 existing
-  warnings, zero errors); **444/444 Models cases pass**, including unchanged
-  serialized-playback expectations, terminal poses and the original/new rounding
-  boundaries. Bounds now account for reached curve sensitivity, exact cycle cells,
-  STEP transitions, prior tangent/spline/Gamebryo conversion and close-key rotation.
-  Matrix-clock and broader source/application fidelity remain outstanding.
-- **AWE adoption:** main **2c9ec3d**, runtime **fa19b8b**, exact pin **b288b59**.
-  OMT model textures stream through retained bounded readers. Scenes captures
-  bounded immutable source-alpha masks and delegates picking to Shared, retaining
-  source and placement identities. Portable Release passes with 24 existing warnings;
-  **1,450 selected cases pass**, 132 explicit corpus cases excluded; Windows GUI
-  Release passes with **zero warnings/errors**. Eight new actual-TGA cases passed.
-  See AWE `docs/streamed-model-textures.md` and `docs/scene-map-raster-inspection.md`.
-- **Ownership / remaining:** Foundation remains sole active project session per
-  the owner and owns remaining Shared animation work including SA3–SA6. Bethesda's
-  branches/worktrees, pin and unfinished handoff/license changes are preserved.
-  All current build/test handles are terminal; main AWE is clean. Actual desktop
-  interaction, clean restore/publish and excluded corpus/platform gates remain open.
-  No desktop input, public push, new backup/worktree or publication occurred.
+- **Current checkpoint / files released:** Shared runtime **23d1617** implements
+  target-free numeric `SceneCurve`, Euler/property/individual-morph contracts,
+  structural validation, composition rebasing and exact dump retention. Euler
+  and individual morph tracks use existing direct/layered pose sampling, clocks,
+  transform bases and published deformation. Target participation is independently
+  blended in bounded conditional double buffers; authored defaults remain intact.
+- **Executed checks:** Release Core/Media pass (44/79 existing warnings, zero errors).
+  **239 Core / 519 Media** selected cases pass with no failures/skips. Contract
+  checkpoint **84c6486** also passed Blender Release and **46 selected cases**;
+  that build retains a NU1900 vulnerability-lookup warning. Existing clock repair
+  and original pose/budget regressions pass. See `docs/scene-curve-tracks.md` for
+  exact run names, scope and remaining work. All handles are terminal.
+- **Remaining:** property pose/layer outputs, new-track writer lowering, SA6 Squad,
+  actual native/application adoption and source/corpus fidelity. Unsupported paths
+  refuse explicitly, including mixed clips. Shared changes are canonical; main
+  AWE **2c9ec3d**, runtime **fa19b8b**, pin **b288b59** remain unchanged. Its earlier
+  1,450 selected cases and Windows GUI zero-warning Release receipt remain valid
+  for that source. Bethesda's branch, worktree, pin and pending handoff/license work
+  are preserved while its session is stopped. No desktop input, public push,
+  publication, backup generation or worktree creation occurred.
 
 Older Foundation notices below are historical; the current checkpoint above
 supersedes their pending checks, pin holds and former ownership assignments.

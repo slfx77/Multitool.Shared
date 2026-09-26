@@ -27,45 +27,46 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress — affine and matrix Blender animation:** canonical Shared extends
-`SceneMatrixComponentConversion`, `BlendAnimation*`, package mapping and the Python
-importer with full affine skin helpers, scaled/matrix joints, LocalMatrix/PostTransform
-actions and complete clip rest restoration. Focused importer tests pass; C# builds,
-saved-file checks and AWE reader integration are pending. AWE main has a new explicit
-Granny reader/export integration test awaiting the verified Shared pin. No other
-consumer pin or paused Bethesda work changed. The preceding verified checkpoint follows.
-
-**Current Shared runtime — 005a4a8, verified checkpoint 9d1b9f0:** native
-Blender actions now include ordinary quaternion rotation and the qualified exact
-skin profile: rigid inverse binds or joint-local identity, complete normalized
-influence lanes, independent morph placements and unit-scale joint ancestry.
-The Core converter bounds spherical-to-component interpolation at 0.1 degree
-under its documented arithmetic premise. All implementation/test files are
-committed in canonical Shared and released. See
+**Current Shared runtime — 5cce42f, repaired checkpoint 7f0ad6d:** native Blender
+animation now retains full affine inverse binds, scaled and matrix-only joints,
+full local-matrix channels and post-transform bases. Shared's five-policy matrix
+converter preserves original knot selectors within the declared playback window.
+Every animated owner receives explicit rest actions in every clip. A linked-mesh
+vertex-group duplication found by saved-file tests is repaired. Files:
+`SceneMatrixComponentConversion`, `BlendAnimation*`, package mapping, importer and
+focused tests. All source is committed in canonical Shared and released. See
 [native Blender animation scope](docs/blender-native-animation.md).
 
-**Verified:** Blender Release; **443 portable Blender cases**, **12 Python
-importer cases** and **11 Core conversion cases** pass. Actual Blender 5.1
-background save/reopen passes for both bind modes, comparing 30 evaluated meshes
-per mode; the prior numeric save/reopen case also passes. The first joint-local
-comparison needed an equivalent identity-bind oracle because the older Core
-pose evaluator rejects that source mode. Its original failed receipt remains.
-Receipts: `BlenderQuaternionBuild01/02`, `BlenderQuaternionTests01`,
-`BlenderQuaternionHeadless01/02`, `BlenderQuaternionCoreBuild01/CoreTests01`.
+**Verified:** Blender Release; **456 portable Blender cases**, **27 Python importer
+cases** and **12 Core matrix cases** pass. Actual Blender 5.1 save/reopen passes
+full matrix/RNA composition and clip restoration (25 samples, 50 mesh evaluations),
+three affine fixtures (16 evaluated meshes each), and preceding numeric/quaternion
+cases. The first affine run's duplicate-group failures remain historical; unchanged
+affine checks pass after repair. Receipts: `BlenderAffineBuild01/02`,
+`BlenderAffineTests01`, `BlenderAffineHeadless01/02`,
+`BlenderAffineCoreBuild01/CoreTests01`. Core's coefficient certificate does not
+claim bitwise native evaluation or an arbitrary world-position error bound.
 
-**AWE adoption — 9184a68, current main 6b1d844, pin 9d1b9f0:** portable Release (47 existing
-warnings), **207 focused model/CLI cases**, and Windows GUI Release
-(zero warnings/errors) pass. All handles are terminal. Receipts: `BlenderQuaternionAweBuild01`,
-`BlenderQuaternionAweTests01`, `BlenderQuaternionAweGui01`. Existing restore assets
-and default 4 GiB admission were used. No GUI interaction or release is claimed.
-No application runtime source changed; other consumers and Bethesda's paused
-worktree/pin remain preserved. No public push, backup or new checkout.
+**AWE adoption — d8e51d3, current main 22d2a33, pin 7f0ad6d:** portable Release
+passes (47 existing warnings), **227 model/CLI/Granny cases** pass, and the new
+registered Granny reader/conversion test **d14be8a** passes actual Blender
+save/reopen at seven times with exact companion identity/provenance and retained
+input ownership. Windows GUI Release passes (zero warnings/errors), compiled but
+not launched. Receipts: `BlenderAffineAweBuild01`, `BlenderAffineAweTests01`,
+`BlenderAffineAweHeadless01`, `BlenderAffineAweGui01`. All handles are terminal.
+Existing restore assets and default 4 GiB admission were used. Application
+runtime source remains fa19b8b. Other consumers and Bethesda's paused worktree/pin
+remain preserved. No public push, backup, new checkout or application GUI input.
 
 **Next implementation:** richer Blender quaternion/Squad, B-spline and controller
-clocks; inherited animated scale, nonrigid binds and point-welded skins; matrix/
-property tracks and remaining native fidelity. Actual AWE reader/corpus skins
-remain unqualified beyond the documented profile. All six milestones and TB1–TB6
-remain active; this is not complete Blender or application migration.
+clocks, point-welded skins, property tracks and remaining native fidelity. Broader
+reader/private-corpus and viewport acceptance remain open. All six milestones and
+TB1–TB6 remain active; this is not complete Blender or application migration.
+
+**Preceding quaternion checkpoint:** Shared **005a4a8 / 9d1b9f0**, AWE
+**9184a68 / 6b1d844**, retains its 443 portable Blender, 12 Python, 11 Core,
+207 AWE model/CLI cases and portable/Windows Release receipts in the scope record.
+Its rigid/unit-scale admission profile is superseded by the affine implementation.
 
 **Preceding numeric checkpoint:** Shared **7f3935d / cad5178**, verified
 **80f3a8c**, and AWE **406e2df / b1bcd1c** retain their historical checks in

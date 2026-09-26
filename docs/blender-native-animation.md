@@ -48,7 +48,7 @@ The portable tests inspect emitted bytes and source interpolation. The optional
 `BlendNativeAnimationIntegrationTests` uses `MULTITOOL_BLENDER_PATH` and launches
 only background processes to save/reopen an actual blend file.
 
-## Affine skins and full matrix animation — 5cce42f
+## Affine skins and full matrix animation — 5cce42f / 7f0ad6d
 
 Version 4 stores matrix-only nodes directly in native `matrix_parent_inverse`,
 with identity local components. `LocalMatrix` actions drive all sixteen components;
@@ -82,9 +82,26 @@ mixed Euler/quaternion owner modes remain explicit refusals.
 `BlenderAffineTests01` passes **456 portable cases**. `BlenderAffineHeadless01`
 passes the actual saved/reopened matrix case (25 samples, 50 mesh evaluations),
 previous numeric case and both preceding skin modes. Its three new affine cases
-exposed duplicated vertex groups on linked meshes; this failed receipt is retained,
-and the repair plus those deformation checks are pending. Core-specific and AWE
-registered-reader checks remain pending at this checkpoint.
+exposed duplicated vertex groups on linked meshes; this failed receipt is retained.
+Repair **7f0ad6d** reuses exact group palettes and isolates differing palettes before
+rewriting original weights. `BlenderAffineBuild02` passes, and
+`BlenderAffineHeadless02` passes all three unchanged affine fixtures, with sixteen
+mesh evaluations each against the independent double-precision source oracle.
+**27 Python importer cases** pass, including linked/differing palettes and complete
+rest-only actions. `BlenderAffineCoreBuild01` passes (40 existing warnings, no changed-file
+diagnostic), and `BlenderAffineCoreTests01` passes **12 matrix converter cases**.
+
+AWE adoption **d8e51d3** pins **7f0ad6d**. Its new explicit registered Granny
+reader/conversion test is committed as **d14be8a**; current main is **22d2a33**.
+`BlenderAffineAweBuild01` passes portable Release with 47 existing warnings;
+`BlenderAffineAweTests01` passes **227 model/CLI/Granny cases**;
+`BlenderAffineAweHeadless01` passes the registered reader/operation and actual
+save/reopen at seven times against Core. It includes static scale/shear matrix
+nodes and affine binds with ordinary TRS animation, not a complete animated-matrix
+Granny corpus claim. `BlenderAffineAweGui01` passes Windows GUI Release with zero
+warnings/errors, compiled but not launched. All handles are terminal.
+The tested affine profile is broader than the preceding rigid profile; complete
+reader/corpus, native viewport and release fidelity remain open.
 
 ## Quaternion and skin extension — 005a4a8 / 9d1b9f0
 

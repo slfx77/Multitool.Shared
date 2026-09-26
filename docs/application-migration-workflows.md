@@ -25,19 +25,23 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source:** native Blender quaternion/skin runtime **005a4a8**,
-verified **9d1b9f0**. Version 4 adds bounded ordinary quaternion actions and the
-qualified rigid-inverse-bind/joint-local skin profile, alongside translation,
-scale, Euler and morph actions. **443 Blender + 12 Python + 11 Core cases** pass;
-actual Blender 5.1 save/reopen passes for both skin modes (30 evaluated meshes
-each), plus the preceding numeric case. [Scope and receipts](blender-native-animation.md).
+**Current Shared source:** affine/matrix Blender runtime **5cce42f**, repaired
+checkpoint **7f0ad6d**. Full affine skin helpers, scaled/matrix joints, all five
+matrix policies, post-transform bases and complete clip rest restoration are
+implemented. **456 portable Blender + 27 Python + 12 Core cases** pass. Actual
+Blender save/reopen passes matrix indexing/composition, clip switching and three
+affine deformation cases, plus preceding animation checks. Linked mesh group
+reuse was repaired from an actual failing receipt. [Scope and receipts](blender-native-animation.md).
 
-**Current AWE adoption:** adoption **9184a68**, main **6b1d844**, pins **9d1b9f0**.
-Portable Release, **207 focused model/CLI cases** and Windows GUI Release pass;
-all handles are terminal. No application GUI interaction or release is claimed.
+**Current AWE adoption:** adoption **d8e51d3** pins **7f0ad6d**. Portable Release
+and **227 focused model/CLI/Granny cases** pass. The new registered Granny reader
+and conversion operation also passes actual Blender save/reopen against Core
+positions, with exact companion occurrence/provenance and input ownership.
+Windows GUI Release passes with zero warnings/errors; current main is **22d2a33**.
+All handles are terminal. No GUI interaction or release is claimed.
 Prior tangent/Euler/material/native/scalar implementations remain included.
-Quaternion cubic/Gamebryo/Squad, clocks, B-splines, richer skin/scale, matrix and
-property Blender paths, actual reader/GUI/corpus fidelity and release checks
+Quaternion cubic/Gamebryo/Squad, clocks, B-splines, point welding, property Blender
+paths, broader reader/private-corpus/native viewport fidelity and release gates
 remain open. Bethesda's branch/worktree/pin remain preserved while its session
 is stopped; Foundation is the sole active project session. Other consumers are unchanged.
 

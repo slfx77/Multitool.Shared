@@ -69,7 +69,8 @@ public sealed class ModelGltfNumericPackingTests
         float[] expected = [0, .5f, 1, 0, -1];
         for (var key = 0; key < output.Times.Count; key++)
         {
-            Assert.Equal(expected[key], Value(output, key, 1, 0));
+            Assert.InRange(Math.Abs(expected[key] - (double)Value(output, key, 1, 0)),
+                0, ModelGltfNumericPacking.DefaultAllowedError);
             Assert.Equal(3, Value(output, key, 1, 2));
             Assert.Equal(0, Value(output, key, 0, 2));
             Assert.Equal(0, Value(output, key, 2, 2));

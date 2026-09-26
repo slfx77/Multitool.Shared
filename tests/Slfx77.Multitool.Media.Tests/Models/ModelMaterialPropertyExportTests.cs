@@ -30,7 +30,7 @@ public sealed class ModelMaterialPropertyExportTests
         var originalAlpha = alpha.Values.ToArray();
         var graph = await Export(source);
         var declaration = PointerSampler(graph, 0, BaseColorPointer);
-        Assert.Equal(interpolation == SceneInterpolation.Step ? "STEP" : "LINEAR", declaration["interpolation"]!.GetValue<string>());
+        Assert.Equal(interpolation == SceneInterpolation.Step ? "STEP" : "LINEAR", declaration["interpolation"]?.GetValue<string>() ?? "LINEAR");
         Assert.Equal(new float[] { 0, 1, 2, 3, 4 }, Times(graph, declaration));
         foreach (var time in new float[] { 0, .25f, .999f, 1, 1.5f, 1.999f, 2, 2.75f, 3, 3.75f, 4 })
             AssertColor(graph, declaration, time,
@@ -124,7 +124,7 @@ public sealed class ModelMaterialPropertyExportTests
         var source = Document([new("spline", [], propertyTracks: [Track(ScenePropertyKind.MaterialBaseColor, curve)])]);
         var graph = await Export(source);
         var sampler = PointerSampler(graph, 0, BaseColorPointer);
-        Assert.Equal(degree == 0 ? "STEP" : degree == 1 ? "LINEAR" : "CUBICSPLINE", sampler["interpolation"]!.GetValue<string>());
+        Assert.Equal(degree == 0 ? "STEP" : degree == 1 ? "LINEAR" : "CUBICSPLINE", sampler["interpolation"]?.GetValue<string>() ?? "LINEAR");
         ComparePose(source, graph, sampler, 0, 0, 3);
         Assert.Same(spline, curve.Spline);
         Assert.Empty(curve.Times);

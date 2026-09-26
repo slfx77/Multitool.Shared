@@ -44,7 +44,7 @@ public static class SceneClockConversion
         int maximumKeys = MaximumKeys, long maximumNumericBytes = MaximumNumericBytes)
     {
         var result = RetimeCore(times, values, width, interpolation, null, false, sphericalRotation, angularRotation,
-            requireUnitRotationKeys, clipClock, trackClock, window, precision, token, maximumKeys, maximumNumericBytes);
+            requireUnitRotationKeys, clipClock, trackClock, window, precision, maximumKeys, maximumNumericBytes, token);
         return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, result.ValueError);
     }
 
@@ -78,7 +78,7 @@ public static class SceneClockConversion
         (double Seconds, bool Repeats, bool Commensurate) window, SceneClockPrecision precision, CancellationToken token,
         int maximumKeys = MaximumKeys, long maximumNumericBytes = MaximumNumericBytes) =>
         RetimeCore(times, values, width, interpolation, segmentInterpolations, true, sphericalRotation, angularRotation,
-            requireUnitRotationKeys, clipClock, trackClock, window, precision, token, maximumKeys, maximumNumericBytes);
+            requireUnitRotationKeys, clipClock, trackClock, window, precision, maximumKeys, maximumNumericBytes, token);
 
     /// <summary>Shares exact clock traversal and emission between ordinary channels and explicitly tracked interval policies.</summary>
     /// <remarks>Policy tracking is opt-in so legacy uniform destinations retain their original keys, tangents and admission.
@@ -89,8 +89,8 @@ public static class SceneClockConversion
         IReadOnlyList<SceneInterpolation>? segmentInterpolations, bool trackSegmentPolicies,
         bool sphericalRotation, bool angularRotation, bool requireUnitRotationKeys,
         SceneAnimationClock? clipClock, SceneAnimationClock? trackClock,
-        (double Seconds, bool Repeats, bool Commensurate) window, SceneClockPrecision precision, CancellationToken token,
-        int maximumKeys, long maximumNumericBytes)
+        (double Seconds, bool Repeats, bool Commensurate) window, SceneClockPrecision precision,
+        int maximumKeys, long maximumNumericBytes, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(times);

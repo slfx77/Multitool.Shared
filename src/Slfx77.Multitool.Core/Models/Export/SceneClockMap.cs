@@ -79,7 +79,7 @@ public static class SceneClockMap
             token.ThrowIfCancellationRequested();
             var visibleRounding = clip is not null && track is not null && RoundingIsVisible(track, piece);
             if (admitTimeError is null && visibleRounding)
-                AppendSteps(clip, track, piece, result, maximumPieces, token, sampleFinalClock);
+                AppendSteps(clip, track, piece, result, maximumPieces, sampleFinalClock, token);
             else if (admitTimeError is null)
                 Append(track!, piece.OutputStart, piece.OutputStop, piece.SourceStart, piece.Slope, result, maximumPieces, token);
             else
@@ -93,7 +93,7 @@ public static class SceneClockMap
                     { throw new NotSupportedException(RoundingBudgetMessage, exception); }
                 }
                 foreach (var inner in composed)
-                    AppendCertified(clip, track, piece, inner, admitTimeError, result, maximumPieces, 0, ref visits, token, sampleFinalClock);
+                    AppendCertified(clip, track, piece, inner, admitTimeError, result, maximumPieces, 0, ref visits, sampleFinalClock, token);
             }
         }
         return result;
@@ -142,7 +142,7 @@ public static class SceneClockMap
     /// have been excluded; its bound must cover every source key segment touched by the stated time perturbation.</remarks>
     private static void AppendCertified(SceneAnimationClock? clip, SceneAnimationClock? track, SceneClockPiece outer,
         SceneClockPiece piece, Func<double, double, double, bool> admitTimeError,
-        List<SceneClockPiece> output, int maximumPieces, int depth, ref long visits, CancellationToken token, bool sampleFinalClock)
+        List<SceneClockPiece> output, int maximumPieces, int depth, ref long visits, bool sampleFinalClock, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (++visits > (long)maximumPieces * 4 || depth > 384)
@@ -171,20 +171,20 @@ public static class SceneClockMap
             : long.MaxValue;
         if (instants <= 64 || clipValues <= 64 || sourceValues <= 64)
         {
-            AppendSteps(clip, track, piece, output, maximumPieces, token, sampleFinalClock);
+            AppendSteps(clip, track, piece, output, maximumPieces, sampleFinalClock, token);
             return;
         }
         var middle = (float)(piece.OutputStart + (piece.OutputStop - piece.OutputStart) / 2);
         if (!(middle > piece.OutputStart && middle < piece.OutputStop))
         {
-            AppendSteps(clip, track, piece, output, maximumPieces, token, sampleFinalClock);
+            AppendSteps(clip, track, piece, output, maximumPieces, sampleFinalClock, token);
             return;
         }
         var sourceMiddle = piece.SourceStart + piece.Slope * (middle - piece.OutputStart);
         AppendCertified(clip, track, outer, new(piece.OutputStart, middle, piece.SourceStart, sourceMiddle, piece.Slope),
-            admitTimeError, output, maximumPieces, depth + 1, ref visits, token, sampleFinalClock);
+            admitTimeError, output, maximumPieces, depth + 1, ref visits, sampleFinalClock, token);
         AppendCertified(clip, track, outer, new(middle, piece.OutputStop, sourceMiddle, piece.SourceStop, piece.Slope),
-            admitTimeError, output, maximumPieces, depth + 1, ref visits, token, sampleFinalClock);
+            admitTimeError, output, maximumPieces, depth + 1, ref visits, sampleFinalClock, token);
     }
 
     /// <summary>Bounds source-time rounding on one affine span, excluding any possible Loop discontinuity.</summary>
@@ -285,7 +285,7 @@ public static class SceneClockMap
     /// stop belongs to the next piece, or to the window's final key. Opt-in final-clock runs include both
     /// clocks' cycle cells and coalesce outer values that map to one final Float32 source instant.</remarks>
     private static void AppendSteps(SceneAnimationClock? clip, SceneAnimationClock? track, SceneClockPiece piece,
-        List<SceneClockPiece> output, int maximumPieces, CancellationToken token, bool sampleFinalClock)
+        List<SceneClockPiece> output, int maximumPieces, bool sampleFinalClock, CancellationToken token)
     {
         var first = SceneClockSampling.First(piece.OutputStart);
         var last = SceneClockSampling.Last(piece.OutputStop);

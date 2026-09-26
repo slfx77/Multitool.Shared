@@ -69,9 +69,20 @@ implementation does not silently adopt that unfinished animation path.
 Twenty-nine new portable cases cover all alpha values, packed/row boundaries,
 immutable ownership, pre-allocation admission, cancellation, holes, occlusion,
 partial alpha, clipping, tolerance, visibility, duplicate fragments, domains and
-budgets. The existing rasterized-triangle provenance test also checks the new
-enum boundary without renumbering earlier values. **These tests have not run.**
-`RasterInspectionCoreBuild01` at **1b7a4a9** timed out at the default 4 GiB build
-admission gate before compilation. The terminal receipt is under canonical
-`TestOutput/archive-waveform-20260914/`; no memory override was used. Build,
-focused tests, consumer integration and native interaction remain pending.
+budgets. The existing rasterized-triangle provenance test checks the additive
+value without renumbering earlier values.
+
+At **1f0cab1**, `RasterInspectionCoreBuild02` passes Release compilation with
+66 warnings and zero errors. `RasterInspectionCoreTests01` passes **96/96** with
+no skips: the 29 new cases and affected existing inspection/map/provenance cases.
+The 22 new warnings were `xUnit1051` test-cancellation diagnostics; **1612abe**
+forwards the test token without changing expectations or runtime code. Its
+`RasterInspectionCoreBuild03` rebuild timed out at the 4 GiB admission gate before
+compilation, so final diagnostic cleanup remains unverified. Build01's earlier
+admission timeout remains historical. All receipts are terminal under canonical
+`TestOutput/archive-waveform-20260914/`; no memory override was used.
+
+Consumer integration and native interaction remain open. Passing portable
+inspection tests does not establish the application's compositor wiring or
+rendered selection behavior. See WORKING-STATE for the current admission block
+and the unchanged AWE/SA1 pin boundary.

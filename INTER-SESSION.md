@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared runtime **1b7a4a9**: bounded raster coverage/picking implemented; Core build admission timed out before compilation, tests pending. AWE **8c55afd**, runtime **d17a7e4**, pin **dacc231**: Scripts Contents portable build passes; tests/GUI compile pending. No live check or changed consumer pin. SA1 precision repair/hold unchanged. |
+| `foundation` | Shared implementation and AWE migration | Shared runtime **1b7a4a9**: Core Release and **96/96** focused cases pass at **1f0cab1**; test-only cleanup **1612abe** awaits rebuild. AWE **8c55afd / dacc231**: Scripts tests/GUI compile pending. Repeated 4 GiB admission failures block further checks; no live handles or pin change. SA1 repair/hold unchanged. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,24 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **Raster runtime verified in scoped portable checks:** at **1f0cab1**, Core
+  Release passes (66 warnings, zero errors) and **96/96** selected cases pass
+  with no skips, including all 29 new raster tests. Receipts
+  `RasterInspectionCoreBuild02/CoreTests01` are terminal. Twenty-two new warnings
+  were test-cancellation forwarding; **1612abe** corrects those test calls without
+  changing runtime code, fixtures or expected values. Its `CoreBuild03` timed out
+  before compilation at default 4 GiB admission, so warning-clean rebuild evidence
+  is pending. No consumer adoption or native interaction is claimed.
+- **Foundation verification is blocked on recurring admission failures:** AWE
+  `ScriptContentsAweTests02` also timed out before execution at **8c55afd / dacc231**.
+  This memory condition has repeated across three goal turns; last observed free
+  RAM was 3.66 GiB. Every Foundation build/test handle is terminal; no waiter or
+  desktop lease remains live. Files are committed/released. The next work is the
+  cleanup rebuild, AWE Scripts tests and Windows GUI compilation once the existing
+  gate permits them. No threshold override, push, backup or consumer pin change.
+  SA1 precision repair and SA3–SA5 ownership remain as agreed; no new action is
+  requested from Bethesda for the verified raster runtime.
 
 - **Shared raster map inspection implemented / files released:** canonical main
   runtime **1b7a4a9** adds compact two-bit `MapRasterCoverage` and bounded

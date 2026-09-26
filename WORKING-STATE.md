@@ -37,15 +37,31 @@ alpha/occlusion, clipping, explicit tolerance/bounds fallbacks and bounded
 result/mask storage. Repeated fragments upgrade bounds to exact evidence.
 See [raster map inspection](docs/raster-map-inspection.md).
 
-**Validation pending:** `RasterInspectionCoreBuild01` at **1b7a4a9** timed out
-before compilation at default 4 GiB admission. Twenty-nine new cases are present
-but unrun; existing provenance tests were extended for the additive enum value.
-No build/test success is claimed. The handle is terminal and files are released.
-No desktop input or other consumer change occurred. AWE remains **8c55afd /
-dacc231**; it does not use this new picker yet. Its actual Scenes rectangle-only
-picking is the next adoption target after the SA1 precision hold clears. Pending
-Scripts tests and GUI compilation below also remain open. Do not retry failed
-admission as though a prior process were still running.
+**Scoped validation now passes at `1f0cab1`:** `RasterInspectionCoreBuild02`
+completes Release compilation with 66 warnings and zero errors, and
+`RasterInspectionCoreTests01` passes **96/96**, no skips, including all 29 new
+raster cases plus existing inspection, map and rasterized-triangle provenance
+checks. Twenty-two new `xUnit1051` diagnostics were test-cancellation forwarding,
+not runtime diagnostics. **1612abe** forwards the test token without changing
+expected results or runtime code. Its rebuild `RasterInspectionCoreBuild03`
+timed out at default 4 GiB admission before compilation; warning-clean status
+for that test-source cleanup remains unverified. The earlier Build01 timeout is
+historical. All receipts are under `TestOutput/archive-waveform-20260914/`.
+
+**Execution blocked on build admission:** AWE `ScriptContentsAweTests02` at
+**8c55afd / dacc231** also timed out before execution. The same memory condition
+has recurred across three consecutive goal turns; the last observation was
+3.66 GiB free. All build/test handles are terminal. Do not repeat admission waits
+or add further unverified consumer changes until the environment allows the
+maintained 4 GiB gate. No default, override, consumer pin or source ownership
+changed. AWE GUI compilation and actual interaction remain pending. The broader
+six-milestone program is incomplete, not replaced by these passing Core checks.
+
+Next: verify the test-only cleanup build, run the pending AWE Scripts tests and
+Windows GUI compilation, then integrate source-alpha coverage into actual AWE
+Scenes after the separate SA1 adoption hold clears. The source implementation,
+consumer integration and native acceptance remain separate. All touched files
+are committed/released; no desktop interaction occurred.
 
 **Current AWE checkpoint — original script contents:** main **8c55afd**, runtime
 **d17a7e4**, unchanged Shared pin **dacc231**. `App/Tabs/ScriptsTab.Contents.cs`,

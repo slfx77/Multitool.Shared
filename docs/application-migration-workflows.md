@@ -19,9 +19,12 @@ separate. See the [BYOC contract](architecture/shared-workflow-design.md#custom-
 source-alpha coverage and raster picking through the existing inspection contract.
 AWE still uses rectangle-only Scene placement hits; adoption requires retaining
 coverage from the actual compositor and delegating its query. See
-[raster map inspection](raster-map-inspection.md). The Shared build timed out before
-compilation at 4 GiB admission and tests remain unrun. No pin moved past the
-separate SA1 precision hold, and no native interaction was attempted.
+[raster map inspection](raster-map-inspection.md). Shared Core Release and **96/96**
+focused cases pass at **1f0cab1**; test-only warning cleanup **1612abe** awaits its
+admission-blocked rebuild. No pin moved past the separate SA1 precision hold,
+and no native interaction was attempted. AWE's Scripts test retry also timed out
+before execution; the next build/test steps require the maintained 4 GiB admission
+gate to become available. Exact stopped handles and sources are in WORKING-STATE.
 
 **Current AWE source:** main **8c55afd**, runtime **d17a7e4**, exact Shared pin
 **dacc2315fb48d97e8894c2b38f62da0c73b751e0**, committed in the main checkout.

@@ -9,7 +9,7 @@ internal static class BlendAnimationMatrixClockCurves
 {
     /// <summary>Converts only the reached signed source hull before retiming its mixed component segments.</summary>
     /// <param name="curve">The immutable matrix declaration, source clocks and explicit output window.</param>
-    /// <param name="token">Cancels reached-range discovery, polynomial admission and clock conversion.</param>
+    /// <param name="token">Cancels reached-range discovery, polynomial admission, clock and native tangent conversion.</param>
     /// <returns>Private output buffers, retained outgoing interpolation and separately scoped precision evidence.</returns>
     /// <exception cref="NotSupportedException">Source conversion, clock precision or bounded work cannot be admitted.</exception>
     internal static (float[] Times, float[] Values, SceneInterpolation Interpolation, double KeyErrorUlp,
@@ -25,7 +25,11 @@ internal static class BlendAnimationMatrixClockCurves
             ? Math.BitIncrement(source.MaximumAbsoluteComponentError * factor) : 0;
         var precision = new SceneClockPrecision(.000001,
             "local matrix components / max(1, lowered source key magnitude)", "ratio", factor, false, false, prior);
-        return BlendAnimationClockCurves.Retime(curve, source.Times, source.Values,
+        var output = BlendAnimationClockCurves.Retime(curve, source.Times, source.Values,
             source.Interpolation, source.SegmentInterpolations, precision, token);
+        var valueError = BlendAnimationMatrixNativePrecision.Apply(output.Times, output.Values,
+            output.Interpolation, output.SegmentInterpolations, precision, output.ValueError, token);
+        return (output.Times, output.Values, output.Interpolation, output.KeyErrorUlp,
+            valueError, precision, output.SegmentInterpolations);
     }
 }

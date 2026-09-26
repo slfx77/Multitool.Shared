@@ -27,20 +27,23 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress — matrix clocks:** source **8a72716 / ebd6e0d** adds signed source
-windows and mixed-segment retiming. Core Release and **55 focused cases** pass.
-`MatrixClockBlenderTests01` passes 521 cases and fails 11: eight first-key
-expectations conflict with valid hold trimming; three loop cases expose collisions
-from source knots that no representable output instant reaches. The first native
-probe refuses an unrepresentable cubic handle before launching Blender. These
-are open defects, not acceptance. AWE remains on verified pin **fa6576e**.
+**In progress — matrix clocks:** source **8a72716 / ebd6e0d / 2bc4441** adds
+signed source windows and mixed-segment retiming. Core Release and **55 focused
+cases** passed the first implementation. Blender Release passes; the second
+portable run passes **531 cases**, with one matrix native-handle failure and 13
+explicit cases excluded. The Loop collision and eight invalid first-key assertions
+from the first run are repaired. Native readback still refuses before Blender
+launch: a tiny nonzero Y handle rounds to its endpoint in native Float32 storage.
+A bounded matrix-only conversion is in progress; no acceptance or adoption is
+claimed. AWE remains on verified pin **fa6576e**.
 
-**Active files:** `Core/Models/Export/SceneClockConversion.cs` and its focused
-regression tests for represented endpoints; Blender `BlendAnimationNativeCurve`
-for precise refusal diagnostics and `BlendMatrixClockTests` for valid held-prefix
-assertions. All framework work is in canonical Shared. No build/test handle is
-live while these repairs are edited. Matrix clocks must pass before AWE adoption;
-Squad/property bindings and the full existing program remain outstanding.
+**Active files:** Blender `BlendAnimationMatrixNativePrecision.cs`,
+`BlendAnimationMatrixClockCurves.cs`, `BlendAdmission.cs` and focused regression
+tests. The helper will account for collapsed handle displacement in the same
+aggregate error allowance; retained handles keep existing native validation.
+Framework work is in canonical Shared. No build/test handle is live while these
+repairs are edited. Matrix clocks must pass before AWE adoption; Squad/property
+bindings and the full existing program remain outstanding.
 
 **Preceding numeric-clock Shared source — 1f8a898, corrections 5235a18 / fa6576e:** GLB and
 Blender now execute one Core clock-retiming kernel. Native Blender transforms,

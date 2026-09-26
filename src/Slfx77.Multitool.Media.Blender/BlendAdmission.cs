@@ -904,7 +904,7 @@ internal static class BlendAdmission
         var feature = F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/{curve.ComponentOffset}/clock-retiming");
         rows.Add(Row(target, feature, combined > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
             BlendReasonCodes.AnimationClockCurves,
-            "Composed source clocks drive native component curves over the explicit playback duration, including intermediate Float32 mapping, negative rates and exact STEP boundaries. The bound includes prior source conversion and clock arithmetic; native key/handle rounding, evaluation, playback quantization and world-space amplification require separate qualification. Raw quaternion knots are not normalized or treated as spherical keys.",
+            "Composed source clocks drive native component curves over the explicit playback duration, including intermediate Float32 mapping, negative rates and exact STEP boundaries. The bound includes prior source conversion, clock arithmetic and any explicitly bounded collapsed matrix-handle conversion. Remaining native key/handle rounding, evaluation, playback quantization and world-space amplification require separate qualification. Raw quaternion knots are not normalized or treated as spherical keys.",
             new ModelFidelityBounds(output.Precision.Domain, output.Precision.Unit, output.Precision.Maximum, combined)));
         rows.Add(Row(target, feature + "/key-placement", output.KeyErrorUlp > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
             BlendReasonCodes.AnimationClockCurves,

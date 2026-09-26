@@ -25,19 +25,21 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source:** native Blender numeric runtime **7f3935d / cad5178**,
-verified **80f3a8c**. Version 4 imports complete unclocked rigid translation/scale,
-Euler and morph clips as native actions. Core owns the tangent conversion reused
-by GLB. **431 Blender + seven Python + 11 Core + 71 GLB cases** pass, plus an
-explicit Blender 5.1 save/reopen case. [Scope and receipts](blender-native-animation.md).
+**Current Shared source:** native Blender quaternion/skin runtime **005a4a8**,
+verified **9d1b9f0**. Version 4 adds bounded ordinary quaternion actions and the
+qualified rigid-inverse-bind/joint-local skin profile, alongside translation,
+scale, Euler and morph actions. **443 Blender + 12 Python + 11 Core cases** pass;
+actual Blender 5.1 save/reopen passes for both skin modes (30 evaluated meshes
+each), plus the preceding numeric case. [Scope and receipts](blender-native-animation.md).
 
-**Current AWE adoption:** adoption **406e2df**, main **b1bcd1c**, pins **80f3a8c**.
+**Current AWE adoption:** adoption **9184a68**, main **6b1d844**, pins **9d1b9f0**.
 Portable Release, **207 focused model/CLI cases** and Windows GUI Release pass;
-all handles are terminal. No application GUI interaction or release is claimed. Prior Euler/material/native/scalar implementations remain included.
-Quaternion, clocks, B-spline, posed-skin and property Blender paths, actual reader/
-GUI/corpus fidelity and release checks remain open. Bethesda's branch/worktree/pin
-remain preserved while its session is stopped; Foundation is the sole active
-project session. Other consumers are unchanged.
+all handles are terminal. No application GUI interaction or release is claimed.
+Prior tangent/Euler/material/native/scalar implementations remain included.
+Quaternion cubic/Gamebryo/Squad, clocks, B-splines, richer skin/scale, matrix and
+property Blender paths, actual reader/GUI/corpus fidelity and release checks
+remain open. Bethesda's branch/worktree/pin remain preserved while its session
+is stopped; Foundation is the sole active project session. Other consumers are unchanged.
 
 **Preceding AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
 Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.

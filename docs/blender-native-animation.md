@@ -46,7 +46,7 @@ The portable tests inspect emitted bytes and source interpolation. The optional
 `BlendNativeAnimationIntegrationTests` uses `MULTITOOL_BLENDER_PATH` and launches
 only background processes to save/reopen an actual blend file.
 
-## Quaternion and skin extension — implementation awaiting checks
+## Quaternion and skin extension — 005a4a8 / 9d1b9f0
 
 Ordinary quaternion STEP and constant values become native held orientations.
 LINEAR uses Core `SceneQuaternionComponentConversion`: analytic subdivision
@@ -78,8 +78,25 @@ cannot mix native Euler and quaternion action modes across clips, because Blende
 stores rotation mode on the owner; such exports refuse rather than reinterpret
 one of their clips.
 
-The extension's portable and actual headless save/reopen tests are written but
-not yet executed. Existing receipts below establish the preceding numeric scope.
+The extension is committed as runtime **005a4a8**, with test-oracle correction
+**9d1b9f0**. Existing restore assets and the default 4 GiB coordinator gate were used:
+
+- `BlenderQuaternionBuild01/02`: Blender Release passes, six existing warnings and zero errors.
+- `BlenderQuaternionTests01`: **443 portable cases pass**, with three explicit cases run separately.
+- `BlenderQuaternionHeadless01`: the preceding numeric case and the new inverse-bind case pass. The joint-local file saves/reopens, but the legacy Core oracle rejects that source bind mode.
+- `BlenderQuaternionHeadless02`: **both skin cases pass** after the oracle expresses joint-local deformation with explicit identity inverse binds. The exported source remains unchanged. Each mode checks 30 evaluated meshes across two placements and clip switching 0 → 1 → 0.
+- `BlenderQuaternionCoreBuild01/CoreTests01`: Core Release passes (40 existing warnings), and **11 quaternion conversion cases pass**.
+- **12 focused Python importer cases pass**, including nonunit quaternion mapping and malformed skin preflight.
+
+No application GUI input or GPU capture occurred. Headless Blender processes were
+bounded, owned, saved/reopened actual files, and exited. These fixtures qualify the
+stated numeric/bind profile; arbitrary reader/corpus skins, scaling, affine binds
+and complete application migration remain outstanding. The earlier failed oracle
+receipt is retained with its actual source and cause.
+
+AWE adoption and its exact consumer checks are recorded in
+`application-migration-workflows.md` and the application's
+`docs/shared-animation-adoption.md`. Receipts below retain the preceding scope.
 
 ## Executed checks
 

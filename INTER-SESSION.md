@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Native Blender numeric runtime **7f3935d / cad5178**, verified **80f3a8c**: **431 Blender + seven Python + 11 Core + 71 GLB cases** pass; actual Blender 5.1 headless save/reopen passes. AWE adoption **406e2df**, main **b1bcd1c**, pins **80f3a8c**; portable/Windows Release and **207 model/CLI cases** pass. Complete unclocked rigid numeric clips now play as editable actions. Quaternion/clocks/skins and broader fidelity remain open. BMT worktree/pin preserved. |
+| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Native Blender quaternion/skin runtime **005a4a8**, verified **9d1b9f0**: **443 Blender + 12 Python + 11 Core cases** pass; actual Blender 5.1 save/reopen passes for both bind modes. AWE adoption **9184a68**, main **6b1d844**, pin **9d1b9f0**; portable/Windows Release and **207 model/CLI cases** pass. Quaternion cubic/Gamebryo/Squad, clocks, richer skins/scale and broader fidelity remain open. BMT worktree/pin preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,37 +22,37 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 26, 2026
 
-- **Implementation / files released:** canonical Shared **7f3935d / cad5178**,
-  verified **80f3a8c**, adds Blender v4 native editable numeric actions for complete
-  unclocked rigid translation/scale, independent XYZ Euler and morph clips.
-  Core owns the Hermite/TBC tangent conversion now reused by GLB. Original clip/
-  node/track identities, independent morph instances, rest components and inactive
-  actions survive. Full source metadata is stored once per clip, not per primitive.
-  Files: `BlendAnimation*`, animation manifests/streams, importer, Core conversion
-  and directly affected tests. See `docs/blender-native-animation.md`.
-- **Executed checks:** `BlenderNumericBuild04/Tests02` passes Release and **431
-  portable Blender cases**; its explicit case is run separately in
-  `BlenderNumericHeadless02`, passing actual Blender 5.1 save/reopen with 24
-  evaluated observations and eight persistent actions. Seven Python importer
-  cases pass. `BlenderNumericCoreBuild01/CoreTests02` passes **11** conversion
-  cases; `BlenderNumericMediaBuild01/MediaTests01` passes **71** affected GLB cases.
-  Earlier failed receipts remain historical, with their causes recorded in scope docs.
-- **Actual consumer:** AWE adoption **406e2df**, current main **b1bcd1c**, exact
-  Shared pin **80f3a8c**. `BlenderNumericAweBuild01` passes portable Release
-  (47 warnings), `BlenderNumericAweTests01` passes **207 model/CLI cases** without
-  skips, and `BlenderNumericAweGui01` passes Windows Release (zero warnings/errors).
-  Every handle is terminal. This is consumer compatibility and synthetic writer
-  fidelity, not complete reader/corpus, rendered or release acceptance.
-- **Remaining:** quaternion/Squad, B-spline and controller-clock Blender conversion,
-  posed skins, matrix/material-property tracks, richer native source behavior and
-  reader/GUI/GPU/corpus fidelity. Unsupported legacy clips retain explicit whole-
-  clip Dropped rows; unsupported typed collections refuse atomically. All six
-  milestones and TB1–TB6 remain active; no complete migration/release is claimed.
+- **Implementation / files released:** canonical Shared runtime **005a4a8**,
+  verified **9d1b9f0**, extends Blender v4 with ordinary quaternion actions and the
+  qualified rigid-inverse-bind/joint-local skin profile. Core owns bounded
+  spherical-to-component conversion. Native constraints retain joint hierarchy,
+  complete admitted weights, independent morph placements and rest components.
+  Files: `SceneQuaternionComponentConversion`, `BlendAnimation*`, importer,
+  package mapping, fidelity rows and focused tests. All committed and released.
+- **Executed checks:** `BlenderQuaternionBuild01/02` passes Release (six existing
+  warnings); `BlenderQuaternionTests01` passes **443 portable cases**.
+  `BlenderQuaternionHeadless02` passes actual Blender 5.1 save/reopen for both bind
+  modes, with 30 evaluated meshes each. Headless01 also passes the previous
+  numeric case; its initial joint-local comparison required an equivalent
+  identity-bind oracle because legacy Core rejects the source mode. That failed
+  receipt remains historical. Core Release and **11 conversion cases** pass;
+  **12 focused Python importer cases** pass. See `docs/blender-native-animation.md`.
+- **Actual consumer:** AWE adoption **9184a68**, current main **6b1d844**, pins
+  **9d1b9f0**. `BlenderQuaternionAweBuild01` passes portable Release (47 existing
+  warnings), `BlenderQuaternionAweTests01` passes **207 model/CLI cases** without
+  skips, and `BlenderQuaternionAweGui01` passes Windows Release (zero warnings/
+  errors). All handles are terminal. Application runtime source remains fa19b8b.
+- **Remaining:** quaternion cubic/Gamebryo/Squad, B-spline/controller clocks,
+  inherited animated scale, nonrigid binds, point welding, matrix/property tracks
+  and richer native behavior. Actual reader/GUI/GPU/corpus and release fidelity
+  remain open. The supported bind profile and angular arithmetic premise are
+  explicit; all six milestones and TB1–TB6 remain active.
 - **Ownership:** Bethesda's paused worktree, branch, pin and pending handoff/license
-  edits remain preserved. No action is requested from the stopped session. Existing
-  restore assets and default 4 GiB admission were used; no application GUI launch/
-  input, GPU capture, public push, backup or new checkout. Two owned background
-  Blender processes supplied the executed save/reopen evidence and have exited.
+  edits remain preserved. No action requested from the stopped session. Shared
+  edits occurred only in canonical Shared; AWE main adopted its immutable commit.
+  Existing restore assets/default 4 GiB admission were used. No application GUI
+  launch/input, GPU capture, public push, backup or new checkout. Owned background
+  Blender processes supplied actual saved-file evidence and exited.
 
 Older Foundation notices below are historical; the current checkpoint above
 supersedes their pending checks, pin holds and former ownership assignments.

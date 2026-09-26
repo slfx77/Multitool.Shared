@@ -27,42 +27,42 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**In progress — native Blender quaternion and skeletal animation:** edits are in
-canonical Shared, covering Core `SceneQuaternionComponentConversion`, Blender
-`BlendAnimation*`/`BlendAnimationSkinAdmission`, the native package importer and
-focused package/save-reopen tests. Ordinary spherical rotations are converted to
-bounded native quaternion curves. Exact rigid inverse binds and joint-local
-identity bindings are being integrated; richer affine binds and inherited scale
-remain explicit outstanding work. Checks and AWE adoption for this slice are
-pending; the verified checkpoints below remain authoritative.
+**Current Shared runtime — 005a4a8, verified checkpoint 9d1b9f0:** native
+Blender actions now include ordinary quaternion rotation and the qualified exact
+skin profile: rigid inverse binds or joint-local identity, complete normalized
+influence lanes, independent morph placements and unit-scale joint ancestry.
+The Core converter bounds spherical-to-component interpolation at 0.1 degree
+under its documented arithmetic premise. All implementation/test files are
+committed in canonical Shared and released. See
+[native Blender animation scope](docs/blender-native-animation.md).
 
-**Current Shared runtime — 7f3935d / cad5178, verified checkpoint 80f3a8c:**
-Blender now imports complete unclocked rigid numeric clips as native editable
-actions: translation/scale, independent Euler axes and morph weights. Common
-Hermite/TBC conversion lives in Core and also serves GLB. Source identity,
-per-instance morph data, rest components, original metadata and inactive clips
-survive. Files `BlendAnimation*`, versioned package manifests/streams, importer,
-Core conversion and affected tests are committed/released in canonical Shared.
-See [native Blender animation scope](docs/blender-native-animation.md).
+**Verified:** Blender Release; **443 portable Blender cases**, **12 Python
+importer cases** and **11 Core conversion cases** pass. Actual Blender 5.1
+background save/reopen passes for both bind modes, comparing 30 evaluated meshes
+per mode; the prior numeric save/reopen case also passes. The first joint-local
+comparison needed an equivalent identity-bind oracle because the older Core
+pose evaluator rejects that source mode. Its original failed receipt remains.
+Receipts: `BlenderQuaternionBuild01/02`, `BlenderQuaternionTests01`,
+`BlenderQuaternionHeadless01/02`, `BlenderQuaternionCoreBuild01/CoreTests01`.
 
-**Verified:** Blender Release; **431 portable Blender cases**, **seven Python
-importer cases**, **11 Core conversion cases** and **71 affected GLB cases** pass.
-An additional explicit **Blender 5.1 headless save/reopen** case passes, comparing
-24 evaluated observations and eight persistent actions. Its initial oracle fixture
-was corrected; failed receipts remain historical. Existing restore assets/default
-4 GiB admission were used. No GUI input, GPU capture or release claim.
+**AWE adoption — 9184a68, current main 6b1d844, pin 9d1b9f0:** portable Release (47 existing
+warnings), **207 focused model/CLI cases**, and Windows GUI Release
+(zero warnings/errors) pass. All handles are terminal. Receipts: `BlenderQuaternionAweBuild01`,
+`BlenderQuaternionAweTests01`, `BlenderQuaternionAweGui01`. Existing restore assets
+and default 4 GiB admission were used. No GUI interaction or release is claimed.
+No application runtime source changed; other consumers and Bethesda's paused
+worktree/pin remain preserved. No public push, backup or new checkout.
 
-**AWE adoption — 406e2df, current main b1bcd1c, pin 80f3a8c:** portable
-Release (47 warnings), **207 focused model/CLI cases** and Windows GUI Release
-(zero warnings/errors) pass. Receipts: `BlenderNumericAweBuild01`,
-`BlenderNumericAweTests01`, `BlenderNumericAweGui01`. All handles are terminal. Other
-consumers and Bethesda's paused worktree/pin remain unchanged. No application
-source edits, backup, new checkout or publication occurred for this slice.
+**Next implementation:** richer Blender quaternion/Squad, B-spline and controller
+clocks; inherited animated scale, nonrigid binds and point-welded skins; matrix/
+property tracks and remaining native fidelity. Actual AWE reader/corpus skins
+remain unqualified beyond the documented profile. All six milestones and TB1–TB6
+remain active; this is not complete Blender or application migration.
 
-**Next implementation:** quaternion/Squad, B-spline and controller-clock Blender
-conversion, posed skins, matrix/property tracks, remaining coupled material and
-native source behavior. The native numeric subset is not complete Blender or
-application migration; all six milestones and TB1–TB6 remain active.
+**Preceding numeric checkpoint:** Shared **7f3935d / cad5178**, verified
+**80f3a8c**, and AWE **406e2df / b1bcd1c** retain their historical checks in
+`docs/blender-native-animation.md`. Core Hermite/TBC conversion, independent Euler
+axes, morphs, inactive actions and original metadata remain included.
 
 **Prior Euler runtime — c2910b7, verified checkpoint 52aa148:** the GLB writer
 now lowers independent Euler XYZ axes into bounded quaternion channels, retaining

@@ -151,7 +151,7 @@ public static class SceneClockConversion
         var outputEnd = (float)window.Seconds;
         var clipEnd = clipClock?.Map(outputEnd) ?? outputEnd;
         var sourceEnd = trackClock?.Map(clipEnd) ?? clipEnd;
-        var result = Emit(curve, pieces, window.Repeats, requireUnitRotationKeys, sourceEnd, trackSegmentPolicies, token);
+        var result = Emit(curve, pieces, window.Repeats, requireUnitRotationKeys, sourceEnd, trackSegmentPolicies, clipClock, trackClock, token);
         if (!double.IsFinite(result.ErrorUlp) || result.ErrorUlp > MaximumKeyTimeErrorUlp)
             throw new NotSupportedException("The output clock keys exceed the independent two-ULP time-placement bound.");
         return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, valueError, result.SegmentInterpolations);
@@ -164,7 +164,8 @@ public static class SceneClockConversion
     /// holds the key before each authored key, and CUBICSPLINE tangents are the slope times the source derivative.</remarks>
     private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation,
         SceneInterpolation[]? SegmentInterpolations) Emit(SceneLoweredCurve curve,
-        List<SceneClockPiece> pieces, bool repeats, bool rotation, float sourceEnd, bool trackSegmentPolicies, CancellationToken token)
+        List<SceneClockPiece> pieces, bool repeats, bool rotation, float sourceEnd, bool trackSegmentPolicies,
+        SceneAnimationClock? clipClock, SceneAnimationClock? trackClock, CancellationToken token)
     {
         var width = curve.Width;
         var step = curve.Interpolation == SceneInterpolation.Step;
@@ -197,6 +198,29 @@ public static class SceneClockConversion
             {
                 if ((ordinal & 1023) == 0) token.ThrowIfCancellationRequested();
                 var key = rising ? first + ordinal : last - 1 - ordinal;
+                var exact = piece.OutputStart + (curve.Time(key) - piece.SourceStart) / slope;
+                var rounded = (float)exact;
+                if (trackSegmentPolicies && keys.Count > 0 && rounded <= keys.LastTime &&
+                    !(rounded.Equals(keys.LastTime) && SceneClockSampling.Map(clipClock, trackClock, rounded).Equals((float)curve.Time(key))))
+                {
+                    // A source predecessor can lie between the mapped instants on opposite sides of a Loop
+                    // wrap. Its ideal output rounds onto an already occupied sample, although the next actual
+                    // source value skips that predecessor entirely. Sample the next output float instead.
+                    var following = MathF.BitIncrement(keys.LastTime);
+                    if (!(following < piece.OutputStop)) continue;
+                    if (ordinal + 1 < last - first)
+                    {
+                        var nextKey = rising ? key + 1 : key - 1;
+                        var nextOutput = (float)(piece.OutputStart + (curve.Time(nextKey) - piece.SourceStart) / slope);
+                        if (following > nextOutput) continue;
+                    }
+                    var sampled = SceneClockSampling.Map(clipClock, trackClock, following);
+                    keys.Push(exact, Value(curve, sampled, false),
+                        cubic ? Scaled(curve, sampled, rising, slope) : null,
+                        cubic ? Scaled(curve, sampled, !rising, slope) : null,
+                        true, curve.InterpolationAt(sampled, !rising), following);
+                    continue;
+                }
                 var value = new double[width];
                 if (step && !rising) curve.Value(curve.Time(key), true, value);
                 else curve.KeyValue(key, value);
@@ -213,7 +237,7 @@ public static class SceneClockConversion
                         outgoing[component] *= slope;
                     }
                 }
-                keys.Push(piece.OutputStart + (curve.Time(key) - piece.SourceStart) / slope, value, incoming, outgoing, false,
+                keys.Push(exact, value, incoming, outgoing, false,
                     curve.InterpolationAt(curve.Time(key), !rising));
             }
             if (!step)

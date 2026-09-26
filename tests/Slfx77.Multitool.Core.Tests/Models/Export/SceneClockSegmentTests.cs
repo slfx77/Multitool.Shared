@@ -143,6 +143,44 @@ public sealed class SceneClockSegmentTests
         Assert.Throws<ArgumentException>(() => Retime(times, values, [SceneInterpolation.Linear], clock, null, 1.5));
     }
 
+    /// <summary>A source-window predecessor skipped after a Loop wrap uses the next real output sample without colliding.</summary>
+    /// <param name="interpolation">The source numeric layout.</param>
+    [Theory]
+    [InlineData(SceneInterpolation.Linear)]
+    [InlineData(SceneInterpolation.CubicSpline)]
+    public void WrappedPredecessorUsesActualFollowingInstant(SceneInterpolation interpolation)
+    {
+        var outer = new SceneAnimationClock(1, 0, -.5f, 1.5f, SceneAnimationCycle.Loop);
+        var inner = new SceneAnimationClock(-1, .5f, -1, 1.5f, SceneAnimationCycle.Clamp);
+        var token = TestContext.Current.CancellationToken;
+        var reached = SceneClockSampling.ReachedRange(outer, inner, 2, 128, token);
+        float[] times = [reached.Minimum, MathF.BitDecrement(-.25f), -.25f,
+            MathF.BitDecrement(.75f), .75f, MathF.BitDecrement(reached.Maximum), reached.Maximum];
+        var cubic = interpolation == SceneInterpolation.CubicSpline;
+        var values = new float[times.Length * (cubic ? 3 : 1)];
+        for (var key = 0; key < times.Length; key++)
+        {
+            values[key * (cubic ? 3 : 1) + (cubic ? 1 : 0)] = times[key];
+            if (cubic) { values[key * 3] = 1; values[key * 3 + 2] = 1; }
+        }
+        var source = new SceneLoweredCurve(times, values, 1, interpolation, false);
+        var result = SceneClockConversion.RetimeSegments(times, values, 1, interpolation, null, false, false, false,
+            outer, inner, (2, false, true), Precision(), token);
+        var output = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false, result.SegmentInterpolations);
+        float[] samples = [MathF.BitDecrement(1.5f), 1.5f, MathF.BitIncrement(1.5f),
+            MathF.BitDecrement(1.75f), 1.75f, MathF.BitIncrement(1.75f), 2];
+        foreach (var time in samples)
+        {
+            var expected = new double[1];
+            var actual = new double[1];
+            source.Value(inner.Map(outer.Map(time)), false, expected);
+            output.Value(time, false, actual);
+            Assert.InRange(actual[0], expected[0] - 1e-6, expected[0] + 1e-6);
+        }
+        Assert.InRange(result.ErrorUlp, 0, SceneClockConversion.MaximumKeyTimeErrorUlp);
+        Assert.Contains(MathF.BitIncrement(1.5f), result.Times);
+    }
+
     /// <summary>Constructs an adjacent-source discontinuity with intentionally unusable tangents in the LINEAR interval.</summary>
     private static (float[] Times, float[] Values, SceneInterpolation[] Segments) Source() =>
         ([0, 1, MathF.BitIncrement(1), 2], [0, 0, 1, 1, 1, 1e30f, -1e30f, 10, 1, 1, 11, 0],

@@ -54,7 +54,7 @@ public sealed class BlendMatrixClockTests
         Assert.Equal(16, channel.GetProperty("width").GetInt32());
         var times = Read(package, channel, "times");
         var values = Read(package, channel, "values");
-        Assert.Equal(0, times[0]);
+        Assert.InRange(times[0], 0, 2);
         Assert.InRange(times[^1], 0, 2);
         if (channel.TryGetProperty("segmentInterpolations", out var segments) && segments.ValueKind == JsonValueKind.Array)
             Assert.Equal(times.Length - 1, segments.GetArrayLength());

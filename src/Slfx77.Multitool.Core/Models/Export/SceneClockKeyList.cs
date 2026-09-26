@@ -35,6 +35,9 @@ public sealed class SceneClockKeyList
     /// <summary>The number of collected keys.</summary>
     public int Count => _times.Count;
 
+    /// <summary>The last emitted Float32 time; the caller must first ensure Count is positive.</summary>
+    public float LastTime => _times[^1];
+
     /// <summary>Appends one key, merging or separating it when it rounds onto the previous key's time.</summary>
     /// <param name="exact">The exact output time in double.</param>
     /// <param name="value">The value, owned by the list from now on.</param>
@@ -42,16 +45,19 @@ public sealed class SceneClockKeyList
     /// <param name="outgoing">The outgoing tangent per output second, or null for zero.</param>
     /// <param name="inserted">Whether the value was evaluated at a clock boundary rather than copied from an authored key.</param>
     /// <param name="outgoingInterpolation">Optional policy toward the next key, used only by a policy-tracking collector.</param>
+    /// <param name="emittedTime">An explicit sampled output instant; displacement is still measured against exact.</param>
     /// <exception cref="NotSupportedException">The time is not a finite nonnegative Float32, or three distinct values meet within one step.</exception>
     public void Push(double exact, double[] value, double[]? incoming, double[]? outgoing, bool inserted,
-        SceneInterpolation? outgoingInterpolation = null)
+        SceneInterpolation? outgoingInterpolation = null, float? emittedTime = null)
     {
         if (!double.IsFinite(exact) || exact < 0 || exact > float.MaxValue)
             throw new NotSupportedException("A retimed key time is not a finite nonnegative Float32 time.");
         var policy = outgoingInterpolation ?? SceneInterpolation.CubicSpline;
         if (_segmentPolicies is not null && policy is not (SceneInterpolation.Linear or SceneInterpolation.CubicSpline))
             throw new NotSupportedException("A cubic key collector supports only LINEAR/CUBICSPLINE interval policies.");
-        var time = (float)exact;
+        var time = emittedTime ?? (float)exact;
+        if (!float.IsFinite(time) || time < 0)
+            throw new NotSupportedException("An explicitly sampled key time is not a finite nonnegative Float32 time.");
         var last = _times.Count - 1;
         if (last < 0 || time > _times[last])
         {

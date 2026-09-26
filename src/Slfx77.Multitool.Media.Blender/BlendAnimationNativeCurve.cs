@@ -49,7 +49,7 @@ internal static class BlendAnimationNativeCurve
         var y = (float)(value + derivative * seconds);
 #pragma warning disable S1244 // Exact equality detects an erased nonzero source handle displacement.
         if (!float.IsFinite(x) || x == frame || (seconds > 0 ? x >= neighbor : x <= neighbor) || derivative != 0 && y == value)
-            throw new NotSupportedException("A source cubic handle cannot retain its nonzero displacement in native Float32 coordinates.");
+            throw new NotSupportedException(FormattableString.Invariant($"A source cubic handle cannot retain its nonzero displacement in native Float32 coordinates (frame {frame:R}, neighbor {neighbor:R}, value {value:R}, derivative {derivative:R}, seconds {seconds:R}, handle {x:R}/{y:R})."));
 #pragma warning restore S1244
         RequireValue(y, morph);
     }

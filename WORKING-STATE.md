@@ -27,7 +27,22 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Current Shared source — 1f8a898, corrections 5235a18 / fa6576e:** GLB and
+**In progress — matrix clocks:** source **8a72716 / ebd6e0d** adds signed source
+windows and mixed-segment retiming. Core Release and **55 focused cases** pass.
+`MatrixClockBlenderTests01` passes 521 cases and fails 11: eight first-key
+expectations conflict with valid hold trimming; three loop cases expose collisions
+from source knots that no representable output instant reaches. The first native
+probe refuses an unrepresentable cubic handle before launching Blender. These
+are open defects, not acceptance. AWE remains on verified pin **fa6576e**.
+
+**Active files:** `Core/Models/Export/SceneClockConversion.cs` and its focused
+regression tests for represented endpoints; Blender `BlendAnimationNativeCurve`
+for precise refusal diagnostics and `BlendMatrixClockTests` for valid held-prefix
+assertions. All framework work is in canonical Shared. No build/test handle is
+live while these repairs are edited. Matrix clocks must pass before AWE adoption;
+Squad/property bindings and the full existing program remain outstanding.
+
+**Preceding numeric-clock Shared source — 1f8a898, corrections 5235a18 / fa6576e:** GLB and
 Blender now execute one Core clock-retiming kernel. Native Blender transforms,
 Euler axes and morphs use explicit playback windows, retained clock metadata and
 raw quaternion components. Prior interpolation error and clock error share one
@@ -36,24 +51,13 @@ allowance; nested Float32 maps and exact STEP boundaries remain intact.
 checks **36 poses**, with maximum observed rotation error 0.000062038274 degrees.
 [Scope, failed first expectations and receipts](docs/blender-native-animation.md).
 
-**Current AWE adoption — 141463a, pin fa6576e:** portable Release passes with
+**Verified AWE adoption — 141463a, pin fa6576e:** portable Release passes with
 47 existing warnings and **227 focused model/CLI/Granny cases** pass. Windows GUI
 Release passes with zero warnings/errors (compiled, not launched). Main is
 **a865c13**. Receipts: `SharedClockAweBuild01`, `SharedClockAweTests01`,
 `SharedClockAweGui01`. Application runtime remains fa19b8b. All
 framework edits are in canonical Shared; the AWE main checkout adopts its exact
 commit. Shared synthetic fixtures are not new application-reader/corpus evidence.
-
-**Current files:** Core `Models/Export/SceneClock*`, `SceneLoweredCurve`, source
-tangent/ordinary quaternion certificates; Media clock helpers now delegate;
-Blender `BlendAnimationClock*`, channel composition, metadata and fidelity rows.
-Source, tests and adoption are committed; all build/test handles are terminal.
-Bethesda's paused checkout and other consumer pins are preserved.
-
-**Next implementation:** matrix clock retiming with per-segment interpolation,
-then remaining Squad/property channels. Extend the existing clock/evaluation
-contracts; preserve the shared source and destination precision distinction.
-Broader native, GUI, corpus, platform and release gates remain open.
 
 **Preceding Gamebryo Shared source — 230fd5f, test repair 3fd9525:** native Blender export
 now derives source-signed Gamebryo counter-warp curves from Shared's measured

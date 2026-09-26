@@ -160,7 +160,7 @@ public sealed class ModelExtendedPropertyExportTests
             }
         }
         Assert.Same(layer, source.Materials[0].Source!.Layers[0]);
-        Assert.Equal(Rest, material.Source.BaseColor);
+        Assert.Equal(Rest, material.Source!.BaseColor);
     }
 
     /// <summary>Independent source UV components retain their grids, signed scales and rotation through standard texture transforms.</summary>
@@ -313,7 +313,8 @@ public sealed class ModelExtendedPropertyExportTests
         var curve = strength ? new SceneCurve(1, [0, 2], [1, 5]) : new SceneCurve(3, [0, 2], [1, .5f, .25f, .5f, .25f, .125f]);
         var source = Document(material, new("coupled emission", [], propertyTracks:
             [Track(strength ? ScenePropertyKind.MaterialEmissiveStrength : ScenePropertyKind.MaterialEmissiveColor, curve)]));
-        Assert.True(ModelGltfMaterials.Plan(source, 0, TestContext.Current.CancellationToken).IsSupported);
+        // The current static writer already refuses this normalization; adding animation must not bypass that decision.
+        Assert.False(ModelGltfMaterials.Plan(source, 0, TestContext.Current.CancellationToken).IsSupported);
         await AssertRefused(source);
         Assert.Equal(new Vector3(2, 1, .5f), material.Source!.EmissiveColor);
         Assert.Equal(3, material.Source.EmissiveMultiplier);

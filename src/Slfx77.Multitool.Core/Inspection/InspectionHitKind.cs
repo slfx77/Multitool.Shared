@@ -12,5 +12,7 @@ public enum InspectionHitKind
     /// <summary>A map marker tested under the provider's marker policy.</summary>
     MapMarker,
     /// <summary>A provider's rasterized triangle covered the sampled pixel; wireframe coverage may lie outside its continuous geometric edge.</summary>
-    RasterizedTriangle
+    RasterizedTriangle,
+    /// <summary>A source image pixel with nonzero alpha under an explicitly declared raster placement and occlusion policy.</summary>
+    RasterPixel
 }

@@ -127,7 +127,8 @@ public sealed class CameraDepthUnprojectionTests
         Assert.Equal(point, result.Position);
         Assert.Equal(2, result.PrimitiveIndex);
         Assert.Equal(7, result.TriangleIndex);
-        Assert.Throws<ArgumentOutOfRangeException>(() => new InspectionResult(target, (InspectionHitKind)5));
+        Assert.Equal(5, (int)InspectionHitKind.RasterPixel);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new InspectionResult(target, (InspectionHitKind)6));
     }
 
     /// <summary>Projects a recovered world point with the exact row-vector matrix used for drawing.</summary>

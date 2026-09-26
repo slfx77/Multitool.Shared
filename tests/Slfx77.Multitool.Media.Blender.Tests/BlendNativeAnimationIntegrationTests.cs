@@ -115,7 +115,7 @@ public sealed class BlendNativeAnimationIntegrationTests
                 new("same", new SceneTrs(new(-3, 2, 1), Quaternion.Identity, new(1, 2, 1)), meshIndex: 0,
                     morphWeights: [.85f, .7f])],
             [new("shared", [primitive], morphWeights: [.1f, .2f])], animations: clips,
-            units: new(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
+            units: new(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
     }
 
     /// <summary>Checks persisted identities and actual evaluated values against Core, without deriving Blender handles.</summary>

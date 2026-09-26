@@ -32,7 +32,8 @@ internal static class BlenderPackageAnimationMapper
                     segments?.Select(static value => value.ToString()).ToArray(),
                     curve.Property == "Rotation" && (curve.Spline is not null || BlendAnimationQuaternionCurves.IsPolynomial(curve) ||
                         BlendAnimationGamebryoCurves.IsGamebryo(curve))
-                        ? "ComponentPolynomial" : null));
+                        ? "ComponentPolynomial" : null,
+                    curve.Target is { } target ? new(target.Kind.ToString(), target.Index, target.LayerIndex) : null));
             }
             result.Add(new(index, clip.Name, BlendAnimationAdmission.Duration(clip), channels.AsReadOnly(),
                 BlendAnimationMetadata.Create(clip, token), clip.ExtrasJson));

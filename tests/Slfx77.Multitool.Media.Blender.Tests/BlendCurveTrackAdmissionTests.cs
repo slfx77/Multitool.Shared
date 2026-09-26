@@ -65,7 +65,7 @@ public sealed class BlendCurveTrackAdmissionTests
     }
 
     /// <summary>Creates an ordinary triangle with one relative morph target and distinct animation property domains.</summary>
-    /// <param name="collection">Euler rotation, node visibility, or one target's weight.</param>
+    /// <param name="collection">Euler rotation, node visibility without a declared clock window, or one target's weight.</param>
     /// <param name="mixed">Whether to retain old translation channels beside and before the new tracks.</param>
     /// <returns>A valid source document that needs only the new animation implementation.</returns>
     private static ModelDocument Source(string collection, bool mixed)
@@ -75,7 +75,7 @@ public sealed class BlendCurveTrackAdmissionTests
         var clip = new SceneAnimation("new channels", [], transformTracks: mixed ? [translation] : [],
             eulerRotationTracks: collection == "euler" ? [new(0, SceneEulerOrder.Xyz, scalar, scalar, scalar)] : [],
             propertyTracks: collection == "property"
-                ? [new(new(ScenePropertyKind.NodeVisibility, 0), new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step))] : [],
+                ? [new(new(ScenePropertyKind.NodeVisibility, 0), new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step), new(1, 0, 0, 1, SceneAnimationCycle.Clamp))] : [],
             morphTargetTracks: collection == "morph" ? [new(0, 0, scalar)] : []);
         SceneAnimation[] clips = mixed
             ? [new("ordinary", [], transformTracks: [translation]), clip] : [clip];

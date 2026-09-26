@@ -24,7 +24,6 @@ internal static class BlendAnimationAdmission
         if (skins.UnsupportedReason is { } skinReason) return skinReason;
         if (BlendAnimationClockCurves.HasClock(clip) && clip.DurationSeconds is null)
             return "Controller clocks require an explicit destination playback duration.";
-        if (clip.PropertyTracks.Count != 0) return "Material and visibility channels require native Blender property bindings.";
         var driven = false;
         foreach (var curve in BlendAnimationCurves.Enumerate(clip))
         {
@@ -34,10 +33,17 @@ internal static class BlendAnimationAdmission
                 curve.Interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.BSpline or
                     SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.GamebryoCounterWarpedNlerp))
                 return "This quaternion source policy requires destination-specific interpolation conversion.";
-            if (document.Nodes[curve.Node].Billboard is not null || document.Nodes[curve.Node].Presentation is not null)
-                return "Camera-dependent node presentation requires separate Blender animation qualification.";
-            if (curve.Property is not ("MorphWeights" or "LocalMatrix") && document.Nodes[curve.Node].LocalTrs is null)
-                return "Animated native components require an authored local TRS basis.";
+            if (curve.Target is { } target)
+            {
+                if (BlendAnimationPropertyAdmission.Unsupported(document, target) is { } reason) return reason;
+            }
+            else
+            {
+                if (document.Nodes[curve.Node].Billboard is not null || document.Nodes[curve.Node].Presentation is not null)
+                    return "Camera-dependent node presentation requires separate Blender animation qualification.";
+                if (curve.Property is not ("MorphWeights" or "LocalMatrix") && document.Nodes[curve.Node].LocalTrs is null)
+                    return "Animated native components require an authored local TRS basis.";
+            }
             if (curve.State == SceneAnimationChannelState.Keyed && curve.Interpolation is not
                 (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.Tbc or SceneInterpolation.BSpline or SceneInterpolation.GamebryoCounterWarpedNlerp))
                 return "This source curve policy requires native Blender conversion.";
@@ -57,6 +63,9 @@ internal static class BlendAnimationAdmission
         var skins = BlendAnimationSkinAdmission.Create(document, token);
         var rotationModes = new Dictionary<int, string>();
         var owners = new HashSet<(int Node, bool Morph)>();
+        var propertyOwners = new HashSet<ScenePropertyTarget>();
+        var materialFanouts = document.Animations.Any(static clip => clip.PropertyTracks.Count != 0)
+            ? BlendAnimationPropertyAdmission.MaterialFanouts(document, token) : [];
         long restBytes = 0;
         var nativeClipCount = 0;
         var parents = ParentIndices(document, token);
@@ -88,7 +97,7 @@ internal static class BlendAnimationAdmission
                         throw new NotSupportedException("A Blender action owner cannot mix native Euler and quaternion rotation modes across clips.");
                     rotationModes[curve.Node] = curve.Property;
                 }
-                if (curve.Property != "MorphWeights") RequireNativeAncestry(document, curve.Node, parents, token);
+                if (curve.Target is null && curve.Property != "MorphWeights") RequireNativeAncestry(document, curve.Node, parents, token);
                 var (times, values, interpolation, segments) = BlendAnimationCurves.Lower(curve, token);
                 var count = times.Count;
                 var cubic = interpolation == SceneInterpolation.CubicSpline;
@@ -97,9 +106,14 @@ internal static class BlendAnimationAdmission
                 bytes += (segments?.Count ?? 0) * (long)sizeof(int);
                 var morph = curve.Property == "MorphWeights";
                 var mesh = morph ? document.Meshes[document.Nodes[curve.Node].MeshIndex!.Value] : null;
-                var fanout = mesh?.Primitives.Count ?? 1;
+                var fanout = curve.Target is { Kind: not ScenePropertyKind.NodeVisibility } materialTarget
+                    ? materialFanouts[materialTarget.Index] : mesh?.Primitives.Count ?? 1;
                 nativeBytes += checked(count * (long)curve.Width * fanout * 80);
-                if (owners.Add((curve.Node, morph)))
+                if (curve.Target is { } propertyTarget)
+                {
+                    if (propertyOwners.Add(propertyTarget)) restBytes += checked(curve.Width * (long)fanout * 80);
+                }
+                else if (owners.Add((curve.Node, morph)))
                     restBytes += (morph ? mesh!.Primitives[0].MorphTargets.Count * (long)fanout : 26) * 80;
                 if (keys > MaximumKeys || bytes + nativeBytes + restBytes * nativeClipCount > MaximumBytes)
                     throw new NotSupportedException("The aggregate Blender animation payload exceeds its bounded key or byte budget.");
@@ -162,6 +176,12 @@ internal static class BlendAnimationAdmission
             if (track.Weight.State == SceneAnimationChannelState.Keyed && track.Weight.Times.Count > 0)
                 result = Math.Max(result, track.Weight.Times[^1]);
             if (track.Weight.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
+        }
+        foreach (var track in clip.PropertyTracks)
+        {
+            if (track.Curve.State == SceneAnimationChannelState.Keyed && track.Curve.Times.Count > 0)
+                result = Math.Max(result, track.Curve.Times[^1]);
+            if (track.Curve.Spline is { } spline) result = Math.Max(result, spline.StopSeconds);
         }
         if (clip.DurationSeconds is null)
             foreach (var track in clip.MatrixTracks)

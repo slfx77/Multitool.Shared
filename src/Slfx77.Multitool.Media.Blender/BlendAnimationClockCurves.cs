@@ -13,7 +13,8 @@ internal static class BlendAnimationClockCurves
         clip.EulerRotationTracks.Any(static t => t.Clock is not null) ||
         clip.MorphTracks.Any(static t => t.Clock is not null) ||
         clip.MorphTargetTracks.Any(static t => t.Clock is not null) ||
-        clip.MatrixTracks.Any(static t => t.Clock is not null);
+        clip.MatrixTracks.Any(static t => t.Clock is not null) ||
+        clip.PropertyTracks.Any(static t => t.Clock is not null);
 
     /// <summary>Identifies an effective controller on this independent channel.</summary>
     internal static bool HasClock(BlendAnimationCurve curve) => curve.ClipClock is not null || curve.TrackClock is not null;

@@ -69,6 +69,14 @@ internal static class BlendAnimationMetadata
             writer.WriteNumber("sourceTrack", curve.SourceTrack);
             writer.WriteNumber("node", curve.Node);
             Text(writer, "property", curve.Property);
+            if (curve.Target is { } target)
+            {
+                writer.WriteStartObject("target");
+                Text(writer, "kind", target.Kind.ToString());
+                writer.WriteNumber("index", target.Index);
+                writer.WriteNumber("layerIndex", target.LayerIndex);
+                writer.WriteEndObject();
+            }
             writer.WriteNumber("componentOffset", curve.ComponentOffset);
             writer.WriteNumber("width", curve.Width);
             Text(writer, "state", curve.State.ToString());

@@ -6,7 +6,7 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <summary>Borrows a source numeric channel while retaining its domain, placement and component identities.</summary>
 /// <param name="SourceDomain">The original ordered track collection.</param>
 /// <param name="SourceTrack">The original index in that collection.</param>
-/// <param name="Node">The exact source node.</param>
+/// <param name="Node">The exact source node, or minus one for a material property target.</param>
 /// <param name="Property">The native binding family.</param>
 /// <param name="ComponentOffset">The first axis or morph target driven by this channel.</param>
 /// <param name="Width">The complete numeric component width.</param>
@@ -24,10 +24,11 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <param name="TransformTrack">The original transform declaration for source-specific analytic conversion.</param>
 /// <param name="ClipClock">The original upstream clock, evaluated before the controller clock.</param>
 /// <param name="TrackClock">The original controller clock, retained separately from its derived native keys.</param>
+/// <param name="Target">The exact material, texture-layer or visibility identity; null for ordinary node channels.</param>
 internal sealed record BlendAnimationCurve(string SourceDomain, int SourceTrack, int Node, string Property,
     int ComponentOffset, int Width, IReadOnlyList<float> Times, IReadOnlyList<float> Values,
     SceneInterpolation Interpolation, SceneAnimationChannelState State, IReadOnlyList<float>? StaticValue,
     IReadOnlyList<SceneTbcParameters>? TbcParameters, SceneTbcEndpointTangents? TbcEndpoints,
     SceneAnimationTrackSourcePolicy? SourcePolicy, SceneMatrixTrack? MatrixTrack = null,
     float PlaybackDurationSeconds = 0, SceneBSplineCurve? Spline = null, SceneTransformTrack? TransformTrack = null,
-    SceneAnimationClock? ClipClock = null, SceneAnimationClock? TrackClock = null);
+    SceneAnimationClock? ClipClock = null, SceneAnimationClock? TrackClock = null, ScenePropertyTarget? Target = null);

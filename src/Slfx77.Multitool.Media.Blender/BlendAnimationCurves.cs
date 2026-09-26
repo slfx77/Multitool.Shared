@@ -74,9 +74,9 @@ internal static class BlendAnimationCurves
         for (var i = 0; i < clip.EulerRotationTracks.Count; i++)
         {
             var track = clip.EulerRotationTracks[i];
-            yield return Scalar("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 0, track.X, track.SourcePolicy, clip, duration, track.Clock);
-            yield return Scalar("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 1, track.Y, track.SourcePolicy, clip, duration, track.Clock);
-            yield return Scalar("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 2, track.Z, track.SourcePolicy, clip, duration, track.Clock);
+            yield return Numeric("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 0, track.X, track.SourcePolicy, clip, duration, track.Clock);
+            yield return Numeric("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 1, track.Y, track.SourcePolicy, clip, duration, track.Clock);
+            yield return Numeric("euler-rotation-tracks", i, track.NodeIndex, "EulerRotation", 2, track.Z, track.SourcePolicy, clip, duration, track.Clock);
         }
         for (var i = 0; i < clip.MorphTracks.Count; i++)
         {
@@ -89,7 +89,7 @@ internal static class BlendAnimationCurves
         for (var i = 0; i < clip.MorphTargetTracks.Count; i++)
         {
             var track = clip.MorphTargetTracks[i];
-            yield return Scalar("morph-target-tracks", i, track.NodeIndex, "MorphWeights", track.TargetIndex,
+            yield return Numeric("morph-target-tracks", i, track.NodeIndex, "MorphWeights", track.TargetIndex,
                 track.Weight, track.SourcePolicy, clip, duration, track.Clock);
         }
         for (var i = 0; i < clip.MatrixTracks.Count; i++)
@@ -106,6 +106,14 @@ internal static class BlendAnimationCurves
                 [], [], SceneInterpolation.Step, SceneAnimationChannelState.Constant,
                 Components(basis.PostTransform), null, null, null);
         }
+        for (var i = 0; i < clip.PropertyTracks.Count; i++)
+        {
+            var track = clip.PropertyTracks[i];
+            var target = track.Target;
+            var node = target.Kind == ScenePropertyKind.NodeVisibility ? target.Index : -1;
+            yield return Numeric("property-tracks", i, node, target.Kind.ToString(), 0,
+                track.Curve, track.SourcePolicy, clip, duration, track.Clock, target);
+        }
     }
 
     /// <summary>Retains row-vector matrix components in the package's canonical row-major order.</summary>
@@ -113,13 +121,14 @@ internal static class BlendAnimationCurves
         [value.M11, value.M12, value.M13, value.M14, value.M21, value.M22, value.M23, value.M24,
          value.M31, value.M32, value.M33, value.M34, value.M41, value.M42, value.M43, value.M44];
 
-    /// <summary>Retains a scalar axis or morph curve without packing it onto another channel's grid.</summary>
-    private static BlendAnimationCurve Scalar(string domain, int index, int node, string property, int component,
-        SceneCurve curve, SceneAnimationTrackSourcePolicy? policy, SceneAnimation clip, float duration, SceneAnimationClock? clock) =>
+    /// <summary>Retains an independent axis, morph or typed property curve without merging its timeline or target identity.</summary>
+    private static BlendAnimationCurve Numeric(string domain, int index, int node, string property, int component,
+        SceneCurve curve, SceneAnimationTrackSourcePolicy? policy, SceneAnimation clip, float duration, SceneAnimationClock? clock,
+        ScenePropertyTarget? target = null) =>
         new(domain, index, node, property, component, curve.ComponentCount, curve.Times, curve.Values,
             curve.Interpolation, curve.State, curve.StaticValue, curve.TbcParameters, curve.TbcEndpoints, policy,
             Spline: curve.Spline, PlaybackDurationSeconds: duration,
-            ClipClock: clip.Clock, TrackClock: clock);
+            ClipClock: clip.Clock, TrackClock: clock, Target: target);
 
     /// <summary>Uses the common analytic spline converter, preserving raw quaternion controls before destination normalization.</summary>
     private static (IReadOnlyList<float> Times, IReadOnlyList<float> Values, SceneInterpolation Interpolation,

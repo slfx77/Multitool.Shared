@@ -160,6 +160,11 @@ ANIMATION_MAXIMUM_KEYS = 1_048_576
 ANIMATION_MAXIMUM_BYTES = 128 * 1024 * 1024
 ANIMATION_MAXIMUM_QUATERNION_PROOF_NODES = 4_194_304
 ANIMATION_MAXIMUM_QUATERNION_PROOF_DEPTH = 32
+ANIMATION_COLOR_PROPERTIES = ("MaterialBaseColor", "MaterialSpecularColor", "MaterialAmbientColor", "MaterialEmissiveColor")
+ANIMATION_LAYER_PROPERTIES = {"LayerOffsetU": ("Location", 0), "LayerOffsetV": ("Location", 1),
+                              "LayerScaleU": ("Scale", 0), "LayerScaleV": ("Scale", 1),
+                              "LayerRotation": ("Rotation", 2)}
+ANIMATION_PROPERTY_KINDS = ANIMATION_COLOR_PROPERTIES + ("MaterialAlpha", "MaterialEmissiveStrength", "NodeVisibility") + tuple(ANIMATION_LAYER_PROPERTIES)
 
 F32 = np.dtype("<f4")
 I32 = np.dtype("<i4")
@@ -861,6 +866,10 @@ class _Graph:
         self.tree = tree
         self.prefix = prefix
         self._count = 0
+        self.material_entry = None
+        self.material_index = None
+        self.animation_properties = set()
+        self.property_bindings = {}
 
     def node(self, kind, name):
         """Create a node with a stable name and a cosmetic grid location."""
@@ -1287,9 +1296,13 @@ def _uv_map_socket(g, set_index):
     return node.outputs["Vector"]
 
 
-def _uv_socket(g, binding, container):
+def _uv_socket(g, binding, container, layer_index=None):
     """The UV vector for a binding: its UV map, optional transform and image-class flip."""
     transform = binding.get("transform")
+    animated = layer_index is not None and any((kind, layer_index) in g.animation_properties
+                                               for kind in ANIMATION_LAYER_PROPERTIES)
+    if animated and transform is None:
+        transform = {}
     uv = _uv_map_socket(g, _binding_uv_set(binding))
     flip_image = container.lower() in V_FLIP_CONTAINERS
     if transform is None and not flip_image:
@@ -1307,6 +1320,15 @@ def _uv_socket(g, binding, container):
         node.inputs["Location"].default_value = (offset[0], offset[1], 0.0)
         node.inputs["Rotation"].default_value = (0.0, 0.0, rotation)
         node.inputs["Scale"].default_value = (scale[0], scale[1], 1.0)
+        if layer_index is not None and g.animation_properties:
+            _set_prop(node, "mt_material_index", g.material_index)
+            _set_prop(node, "mt_layer_index", layer_index)
+        if animated:
+            for kind, (socket_name, component) in ANIMATION_LAYER_PROPERTIES.items():
+                if (kind, layer_index) in g.animation_properties:
+                    socket = node.inputs[socket_name]
+                    g.property_bindings[kind, layer_index] = [(socket.path_from_id("default_value"), component,
+                                                              float(socket.default_value[component]))]
         uv = node.outputs["Vector"]
     if flip_image:
         uv = _flip_v(g, uv)
@@ -1331,7 +1353,7 @@ def _sampler_settings(ctx, binding):
     return wrap_u, wrap_v, nearest
 
 
-def _sample_binding(g, ctx, binding):
+def _sample_binding(g, ctx, binding, layer_index=None):
     """Sample a binding's image; returns (rgb socket, alpha socket, image entry) or None when missing."""
     image_index = _optional_int(binding.get("image"), -1)
     if not 0 <= image_index < len(ctx.images):
@@ -1343,7 +1365,7 @@ def _sample_binding(g, ctx, binding):
     entry = (ctx.manifest.get("images") or [])[image_index]
     container = str(entry.get("container") or "")
     wrap_u, wrap_v, nearest = _sampler_settings(ctx, binding)
-    uv = _uv_socket(g, binding, container)
+    uv = _uv_socket(g, binding, container, layer_index)
     if wrap_u == wrap_v:
         texture = g.node("ShaderNodeTexImage", "image%d" % image_index)
         texture.image = image
@@ -1548,6 +1570,9 @@ class _BuildContext:
         self.bind_projection_errors = [] # actual dependency-graph errors, populated only after all guards pass
         self.bind_projection_worlds = None # original double worlds shared by projected skins
         self.animations = []             # validated v4 channels, read before scene mutation
+        self.property_targets = {}       # material ordinal -> exact (property kind, source layer ordinal)
+        self.property_bindings = {}      # (material ordinal, variant) -> native socket paths and rest values
+        self.visibility_enabled = False # separate geometry from controllers when visibility is animated
 
 
 # ---------------------------------------------------------------------------
@@ -1747,14 +1772,14 @@ def _srgb(g, rgb, encode):
     return _apply_group(g, _srgb_curve_group(encode), rgb)
 
 
-def _sample(g, ctx, binding, want_color):
+def _sample(g, ctx, binding, want_color, layer_index=None):
     """Sample a binding in the domain its role reads; None when the image is missing.
 
     Color roles read linear values, data roles the stored values. An image
     whose Blender color space differs from the role (a ``Mixed`` image, or
     an unbound-by-role declaration) is converted here with the sRGB groups.
     """
-    sampled = _sample_binding(g, ctx, binding)
+    sampled = _sample_binding(g, ctx, binding, layer_index)
     if sampled is None:
         return None
     rgb, alpha, _entry = sampled
@@ -1769,11 +1794,11 @@ def _sample(g, ctx, binding, want_color):
 def _run_chain(g, ctx, layers, chain, rgb, alpha):
     """Apply every layer of one role chain in source order; returns (rgb, alpha, layers applied)."""
     applied = 0
-    for layer in layers:
+    for layer_index, layer in enumerate(layers):
         role = _enum(layer.get("role"), LAYER_ROLES, what="layer role")
         if ROLE_CHAIN.get(role) != chain:
             continue
-        sampled = _sample(g, ctx, layer.get("binding") or {}, role in COLOR_ROLES)
+        sampled = _sample(g, ctx, layer.get("binding") or {}, role in COLOR_ROLES, layer_index)
         if sampled is None:
             continue
         rgb, alpha = _apply_layer(g, layer, sampled[0], sampled[1], rgb, alpha)
@@ -1813,15 +1838,42 @@ def _rgba(value, default):
     return components[:3], components[3]
 
 
+def _material_property(g, kind, original):
+    """Bind source factors before layer/texture algebra, keeping static graphs unchanged.
+
+    Value outputs are unbounded scalar RNA properties. Separate RGB scalars avoid
+    color socket clamping and retain HDR/negative source factors verbatim.
+    """
+    if (kind, -1) not in g.animation_properties:
+        return original
+    defaults = _animation_material_default(g.material_entry, kind, -1)
+    sockets, bindings = [], []
+    for component, value in enumerate(defaults):
+        node = g.node("ShaderNodeValue", "source_%s_%d" % (kind, component))
+        socket = node.outputs[0]
+        socket.default_value = value
+        _set_prop(node, "mt_material_index", g.material_index)
+        _set_prop(node, "mt_property_kind", kind)
+        _set_prop(node, "mt_property_component", component)
+        sockets.append(socket)
+        bindings.append((socket.path_from_id("default_value"), 0, value))
+    g.property_bindings[kind, -1] = bindings
+    return g.combine(*sockets) if len(sockets) == 3 else sockets[0]
+
+
 def _layered_surface(g, ctx, entry, source, surface):
     """Fill the surface from the ordered source layers with Shared's per-role accumulators."""
     layers = _material_layers(entry)
     surface.base_rgb, surface.alpha = _rgba(source.get("baseColor"), (1.0, 1.0, 1.0, 1.0))
+    surface.base_rgb = _material_property(g, "MaterialBaseColor", surface.base_rgb)
+    surface.alpha = _material_property(g, "MaterialAlpha", surface.alpha)
     surface.base_rgb, surface.alpha, _ = _run_chain(g, ctx, layers, "base", surface.base_rgb, surface.alpha)
 
     emissive = _vec(source.get("emissiveColor"), 3, (0.0, 0.0, 0.0))
+    emissive = _material_property(g, "MaterialEmissiveColor", emissive)
     glow, _, _ = _run_chain(g, ctx, layers, "glow", emissive, 1.0)
-    surface.emission = _mul_rgb(g, glow, _broadcast(g, _optional_float(source.get("emissiveMultiplier"), 1.0)))
+    multiplier = _material_property(g, "MaterialEmissiveStrength", _optional_float(source.get("emissiveMultiplier"), 1.0))
+    surface.emission = _mul_rgb(g, glow, _broadcast(g, multiplier))
 
     normal, _, normal_layers = _run_chain(g, ctx, layers, "normal", (1.0, 1.0, 1.0), 1.0)
     if normal_layers:
@@ -1834,6 +1886,7 @@ def _layered_surface(g, ctx, entry, source, surface):
     _, specular, _ = _run_chain(g, ctx, layers, "specular", (strength, strength, strength), strength)
     surface.specular_level = _mul_f(g, specular, 0.5)
     tint = _vec(source.get("specularColor"), 3, (1.0, 1.0, 1.0))
+    tint = _material_property(g, "MaterialSpecularColor", tint)
     surface.specular_tint, _, _ = _run_chain(g, ctx, layers, "specularColor", tint, 1.0)
 
     roughness = _optional_float(source.get("roughnessFactor"), 1.0)
@@ -1854,13 +1907,17 @@ def _layered_surface(g, ctx, entry, source, surface):
 def _portable_surface(g, ctx, entry, surface):
     """Fill the surface from the portable slots (a material with no source declaration)."""
     surface.base_rgb, surface.alpha = _rgba(entry.get("baseColor"), (1.0, 1.0, 1.0, 1.0))
+    surface.base_rgb = _material_property(g, "MaterialBaseColor", surface.base_rgb)
+    surface.alpha = _material_property(g, "MaterialAlpha", surface.alpha)
     sampled = _sample(g, ctx, entry["texture"], True) if entry.get("texture") else None
     if sampled is not None:
         surface.base_rgb = _mul_rgb(g, surface.base_rgb, sampled[0])
         surface.alpha = _mul_f(g, surface.alpha, sampled[1])
 
     emission = _vec(entry.get("emissiveFactor"), 3, (0.0, 0.0, 0.0))
-    surface.emission = _mul_rgb(g, emission, _broadcast(g, _optional_float(entry.get("emissiveStrength"), 1.0)))
+    emission = _material_property(g, "MaterialEmissiveColor", emission)
+    multiplier = _material_property(g, "MaterialEmissiveStrength", _optional_float(entry.get("emissiveStrength"), 1.0))
+    surface.emission = _mul_rgb(g, emission, _broadcast(g, multiplier))
     sampled = _sample(g, ctx, entry["emissiveTexture"], True) if entry.get("emissiveTexture") else None
     if sampled is not None:
         surface.emission = _mul_rgb(g, surface.emission, sampled[0])
@@ -1885,6 +1942,7 @@ def _portable_surface(g, ctx, entry, surface):
         strength = _mul_f(g, sampled[1], strength)
     surface.specular_level = _mul_f(g, strength, 0.5)
     surface.specular_tint = _vec(entry.get("specularColorFactor"), 3, (1.0, 1.0, 1.0))
+    surface.specular_tint = _material_property(g, "MaterialSpecularColor", surface.specular_tint)
     sampled = _sample(g, ctx, entry["specularColorTexture"], True) if entry.get("specularColorTexture") else None
     if sampled is not None:
         surface.specular_tint = _mul_rgb(g, surface.specular_tint, sampled[0])
@@ -2273,6 +2331,10 @@ def _build_material(ctx, index, key, culling):
     for node in list(tree.nodes):
         tree.nodes.remove(node)
     g = _Graph(tree, "mt")
+    g.material_entry = entry
+    g.material_index = index
+    g.animation_properties = ctx.property_targets.get(index, set())
+    ctx.property_bindings[index, key] = g.property_bindings
     ctx.missing = []
     state = entry.get("renderState") or {}
 
@@ -3482,7 +3544,8 @@ def _create_node_object(ctx, index, entry, world):
     else:
         _local, translation, rotation, scale, residual = _node_local(entry, index)
     offset = _billboard_offset(entry)
-    single = (len(primitives) == 1 and entry.get("skin") is None and _is_identity(residual) and offset is None)
+    single = (len(primitives) == 1 and entry.get("skin") is None and _is_identity(residual) and offset is None
+              and not ctx.visibility_enabled)
     data = ctx.geometry[(int(mesh_index), 0)].mesh if single else None
     obj = bpy.data.objects.new(name, data)
     if data is None:
@@ -4386,21 +4449,101 @@ def _animation_transform_ancestry(nodes, node_index, validated):
     validated.update(chain)
 
 
+def _animation_channel_target(manifest, raw):
+    """Validate original typed property ordinals independently of labels or Blender datablock names."""
+    kind = raw.get("property")
+    target = raw.get("target")
+    if kind not in ANIMATION_PROPERTY_KINDS:
+        if target is not None:
+            raise PackageError("Only source property channels may declare a typed property target.")
+        node_index = _animation_integer(raw.get("node"), "animation node")
+        if node_index >= len(manifest.get("nodes") or []):
+            raise PackageError("A numeric channel references an absent node.")
+        return node_index, None
+    if not isinstance(target, dict) or target.get("kind") != kind or raw.get("sourceDomain") != "property-tracks":
+        raise PackageError("A property channel requires its matching original typed target and source domain.")
+    index = _animation_integer(target.get("index"), "property target index")
+    layer = _animation_integer(target.get("layerIndex"), "property layer index", -1)
+    node_index = _animation_integer(raw.get("node"), "property animation node", -1)
+    if kind == "NodeVisibility":
+        if node_index != index or index >= len(manifest.get("nodes") or []) or layer != -1:
+            raise PackageError("Node visibility requires its exact source node target.")
+    else:
+        materials = manifest.get("materials") or []
+        if node_index != -1 or index >= len(materials):
+            raise PackageError("A material property requires an existing material ordinal and node -1.")
+        material = materials[index]
+        source = material.get("source") or {}
+        if kind == "MaterialAmbientColor":
+            raise PackageError("Animated ambient color has no native lighting binding.")
+        if kind == "MaterialSpecularColor" and (bool(material.get("unlit", False))
+                or _enum(source.get("lightingModel", material.get("lightingModel")), LIGHTING_MODELS,
+                         "Lambert", "lighting model") == "Lambert"):
+            raise PackageError("Animated specular color requires a lit specular material.")
+        if kind in ANIMATION_LAYER_PROPERTIES:
+            layers = _material_layers(material)
+            if layer < 0 or layer >= len(layers):
+                raise PackageError("A layer property requires its exact original layer occurrence.")
+            if layers[layer].get("role") not in ROLE_CHAIN:
+                raise PackageError("Animated layer transforms require an executable shader layer binding.")
+        elif layer != -1:
+            raise PackageError("A non-layer material property must retain layer index -1.")
+    return node_index, (kind, index, layer)
+
+
+def _animation_material_default(entry, kind, layer):
+    """The same authored-source-first rest factors and identity UV fallback as ScenePropertyPoseState."""
+    source = entry.get("source") or {}
+    if kind in ANIMATION_LAYER_PROPERTIES:
+        transform = ((_material_layers(entry)[layer].get("binding") or {}).get("transform") or {})
+        if kind == "LayerRotation":
+            return (_optional_float(transform.get("rotation"), 0.0),)
+        member, fallback = ("offset", (0, 0)) if kind.startswith("LayerOffset") else ("scale", (1, 1))
+        return (_vec(transform.get(member), 2, fallback)[0 if kind.endswith("U") else 1],)
+    if kind in ("MaterialBaseColor", "MaterialAlpha"):
+        value = source.get("baseColor")
+        values = _vec(entry.get("baseColor") if value is None else value, 4, (1, 1, 1, 1))
+        return values[:3] if kind == "MaterialBaseColor" else (values[3],)
+    if kind == "MaterialEmissiveStrength":
+        value = source.get("emissiveMultiplier")
+        return (_optional_float(entry.get("emissiveStrength") if value is None else value, 1.0),)
+    source_member, portable_member, fallback = {
+        "MaterialSpecularColor": ("specularColor", "specularColorFactor", (1, 1, 1)),
+        "MaterialEmissiveColor": ("emissiveColor", "emissiveFactor", (0, 0, 0))}[kind]
+    value = source.get(source_member)
+    return _vec(entry.get(portable_member) if value is None else value, 3, fallback)
+
+
 def _animation_owner_reserve(manifest, entries):
     """Bound the complete owner-by-clip rest reset before allocating any animation stream or native action."""
     owners = {}
     rest_points = 0
     per_clip_limit = ANIMATION_MAXIMUM_BYTES // 80 // len(entries)
-    nodes = manifest.get("nodes") or []
+    variants = None
+    properties = set()
     for entry in entries:
         if not isinstance(entry, dict) or not isinstance(entry.get("channels"), list) or not entry["channels"]:
             raise PackageError("A packaged animation must contain numeric channels.")
         for raw in entry["channels"]:
             if not isinstance(raw, dict):
                 raise PackageError("An animation channel must be an object.")
-            node_index = _animation_integer(raw.get("node"), "animation node")
-            if node_index >= len(nodes):
-                raise PackageError("A numeric channel references an absent node.")
+            node_index, target = _animation_channel_target(manifest, raw)
+            if target is not None:
+                if target in properties:
+                    continue
+                properties.add(target)
+                kind, index, _ = target
+                if kind == "NodeVisibility":
+                    fanout = 1
+                else:
+                    if variants is None:
+                        variants = _material_variant_keys(manifest)
+                    fanout = len(variants[index])
+                    owners["material", index] = None, fanout
+                rest_points += (3 if kind in ANIMATION_COLOR_PROPERTIES else 1) * fanout
+                if rest_points > per_clip_limit:
+                    raise PackageError("Complete clip switching rest actions exceed the 128 MiB animation budget.")
+                continue
             morph = raw.get("property") == "MorphWeights"
             owner = node_index, morph
             if owner in owners:
@@ -4410,7 +4553,22 @@ def _animation_owner_reserve(manifest, entries):
             rest_points += len(defaults) * fanout if morph else 26
             if rest_points > per_clip_limit:
                 raise PackageError("Complete clip switching rest actions exceed the 128 MiB animation budget.")
-    return owners, rest_points * len(entries) * 80
+    reserve = rest_points * len(entries) * 80
+    if any(target[0] == "NodeVisibility" for target in properties):
+        nodes, meshes = manifest.get("nodes") or [], manifest.get("meshes") or []
+        primitive_instances = 0
+        for node in nodes:
+            if node.get("mesh") is not None:
+                mesh_index = _animation_integer(node["mesh"], "visibility mesh")
+                if mesh_index >= len(meshes):
+                    raise PackageError("A visibility-controlled node names an absent mesh.")
+                primitive_instances += len(meshes[mesh_index].get("primitives") or [])
+        # Effective-value drivers retain at most two variables; each geometry
+        # instance has two hide drivers. Bound this fanout before scene mutation.
+        reserve += (3 * len(nodes) + 4 * primitive_instances) * 80
+        if reserve > ANIMATION_MAXIMUM_BYTES:
+            raise PackageError("Inherited visibility drivers and clip rest actions exceed the 128 MiB animation budget.")
+    return owners, reserve
 
 
 def _animation_prepare(manifest, package):
@@ -4454,15 +4612,13 @@ def _animation_prepare(manifest, package):
         for raw in declared:
             if not isinstance(raw, dict):
                 raise PackageError("An animation channel must be an object.")
-            node_index = _animation_integer(raw.get("node"), "animation node")
-            if node_index >= len(nodes):
-                raise PackageError("A numeric channel references an absent node.")
+            node_index, property_target = _animation_channel_target(manifest, raw)
             property_name = raw.get("property")
             if property_name in ("EulerRotation", "Rotation"):
                 previous = rotation_modes.setdefault(node_index, property_name)
                 if previous != property_name:
                     raise PackageError("An object cannot mix Euler and quaternion rotation modes across native clips.")
-            if property_name != "MorphWeights":
+            if property_target is None and property_name != "MorphWeights":
                 _animation_transform_ancestry(nodes, node_index, transform_ancestors)
                 trs = nodes[node_index].get("trs")
                 if not isinstance(trs, dict) and property_name != "LocalMatrix":
@@ -4473,7 +4629,8 @@ def _animation_prepare(manifest, package):
                 if properties and (property_name == "LocalMatrix" or "LocalMatrix" in properties):
                     raise PackageError("A clip cannot combine a complete local matrix with other transform channels on one node.")
                 properties.add(property_name)
-            if nodes[node_index].get("billboard") is not None or nodes[node_index].get("presentation") is not None:
+            if property_target is None and (nodes[node_index].get("billboard") is not None
+                                             or nodes[node_index].get("presentation") is not None):
                 raise PackageError("Numeric animation does not admit camera-dependent node presentation.")
             source_domain = raw.get("sourceDomain")
             if not isinstance(source_domain, str) or not source_domain:
@@ -4493,6 +4650,10 @@ def _animation_prepare(manifest, package):
             elif property_name == "MorphWeights":
                 defaults, fanout = global_owners[node_index, True]
                 valid_shape = offset + width <= len(defaults) and (width == 1 or offset == 0 and width == len(defaults))
+            elif property_target is not None:
+                valid_shape = width == (3 if property_name in ANIMATION_COLOR_PROPERTIES else 1) and offset == 0
+                if property_name != "NodeVisibility":
+                    fanout = global_owners["material", property_target[1]][1]
             else:
                 raise PackageError("The numeric animation property %r is unsupported." % property_name)
             if not valid_shape:
@@ -4515,6 +4676,9 @@ def _animation_prepare(manifest, package):
                         or any(mode not in ("Step", "Linear", "CubicSpline") for mode in segments)
                         or interpolation != "CubicSpline" and "CubicSpline" in segments):
                     raise PackageError("Animation segment policies must match the key intervals and encoded tangent layout.")
+            if property_name == "NodeVisibility" and (interpolation != "Step"
+                    or segments is not None and any(mode != "Step" for mode in segments)):
+                raise PackageError("Node visibility requires exact binary STEP keys.")
             total_keys += count
             if total_keys > ANIMATION_MAXIMUM_KEYS:
                 raise PackageError("The complete animation payload exceeds its bounded key count.")
@@ -4527,6 +4691,8 @@ def _animation_prepare(manifest, package):
             values = _animation_stream(package, raw.get("values"), value_count, "animation values")
             if times[0] < 0 or times[-1] > duration or np.any(times[1:] <= times[:-1]):
                 raise PackageError("Unclocked animation times must increase within the declared nonnegative clip duration.")
+            if property_name == "NodeVisibility" and np.any((values != 0) & (values != 1)):
+                raise PackageError("Node visibility values must be exactly zero or one.")
             if property_name == "Rotation" and rotation_curve is None:
                 rotations = values.reshape(count, 4).astype(np.float64)
                 # Amplitudes are intentional: normalizing each endpoint changes normalized linear interpolation.
@@ -4551,11 +4717,11 @@ def _animation_prepare(manifest, package):
                     raise PackageError("A source post-transform basis must be a constant STEP matrix.")
             channel = {"source": raw, "node": node_index, "property": property_name, "width": width,
                        "offset": offset, "interpolation": interpolation, "segmentInterpolations": segments,
-                       "times": times, "values": values}
+                       "times": times, "values": values, "target": property_target}
             if rotation_curve == "ComponentPolynomial":
                 _animation_polynomial_rotation(channel)
             for component in range(width):
-                target = (node_index, property_name, offset + component)
+                target = (property_target if property_target is not None else (node_index, property_name), offset + component)
                 if target in targets:
                     raise PackageError("A clip repeats an exact numeric target component.")
                 targets.add(target)
@@ -4601,9 +4767,10 @@ def _animation_rest_curve(container, path, index, value):
     _animation_fcurve(container, path, index, channel, 0)
 
 
-def _animation_action(owner, id_type, clip, node_index, primitive_index=None):
+def _animation_action(owner, id_type, clip, node_index=None, primitive_index=None, material_index=None, variant=None):
     """Create one persistent Blender 5 slotted action for an exact source owner and clip identity."""
-    name = "mt_clip_%04d_node_%04d" % (clip["sourceIndex"], node_index)
+    name = ("mt_clip_%04d_material_%04d_%s_%s" % (clip["sourceIndex"], material_index, variant[0], variant[1])
+            if material_index is not None else "mt_clip_%04d_node_%04d" % (clip["sourceIndex"], node_index))
     if primitive_index is not None:
         name += "_primitive_%04d" % primitive_index
     action = bpy.data.actions.new(name=_clip_name(name + ":" + str(clip["source"].get("name") or "")))
@@ -4618,6 +4785,9 @@ def _animation_action(owner, id_type, clip, node_index, primitive_index=None):
     _set_prop(action, "mt_animation_index", clip["sourceIndex"])
     _set_prop(action, "mt_node_index", node_index)
     _set_prop(action, "mt_primitive_index", primitive_index)
+    _set_prop(action, "mt_material_index", material_index)
+    if variant is not None:
+        _set_prop(action, "mt_vertex_color_variant", {"domain": variant[0], "storage": variant[1]})
     _set_prop(action, "mt_name", str(clip["source"].get("name") or ""))
     _set_prop(action, "mt_duration_seconds", clip["duration"])
     # The full source declaration is stored once on the scene, indexed by
@@ -4675,6 +4845,92 @@ def _animation_morph_owners(ctx):
     return result
 
 
+def _animation_driver(owner, path, variables, expression):
+    """A persistent simple-expression driver: no handlers, Python namespace, timers or playback script."""
+    driver = owner.driver_add(path).driver
+    driver.type = "SCRIPTED"
+    for name, target, data_path in variables:
+        variable = driver.variables.new()
+        variable.name = name
+        variable.type = "SINGLE_PROP"
+        variable.targets[0].id = target
+        variable.targets[0].data_path = data_path
+    driver.expression = expression
+
+
+def _animation_visibility_owners(ctx):
+    """Keep local visibility on controllers and propagate an O(nodes) inherited product to geometry only."""
+    targeted = {channel["node"] for clip in ctx.animations for channel in clip["channels"]
+                if channel["property"] == "NodeVisibility"}
+    if not targeted:
+        return targeted
+    for record in ctx.nodes:
+        record.object["mt_visibility"] = 1.0
+        record.object["mt_effective_visibility"] = 1.0
+    for record in ctx.nodes:
+        variables = [("own", record.object, '["mt_visibility"]')]
+        parent = record.entry.get("parent")
+        if parent is not None:
+            variables.append(("parent", ctx.nodes[int(parent)].object, '["mt_effective_visibility"]'))
+        _animation_driver(record.object, '["mt_effective_visibility"]', variables,
+                          "own*parent" if parent is not None else "own")
+    for node_index, mesh_index, primitive_index, obj in ctx.primitive_objects:
+        record = ctx.nodes[node_index]
+        if obj is record.object:
+            raise PackageError("Animated visibility geometry must be separate from its transform controller.")
+        primitive = ctx.manifest["meshes"][mesh_index]["primitives"][primitive_index]
+        material_index = primitive.get("material")
+        material = {} if material_index is None else ctx.manifest["materials"][int(material_index)]
+        never_drawn = (primitive.get("purpose") == "NoDraw" or record.entry.get("role") == "NoDraw"
+                       or (material.get("renderState") or {}).get("cull") == "FrontAndBack")
+        for path in ("hide_render", "hide_viewport"):
+            hidden = bool(getattr(obj, path)) or never_drawn
+            _animation_driver(obj, path, [("visible", record.object, '["mt_effective_visibility"]')],
+                              "1" if hidden else "visible<0.5")
+        _set_prop(obj, "mt_visibility_node_index", node_index)
+    return targeted
+
+
+def _animation_material_actions(ctx, first_clip):
+    """Fan out exact source property identities across every material's actual vertex-color variants."""
+    for material_index, targets in ctx.property_targets.items():
+        for variant in ctx.material_keys[material_index]:
+            material = ctx.materials[material_index, variant]
+            owner = material.node_tree
+            bindings = ctx.property_bindings[material_index, variant]
+            missing = targets.difference(bindings)
+            if missing:
+                raise PackageError("Material %d has no native binding for source properties %s."
+                                   % (material_index, sorted(missing)))
+            _set_prop(owner, "mt_material_index", material_index)
+            _set_prop(owner, "mt_vertex_color_variant", {"domain": variant[0], "storage": variant[1]})
+            for clip in ctx.animations:
+                channels = [channel for channel in clip["channels"] if channel["target"] is not None
+                            and channel["property"] != "NodeVisibility" and channel["target"][1] == material_index]
+                action, slot, container = _animation_action(owner, "NODETREE", clip,
+                                                             material_index=material_index, variant=variant)
+                animated = set()
+                for channel in channels:
+                    kind, _, layer = channel["target"]
+                    destinations = bindings[kind, layer]
+                    if len(destinations) != channel["width"]:
+                        raise PackageError("A native material binding differs from its original component domain.")
+                    for component, (path, index, _) in enumerate(destinations):
+                        _animation_fcurve(container, path, index, channel, component)
+                        animated.add((path, index))
+                rests = []
+                for kind, layer in sorted(targets):
+                    for component, (path, index, value) in enumerate(bindings[kind, layer]):
+                        if (path, index) not in animated:
+                            _animation_rest_curve(container, path, index, value)
+                            rests.append({"dataPath": path, "component": index, "restValue": value,
+                                          "target": {"kind": kind, "index": material_index, "layerIndex": layer},
+                                          "sourceComponent": component})
+                _set_prop(action, "mt_animation_channels", [channel["source"] for channel in channels])
+                _set_prop(action, "mt_animation_rest_components", rests)
+                _animation_stash(owner, action, slot, clip["sourceIndex"] == first_clip)
+
+
 def _make_animations(ctx):
     """Create per-owner native actions after static objects exist, preserving source clip and target identity."""
     if not ctx.animations:
@@ -4684,13 +4940,16 @@ def _make_animations(ctx):
     scene.render.fps_base = 1.0
     first_clip = ctx.animations[0]["sourceIndex"]
     morph_owners = _animation_morph_owners(ctx)
+    visibility_nodes = _animation_visibility_owners(ctx)
     euler_nodes = {channel["node"] for clip in ctx.animations for channel in clip["channels"]
                    if channel["property"] == "EulerRotation"}
+    object_channels = [channel for clip in ctx.animations for channel in clip["channels"]
+                       if channel["target"] is None or channel["property"] == "NodeVisibility"]
     global_owners = dict.fromkeys((channel["node"], channel["property"] == "MorphWeights")
-                                 for clip in ctx.animations for channel in clip["channels"])
+                                 for channel in object_channels)
     rests = {}
-    for node_index in {channel["node"] for clip in ctx.animations for channel in clip["channels"]
-                       if channel["property"] != "MorphWeights"}:
+    for node_index in {channel["node"] for channel in object_channels
+                       if channel["target"] is None and channel["property"] != "MorphWeights"}:
         obj = ctx.nodes[node_index].object
         if node_index in euler_nodes:
             rest_rotation = tuple(obj.rotation_quaternion.to_euler("XYZ"))
@@ -4706,9 +4965,13 @@ def _make_animations(ctx):
                        tuple(np.eye(4).ravel()))
         rests[node_index] = {"location": tuple(obj.location), "scale": tuple(obj.scale), rotation_path: rest_rotation,
                              "matrix_parent_inverse": matrix_rest}
+    for node_index in visibility_nodes:
+        rests.setdefault(node_index, {})['["mt_visibility"]'] = (1.0,)
     for clip in ctx.animations:
         groups = {owner: [] for owner in global_owners}
         for channel in clip["channels"]:
+            if channel["target"] is not None and channel["property"] != "NodeVisibility":
+                continue
             groups.setdefault((channel["node"], channel["property"] == "MorphWeights"), []).append(channel)
         for (node_index, morph), channels in groups.items():
             owners = morph_owners.get(node_index, []) if morph else [(None, ctx.nodes[node_index].object, rests[node_index])]
@@ -4720,6 +4983,8 @@ def _make_animations(ctx):
                     defaults = {"location": (0, 0, 0), "scale": (1, 1, 1),
                                 rotation_path: (0, 0, 0) if node_index in euler_nodes else (1, 0, 0, 0),
                                 "matrix_parent_inverse": defaults["matrix_parent_inverse"]}
+                    if node_index in visibility_nodes:
+                        defaults['["mt_visibility"]'] = (1.0,)
                 action, slot, container = _animation_action(owner, "KEY" if morph else "OBJECT", clip, node_index, primitive_index)
                 animated = set()
                 for channel in channels:
@@ -4737,7 +5002,7 @@ def _make_animations(ctx):
                         else:
                             path = {"Translation": "location", "Scale": "scale", "EulerRotation": "rotation_euler",
                                     "Rotation": "rotation_quaternion", "LocalMatrix": "matrix_parent_inverse",
-                                    "PostTransform": "matrix_parent_inverse"}[channel["property"]]
+                                    "PostTransform": "matrix_parent_inverse", "NodeVisibility": '["mt_visibility"]'}[channel["property"]]
                             array_index = (1, 2, 3, 0)[component] if channel["property"] == "Rotation" else index
                         _animation_fcurve(container, path, array_index, channel, component)
                         animated.add((path, array_index))
@@ -4754,6 +5019,7 @@ def _make_animations(ctx):
                 _set_prop(action, "mt_animation_channels", [channel["source"] for channel in channels])
                 _set_prop(action, "mt_animation_rest_components", rest_components)
                 _animation_stash(owner, action, slot, clip["sourceIndex"] == first_clip)
+    _animation_material_actions(ctx, first_clip)
     scene.frame_start = 0
     scene.frame_end = max(1, math.ceil(max(clip["duration"] for clip in ctx.animations) * ANIMATION_FPS))
     _set_prop(scene, "mt_animation_fps", ANIMATION_FPS)
@@ -4792,6 +5058,15 @@ def _check_manifest(manifest):
 def _build(ctx):
     """Create the whole scene in document index order (plan section 1.14 item 2)."""
     ctx.animations = _animation_prepare(ctx.manifest, ctx.package)
+    for clip in ctx.animations:
+        for channel in clip["channels"]:
+            target = channel["target"]
+            if target is not None:
+                kind, index, layer = target
+                if kind == "NodeVisibility":
+                    ctx.visibility_enabled = True
+                else:
+                    ctx.property_targets.setdefault(index, set()).add((kind, layer))
     _clear_scene()
     _apply_scene_settings(ctx.manifest)
     ctx.root = _make_root(ctx.manifest)

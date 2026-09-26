@@ -882,6 +882,19 @@ internal static class BlendAdmission
                 if (clip.MatrixTracks[track].Clock is not null)
                     rows.Add(AnimationDeclaration(target, supported, F($"animation/matrix-tracks/{track}/clock")));
             }
+            for (var track = 0; track < clip.PropertyTracks.Count; track++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var property = clip.PropertyTracks[track];
+                if (supported)
+                    rows.Add(Row(target, F($"animation/property-tracks/{track}/binding"),
+                        ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationPropertyBindings,
+                        property.Target.Kind == ScenePropertyKind.NodeVisibility
+                            ? "Native scalar actions drive inherited node visibility while transform controllers continue evaluating; clip switching restores visible defaults."
+                            : "Native node-tree actions drive source factors and exact texture-layer occurrences before the existing material program, across all material variants. Clip switching restores authored defaults. Existing shading and source-lighting qualification still applies."));
+                if (property.Clock is not null)
+                    rows.Add(AnimationDeclaration(target, supported, F($"animation/property-tracks/{track}/clock")));
+            }
             if (supported)
                 foreach (var curve in BlendAnimationCurves.Enumerate(clip))
                 {

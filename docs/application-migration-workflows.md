@@ -15,26 +15,30 @@ native playback, provider selection, alternate-track controls, independent
 waveforms and decoded posters. Implementation, adoption and acceptance remain
 separate. See the [BYOC contract](architecture/shared-workflow-design.md#custom-decoded-media-input-and-native-bridge).
 
-**Current AWE source:** main **9e44357**, runtime **2024dc8**, exact Shared pin
+**Current AWE source:** main **8c55afd**, runtime **d17a7e4**, exact Shared pin
 **dacc2315fb48d97e8894c2b38f62da0c73b751e0**, committed in the main checkout.
-AWE adopts the shared bounded ISO9660 reader through its existing archive
-operation and staged writer, retaining command/CUE policy. CorpusTool's disc
-implementations informed the extraction; its specialized readers remain intact.
-See [shared disc reading](disc-reading.md) and AWE `docs/formats/archive-explore.md`.
+Scripts now exposes original Contents through Shared's native `AssetContentView`
+and retained source leases. Page/search state survives same-file item changes,
+visibility filters, navigation and localization; source replacement retires reads.
+Details continues to display parsed scripts, and hiding it stops dialogue.
+See AWE `docs/scripts-export-workflow.md` for ownership and source-edit limits.
 
-Portable Release passes at **8cbe021** (24 warnings, zero errors, no changed disc
-file diagnostic). **78/78** selected archive/export/timeline cases pass at the
-disc implementation **1fa185e**; all **17/17** disc cases pass again after the
-partial-read test-warning correction at **8cbe021** (overlapping counts).
-Windows GUI Release at **2024dc8** passes with **zero warnings and zero errors**,
-including the prior presentation diagnostic cleanup and explicit presenter guard.
-GUI checks reuse existing restore assets with unchanged dependency inputs;
-clean restore and actual GUI interaction are not claimed. Receipts:
-`SharedDiscAweBuild01/02`, `SharedDiscAweTests01/02`, `SharedDiscAweGui01/02` in
-canonical Shared `TestOutput/archive-waveform-20260914/`. All retain default
-4 GiB admission and isolated compilation. No check is live; files are released.
-Next: outstanding native GUI interaction. Broader disc/corpus, optical/CorpusTool
-adoption and application/platform/release gates remain open.
+Portable Release passes with 24 existing warnings, zero errors and no changed-file
+diagnostic at **d17a7e4**. `ScriptContentsAweTests01` timed out at the default
+4 GiB admission gate **before test execution**; the ten new cases and selected
+Scripts regressions remain unrun. Windows GUI compilation remains pending too.
+No native interaction was attempted. Exact receipts and next steps are in
+[WORKING-STATE](../WORKING-STATE.md); all handles are terminal and AWE is clean.
+
+The preceding disc Explore checkpoint **237288e**, runtime **0c2c5a6**, adopted
+ISO/BIN/IMG/CUE sources into the existing archive browser, previews and exports.
+Shared owns bounded ISO directory/sector/entry reads; AWE retains CUE/command
+policy, occurrence identities and logical-sector metadata. CorpusTool informed
+the extraction and remains untouched. Portable Release (24 warnings, zero errors),
+**85/85** focused cases and Windows GUI Release (zero warnings/errors) pass at
+that checkpoint (`DiscExploreAweBuild02/Tests02/Gui01`). Actual disc interaction,
+private corpus and broader optical/platform/release gates remain open. These
+results do not establish the new Scripts panel's acceptance.
 
 **Previous verified AWE consumer checkpoint:** main **b47d20e**, runtime **c41f468**,
 unchanged Shared pin **c35bceb**, completes the scoped composed-Levels export and

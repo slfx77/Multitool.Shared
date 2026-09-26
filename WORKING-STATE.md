@@ -27,6 +27,29 @@ milestones and acceptance requirements remain active.
 
 ## Execution status
 
+**Current AWE checkpoint — original script contents:** main **8c55afd**, runtime
+**d17a7e4**, unchanged Shared pin **dacc231**. `App/Tabs/ScriptsTab.Contents.cs`,
+the existing Scripts XAML/code-behind, `Core/Browsing/ScriptContentSource.cs`,
+en-US strings and `ScriptContentSourceTests.cs` are committed in the main AWE
+checkout. The Contents panel reuses Shared's bounded native text/hex inspector;
+same-file items and filtering retain its page/search, while hidden reads and
+replaced sources cancel. Original bytes remain distinct from decoded Details;
+folder leases preserve ownership, not historical file contents. No Shared
+runtime/API or consumer pin changed. See AWE `docs/scripts-export-workflow.md`.
+
+Portable Release passes at **d17a7e4** with **24 existing warnings, zero errors**
+and no changed-file diagnostic (`ScriptContentsAweBuild01`). The selected new
+and existing Scripts tests did **not execute**: `ScriptContentsAweTests01` timed
+out at default 4 GiB admission, with approximately 3 GiB free. Windows GUI
+compilation was not launched into that shortage and remains pending. Ten new
+cases cover original bytes, duplicate paths, bounded pages/search, cancellation
+and failed-admission ownership; their passage is not claimed. Receipts are under
+`TestOutput/archive-waveform-20260914/`. The portable build used unchanged
+restore assets, isolated compilation and one node. All handles are terminal;
+AWE is clean and its changed files are released. No desktop interaction occurred.
+Next: the selected Scripts tests and Windows GUI compile, followed by actual
+Contents lifecycle/keyboard/localization interaction when authorized.
+
 **AWE disc Explore implementation:** main **237288e**, runtime **0c2c5a6**
 (feature **501fe76**),
 unchanged Shared pin **dacc231**. ISO/BIN/IMG/CUE sources now use the existing

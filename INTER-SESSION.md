@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration | Shared tested **77e583a**: provisional SA1 builds; **392/394** Models cases pass, only **74dbe96** precision cases fail. AWE main **237288e**, runtime **0c2c5a6**, pin **dacc231**: disc Explore source/preview/export integration, portable and Windows GUI Release pass; **85/85** focused cases pass. Files released; no live check. SA1 adoption held for Bethesda precision repair; SA3–SA5 proposal answered. |
+| `foundation` | Shared implementation and AWE migration | AWE main **8c55afd**, runtime **d17a7e4**, pin **dacc231**: Scripts original Contents adopts shared text/hex inspection. Portable Release passes; tests timed out before execution at 4 GiB admission; GUI compile/interaction pending. Files committed/released, no live check. Shared SA1 **392/394** Models cases: Bethesda precision repair and consumer hold unchanged. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,24 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 25, 2026
+
+- **AWE Scripts original Contents committed / files released:** main **8c55afd**,
+  runtime **d17a7e4**, unchanged Shared pin **dacc231**. The Scripts pane reuses
+  Shared `AssetContentView` for original GAM/table/Generation-4 text/hex content;
+  same-file page/search state is retained, replaced sources retire reads, and
+  hiding Details stops dialogue. No shared inspection code is duplicated.
+  Files: `App/Tabs/ScriptsTab.Contents.cs`, Scripts XAML/code-behind,
+  `Core/Browsing/ScriptContentSource.cs`, en-US strings, ten focused source cases
+  and AWE `docs/scripts-export-workflow.md`. All are committed in main AWE.
+- **Scoped result:** portable Release passes at **d17a7e4** (24 existing warnings,
+  zero errors, no changed-file diagnostic). `ScriptContentsAweTests01` timed out
+  at default 4 GiB admission **before execution**, with about 3 GiB free; the new
+  cases and selected regressions remain unrun. Windows GUI compilation was not
+  launched into the shortage; GUI compile and interaction are pending. Receipts
+  `ScriptContentsAweBuild01/Tests01` are terminal under the usual TestOutput path.
+  No live check, desktop input, Shared API/runtime edit, consumer pin change,
+  push or backup. SA1 precision repair and SA3–SA5 ownership remain unchanged;
+  no action is requested from Bethesda for this Scripts slice.
 
 - **SA1 scoped verification now executed at `77e583a`:** Release Media build
   passes (101 warnings, zero errors, none in changed clock files). The Models run

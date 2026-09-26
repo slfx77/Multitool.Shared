@@ -91,6 +91,15 @@ acceptance remain open.
 See [G13 scope](model-export-coordination.md#g13-timing-implementation-and-remaining-work)
 and [current builds and checks](../WORKING-STATE.md).
 
+AWE **d17a7e4** (main **8c55afd**, unchanged pin **dacc231**) also adopts the
+existing `AssetContentView` in Scripts. **Implementation and consumer wiring
+are present** for original GAM/table/Generation-4 file bytes; no shared reader,
+search or formatting code is copied. **Acceptance remains open:** portable
+Release passes, but the selected test run timed out before execution at 4 GiB
+admission; Windows GUI compilation and actual interaction remain pending.
+Same-file retention, source cancellation and ownership are implemented, not yet
+native-verified. See AWE `docs/scripts-export-workflow.md` and WORKING-STATE.
+
 Shared **7685cab** owns bounded original-byte reading/search/formatting and native
 `AssetContentView` with live-localized text/hex controls. AWE **2c9ffe3** (source
 **872b0ee**) adopts it in Archive Assets through exact source leases, without a

@@ -5,23 +5,24 @@ using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests;
 
-/// <summary>Keeps typed property animation explicit until the pose evaluator implements property output.</summary>
+/// <summary>Checks numeric property sampling independently from renderer and writer adoption.</summary>
 public sealed class SceneCurveTrackAdmissionTests
 {
-    /// <summary>Property tracks cannot be silently ignored, including after a supported clip or beside an ordinary channel.</summary>
+    /// <summary>Property tracks publish values, including after a supported clip or beside an ordinary channel.</summary>
     /// <param name="mixed">Includes older channels in this clip and an earlier supported clip.</param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void PoseAdmissionRefusesValidPropertyTracks(bool mixed)
+    public void PosePublishesValidPropertyTracks(bool mixed)
     {
         var source = Source(mixed);
         var token = TestContext.Current.CancellationToken;
         SceneValidation.ValidateStructure(source, token);
 
-        var error = Assert.Throws<NotSupportedException>(() => new ScenePoseEvaluator(source, token));
-
-        Assert.Contains("property", error.Message, StringComparison.OrdinalIgnoreCase);
+        var evaluator = new ScenePoseEvaluator(source, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateClip(pose, mixed ? 1 : 0, 1, token);
+        Assert.False(pose.IsNodeVisible(0));
         Assert.Equal(mixed ? 2 : 1, source.Animations.Count);
         Assert.Equal(mixed ? 1 : 0, source.Animations[^1].TransformTracks.Count);
         SceneValidation.ValidateStructure(source, token);

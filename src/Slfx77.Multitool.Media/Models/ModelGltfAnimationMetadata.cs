@@ -12,6 +12,20 @@ internal static class ModelGltfAnimationMetadata
     /// <summary>The versioned root carrier for source animation timing and ordered text events.</summary>
     internal const string ExtrasName = "multitoolAnimationMetadata";
 
+    /// <summary>Finds declared Squad curves before an older lowering path can interpret quaternion inner points as keys.</summary>
+    /// <param name="clip">The original clip, including any ordinary channels beside Squad.</param>
+    /// <param name="token">Cancels between source declarations.</param>
+    /// <returns>True when the clip requires the unimplemented nested-curve export certificate.</returns>
+    internal static bool HasGamebryoSquad(SceneAnimation clip, CancellationToken token)
+    {
+        foreach (var track in clip.TransformTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.Interpolation == SceneInterpolation.GamebryoSquad) return true;
+        }
+        return false;
+    }
+
     /// <summary>Reports each lowered or unsupported clock and each exactly retained nonvisual metadata collection.</summary>
     /// <param name="clip">The immutable source clip.</param>
     /// <param name="index">Its original document ordinal, independent of its display name.</param>
@@ -123,6 +137,9 @@ internal static class ModelGltfAnimationMetadata
         {
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[index];
+            if (HasGamebryoSquad(clip, token))
+                throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
+                    $"Animation {index} declares Gamebryo Squad; its nested FastNormalize curve requires certified GLB lowering before publication."));
             if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
                 throw new NotSupportedException(string.Create(CultureInfo.InvariantCulture,
                     $"Animation {index} declares Euler rotation, property or per-target morph tracks that the scene GLB builder cannot preserve; explicit collection lowering is required."));

@@ -164,7 +164,7 @@ public sealed class ScenePresentationWorkspace
                 var sourceWorld = pose.WorldMatrices.Span[index];
                 var parent = _parents[index];
                 var frame = Document.Nodes[index].Presentation?.Flipbook;
-                _workingVisible[index] = _selected[index] && (parent < 0 || _workingVisible[parent]) &&
+                _workingVisible[index] = _selected[index] && pose.IsNodeVisible(index) && (parent < 0 || _workingVisible[parent]) &&
                     (frame is null || frame.FrameIndex == frame.Sample(sampleTime));
                 var correction = parent >= 0 ? _workingCorrections[parent] : Matrix4x4.Identity;
                 if (_sky[index] && (parent < 0 || !_sky[parent]))

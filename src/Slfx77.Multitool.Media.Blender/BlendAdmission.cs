@@ -102,6 +102,13 @@ internal static class BlendAdmission
         {
             cancellationToken.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
+            foreach (var track in clip.TransformTracks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (track.Interpolation == SceneInterpolation.GamebryoSquad)
+                    throw new NotSupportedException(F(
+                        $"Animation {index} declares Gamebryo Squad; its nested FastNormalize curve requires certified Blender conversion before publication."));
+            }
             if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
                 throw new NotSupportedException(F(
                     $"Animation {index} declares Euler rotation, property or per-target morph tracks; their Blender animation conversion is not implemented, so the clip cannot be published with these collections omitted."));

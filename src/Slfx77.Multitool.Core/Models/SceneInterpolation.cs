@@ -29,5 +29,12 @@ public enum SceneInterpolation
     /// FastNormalize matrix amplitude or its additional sequence-normalization rounding, and makes no universal
     /// bit-exact claim for the engine's x87 precision modes. Segment time uses Shared's double intermediate ratio.
     /// </remarks>
-    GamebryoCounterWarpedNlerp
+    GamebryoCounterWarpedNlerp,
+
+    /// <summary>Uses three source-signed Gamebryo counter-warped interpolations over incoming/key/outgoing quaternion triples.</summary>
+    /// <remarks>The reader supplies b_i, q_i and a_i; these are quaternion values, not derivatives. Each nested
+    /// interpolation applies the track's explicit FastNormalize policy before the outer interpolation. The pose
+    /// publishes a normalized orientation; embedded-controller matrix amplitude is not represented. Source time
+    /// fractions and the outer weight use Float32 operations, and an exact internal key ends the preceding segment.</remarks>
+    GamebryoSquad
 }

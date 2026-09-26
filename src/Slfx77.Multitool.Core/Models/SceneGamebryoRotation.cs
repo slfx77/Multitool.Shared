@@ -7,8 +7,8 @@ namespace Slfx77.Multitool.Core.Models;
 internal static class SceneGamebryoRotation
 {
     /// <summary>Interpolates source components in Float32 before the common rotation sampler normalizes the result.</summary>
-    /// <param name="first">The first validated unit key, in its authored sign.</param>
-    /// <param name="second">The next validated unit key, without shortest-path sign substitution.</param>
+    /// <param name="first">The first finite quaternion, retaining the caller's amplitude and authored sign.</param>
+    /// <param name="second">The next finite quaternion, without shortest-path sign substitution.</param>
     /// <param name="amount">The normalized segment position between zero and one.</param>
     /// <returns>The unnormalized counter-warped component vector; this is not FNV FastNormalize output.</returns>
     internal static Quaternion InterpolateComponents(Quaternion first, Quaternion second, float amount)
@@ -23,8 +23,8 @@ internal static class SceneGamebryoRotation
     }
 
     /// <summary>Computes the shared Float32 coefficient used by sampling and analytic export.</summary>
-    /// <param name="first">The first validated unit key, with its source sign.</param>
-    /// <param name="second">The second validated unit key, without sign substitution.</param>
+    /// <param name="first">The first finite quaternion, retaining the caller's amplitude and source sign.</param>
+    /// <param name="second">The second finite quaternion, without sign substitution.</param>
     /// <returns>The rounded coefficient; no source component is normalized or replaced.</returns>
     internal static float GetCorrection(Quaternion first, Quaternion second)
     {

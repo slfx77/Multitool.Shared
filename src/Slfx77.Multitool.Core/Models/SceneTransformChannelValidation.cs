@@ -16,9 +16,16 @@ internal static class SceneTransformChannelValidation
         cancellationToken.ThrowIfCancellationRequested();
         if (!Enum.IsDefined(track.State)) Fail("Unknown animation channel state.");
         if (!Enum.IsDefined(track.Interpolation)) Fail("Unsupported transform interpolation.");
-        if (track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp &&
+        if (track.Interpolation is (SceneInterpolation.GamebryoCounterWarpedNlerp or SceneInterpolation.GamebryoSquad) &&
             (track.Property != SceneTransformProperty.Rotation || track.State != SceneAnimationChannelState.Keyed))
-            Fail("Gamebryo counter-warped interpolation requires a keyed quaternion rotation channel.");
+            Fail("Gamebryo rotation interpolation requires a keyed quaternion rotation channel.");
+        if (track.Interpolation == SceneInterpolation.GamebryoSquad)
+        {
+            if (track.GamebryoSquadPolicy is not { } policy || !Enum.IsDefined(policy))
+                Fail("Gamebryo Squad requires an explicit known nested normalization policy.");
+        }
+        else if (track.GamebryoSquadPolicy is not null)
+            Fail("A Gamebryo Squad normalization policy cannot be attached to another interpolation.");
         var width = track.Property == SceneTransformProperty.Rotation ? 4 : 3;
         if (track.StaticValue is { } value) ValidateStatic(value, width);
         if (track.State != SceneAnimationChannelState.Keyed)
@@ -44,8 +51,12 @@ internal static class SceneTransformChannelValidation
         }
         if (track.Spline is not null) Fail("Only keyed B-spline interpolation can carry B-spline controls.");
         // Its ordinary key-major layout is shared with linear keys, but its quaternion sampling policy is not.
-        var componentLayout = track.Interpolation == SceneInterpolation.GamebryoCounterWarpedNlerp
-            ? SceneInterpolation.Linear : track.Interpolation;
+        var componentLayout = track.Interpolation switch
+        {
+            SceneInterpolation.GamebryoCounterWarpedNlerp => SceneInterpolation.Linear,
+            SceneInterpolation.GamebryoSquad => SceneInterpolation.Hermite,
+            _ => track.Interpolation
+        };
         SceneAnimationValidation.ValidateValues(track.Times, track.Values, width, componentLayout,
             allowSignedTimes, cancellationToken);
         if (track.Property == SceneTransformProperty.Rotation)

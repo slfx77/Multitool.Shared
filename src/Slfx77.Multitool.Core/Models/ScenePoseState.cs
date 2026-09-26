@@ -11,11 +11,13 @@ internal sealed class ScenePoseState
     /// <param name="maximumAnimationLayers">The preflighted capacity of the published layer identities.</param>
     /// <param name="hasTransformBases">Whether complete per-layer component sampling requires node scratch.</param>
     /// <param name="hasMorphTargetTracks">Whether morph layers require an independent accumulated weight per target.</param>
+    /// <param name="hasPropertyTracks">Whether typed property values and their mixing weights are allocated.</param>
     /// <param name="cancellationToken">Cancellation observed between individual allocations.</param>
     internal ScenePoseState(ModelDocument document, IReadOnlyList<ScenePoseInstance> instances, int maximumAnimationLayers,
-        bool hasTransformBases, bool hasMorphTargetTracks, CancellationToken cancellationToken)
+        bool hasTransformBases, bool hasMorphTargetTracks, bool hasPropertyTracks, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        Properties = hasPropertyTracks ? new ScenePropertyPoseState(document, cancellationToken) : null;
         LocalMatrices = new Matrix4x4[document.Nodes.Count];
         WorldMatrices = new Matrix4x4[document.Nodes.Count];
         Components = new SceneTrs[document.Nodes.Count];
@@ -64,6 +66,8 @@ internal sealed class ScenePoseState
     internal float[][] MorphWeights { get; }
     /// <summary>Independent per-target layer totals, empty for documents retaining the legacy whole-vector path.</summary>
     internal double[][] MorphTargetBlendWeights { get; }
+    /// <summary>Optional typed property bank, published with matrices and deformed positions.</summary>
+    internal ScenePropertyPoseState? Properties { get; }
     /// <summary>Inverse-bind times joint-world matrices, in each source palette's order.</summary>
     internal Matrix4x4[][] SkinMatrices { get; }
     /// <summary>World-space positions for each selected instance, preserving its vertex order.</summary>

@@ -27,12 +27,11 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="InvalidDataException">Any source graph, value or channel domain is invalid, or a morph uses
     /// absolute positions. Absolute forms are rejected before pose allocation even when their weight is zero.</exception>
-    /// <exception cref="NotSupportedException">A clip declares property tracks whose pose integration is not
-    /// implemented, including a clip that also has supported channels.</exception>
+    /// <exception cref="NotSupportedException">A source rotation policy requires an unimplemented hardware estimate.</exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
     public ScenePoseEvaluator(ModelDocument document, CancellationToken cancellationToken = default)
     {
-        SceneValidation.Validate(document, cancellationToken);
+        SceneValidation.ValidatePose(document, cancellationToken);
         RequireSupportedAnimation(document, cancellationToken);
         Document = document;
         _parents = new int[document.Nodes.Count];
@@ -58,6 +57,7 @@ public sealed class ScenePoseEvaluator
             cancellationToken.ThrowIfCancellationRequested();
             if (document.Animations[clip].TransformBases.Count != 0) HasTransformBases = true;
             if (document.Animations[clip].MorphTargetTracks.Count != 0) HasMorphTargetTracks = true;
+            if (document.Animations[clip].PropertyTracks.Count != 0) HasPropertyTracks = true;
             var tracks = document.Animations[clip].MatrixTracks;
             _matrixCurves[clip] = new SceneMatrixCurve[tracks.Count];
             for (var track = 0; track < tracks.Count; track++)
@@ -65,19 +65,23 @@ public sealed class ScenePoseEvaluator
         }
     }
 
-    /// <summary>Rejects property curves before pose preparation can silently omit their behavior.</summary>
+    /// <summary>Rejects source interpolation whose hardware behavior has no implemented evaluator.</summary>
     /// <param name="document">The structurally valid source, including every retained clip.</param>
     /// <param name="cancellationToken">Cancels between immutable clip declarations.</param>
-    /// <exception cref="NotSupportedException">An unsupported property curve collection is present.</exception>
+    /// <exception cref="NotSupportedException">A rotation requires an unverified hardware normalization estimate.</exception>
     private static void RequireSupportedAnimation(ModelDocument document, CancellationToken cancellationToken)
     {
         for (var index = 0; index < document.Animations.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            if (clip.PropertyTracks.Count != 0)
-                throw new NotSupportedException(FormattableString.Invariant(
-                    $"Animation {index} declares property tracks; property pose outputs and layer mixing are not implemented."));
+            foreach (var track in clip.TransformTracks)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (track.Interpolation == SceneInterpolation.GamebryoSquad &&
+                    track.GamebryoSquadPolicy == SceneGamebryoSquadPolicy.Xbox360Estimate)
+                    throw new NotSupportedException("Gamebryo Squad requires an unimplemented Xbox 360 normalization estimate.");
+            }
         }
     }
 
@@ -89,6 +93,9 @@ public sealed class ScenePoseEvaluator
 
     /// <summary>Whether layered morph participation needs independent totals for each target.</summary>
     internal bool HasMorphTargetTracks { get; }
+
+    /// <summary>Whether pose banks retain typed material, layer and local visibility output.</summary>
+    internal bool HasPropertyTracks { get; }
 
     /// <summary>Returns the already validated source parent for internal geometric queries without copying the hierarchy.</summary>
     /// <param name="nodeIndex">An original node index already admitted by the calling query.</param>
@@ -279,6 +286,8 @@ public sealed class ScenePoseEvaluator
     private long BaseBufferBytes(int layerCapacity, CancellationToken cancellationToken)
     {
         var bytes = checked(2L * Document.Nodes.Count * (2 * Unsafe.SizeOf<Matrix4x4>() + Unsafe.SizeOf<SceneTrs>()));
+        if (HasPropertyTracks)
+            bytes = checked(bytes + 2 * ScenePropertyPoseState.BufferBytes(Document, cancellationToken));
         bytes = checked(bytes + 2L * layerCapacity * Unsafe.SizeOf<SceneAnimationLayer>());
         if (HasTransformBases)
             bytes = checked(bytes + 2L * Document.Nodes.Count * Unsafe.SizeOf<SceneTrs>());
@@ -350,6 +359,7 @@ public sealed class ScenePoseEvaluator
     /// <param name="cancellationToken">Cancellation observed per source node.</param>
     private void Reset(ScenePoseState state, CancellationToken cancellationToken)
     {
+        state.Properties?.Reset(cancellationToken);
         for (var node = 0; node < Document.Nodes.Count; node++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -372,6 +382,7 @@ public sealed class ScenePoseEvaluator
     /// <param name="cancellationToken">Cancellation observed during channel work.</param>
     private void ApplyClip(ScenePoseState state, int clipIndex, float seconds, CancellationToken cancellationToken)
     {
+        state.Properties?.ApplyClip(Document.Animations[clipIndex], seconds, cancellationToken);
         var clip = Document.Animations[clipIndex];
         var clipSeconds = clip.Clock?.Map(seconds) ?? seconds;
         Span<float> vector = stackalloc float[3];

@@ -27,6 +27,13 @@ and acceptance requirements remain active.
 
 ## Execution status
 
+**Active files — property pose and engine rotation:** `ScenePropertyPoseState`,
+`SceneMaterialPose`, existing pose validation/state/workspace/mixer/presentation,
+native animation admission, and the `SceneGamebryoSquad` contract/sampler with
+writer guards. Typed property outputs and PC Float32 Squad are implemented; focused
+Release checks are pending. Renderer property updates, writer certificates and
+Xbox 360 normalization remain explicit unsupported paths. Application pins unchanged.
+
 **Current files — SA3–SA5 Core runtime:** `Core/Models/SceneCurve*`, typed Euler/property/
 morph-target tracks, `SceneAnimation*`, composition, dump registration, pose/export
 admission and focused tests. [Implementation and remaining work](docs/scene-curve-tracks.md).

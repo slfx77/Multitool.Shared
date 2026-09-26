@@ -7,7 +7,7 @@ public sealed class SceneTransformTrack
     /// <param name="nodeIndex">The exact target node, including a specific placement.</param>
     /// <param name="property">The translation, rotation or scale component.</param>
     /// <param name="times">Ordinary key seconds, or empty for source curves and non-keyed states; signed ordinary keys require an explicit clock.</param>
-    /// <param name="values">Ordinary key-major components, or empty for source curves and non-keyed states; cubic keys contain incoming tangent, value, then outgoing tangent.</param>
+    /// <param name="values">Ordinary key-major components, or empty for source curves and non-keyed states; cubic keys contain incoming tangent, value, then outgoing tangent. Squad instead retains incoming inner quaternion, key, then outgoing inner quaternion.</param>
     /// <param name="interpolation">The exact supported interpolation policy.</param>
     /// <param name="clock">Optional source controller clock, composed after the containing clip clock.</param>
     /// <param name="state">Whether this component uses its curve, holds a static value or does not drive the node.</param>
@@ -16,11 +16,13 @@ public sealed class SceneTransformTrack
     /// <param name="tbcParameters">Named original TBC parameters, one per key; null for every other interpolation policy.</param>
     /// <param name="tbcEndpoints">Explicit normalized-segment boundary tangents for a multi-key TBC curve; no engine endpoint rule is inferred.</param>
     /// <param name="sourcePolicy">Optional original priority and evidence; sampling does not infer priority arbitration.</param>
+    /// <param name="gamebryoSquadPolicy">Required explicit nested normalization policy for GamebryoSquad; null for other interpolation.</param>
     public SceneTransformTrack(int nodeIndex, SceneTransformProperty property, IEnumerable<float> times,
         IEnumerable<float> values, SceneInterpolation interpolation = SceneInterpolation.Linear, SceneAnimationClock? clock = null,
         SceneAnimationChannelState state = SceneAnimationChannelState.Keyed, IEnumerable<float>? staticValue = null,
         SceneBSplineCurve? spline = null, IEnumerable<SceneTbcParameters>? tbcParameters = null,
-        SceneTbcEndpointTangents? tbcEndpoints = null, SceneAnimationTrackSourcePolicy? sourcePolicy = null)
+        SceneTbcEndpointTangents? tbcEndpoints = null, SceneAnimationTrackSourcePolicy? sourcePolicy = null,
+        SceneGamebryoSquadPolicy? gamebryoSquadPolicy = null)
     {
         NodeIndex = nodeIndex;
         Property = property;
@@ -34,6 +36,7 @@ public sealed class SceneTransformTrack
         TbcParameters = tbcParameters is null ? null : SceneCollections.Copy(tbcParameters);
         TbcEndpoints = tbcEndpoints;
         SourcePolicy = sourcePolicy;
+        GamebryoSquadPolicy = gamebryoSquadPolicy;
     }
 
     /// <summary>Shares the owned immutable key buffers while retaining the component and interpolation declarations.</summary>
@@ -53,6 +56,7 @@ public sealed class SceneTransformTrack
         StaticValue = source.StaticValue;
         Spline = source.Spline;
         SourcePolicy = source.SourcePolicy;
+        GamebryoSquadPolicy = source.GamebryoSquadPolicy;
     }
 
     /// <summary>Retargets a component channel without copying its key times, values, or cubic tangents.</summary>
@@ -71,7 +75,7 @@ public sealed class SceneTransformTrack
     public SceneTransformProperty Property { get; }
     /// <summary>The source key times in seconds.</summary>
     public IReadOnlyList<float> Times { get; }
-    /// <summary>Owned key-major component values and, for cubic interpolation, both source tangents.</summary>
+    /// <summary>Owned key-major values, cubic source tangents, or Squad incoming/key/outgoing quaternion triples.</summary>
     public IReadOnlyList<float> Values { get; }
     /// <summary>The interpolation policy; no fallback to linear is permitted.</summary>
     public SceneInterpolation Interpolation { get; }
@@ -90,5 +94,8 @@ public sealed class SceneTransformTrack
     public SceneTbcEndpointTangents? TbcEndpoints { get; }
     /// <summary>The exact original track policy, retained independently from runtime animation-layer weights.</summary>
     public SceneAnimationTrackSourcePolicy? SourcePolicy { get; }
+
+    /// <summary>The declared nested normalization policy, retained even when its platform sampler is unsupported.</summary>
+    public SceneGamebryoSquadPolicy? GamebryoSquadPolicy { get; }
 
 }

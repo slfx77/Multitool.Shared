@@ -64,6 +64,7 @@ internal static class ScenePoseLayerMixer
             }
         }
         Complete(document, state, cancellationToken);
+        state.Properties?.ApplyLayers(state.AnimationLayers, cancellationToken);
     }
 
     /// <summary>Clears individual target participation before reusing either unpublished bank.</summary>

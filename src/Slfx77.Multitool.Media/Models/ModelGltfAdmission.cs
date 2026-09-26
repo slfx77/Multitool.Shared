@@ -149,6 +149,14 @@ internal static class ModelGltfAdmission
         {
             token.ThrowIfCancellationRequested();
             var animation = source.Animations[index];
+            if (ModelGltfAnimationMetadata.HasGamebryoSquad(animation, token))
+            {
+                const string reason = "Gamebryo Squad requires a certificate for its nested FastNormalize curve before GLB lowering; no interpolation substitution or partial mixed-clip export is permitted.";
+                limitations.Add(reason);
+                yield return new(new(SceneElementKind.Animation, index), "animation/gamebryo-squad",
+                    ModelFidelityOutcome.Degraded, "animation.gamebryo-squad-unsupported", reason);
+                continue;
+            }
             if (animation.EulerRotationTracks.Count != 0 || animation.PropertyTracks.Count != 0 || animation.MorphTargetTracks.Count != 0)
             {
                 const string reason = "Euler rotation, property and per-target morph tracks require explicit GLB lowering; mixed clips cannot be published with only their older channels.";

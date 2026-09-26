@@ -174,11 +174,24 @@ internal static class SceneAnimationValidation
         }
     }
 
-    /// <summary>Checks quaternion values while retaining unrestricted finite cubic tangent vectors.</summary>
+    /// <summary>Checks quaternion keys and Squad inner values while retaining unrestricted finite derivative tangents.</summary>
     /// <param name="track">A structurally validated rotation channel.</param>
     /// <param name="cancellationToken">Cancellation checked for each key.</param>
     internal static void ValidateRotations(SceneTransformTrack track, CancellationToken cancellationToken)
     {
+        if (track.Interpolation == SceneInterpolation.GamebryoSquad)
+        {
+            // RE-24 keys and inner points retain their original amplitude; normalization changes the nested curve.
+            for (var offset = 0; offset < track.Values.Count; offset += 4)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                double squared = 0;
+                for (var component = 0; component < 4; component++)
+                    squared += (double)track.Values[offset + component] * track.Values[offset + component];
+                if (squared == 0) Fail("Gamebryo Squad keys and inner points must be nonzero quaternions.");
+            }
+            return;
+        }
         var cubic = track.Interpolation is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite;
         for (var key = 0; key < track.Times.Count; key++)
         {

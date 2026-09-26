@@ -146,7 +146,9 @@ internal static class ScenePoseChannel
         cancellationToken.ThrowIfCancellationRequested();
         var upper = UpperBound(track.Times, seconds);
         Quaternion result;
-        if (track.State == SceneAnimationChannelState.Keyed &&
+        if (track.Interpolation == SceneInterpolation.GamebryoSquad)
+            result = SceneGamebryoSquad.Sample(track, seconds, cancellationToken);
+        else if (track.State == SceneAnimationChannelState.Keyed &&
             (track.Interpolation is SceneInterpolation.Linear or SceneInterpolation.GamebryoCounterWarpedNlerp) &&
             upper > 0 && upper < track.Times.Count)
         {

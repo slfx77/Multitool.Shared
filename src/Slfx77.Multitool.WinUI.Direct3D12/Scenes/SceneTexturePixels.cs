@@ -71,6 +71,7 @@ internal sealed class SceneTexturePixels
         ArgumentOutOfRangeException.ThrowIfNegative(maximumPixelBytes);
         cancellationToken.ThrowIfCancellationRequested();
         NativeSceneMaterialAdmission.Validate(pose, cancellationToken);
+        NativeSceneAnimationAdmission.Validate(pose.Document, cancellationToken);
         var selected = new SortedDictionary<int, SceneTextureMipUsage>();
         foreach (var instance in pose.Instances)
         {

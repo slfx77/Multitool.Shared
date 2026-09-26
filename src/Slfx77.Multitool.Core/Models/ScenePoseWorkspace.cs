@@ -33,9 +33,9 @@ public sealed class ScenePoseWorkspace
         BufferByteCount = bufferByteCount;
         MaxAnimationLayers = maximumAnimationLayers;
         _working = new ScenePoseState(owner.Document, instances, maximumAnimationLayers, owner.HasTransformBases,
-            owner.HasMorphTargetTracks, cancellationToken);
+            owner.HasMorphTargetTracks, owner.HasPropertyTracks, cancellationToken);
         _spare = new ScenePoseState(owner.Document, instances, maximumAnimationLayers, owner.HasTransformBases,
-            owner.HasMorphTargetTracks, cancellationToken);
+            owner.HasMorphTargetTracks, owner.HasPropertyTracks, cancellationToken);
     }
 
     /// <summary>The immutable source document associated with every index in this workspace.</summary>
@@ -69,6 +69,44 @@ public sealed class ScenePoseWorkspace
     public ReadOnlyMemory<Matrix4x4> LocalMatrices => _published is { } state ? state.LocalMatrices : ReadOnlyMemory<Matrix4x4>.Empty;
     /// <summary>Borrowed exact-node world matrices for the entire document, including joints and non-drawn nodes.</summary>
     public ReadOnlyMemory<Matrix4x4> WorldMatrices => _published is { } state ? state.WorldMatrices : ReadOnlyMemory<Matrix4x4>.Empty;
+
+    /// <summary>Returns sampled material factors, retaining unknown ambient values and authored defaults.</summary>
+    /// <param name="materialIndex">The exact document material index.</param>
+    /// <returns>An independent value snapshot from the published pose.</returns>
+    /// <exception cref="InvalidOperationException">No complete pose has been published.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The material index is outside the document.</exception>
+    public SceneMaterialPose GetMaterial(int materialIndex)
+    {
+        if ((uint)materialIndex >= (uint)Document.Materials.Count) throw new ArgumentOutOfRangeException(nameof(materialIndex));
+        var state = RequirePublished();
+        return state.Properties?.Material(materialIndex) ?? ScenePropertyPoseState.GetMaterialDefault(Document.Materials[materialIndex]);
+    }
+
+    /// <summary>Returns one ordered texture occurrence's transform without changing its binding or coordinates.</summary>
+    /// <param name="materialIndex">The exact document material index.</param>
+    /// <param name="layerIndex">The ordinal in that material's original Layers collection.</param>
+    /// <returns>The sampled transform, including its unchanged coordinate-set override.</returns>
+    /// <exception cref="InvalidOperationException">No complete pose has been published.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A material or layer index is outside the document.</exception>
+    public SceneTextureTransform GetTextureLayerTransform(int materialIndex, int layerIndex)
+    {
+        if ((uint)materialIndex >= (uint)Document.Materials.Count) throw new ArgumentOutOfRangeException(nameof(materialIndex));
+        if ((uint)layerIndex >= (uint)Document.Materials[materialIndex].Layers.Count) throw new ArgumentOutOfRangeException(nameof(layerIndex));
+        var state = RequirePublished();
+        return state.Properties?.Layer(materialIndex, layerIndex) ??
+            ScenePropertyPoseState.GetLayerDefault(Document.Materials[materialIndex], layerIndex);
+    }
+
+    /// <summary>Returns local visibility before ancestor, scene-selection or flipbook rules.</summary>
+    /// <param name="nodeIndex">The exact document node index.</param>
+    /// <returns>Sampled binary visibility, or true when no property drives the node.</returns>
+    /// <exception cref="InvalidOperationException">No complete pose has been published.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The node index is outside the document.</exception>
+    public bool IsNodeVisible(int nodeIndex)
+    {
+        if ((uint)nodeIndex >= (uint)Document.Nodes.Count) throw new ArgumentOutOfRangeException(nameof(nodeIndex));
+        return RequirePublished().Properties?.IsVisible(nodeIndex) ?? true;
+    }
 
     /// <summary>Returns a borrowed, complete morph vector for the exact document node.</summary>
     /// <param name="nodeIndex">A source node index; nodes without morph targets return empty memory.</param>

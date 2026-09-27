@@ -18,6 +18,14 @@ the SHA-256 of its little-endian packed bytes plus its element count. ``--includ
 themselves for tolerance comparisons, such as the 0.1 degree custom-normal tolerance, which the caller
 applies; this script never rounds. Nothing is written back to the .blend.
 
+Animation: every action with its slots, layers and strips (layer and strip settings as every scalar RNA property the
+running Blender exposes, so a version that adds or drops one changes the dump instead of failing it; Blender 5.1's
+``ActionLayer`` has no ``influence``), each F-curve's keys, and ``animation_data`` for every object, material node tree,
+shape-key block and node group that has one (active action and slot, NLA tracks and strips, drivers with their
+variables). With ``--include-values`` an F-curve also carries its handles, per-key interpolation and handle types,
+and ``evaluated``: ``FCurve.evaluate`` at every key, at one, two and three quarters of every key interval and one frame
+beyond each end, each frame rounded to Float32 first so the recorded frame is the one Blender evaluated.
+
 Exit codes: 0 success; 2 usage or Blender version failure; 3 an ``--expect-*`` assertion failed (the dump is
 still written first); 1 any unhandled error (Blender's ``--python-exit-code``).
 
@@ -30,6 +38,7 @@ import array
 import hashlib
 import json
 import os
+import struct
 import sys
 from collections import Counter
 
@@ -503,6 +512,45 @@ def _dump_layer_collection(layer_collection):
     }
 
 
+_RNA_SCALAR_TYPES = ("BOOLEAN", "INT", "FLOAT", "STRING", "ENUM")
+
+
+def _float32(value):
+    return struct.unpack("<f", struct.pack("<f", value))[0]
+
+
+def _rna_scalars(value):
+    """Every scalar RNA property of ``value`` except rna_type, name-sorted (arrays as lists, flag enums sorted)."""
+    result = {}
+    for prop in value.bl_rna.properties:
+        if prop.identifier == "rna_type" or prop.type not in _RNA_SCALAR_TYPES:
+            continue
+        item = getattr(value, prop.identifier)
+        if prop.type == "ENUM" and prop.is_enum_flag:
+            item = sorted(item)
+        elif prop.type in ("BOOLEAN", "INT", "FLOAT") and getattr(prop, "array_length", 0):
+            item = [float(v) if prop.type == "FLOAT" else v for v in item]
+        elif prop.type == "FLOAT":
+            item = float(item)
+        result[prop.identifier] = item
+    return dict(sorted(result.items()))
+
+
+def _evaluation_frames(keys):
+    """Float32 frames: every key, one to three quarters of every nonempty interval, one frame beyond each end."""
+    frames = [keys[index] for index in range(0, len(keys), 2)]
+    if not frames:
+        return []
+    wanted = [_float32(frames[0] - 1.0)]
+    for index, frame in enumerate(frames):
+        wanted.append(frame)
+        if index + 1 < len(frames) and frames[index + 1] > frame:
+            span = frames[index + 1] - frame
+            wanted.extend(_float32(frame + span * quarter) for quarter in (0.25, 0.5, 0.75))
+    wanted.append(_float32(frames[-1] + 1.0))
+    return wanted
+
+
 def _dump_fcurve(fcurve, include_values):
     keys = _typed_buffer("f", len(fcurve.keyframe_points) * 2)
     if len(fcurve.keyframe_points) > 0:
@@ -520,7 +568,63 @@ def _dump_fcurve(fcurve, include_values):
     }
     if include_values:
         entry["keyframes"] = [float(value) for value in keys]
+        left = _typed_buffer("f", len(fcurve.keyframe_points) * 2)
+        right = _typed_buffer("f", len(fcurve.keyframe_points) * 2)
+        if len(fcurve.keyframe_points) > 0:
+            fcurve.keyframe_points.foreach_get("handle_left", left)
+            fcurve.keyframe_points.foreach_get("handle_right", right)
+        entry["handle_left"] = [float(value) for value in left]
+        entry["handle_right"] = [float(value) for value in right]
+        entry["interpolations"] = [point.interpolation for point in fcurve.keyframe_points]
+        entry["handle_types"] = [[point.handle_left_type, point.handle_right_type] for point in fcurve.keyframe_points]
+        entry["evaluated"] = [[frame, float(fcurve.evaluate(frame))] for frame in _evaluation_frames(keys)]
     return entry
+
+
+def _dump_driver(fcurve):
+    driver = fcurve.driver
+    variables = []
+    for variable in driver.variables:
+        targets = list(variable.targets)[:1] if variable.type == "SINGLE_PROP" else list(variable.targets)
+        variables.append({"name": variable.name, "type": variable.type,
+                          "targets": [{"id": target.id.name if target.id is not None else None,
+                                       "id_type": target.id_type, "data_path": target.data_path} for target in targets]})
+    return {"data_path": fcurve.data_path, "array_index": fcurve.array_index, "type": driver.type,
+            "expression": driver.expression, "variables": sorted(variables, key=lambda item: item["name"])}
+
+
+def _dump_animation_owner(kind, owner_name, id_block, user=None):
+    data = id_block.animation_data
+    if data is None:
+        return None
+    tracks = []
+    for track in data.nla_tracks:
+        strips = []
+        for strip in track.strips:
+            strips.append({"name": strip.name, "action": strip.action.name if strip.action is not None else None,
+                           "action_slot": strip.action_slot.identifier if strip.action_slot is not None else None,
+                           "settings": _rna_scalars(strip)})
+        tracks.append({"name": track.name, "mute": track.mute, "is_solo": track.is_solo, "strips": strips})
+    return {"kind": kind, "owner": owner_name, "user": user,
+            "action": data.action.name if data.action is not None else None,
+            "action_slot": data.action_slot.identifier if data.action_slot is not None else None,
+            "nla_tracks": tracks,
+            "drivers": sorted((_dump_driver(fcurve) for fcurve in data.drivers),
+                              key=lambda item: (item["data_path"], item["array_index"]))}
+
+
+def _dump_animation_data(bpy):
+    owners = []
+    for obj in sorted(bpy.data.objects, key=lambda item: item.name):
+        owners.append(_dump_animation_owner("OBJECT", obj.name, obj))
+    for material in sorted(bpy.data.materials, key=lambda item: item.name):
+        if material.node_tree is not None:
+            owners.append(_dump_animation_owner("NODETREE", material.name, material.node_tree))
+    for key in sorted(bpy.data.shape_keys, key=lambda item: item.name):
+        owners.append(_dump_animation_owner("KEY", key.name, key, key.user.name if key.user is not None else None))
+    for tree in sorted(bpy.data.node_groups, key=lambda item: item.name):
+        owners.append(_dump_animation_owner("NODETREE", tree.name, tree))
+    return [owner for owner in owners if owner is not None]
 
 
 def _dump_action(action, include_values):
@@ -548,9 +652,8 @@ def _dump_action(action, include_values):
                     "fcurves": sorted((_dump_fcurve(fcurve, include_values) for fcurve in bag.fcurves),
                                       key=lambda item: (item["data_path"], item["array_index"])),
                 })
-            strips.append({"type": strip.type, "channelbags": bags})
-        entry["layers"].append({"name": layer.name, "influence": float(layer.influence),
-                                "mix_mode": layer.mix_mode, "strips": strips})
+            strips.append({"type": strip.type, "settings": _rna_scalars(strip), "channelbags": bags})
+        entry["layers"].append({"name": layer.name, "settings": _rna_scalars(layer), "strips": strips})
     return entry
 
 
@@ -637,6 +740,7 @@ def build_dump(bpy, mode, include_values):
                         sorted(bpy.data.collections, key=lambda item: item.name)],
         "actions": [_dump_action(action, include_values) for action in
                     sorted(bpy.data.actions, key=lambda item: item.name)],
+        "animation_data": _dump_animation_data(bpy),
     }
 
 

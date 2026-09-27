@@ -16,8 +16,11 @@ public sealed class ScenePresentationRenderingTests
     private static readonly float[] FlipbookSampleTimes = [0, 0.75f, 0, 1];
 
     /// <summary>Background order is stable and blended world ordering uses the billboard's rendered orientation.</summary>
-    [Fact]
-    public void SkyPrecedesWorldAndBillboardDepthUsesPresentedPositions()
+    /// <param name="typed">Whether the source declares a typed node-axis turn instead of the legacy Y-axis policy.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SkyPrecedesWorldAndBillboardDepthUsesPresentedPositions(bool typed)
     {
         var token = TestContext.Current.CancellationToken;
         SceneVertex[] vertices =
@@ -28,7 +31,11 @@ public sealed class ScenePresentationRenderingTests
         ];
         var document = new ModelDocument("fixture", "view effects", [new SceneDefinition("scene", [0, 1, 2])],
             [new SceneNode("card", Matrix4x4.Identity, meshIndex: 0,
-                 presentation: new SceneNodePresentation(billboard: SceneBillboardMode.AxialY)),
+                 presentation: typed ? null : new SceneNodePresentation(billboard: SceneBillboardMode.AxialY))
+                 {
+                     Billboard = typed ? new SceneBillboard(SceneBillboardAim.CameraPosition, Vector3.UnitY, false,
+                         Vector3.Zero, Vector3.Zero, null, Vector3.UnitZ, Vector3.UnitY, null, SceneBillboardAxisFrame.Node) : null
+                 },
              new SceneNode("world", Matrix4x4.CreateTranslation(-1, 0, 0), meshIndex: 0),
              new SceneNode("sky root", Matrix4x4.Identity, [3], presentation: new SceneNodePresentation(isSky: true)),
              new SceneNode("sky child", Matrix4x4.Identity, meshIndex: 0)],

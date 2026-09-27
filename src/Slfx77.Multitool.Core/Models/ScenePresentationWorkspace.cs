@@ -4,13 +4,14 @@ using Slfx77.Multitool.Core.Presentation;
 namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Caller-owned visibility and camera presentation for one immutable document and selected scene.</summary>
-/// <remarks>Two bounded matrix banks retain final node transforms and rigid world corrections;
+/// <remarks>Two bounded matrix banks retain final node transforms and orthogonal world corrections;
 /// source pose buffers are never modified or copied. Serialize updates, pose sampling and reads.
 /// Failed/canceled updates preserve the previous publication. Local versions are not source leases
 /// or proof that a native frame was displayed. Billboard translation uses the current sampled pivot.
 /// Numeric property poses retain original material declarations; presentation admission does not establish renderer support.
-/// Skins affected by presentation, basis-changing billboard animation and nonorthogonal/reflected
-/// billboard bases are explicitly unsupported.</remarks>
+/// Typed facing runs after pose sampling and inherited presentation; animated orthogonal bases and declared
+/// reflections are supported. Camera-affected skins and sampled shear/singular axes remain unsupported.
+/// Legacy presentation retains its narrower basis-preserving animation and proper-handed conventions.</remarks>
 public sealed class ScenePresentationWorkspace
 {
     /// <summary>Default conservative bound for owned numeric arrays and constructor scratch: 64 MiB.</summary>
@@ -28,6 +29,18 @@ public sealed class ScenePresentationWorkspace
     private Matrix4x4[] _workingWorld;
     private Matrix4x4[] _workingCorrections;
     private int _updating;
+
+    /// <summary>Detects source effects needing an explicit presentation owner, including numeric visibility channels.</summary>
+    /// <param name="document">The immutable source document; this query does not establish renderer support.</param>
+    /// <returns>True for typed/legacy facing, sky, flipbook or animated node visibility.</returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    public static bool HasEffects(ModelDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        return document.Nodes.Any(static node => node.Billboard is not null || node.Presentation is { } effect &&
+            (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)) ||
+            document.Animations.Any(static clip => clip.PropertyTracks.Any(static track => track.Target.Kind == ScenePropertyKind.NodeVisibility));
+    }
 
     /// <summary>Validates presentation and allocates bounded matrix storage with the default budget.</summary>
     /// <param name="document">The unchanged source snapshot.</param><param name="sceneIndex">The selected source scene.</param>
@@ -131,8 +144,8 @@ public sealed class ScenePresentationWorkspace
         return _world[RequireIndex(nodeIndex)];
     }
 
-    /// <summary>Returns the rigid transform applied once to this node's already-posed world positions and directions.</summary>
-    /// <param name="nodeIndex">Exact document node index.</param><returns>Identity for unaffected nodes; source scale remains in the pose.</returns>
+    /// <summary>Returns the orthogonal transform applied once to already-posed world positions and directions.</summary>
+    /// <param name="nodeIndex">Exact document node index.</param><returns>Identity for unaffected nodes; source scale remains in the pose. Explicit reflections may reverse handedness.</returns>
     /// <exception cref="InvalidOperationException">No current presentation exists or its borrowed pose changed.</exception>
     public Matrix4x4 GetWorldCorrection(int nodeIndex)
     {
@@ -175,7 +188,8 @@ public sealed class ScenePresentationWorkspace
                 if (_sky[index] && (parent < 0 || !_sky[parent]))
                     correction *= Matrix4x4.CreateTranslation(camera!.Pose.Position);
                 var world = sourceWorld * correction;
-                var mode = _selected[index] ? Document.Nodes[index].Presentation?.Billboard ?? SceneBillboardMode.None : SceneBillboardMode.None;
+                var node = Document.Nodes[index];
+                var mode = _selected[index] ? node.Presentation?.Billboard ?? SceneBillboardMode.None : SceneBillboardMode.None;
                 if (mode != SceneBillboardMode.None)
                 {
                     var orientation = SceneBillboardFacing.Orientation(world, index);
@@ -183,6 +197,13 @@ public sealed class ScenePresentationWorkspace
                     rotation.Translation = world.Translation - Vector3.TransformNormal(world.Translation, rotation);
                     correction *= rotation;
                     SceneBillboardFacing.RequireRigid(correction);
+                    world = sourceWorld * correction;
+                }
+                else if (_selected[index] && node.Billboard is { } typed)
+                {
+                    var faced = SceneBillboardEvaluator.Evaluate(typed, world, camera!.Pose);
+                    correction *= SceneBillboardEvaluator.WorldCorrection(world, faced);
+                    SceneBillboardFacing.RequireOrthogonal(correction);
                     world = sourceWorld * correction;
                 }
                 if (!SceneAffineTransform.IsFiniteAffine(world) || !SceneAffineTransform.IsFiniteAffine(correction))
@@ -226,8 +247,8 @@ public sealed class ScenePresentationWorkspace
     /// <exception cref="ArithmeticException">A conservative effect envelope cannot fit finite Float32 coordinates.</exception>
     /// <exception cref="OperationCanceledException">Measurement was canceled; no partial result escapes.</exception>
     /// <remarks>Every flipbook frame contributes, regardless of the current presentation time. Billboard
-    /// vertices contribute camera-independent spheres about their outermost billboard pivot; nested pivots
-    /// expand the radius by the intervening pivot distances. Source scale is already present in the sampled
+    /// vertices contribute camera-independent spheres about their outermost facing anchor; nested pivots,
+    /// document-space offsets and optional unfaced states expand the radius conservatively. Source scale is already present in the sampled
     /// positions. This does not publish presentation, change pose buffers, or include unreferenced vertices.
     /// Time is O(indices + instances * hierarchy depth), auxiliary space O(1). Bounds follow the supplied
     /// deformation sample; they are not an envelope over every authored animation time.</remarks>
@@ -290,16 +311,33 @@ public sealed class ScenePresentationWorkspace
         var outermost = Vector3.Zero;
         var distance = 0d;
         var found = false;
+        var previousOrigin = Vector3.Zero;
+        var previousOffset = Vector3.Zero;
         var worlds = pose.WorldMatrices.Span;
         for (var index = nodeIndex; index >= 0; index = _parents[index])
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!_selected[index] || Document.Nodes[index].Presentation?.Billboard is not
+            var node = Document.Nodes[index];
+            if (!_selected[index] || node.Billboard is null && node.Presentation?.Billboard is not
                 (SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane)) continue;
-            var pivot = worlds[index].Translation;
-            if (found) distance += PivotDistance(outermost, pivot);
+            var typed = node.Billboard;
+            var origin = worlds[index].Translation;
+            var offset = typed?.Anchor ?? Vector3.Zero;
+            var pivot = typed is null ? origin : Vector3.Transform(typed.Pivot, worlds[index]);
+            if (!float.IsFinite(pivot.X) || !float.IsFinite(pivot.Y) || !float.IsFinite(pivot.Z))
+                throw new ArithmeticException("A billboard preview pivot exceeds finite Float32 coordinates.");
+            // An inner offset stays in document coordinates while its parent turns. Its magnitude bounds
+            // every relative direction without pretending that the offset rotates with the parent.
+            if (found) distance += PivotDistance(previousOrigin, pivot) + PivotDistance(previousOffset, Vector3.Zero);
             else nearest = pivot;
-            outermost = pivot;
+            outermost = origin + offset;
+            if (!float.IsFinite(outermost.X) || !float.IsFinite(outermost.Y) || !float.IsFinite(outermost.Z))
+                throw new ArithmeticException("A billboard preview anchor exceeds finite Float32 coordinates.");
+            // The near-camera branch retains the unfaced origin/pivot relation. Include both outcomes.
+            if (typed?.UnfacedDistanceSquared is > 0)
+                distance += PivotDistance(pivot, origin) + PivotDistance(offset, Vector3.Zero);
+            previousOrigin = origin;
+            previousOffset = offset;
             found = true;
         }
         return (nearest, outermost, distance);
@@ -361,7 +399,8 @@ public sealed class ScenePresentationWorkspace
             if (parent >= 0) _selected[index] = _selected[parent];
             var presentation = Document.Nodes[index].Presentation;
             _sky[index] = _selected[index] && (presentation?.IsSky == true || parent >= 0 && _sky[parent]);
-            _billboard[index] = _selected[index] && (presentation?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane ||
+            _billboard[index] = _selected[index] && (Document.Nodes[index].Billboard is not null ||
+                presentation?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane ||
                 parent >= 0 && _billboard[parent]);
             RequiresCamera |= _sky[index] || _billboard[index];
             _flipbook[index] = _selected[index] && (presentation?.Flipbook is not null || parent >= 0 && _flipbook[parent]);
@@ -423,6 +462,11 @@ public sealed class ScenePresentationWorkspace
                 if (changesBasis[index]) throw new NotSupportedException($"Billboard node {index} has basis-changing or unsupported transform-animated ancestry.");
                 if (signedScale[index]) throw new NotSupportedException($"Billboard node {index} has explicitly signed scale ancestry.");
                 SceneBillboardFacing.Orientation(_workingWorld[index], index);
+            }
+            else if (node.Billboard is { } typed)
+            {
+                SceneBillboardEvaluator.RequireSupported(typed);
+                SceneBillboardEvaluator.RequireTransform(_workingWorld[index]);
             }
             if (node.SkinIndex is not { } skin) continue;
             if (_sky[index] || _billboard[index]) throw new NotSupportedException($"Skinned node {index} inherits camera presentation.");

@@ -84,8 +84,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _parameters = parameters;
         var animatedVisibility = pose.Document.Animations.Any(static clip =>
             clip.PropertyTracks.Any(static track => track.Target.Kind == ScenePropertyKind.NodeVisibility));
-        if (animatedVisibility || pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
-                (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)))
+        if (ScenePresentationWorkspace.HasEffects(pose.Document))
         {
             var presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex);
             if (animatedVisibility || pose.Instances.Any(instance => presentation.IsSky(instance.NodeIndex) ||
@@ -431,20 +430,21 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var material = primitive.MaterialIndex is { } materialIndex ? _pose.Document.Materials[materialIndex] : null;
         var alphaMode = material?.AlphaMode ?? SceneAlphaMode.Opaque;
         var status = _normals.GetStatus(instanceIndex);
-        var winding = instance.SkinIndex is null && SceneRigidOrientation.GetSign(_pose.WorldMatrices.Span[instance.NodeIndex]) < 0;
-        var inspectionFaces = winding && faces != InspectionTriangleFaces.Both
-            ? faces == InspectionTriangleFaces.Front ? InspectionTriangleFaces.Back : InspectionTriangleFaces.Front
-            : faces;
+        var correction = _presentation?.GetWorldCorrection(instance.NodeIndex) ?? Matrix4x4.Identity;
+        var geometricSign = instance.SkinIndex is null
+            ? SceneWindingPolicy.RigidSign(_pose.WorldMatrices.Span[instance.NodeIndex], correction) : 0;
+        var winding = SceneWindingPolicy.CompensatesReflection(_pose.Document.ReflectedFaces,
+            instance.SkinIndex is not null, geometricSign);
+        var inspectionFaces = SceneWindingPolicy.RasterFaces(faces, winding);
         var sky = _presentation?.IsSky(instance.NodeIndex) == true;
         var projection = sky ? _skyProjection : _parameters.ViewProjection;
-        // The correction is rigid. Rotating the world light into the original posed basis gives
+        // The correction is orthogonal, including reflection. Transforming the world light into the original posed basis gives
         // the same lighting result without copying vertices or changing authored bases.
         var light = _parameters.LightDirectionAndIntensity;
         var perspective = sky || _parameters.IsPerspective;
         var view = perspective ? _parameters.Eye : -_parameters.Forward;
         if (sky || _presentation?.IsBillboard(instance.NodeIndex) == true)
         {
-            var correction = _presentation!.GetWorldCorrection(instance.NodeIndex);
             projection = correction * projection;
             var direction = Vector3.TransformNormal(new Vector3(light.X, light.Y, light.Z), Matrix4x4.Transpose(correction));
             light = new Vector4(direction, light.W);

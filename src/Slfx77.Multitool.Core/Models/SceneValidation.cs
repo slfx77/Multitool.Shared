@@ -41,7 +41,7 @@ public static class SceneValidation
     public static void ValidateStructure(ModelDocument document, CancellationToken cancellationToken = default) =>
         ValidateCore(document, requireLegacyInterpretation: false, cancellationToken);
 
-    /// <summary>Admits numeric source-property output without declaring those materials supported for rendering.</summary>
+    /// <summary>Admits pre-facing geometry and numeric source-property output without claiming rendering or culling support.</summary>
     /// <param name="document">The complete scene whose geometry still requires the existing pose interpretation.</param>
     /// <param name="cancellationToken">Cancellation observed throughout validation.</param>
     internal static void ValidatePose(ModelDocument document, CancellationToken cancellationToken)
@@ -53,7 +53,8 @@ public static class SceneValidation
             cancellationToken.ThrowIfCancellationRequested();
             properties |= clip.PropertyTracks.Count != 0;
         }
-        ValidateCore(document, requireLegacyInterpretation: true, cancellationToken, properties);
+        ValidateCore(document, requireLegacyInterpretation: true, cancellationToken, properties,
+            retainSourcePresentation: true);
     }
 
     /// <summary>Shares structural checks while preserving stricter interpretation admission for existing consumers.</summary>
@@ -61,15 +62,16 @@ public static class SceneValidation
     /// <param name="requireLegacyInterpretation">Whether absolute morphs and unlowered coordinates are unsupported.</param>
     /// <param name="cancellationToken">Cancellation checked across graph and buffer domains.</param>
     /// <param name="retainSourceMaterials">Whether numeric property evaluation retains original material/layer declarations.</param>
+    /// <param name="retainSourcePresentation">Whether pre-facing pose sampling retains source facing and culling for a later presentation owner.</param>
     private static void ValidateCore(ModelDocument document, bool requireLegacyInterpretation, CancellationToken cancellationToken,
-        bool retainSourceMaterials = false)
+        bool retainSourceMaterials = false, bool retainSourcePresentation = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
-        SceneDocumentMetadataValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
+        SceneDocumentMetadataValidation.Validate(document, cancellationToken, requireLegacyInterpretation, retainSourcePresentation);
         RequireIndex(document.DefaultSceneIndex, document.Scenes.Count, "default scene");
         ValidateHierarchy(document, cancellationToken);
-        SceneNodeSourceValidation.Validate(document, requireLegacyInterpretation, cancellationToken);
+        SceneNodeSourceValidation.Validate(document, requireLegacyInterpretation, cancellationToken, retainSourcePresentation);
         SceneLayerSetValidation.Validate(document, cancellationToken, requireLegacyInterpretation);
         ValidateMaterials(document, requireLegacyInterpretation && !retainSourceMaterials, cancellationToken);
         var targetCounts = new int[document.Meshes.Count];

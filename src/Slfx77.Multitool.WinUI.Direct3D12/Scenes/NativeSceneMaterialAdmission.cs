@@ -2,7 +2,7 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Rejects incomplete material preparation and features that the native material shader cannot render.</summary>
+/// <summary>Rejects incomplete material preparation and shading or face-culling features that the native renderer cannot honor.</summary>
 /// <remarks>Checks the exact document and selected draw domain retained by a validated pose workspace.
 /// Admission does not evaluate a pose, decode images, allocate native resources or change material data.
 /// Default lit materials retain Lambert lighting. Explicit metallic-roughness materials use the native BRDF.</remarks>
@@ -15,7 +15,7 @@ public static class NativeSceneMaterialAdmission
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The selected scene does not exist.</exception>
     /// <exception cref="InvalidDataException">Source structure is invalid.</exception>
-    /// <exception cref="NotSupportedException">A selected material still needs preparation or an unsupported shader feature.</exception>
+    /// <exception cref="NotSupportedException">A selected draw needs source preparation, an unsupported shader feature or per-face skin-culling analysis.</exception>
     /// <exception cref="OperationCanceledException">Admission was canceled.</exception>
     /// <remarks>This is material admission only. Success does not establish source lowering, pose compatibility,
     /// image decodability or GPU readiness. Unreferenced materials do not enter the selected capability check.
@@ -40,6 +40,7 @@ public static class NativeSceneMaterialAdmission
                 foreach (var primitive in document.Meshes[meshIndex].Primitives)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+                    ValidateReflectionCulling(document, node.SkinIndex is not null, primitive.Indices.Count, nodeIndex);
                     if (primitive.MaterialIndex is { } materialIndex)
                         ValidateMaterial(document.Materials[materialIndex], materialIndex);
                 }
@@ -52,7 +53,7 @@ public static class NativeSceneMaterialAdmission
     /// <param name="pose">Validated source and selected instances; no published pose is required.</param>
     /// <param name="cancellationToken">Cancellation checked before admission and for each selected draw.</param>
     /// <exception cref="ArgumentNullException">The pose is null.</exception>
-    /// <exception cref="NotSupportedException">A selected material requires source preparation or an unimplemented lighting map or factor.</exception>
+    /// <exception cref="NotSupportedException">A selected draw requires source preparation, unimplemented shading or per-face skin-culling analysis.</exception>
     /// <exception cref="OperationCanceledException">Admission is canceled.</exception>
     /// <remarks>Only selected materials are inspected. Unreferenced materials and materials used solely
     /// by another scene do not prevent preparation. Time is linear in selected draws; auxiliary space
@@ -66,10 +67,23 @@ public static class NativeSceneMaterialAdmission
         {
             cancellationToken.ThrowIfCancellationRequested();
             var primitive = document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+            ValidateReflectionCulling(document, instance.SkinIndex is not null, primitive.Indices.Count, instance.NodeIndex);
             if (primitive.MaterialIndex is not { } materialIndex) continue;
             ValidateMaterial(document.Materials[materialIndex], materialIndex);
         }
         cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Rejects an explicit per-face authored-front guarantee when skin deformation can reverse individual triangles.</summary>
+    /// <param name="document">The exact renderer-wide reflection-culling declaration.</param>
+    /// <param name="skinned">Whether this selected draw deforms through joint transforms.</param>
+    /// <param name="indexCount">The number of drawn triangle-corner indices.</param>
+    /// <param name="nodeIndex">The original node used in the unsupported-capability diagnostic.</param>
+    private static void ValidateReflectionCulling(ModelDocument document, bool skinned, int indexCount, int nodeIndex)
+    {
+        if (indexCount != 0 && skinned && document.ReflectedFaces?.Rule == SceneReflectedFaceRule.AuthoredFront)
+            throw new NotSupportedException($"Native scene node {nodeIndex} declares authored-front reflection culling for skinned geometry. " +
+                "Per-triangle orientation through joint deformation is not implemented.");
     }
 
     /// <summary>Rejects incomplete interpretation before checking the ordinary material summary's shader needs.</summary>

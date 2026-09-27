@@ -7,9 +7,10 @@ internal static class SceneNodeSourceValidation
     /// <param name="document">The immutable indexed source nodes and coordinate declaration.</param>
     /// <param name="requireLegacyInterpretation">Whether behavior-bearing roles and retained source billboards must be lowered first.</param>
     /// <param name="cancellationToken">Cancellation checked at every node, including nodes outside the selected scene.</param>
+    /// <param name="retainSourcePresentation">Whether pre-facing pose sampling retains typed facing for a later presentation owner.</param>
     /// <exception cref="InvalidDataException">A role is unknown, source behavior is unlowered, or the two billboard forms disagree.</exception>
     internal static void Validate(ModelDocument document, bool requireLegacyInterpretation,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool retainSourcePresentation = false)
     {
         for (var index = 0; index < document.Nodes.Count; index++)
         {
@@ -18,7 +19,7 @@ internal static class SceneNodeSourceValidation
             if (node.Role is { } role && !Enum.IsDefined(role))
                 throw new InvalidDataException($"Node {index} has an undefined source role.");
             if (requireLegacyInterpretation &&
-                (node.Role is not null and not SceneNodeRole.Transform || node.Billboard is not null))
+                (node.Role is not null and not SceneNodeRole.Transform || !retainSourcePresentation && node.Billboard is not null))
                 throw new InvalidDataException($"Node {index} requires explicit source-role or billboard lowering before legacy interpretation.");
             if (node.Billboard is not { } source ||
                 node.Presentation is not { Billboard: not SceneBillboardMode.None } presentation)

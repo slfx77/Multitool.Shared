@@ -9,6 +9,8 @@ namespace Slfx77.Multitool.Core.Models;
 /// Only explicitly authored clip/controller clocks alter sample time. No implicit looping, name lookup, matrix decomposition, skin-weight normalization or normal
 /// transformation is performed. Layer evaluation mixes each animated property independently unless
 /// a contributing transform basis requires complete affine local-matrix blending for that node.
+/// Source billboard and reflected-face declarations are retained without applying them here: these matrices and
+/// positions precede camera-facing presentation. A renderer must admit and apply that presentation separately.
 /// Use this evaluator and its workspaces sequentially. Each workspace
 /// belongs to this exact evaluator; its published views expire only after its next successful sample.
 /// A Gamebryo Squad rotation under the Xbox 360 estimate policy publishes the unit-normalization center

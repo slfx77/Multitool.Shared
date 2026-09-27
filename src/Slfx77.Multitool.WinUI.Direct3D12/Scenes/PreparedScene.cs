@@ -118,6 +118,10 @@ internal sealed class PreparedScene : IAsyncDisposable
         var evaluator = new SceneSampleEvaluator(input.Document, options.MinimumReciprocalCondition, cancellationToken);
         var samples = evaluator.CreateWorkspace(input.SceneIndex, options.MaximumSampleBytes, cancellationToken);
         evaluator.EvaluateRest(samples, cancellationToken);
+        // Typed declarations need the same capability checks as the eventual renderer before image decoding begins.
+        // This temporary layout borrows the existing document; later sampled bases are checked atomically on presentation updates.
+        if (input.Document.Nodes.Any(static node => node.Billboard is not null))
+            _ = new ScenePresentationWorkspace(input.Document, input.SceneIndex, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return (evaluator, samples);
     }

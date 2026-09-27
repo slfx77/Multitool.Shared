@@ -9,13 +9,14 @@ internal static class SceneDocumentMetadataValidation
     /// <param name="document">The immutable source snapshot.</param>
     /// <param name="cancellationToken">Cancellation observed for each source-state row.</param>
     /// <param name="requireLegacyInterpretation">True for existing pose/export paths; false for source-structure validation.</param>
+    /// <param name="retainSourcePresentation">True when pre-facing pose sampling leaves culling to an explicit presentation consumer.</param>
     /// <exception cref="InvalidDataException">An index is invalid or source units/basis require explicit writer lowering.</exception>
     internal static void Validate(ModelDocument document, CancellationToken cancellationToken,
-        bool requireLegacyInterpretation = true)
+        bool requireLegacyInterpretation = true, bool retainSourcePresentation = false)
     {
         if (requireLegacyInterpretation)
         {
-            if (document.ReflectedFaces is not null)
+            if (!retainSourcePresentation && document.ReflectedFaces is not null)
                 throw new InvalidDataException("Declared reflection-culling semantics require explicit renderer or writer lowering before legacy scene interpretation.");
             if (document.Units is { MetersPerUnit: not 1.0 })
                 throw new InvalidDataException("Declared source units require explicit model-writer conversion before legacy scene interpretation.");

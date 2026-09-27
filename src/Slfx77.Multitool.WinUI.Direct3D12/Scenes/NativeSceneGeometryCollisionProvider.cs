@@ -37,8 +37,7 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
         _maximumDistance = maximumRayDistance;
         _body = body;
         var pose = owner.GetCollisionPose(request, cancellationToken);
-        if (pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
-                (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)))
+        if (ScenePresentationWorkspace.HasEffects(pose.Document))
         {
             var presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, cancellationToken);
             _query = new SceneSurfaceQuery(pose, maximumTriangles,

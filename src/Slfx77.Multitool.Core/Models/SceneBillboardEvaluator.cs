@@ -27,6 +27,7 @@ public static class SceneBillboardEvaluator
     {
         ArgumentNullException.ThrowIfNull(billboard);
         ArgumentNullException.ThrowIfNull(camera);
+        RequireSupported(billboard);
         if (!SceneAffineTransform.IsFiniteAffine(preFacingTransform))
             throw new NotSupportedException("Billboard evaluation requires a finite affine pre-facing transform.");
         var anchor = SceneBillboardVector.From(preFacingTransform.Translation).Add(SceneBillboardVector.From(billboard.Anchor));
@@ -54,6 +55,52 @@ public static class SceneBillboardEvaluator
         if (billboard.Reflection is { } reflection)
             faced = faced.Reflect(SceneBillboardVector.From(reflection).Unit("reflection normal"));
         return Assemble(faced, scale, SceneBillboardVector.From(billboard.Pivot), anchor);
+    }
+
+    /// <summary>Checks camera-independent interpretation before a viewer replaces a working preview.</summary>
+    /// <param name="billboard">The exact source policy; provenance does not substitute for required fields.</param>
+    /// <exception cref="NotSupportedException">The source lacks a required rule or perpendicular local frame.</exception>
+    internal static void RequireSupported(SceneBillboard billboard)
+    {
+        if (billboard.Aim is null || billboard.Rigid is null || billboard.Front is null)
+            throw new NotSupportedException("Billboard aim, rotation policy and front must be established before presentation.");
+        if (billboard.LockedAxis is not null && billboard.LockedAxisFrame is null)
+            throw new NotSupportedException("Billboard lock frame is unresolved; a sampled transform cannot establish its rest frame.");
+        if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Node || billboard.Rigid == false) return;
+        var front = SceneBillboardVector.From(billboard.Front.Value).Unit("front");
+        var up = Up(billboard);
+        if (Math.Abs(front.Dot(up)) > OrthogonalityTolerance)
+            throw new NotSupportedException("Billboard source front/up axes must be perpendicular to define a rigid facing frame.");
+        if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Document) return;
+        if (billboard.Roll is null || billboard.Roll == SceneBillboardRoll.Camera && billboard.Aim != SceneBillboardAim.CameraPlane)
+            throw new NotSupportedException("Billboard roll is unresolved or requires a camera-plane aim.");
+    }
+
+    /// <summary>Rejects a singular or sheared sampled basis before calculating a world correction.</summary>
+    /// <param name="matrix">The pre-facing node-to-document transform.</param>
+    /// <exception cref="NotSupportedException">The transform is nonfinite, nonaffine, singular or sheared.</exception>
+    internal static void RequireTransform(Matrix4x4 matrix)
+    {
+        if (!SceneAffineTransform.IsFiniteAffine(matrix))
+            throw new NotSupportedException("Billboard evaluation requires a finite affine pre-facing transform.");
+        _ = Orientation(matrix, out _);
+    }
+
+    /// <summary>Maps already-posed world geometry into the faced world without inverting small or large source scales.</summary>
+    /// <param name="before">The finite orthogonal pre-facing world transform.</param>
+    /// <param name="after">The faced world transform returned for the same source scale.</param>
+    /// <returns>An orthogonal world correction, with translation, which may reverse handedness.</returns>
+    /// <exception cref="NotSupportedException">The result is unrepresentable or changes metric lengths.</exception>
+    internal static Matrix4x4 WorldCorrection(Matrix4x4 before, Matrix4x4 after)
+    {
+        var one = new SceneBillboardVector(1, 1, 1);
+        var zero = new SceneBillboardVector(0, 0, 0);
+        var source = Assemble(Orientation(before, out _), one, zero, zero);
+        var target = Assemble(Orientation(after, out _), one, zero, zero);
+        var result = Matrix4x4.Transpose(source) * target;
+        result.Translation = after.Translation - Vector3.TransformNormal(before.Translation, result);
+        SceneBillboardFacing.RequireOrthogonal(result);
+        return result;
     }
 
     /// <summary>Separates positive axis lengths from an orthogonal orientation, retaining any reflection in that orientation.</summary>

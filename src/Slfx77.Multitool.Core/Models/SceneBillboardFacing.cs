@@ -44,6 +44,16 @@ internal static class SceneBillboardFacing
     /// <exception cref="NotSupportedException">A correction is nonfinite, nonaffine or nonrigid.</exception>
     internal static void RequireRigid(Matrix4x4 matrix)
     {
+        RequireOrthogonal(matrix);
+        if (matrix.GetDeterminant() < 0)
+            throw new NotSupportedException("Legacy camera presentation requires a proper rigid world correction.");
+    }
+
+    /// <summary>Verifies a metric-preserving camera correction, including an explicitly declared reflection.</summary>
+    /// <param name="matrix">The combined inherited world correction.</param>
+    /// <exception cref="NotSupportedException">The correction is nonfinite, nonaffine or changes metric lengths.</exception>
+    internal static void RequireOrthogonal(Matrix4x4 matrix)
+    {
         var x = new Vector3(matrix.M11, matrix.M12, matrix.M13);
         var y = new Vector3(matrix.M21, matrix.M22, matrix.M23);
         var z = new Vector3(matrix.M31, matrix.M32, matrix.M33);
@@ -54,7 +64,7 @@ internal static class SceneBillboardFacing
             MathF.Abs(Vector3.Dot(x, y)) > BasisTolerance ||
             MathF.Abs(Vector3.Dot(x, z)) > BasisTolerance ||
             MathF.Abs(Vector3.Dot(y, z)) > BasisTolerance ||
-            Vector3.Dot(Vector3.Cross(x, y), z) < 1 - BasisTolerance)
+            MathF.Abs(Vector3.Dot(Vector3.Cross(x, y), z)) < 1 - BasisTolerance)
             throw new NotSupportedException("Camera presentation requires a finite rigid world correction.");
     }
 

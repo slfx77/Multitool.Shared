@@ -79,8 +79,7 @@ internal sealed class NativeSceneInspectionState
         var provider = new SceneTriangleInspectionProvider(_sourceIdentity, request.Identity, pose, _limits,
             cancellationToken);
         ScenePresentationWorkspace? presentation = null;
-        if (pose.Document.Nodes.Any(static node => node.Presentation is { } effect &&
-                (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)))
+        if (ScenePresentationWorkspace.HasEffects(pose.Document))
             presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         _selection.Bind(provider.Domain);

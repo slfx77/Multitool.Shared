@@ -1,8 +1,11 @@
 using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.Core.Media;
+using Slfx77.Multitool.Media.Images;
 using System.Globalization;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -35,6 +38,35 @@ public sealed partial class ImagePreviewControl : UserControl
     private float _customZoomFactor = 1;
     private float? _pendingZoomFactor;
     private bool _selectingZoom;
+    private readonly ImageChannelOption[] _channelOptions =
+    [
+        new(ImageChannel.Rgba, "RGBA"), new(ImageChannel.Rgb, "RGB (opaque)"),
+        new(ImageChannel.Red, "Red"), new(ImageChannel.Green, "Green"),
+        new(ImageChannel.Blue, "Blue"), new(ImageChannel.Alpha, "Alpha")
+    ];
+    private DecodedImage? _channelSource;
+    private CancellationTokenSource? _channelCancellation;
+    private Task _channelWorker = Task.CompletedTask;
+    private long _channelRequest;
+    private bool _channelWorkerRunning;
+    private bool _channelPending;
+    private bool _channelSuspended;
+    private bool _channelSelectionChanging;
+    private bool _channelPreservesViewport;
+
+    /// <summary>The retained channel preference; source replacement, clearing and language changes preserve it.</summary>
+    public ImageChannel SelectedChannel { get; private set; }
+
+    /// <summary>Completes when the current conversion worker has drained the latest request or an unload cancellation.</summary>
+    /// <remarks>All access belongs to the UI thread. Await after SetSource or SetChannel on a loaded control.
+    /// Failed conversions are reported by ChannelError and ChannelConversionFailed rather than faulting this task.</remarks>
+    public Task ChannelUpdate => _channelWorker;
+
+    /// <summary>The latest current-request conversion or presentation failure; a new request clears it.</summary>
+    public Exception? ChannelError { get; private set; }
+
+    /// <summary>Reports current conversion failures through the containing workflow's diagnostic owner.</summary>
+    public event EventHandler<Exception>? ChannelConversionFailed;
 
     /// <summary>Enables optional native optical zoom from 25% through 1600%; disabled by default.</summary>
     public static readonly DependencyProperty ContinuousZoomEnabledProperty = DependencyProperty.Register(
@@ -120,6 +152,8 @@ public sealed partial class ImagePreviewControl : UserControl
     {
         InitializeComponent();
         FilteringCheckbox.IsChecked = FilteringEnabled;
+        ChannelCombo.ItemsSource = _channelOptions;
+        ChannelCombo.SelectedIndex = 0;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
     }
@@ -136,32 +170,78 @@ public sealed partial class ImagePreviewControl : UserControl
     private double DeviceScale =>
         XamlRoot is { RasterizationScale: > 0 } root ? root.RasterizationScale : 1.0;
 
-    /// <summary>Shows an image, clearing the loading and placeholder states.</summary>
+    /// <summary>Shows an already premultiplied bitmap without offering unavailable original-channel inspection.</summary>
+    /// <param name="bitmap">A UI-thread bitmap retained as the source without copying or changing its pixels.</param>
+    /// <remarks>The channel preference survives for the next normalized image. Pending normalized-source
+    /// conversion is canceled and cannot replace this bitmap.</remarks>
     public void SetSource(WriteableBitmap bitmap)
     {
         ArgumentNullException.ThrowIfNull(bitmap);
-
-        if (!ReferenceEquals(_bitmap, bitmap))
-        {
-            _scaledBitmap = null;
-            _scaledSourceOf = null;
-            _scaledScale = 0;
-        }
-        _bitmap = bitmap;
-        TransparencyBackground.Visibility = Visibility.Visible;
-        QueueCheckerboardUpdate();
-        DimensionsText.Text = $"{bitmap.PixelWidth} × {bitmap.PixelHeight}";
-        PlaceholderText.Visibility = Visibility.Collapsed;
-        SetLoading(false);
-        ApplyZoomMode();
+        RetireChannelSource();
+        ShowBitmap(bitmap, preserveViewport: false);
     }
 
-    /// <summary>Clears the image and shows the placeholder.</summary>
+    /// <summary>Copies original straight RGBA and schedules the retained channel's display conversion.</summary>
+    /// <param name="image">Normalized pixels borrowed only during this synchronous call; the caller may release or mutate them afterward.</param>
+    /// <remarks>Call on the UI thread. One private exact-sized RGBA copy remains until replacement or Clear.
+    /// At most one background conversion and the latest pending source are retained; rapid changes do not
+    /// queue a task or bitmap per selection. The existing bitmap and bounded enlargement cache are retained
+    /// only for the displayed channel. Await ChannelUpdate to observe readiness without blocking the dispatcher.</remarks>
+    public void SetSource(DecodedImage image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        var owned = new DecodedImage(image.Width, image.Height, image.Pixels.ToArray());
+        RetireChannelSource();
+        ClearSurface();
+        _channelSource = owned;
+        ChannelCombo.Visibility = Visibility.Visible;
+        UpdateToolbarLayout();
+        QueueChannelConversion(preserveViewport: false);
+    }
+
+    /// <summary>Selects a source channel while retaining zoom and the current pan position.</summary>
+    /// <param name="channel">RGBA, opaque RGB or one opaque grayscale component.</param>
+    /// <remarks>The preference may be set before a normalized image is available. Bitmap-only sources
+    /// remain unchanged because their hidden RGB cannot be reconstructed.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The channel is not defined.</exception>
+    public void SetChannel(ImageChannel channel)
+    {
+        if (!Enum.IsDefined(channel)) throw new ArgumentOutOfRangeException(nameof(channel));
+        if (SelectedChannel == channel) return;
+        SelectedChannel = channel;
+        _channelSelectionChanging = true;
+        try { ChannelCombo.SelectedItem = _channelOptions.First(option => option.Channel == channel); }
+        finally { _channelSelectionChanging = false; }
+        if (_channelSource is not null) QueueChannelConversion(preserveViewport: true);
+    }
+
+    /// <summary>Clears owned pixels and obsolete work while retaining the selected channel and zoom preference.</summary>
     public void Clear()
+    {
+        RetireChannelSource();
+        ClearSurface();
+        BindPlaceholder();
+    }
+
+    /// <summary>Cancels obsolete conversion and releases the latest source without disposing a worker's token early.</summary>
+    private void RetireChannelSource()
+    {
+        _channelRequest++;
+        _channelPending = false;
+        _channelSource = null;
+        _channelCancellation?.Cancel();
+        ChannelError = null;
+        ChannelCombo.Visibility = Visibility.Collapsed;
+        UpdateToolbarLayout();
+    }
+
+    /// <summary>Removes displayed bitmaps while leaving source and channel scheduling under their existing owner.</summary>
+    private void ClearSurface()
     {
         _bitmap = null;
         _scaledBitmap = null;
         _scaledSourceOf = null;
+        _scaledScale = 0;
         PreviewImage.Source = null;
         PreviewImage.ClearValue(FrameworkElement.WidthProperty);
         PreviewImage.ClearValue(FrameworkElement.HeightProperty);
@@ -169,6 +249,122 @@ public sealed partial class ImagePreviewControl : UserControl
         DimensionsText.Text = "";
         PlaceholderText.Visibility = Visibility.Visible;
         SetLoading(false);
+    }
+
+    /// <summary>Publishes one UI bitmap; replacing channels with the same dimensions does not change viewport geometry.</summary>
+    private void ShowBitmap(WriteableBitmap bitmap, bool preserveViewport)
+    {
+        var retainGeometry = preserveViewport && _bitmap is { } previous &&
+            previous.PixelWidth == bitmap.PixelWidth && previous.PixelHeight == bitmap.PixelHeight;
+        var previousScale = _scaledScale;
+        _bitmap = bitmap;
+        _scaledBitmap = null;
+        _scaledSourceOf = null;
+        _scaledScale = 0;
+        TransparencyBackground.Visibility = Visibility.Visible;
+        QueueCheckerboardUpdate();
+        DimensionsText.Text = $"{bitmap.PixelWidth} × {bitmap.PixelHeight}";
+        PlaceholderText.Visibility = Visibility.Collapsed;
+        SetLoading(false);
+        if (retainGeometry)
+            PreviewImage.Source = !IsActualSize && !IsFilteringEnabled && previousScale > 1
+                ? GetScaledBitmap(previousScale) : bitmap;
+        else ApplyZoomMode();
+    }
+
+    /// <summary>Coalesces every intermediate selection into the latest source and cancels the single active conversion.</summary>
+    private void QueueChannelConversion(bool preserveViewport)
+    {
+        _channelRequest++;
+        _channelPreservesViewport = preserveViewport;
+        _channelPending = true;
+        ChannelError = null;
+        _channelCancellation?.Cancel();
+        SetLoading(true);
+        StartChannelWorker();
+    }
+
+    /// <summary>Starts one draining worker; new requests replace its pending value rather than starting another task.</summary>
+    private void StartChannelWorker()
+    {
+        if (_channelWorkerRunning || _channelSuspended || !_channelPending) return;
+        _channelWorkerRunning = true;
+        _channelWorker = RunChannelConversionsAsync();
+    }
+
+    /// <summary>Converts one owned source at a time, publishing only the latest still-mounted request on the UI context.</summary>
+    private async Task RunChannelConversionsAsync()
+    {
+        try
+        {
+            while (!_channelSuspended && _channelPending && _channelSource is { } source)
+            {
+                _channelPending = false;
+                var request = _channelRequest;
+                var channel = SelectedChannel;
+                var preserveViewport = _channelPreservesViewport;
+                using var cancellation = new CancellationTokenSource();
+                _channelCancellation = cancellation;
+                try
+                {
+                    var pixels = await Task.Run(() => ImageChannelConverter.ToPremultipliedBgra(
+                        source.Pixels.Span, channel, cancellation.Token), cancellation.Token);
+                    if (request != _channelRequest || cancellation.IsCancellationRequested || _channelSuspended) continue;
+                    ShowBitmap(BitmapHelper.CreateFromBgra(source.Width, source.Height, pixels), preserveViewport);
+                }
+                catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+                catch (Exception error)
+                {
+                    if (request == _channelRequest && !cancellation.IsCancellationRequested && !_channelSuspended)
+                        ReportChannelFailure(error);
+                }
+                finally
+                {
+                    if (ReferenceEquals(_channelCancellation, cancellation)) _channelCancellation = null;
+                }
+            }
+        }
+        catch (Exception error) { ReportChannelFailure(error); }
+        finally { _channelWorkerRunning = false; }
+    }
+
+    /// <summary>Shows current failure text and records callback failures without faulting an unobserved UI worker.</summary>
+    private void ReportChannelFailure(Exception error)
+    {
+        ChannelError = error;
+        try
+        {
+            ClearSurface();
+            BindPlaceholder();
+        }
+        catch (Exception presentationError) { error.Data["ImagePreviewControl.FailurePresentation"] = presentationError; }
+        try { ChannelConversionFailed?.Invoke(this, error); }
+        catch (Exception callbackError) { error.Data["ImagePreviewControl.FailureCallback"] = callbackError; }
+    }
+
+    /// <summary>Uses each option's invariant identity rather than its localized caption or list position.</summary>
+    private void ChannelCombo_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (!_channelSelectionChanging && ChannelCombo.SelectedItem is ImageChannelOption option)
+            SetChannel(option.Channel);
+    }
+
+    /// <summary>Adapts the toolbar to this preview's available width, independently of the window's width.</summary>
+    private void Toolbar_SizeChanged(object sender, SizeChangedEventArgs args) => UpdateToolbarLayout();
+
+    /// <summary>Gives dimensions a real layout cell and moves channel selection to a second row in narrow panes.</summary>
+    private void UpdateToolbarLayout()
+    {
+        if (Toolbar is null || ChannelCombo is null || DimensionsText is null) return;
+        var wide = Toolbar.ActualWidth >= 560;
+        Toolbar.ColumnDefinitions[0].Width = wide ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
+        Toolbar.ColumnDefinitions[1].Width = GridLength.Auto;
+        Toolbar.ColumnDefinitions[2].Width = wide ? GridLength.Auto : new GridLength(0);
+        Toolbar.ColumnDefinitions[3].Width = wide ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        Grid.SetRow(ChannelCombo, wide ? 0 : 1);
+        Grid.SetColumn(ChannelCombo, wide ? 2 : 0);
+        Grid.SetRow(DimensionsText, wide ? 0 : 1);
+        Grid.SetColumn(DimensionsText, wide ? 3 : 1);
     }
 
     /// <summary>Shows or hides the existing progress indicator without changing the selected bitmap.</summary>
@@ -209,14 +405,31 @@ public sealed partial class ImagePreviewControl : UserControl
         controller.Bind(FitModeItem, ImageZoomOption.LabelProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.ZoomToFit"));
         controller.Bind(FilteringCheckbox, ContentControl.ContentProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.Filtering"));
         controller.Bind(FilteringCheckbox, ToolTipService.ToolTipProperty, catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.FilteringHelp"));
+        controller.Bind(ChannelCombo, AutomationProperties.NameProperty,
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.Channels"));
+        controller.Bind(ChannelCombo, ToolTipService.ToolTipProperty,
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.ChannelsHelp"));
+        foreach (var option in _channelOptions)
+            controller.Bind(option, ImageChannelOption.LabelProperty,
+                catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.Channel." + option.Channel));
         BindPlaceholder();
     }
 
     /// <summary>Applies the retained caller resource, data text, or default shared prompt.</summary>
     private void BindPlaceholder()
     {
-        if (_localization is not { } owner) return;
-        if (_placeholderKey is { } key) owner.Bind(PlaceholderText, TextBlock.TextProperty, key);
+        if (_localization is not { } owner)
+        {
+            var strings = SharedStrings.Create();
+            PlaceholderText.Text = ChannelError is { } error
+                ? strings.Format("Image.ChannelError", error.Message)
+                : _placeholderRaw ?? strings.GetString("Image.Empty");
+            return;
+        }
+        if (ChannelError is { } failure)
+            owner.Bind(PlaceholderText, TextBlock.TextProperty,
+                catalog => SharedStrings.Create(catalog.Culture, owner.Language.IsPseudoLocalized).Format("Image.ChannelError", failure.Message));
+        else if (_placeholderKey is { } key) owner.Bind(PlaceholderText, TextBlock.TextProperty, key);
         else if (_placeholderRaw is { } text) owner.SetRaw(PlaceholderText, TextBlock.TextProperty, text);
         else owner.Bind(PlaceholderText, TextBlock.TextProperty,
             catalog => SharedStrings.Create(catalog.Culture, owner.Language.IsPseudoLocalized).GetString("Image.Empty"));
@@ -261,13 +474,22 @@ public sealed partial class ImagePreviewControl : UserControl
         }
         if (Slfx77.Multitool.WinUI.Localization.Localization.GetContext(this) is { } owner) SetLocalization(owner);
         ApplyZoomMode();
+        _channelSuspended = false;
+        StartChannelWorker();
     }
 
-    /// <summary>Detaches the display event while retaining image state for a later remount.</summary>
+    /// <summary>Cancels in-flight conversion and detaches display events while retaining pixels and channel preference for remount.</summary>
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         if (_observedRoot is not null) _observedRoot.Changed -= OnXamlRootChanged;
         _observedRoot = null;
+        _channelSuspended = true;
+        if (_channelCancellation is not null)
+        {
+            _channelRequest++;
+            _channelPending = _channelSource is not null;
+            _channelCancellation.Cancel();
+        }
     }
 
     /// <summary>Preserves device-pixel sizing when the window moves to a different display scale.</summary>

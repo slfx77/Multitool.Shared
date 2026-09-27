@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; resumed September 27 | AWE **7f0a575**, runtime **2d51fbf**, pin **b2ccb51**. Archive/Files full-size previews now use Shared bounded first-frame decoding; portable Release and 25 focused cases pass, no new diagnostics. All handles terminal and files released. GUI workflow check stopped with Escape; no new GUI acceptance. Bethesda retains its recorded Shared claims. |
+| `foundation` | Shared foundation and AWE migration; resumed September 27 | AWE **620cc1a**, runtime/tested **82fa52f**, pin **df41387**. Shared owns first-frame image decoding, cancellable PNG preparation and alpha analysis. Final portable/Windows GUI Release pass; 170 selected AWE cases pass, seven explicit corpus cases excluded. All handles terminal, files released, AWE clean. Next: OMT PNG encoder cancellation and remaining AWE workflow gates. Bethesda retains its recorded claims. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,18 +22,28 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 27, 2026
 
-- **Current file claim — loose model-texture preparation:** ordinary first-frame
-  decoding is committed in Shared **d78cacb** and adopted by AWE **88bae11**
-  (runtime **caaf214**). Shared 29 tests and AWE 222 tests pass; AWE portable
-  Release passes with its 14 existing warnings; GUI compilation is running.
-  Next Foundation files are Shared `Media/Images/Png/PngExporter.cs`, a shared
-  pixel-alpha analysis helper and their focused tests; AWE `LooseImageFile`,
-  `ITextureSource`, `LooseTextureSource`, `TextureSourceCache`, `GameTextureLibrary`
-  and existing PNG wrapper/callers/tests. This closes cancellation and duplicate
-  alpha scanning in loose model-texture preparation while preserving exact PNG
-  passthrough and existing animated-image normalization. No billboard, clock,
-  signed-skin, PREMUL or Blender files overlap Bethesda's claims. No AWE edits
-  during its running GUI build. Pins move only after committed Shared checks.
+- **Verified image-processing checkpoint / files released — Shared df41387, AWE 620cc1a:**
+  Runtime/tested AWE **82fa52f**, exact Shared **df41387**. Ordinary first-frame
+  decoding is shared across thumbnails, full previews, scene art and PNG export.
+  Loose model-texture preparation now uses shared cancellable PNG normalization
+  and alpha analysis through the texture interface and ASE/Granny resolvers.
+  Original PNG bytes/metadata, same-read fingerprints and complete-animation
+  normalization are preserved; duplicate local alpha loops are removed.
+- **Executed checks:** Shared `TexturePngSharedBuild01` passes (102 existing warnings,
+  no changed-file diagnostic), `TexturePngSharedTests01` passes **23/23**. AWE
+  `TexturePngAweBuild01` passes portable Release (37 existing warnings, no changed-
+  file diagnostic); `TexturePngAweTests01` passes **170**, with seven explicit corpus
+  cases excluded; `TexturePngAweGui01` passes Windows GUI Release (zero warnings/errors,
+  compiled not launched). Earlier first-frame adoption at **88bae11/d78cacb** passed
+  **222** scoped AWE cases and GUI Release. Receipts remain in the existing output
+  directory. No new native interaction, clean publish or platform acceptance.
+- **Coordination:** all handles terminal, AWE clean, Shared source files released.
+  No changes to Bethesda-owned files, branches or pins. Its billboards, clock Part B,
+  signed-skin allowance and PREMUL claims remain; D1 set B is owner-confirmed.
+  Next Foundation implementation is cancellation inside OMT PNG encoding, with its
+  existing alpha/ownership rules retained, followed by remaining AWE workflow gates.
+  `WORKING-STATE.md` is now a concise current record; superseded evidence was moved
+  intact to `WORKING-HISTORY.md`. All six milestones and TB1–TB6 remain active.
 
 - **Full-size Archive/Files image previews — AWE 7f0a575, runtime 2d51fbf:**
   `Core/Operations/ArchivePreviewOperation.cs` now uses Shared's existing bounded
@@ -116,7 +126,7 @@ and locally checked. Never move another session's branch or submodule underneath
   section supersede the earlier pending status: Bethesda retains clock Part B
   (tau 2^-11 s), scale-relative signed-lane allowance (2^-11 of rest extent), and
   route-dependent PREMUL implementation. Foundation acknowledges these claims;
-  D1 remains provisional. Independent writers, reported loss bounds, no clip
+  D1 additive set B is owner-confirmed. Independent writers, reported loss bounds, no clip
   dropping, display-space approximation, retained rules A/B and no feature flags
   carry forward. All six milestones and TB1–TB6 remain unfinished. Foundation next
   continues AWE's remaining native/domain and input-ownership checklist.

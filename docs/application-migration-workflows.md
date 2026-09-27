@@ -32,16 +32,22 @@ The original property WIP is preserved in **c3ffc93**; it is no longer uncommitt
 See the [coordination briefing](../INTER-SESSION.md) for source-scoped Shared/BMT
 receipts, remaining billboard/clock work and pending owner decisions.
 
-**Current AWE image-decoding checkpoint — df51d76 (tested 88bae11, runtime caaf214), Shared d78cacb:**
-Shared `ImageFrameDecoder` now owns ordinary-image decoding; the thumbnail API
-is a compatibility delegate. AWE Textures, Archive/Files, scene art, Granny loose
-textures and PNG export use it with cancellation and full-image dimensions.
-DDS/OmCv interpretation remains in AWE. Shared 29 decoder cases and AWE 222 scoped
-image/export/reader cases pass; portable Release has 14 existing warnings,
-Windows GUI Release has zero warnings/errors (compiled, not launched).
-The next component closes cancellation and duplicate alpha analysis in loose
-model-texture PNG preparation. See [current work](../WORKING-STATE.md) and AWE
-`docs/bounded-image-thumbnails.md` for exact receipts and remaining gates.
+**Current AWE image-processing checkpoint — 620cc1a (runtime/tested 82fa52f), Shared df41387:**
+Shared owns ordinary first-frame decoding, PNG normalization and measured alpha
+analysis. AWE retains DDS/OmCv interpretation, texture precedence and original
+source identities. Textures, Archive/Files, scene art, Granny loose textures and
+PNG export adopt the first-frame decoder; loose model-texture encoding also
+forwards cancellation through its source interface and ASE/Granny resolvers.
+Original PNG bytes, same-read fingerprints and complete-animation normalization
+remain intact. Duplicate local alpha scans are removed.
+
+Shared's 23 PNG/alpha cases and AWE's 170 selected cases pass; seven explicit
+corpus cases were excluded. Portable Release passes with 37 existing warnings
+and no changed-file diagnostic. Windows GUI Release passes with zero warnings/errors
+(compiled, not launched) at the same source.
+The preceding `88bae11` decoder adoption passed 222 scoped cases and GUI Release.
+See [current work](../WORKING-STATE.md) and AWE `docs/bounded-image-thumbnails.md`
+for exact receipts and remaining native/corpus/release gates.
 
 **Previous AWE thumbnail and cabinet checkpoint — f56d000 (tested 23cab48), Shared b2ccb51:**
 Both loose and archive thumbnails use Shared first-frame decoding, with bounded

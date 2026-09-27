@@ -8,15 +8,15 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-| Checkout | Commit and pin | Current work |
+| Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | `d78cacb` | Shared `ImageFrameDecoder` owns ordinary first-frame decoding; `ImageThumbnailDecoder` is a compatibility delegate. Source files released. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | `df51d76`, verified `88bae11`, runtime `caaf214`, Shared `d78cacb` | Textures, scene art, Granny loose textures and PNG export use Shared decoding with cancellation propagated through the existing texture-source interface. Portable and Windows GUI compilation pass. Next: cancellable loose model-texture PNG preparation. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime `df41387` | Shared owns first-frame decoding, PNG normalization and pixel-alpha analysis. Source files released. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | `620cc1a` (docs), runtime `82fa52f`, Shared `df41387` | Textures, scene art, Granny loose textures and PNG export use Shared decoding with cancellation propagated through the existing texture-source interface. Loose model-texture encoding now delegates cancellation and alpha analysis to Shared. Portable and Windows GUI Release pass; 170 scoped tests pass, seven explicit corpus cases excluded. No active source edits. |
 
-Active uncommitted files for the next component: Shared `Png/PngExporter`,
+Verified files for the PNG-preparation component: Shared `Png/PngExporter`,
 `ImageAlphaAnalyzer`, `ImageAlphaFacts` and focused tests; AWE `LooseImageFile`,
 `ITextureSource`, `LooseTextureSource`, `TextureSourceCache`, `GameTextureLibrary`,
-`GrannyTextureLibrary` and focused tests. Validation is pending. No build is live.
+`GrannyTextureLibrary` and focused tests. Shared Release and all 23 scoped tests pass. All handles are terminal and file claims released.
 
 Verified runtime files for the preceding decoder component:
 
@@ -35,6 +35,9 @@ Receipts are under canonical Shared `TestOutput/archive-waveform-20260914/`.
 
 | Receipt | Scope and result |
 | --- | --- |
+| `TexturePngSharedBuild01` / `TexturePngSharedTests01` | Shared `df41387`: Release passes with 102 existing warnings and no changed-file diagnostic; all 23 PNG/alpha cases pass. |
+| `TexturePngAweBuild01` / `TexturePngAweTests01` | AWE `82fa52f`: portable Release passes, 37 existing warnings and no changed-file diagnostic; 170 selected cases pass, seven explicit corpus cases excluded. |
+| `TexturePngAweGui01` | AWE `82fa52f`, pin `df41387`: Windows GUI Release passes, zero warnings/errors; compiled, not launched. |
 | `ImageFrameSharedBuild01` / `ImageFrameSharedTests01` | Shared `d78cacb`: Release passes, 102 existing warnings and no changed-file diagnostic; all 29 decoder tests pass. |
 | `ImageFrameAweBuild02` / `ImageFrameAweTests02` | AWE `88bae11`, runtime `caaf214`: portable Release passes, 14 existing warnings and no changed-file diagnostic; all 222 selected image, thumbnail, export, scene-map and Granny reader/builder cases pass. |
 | `ImageFrameAweGui01` | AWE `88bae11`: Windows GUI Release passes with zero warnings/errors; compiled, not launched. |
@@ -46,7 +49,9 @@ inferred from these checks. No desktop interaction is running.
 
 ## Next acceptance and remaining scope
 
-Finish cancellable model-texture PNG preparation and focused checks, then continue
+Next implementation: pass cancellation into OMT PNG encoding through the existing
+`OmtTextureSource` paths, preserving its binary alpha classification and reader
+ownership. Loose-image preparation is complete for the recorded scope. Continue
 AWE's remaining native/domain and processing integration. Native browser mode/focus,
 collapse, source replacement, media lifecycle, localization and DPI interaction
 remain open where no actual consumer evidence is recorded. Preserve richer

@@ -1,13 +1,15 @@
 # Shared GUI and processing foundation
 
-**Current image-decoder adoption:** Shared **d78cacb** provides one ordinary-image
-first-frame implementation with caller-specific admission. AWE **df51d76**
-(tested **88bae11**, runtime **caaf214**) consumes it for full-size Textures,
-Archive/Files, scene art, Granny loose textures, PNG export and thumbnails.
-Shared 29 decoder cases and AWE 222 scoped cases pass. Portable Release passes
-with 14 existing warnings; Windows GUI Release passes with zero warnings/errors,
-compiled not launched. Actual interaction, corpus and release gates remain open.
-Next: shared cancellable PNG preparation and alpha analysis for model textures.
+**Current image-processing adoption:** Shared **df41387** owns ordinary first-frame
+decoding, cancellable PNG normalization and RGBA/root-frame alpha analysis. AWE
+**620cc1a** (runtime/tested **82fa52f**) adopts them through its existing source, preview, export and material
+adapters; DDS/OmCv interpretation remains local. Original PNG metadata/bytes,
+complete-animation normalization and source fingerprints retain focused evidence.
+Shared 23 PNG/alpha cases and AWE 170 selected cases pass; seven explicit corpus
+cases were excluded. Portable Release passes with 37 existing warnings and no
+changed-file diagnostic; Windows GUI Release passes with zero warnings/errors,
+compiled not launched. Full consumer migration and release gates
+remain open; see [current work](../WORKING-STATE.md).
 
 The [active-work record](../WORKING-STATE.md) identifies current Git commits,
 checkouts and changed files. The [video archive continuation](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement)

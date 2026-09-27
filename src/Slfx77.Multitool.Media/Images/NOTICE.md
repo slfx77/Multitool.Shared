@@ -57,9 +57,11 @@ Source canvas depth, file formats and cache identity remain application adapters
 
 ## Thumbnail first-frame decoding
 
-`ImageThumbnailDecoder.cs` centralizes the owned first-frame admission and
+`ImageFrameDecoder.cs` centralizes the owned first-frame admission and
 decoder configuration previously maintained by AWE's
-`Core/Browsing/ArchiveImageThumbnailProducer.cs` (AWE `10d531b`). The shared
-wrapper is under the root 0BSD license. It calls the existing pinned ImageSharp
+`Core/Browsing/ArchiveImageThumbnailProducer.cs` (AWE `10d531b`).
+`ImageThumbnailDecoder.cs` retains its public thumbnail API as delegates to that
+single implementation. Both wrappers and the newly authored frame-size allocation
+policy are under the root 0BSD license. They call the existing pinned ImageSharp
 dependency; ImageSharp retains its own license and distribution notice in
 [Png/NOTICE.md](Png/NOTICE.md). No ImageSharp decoder source is copied or relicensed.

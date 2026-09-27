@@ -956,3 +956,41 @@ bound remains conditional on source/platform evidence. Those numerical emulation
 are historical evidence, not rendered acceptance. No unverified tight edge bound is
 assigned by the generic contract. The actual Blender reflection-culling probe and
 typed coverage of unconverted drawables remain outstanding.
+
+
+## Facing foundation and clock continuation checks — September 27, 2026
+
+Runtime **1ce2229** includes the extended billboard foundation (**5ff50b5**),
+route-dependent PREMUL (**314f125**) and clock Part B (**07d3622**). Initial Blender
+checks found a real failure: the phase-0.1 continuous ramp retained four tiny key
+intervals around its authored corners plus the genuine Loop wrap. Diagnostic
+**36cd1ef** preserved the assertion and recorded times/values. **7cb72eb** coalesces
+only exactly matching certified affine continuations before emission, in linear time
+and constant auxiliary storage, preserving source knots, held steps, jumps and all
+original error certificates. This repairs the failure without relaxing the tier or
+key-search requirement. Core adds four end-to-end linear/cubic regression cases.
+
+Focused receipts under `TestOutput/archive-waveform-20260914/`:
+
+- `FacingFoundationCoreBuild02/Tests02`, **7cb72eb**: Release; **140/140** cases.
+- `FacingFoundationMediaBuild02/Tests03`, **1ce2229**: Release; **301/301** cases.
+- `FacingFoundationBlenderBuild03/Tests02`, **7cb72eb**: Release; **194/194** cases.
+  `Build04/Tests03`, **1ce2229**, rechecks the final concrete-collection cleanup:
+  Release with two existing warnings and **28/28** affected PREMUL cases.
+- `FacingFoundationPythonTests01`, **5ff50b5** importer unchanged through **1ce2229**:
+  **90/90** Python methods. These execute real importer functions with mocked
+  Blender surfaces, including image ownership and version-5 admission; no actual
+  rendered or save/reopen acceptance is inferred.
+
+Initial failed receipts remain: Media Tests01 rejected a middle-wildcard filter
+before executing any test; Blender Tests01 and ClockDiagnostic01 record the real
+narrow-interval regression. Builds use existing restore assets, default 4 GiB
+admission, isolated compilation and one node. Changed-file compiler diagnostics
+were repaired. The billboard backend gaps described above remain outstanding.
+
+AWE tested adoption **257bd4b**, main **74f00b7**, pins exact Shared **1ce2229**.
+`FacingFoundationAweBuild01/Tests01/Gui01` pass portable Release (37 existing
+warnings), **227/227** selected model/CLI/Granny cases, and Windows GUI Release
+(zero warnings/errors). The GUI was compiled, not launched. No application-side
+package-version assumption needed repair. All handles are terminal. Native renderer,
+Blender rendered, clean-publish and platform acceptance remain separate.

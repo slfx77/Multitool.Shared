@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Signed-lane verified **e50a1d9** (104 cases), AWE **487acf7 / e50a1d9**, portable Release passes; model tests/GUI pending. Clock **07d3622** and PREMUL **314f125** implemented; compilation/runtime checks await 4 GiB admission. All handles terminal, code frozen. BMT pins/paused worktrees preserved; billboards phase 2 outstanding. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime **1ce2229**: clock/PREMUL and billboard contracts/evaluator verified; full billboard backend remains open. AWE **74f00b7**, tested **257bd4b**, pin **1ce2229** passes portable/GUI Release and 227 model cases. All handles terminal, source released; BMT checkout/pins and paused worktrees preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,32 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Shared takeover checkpoint verified — runtime 1ce2229:** extended billboard
+  contracts/ideal Core evaluator and reflected-face declarations are in **5ff50b5**.
+  Dumps, composition and export carriers retain explicit evidence. Extended Blender
+  packages use schema 5 with evaluationVersion 2/3/4. Native scheduling/rendering,
+  actual Blender constraints/culling and reader/fixture parity remain outstanding;
+  these unsupported routes retain explicit loss reports. BMT source/pins are untouched.
+- **Clock/PREMUL checks complete for this component:** **7cb72eb** fixes redundant
+  certified affine boundaries that created four unwanted tiny ramp intervals. It
+  merges only exact continuations and keeps authored knots, loop jumps, perceptible
+  holds and existing error certificates. The failed assertion was not loosened.
+  PREMUL remains per-use with separate cached image ownership and unchanged blend
+  equations; rendered texel/filtering parity remains unverified.
+- **Executed checks and consumer adoption:** Core **140**, GLB **301**, Blender
+  **194** and importer Python **90** selected cases pass, no skips. Final private
+  packing cleanup at **1ce2229** also passes its **28** PREMUL cases (a subset of
+  the 194). Source-scoped receipts and initial failures are in WORKING-STATE and
+  `docs/blender-native-animation.md`. AWE tested **257bd4b**, main **74f00b7**,
+  exact Shared **1ce2229**, passes portable Release, **227** model/CLI/Granny cases,
+  and Windows GUI Release with zero warnings/errors; compiled, not launched.
+- **Released / next:** all handles terminal, AWE clean, default 4 GiB admission
+  unchanged. Preserve paused Bethesda worktrees and peer dirty files. Continue the
+  remaining billboard backends and AWE native/workflow gates; no full migration,
+  rendered parity, clean publish or platform completion is claimed. All original
+  milestones/TB1–TB6 remain active. No backups, payload copies, new worktrees or pushes.
+
 
 - **PREMUL implementation checkpoint — 314f125:** canonical Shared now selects
   image alpha interpretation per material use. Eligible ordinary portable base

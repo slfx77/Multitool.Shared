@@ -123,6 +123,11 @@ internal static class BlendAnimationMetadata
                 Vector(writer, "endIncoming", ends.EndIncoming, token);
                 writer.WriteEndObject();
             }
+            if (curve.TransformTrack is { GamebryoSquadPolicy: { } squadPolicy } squad)
+            {
+                Text(writer, "gamebryoSquadPolicy", squadPolicy.ToString());
+                SquadInnerPoints(writer, squad.Values, token);
+            }
             if (curve.SourcePolicy is { } source)
             {
                 writer.WriteStartObject("sourcePolicy");
@@ -179,6 +184,25 @@ internal static class BlendAnimationMetadata
         {
             token.ThrowIfCancellationRequested();
             writer.WriteNumberValue(value);
+            RequireBudget(writer);
+        }
+        writer.WriteEndArray();
+    }
+
+    /// <summary>Retains a Squad track's original inner points, which the native keys replace, as incoming then outgoing XYZW per key.</summary>
+    /// <param name="writer">The metadata writer.</param>
+    /// <param name="values">The original incoming/key/outgoing quaternion triples, twelve components per key.</param>
+    /// <param name="token">Cancels the key traversal.</param>
+    /// <remarks>The keys themselves are not repeated: the native curve carries the certificate's keys, and the source document
+    /// and exact dump retain the authored ones. The inner points and the policy are what the native curve cannot show.</remarks>
+    private static void SquadInnerPoints(Utf8JsonWriter writer, IReadOnlyList<float> values, CancellationToken token)
+    {
+        writer.WriteStartArray("gamebryoSquadInnerPoints");
+        for (var offset = 0; offset + 12 <= values.Count; offset += 12)
+        {
+            token.ThrowIfCancellationRequested();
+            for (var component = 0; component < 4; component++) writer.WriteNumberValue(values[offset + component]);
+            for (var component = 8; component < 12; component++) writer.WriteNumberValue(values[offset + component]);
             RequireBudget(writer);
         }
         writer.WriteEndArray();

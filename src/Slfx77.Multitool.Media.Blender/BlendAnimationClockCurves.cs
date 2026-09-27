@@ -20,13 +20,18 @@ internal static class BlendAnimationClockCurves
     internal static bool HasClock(BlendAnimationCurve curve) => curve.ClipClock is not null || curve.TrackClock is not null;
 
     /// <summary>Converts the original independent source channel before applying its composed clocks.</summary>
+    /// <remarks>A Gamebryo Squad channel's Blender playback premises are checked on its source-time keys during source
+    /// lowering and again here on the retimed keys, whose intervals and inserted values the clocks can change.</remarks>
     internal static (float[] Times, float[] Values, SceneInterpolation Interpolation, double KeyErrorUlp,
         double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations)
         Lower(BlendAnimationCurve curve, CancellationToken token)
     {
         if (curve.MatrixTrack is not null) return BlendAnimationMatrixClockCurves.Lower(curve, token);
         var source = BlendAnimationCurves.LowerSource(curve, token);
-        return Lower(curve, source.Times, source.Values, source.Interpolation, token);
+        var retimed = Lower(curve, source.Times, source.Values, source.Interpolation, token);
+        if (BlendAnimationGamebryoSquadCurves.IsSquad(curve))
+            BlendAnimationGamebryoSquadCurves.RequireNative(retimed.Times, retimed.Values, retimed.Interpolation, token);
+        return retimed;
     }
 
     /// <summary>Retimes converted source components, retaining raw quaternion amplitudes and complete source metadata.</summary>

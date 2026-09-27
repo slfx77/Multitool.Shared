@@ -50,15 +50,14 @@ It does not complete SA3–SA5 or native animation adoption.
   bounded packing and remaining refusals. Admitted source-projected color/alpha,
   emission, specular and source-layer UV transforms now use required GLB pointers; see [material export](scene-material-property-export.md).
   [Euler XYZ export](scene-euler-export.md) now preserves independently keyed axes and
-  windings through bounded quaternion channels. Blender lowers material factors, source-layer UV transforms and inherited node visibility as native node-tree and object actions, checked in headless Blender 5.1 against `ScenePoseEvaluator` (`BlendPropertyAnimationIntegrationTests`); Blender Squad lowering remains unfinished. [Native property rendering](native-animated-properties.md) now
+  windings through bounded quaternion channels. Blender lowers material factors, source-layer UV transforms and inherited node visibility as native node-tree and object actions, checked in headless Blender 5.1 against `ScenePoseEvaluator` (`BlendPropertyAnimationIntegrationTests`); Blender converts PC Float32 Gamebryo Squad rotations to certified LINEAR quaternion keys under the Core Squad certificate and refuses the Xbox 360 estimate policy ([Gamebryo Squad](scene-gamebryo-squad.md#blender-lowering)). [Native property rendering](native-animated-properties.md) now
   consumes admitted color, alpha, emission, specular, layer UV and visibility poses.
   Ambient, unsupported lighting profiles and unresolved source programs still refuse;
   numeric pose support does not establish complete material or game fidelity.
 
 ## Next implementation
 
-Complete Blender Squad lowering, then
-finish remaining native source-material behavior and visual fidelity. Preserve unknown
+Finish remaining native source-material behavior and visual fidelity. Preserve unknown
 ambient values, independent axis/target keys, source clocks and controller declarations. Euler XYZ means positive-radian rotations
 composed as `qZ * qY * qX`.
 
@@ -66,8 +65,9 @@ Writers need explicit lowering and fidelity evidence, including the maintained
 SharpGLTF cubic animation-pointer path for representable property curves.
 [Gamebryo Squad](scene-gamebryo-squad.md) has PC Float32 source sampling and, since
 Bethesda's SA6 change of 2026-09-26 on `bethesda/gamebryo-squad-certificate-v1`, a
-GLB certificate for that policy; its Xbox 360 sampler and Blender lowering remain
-outstanding. No application pin advanced during the initial contract/runtime checks. AWE now adopts `52aa148`
+GLB certificate for that policy, which moved to Core with the Blender Squad slice
+(`bethesda/blender-gamebryo-squad-v1`) so Blender lowers PC Float32 Squad under the
+same certificate; its Xbox 360 sampler remains outstanding. No application pin advanced during the initial contract/runtime checks. AWE now adopts `52aa148`
 at **0dec9df**, including Euler, projected material/UV pointer and scalar export
 and the admitted [native property subset](native-animated-properties.md). Bethesda is unchanged.
 

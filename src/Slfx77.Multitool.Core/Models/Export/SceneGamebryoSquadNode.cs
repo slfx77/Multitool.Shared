@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
-using Bound = Slfx77.Multitool.Media.Models.ModelGltfQuaternionInterval;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
-namespace Slfx77.Multitool.Media.Models;
+namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>One intermediate scalar of the Gamebryo Squad sampler over a parameter interval, as interval Taylor data with a rounding bound.</summary>
 /// <remarks>The value, first and second parameter derivatives are outward enclosures of the exact-real quantity for every
@@ -10,7 +10,7 @@ namespace Slfx77.Multitool.Media.Models;
 /// <c>eta = 2^-149</c>, because .NET does not contract the sampler's operations into fused multiply-adds. The rounding unit
 /// is a parameter so a test control can prove the bound fails under a weaker unit; production always passes
 /// <see cref="Float32RoundingUnit"/>.</remarks>
-internal readonly struct ModelGltfGamebryoSquadNode
+internal readonly struct SceneGamebryoSquadNode
 {
     /// <summary>The Float32 round-to-nearest unit roundoff, 2^-24.</summary>
     internal const double Float32RoundingUnit = 1d / 16777216;
@@ -24,7 +24,7 @@ internal readonly struct ModelGltfGamebryoSquadNode
     /// <param name="second">The outward second-derivative enclosure with respect to the parameter.</param>
     /// <param name="error">The Float32-versus-exact bound; nonfinite or negative bounds are refused.</param>
     /// <exception cref="NotSupportedException">The rounding bound is not a finite nonnegative number.</exception>
-    internal ModelGltfGamebryoSquadNode(Bound value, Bound first, Bound second, double error)
+    internal SceneGamebryoSquadNode(Bound value, Bound first, Bound second, double error)
     {
         if (error < 0)
             throw new NotSupportedException("A Gamebryo Squad rounding bound is negative.");
@@ -53,21 +53,21 @@ internal readonly struct ModelGltfGamebryoSquadNode
     /// <summary>Represents an exact Float32 constant, including the sampler's literals cast to their exact double value.</summary>
     /// <param name="value">The exact constant.</param>
     /// <returns>A node with zero derivatives and zero error.</returns>
-    internal static ModelGltfGamebryoSquadNode Constant(double value) =>
+    internal static SceneGamebryoSquadNode Constant(double value) =>
         new(Bound.Exact(value), Bound.Exact(0), Bound.Exact(0), 0);
 
     /// <summary>Represents the segment parameter itself over its interval.</summary>
     /// <param name="domain">The parameter interval.</param>
     /// <param name="error">The bound on the sampler's Float32 parameter against the exact parameter.</param>
     /// <returns>A node with unit first derivative and zero second derivative.</returns>
-    internal static ModelGltfGamebryoSquadNode Parameter(Bound domain, double error) =>
+    internal static SceneGamebryoSquadNode Parameter(Bound domain, double error) =>
         new(domain, Bound.Exact(1), Bound.Exact(0), error);
 
     /// <summary>Encloses one Float32 addition of two nodes.</summary>
     /// <param name="other">The right operand.</param>
     /// <param name="roundingUnit">The unit roundoff charged for the operation.</param>
     /// <returns>The sum node.</returns>
-    internal ModelGltfGamebryoSquadNode Add(ModelGltfGamebryoSquadNode other, double roundingUnit)
+    internal SceneGamebryoSquadNode Add(SceneGamebryoSquadNode other, double roundingUnit)
     {
         var value = Value + other.Value;
         var carried = Sum(Error, other.Error);
@@ -78,7 +78,7 @@ internal readonly struct ModelGltfGamebryoSquadNode
     /// <param name="other">The subtrahend.</param>
     /// <param name="roundingUnit">The unit roundoff charged for the operation.</param>
     /// <returns>The difference node.</returns>
-    internal ModelGltfGamebryoSquadNode Subtract(ModelGltfGamebryoSquadNode other, double roundingUnit)
+    internal SceneGamebryoSquadNode Subtract(SceneGamebryoSquadNode other, double roundingUnit)
     {
         var value = Value - other.Value;
         var carried = Sum(Error, other.Error);
@@ -89,7 +89,7 @@ internal readonly struct ModelGltfGamebryoSquadNode
     /// <param name="other">The right operand; a square of one node passes the node itself and only loosens the enclosure.</param>
     /// <param name="roundingUnit">The unit roundoff charged for the operation.</param>
     /// <returns>The product node.</returns>
-    internal ModelGltfGamebryoSquadNode Multiply(ModelGltfGamebryoSquadNode other, double roundingUnit)
+    internal SceneGamebryoSquadNode Multiply(SceneGamebryoSquadNode other, double roundingUnit)
     {
         var value = Value * other.Value;
         var first = First * other.Value + Value * other.First;
@@ -103,7 +103,7 @@ internal readonly struct ModelGltfGamebryoSquadNode
     /// <param name="a">One branch's result.</param>
     /// <param name="b">The other branch's result.</param>
     /// <returns>The hull of both values and derivatives with the larger rounding bound; the caller records the discontinuity.</returns>
-    internal static ModelGltfGamebryoSquadNode Hull(ModelGltfGamebryoSquadNode a, ModelGltfGamebryoSquadNode b) => new(
+    internal static SceneGamebryoSquadNode Hull(SceneGamebryoSquadNode a, SceneGamebryoSquadNode b) => new(
         Enclose(Math.Min(a.Value.Low, b.Value.Low), Math.Max(a.Value.High, b.Value.High)),
         Enclose(Math.Min(a.First.Low, b.First.Low), Math.Max(a.First.High, b.First.High)),
         Enclose(Math.Min(a.Second.Low, b.Second.Low), Math.Max(a.Second.High, b.Second.High)),
@@ -139,8 +139,14 @@ internal readonly struct ModelGltfGamebryoSquadNode
     }
 
     /// <summary>Adds two nonnegative bounds, rounding upward.</summary>
+    /// <param name="a">The first bound.</param>
+    /// <param name="b">The second bound.</param>
+    /// <returns>The outward upper bound of the sum.</returns>
     private static double Sum(double a, double b) => (Bound.Exact(a) + Bound.Exact(b)).High;
 
     /// <summary>Multiplies two nonnegative bounds, rounding upward.</summary>
+    /// <param name="a">The first bound.</param>
+    /// <param name="b">The second bound.</param>
+    /// <returns>The outward upper bound of the product.</returns>
     private static double Product(double a, double b) => (Bound.Exact(a) * Bound.Exact(b)).High;
 }

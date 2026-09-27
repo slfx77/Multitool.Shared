@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: 0BSD
 using System.Numerics;
-using Slfx77.Multitool.Core.Models;
-using Bound = Slfx77.Multitool.Media.Models.ModelGltfQuaternionInterval;
-using Node = Slfx77.Multitool.Media.Models.ModelGltfGamebryoSquadNode;
-using static Slfx77.Multitool.Media.Models.ModelGltfQuaternionGeometry;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using Node = Slfx77.Multitool.Core.Models.Export.SceneGamebryoSquadNode;
+using static Slfx77.Multitool.Core.Models.Export.SceneQuaternionGeometry;
 
-namespace Slfx77.Multitool.Media.Models;
+namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Certifies LINEAR quaternion keys against the PC Float32 Gamebryo Squad sampler itself, including its nested FastNormalize rounding.</summary>
 /// <remarks>Every emitted key is the normalized sampler output at an exact Float32 time, so the player's parameter equals the
@@ -36,20 +35,46 @@ namespace Slfx77.Multitool.Media.Models;
 /// Newton-like FastNormalize refinements and the bound exceeds the budget by orders of magnitude, while on a narrow leaf it
 /// is small. The player's own slerp arithmetic is taken as exact-real, as the cubic certificate does. Inconclusive leaves
 /// split at the Float32 midpoint and refuse at the Float32 resolution, depth and work limits; nothing is sampled
-/// optimistically.</remarks>
-internal static class ModelGltfGamebryoSquadCertificate
+/// optimistically.
+/// <para>Blender plays a quaternion as four component F-curves (LINEAR between these keys) and normalizes when it builds
+/// the matrix: that is normalized linear interpolation (nlerp) between the same two keys at the same parameter. Terms (1)
+/// to (4) bound exactly that nlerp against the sampler (curve to chord, then projection); term (5) only converts nlerp to
+/// the glTF player's slerp. The total, which includes term (5), is therefore also a valid, conservative bound for Blender
+/// playback, and term (5) is kept so one certificate serves both destinations. Blender additionally requires positive dot
+/// products between consecutive keys (component interpolation would take the long way across a sign flip) and key spacing
+/// its F-curve search can resolve; those are destination checks made by the Blender writer, not certificate terms.</para>
+/// <para>The budgets (<see cref="AllowedRadians"/>, <see cref="MaximumDepth"/>, <see cref="MaximumCertificateNodes"/> and
+/// <see cref="MaximumKeys"/>) are the ones the GLB cubic quaternion certificate uses; that certificate reads these
+/// constants, so both refuse at the same limits. The certificate moved from Media to Core with the Blender Squad slice
+/// (2026-09-26) with the same math and traversal, so GLB admission and emitted keys are unchanged.</para></remarks>
+public static class SceneGamebryoSquadCertificate
 {
+    /// <summary>The largest number of emitted keys, shared with the GLB cubic quaternion certificate.</summary>
+    public const int MaximumKeys = 1_048_576;
+
+    /// <summary>The subdivision depth beyond which every quaternion certificate refuses rather than samples.</summary>
+    public const int MaximumDepth = 32;
+
+    /// <summary>The total proof-node budget shared by admission and emission of one curve.</summary>
+    public const int MaximumCertificateNodes = 4_194_304;
+
+    /// <summary>One tenth of a degree in radians, rounded downward so a certified sum never exceeds the stated limit.</summary>
+    public static readonly double AllowedRadians = Math.BitDecrement(
+        Math.BitDecrement(Math.BitDecrement(Math.PI) / 180) * Math.BitDecrement(0.1));
+
     private const double RelativeNormFloor = 1e-12;
 
     /// <summary>Proves conversion admission and counts keys without allocating output-sized buffers.</summary>
     /// <param name="track">The clock-free PC Float32 Squad track.</param>
-    /// <param name="token">Cancels the pre-pass, subdivision and key counting; cancellation is never reported as a refusal.</param>
+    /// <param name="cancellationToken">Cancels the pre-pass, subdivision and key counting; cancellation is never reported as a refusal.</param>
     /// <returns>A conservative continuous angular bound with the key count, or an explicit refusal.</returns>
-    internal static ModelGltfQuaternionSplineAnalysis Analyze(SceneTransformTrack track, CancellationToken token)
+    /// <exception cref="ArgumentNullException">The track is null.</exception>
+    /// <exception cref="OperationCanceledException">Analysis was canceled.</exception>
+    public static SceneGamebryoSquadAnalysis Analyze(SceneTransformTrack track, CancellationToken cancellationToken = default)
     {
         try
         {
-            var output = Traverse(track, null, null, null, token);
+            var output = Traverse(track, null, null, null, cancellationToken);
             return new(true, output.Count, output.MaximumErrorRadians, null);
         }
         catch (NotSupportedException exception) { return new(false, 0, 0, exception.Message); }
@@ -58,31 +83,40 @@ internal static class ModelGltfGamebryoSquadCertificate
 
     /// <summary>Allocates exactly the admitted keys and repeats the identical deterministic traversal.</summary>
     /// <param name="track">The unchanged source track.</param>
-    /// <param name="token">Cancels before or during publication; incomplete arrays never escape.</param>
-    /// <returns>A single STEP hold for one key, otherwise LINEAR quaternion keys interpreted using glTF slerp.</returns>
+    /// <param name="cancellationToken">Cancels before or during publication; incomplete arrays never escape.</param>
+    /// <returns>A single STEP hold for one key, otherwise LINEAR quaternion keys, each the normalized sampler output at an
+    /// exact Float32 source time; interpreted by glTF slerp or Blender's normalized component interpolation.</returns>
+    /// <exception cref="ArgumentNullException">The track is null.</exception>
     /// <exception cref="NotSupportedException">The source cannot meet the angular, timeline or key-count bound.</exception>
-    internal static (SceneInterpolation Interpolation, float[] Times, float[] Values) Emit(SceneTransformTrack track, CancellationToken token)
+    /// <exception cref="InvalidDataException">Admission and emission disagree on the key count.</exception>
+    /// <exception cref="OperationCanceledException">Emission was canceled.</exception>
+    public static (SceneInterpolation Interpolation, float[] Times, float[] Values) Emit(SceneTransformTrack track,
+        CancellationToken cancellationToken = default)
     {
-        var analysis = Analyze(track, token);
+        var analysis = Analyze(track, cancellationToken);
         if (!analysis.IsSupported) throw new NotSupportedException(analysis.Reason);
-        token.ThrowIfCancellationRequested();
+        cancellationToken.ThrowIfCancellationRequested();
         var times = new float[analysis.KeyCount];
         var values = new float[checked(analysis.KeyCount * 4)];
-        var output = Traverse(track, times, values, null, token);
+        var output = Traverse(track, times, values, null, cancellationToken);
         if (output.Count != analysis.KeyCount)
             throw new InvalidDataException("Gamebryo Squad admission and emission produced different key counts.");
         return (track.Times.Count == 1 ? SceneInterpolation.Step : SceneInterpolation.Linear, times, values);
     }
 
-    /// <summary>Repeats the deterministic traversal and returns every accepted leaf with its certified bound, for tests.</summary>
+    /// <summary>Repeats the deterministic traversal and returns every accepted leaf with its certified bound, the per-leaf
+    /// evidence a playback check compares against.</summary>
     /// <param name="track">The clock-free PC Float32 Squad track.</param>
-    /// <param name="token">Cancels the traversal.</param>
+    /// <param name="cancellationToken">Cancels the traversal.</param>
     /// <returns>The accepted leaves in emission order, each spanning two consecutive emitted keys; empty for a single key.</returns>
+    /// <exception cref="ArgumentNullException">The track is null.</exception>
     /// <exception cref="NotSupportedException">The track is refused, with the same reason <see cref="Analyze"/> reports.</exception>
-    internal static IReadOnlyList<(float Start, float Stop, double ErrorRadians)> Leaves(SceneTransformTrack track, CancellationToken token)
+    /// <exception cref="OperationCanceledException">The traversal was canceled.</exception>
+    public static IReadOnlyList<(float Start, float Stop, double ErrorRadians)> Leaves(SceneTransformTrack track,
+        CancellationToken cancellationToken = default)
     {
         var leaves = new List<(float Start, float Stop, double ErrorRadians)>();
-        _ = Traverse(track, null, null, leaves, token);
+        _ = Traverse(track, null, null, leaves, cancellationToken);
         return leaves;
     }
 
@@ -91,7 +125,7 @@ internal static class ModelGltfGamebryoSquadCertificate
     /// <param name="segment">The zero-based segment.</param>
     /// <param name="parameterLow">The lower end of the parameter interval, at least zero.</param>
     /// <param name="parameterHigh">The upper end of the parameter interval, at most one; equal ends form the point evaluation.</param>
-    /// <param name="roundingUnit">The unit roundoff to charge; production certificates use <see cref="ModelGltfGamebryoSquadNode.Float32RoundingUnit"/>.</param>
+    /// <param name="roundingUnit">The unit roundoff to charge; production certificates use <see cref="SceneGamebryoSquadNode.Float32RoundingUnit"/>.</param>
     /// <param name="token">Cancels evaluation.</param>
     /// <returns>The outward Euclidean norm of the four component rounding bounds over the interval.</returns>
     internal static double SegmentRoundingBound(SceneTransformTrack track, int segment, double parameterLow, double parameterHigh,
@@ -102,7 +136,7 @@ internal static class ModelGltfGamebryoSquadCertificate
         if (!(parameterLow >= 0) || !(parameterHigh <= 1) || !(parameterLow <= parameterHigh))
             throw new ArgumentOutOfRangeException(nameof(parameterLow));
         Span<Node> nodes = stackalloc Node[4];
-        ModelGltfGamebryoSquadCurve.Evaluate(track, segment, Node.Enclose(parameterLow, parameterHigh), roundingUnit, nodes, token);
+        SceneGamebryoSquadCurve.Evaluate(track, segment, Node.Enclose(parameterLow, parameterHigh), roundingUnit, nodes, token);
         return EuclideanError(nodes);
     }
 
@@ -113,31 +147,31 @@ internal static class ModelGltfGamebryoSquadCertificate
     /// <param name="leaves">Optional sink receiving every accepted leaf in order.</param>
     /// <param name="token">Cancels every proof node and output step.</param>
     /// <returns>The counted or emitted keys and their maximum outward angular certificate.</returns>
-    private static ModelGltfQuaternionSplineOutput Traverse(SceneTransformTrack track, float[]? times, float[]? values,
+    private static SceneGamebryoSquadOutput Traverse(SceneTransformTrack track, float[]? times, float[]? values,
         List<(float Start, float Stop, double ErrorRadians)>? leaves, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         Require(track);
-        var output = new ModelGltfQuaternionSplineOutput(times, values);
+        var output = new SceneGamebryoSquadOutput(times, values);
         var count = track.Times.Count;
         if (count == 1)
         {
-            var (raw, key) = ModelGltfGamebryoSquadCurve.Key(track, track.Times[0], token);
+            var (raw, key) = SceneGamebryoSquadCurve.Key(track, track.Times[0], token);
             output.MaximumErrorRadians = SingleKeyError(raw, key);
             output.Add(track.Times[0], key);
             return output;
         }
-        if (count - 1 >= ModelGltfQuaternionSpline.MaximumKeys)
+        if (count - 1 >= MaximumKeys)
             throw new NotSupportedException("Gamebryo Squad segments exceed the supported key-count domain.");
         // Pre-pass: every segment's duration and source scale, so a refusal precedes any counted key.
         for (var segment = 0; segment < count - 1; segment++)
         {
             token.ThrowIfCancellationRequested();
-            _ = ModelGltfGamebryoSquadCurve.RequireDuration(track, segment, Node.Float32RoundingUnit);
+            _ = SceneGamebryoSquadCurve.RequireDuration(track, segment, Node.Float32RoundingUnit);
             _ = NormFloor(track, segment);
         }
         var certificateNodes = 0;
-        var first = ModelGltfGamebryoSquadCurve.Key(track, track.Times[0], token);
+        var first = SceneGamebryoSquadCurve.Key(track, track.Times[0], token);
         var previous = (first.Raw, first.Key, Deviation: 0d);
         output.Add(track.Times[0], first.Key);
         for (var segment = 0; segment < count - 1; segment++)
@@ -169,24 +203,24 @@ internal static class ModelGltfGamebryoSquadCertificate
     /// <returns>The raw sampler output and emitted key at the stop time with deviation zero, because the next leaf of this
     /// segment starts on the same Float32 path at a parameter inside its own interval.</returns>
     private static (Quaternion Raw, Quaternion Key, double Deviation) Certify(SceneTransformTrack track, int segment, float start, float stop,
-        (Quaternion Raw, Quaternion Key, double Deviation) startKey, double floor, int depth, ModelGltfQuaternionSplineOutput output,
+        (Quaternion Raw, Quaternion Key, double Deviation) startKey, double floor, int depth, SceneGamebryoSquadOutput output,
         List<(float Start, float Stop, double ErrorRadians)>? leaves, ref int certificateNodes, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         AdmitNode(ref certificateNodes);
-        var (stopRaw, stopKey) = ModelGltfGamebryoSquadCurve.Key(track, stop, token);
+        var (stopRaw, stopKey) = SceneGamebryoSquadCurve.Key(track, stop, token);
         var origin = Bound.Exact(track.Times[segment]);
         var duration = Bound.Exact(track.Times[segment + 1]) - origin;
         var lower = (Bound.Exact(start) - origin) / duration;
         var upper = (Bound.Exact(stop) - origin) / duration;
         var domain = Node.Enclose(Math.Min(lower.Low, upper.Low), Math.Max(lower.High, upper.High));
         Span<Node> nodes = stackalloc Node[4];
-        var discontinuous = ModelGltfGamebryoSquadCurve.Evaluate(track, segment, domain, Node.Float32RoundingUnit, nodes, token);
+        var discontinuous = SceneGamebryoSquadCurve.Evaluate(track, segment, domain, Node.Float32RoundingUnit, nodes, token);
         var rounding = EuclideanError(nodes);
         var box = discontinuous ? BoxDiameter(nodes) : 0d;
         var total = Error(nodes, discontinuous, domain, (startKey.Raw, startKey.Key), (stopRaw, stopKey),
             startKey.Deviation, rounding, box, floor, out var conditioned);
-        if (double.IsFinite(total) && total <= ModelGltfQuaternionSpline.AllowedRadians)
+        if (double.IsFinite(total) && total <= AllowedRadians)
         {
             output.MaximumErrorRadians = Math.Max(output.MaximumErrorRadians, total);
             output.Add(stop, stopKey);
@@ -197,7 +231,7 @@ internal static class ModelGltfGamebryoSquadCertificate
         if (!(middle > start) || !(middle < stop))
             throw new NotSupportedException("Gamebryo Squad conversion cannot prove the 0.1-degree bound within Float32 time resolution." +
                 (conditioned ? "" : " On the last sub-interval its normalization was not provably nonzero."));
-        if (depth >= ModelGltfQuaternionSpline.MaximumDepth)
+        if (depth >= MaximumDepth)
             throw new NotSupportedException("Gamebryo Squad conversion cannot prove the 0.1-degree bound within 32 subdivisions.");
         var middleKey = Certify(track, segment, start, middle, startKey, floor, depth + 1, output, leaves, ref certificateNodes, token);
         return Certify(track, segment, middle, stop, middleKey, floor, depth + 1, output, leaves, ref certificateNodes, token);
@@ -281,7 +315,7 @@ internal static class ModelGltfGamebryoSquadCertificate
         if (!(unitMinimum > 0)) return double.PositiveInfinity;
         var keyRounding = two * Bound.Exact(directionError) / Bound.Exact(unitMinimum);
 
-        // 5. Normalized lerp against slerp between the emitted keys.
+        // 5. Normalized lerp against slerp between the emitted keys (the glTF player's slerp; Blender plays the nlerp itself).
         var t = Bound.Exact(tangent);
         var nlerpToSlerp = two * t * t * t;
         return (curveToChord + samplerRounding + chordWeight + keyRounding + nlerpToSlerp).High;
@@ -308,12 +342,16 @@ internal static class ModelGltfGamebryoSquadCertificate
         var minimum = Math.Min(ProjectionMinimum(unit, reference), ProjectionMinimum(rounded, reference));
         if (!(minimum > 0)) throw new NotSupportedException("Gamebryo Squad normalization is not provably nonzero.");
         var error = (Bound.Exact(2) * DifferenceNorm(unit, rounded) / Bound.Exact(minimum)).High;
-        if (!double.IsFinite(error) || error > ModelGltfQuaternionSpline.AllowedRadians)
+        if (!double.IsFinite(error) || error > AllowedRadians)
             throw new NotSupportedException("Gamebryo Squad Float32 normalization exceeds the certified 0.1-degree bound.");
         return error;
     }
 
     /// <summary>Sets the scale-relative projection floor from the largest norm among the segment's six source quaternions.</summary>
+    /// <param name="track">The validated source track.</param>
+    /// <param name="segment">The segment whose two keys and four inner points are read.</param>
+    /// <returns>The outward floor, <c>10^-12</c> of the largest source norm.</returns>
+    /// <exception cref="NotSupportedException">The segment has no finite nonzero source scale.</exception>
     private static double NormFloor(SceneTransformTrack track, int segment)
     {
         Span<Bound> vector = stackalloc Bound[4];
@@ -329,6 +367,8 @@ internal static class ModelGltfGamebryoSquadCertificate
     }
 
     /// <summary>Takes the outward Euclidean norm of the four component rounding bounds.</summary>
+    /// <param name="nodes">The four result nodes.</param>
+    /// <returns>The outward norm of their rounding bounds.</returns>
     private static double EuclideanError(ReadOnlySpan<Node> nodes)
     {
         var sum = Bound.Exact(0);
@@ -337,6 +377,8 @@ internal static class ModelGltfGamebryoSquadCertificate
     }
 
     /// <summary>Takes the outward diameter of the value box widened by each component's rounding bound on both sides.</summary>
+    /// <param name="nodes">The four result nodes.</param>
+    /// <returns>The outward diameter of the widened box.</returns>
     /// <remarks>Every exact value of every straddled branch, the sampler's Float32 value and the chord between two points of the
     /// box lie in this box, so its diameter bounds their mutual distances regardless of a threshold jump inside the leaf.</remarks>
     private static double BoxDiameter(ReadOnlySpan<Node> nodes)
@@ -358,11 +400,15 @@ internal static class ModelGltfGamebryoSquadCertificate
     private static double InternalKeyDeviation(SceneTransformTrack track, int segment, CancellationToken token)
     {
         Span<Node> point = stackalloc Node[4];
-        _ = ModelGltfGamebryoSquadCurve.Evaluate(track, segment - 1, Node.Enclose(1, 1), Node.Float32RoundingUnit, point, token);
+        _ = SceneGamebryoSquadCurve.Evaluate(track, segment - 1, Node.Enclose(1, 1), Node.Float32RoundingUnit, point, token);
         return BoxDiameter(point);
     }
 
     /// <summary>Refuses everything the certificate does not cover before any proof work.</summary>
+    /// <param name="track">The source track.</param>
+    /// <exception cref="ArgumentNullException">The track is null.</exception>
+    /// <exception cref="NotSupportedException">The track is clocked, not a keyed Squad rotation with complete triples,
+    /// declares the Xbox 360 estimate policy, or has nonfinite or nonincreasing times.</exception>
     private static void Require(SceneTransformTrack track)
     {
         ArgumentNullException.ThrowIfNull(track);
@@ -380,13 +426,18 @@ internal static class ModelGltfGamebryoSquadCertificate
     }
 
     /// <summary>Bounds total proof work independently of recursive depth and the eventual emitted-key count.</summary>
+    /// <param name="count">The shared proof-node count, incremented once per node.</param>
+    /// <exception cref="NotSupportedException">The proof-node budget is exhausted.</exception>
     private static void AdmitNode(ref int count)
     {
-        if (++count > ModelGltfQuaternionSpline.MaximumCertificateNodes)
+        if (++count > MaximumCertificateNodes)
             throw new NotSupportedException("Gamebryo Squad certification exceeds 4,194,304 subdivision nodes.");
     }
 
     /// <summary>Reads one X, Y, Z or W component by ordinal.</summary>
+    /// <param name="quaternion">The quaternion.</param>
+    /// <param name="index">The component ordinal, 0 to 3.</param>
+    /// <returns>The component.</returns>
     private static float Component(Quaternion quaternion, int index) => index switch
     {
         0 => quaternion.X,

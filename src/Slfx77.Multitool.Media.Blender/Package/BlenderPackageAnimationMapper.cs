@@ -17,7 +17,7 @@ internal static class BlenderPackageAnimationMapper
         {
             token.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            if (BlendAnimationAdmission.Unsupported(document, clip, skins) is not null) continue;
+            if (BlendAnimationAdmission.Unsupported(document, clip, skins, token) is not null) continue;
             var channels = new List<BlenderPackageAnimationChannelManifest>();
             foreach (var curve in BlendAnimationCurves.Enumerate(clip))
             {

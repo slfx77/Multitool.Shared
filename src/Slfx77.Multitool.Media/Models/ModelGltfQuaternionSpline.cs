@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: 0BSD
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
-using Bound = Slfx77.Multitool.Media.Models.ModelGltfQuaternionInterval;
-using static Slfx77.Multitool.Media.Models.ModelGltfQuaternionGeometry;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using static Slfx77.Multitool.Core.Models.Export.SceneQuaternionGeometry;
 
 namespace Slfx77.Multitool.Media.Models;
 
@@ -15,15 +15,16 @@ namespace Slfx77.Multitool.Media.Models;
 /// optimistically. The maximum angular error is one tenth of a degree.</remarks>
 internal static class ModelGltfQuaternionSpline
 {
-    internal const int MaximumKeys = 1_048_576;
+    /// <summary>The largest number of emitted keys, the same budget the Core Gamebryo Squad certificate uses.</summary>
+    internal const int MaximumKeys = Slfx77.Multitool.Core.Models.Export.SceneGamebryoSquadCertificate.MaximumKeys;
     /// <summary>The subdivision depth beyond which every quaternion certificate refuses rather than samples.</summary>
-    internal const int MaximumDepth = 32;
+    internal const int MaximumDepth = Slfx77.Multitool.Core.Models.Export.SceneGamebryoSquadCertificate.MaximumDepth;
     /// <summary>The total proof-node budget shared by admission and emission of one curve.</summary>
-    internal const int MaximumCertificateNodes = 4_194_304;
+    internal const int MaximumCertificateNodes = Slfx77.Multitool.Core.Models.Export.SceneGamebryoSquadCertificate.MaximumCertificateNodes;
     private const double RelativeNormFloor = 1e-12;
-    /// <summary>One tenth of a degree in radians, rounded downward so a certified sum never exceeds the stated limit.</summary>
-    internal static readonly double AllowedRadians = Math.BitDecrement(
-        Math.BitDecrement(Math.BitDecrement(Math.PI) / 180) * Math.BitDecrement(0.1));
+    /// <summary>One tenth of a degree in radians, rounded downward so a certified sum never exceeds the stated limit; the
+    /// Core Gamebryo Squad certificate's value, so both certificates share one budget.</summary>
+    internal static readonly double AllowedRadians = Slfx77.Multitool.Core.Models.Export.SceneGamebryoSquadCertificate.AllowedRadians;
 
     /// <summary>Proves conversion admission and counts keys without allocating output-sized buffers.</summary>
     /// <param name="curve">The immutable four-component source spline.</param>
@@ -395,13 +396,8 @@ internal static class ModelGltfQuaternionSpline
     }
 
     /// <summary>Chooses normalized Float32 components; their entire rounding error is checked independently.</summary>
-    internal static Quaternion RoundQuaternion(ReadOnlySpan<Bound> source)
-    {
-        var x = source[0].Center(); var y = source[1].Center();
-        var z = source[2].Center(); var w = source[3].Center();
-        var length = Math.Sqrt(x * x + y * y + z * z + w * w);
-        if (!(length > 0) || !double.IsFinite(length))
-            throw new NotSupportedException("Quaternion spline endpoint normalization has no finite nonzero value.");
-        return new((float)(x / length), (float)(y / length), (float)(z / length), (float)(w / length));
-    }
+    /// <param name="source">Four component enclosures whose deterministic centers are normalized.</param>
+    /// <returns>The shared Core rounding, so the GLB and Squad certificates choose keys with one implementation.</returns>
+    internal static Quaternion RoundQuaternion(ReadOnlySpan<Bound> source) =>
+        Slfx77.Multitool.Core.Models.Export.SceneQuaternionGeometry.RoundQuaternion(source);
 }

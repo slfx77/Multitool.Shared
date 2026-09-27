@@ -52,6 +52,8 @@ internal static class BlendAnimationClockPrecision
             var analysis = SceneBSplineComponentConversion.Analyze(spline, token);
             return SceneQuaternionBSplineAdmission.Analyze(spline, analysis.Error, token).MaximumAngularErrorDegrees;
         }
+        if (BlendAnimationGamebryoSquadCurves.IsSquad(curve))
+            return BlendAnimationGamebryoSquadCurves.Analyze(curve, token).MaximumErrorDegrees;
         if (BlendAnimationGamebryoCurves.IsGamebryo(curve))
             return SceneGamebryoComponentConversion.Analyze(BlendAnimationGamebryoCurves.SourceTrack(curve), token).MaximumAngularErrorDegrees;
         if (BlendAnimationQuaternionCurves.IsPolynomial(curve))

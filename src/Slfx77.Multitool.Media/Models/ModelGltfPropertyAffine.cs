@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 using Slfx77.Multitool.Core.Models;
-using Interval = Slfx77.Multitool.Media.Models.ModelGltfQuaternionInterval;
+using Interval = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
 
 namespace Slfx77.Multitool.Media.Models;
 

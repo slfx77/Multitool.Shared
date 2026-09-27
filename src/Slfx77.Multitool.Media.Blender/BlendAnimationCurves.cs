@@ -38,6 +38,8 @@ internal static class BlendAnimationCurves
         }
         if (curve.Property == "Rotation")
         {
+            if (BlendAnimationGamebryoSquadCurves.IsSquad(curve))
+                return BlendAnimationGamebryoSquadCurves.Lower(curve, token);
             if (BlendAnimationGamebryoCurves.IsGamebryo(curve))
                 return BlendAnimationGamebryoCurves.Lower(curve, token);
             if (BlendAnimationQuaternionCurves.IsPolynomial(curve))

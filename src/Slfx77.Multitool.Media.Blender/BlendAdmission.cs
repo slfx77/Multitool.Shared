@@ -833,7 +833,7 @@ internal static class BlendAdmission
         {
             cancellationToken.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            var unsupported = BlendAnimationAdmission.Unsupported(document, clip, skins);
+            var unsupported = BlendAnimationAdmission.Unsupported(document, clip, skins, cancellationToken);
             var supported = unsupported is null;
             rows.Add(Row(new SceneElementRef(SceneElementKind.Animation, index), "clip",
                 supported ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Dropped,
@@ -917,6 +917,8 @@ internal static class BlendAdmission
                         rows.Add(QuaternionPolynomialRow(target, curve, cancellationToken));
                     else if (BlendAnimationGamebryoCurves.IsGamebryo(curve))
                         rows.Add(GamebryoRow(target, curve, cancellationToken));
+                    else if (BlendAnimationGamebryoSquadCurves.IsSquad(curve))
+                        rows.Add(GamebryoSquadRow(target, curve, cancellationToken));
                 }
         }
     }
@@ -949,6 +951,21 @@ internal static class BlendAdmission
             ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationGamebryoQuaternion,
             "Source-signed Gamebryo counter-warp becomes native raw component curves. The continuous angular bound includes the measured source Float32 sampler, final source normalization and stored derivative conversion. It excludes native Bezier handle/runtime arithmetic, playback quantization and world-space amplification. Original keys, signs and interpolation remain source data and metadata; this does not implement Squad or engine matrix-amplitude behavior.",
             new ModelFidelityBounds("normalized Gamebryo rotation", "degrees", .1, analysis.MaximumAngularErrorDegrees));
+    }
+
+    /// <summary>Reports the Core Squad certificate's observed bound for native normalized component interpolation.</summary>
+    /// <param name="target">The original animation identity.</param>
+    /// <param name="curve">The admitted PC Float32 Gamebryo Squad curve.</param>
+    /// <param name="token">Cancels the certificate traversal.</param>
+    /// <returns>An angular approximation row mirroring the GLB <c>animation.gamebryo-squad-converted</c> row.</returns>
+    /// <exception cref="NotSupportedException">The track is no longer admitted by the certificate.</exception>
+    private static ModelFidelityRow GamebryoSquadRow(SceneElementRef target, BlendAnimationCurve curve, CancellationToken token)
+    {
+        var analysis = BlendAnimationGamebryoSquadCurves.Analyze(curve, token);
+        return Row(target, F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/rotation"),
+            ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationGamebryoSquad,
+            "Gamebryo Squad rotation becomes adaptive component-LINEAR quaternion F-curves, or a single STEP hold, every key the normalized PC Float32 sampler output at an exact Float32 source time; Blender normalizes during evaluation. The continuous 0.1-degree bound covers the nested FastNormalize curve and its Float32 rounding through interval Taylor arithmetic, the preceding-segment internal key, unequal key magnitudes and output quaternion precision, and also charges the slerp term Blender's normalized component interpolation does not need, so it is conservative here. Consecutive keys have provably positive dot products and at least 2e-4 frame spacing at 32 FPS. It excludes native F-curve evaluation arithmetic, playback quantization and world-space amplification. Authored keys, inner points and signs remain source data; the original interpolation, normalization policy and inner points remain in action metadata.",
+            new ModelFidelityBounds("Gamebryo Squad rotation", "degrees", .1, analysis.MaximumErrorDegrees));
     }
 
     /// <summary>Separates raw quaternion coefficient conversion from native curve storage and evaluation arithmetic.</summary>

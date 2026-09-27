@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 using System.Numerics;
-using Slfx77.Multitool.Core.Models;
-using Bound = Slfx77.Multitool.Media.Models.ModelGltfQuaternionInterval;
-using Node = Slfx77.Multitool.Media.Models.ModelGltfGamebryoSquadNode;
+using Bound = Slfx77.Multitool.Core.Models.Export.SceneClockInterval;
+using Node = Slfx77.Multitool.Core.Models.Export.SceneGamebryoSquadNode;
 
-namespace Slfx77.Multitool.Media.Models;
+namespace Slfx77.Multitool.Core.Models.Export;
 
 /// <summary>Composes the Gamebryo Squad sampler's exact operation order over interval Taylor nodes for one segment and one parameter interval.</summary>
 /// <remarks>The composition mirrors <see cref="SceneGamebryoSquad"/> operation for operation: three counter-warped
@@ -15,7 +14,7 @@ namespace Slfx77.Multitool.Media.Models;
 /// reflection branches are one cubic in exact arithmetic and only their Float32 rounding differs. With a point interval the
 /// nodes reproduce the exact-real curve; with a wider interval they enclose the curve, its parameter derivatives and the
 /// sampler's Float32 deviation.</remarks>
-internal static class ModelGltfGamebryoSquadCurve
+internal static class SceneGamebryoSquadCurve
 {
     private const double Half = 0.5;
     private static readonly double DotWeight = 0.8227969f;
@@ -65,7 +64,7 @@ internal static class ModelGltfGamebryoSquadCurve
         Span<Bound> exact = stackalloc Bound[4];
         exact[0] = Bound.Exact(raw.X); exact[1] = Bound.Exact(raw.Y);
         exact[2] = Bound.Exact(raw.Z); exact[3] = Bound.Exact(raw.W);
-        return (raw, ModelGltfQuaternionSpline.RoundQuaternion(exact));
+        return (raw, SceneQuaternionGeometry.RoundQuaternion(exact));
     }
 
     /// <summary>Proves a segment's Float32 duration positive after its own rounding, refusing the segment otherwise.</summary>
@@ -145,6 +144,10 @@ internal static class ModelGltfGamebryoSquadCurve
     }
 
     /// <summary>Encloses the first-half counter-warp <c>x * (k + (1 + (k*x) * ((x + x) - 3)))</c> in the sampler's grouping.</summary>
+    /// <param name="amount">The interpolation fraction node.</param>
+    /// <param name="correction">The counter-warp correction node <c>k</c>.</param>
+    /// <param name="roundingUnit">The Float32 unit roundoff.</param>
+    /// <returns>The warped fraction node.</returns>
     private static Node CounterWarp(Node amount, Node correction, double roundingUnit)
     {
         var product = correction.Multiply(amount, roundingUnit);
@@ -169,6 +172,11 @@ internal static class ModelGltfGamebryoSquadCurve
     }
 
     /// <summary>Applies the second threshold to an already refined factor.</summary>
+    /// <param name="refined">The factor after one refinement.</param>
+    /// <param name="squared">The squared-length node.</param>
+    /// <param name="roundingUnit">The Float32 unit roundoff.</param>
+    /// <param name="discontinuous">Set when the second threshold straddles over the interval.</param>
+    /// <returns>The refined factor, its second refinement, or the hull of both.</returns>
     private static Node SecondRefinement(Node refined, Node squared, double roundingUnit, ref bool discontinuous)
     {
         if (squared.LowInclusive > SecondThreshold) return refined;
@@ -178,10 +186,17 @@ internal static class ModelGltfGamebryoSquadCurve
     }
 
     /// <summary>Encloses one refinement <c>f * Step((f*f)*s)</c>.</summary>
+    /// <param name="factor">The factor node <c>f</c>.</param>
+    /// <param name="squared">The squared-length node <c>s</c>.</param>
+    /// <param name="roundingUnit">The Float32 unit roundoff.</param>
+    /// <returns>The refined factor node.</returns>
     private static Node Refine(Node factor, Node squared, double roundingUnit) =>
         factor.Multiply(Step(factor.Multiply(factor, roundingUnit).Multiply(squared, roundingUnit), roundingUnit), roundingUnit);
 
     /// <summary>Encloses the initialized Blow step <c>((y - N) * F) + A</c> in the sampler's grouping.</summary>
+    /// <param name="squared">The squared-length node <c>y</c>.</param>
+    /// <param name="roundingUnit">The Float32 unit roundoff.</param>
+    /// <returns>The step node.</returns>
     private static Node Step(Node squared, double roundingUnit) =>
         squared.Subtract(Node.Constant(StepCenter), roundingUnit).Multiply(Node.Constant(StepSlope), roundingUnit)
             .Add(Node.Constant(StepOffset), roundingUnit);

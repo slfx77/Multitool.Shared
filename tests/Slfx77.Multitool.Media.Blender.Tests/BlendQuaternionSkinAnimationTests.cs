@@ -128,15 +128,22 @@ public sealed class BlendQuaternionSkinAnimationTests
         Assert.Same(clocked, source.Animations[0].TransformTracks[1]);
     }
 
-    /// <summary>Squad remains a hard refusal even when another clip has newly supported ordinary quaternion channels.</summary>
+    /// <summary>
+    ///     An Xbox 360 estimate Squad track remains a hard refusal even when another clip has supported ordinary quaternion
+    ///     channels. Control: the same document with the PC Float32 policy, which the certificate converts, packages.
+    /// </summary>
     [Fact]
-    public async Task SquadStillRefusesBeforeOutput()
+    public async Task EstimateSquadStillRefusesBeforeOutput()
     {
-        var squad = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 1],
-            [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
-            SceneInterpolation.GamebryoSquad, gamebryoSquadPolicy: SceneGamebryoSquadPolicy.PcFloat32);
-        var source = Document([new("supported", [], transformTracks: [Rotation(SceneInterpolation.Linear)]),
-            new("unsupported", [], transformTracks: [Translation(), squad])]);
+        float[] values = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1];
+        ModelDocument Source(SceneGamebryoSquadPolicy policy) =>
+            Document([new("supported", [], transformTracks: [Rotation(SceneInterpolation.Linear)]),
+                new("unsupported", [], transformTracks: [Translation(), new SceneTransformTrack(0, SceneTransformProperty.Rotation,
+                    [0, 1], values, SceneInterpolation.GamebryoSquad, gamebryoSquadPolicy: policy)])]);
+        var pc = new BlenderPackageRequest(Source(SceneGamebryoSquadPolicy.PcFloat32), BlendTestDocuments.Options(),
+            new ModelFidelityReport([], TestContext.Current.CancellationToken), []);
+        _ = BlenderPackageWriter.BuildManifest(pc, TestContext.Current.CancellationToken);
+        var source = Source(SceneGamebryoSquadPolicy.Xbox360Estimate);
         using var tree = new BlendTestTree();
         var request = new BlenderPackageRequest(source, BlendTestDocuments.Options(), new ModelFidelityReport([], TestContext.Current.CancellationToken), []);
         var path = Path.Combine(tree.OutputDirectory, "squad.zip");

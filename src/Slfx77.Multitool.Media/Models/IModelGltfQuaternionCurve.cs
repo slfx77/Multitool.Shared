@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: 0BSD
+using Slfx77.Multitool.Core.Models.Export;
+
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Supplies a continuous piecewise cubic reference and separate source-arithmetic allowances for quaternion conversion.</summary>
@@ -20,12 +22,12 @@ internal interface IModelGltfQuaternionCurve
     /// <param name="span">The zero-based reference span.</param>
     /// <param name="controls">Storage for sixteen interval-enclosed components, excluding source rounding allowances.</param>
     /// <param name="cancellationToken">Cancels source extraction before publication.</param>
-    void ReadControls(int span, Span<ModelGltfQuaternionInterval> controls, CancellationToken cancellationToken);
+    void ReadControls(int span, Span<SceneClockInterval> controls, CancellationToken cancellationToken);
 
     /// <summary>Encloses an original exact source boundary without accumulating rounded time steps.</summary>
     /// <param name="index">A boundary from zero through <see cref="SpanCount"/> inclusive.</param>
     /// <returns>The exact-real source-time enclosure; outer boundaries equal the declared Float32 endpoints.</returns>
-    ModelGltfQuaternionInterval Boundary(int index);
+    SceneClockInterval Boundary(int index);
 
     /// <summary>A finite nonnegative global Euclidean radius between raw runtime components and the reference,
     /// including source time-mapping arithmetic; zero supplies no additional runtime-rounding certificate.</summary>

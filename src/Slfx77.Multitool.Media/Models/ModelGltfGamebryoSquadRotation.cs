@@ -6,6 +6,7 @@ using Slfx77.Multitool.Core.Models.Export;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Lowers Gamebryo Squad rotations through the nested FastNormalize certificate, mirroring the counter-warped nlerp lowering.</summary>
+/// <remarks>The certificate itself is Core's <see cref="SceneGamebryoSquadCertificate"/>, shared with the Blender writer.</remarks>
 internal static class ModelGltfGamebryoSquadRotation
 {
     /// <summary>Counts derived keys and records a continuous error bound before allocating output buffers.</summary>
@@ -30,7 +31,7 @@ internal static class ModelGltfGamebryoSquadRotation
         }
         try
         {
-            var analysis = ModelGltfGamebryoSquadCertificate.Analyze(track, token);
+            var analysis = SceneGamebryoSquadCertificate.Analyze(track, token);
             if (!analysis.IsSupported) throw new NotSupportedException(analysis.Reason);
             budget.Reserve(analysis.KeyCount);
             return new(target, feature, ModelFidelityOutcome.Approximated, "animation.gamebryo-squad-converted",
@@ -57,7 +58,7 @@ internal static class ModelGltfGamebryoSquadRotation
     internal static SceneTransformTrack Lower(SceneTransformTrack track, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        var output = ModelGltfGamebryoSquadCertificate.Emit(track, token);
+        var output = SceneGamebryoSquadCertificate.Emit(track, token);
         return new(track.NodeIndex, track.Property, output.Times, output.Values, output.Interpolation, sourcePolicy: track.SourcePolicy);
     }
 }

@@ -18,8 +18,11 @@ internal static class BlendAnimationAdmission
     /// <param name="document">The validated scene supplying node and skin domains.</param>
     /// <param name="clip">The exact source clip to classify as a whole.</param>
     /// <param name="skins">One reusable qualification of the document's bindings and joint ancestry.</param>
-    /// <returns>The unsupported behavior, or null for an implemented native clip.</returns>
-    internal static string? Unsupported(ModelDocument document, SceneAnimation clip, BlendAnimationSkinAdmission skins)
+    /// <param name="token">Cancels the Gamebryo Squad certificate traversal; cancellation is never reported as a reason.</param>
+    /// <returns>The unsupported behavior, or null for an implemented native clip. A Gamebryo Squad channel contributes the
+    /// Xbox 360 policy refusal or the Core certificate's own refusal reason.</returns>
+    internal static string? Unsupported(ModelDocument document, SceneAnimation clip, BlendAnimationSkinAdmission skins,
+        CancellationToken token = default)
     {
         if (skins.UnsupportedReason is { } skinReason) return skinReason;
         if (BlendAnimationClockCurves.HasClock(clip) && clip.DurationSeconds is null)
@@ -31,7 +34,8 @@ internal static class BlendAnimationAdmission
             driven = true;
             if (curve.Property == "Rotation" && curve.State == SceneAnimationChannelState.Keyed &&
                 curve.Interpolation is not (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.BSpline or
-                    SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.GamebryoCounterWarpedNlerp))
+                    SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.GamebryoCounterWarpedNlerp or
+                    SceneInterpolation.GamebryoSquad))
                 return "This quaternion source policy requires destination-specific interpolation conversion.";
             if (curve.Target is { } target)
             {
@@ -44,9 +48,11 @@ internal static class BlendAnimationAdmission
                 if (curve.Property is not ("MorphWeights" or "LocalMatrix") && document.Nodes[curve.Node].LocalTrs is null)
                     return "Animated native components require an authored local TRS basis.";
             }
-            if (curve.State == SceneAnimationChannelState.Keyed && curve.Interpolation is not
+            if (curve.State == SceneAnimationChannelState.Keyed && !BlendAnimationGamebryoSquadCurves.IsSquad(curve) && curve.Interpolation is not
                 (SceneInterpolation.Step or SceneInterpolation.Linear or SceneInterpolation.CubicSpline or SceneInterpolation.Hermite or SceneInterpolation.Tbc or SceneInterpolation.BSpline or SceneInterpolation.GamebryoCounterWarpedNlerp))
                 return "This source curve policy requires native Blender conversion.";
+            if (BlendAnimationGamebryoSquadCurves.IsSquad(curve) && BlendAnimationGamebryoSquadCurves.Unsupported(curve, token) is { } squadReason)
+                return squadReason;
         }
         return driven ? null : "The clip has no implemented driven numeric channels.";
     }
@@ -96,11 +102,13 @@ internal static class BlendAnimationAdmission
         {
             token.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            if (clip.TransformTracks.Any(static t => t.Interpolation == SceneInterpolation.GamebryoSquad))
-                throw new NotSupportedException($"Animation {index} declares Gamebryo Squad; its nested FastNormalize curve requires certified Blender conversion before publication.");
-            var reason = Unsupported(document, clip, skins);
+            var reason = Unsupported(document, clip, skins, token);
             if (reason is not null)
             {
+                // A Squad clip is typed like Euler, property and per-target morph clips: its refusal, including the Xbox 360
+                // policy and the certificate's own reason, refuses the whole export instead of silently dropping the clip.
+                if (clip.TransformTracks.Any(static t => t.Interpolation == SceneInterpolation.GamebryoSquad))
+                    throw new NotSupportedException($"Animation {index} declares Gamebryo Squad that cannot be published: {reason}");
                 if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)
                     throw new NotSupportedException($"Animation {index} declares Euler rotation, property or per-target morph tracks that cannot be published: {reason}");
                 continue;

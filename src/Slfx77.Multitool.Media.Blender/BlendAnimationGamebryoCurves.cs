@@ -38,6 +38,9 @@ internal static class BlendAnimationGamebryoCurves
         return (lowered.Times, lowered.Values, lowered.Interpolation, null);
     }
     /// <summary>Separates source-time conversion from clock execution without replacing the retained original declaration.</summary>
+    /// <param name="curve">A counter-warped channel carrying its original transform declaration.</param>
+    /// <returns>The original track, or a clock-free copy; Squad channels use <see cref="BlendAnimationGamebryoSquadCurves.SourceTrack"/>,
+    /// which also retains the Squad policy.</returns>
     internal static SceneTransformTrack SourceTrack(BlendAnimationCurve curve)
     {
         var track = curve.TransformTrack ?? throw new InvalidOperationException("A Gamebryo curve requires its original transform declaration.");

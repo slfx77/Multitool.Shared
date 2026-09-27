@@ -10,21 +10,15 @@ using Xunit;
 namespace Slfx77.Multitool.Media.Tests.Models;
 
 /// <summary>Checks the Gamebryo Squad GLB certificate against the public PC Float32 sampler through actual GLB publication, per accepted leaf, with a failing control beside every claim.</summary>
+/// <remarks>The certificate is Core's public <see cref="SceneGamebryoSquadCertificate"/>. Its internal rounding-bound check
+/// moved with it to Core's <c>SceneGamebryoSquadCertificateTests</c>, the only project that can reach that member.</remarks>
 public sealed class ModelGlbGamebryoSquadTests
 {
     private const double MaximumDegrees = 0.1;
-    private const double BranchMargin = 1e-4;
-    private const double WeakerRoundingUnit = 1d / 1073741824;
     private const int RandomClassCount = 500;
     private const int AcceptedClassCount = 24;
-    private static readonly double DotWeight = 0.8227969f;
-    private static readonly double CorrectionScale = 0.5854922f;
-    private static readonly double StepCenter = 0.9590659737586975f;
-    private static readonly double StepSlope = -0.5325155854225159f;
-    private static readonly double StepOffset = 1.0214351415634155f;
     private static readonly double FirstThreshold = 0.9152119755744934f;
     private static readonly double SecondThreshold = 0.6521196961402893f;
-    private static readonly string[] FixtureNames = ["receipt", "three-key 120", "thresholds", "tiny segment", "segment choice"];
 
     /// <summary>Slerp between the published keys follows the sampler's direction within every leaf's own bound and the row's bound, and not the textbook Squad.</summary>
     /// <param name="fixture">The source track shape.</param>
@@ -47,7 +41,7 @@ public sealed class ModelGlbGamebryoSquadTests
         Assert.NotNull(row.Bounds);
         var observed = row.Bounds.ObservedError ?? throw new InvalidOperationException("The converted row has no observed bound.");
         Assert.InRange(observed, 0, MaximumDegrees);
-        var leaves = ModelGltfGamebryoSquadCertificate.Leaves(track, token);
+        var leaves = SceneGamebryoSquadCertificate.Leaves(track, token);
         var directory = Directory.CreateTempSubdirectory("multitool-squad-playback-").FullName;
         try
         {
@@ -97,48 +91,8 @@ public sealed class ModelGlbGamebryoSquadTests
         finally { Directory.Delete(directory, recursive: true); }
     }
 
-    /// <summary>The Float32 sampler stays within the point rounding bound on every fixture and random segment, and a weaker unit does not.</summary>
-    [Fact]
-    public void SamplerStaysWithinTheRoundingBoundAndAWeakerUnitDoesNot()
-    {
-        var token = TestContext.Current.CancellationToken;
-        var tracks = new List<SceneTransformTrack>();
-        foreach (var name in FixtureNames) tracks.Add(Fixture(name));
-        var random = new Random(20260926);
-        for (var index = 0; index < 10_000; index++) tracks.Add(RandomNearUnitTrack(random));
-        var samples = 0;
-        var exceeded = false;
-        foreach (var track in tracks)
-        {
-            for (var segment = 0; segment + 1 < track.Times.Count; segment++)
-            {
-                var start = (double)track.Times[segment];
-                var duration = track.Times[segment + 1] - start;
-                for (var step = 1; step <= 64; step++)
-                {
-                    var time = (float)(start + duration * step / 64);
-                    // An internal key time samples the preceding segment; a tiny segment can round its early steps back onto it.
-                    if (segment > 0 && time <= track.Times[segment]) continue;
-                    var u = (time - start) / duration;
-                    var actual = ToDouble(SceneGamebryoSquad.Sample(track, time, token));
-                    var difference = double.PositiveInfinity;
-                    foreach (var candidate in ExactCandidates(track.Values, segment, u))
-                        difference = Math.Min(difference, Distance(actual, candidate));
-                    var bound = ModelGltfGamebryoSquadCertificate.SegmentRoundingBound(track, segment, u, u,
-                        ModelGltfGamebryoSquadNode.Float32RoundingUnit, token);
-                    Assert.InRange(difference, 0, bound);
-                    samples++;
-                    if (!exceeded && difference > ModelGltfGamebryoSquadCertificate.SegmentRoundingBound(track, segment, u, u, WeakerRoundingUnit, token))
-                        exceeded = true;
-                }
-            }
-        }
-        Assert.True(samples > 640_000);
-        Assert.True(exceeded, "a bound charged at 2^-30 per operation was never exceeded, so the check cannot discriminate");
-    }
-
     /// <summary>Random two-key tracks of near-unit quaternions with arbitrary directions are either refused at the Float32 time resolution or accepted with every leaf holding against the sampler, and both outcomes occur.</summary>
-    /// <remarks>Same seeded generator as the rounding-bound check, limited to its first tracks for run time. Run 4, whose term 2
+    /// <remarks>Same seeded generator as Core's rounding-bound check (<c>SceneGamebryoSquadCertificateTests</c>), limited to its first tracks for run time. Run 4, whose term 2
     /// charged the previous leaf's whole box, accepted track 16 with 920 keys and refused the rest. Under the point-enclosure
     /// form of term 2 both outcomes occur; the split depends on the seed and is not a fidelity claim, so it is not pinned.
     [Fact]
@@ -151,7 +105,7 @@ public sealed class ModelGlbGamebryoSquadTests
         for (var index = 0; index < RandomClassCount; index++)
         {
             var track = RandomNearUnitTrack(random);
-            var analysis = ModelGltfGamebryoSquadCertificate.Analyze(track, token);
+            var analysis = SceneGamebryoSquadCertificate.Analyze(track, token);
             if (!analysis.IsSupported)
             {
                 Assert.Contains("Float32 time resolution", analysis.Reason, StringComparison.Ordinal);
@@ -176,7 +130,7 @@ public sealed class ModelGlbGamebryoSquadTests
         for (var index = 0; index < AcceptedClassCount; index++)
         {
             var track = RandomUnitBoundedTrack(random);
-            var analysis = ModelGltfGamebryoSquadCertificate.Analyze(track, token);
+            var analysis = SceneGamebryoSquadCertificate.Analyze(track, token);
             Assert.True(analysis.IsSupported, $"bounded track {index}: {analysis.Reason}");
             Assert.InRange(analysis.MaximumErrorDegrees, 0, MaximumDegrees);
             leafCount += AssertLeavesFollowSampler(track, $"bounded track {index}", token);
@@ -188,8 +142,8 @@ public sealed class ModelGlbGamebryoSquadTests
     /// <returns>The number of leaves checked.</returns>
     private static int AssertLeavesFollowSampler(SceneTransformTrack track, string name, CancellationToken token)
     {
-        var leaves = ModelGltfGamebryoSquadCertificate.Leaves(track, token);
-        var (interpolation, times, values) = ModelGltfGamebryoSquadCertificate.Emit(track, token);
+        var leaves = SceneGamebryoSquadCertificate.Leaves(track, token);
+        var (interpolation, times, values) = SceneGamebryoSquadCertificate.Emit(track, token);
         Assert.Equal(SceneInterpolation.Linear, interpolation);
         Assert.Equal(leaves.Count + 1, times.Length);
         var keys = new (float Time, Quaternion Value)[times.Length];
@@ -264,7 +218,7 @@ public sealed class ModelGlbGamebryoSquadTests
     {
         var track = Fixture(fixture);
         var token = TestContext.Current.CancellationToken;
-        var (interpolation, times, values) = ModelGltfGamebryoSquadCertificate.Emit(track, token);
+        var (interpolation, times, values) = SceneGamebryoSquadCertificate.Emit(track, token);
         Assert.Equal(SceneInterpolation.Linear, interpolation);
         foreach (var time in track.Times)
         {
@@ -356,7 +310,7 @@ public sealed class ModelGlbGamebryoSquadTests
         cancellation.Cancel();
         var limitations = new List<string>();
         Assert.Throws<OperationCanceledException>(() => ModelGltfGamebryoSquadRotation.Plan(track, 0, 0, new ModelGltfSplineBudget(), limitations, cancellation.Token));
-        Assert.Throws<OperationCanceledException>(() => ModelGltfGamebryoSquadCertificate.Analyze(track, cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() => SceneGamebryoSquadCertificate.Analyze(track, cancellation.Token));
         Assert.Throws<OperationCanceledException>(() => ModelGltfGamebryoSquadRotation.Lower(track, cancellation.Token));
         Assert.Empty(limitations);
         // Control: a live token yields the row.
@@ -386,7 +340,7 @@ public sealed class ModelGlbGamebryoSquadTests
         var observed = row.Bounds.ObservedError ?? throw new InvalidOperationException("The converted row has no observed bound.");
         Assert.True(observed > 0);
         Assert.True(observed < MaximumDegrees);
-        var leaves = ModelGltfGamebryoSquadCertificate.Leaves(track, token);
+        var leaves = SceneGamebryoSquadCertificate.Leaves(track, token);
         var directory = Directory.CreateTempSubdirectory("multitool-squad-metadata-").FullName;
         try
         {
@@ -545,67 +499,11 @@ public sealed class ModelGlbGamebryoSquadTests
         return Slerp(endpoints, controls, 2 * u * (1 - u), shortest: false);
     }
 
-    /// <summary>Enumerates the exact-real section 2 curve, both outcomes of any branch whose double quantity lies within the margin of its threshold.</summary>
-    private static IEnumerable<double[]> ExactCandidates(IReadOnlyList<float> values, int segment, double u)
-    {
-        var first = Read(values, segment * 12 + 4);
-        var second = Read(values, segment * 12 + 16);
-        var outgoing = Read(values, segment * 12 + 8);
-        var incoming = Read(values, segment * 12 + 12);
-        var weight = (2 * u) * (1 - u);
-        foreach (var endpoints in InterpolateCandidates(first, second, u))
-            foreach (var controls in InterpolateCandidates(outgoing, incoming, u))
-                foreach (var result in InterpolateCandidates(endpoints, controls, weight))
-                    yield return result;
-    }
-
-    /// <summary>Enumerates one counter-warped interpolation followed by FastNormalize in double, over the reachable Float32 branches.</summary>
-    private static IEnumerable<double[]> InterpolateCandidates(double[] first, double[] second, double amount)
-    {
-        var dot = ((first[3] * second[3] + first[0] * second[0]) + first[1] * second[1]) + first[2] * second[2];
-        var attenuation = 1 - DotWeight * dot;
-        var correction = CorrectionScale * (attenuation * attenuation);
-        foreach (var warp in WarpCandidates(amount, correction))
-        {
-            var value = new double[4];
-            for (var c = 0; c < 4; c++) value[c] = first[c] + warp * (second[c] - first[c]);
-            var squared = ((value[0] * value[0] + value[1] * value[1]) + value[2] * value[2]) + value[3] * value[3];
-            foreach (var factor in FactorCandidates(squared))
-            {
-                var result = new double[4];
-                for (var c = 0; c < 4; c++) result[c] = value[c] * factor;
-                yield return result;
-            }
-        }
-    }
-
-    /// <summary>Yields the first-half warp, the mirrored warp, or both near one half.</summary>
-    private static IEnumerable<double> WarpCandidates(double amount, double correction)
-    {
-        if (amount <= 0.5 + BranchMargin) yield return CounterWarp(amount, correction);
-        if (amount > 0.5 - BranchMargin) yield return 1 - CounterWarp(1 - amount, correction);
-    }
-
-    /// <summary>Yields the Blow factor after zero, one or two refinements, over every count the thresholds could select.</summary>
-    private static IEnumerable<double> FactorCandidates(double squared)
-    {
-        var initial = Step(squared);
-        if (squared > FirstThreshold - BranchMargin) yield return initial;
-        if (squared > FirstThreshold + BranchMargin) yield break;
-        var refined = initial * Step((initial * initial) * squared);
-        if (squared > SecondThreshold - BranchMargin) yield return refined;
-        if (squared > SecondThreshold + BranchMargin) yield break;
-        yield return refined * Step((refined * refined) * squared);
-    }
-
     /// <summary>Evaluates the sampler's first-half counter-warp cubic in double.</summary>
     private static double CounterWarp(double x, double k) => x * (k + (1 + (k * x) * ((x + x) - 3)));
 
     /// <summary>Evaluates a deliberately wrong cubic whose two branches do not sum to one.</summary>
     private static double PerturbedWarp(double x, double k) => x * (k + (1 + (k * x) * ((x + x) - 2.9)));
-
-    /// <summary>Evaluates the initialized Blow step in double.</summary>
-    private static double Step(double squared) => ((squared - StepCenter) * StepSlope) + StepOffset;
 
     /// <summary>Normalizes in double exactly as the certificate's key emission does and rounds to Float32.</summary>
     private static Quaternion RoundNormalized(Quaternion raw)
@@ -646,14 +544,6 @@ public sealed class ModelGlbGamebryoSquadTests
         var dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
         var norms = Math.Sqrt((a[0] * a[0] + a[1] * a[1] + a[2] * a[2] + a[3] * a[3]) * (b[0] * b[0] + b[1] * b[1] + b[2] * b[2] + b[3] * b[3]));
         return 2 * Math.Acos(Math.Clamp(Math.Abs(dot) / norms, 0, 1));
-    }
-
-    /// <summary>Takes the Euclidean distance between two four-vectors.</summary>
-    private static double Distance(double[] a, double[] b)
-    {
-        var sum = 0d;
-        for (var c = 0; c < 4; c++) sum += (a[c] - b[c]) * (a[c] - b[c]);
-        return Math.Sqrt(sum);
     }
 
     /// <summary>Normalizes a four-vector in double.</summary>

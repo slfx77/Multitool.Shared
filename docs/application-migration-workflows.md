@@ -32,22 +32,26 @@ The original property WIP is preserved in **c3ffc93**; it is no longer uncommitt
 See the [coordination briefing](../INTER-SESSION.md) for source-scoped Shared/BMT
 receipts, remaining billboard/clock work and pending owner decisions.
 
-**Current AWE image-processing checkpoint — 620cc1a (runtime/tested 82fa52f), Shared df41387:**
-Shared owns ordinary first-frame decoding, PNG normalization and measured alpha
-analysis. AWE retains DDS/OmCv interpretation, texture precedence and original
-source identities. Textures, Archive/Files, scene art, Granny loose textures and
-PNG export adopt the first-frame decoder; loose model-texture encoding also
-forwards cancellation through its source interface and ASE/Granny resolvers.
-Original PNG bytes, same-read fingerprints and complete-animation normalization
-remain intact. Duplicate local alpha scans are removed.
+**Current AWE image and media checkpoint — main 18f4536, runtime 2c1c41c, tested 7575c69, Shared 35fd68f:**
+Textures and Archive/Files now supply straight-RGBA images to the shared native
+control, with RGBA/RGB/red/green/blue/alpha inspection. The selector preserves
+original export pixels, channel preference, zoom and pan. Conversion is latest-only,
+cancelable and drained at pane shutdown. Bitmap-only consumers remain compatible.
+See [image-channel behavior and acceptance](image-channel-inspection.md).
 
-Shared's 23 PNG/alpha cases and AWE's 170 selected cases pass; seven explicit
-corpus cases were excluded. Portable Release passes with 37 existing warnings
-and no changed-file diagnostic. Windows GUI Release passes with zero warnings/errors
-(compiled, not launched) at the same source.
-The preceding `88bae11` decoder adoption passed 222 scoped cases and GUI Release.
-See [current work](../WORKING-STATE.md) and AWE `docs/bounded-image-thumbnails.md`
-for exact receipts and remaining native/corpus/release gates.
+OMT PNG encoding, shape reads and registered Granny companion preparation forward
+source cancellation. Shared owns ordinary-image decoding, PNG encoding and alpha
+analysis; AWE retains DDS/OmCv interpretation, texture precedence and exact source
+identities. Archive/Files media admission no longer applies the 64 MiB image limit
+to readable audio/video; archive reader and decoded-image bounds remain.
+
+Shared Release and 31 focused channel/pixel cases pass. AWE portable Release passes
+with 14 existing warnings and no changed-file diagnostic; all 217 selected cases
+pass, including prepared companion pixels/metadata and larger-media admission.
+Windows GUI Release passes with zero warnings/errors (compiled, not launched). Native channel interaction and playback above
+the former byte limit remain unverified; no clean publish or platform claim follows.
+See [current work](../WORKING-STATE.md) for exact receipts. Earlier PNG/alpha and
+first-frame checkpoints retain their own evidence in AWE's component records.
 
 **Previous AWE thumbnail and cabinet checkpoint — f56d000 (tested 23cab48), Shared b2ccb51:**
 Both loose and archive thumbnails use Shared first-frame decoding, with bounded

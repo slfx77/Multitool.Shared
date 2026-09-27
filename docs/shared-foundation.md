@@ -1,15 +1,15 @@
 # Shared GUI and processing foundation
 
-**Current image-processing adoption:** Shared **df41387** owns ordinary first-frame
-decoding, cancellable PNG normalization and RGBA/root-frame alpha analysis. AWE
-**620cc1a** (runtime/tested **82fa52f**) adopts them through its existing source, preview, export and material
-adapters; DDS/OmCv interpretation remains local. Original PNG metadata/bytes,
-complete-animation normalization and source fingerprints retain focused evidence.
-Shared 23 PNG/alpha cases and AWE 170 selected cases pass; seven explicit corpus
-cases were excluded. Portable Release passes with 37 existing warnings and no
-changed-file diagnostic; Windows GUI Release passes with zero warnings/errors,
-compiled not launched. Full consumer migration and release gates
-remain open; see [current work](../WORKING-STATE.md).
+**Current image-processing adoption:** Shared **35fd68f** adds native RGBA/RGB and
+individual-channel inspection over retained straight pixels. AWE runtime **2c1c41c**,
+tested **7575c69**, adopts it in Textures and Archive/Files, including retirement of
+pending conversion. Shared also owns image decoding, PNG encoding and alpha
+analysis; OMT/Granny preparation retains source cancellation. Media admission is
+separate from encoded-image limits. Shared's 31 channel/pixel checks and AWE's 217
+selected cases pass. Portable Release passes with 14 existing AWE warnings and no
+changed-file diagnostic. Windows GUI Release passes with zero warnings/errors (compiled, not launched). Native interaction,
+full migration and release gates remain open; see
+[image-channel scope](image-channel-inspection.md) and [current work](../WORKING-STATE.md).
 
 The [active-work record](../WORKING-STATE.md) identifies current Git commits,
 checkouts and changed files. The [video archive continuation](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement)

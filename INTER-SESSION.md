@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; resumed September 27 | AWE **620cc1a**, runtime/tested **82fa52f**, pin **df41387**. Shared owns first-frame image decoding, cancellable PNG preparation and alpha analysis. Final portable/Windows GUI Release pass; 170 selected AWE cases pass, seven explicit corpus cases excluded. All handles terminal, files released, AWE clean. Next: OMT PNG encoder cancellation and remaining AWE workflow gates. Bethesda retains its recorded claims. |
+| `foundation` | Shared foundation and AWE migration; resumed September 27 | AWE **18f4536**, runtime **2c1c41c**, tested **7575c69**, exact Shared **35fd68f**. Shared native image channels adopted in Textures and Archive/Files; OMT/Granny cancellation and image/media admission repaired. Shared 31 and AWE 217 selected cases pass; portable and Windows GUI Release pass. GUI compiled, not launched. All handles terminal; AWE clean, files released. Bethesda retains its recorded claims. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,36 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Image channels and source preparation verified / files released — Shared 35fd68f, AWE 18f4536:**
+  Runtime AWE **2c1c41c**, tested **7575c69**, exact pin **35fd68f**. Shared's existing
+  native image control now owns RGBA/RGB/red/green/blue/alpha display over copied
+  straight pixels, localized selection and one cancelable conversion worker.
+  AWE Textures and Archive/Files adopt it; channel changes retain zoom/pan and
+  original exports, and pane shutdown drains pending conversion. Existing bitmap
+  callers remain compatible. Registered Granny companions also use shared PNG
+  encoding and alpha analysis with their source token, removing the local scan.
+- **Preceding cancellation/admission repair:** Core **96fd21c** preserves borrowed
+  reader cancellation through slices and downstream encoding. AWE **972825a** uses
+  it for OMT PNG encoding/shape reads, and separates the 64 MiB encoded-image limit
+  from audio/video admission while retaining archive and decoded-image limits.
+  Source-sized temporary media storage remains; copying buffers are bounded.
+- **Executed checks:** Core `OmtEncodingCoreTests01` **13/13**; AWE
+  `ArchiveMediaOmtAweTests02` **189/189** at **972825a**. At **35fd68f**, Shared
+  `ImageChannelsSharedBuild01` passes (102 existing warnings, no changed-file
+  diagnostic) and `ImageChannelsSharedTests01` passes **31/31**. At **7575c69**, AWE
+  `ImageChannelsAweBuild02` passes (14 existing warnings, no changed-file diagnostic),
+  `ImageChannelsAweTests01` passes **217/217**, and `ImageChannelsAweGui01` passes
+  Windows GUI Release with zero warnings/errors, compiled not launched. Initial
+  fixture/compiler diagnostics were corrected and their receipts retained.
+  Checks use the existing output directory and default 4 GiB admission.
+- **Acceptance / coordination:** actual native channel, keyboard, localization,
+  resizing/replacement/viewport checks and playback above the former media limit
+  remain unverified. No clean publish or new platform/corpus acceptance. All
+  handles are terminal, AWE clean, source files released; no Bethesda-owned
+  renderer/clock/billboard/PREMUL files or BMT pins changed. All six milestones and
+  TB1–TB6 remain active. Current files/results are in WORKING-STATE and
+  `docs/image-channel-inspection.md`; continue AWE's remaining workflow gates.
 
 - **Verified image-processing checkpoint / files released — Shared df41387, AWE 620cc1a:**
   Runtime/tested AWE **82fa52f**, exact Shared **df41387**. Ordinary first-frame

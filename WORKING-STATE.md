@@ -10,18 +10,18 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime `96fd21c`; image channels in progress | Borrowed binary views preserve request cancellation. Adding normalized image-channel display to the existing shared native control. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Runtime/tested `972825a`, Shared `96fd21c`; channel adoption in progress | OMT PNG encoding and shape parsing retain source cancellation. Archive/Files separate image byte limits from media admission. Portable Release and 189 focused cases pass. Textures/Archive are adopting shared channel inspection; registered Granny loose textures now also delegate alpha scanning/PNG encoding to Shared. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime `35fd68f` | Borrowed binary views preserve request cancellation. Normalized image-channel display is implemented in the existing shared native control; portable Release and 31 focused cases pass. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main checkout `18f4536`, runtime `2c1c41c`, tested `7575c69`, Shared `35fd68f` | OMT PNG encoding and shape parsing retain source cancellation. Archive/Files separate image byte limits from media admission. Portable/Windows GUI Release and 217 focused cases pass. Textures/Archive adopt shared channel inspection; registered Granny loose textures now also delegate alpha scanning/PNG encoding to Shared. |
 
 Current component files: Shared `Images/ImagePreviewControl`, portable channel
 conversion/types, localization and focused tests; AWE `TexturesTab`, `ArchiveTab`,
-`GrannyModelSourceTextures`, focused tests and component records. No live build.
+`GrannyModelSourceTextures`, focused tests and component records. All handles are terminal; files are released and AWE is clean.
 Other application pins remain untouched.
 
 Verified files for the PNG-preparation component: Shared `Png/PngExporter`,
 `ImageAlphaAnalyzer`, `ImageAlphaFacts` and focused tests; AWE `LooseImageFile`,
 `ITextureSource`, `LooseTextureSource`, `TextureSourceCache`, `GameTextureLibrary`,
-`GrannyTextureLibrary` and focused tests. Shared Release and all 23 scoped tests pass. All handles are terminal and file claims released.
+`GrannyTextureLibrary` and focused tests. Shared Release and all 23 scoped tests pass. Those earlier component checks remain source-scoped.
 
 Verified runtime files for the preceding decoder component:
 
@@ -40,7 +40,9 @@ Receipts are under canonical Shared `TestOutput/archive-waveform-20260914/`.
 
 | Receipt | Scope and result |
 | --- | --- |
-| `ArchiveMediaOmtAweBuild02` / `ArchiveMediaOmtAweTests02` | AWE `972825a`, pin `96fd21c`: portable Release passes with 14 existing warnings and no changed-file diagnostic; all 189 selected cases pass. Windows compilation follows the image-channel increment. |
+| `ImageChannelsAweBuild02` / `ImageChannelsAweTests01` | AWE `7575c69`, pin `35fd68f`: portable Release passes with 14 existing warnings and no changed-file diagnostic; all 217 selected cases pass. Windows GUI Release also passes with zero warnings/errors (`ImageChannelsAweGui01`), compiled not launched. |
+| `ImageChannelsSharedBuild01` / `ImageChannelsSharedTests01` | Shared `35fd68f`: Release passes with 102 existing warnings and no changed-file diagnostic; all 31 channel/pixel cases pass. |
+| `ArchiveMediaOmtAweBuild02` / `ArchiveMediaOmtAweTests02` | AWE `972825a`, pin `96fd21c`: portable Release passes with 14 existing warnings and no changed-file diagnostic; all 189 selected cases pass. Later Windows GUI compilation passes at `7575c69` below. |
 | `OmtEncodingCoreBuild01` / `OmtEncodingCoreTests01` | Shared `96fd21c`: Release passes with 45 recorded warnings and no changed-file diagnostic; all 13 binary-reader cases pass. |
 | `TexturePngSharedBuild01` / `TexturePngSharedTests01` | Shared `df41387`: Release passes with 102 existing warnings and no changed-file diagnostic; all 23 PNG/alpha cases pass. |
 | `TexturePngAweBuild01` / `TexturePngAweTests01` | AWE `82fa52f`: portable Release passes, 37 existing warnings and no changed-file diagnostic; 170 selected cases pass, seven explicit corpus cases excluded. |
@@ -56,10 +58,12 @@ inferred from these checks. No desktop interaction is running.
 
 ## Next acceptance and remaining scope
 
-Finish shared channel inspection and actual AWE adoption, then compile the Windows
-GUI and run affected pixel/texture/preview cases. The preceding 64 MiB media
-admission repair preserves image limits and archive read limits; current native
-playback above the former limit remains unverified. Continue
+The channel control is implemented and adopted in AWE Textures/Archive/Files.
+Next native acceptance is actual channel selection, hidden RGB/alpha presentation,
+replacement/clear, keyboard, localization, resizing and zoom/pan retention. No
+desktop interaction was attempted for this increment. The 64 MiB media-admission
+repair preserves image and archive read bounds; actual native playback above the
+former limit remains unverified. Continue
 AWE's remaining native/domain and processing integration. Native browser mode/focus,
 collapse, source replacement, media lifecycle, localization and DPI interaction
 remain open where no actual consumer evidence is recorded. Preserve richer

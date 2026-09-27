@@ -99,13 +99,21 @@ internal static class BlenderPackageManifestBuilder
         }
 
         var animations = BlenderPackageAnimationMapper.Map(document, streams, cancellationToken);
-        var version = animations.Count != 0 ? BlenderPackageManifest.AnimationPackageVersion
+        var evaluationVersion = animations.Count != 0 ? BlenderPackageManifest.AnimationPackageVersion
             : request.BindProjections.Any(static projection => projection is not null)
             ? BlenderPackageManifest.BindProjectionPackageVersion : BlenderPackageManifest.CurrentPackageVersion;
+        var extendedFacing = document.ReflectedFaces is not null || document.Nodes.Any(static node =>
+            node.Billboard is { } billboard && BlendBillboardConstraints.RequiresFacingLowering(billboard));
+        var version = extendedFacing ? BlenderPackageManifest.FacingDeclarationPackageVersion : evaluationVersion;
         var manifest = new BlenderPackageManifest(version, document.Name, document.SourceFormat,
             document.SourceIdentity, units, basis, root, layerSelection, document.DefaultSceneIndex, scenes.AsReadOnly(), nodes,
             meshes, materials, imageRows, samplers.AsReadOnly(), skins.AsReadOnly(), layerSets.AsReadOnly(), nativeStates.AsReadOnly(),
-            document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson, animations.Count == 0 ? null : animations);
+            document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson, animations.Count == 0 ? null : animations)
+        {
+            EvaluationVersion = extendedFacing ? evaluationVersion : null,
+            ReflectedFaces = document.ReflectedFaces is { } reflected
+                ? new BlenderPackageReflectedFacesManifest(Name(reflected.Rule), Name(reflected.Provenance), reflected.Evidence) : null
+        };
         var imageEntries = new List<BlenderPackageEntry>(images.Count);
         foreach (var entry in images.Values) imageEntries.Add(entry);
         return new BlenderPackageLayout(manifest, streams.AsReadOnly(), imageEntries.AsReadOnly(), primitiveCount);
@@ -143,6 +151,15 @@ internal static class BlenderPackageManifestBuilder
                 ? new BlenderPackageBillboardManifest(OptionalName(source.Aim), ToOptionalArray(source.LockedAxis), source.Rigid,
                     ToArray(source.Pivot), ToArray(source.Anchor), source.RawMode, ToOptionalArray(source.Front),
                     ToOptionalArray(source.Up), OptionalName(source.Roll))
+                {
+                    LockedAxisFrame = OptionalName(source.LockedAxisFrame), Reflection = ToOptionalArray(source.Reflection),
+                    PlaneFallbackCosine = source.PlaneFallbackCosine, UnfacedDistanceSquared = source.UnfacedDistanceSquared,
+                    PlaneFallbackEdge = source.PlaneFallbackEdge,
+                    FacingProvenance = source.FacingProvenance == SceneValueProvenance.Unknown ? null : Name(source.FacingProvenance),
+                    FacingEvidence = source.FacingEvidence,
+                    ScheduleProvenance = source.ScheduleProvenance == SceneValueProvenance.Unknown ? null : Name(source.ScheduleProvenance),
+                    ScheduleEvidence = source.ScheduleEvidence
+                }
                 : null;
             BlenderPackagePresentationManifest? presentation = null;
             if (node.Presentation is { } rules)

@@ -18,6 +18,16 @@ distinguishes no retained block (`rawContent:null`) from an explicitly empty blo
 (`rawContent:""`). A dump never substitutes a hash for payload bytes. Source IDs,
 occurrence IDs and paths are not replaced with aliases.
 
+Billboards retain optional `lockedAxisFrame`, local `reflection`,
+`planeFallbackCosine`, `unfacedDistanceSquared`, reader-supplied `planeFallbackEdge`,
+and separate facing/schedule provenance and evidence. `NodeUp` and `CameraSwung`
+are explicit roll declarations; raw numeric modes still infer no behavior. Document
+`reflectedFaces` retains the source rule (`AuthoredFront` or `DrawnWinding`) and its
+provenance/evidence. These are source declarations, not renderer acceptance. The
+shared ideal-geometry evaluator consumes typed facing state; source arithmetic,
+backend constraints, reflected culling and consumer integration require separate
+validation. Unknown policy remains null, never a fabricated renderer default.
+
 Metadata fields such as `extrasJson` and `payloadJson` remain exact strings, so
 member order, duplicate members and original numeric spelling are retained.
 Valid UTF-16 strings become normal JSON strings. A string containing an isolated

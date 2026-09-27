@@ -66,6 +66,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
         typeof(ModelDumpListJsonConverter<SceneImageDisplayTransform>)
     })]
 [JsonSerializable(typeof(ModelDocument))]
+[JsonSerializable(typeof(SceneReflectedFaces))]
 [JsonSerializable(typeof(string))]
 [JsonSerializable(typeof(DocumentText))]
 [JsonSerializable(typeof(AssetReference))]

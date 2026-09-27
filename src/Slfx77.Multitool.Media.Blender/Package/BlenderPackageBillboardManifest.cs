@@ -13,4 +13,24 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="Roll">The <c>SceneBillboardRoll</c> member name, or null when absent or unresolved.</param>
 public sealed record BlenderPackageBillboardManifest(string? Aim, IReadOnlyList<float>? LockedAxis, bool? Rigid,
     IReadOnlyList<float> Pivot, IReadOnlyList<float> Anchor, ulong? RawMode, IReadOnlyList<float>? Front,
-    IReadOnlyList<float>? Up, string? Roll);
+    IReadOnlyList<float>? Up, string? Roll)
+{
+    /// <summary>The declared lock frame, or null when the source has not established it.</summary>
+    public string? LockedAxisFrame { get; init; }
+    /// <summary>The source-local reflection-plane normal, retained without normalization.</summary>
+    public IReadOnlyList<float>? Reflection { get; init; }
+    /// <summary>The source's camera-plane fallback cosine, without invented arithmetic margins.</summary>
+    public double? PlaneFallbackCosine { get; init; }
+    /// <summary>The squared anchor-to-camera distance below which facing is skipped.</summary>
+    public double? UnfacedDistanceSquared { get; init; }
+    /// <summary>An optional reader-established fallback-edge bound in radians.</summary>
+    public double? PlaneFallbackEdge { get; init; }
+    /// <summary>The declared facing provenance, omitted for Unknown.</summary>
+    public string? FacingProvenance { get; init; }
+    /// <summary>Verbatim source/platform evidence for facing.</summary>
+    public string? FacingEvidence { get; init; }
+    /// <summary>The declared evaluation-order provenance, omitted for Unknown.</summary>
+    public string? ScheduleProvenance { get; init; }
+    /// <summary>Verbatim source/platform evidence for evaluation order.</summary>
+    public string? ScheduleEvidence { get; init; }
+}

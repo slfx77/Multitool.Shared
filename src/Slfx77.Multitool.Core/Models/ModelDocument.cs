@@ -108,6 +108,10 @@ public sealed class ModelDocument
     public SceneUnits? Units { get; }
     /// <summary>The exact source-basis declaration, or null when the legacy reader provides none.</summary>
     public SceneSourceBasis? SourceBasis { get; }
+    /// <summary>Optional declared source culling behavior under reflection; null means the rule is not established.</summary>
+    /// <remarks>Consumers must account for this independently of billboard facing and material front-face winding.
+    /// The declaration supplies no automatic conversion or renderer capability.</remarks>
+    public SceneReflectedFaces? ReflectedFaces { get; init; }
     /// <summary>Owned native state in source order, separate from portable fields and scoped extras.</summary>
     public IReadOnlyList<SceneNativeState> NativeStates { get; }
 

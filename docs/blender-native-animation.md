@@ -922,3 +922,37 @@ Main AWE adoption **406e2df**, current main **b1bcd1c**, pins **80f3a8c**.
 All handles are terminal. No application GUI launch/input or GPU capture occurred.
 Synthetic checks do not establish private-corpus, rendered material, posed-skin,
 GUI, platform or release readiness.
+
+
+## Extended billboard foundation — September 27, 2026
+
+Canonical Core now retains node/document lock frames, NodeUp/CameraSwung roll,
+local reflection, distance/cone fallbacks and separate facing/schedule evidence.
+The original constructor remains available. `SceneBillboardEvaluator.Evaluate`
+executes the ideal normalized rules over a sampled document transform and existing
+`CameraPose`, preserving axis scale, pivot/anchor behavior and declared reflection.
+It diagnoses unresolved frames, singular/sheared bases and ambiguous minimum arcs;
+it is not a Float32 engine oracle. Readers supply thresholds and any established
+edge bound; Shared contains no inferred NIF raw-mode mapping or camera-error constant.
+
+`ModelDocument.ReflectedFaces` declares source culling independently of facing.
+Composition retains identical declarations and rejects conflicting/unknown mixtures
+rather than silently flattening their meaning. Exact dumps, GLB carriers and Blender
+packages retain the new state. Extended declarations use package version 5 with
+required `evaluationVersion` 2/3/4 preserving static, projected-bind or native numeric
+evaluation. Older packages cannot carry behavior-bearing extended declarations;
+older importers reject version 5. This is a protocol revision, not a feature flag.
+The current importer's legacy constraints do not
+implement the extended rules: these rows remain explicitly Degraded, no legacy
+constraint is substituted, and reflection-culling conversion remains unimplemented.
+The 180-degree orientation bound and full possible visibility mismatch describe
+these current limitations. Native evaluation, animation scheduling, writer lowering,
+reflected-face mesh handling and consumer adoption remain required; phase 2 is open.
+
+Implementation uses the settled normative rules from the retained BMT RE-25 research.
+The phase-2 revision-4 proposal has later corrections in revision-5 scripts: camera
+frame constraints must avoid COPY_ROTATION's Euler singularity, and the revised rim
+bound remains conditional on source/platform evidence. Those numerical emulations
+are historical evidence, not rendered acceptance. No unverified tight edge bound is
+assigned by the generic contract. The actual Blender reflection-culling probe and
+typed coverage of unconverted drawables remain outstanding.

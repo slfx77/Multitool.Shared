@@ -37,7 +37,8 @@ Package contract (manifest.json member names read by this script)
 The C# records in ``Slfx77.Multitool.Media.Blender/Package`` are the
 authority; the names below are their camelCase JSON names, nulls omitted.
 
-Top level: ``packageVersion`` (2 normally; 3 requires explicit ``skins[].bindProjection``), ``name``, ``sourceFormat``,
+Top level: ``packageVersion`` (2 static; 3 bind projection; 4 native numeric animation;
+5 retained extended facing with required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
 ``sourceIdentity``, ``units{metersPerUnit, provenance, evidence,
 declared}``, ``basis{up, forward, right, handedness, normalizedByReader,
 provenance, evidence, declared}``, ``root{matrix[16], scale,
@@ -755,6 +756,8 @@ def _make_root(manifest):
         _set_prop(obj, "mt_units", manifest["units"])
     if manifest.get("basis") is not None:
         _set_prop(obj, "mt_basis", manifest["basis"])
+    if manifest.get("reflectedFaces") is not None:
+        _set_prop(obj, "mt_reflected_faces", manifest["reflectedFaces"])
     if manifest.get("fidelity") is not None:
         _set_prop(obj, "mt_fidelity", manifest["fidelity"])
     if manifest.get("sourceIdentity") is not None:
@@ -3441,7 +3444,7 @@ def _skin_joint_plan(ctx, skin_index, skin):
         if not 0 <= node_index < len(ctx.nodes):
             raise PackageError("Skin %d names the absent joint node %d." % (skin_index, node_index))
         record = ctx.nodes[node_index]
-        if ctx.manifest.get("packageVersion") == 4:
+        if _evaluation_version(ctx.manifest) == 4:
             inverse_bind = (np.eye(4) if mode == "JointLocalIdentity" else
                             _animation_matrix(binds[joint_index], "animated inverse bind"))
             rest = _animation_skin_rest(inverse_bind)
@@ -3529,7 +3532,7 @@ def _make_armature(ctx, skin_index, skin):
             parent = _joint_parent(ctx, joints, joint_index)
             if parent is not None:
                 bone.parent = created[parent]
-            if ctx.manifest.get("packageVersion") == 4:
+            if _evaluation_version(ctx.manifest) == 4:
                 bone.use_connect = False
                 bone.inherit_scale = "NONE"
         names = [bone.name for bone in created]
@@ -3541,7 +3544,7 @@ def _make_armature(ctx, skin_index, skin):
         node_index = joints[joint_index]
         record = ctx.nodes[node_index]
         _rest, helper_matrix, method = plan[joint_index]
-        if ctx.manifest.get("packageVersion") == 4:
+        if _evaluation_version(ctx.manifest) == 4:
             inverse_bind = (np.eye(4) if mode == "JointLocalIdentity" else
                             _animation_matrix(binds[joint_index], "animated inverse bind"))
             helper_matrix = _animation_skin_helper(inverse_bind, _from_matrix(data.bones[bone_name].matrix_local))
@@ -3570,7 +3573,7 @@ def _make_armature(ctx, skin_index, skin):
             constraint.target_space = "WORLD"
             constraint.owner_space = "WORLD"
             constraint.mix_mode = "REPLACE"
-            if ctx.manifest.get("packageVersion") == 4:
+            if _evaluation_version(ctx.manifest) == 4:
                 constraint.influence = 1.0
                 constraint.remove_target_shear = False
         _set_prop(pose_bone, "mt_joint_index", joint_index)
@@ -3659,7 +3662,7 @@ def _bind_skin(ctx, obj, geometry, primitive, skin_index):
     if influences is None:
         _set_prop(obj, "mt_bind", "noInfluences")
         return
-    if ctx.manifest.get("packageVersion") == 4:
+    if _evaluation_version(ctx.manifest) == 4:
         write_weights = _animation_skin_groups(obj, names)
     else:
         for bone_name in names:
@@ -3669,12 +3672,12 @@ def _bind_skin(ctx, obj, geometry, primitive, skin_index):
         clamped = _write_weights(ctx, obj, geometry, influences, len(names))
         ctx.weighted_meshes.add(geometry.label)
         if clamped:
-            _set_prop(obj.data if ctx.manifest.get("packageVersion") == 4 else geometry.mesh, "mt_skin_weights_clamped", clamped)
+            _set_prop(obj.data if _evaluation_version(ctx.manifest) == 4 else geometry.mesh, "mt_skin_weights_clamped", clamped)
     modifier = obj.modifiers.new(name="Armature", type="ARMATURE")
     modifier.object = armature
     modifier.use_vertex_groups = True
     modifier.use_bone_envelopes = False
-    if ctx.manifest.get("packageVersion") == 4:
+    if _evaluation_version(ctx.manifest) == 4:
         modifier.use_deform_preserve_volume = False
 
 
@@ -4039,7 +4042,7 @@ def _create_node_object(ctx, index, entry, world):
             raise PackageError("Node %d names the absent mesh %s." % (index, mesh_index))
         primitives = ctx.manifest["meshes"][int(mesh_index)].get("primitives") or []
     facing = _camera_facing(entry)
-    direct_matrix = ctx.manifest.get("packageVersion") == 4 and entry.get("trs") is None and not facing
+    direct_matrix = _evaluation_version(ctx.manifest) == 4 and entry.get("trs") is None and not facing
     if direct_matrix:
         _local = _to_matrix(_animation_matrix(entry.get("localMatrix"), "native matrix node %d" % index))
         translation, rotation, scale, residual = (0, 0, 0), (1, 0, 0, 0), (1, 1, 1), Matrix.Identity(4)
@@ -4167,7 +4170,7 @@ def _make_objects(ctx):
         pending.append(primitives)
     for record in ctx.nodes:
         parent = record.entry.get("parent")
-        local_parent_inverse = record.object.matrix_parent_inverse.copy() if ctx.manifest.get("packageVersion") == 4 else None
+        local_parent_inverse = record.object.matrix_parent_inverse.copy() if _evaluation_version(ctx.manifest) == 4 else None
         if parent is None:
             record.object.parent = ctx.root
             if local_parent_inverse is not None:
@@ -4314,6 +4317,10 @@ def _typed_billboard_constraints(ctx, record, billboard):
     BlendBillboardConstraints.Typed restates which constraint this builds, for admission and the fidelity rows.
     """
     obj = record.presentation
+    if (billboard.get("lockedAxisFrame") is not None or billboard.get("reflection") is not None or
+            billboard.get("planeFallbackCosine") is not None or billboard.get("unfacedDistanceSquared") is not None or
+            str(billboard.get("roll") or "").lower() in ("nodeup", "cameraswung")):
+        return [], "extended facing declaration retained; legacy constraints cannot reproduce it"
     aim = billboard.get("aim")
     rigid = billboard.get("rigid")
     if aim is None or rigid is None:
@@ -5268,7 +5275,7 @@ def _animation_owner_reserve(manifest, entries):
 
 def _animation_prepare(manifest, package):
     """Validate all v4 identities, streams, coordinates and budgets before touching any Blender scene data."""
-    if manifest.get("packageVersion") != 4:
+    if _evaluation_version(manifest) != 4:
         return []
     entries = manifest.get("animations")
     if not isinstance(entries, list) or not entries:
@@ -5747,11 +5754,32 @@ def _make_animations(ctx):
 # ---------------------------------------------------------------------------
 
 
+def _evaluation_version(manifest):
+    """Resolve the established evaluation layout without letting an older importer ignore new facing semantics."""
+    version = manifest.get("packageVersion")
+    evaluation = manifest.get("evaluationVersion")
+    if version == 5 and not isinstance(version, bool):
+        if isinstance(evaluation, bool) or not isinstance(evaluation, int) or evaluation not in (2, 3, 4):
+            raise PackageError("Package version 5 requires evaluationVersion 2, 3 or 4.")
+        return evaluation
+    if evaluation is not None:
+        raise PackageError("evaluationVersion requires package version 5.")
+    return version
+
+
 def _check_manifest(manifest):
     """Gate static/bind-projection/numeric-animation protocols before any scene data is touched."""
     version = manifest.get("packageVersion")
-    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4):
-        raise PackageError("Package version 2, 3 or 4 is required; the package declares %r." % version)
+    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5):
+        raise PackageError("Package version 2, 3, 4 or 5 is required; the package declares %r." % version)
+    extended = manifest.get("reflectedFaces") is not None or any(
+        billboard.get("lockedAxisFrame") is not None or billboard.get("reflection") is not None or
+        billboard.get("planeFallbackCosine") is not None or billboard.get("unfacedDistanceSquared") is not None or
+        str(billboard.get("roll") or "").lower() in ("nodeup", "cameraswung")
+        for node in manifest.get("nodes") or [] for billboard in [node.get("billboard") or {}])
+    if extended and version != 5:
+        raise PackageError("Extended facing declarations require package version 5.")
+    version = _evaluation_version(manifest)
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])
     if projected != (version == BIND_PROJECTION_PACKAGE_VERSION):
         raise PackageError("Bind projection requires package version 3, and version 3 requires a bind projection.")

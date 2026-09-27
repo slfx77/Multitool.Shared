@@ -26,6 +26,9 @@ internal sealed class ModelCompositionAdmission
             ArgumentNullException.ThrowIfNull(placement);
             if (!identities.Add(placement.Identity)) throw new ArgumentException("Composition placement identities must be unique.", nameof(placements));
             var source = placement.Model;
+            if (copy.Count == 0) ReflectedFaces = source.ReflectedFaces;
+            else if (!SameReflectedFaces(ReflectedFaces, source.ReflectedFaces))
+                throw new NotSupportedException("Composition requires the same reflection-culling declaration and evidence for every source; per-placement reflection rules are not implemented.");
             var first = !Roots.ContainsKey(source);
             // Reserve all cheap source counts before structural validation scans payloads or allocates indices.
             Rows((long)source.Nodes.Count + source.Skins.Count + source.Animations.Count + source.Scenes.Count +
@@ -108,8 +111,18 @@ internal sealed class ModelCompositionAdmission
 
     /// <summary>The bounded ordered placement snapshot.</summary>
     internal IReadOnlyList<ModelScenePlacement> Placements { get; }
+    /// <summary>The common source reflection rule; conflicting or unknown/known mixtures are rejected before composition.</summary>
+    internal SceneReflectedFaces? ReflectedFaces { get; }
     /// <summary>Original forest roots in source order, including roots outside the selected scene.</summary>
     internal Dictionary<ModelDocument, int[]> Roots { get; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Checks exact rule and evidence agreement without upgrading an unknown or assumed source.</summary>
+    /// <param name="first">The first placement's declaration, or null when unknown.</param>
+    /// <param name="next">The next placement's declaration.</param>
+    /// <returns>True for two unknown declarations or identical rule, provenance and verbatim evidence.</returns>
+    private static bool SameReflectedFaces(SceneReflectedFaces? first, SceneReflectedFaces? next) =>
+        ReferenceEquals(first, next) || first is not null && next is not null && first.Rule == next.Rule &&
+        first.Provenance == next.Provenance && string.Equals(first.Evidence, next.Evidence, StringComparison.Ordinal);
 
     /// <summary>Reserves newly allocated rows across all indexed domains without allowing arithmetic wraparound.</summary>
     private void Rows(long count)

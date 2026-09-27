@@ -40,6 +40,11 @@ public sealed record BlenderPackageManifest(int PackageVersion, string Name, str
     [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras,
     IReadOnlyList<BlenderPackageAnimationManifest>? Animations = null)
 {
+    /// <summary>Optional source reflection-culling declaration; actual lowering is classified separately by fidelity rows.</summary>
+    public BlenderPackageReflectedFacesManifest? ReflectedFaces { get; init; }
+    /// <summary>Required in version five: the established static (2), projected-bind (3) or numeric-animation (4) evaluation layout.</summary>
+    public int? EvaluationVersion { get; init; }
+
     /// <summary>The baseline package revision used when no evaluated bind projection is required.</summary>
     public const int CurrentPackageVersion = 2;
 
@@ -48,4 +53,6 @@ public sealed record BlenderPackageManifest(int PackageVersion, string Name, str
 
     /// <summary>Requires source-indexed native numeric animation support; older static importers reject it.</summary>
     public const int AnimationPackageVersion = 4;
+    /// <summary>Requires retained extended facing/culling declarations and their explicit fidelity admission.</summary>
+    public const int FacingDeclarationPackageVersion = 5;
 }

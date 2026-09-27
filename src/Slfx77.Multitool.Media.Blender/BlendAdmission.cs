@@ -157,6 +157,10 @@ internal static class BlendAdmission
         Vector3 rootAxis, double rootRadians, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        if (document.ReflectedFaces is { } reflected)
+            rows.Add(Row(new(SceneElementKind.Document), "reflectedFaces", ModelFidelityOutcome.Degraded,
+                "reflected-face-unlowered", F($"The declared {reflected.Rule} rule ({reflected.Provenance}) is retained in mt_reflected_faces. Reflection-culling conversion is not implemented; Blender uses its native rule. Single-sided visibility may differ completely under reflection. The stated error is the worst-case fraction, not a rendered measurement."),
+                new ModelFidelityBounds("reflected single-sided visibility mismatch", "fraction", 0, 1)));
         var lit = 0;
         var lambert = 0;
         var specular = 0;
@@ -920,7 +924,11 @@ internal static class BlendAdmission
                     F($"Sky {presentation.IsSky}{(presentation.Flipbook is { } frame ? ", flipbook '" + Clip(frame.GroupIdentity) + "' frame " + frame.FrameIndex.ToString(System.Globalization.CultureInfo.InvariantCulture) + " of " + frame.FrameCount.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")} kept as mt_presentation; offsets stay world-space under the scaled root.")));
             if (node.Billboard is { } billboard)
             {
-                if (billboard.Aim is not { } aim)
+                if (BlendBillboardConstraints.RequiresFacingLowering(billboard))
+                    rows.Add(Row(target, "billboard", ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardUnresolved,
+                        F($"The declared axis frame, reflection, distance fallback or roll requires extended facing construction. No legacy facing constraint is substituted; the declaration remains in mt_billboard. {UnfacedCard}"),
+                        BlendFidelityBounds.BillboardOrientation()));
+                else if (billboard.Aim is not { } aim)
                     rows.Add(Row(target, "billboard", ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardUnresolved,
                         F($"Unresolved billboard mode {billboard.RawMode}: no constraint; the raw mode stays in mt_native. {UnfacedCard}"),
                         BlendFidelityBounds.BillboardOrientation()));

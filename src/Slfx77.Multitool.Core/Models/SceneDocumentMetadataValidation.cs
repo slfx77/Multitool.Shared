@@ -15,6 +15,8 @@ internal static class SceneDocumentMetadataValidation
     {
         if (requireLegacyInterpretation)
         {
+            if (document.ReflectedFaces is not null)
+                throw new InvalidDataException("Declared reflection-culling semantics require explicit renderer or writer lowering before legacy scene interpretation.");
             if (document.Units is { MetersPerUnit: not 1.0 })
                 throw new InvalidDataException("Declared source units require explicit model-writer conversion before legacy scene interpretation.");
             if (document.SourceBasis is { } basis && !IsLegacyBasis(basis))

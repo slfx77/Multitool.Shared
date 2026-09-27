@@ -28,13 +28,18 @@ internal static class ModelGltfCarriers
     {
         ArgumentNullException.ThrowIfNull(source);
         cancellationToken.ThrowIfCancellationRequested();
-        return [source.SourceProvenance is null
+        var rows = new List<ModelFidelityRow> { source.SourceProvenance is null
             ? new ModelFidelityRow(new(SceneElementKind.Document), SourceProvenanceFeatureId,
                 ModelFidelityOutcome.Degraded, "carriers.source-provenance-unknown",
                 "Original relative path and SHA-256 are unknown. Opaque SourceIdentity is not parsed or used as a digest.")
             : new ModelFidelityRow(new(SceneElementKind.Document), SourceProvenanceFeatureId,
                 ModelFidelityOutcome.Metadata, "carriers.source-provenance-retained",
-                "The reader-supplied relative path and original-payload SHA-256 are retained without filesystem lookup or inferred provenance.")];
+                "The reader-supplied relative path and original-payload SHA-256 are retained without filesystem lookup or inferred provenance.") };
+        if (source.ReflectedFaces is { } reflected)
+            rows.Add(new(new(SceneElementKind.Document), "reflectedFaces", ModelFidelityOutcome.Degraded,
+                "reflected-face-unlowered", FormattableString.Invariant($"The declared {reflected.Rule} rule ({reflected.Provenance}) is retained in multitoolReflectedFaces. The writer has not lowered reflection-culling semantics for animated, skinned and static instances; GLB uses its native rule. Single-sided visibility may differ completely. The stated error is the worst-case fraction, not a rendered measurement."),
+                new ModelFidelityBounds("reflected single-sided visibility mismatch", "fraction", 0, 1)));
+        return rows.AsReadOnly();
     }
 
     /// <summary>Atomically replaces root extras with the approved typed carriers after validating their bounded extent.</summary>
@@ -126,6 +131,12 @@ internal static class ModelGltfCarriers
             extras[ModelGltfAnimationMetadata.ExtrasName] = animationMetadata;
         if (Billboards(source, cancellationToken) is { } billboards)
             extras["multitoolBillboard"] = billboards;
+        if (source.ReflectedFaces is { } reflected)
+            extras["multitoolReflectedFaces"] = new JsonObject
+            {
+                ["rule"] = reflected.Rule.ToString(), ["provenance"] = reflected.Provenance.ToString(),
+                ["evidence"] = reflected.Evidence
+            };
         if (affineNodes is { Count: > 0 })
             extras["multitoolAffineTransforms"] = AffineTransforms(graph, source, affineNodes, cancellationToken);
         if (source.SourceProvenance is { } provenance)
@@ -158,6 +169,7 @@ internal static class ModelGltfCarriers
         Reserve(ref reserved, (long)(affineNodes?.Count ?? 0) * 1024);
         ReserveText(ref reserved, source.Units?.Evidence);
         ReserveText(ref reserved, source.SourceBasis?.Evidence);
+        ReserveText(ref reserved, source.ReflectedFaces?.Evidence);
         ReserveText(ref reserved, source.SourceProvenance?.RelativePath);
         ReserveText(ref reserved, source.SourceProvenance?.Sha256);
         var degradedMaterials = new HashSet<int>();
@@ -186,7 +198,12 @@ internal static class ModelGltfCarriers
         {
             cancellationToken.ThrowIfCancellationRequested();
             // The fixed typed schema has only enum names, numeric vectors and booleans.
-            if (HasBillboard(node)) Reserve(ref reserved, 2048);
+            if (HasBillboard(node))
+            {
+                Reserve(ref reserved, 2048);
+                ReserveText(ref reserved, node.Billboard?.FacingEvidence);
+                ReserveText(ref reserved, node.Billboard?.ScheduleEvidence);
+            }
         }
         foreach (var layer in source.LayerSets)
         {
@@ -336,15 +353,7 @@ internal static class ModelGltfCarriers
             nodes.Add(new JsonObject
             {
                 ["sourceNodeIndex"] = index,
-                ["source"] = node.Billboard is { } billboard ? new JsonObject
-                {
-                    ["coordinateScope"] = "SourceDeclaration",
-                    ["aim"] = billboard.Aim?.ToString(), ["lockedAxis"] = Vector(billboard.LockedAxis),
-                    ["rigid"] = billboard.Rigid, ["pivot"] = Vector(billboard.Pivot),
-                    ["anchor"] = Vector(billboard.Anchor), ["rawMode"] = billboard.RawMode,
-                    ["front"] = Vector(billboard.Front), ["up"] = Vector(billboard.Up),
-                    ["roll"] = billboard.Roll?.ToString()
-                } : null,
+                ["source"] = node.Billboard is { } billboard ? BillboardSource(billboard) : null,
                 ["presentation"] = node.Presentation is { } presentation ? new JsonObject
                 {
                     ["coordinateConvention"] = "YUpZFront",
@@ -353,6 +362,34 @@ internal static class ModelGltfCarriers
             });
         }
         return nodes is null ? null : new JsonObject { ["scope"] = "SourceDeclarations", ["nodes"] = nodes };
+    }
+
+    /// <summary>Retains exact source billboard semantics without adding undeclared fields to legacy carriers.</summary>
+    /// <param name="billboard">The immutable source declaration, without normalized axes or inferred provenance.</param>
+    /// <returns>Original carrier fields plus explicitly supplied extended semantics and evidence.</returns>
+    private static JsonObject BillboardSource(SceneBillboard billboard)
+    {
+        var result = new JsonObject
+        {
+            ["coordinateScope"] = "SourceDeclaration",
+            ["aim"] = billboard.Aim?.ToString(), ["lockedAxis"] = Vector(billboard.LockedAxis),
+            ["rigid"] = billboard.Rigid, ["pivot"] = Vector(billboard.Pivot),
+            ["anchor"] = Vector(billboard.Anchor), ["rawMode"] = billboard.RawMode,
+            ["front"] = Vector(billboard.Front), ["up"] = Vector(billboard.Up),
+            ["roll"] = billboard.Roll?.ToString()
+        };
+        if (billboard.LockedAxisFrame is { } frame) result["lockedAxisFrame"] = frame.ToString();
+        if (billboard.Reflection is { } reflection) result["reflection"] = Vector(reflection);
+        if (billboard.PlaneFallbackCosine is { } cosine) result["planeFallbackCosine"] = cosine;
+        if (billboard.UnfacedDistanceSquared is { } distance) result["unfacedDistanceSquared"] = distance;
+        if (billboard.PlaneFallbackEdge is { } edge) result["planeFallbackEdge"] = edge;
+        if (billboard.FacingProvenance != SceneValueProvenance.Unknown)
+            result["facingProvenance"] = billboard.FacingProvenance.ToString();
+        if (billboard.FacingEvidence is { } facing) result["facingEvidence"] = facing;
+        if (billboard.ScheduleProvenance != SceneValueProvenance.Unknown)
+            result["scheduleProvenance"] = billboard.ScheduleProvenance.ToString();
+        if (billboard.ScheduleEvidence is { } schedule) result["scheduleEvidence"] = schedule;
+        return result;
     }
 
     /// <summary>Retains source declarations and, when supplied, the separately applied output-layer selection.</summary>

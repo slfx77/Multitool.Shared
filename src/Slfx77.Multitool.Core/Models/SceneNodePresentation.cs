@@ -65,7 +65,9 @@ public sealed class SceneNodePresentation
             sourceBasis.Up != Vector3.UnitY || sourceBasis.Forward != Vector3.UnitZ ||
             sourceBasis.Right is { } right && right != Vector3.UnitX ||
             source.Rigid != true || source.Pivot != Vector3.Zero || source.Anchor != Vector3.Zero ||
-            source.Front != Vector3.UnitZ || source.Up != Vector3.UnitY)
+            source.Front != Vector3.UnitZ || source.Up != Vector3.UnitY ||
+            source.LockedAxisFrame is not (null or SceneBillboardAxisFrame.Document) || source.Reflection is not null ||
+            source.PlaneFallbackCosine is not null || source.UnfacedDistanceSquared is not null || source.PlaneFallbackEdge is not null)
             return false;
         if (source is { Aim: SceneBillboardAim.CameraPlane, LockedAxis: null, Roll: SceneBillboardRoll.Camera })
             mode = SceneBillboardMode.CameraPlane;

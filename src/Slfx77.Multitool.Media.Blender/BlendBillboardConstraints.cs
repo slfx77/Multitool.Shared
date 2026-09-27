@@ -12,6 +12,14 @@ namespace Slfx77.Multitool.Media.Blender;
 /// importer's builder to the same table.</remarks>
 internal static class BlendBillboardConstraints
 {
+    /// <summary>Whether explicit semantics require the extended facing construction, which this importer has not adopted.</summary>
+    /// <param name="billboard">The complete retained source declaration.</param>
+    /// <returns>True when a legacy constraint would discard an axis frame, reflection, fallback or roll rule.</returns>
+    internal static bool RequiresFacingLowering(SceneBillboard billboard) =>
+        billboard.LockedAxisFrame is not null || billboard.Reflection is not null ||
+        billboard.PlaneFallbackCosine is not null || billboard.UnfacedDistanceSquared is not null ||
+        billboard.Roll is SceneBillboardRoll.NodeUp or SceneBillboardRoll.CameraSwung;
+
     /// <summary>Whether a node is camera-facing: a typed billboard, or a legacy presentation billboard other than none.</summary>
     /// <param name="node">The validated source node.</param>
     /// <returns>True when the importer splits the node into a controller object and a presentation child.</returns>
@@ -50,6 +58,7 @@ internal static class BlendBillboardConstraints
     /// Float32 <c>inverted_safe</c> decides whether a locked track exists.</returns>
     internal static BlendBillboardConstraintKind Typed(SceneBillboard billboard, Matrix4x4 world)
     {
+        if (RequiresFacingLowering(billboard)) return BlendBillboardConstraintKind.None;
         if (billboard.Aim is not { } aim || billboard.Rigid is not { } rigid) return BlendBillboardConstraintKind.None;
         if (billboard.Front is not { } declaredFront || billboard.Up is not { } declaredUp) return BlendBillboardConstraintKind.None;
         if (AxisOf(declaredFront) is not { } front || AxisOf(declaredUp) is not { } up) return BlendBillboardConstraintKind.None;

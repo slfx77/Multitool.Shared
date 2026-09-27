@@ -33,7 +33,8 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         _scenes[0] = new SceneDefinition(name, _selectedRoots);
         var document = new ModelDocument("multitool.composition", name, _scenes, _nodes, _meshes, _materials,
             _images, _samplers, _animations, sourceIdentity: identity, extrasJson: ModelCompositionMetadata.Create(_maps, token),
-            skins: _skins, diagnostics: _diagnostics, units: units, sourceBasis: basis, nativeStates: _native, layerSets: _layers);
+            skins: _skins, diagnostics: _diagnostics, units: units, sourceBasis: basis, nativeStates: _native, layerSets: _layers)
+        { ReflectedFaces = admission.ReflectedFaces };
         SceneValidation.ValidateStructure(document, token);
         token.ThrowIfCancellationRequested();
         return new ModelCompositionResult(document, _maps);

@@ -439,6 +439,36 @@ class NumericAnimationTests(unittest.TestCase):
         with self.assertRaises(self.module["PackageError"]):
             self.context(manifest([clip(0, [translation])]))
 
+    def test_loop_wrap_bridge_requires_the_writers_continuous_quaternion_signs(self):
+        # A Loop wrap is two keys one Float32 step apart. Between q and -q (the same orientation) a LINEAR bridge passes
+        # through a zero-length quaternion, so both rules refuse it; with the later key negated, as the writer's
+        # BlendAnimationQuaternionSigns packages it, both import. A STEP bridge is never interpolated and imports either way.
+        bridge_end = float(np.nextafter(np.float32(.25), np.float32(1)))
+        q = (0, 0, .6, .8)
+        zero = (0, 0, 0, 0)
+        for sign in (-1, 1):
+            flipped = tuple(sign * value for value in q)
+            polynomial = channel(self.package, "Rotation", width=4, interpolation="CubicSpline", times=(0, .25, bridge_end),
+                                 values=zero + (0, 0, 0, 1) + zero + zero + q + zero + zero + flipped + zero)
+            polynomial["rotationCurve"] = "ComponentPolynomial"
+            polynomial["segmentInterpolations"] = ["CubicSpline", "Linear"]
+            ordinary = channel(self.package, "Rotation", width=4, times=(0, .25, bridge_end),
+                               values=(0, 0, 0, 1) + q + flipped)
+            for raw in (polynomial, ordinary):
+                source = manifest([clip(0, [raw])])
+                with self.subTest(sign=sign, curve=raw.get("rotationCurve")):
+                    if sign < 0:
+                        with self.assertRaises(self.module["PackageError"]) as refused:
+                            self.context(source)
+                        self.assertIn("Polynomial quaternion conditioning cannot retain" if raw is polynomial
+                                      else "certified nonnegative hemisphere", str(refused.exception))
+                    else:
+                        prepared = self.context(source).animations[0]["channels"][0]
+                        self.assertEqual(3, len(prepared["times"]))
+            if sign < 0:
+                polynomial["segmentInterpolations"] = ["CubicSpline", "Step"]
+                self.assertEqual(3, len(self.context(manifest([clip(0, [polynomial])])).animations[0]["channels"][0]["times"]))
+
     def skin_source(self, mode="InverseBind", weights=(.25, .75, 1, 0), joints=(0, 1, 0, 1)):
         """Build two exact palette entries with unclamped source lanes and a separately placed mesh owner."""
         source = manifest([clip(0, [channel(self.package, node=1)])], nodes=3)

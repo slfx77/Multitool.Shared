@@ -24,13 +24,34 @@ internal static class BlendAnimationCurves
     /// <summary>Lowers a channel to the exact buffers admission validates and the package mapper writes, with the evidence of
     /// every cubic handle ordinate written as a zero derivative.</summary>
     /// <param name="curve">The admitted numeric source channel.</param>
-    /// <param name="token">Cancels source conversion, clock retiming, bridging and ordinate flattening.</param>
-    /// <returns>The native buffers after <see cref="BlendAnimationCubicBridges"/> and
-    /// <see cref="BlendAnimationNativeOrdinates"/>, applied once after either the clocked or the source branch, and the
-    /// flattening evidence (empty when no ordinate was erased and the value buffer is returned unchanged).</returns>
+    /// <param name="token">Cancels source conversion, clock retiming, bridging, sign continuity and ordinate flattening.</param>
+    /// <returns>The native buffers of <see cref="LowerBridged"/>; for the channels
+    /// <see cref="BlendAnimationQuaternionSigns.Applies"/> selects, key signs kept continuous
+    /// (<see cref="BlendAnimationQuaternionSigns.Continue"/>); then <see cref="BlendAnimationNativeOrdinates"/> applied once, with
+    /// the flattening evidence (empty when no ordinate was erased and the value buffer is returned unchanged). Negating keys does
+    /// not change which ordinates erase: Float32 rounding to nearest is symmetric.</returns>
     internal static (IReadOnlyList<float> Times, IReadOnlyList<float> Values, SceneInterpolation Interpolation,
         IReadOnlyList<SceneInterpolation>? SegmentInterpolations, BlendNativeOrdinateEvidence Ordinates)
         LowerNative(BlendAnimationCurve curve, CancellationToken token)
+    {
+        var lowered = LowerBridged(curve, token);
+        var values = BlendAnimationQuaternionSigns.Applies(curve)
+            ? BlendAnimationQuaternionSigns.Continue(lowered.Times, lowered.Values, lowered.Interpolation,
+                lowered.SegmentInterpolations, token)
+            : lowered.Values;
+        var flattened = BlendAnimationNativeOrdinates.Flatten(lowered.Times, values, curve.Width, lowered.Interpolation,
+            lowered.SegmentInterpolations, token);
+        return (lowered.Times, flattened.Values, lowered.Interpolation, lowered.SegmentInterpolations, flattened.Evidence);
+    }
+
+    /// <summary>Returns the clock-retimed or source-lowered buffers with cubic spans too narrow for a native handle made
+    /// LINEAR, before quaternion sign continuity and ordinate flattening.</summary>
+    /// <param name="curve">The admitted numeric source channel.</param>
+    /// <param name="token">Cancels source tangent conversion before returning any derived buffers.</param>
+    /// <returns>Borrowed ordinary buffers or privately owned derived derivatives, with their native policy.</returns>
+    internal static (IReadOnlyList<float> Times, IReadOnlyList<float> Values, SceneInterpolation Interpolation,
+        IReadOnlyList<SceneInterpolation>? SegmentInterpolations)
+        LowerBridged(BlendAnimationCurve curve, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         IReadOnlyList<float> times, values;
@@ -53,8 +74,7 @@ internal static class BlendAnimationCurves
             segments = source.SegmentInterpolations;
         }
         var bridged = BlendAnimationCubicBridges.Bridge(times, interpolation, segments, token);
-        var flattened = BlendAnimationNativeOrdinates.Flatten(times, values, curve.Width, interpolation, bridged, token);
-        return (times, flattened.Values, interpolation, bridged, flattened.Evidence);
+        return (times, values, interpolation, bridged);
     }
 
     /// <summary>Converts interpolation in the original signed source-time domain before any clock retiming.</summary>

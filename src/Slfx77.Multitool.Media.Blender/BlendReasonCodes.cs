@@ -19,6 +19,8 @@ internal static class BlendReasonCodes
     public const string AnimationQuaternionComponents = "animation-quaternion-components";
     /// <summary>Raw component quaternion polynomials retain signs and amplitudes with bounded coefficient conversion.</summary>
     public const string AnimationQuaternionPolynomial = "animation-quaternion-polynomial";
+    /// <summary>Each negative-dot adjacent-Float32 LINEAR bridge reverses the sign of the quaternion keys after it, keeping every key's orientation.</summary>
+    public const string AnimationQuaternionSignContinuity = "animation-quaternion-sign-continuity";
     /// <summary>Controller clocks become bounded native component curves over the clip's playback window.</summary>
     public const string AnimationClockCurves = "animation-clock-curves";
     /// <summary>A clocked clip without an authored duration plays over its clocks' own declared window.</summary>

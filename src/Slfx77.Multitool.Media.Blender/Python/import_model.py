@@ -54,7 +54,13 @@ scalar f32 streams; cubic values are key-major incoming/value/outgoing triples.
 Rotation channels may declare ``rotationCurve: ComponentPolynomial`` to retain
 raw spline amplitudes and signs; the native control curve must remain safely
 nonzero before Blender normalizes it. Ordinary quaternion channels retain
-their separately certified component-LINEAR/STEP policy.
+their separately certified component-LINEAR/STEP policy. The writer keeps key
+signs continuous across adjacent-Float32 LINEAR bridges (each Loop wrap from -q
+back to q reverses the sign of the later key and every key after it, so
+successive wraps alternate), so neither check exempts a bridge; the writer's
+BlendAnimationQuaternionDomain repeats both checks on the same keys before it
+publishes a package, and a C# test binds its proof budget, depth limit and
+refusal messages to the constants and PackageError literals in this file.
 
 Every buffer is a stream manifest ``{path, componentType, components,
 count, byteStride, byteLength}`` naming a little-endian zip entry
@@ -4419,7 +4425,11 @@ def _animation_coordinates(channel, component):
 
 
 def _animation_polynomial_rotation(channel):
-    """Check destination conditioning from rounded native controls; source/angular admission belongs to the package writer."""
+    """Check destination conditioning from rounded native controls; source/angular admission belongs to the package writer.
+
+    BlendAnimationQuaternionDomain.RequirePolynomial repeats this proof operation for operation in C#; keep them in step
+    (BlendQuaternionSignContinuityTests reads this file's budget, depth and messages).
+    """
     coordinates = [_animation_coordinates(channel, component) for component in range(4)]
     points = np.column_stack([item[0][:, 1] for item in coordinates]).astype(np.float64)
     squared = np.sum(points * points, axis=1)
@@ -4742,6 +4752,7 @@ def _animation_prepare(manifest, package):
             if property_name == "Rotation" and rotation_curve is None:
                 rotations = values.reshape(count, 4).astype(np.float64)
                 # Amplitudes are intentional: normalizing each endpoint changes normalized linear interpolation.
+                # BlendAnimationQuaternionDomain.RequireOrdinary repeats these two checks in C#; keep them in step.
                 norms_squared = np.sum(rotations * rotations, axis=1)
                 if np.any(norms_squared < 1 / 64) or np.any(norms_squared > 64):
                     raise PackageError("Native quaternion knots exceed the safe packaged amplitude range [1/8,8].")

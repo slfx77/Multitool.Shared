@@ -14,6 +14,14 @@ internal static class BlendAnimationQuaternionCurves
         curve.State == SceneAnimationChannelState.Keyed &&
         curve.Interpolation is SceneInterpolation.CubicSpline or SceneInterpolation.Hermite;
 
+    /// <summary>Whether the package declares the channel <c>ComponentPolynomial</c>: a raw quaternion spline, cubic or
+    /// Hermite polynomial, or Gamebryo counter-warp, whose component amplitudes the importer proves instead of the
+    /// ordinary nonnegative-hemisphere rule.</summary>
+    /// <param name="curve">The source channel, including its explicit driven state.</param>
+    /// <returns>Whether the channel's lowered keys are raw component polynomial controls.</returns>
+    internal static bool IsComponentPolynomial(BlendAnimationCurve curve) => curve.Property == "Rotation" &&
+        (curve.Spline is not null || IsPolynomial(curve) || BlendAnimationGamebryoCurves.IsGamebryo(curve));
+
     /// <summary>Preserves raw component amplitudes and signs while converting only tangent units.</summary>
     /// <param name="curve">A validated keyed cubic or Hermite quaternion channel.</param>
     /// <param name="token">Cancels bounded proof work and unpublished derivative conversion.</param>

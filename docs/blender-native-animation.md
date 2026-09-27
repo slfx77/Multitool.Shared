@@ -12,7 +12,74 @@ post-transform bases. STEP, LINEAR and CUBICSPLINE use native F-curves;
 Hermite and component TBC share the extracted Core tangent conversion with GLB.
 Degree-zero through cubic B-splines share Core component conversion for transforms,
 independent Euler axes and morph targets. Independent axes keep their own grids
-and windings; raw quaternion splines, cubic and Hermite curves retain their component amplitudes and signs.
+and windings; raw quaternion splines, cubic and Hermite curves retain their component amplitudes and signs, except that
+the keys after a negative-dot adjacent-Float32 LINEAR bridge are negated with their tangents (next section).
+
+## Quaternion sign continuity across Loop-wrap bridges
+
+Real Blender 5.1 refused the Blender package of `vehicles/vertibirdrrevac01.nif` (LE and BE) with "Polynomial quaternion
+conditioning cannot retain the native amplitude domain." in a gate run on 2026-09-27. Cause: the Idle clip's rotor
+channels (a Gamebryo counter-warp, `ComponentPolynomial`) turn a full circle per Loop cycle and so end at -q. Clock
+retiming keeps both sides of the wrap as keys one Float32 step apart (0.2666666507720947 and 0.2666666805744171 s) and
+`BlendAnimationCubicBridges` emits that span LINEAR, between [0,0,-8.4e-08,-1] and [-0,0,8.7e-08,1]: the same orientation
+with the opposite sign, so component interpolation passes through a zero-length quaternion. Core certifies the source
+curve before retiming and bridging, so no C# check saw the bridge; the importer proves the packaged keys and refused it.
+An ordinary LINEAR rotation with the same wrap is refused by the importer's nonnegative-hemisphere rule for the same reason.
+
+**The writer keeps key signs continuous** (`BlendAnimationQuaternionSigns`, applied by `BlendAnimationCurves.Lower` after
+clock retiming and the cubic bridges, to every channel `BlendAnimationQuaternionSigns.Applies` selects: each keyed
+quaternion rotation, raw or `ComponentPolynomial`, clocked or unclocked, except Gamebryo Squad, whose native premise
+already proves a positive dot on every LINEAR interval; the sign-continuity row uses the same predicate). Where a LINEAR
+span has no representable Float32 frame strictly between its keys and the two keys have a negative dot product (the
+importer's arithmetic: exact Float32 products summed in order in double), the sign of the later key and every key after
+it is reversed: the value and, in a cubic buffer, both tangents. Each bridge is decided on the unflipped values, so
+successive bridges alternate: a clip that plays several Loop cycles of such a rotor negates every other cycle. This is
+exact for every pose the action evaluates on its own:
+
+- a negated quaternion is the same orientation, so every key keeps its orientation;
+- every span after a bridge has both endpoints and the tangents it uses negated, so its normalized curve is unchanged;
+- the bridge itself now takes the short way instead of passing through zero, but Blender evaluates F-curves at Float32
+  frames and no Float32 frame lies inside it (Blender's key search additionally snaps any time within 1e-4 frame of a key
+  to that key), so no pose of the action alone at full influence, as the importer assigns it, changes.
+
+Key signs still matter where Blender mixes the action with other animation: NLA blending at partial influence (influence
+below one, blend in or out) mixes components against the lower stack, and Combine mode raises the quaternion to the
+influence power, so both depend on key signs, as they already depend on the raw source signs.
+
+Nothing else changes sign. A cubic span, or a wider LINEAR span of a raw `ComponentPolynomial` curve, whose keys have a
+negative dot product is authored raw content that Blender does evaluate (it travels the long way on purpose, and the
+existing opposing-hemisphere fixtures keep their signs); flipping there would replace the authored curve, so it is not
+done. STEP spans are never interpolated and need no continuity. A channel with no such bridge is returned as the same
+buffer, byte for byte. The GLB writer is not changed: glTF LINEAR rotation (slerp) takes the shorter arc and is
+sign-free, while glTF CUBICSPLINE rotation is interpolated component-wise and then normalized, so a cubic Loop wrap on the
+GLB path is a separate question that this change does not examine. A channel whose signs changed gets one
+`animation/<domain>/<track>/<component>/sign-continuity` row (`animation-quaternion-sign-continuity`, Converted) naming
+the number of bridges; the source keys, signs and interpolation stay unchanged in the document and the action metadata.
+
+**Admission now proves what the importer proves.** `BlendAnimationQuaternionDomain` repeats the importer's two rotation
+checks on the exact packaged keys, operation for operation, inside `BlendAnimationAdmission.Validate`: for
+`ComponentPolynomial` channels (`_animation_polynomial_rotation`), knots with squared length in [1/64, 64] and every
+non-STEP span's Bezier hull (Float32-rounded handle ordinates, outward-rounded de Casteljau subdivision, depth first,
+depth 32, 4,194,304 nodes per channel) inside the same domain; for ordinary channels, no cubic keys, knots in
+[1/64, 64] and a nonnegative dot on every LINEAR span, with no exemption for one-step spans. A package the importer
+would refuse is now refused before publication with the importer's own message. The importer's checks are unchanged;
+its header and both check sites name the C# mirror, and a test binds the mirror's budget, depth and six messages to the
+importer's own literals.
+
+A one-off census of the pin-bffa1af gate packages, run outside this repository with the importer's own functions, found
+exactly 4 of 180 rotation channels needing a sign change (the two rotor channels of each vertibird package) and no other
+channel affected.
+
+Tests: `BlendQuaternionSignContinuityTests`. A one-cycle Loop-wrap rotor (the measured vertibird keys, a raw cubic and an
+ordinary LINEAR rotor): the unflipped buffers are refused with the importer's messages, the package negates exactly the
+wrap key, passes the checks and matches `ScenePoseEvaluator` within 0.1 degree at every sample including both wrap keys.
+The same rotors over four Loop cycles: four bridges, cycles two and four negated, cycle three and the final key
+unchanged, and the same buffer with the sign latched at the first wrap is refused. Controls: the same rotors under a
+Clamp clock are byte-identical with no row; a wider LINEAR span, a STEP span and a positive adjacent span keep their
+signs; a cubic buffer negates both tangents; two bridges in a LINEAR and in a cubic buffer toggle the sign back, with the
+latched buffer refused; the shared predicate selects every keyed rotation except Squad. A parity theory reproduces the
+importer's verdicts on its own fixtures. Python: `test_loop_wrap_bridge_requires_the_writers_continuous_quaternion_signs`
+(the q, -q bridge is refused by both rules, the continued bridge imports, a STEP bridge imports either way).
 
 Identity uses original clip, node, track, primitive and target ordinals. Duplicate
 names do not merge clips or instances. Each owner gets a slotted action with a
@@ -418,11 +485,15 @@ payload budget includes derived keys before allocation; the converter's separate
 `SceneQuaternionBSplineAdmission` proves a positive norm and the normalized angular
 error over whole source spans using bounded outward-rounded subdivision. Raw
 amplitudes and signs survive conversion; no endpoint normalization or hemisphere
-substitution changes the polynomial. Unsafe, insufficiently conditioned or
-uncertifiable curves refuse. The package's `ComponentPolynomial` discriminator
-selects this interpretation without changing ordinary quaternion paths. The
-importer separately checks actual Float32 Bezier controls over whole spans against
-its qualified raw norm interval [1/8, 8], with bounded proof work and depth.
+substitution changes the polynomial, except that the keys after a negative-dot
+adjacent-Float32 LINEAR bridge (a Loop wrap) are negated with their tangents, as
+"Quaternion sign continuity across Loop-wrap bridges" above describes. Unsafe,
+insufficiently conditioned or uncertifiable curves refuse. The package's
+`ComponentPolynomial` discriminator selects this interpretation without changing
+ordinary quaternion paths. The importer checks actual Float32 Bezier controls over
+whole spans against its qualified raw norm interval [1/8, 8], with bounded proof
+work and depth, and admission now repeats that check on the same packaged keys
+(`BlendAnimationQuaternionDomain`), so both refuse the same packages.
 
 The component certificate includes stored Float32 values/derivatives and knot-time
 displacement. Numeric error is bounded relative to max(1, the source control

@@ -155,6 +155,9 @@ internal static class BlendAnimationAdmission
                 if (keys > MaximumKeys || bytes + nativeBytes + restBytes * nativeClipCount + visibilityBytes > MaximumBytes)
                     throw new NotSupportedException("The aggregate Blender animation payload exceeds its bounded key or byte budget.");
                 BlendAnimationNativeCurve.Validate(curve, times, values, interpolation, segments, token);
+                // The importer proves rotation amplitudes on these exact packaged keys, including the bridges the
+                // destination adds after Core's source certificate; refuse here what it would refuse there.
+                BlendAnimationQuaternionDomain.Require(curve, times, values, interpolation, segments, token);
                 if (curve.Property == "MorphWeights")
                 {
                     var node = document.Nodes[curve.Node];

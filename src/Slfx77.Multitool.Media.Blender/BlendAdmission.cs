@@ -948,6 +948,8 @@ internal static class BlendAdmission
                     if (curve.State != SceneAnimationChannelState.NotDriven &&
                         NativeOrdinateRow(target, curve, cancellationToken) is { } ordinates)
                         rows.Add(ordinates);
+                    if (BlendAnimationQuaternionSigns.Applies(curve) && SignContinuityRow(target, curve, cancellationToken) is { } signs)
+                        rows.Add(signs);
                 }
         }
     }
@@ -1052,8 +1054,27 @@ internal static class BlendAdmission
         return Row(target, F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/rotation"),
             error > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
             BlendReasonCodes.AnimationQuaternionPolynomial,
-            "Raw quaternion component polynomials become native curves with unchanged source signs and amplitudes; only Hermite tangent units are converted. Normalization occurs during evaluation. The continuous coefficient bound excludes source sampling, native Bezier handle/storage/runtime arithmetic and world-space amplification; original declarations remain metadata.",
+            "Raw quaternion component polynomials become native curves with unchanged source signs and amplitudes; only Hermite tangent units are converted. A separate sign-continuity row reports any keys negated after an adjacent-Float32 bridge. Normalization occurs during evaluation. The continuous coefficient bound excludes source sampling, native Bezier handle/storage/runtime arithmetic and world-space amplification; original declarations remain metadata.",
             new ModelFidelityBounds("normalized quaternion polynomial reference", "degrees", .1, error));
+    }
+
+    /// <summary>Reports the adjacent-Float32 LINEAR bridges at which later quaternion keys are negated, when there are any.</summary>
+    /// <param name="target">The original animation identity.</param>
+    /// <param name="curve">An admitted channel for which <see cref="BlendAnimationQuaternionSigns.Applies"/> holds.</param>
+    /// <param name="token">Cancels the lowering and the key traversal.</param>
+    /// <returns>A Converted row naming the number of sign changes, or null when the lowered keys need none.</returns>
+    /// <remarks>The caller selects channels with the same predicate <see cref="BlendAnimationCurves.Lower"/> uses, and the
+    /// count is taken on the same bridged buffers it continues, so the row appears exactly when the packaged values differ
+    /// from them.</remarks>
+    private static ModelFidelityRow? SignContinuityRow(SceneElementRef target, BlendAnimationCurve curve, CancellationToken token)
+    {
+        var lowered = BlendAnimationCurves.LowerBridged(curve, token);
+        var count = BlendAnimationQuaternionSigns.Count(lowered.Times, lowered.Values, lowered.Interpolation,
+            lowered.SegmentInterpolations, token);
+        if (count == 0) return null;
+        return Row(target, F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/{curve.ComponentOffset}/sign-continuity"),
+            ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationQuaternionSignContinuity,
+            F($"{count} adjacent-Float32 LINEAR bridge(s), where the value changes at one instant (a Loop wrap) and no Float32 frame lies between the two keys, join quaternion keys with a negative dot product; component interpolation between them would take the long way, through a zero-length quaternion when both keys are the same orientation. Each such bridge reverses the sign of its later key and every key after it, value and cubic tangents, so successive bridges alternate. Each key keeps its orientation, every span after a bridge keeps its normalized curve, and Blender evaluates no frame inside a bridge, so no pose the action evaluates alone at full influence changes; NLA blending at partial influence or in Combine mode depends on key signs, as it already does on source signs. Source keys, signs and interpolation remain unchanged in the document and metadata."));
     }
 
     /// <summary>Declares derived spline storage precision independently of native evaluation and world-space amplification.</summary>
@@ -1068,7 +1089,7 @@ internal static class BlendAdmission
         return Row(target, F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/{curve.ComponentOffset}/spline-conversion"),
             error > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
             BlendReasonCodes.AnimationSplineComponents,
-            "Analytic source spans become native component curves without replacing, normalizing or hemisphere-adjusting source controls. Quaternion components normalize only during native evaluation. The coefficient/time certificate excludes native Bezier storage/evaluation arithmetic and amplification by scene transforms; original encoding remains in the source document and exact dump.", bounds);
+            "Analytic source spans become native component curves without replacing, normalizing or hemisphere-adjusting source controls, except that quaternion keys after a negative-dot adjacent-Float32 bridge are negated, which a separate sign-continuity row reports. Quaternion components normalize only during native evaluation. The coefficient/time certificate excludes native Bezier storage/evaluation arithmetic and amplification by scene transforms; original encoding remains in the source document and exact dump.", bounds);
     }
 
     /// <summary>Reports whether a source declaration accompanies an admitted clip or remains explicitly omitted.</summary>

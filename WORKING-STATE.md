@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated September 26, 2026. The completion program remains incomplete. All six milestones,
+Updated September 27, 2026. The completion program remains incomplete. All six milestones,
 original requirement identifiers and TB1–TB6 remain in scope. AWE is the active
 application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoints.
 
@@ -27,10 +27,26 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Current adoption in progress:** update main AWE from **cb98089 / f94ecde** to
-exact Shared **9c2e84fafd17f9883dee2ea0970a666d515a41cc**. Check retired Blender
-reason codes and schema assumptions; then portable build, focused model/export/CLI
-checks and Windows GUI compilation. No Shared runtime edits or BMT pin changes.
+**Current AWE checkpoint:** **0c6adb7** pins Shared runtime
+**f5db6e9d75b6d3c8c3f5187ef424847e47c8998f**, including takeover **9c2e84f** and
+three narrow diagnostic/cancellation repairs. Initial AWE **b19149d / 9c2e84f**
+passed portable Release (51 warnings) and **227 focused cases**. Four diagnostics
+from takeover files are repaired at **f5db6e9**; its Shared Blender build passes
+(8 recorded warnings, zero errors) and **116 affected display/package/clock/
+property cases pass** at documentation checkpoint **0e69a1a**.
+
+AWE **6d3f5fe** removes the unused byte-array waveform adapter and moves its loop
+sample-order regression to the production Shared file-backed decoder. Final
+portable Release passes (37 warnings, zero errors) and **256 focused model/export/
+CLI/Granny/PCM-file cases pass** at **0c6adb7**. Windows GUI Release passes with zero warnings/errors (compiled, not launched).
+AWE main is **c094698**; all build/test handles are terminal.
+Receipts: `TakeoverAweBuild02`, `TakeoverAweTests02`, `TakeoverAweGui01` under the
+existing `TestOutput/archive-waveform-20260914` directory. The Shared cleanup
+receipts are `TakeoverCleanupBlenderBuild01` / `TakeoverCleanupBlenderTests01`.
+Shared's remaining warnings include five existing source-generator warnings,
+two test assertion-order warnings and cached NuGet vulnerability-fetch failure;
+none occurs in the three repaired files.
+No BMT pin changes or edits to Bethesda's phase-2 billboard scope.
 
 **Preserved work is integrated:** **c3ffc93** captured the property WIP unchanged;
 **d645136 / add3684** completed it. Later commits add Squad lowering, clock fixes,
@@ -41,7 +57,7 @@ AWE verification at the new pin is pending; preceding results below retain their
 original source scope. Owner decisions D1, clock Part B tau, signed-lane allowance
 and PREMUL are pending with Bethesda. All six milestones and TB1–TB6 remain active.
 
-**Verified Shared matrix-clock source — f94ecde:** signed source windows and
+**Previous verified Shared matrix-clock source — f94ecde:** signed source windows and
 mixed-segment retiming now preserve all matrix policies through composed clocks.
 Bounded native tangent conversion shares the existing precision allowance. The
 Blender importer retains adjacent boundary keys and explicit handles. **541 Blender
@@ -49,7 +65,7 @@ Blender importer retains adjacent boundary keys and explicit handles. **541 Blen
 poses**; prior native matrix/numeric-clock regressions pass. Maximum observed local
 matrix error is 0.000000357627869. [Scope and retained failures](docs/blender-native-animation.md).
 
-**Verified AWE adoption — 05adb60, pin f94ecde:** portable Release passes with
+**Previous verified AWE adoption — 05adb60, pin f94ecde:** portable Release passes with
 47 existing warnings, **227 focused model/CLI/Granny cases pass**, and Windows GUI
 Release passes with zero warnings/errors (compiled, not launched). Main is
 **cb98089**. Receipts: `MatrixClockAweBuild01`, `MatrixClockAweTests01`,

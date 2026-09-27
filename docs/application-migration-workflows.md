@@ -25,19 +25,28 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared runtime — 9c2e84f:** Bethesda's coordinated takeover integrated
+**Integrated takeover runtime — 9c2e84f:** Bethesda's coordinated takeover integrated
 property/Squad animation, clock exactness and handle fixes, custom normals and
 Blender readback, signed skin lanes, billboard phase 1 and display-space blending.
 The original property WIP is preserved in **c3ffc93**; it is no longer uncommitted.
 See the [coordination briefing](../INTER-SESSION.md) for source-scoped Shared/BMT
 receipts, remaining billboard/clock work and pending owner decisions.
 
-**AWE adoption in progress — b19149d, pin 9c2e84f:** the main checkout now consumes
-exact **9c2e84fafd17f9883dee2ea0970a666d515a41cc**. Consumer compatibility,
-portable model/export/CLI checks and Windows GUI compilation are the current gate.
-The preceding verified AWE checkpoint is **cb98089 / f94ecde** (227 focused cases
-and portable/Windows builds). New-pin results are pending, not inferred from
-Shared/BMT tests. Framework code remains in canonical Shared.
+**AWE adoption — 0c6adb7, pin f5db6e9:** the main checkout consumes takeover
+**9c2e84f** plus three narrow diagnostic/cancellation repairs at exact Shared
+**f5db6e9d75b6d3c8c3f5187ef424847e47c8998f**. Portable Release passes (37 recorded
+warnings, zero errors); **256 focused model/export/CLI/Granny/PCM-file cases pass**.
+Windows GUI Release passes with zero warnings/errors (compiled, not launched).
+AWE main is **c094698**; all build/test handles are terminal. AWE **6d3f5fe** removes its unused byte-array
+waveform admission implementation; the distinctive loop-order regression now
+exercises the production file factory and Shared PCM decoder. Shared's cleanup
+passes its Release build and **116 focused cases**. Receipts and remaining checks
+are in [WORKING-STATE](../WORKING-STATE.md).
+
+AWE contains neither retired Blender reason code nor a fixed package-version/
+manifest construction assumption. Actual ASE/OMT/Granny readers retain their
+existing contracts; display-space recipes are produced by the shared writer.
+No new AWE reader, corpus, rendering or release parity is inferred from this pin.
 
 **Ownership:** Foundation owns AWE adoption and current-state documentation;
 Bethesda retains billboard phase 2 and its BMT application pass. D1, clock Part B

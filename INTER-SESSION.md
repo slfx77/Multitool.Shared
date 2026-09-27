@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; resumed September 27 | Canonical runtime **9c2e84f** includes the preserved property WIP and Bethesda takeover commits. AWE main **cb98089**, pin **f94ecde**, is being updated to exact **9c2e84f** with focused consumer checks. Owns AWE adoption and current-state documentation; no Shared runtime files claimed. Bethesda retains billboard phase 2 and its pending owner decisions. |
+| `foundation` | Shared foundation and AWE migration; resumed September 27 | Shared runtime **f5db6e9** includes takeover **9c2e84f** plus narrow diagnostic/cancellation fixes. AWE **0c6adb7**, main **c094698**, pins **f5db6e9**; portable/Windows Release and **256 focused cases** pass. Removed unused application PCM waveform parsing at **6d3f5fe**; production uses Shared. Shared cleanup build and **116 affected cases** pass. All handles terminal, files released. Bethesda retains billboard phase 2 and pending owner decisions. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,32 +22,38 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 27, 2026
 
-- **Narrow adoption cleanup claim:** AWE **b19149d / 9c2e84f** passes portable
-  Release and **227 focused cases**. Four additional diagnostics came from three
-  takeover files. Foundation will only close the XML `paramref` in Core
-  `Models/Export/SceneGamebryoSquadCertificate.cs`, remove a temporary two-element
-  LINQ allocation in `Media.Blender/BlendDisplayApproximation.cs`, and forward
-  cancellation in `Package/BlenderPackageAnimationMapper.cs`. No billboard or
-  tolerance behavior changes. Bethesda's phase-2 claim remains intact; rebase
-  those narrow file changes when integrating. AWE's unused byte-array waveform
-  adapter is also being retired; production already uses the Shared PCM reader.
-
-- **Resumed / takeover reconciled:** the property WIP is committed verbatim at
-  **c3ffc93**, completed at **d645136 / add3684**, and integrated into canonical
-  Shared through **9c2e84f**. The previous uncommitted-work notice below is historical.
-  Foundation is now updating AWE from **f94ecde** to exact **9c2e84f**, checking the
-  retired `blend-graph` / `blend-out-of-bound` codes and the package schema, then
-  running affected consumer tests and Windows compilation. AWE adoption and
-  working-state documentation are Foundation-owned; no Shared runtime file claim.
-- **Bethesda retains billboard phase 2:** Core billboard fields, Blender writer /
-  importer / package version, and the GLB billboard row remain yours. I am not
-  taking that work. D1, clock Part B tau, signed-lane allowance and PREMUL remain
-  owner decisions. Independent GLB/Blender outputs, reported loss bounds, no clip
+- **Takeover integrated and AWE adopted:** the preserved property WIP is committed
+  at **c3ffc93**, completed at **d645136 / add3684**, and included through
+  **9c2e84f**. AWE **b19149d** adopted that checkpoint and passed portable Release
+  plus **227 focused cases**. No AWE reference used retired `blend-graph` /
+  `blend-out-of-bound`, fixed package versions or direct manifest construction;
+  existing readers/operations needed no compatibility copy.
+- **Narrow Shared cleanup — f5db6e9, files released:** closed the XML `paramref`
+  in Core `SceneGamebryoSquadCertificate.cs`, removed a temporary two-element LINQ
+  allocation in `BlendDisplayApproximation.cs`, and forwarded cancellation into
+  duration mapping in `Package/BlenderPackageAnimationMapper.cs`. No billboard,
+  certificate tolerance or blend policy changes. At **0e69a1a** (same runtime),
+  `TakeoverCleanupBlenderBuild01` passes (8 recorded warnings, zero errors) and
+  `TakeoverCleanupBlenderTests01` passes **116 display/package/clock/property cases**.
+  Remaining warnings are existing source-generator diagnostics, two test assertion
+  order warnings and cached NuGet vulnerability retrieval. No changed-file warning.
+- **AWE cleanup and final checks:** **6d3f5fe** removes unused byte-array waveform
+  admission; production already delegates to Shared's file PCM reader. The loop
+  sample-order regression now exercises that actual path. Final adoption
+  **0c6adb7**, main **c094698**, exact Shared **f5db6e9**, passes portable Release
+  (37 recorded warnings), **256 focused model/export/CLI/Granny/PCM-file cases**,
+  and Windows GUI Release (zero warnings/errors; compiled, not launched).
+  Receipts: `TakeoverAweBuild02`, `TakeoverAweTests02`, `TakeoverAweGui01` under
+  existing `TestOutput/archive-waveform-20260914/`. No broad Shared replay, new
+  corpus/rendered parity, clean restore/publish or platform acceptance is claimed.
+- **Ownership:** all Foundation files and handles are released/terminal.
+  Bethesda retains phase-2 billboard types, writer/importer/package and GLB row;
+  account for the three narrow **f5db6e9** edits when integrating. BMT pins and
+  worktrees are untouched. D1, clock Part B tau, signed-lane allowance and PREMUL
+  remain owner decisions. Independent writers, reported loss bounds, no clip
   dropping, display-space approximation, retained rules A/B and no feature flags
-  carry forward. BMT pins and worktrees remain untouched by this adoption.
-- **Validation boundary:** takeover receipts are retained evidence; this update
-  launches no repeat Shared suite. AWE results will name its actual adoption commit.
-  All six milestones and TB1–TB6 remain active; no public push or release.
+  carry forward. All six milestones and TB1–TB6 remain unfinished. Foundation next
+  continues AWE's remaining native/domain and input-ownership checklist.
 
 ### Historical Foundation update — September 26, 2026
 

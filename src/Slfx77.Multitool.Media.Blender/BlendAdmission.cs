@@ -1145,19 +1145,33 @@ internal static class BlendAdmission
     }
 
     /// <summary>Reports retiming and prior conversion together while retaining independent output-key placement evidence.</summary>
+    /// <remarks>Where the imperceptible time tier admitted spans, their induced value error joins the retiming row's
+    /// observed error and their value at the tier's full time bound raises its declared bound, and a
+    /// <c>clock-retiming/time</c> row states the time approximation in seconds.</remarks>
     private static void AddClockRows(List<ModelFidelityRow> rows, SceneElementRef target, BlendAnimationCurve curve, CancellationToken token)
     {
         var output = BlendAnimationClockCurves.Lower(curve, token);
-        var combined = output.Precision.Combined(output.ValueError);
+        var tier = output.TimeTier;
+        var precision = output.Precision;
+        var combined = precision.Combined(tier.Used ? Math.Max(output.ValueError, tier.ValueError) : output.ValueError);
+        var limit = tier.Used ? Math.Max(precision.Maximum, precision.Combined(tier.ValueBound)) : precision.Maximum;
         var feature = F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/{curve.ComponentOffset}/clock-retiming");
+        const string description = "Composed source clocks drive native component curves over the clip's playback window (its authored duration, or without one the clocks' own declared window stated by the playback-window row), including intermediate Float32 mapping, negative rates and exact STEP boundaries. The bound includes prior source conversion, clock arithmetic and any explicitly bounded collapsed matrix-handle conversion. Remaining native key/handle rounding, evaluation, playback quantization and world-space amplification require separate qualification. Raw quaternion knots are not normalized or treated as spherical keys.";
         rows.Add(Row(target, feature, combined > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
             BlendReasonCodes.AnimationClockCurves,
-            "Composed source clocks drive native component curves over the clip's playback window (its authored duration, or without one the clocks' own declared window stated by the playback-window row), including intermediate Float32 mapping, negative rates and exact STEP boundaries. The bound includes prior source conversion, clock arithmetic and any explicitly bounded collapsed matrix-handle conversion. Remaining native key/handle rounding, evaluation, playback quantization and world-space amplification require separate qualification. Raw quaternion knots are not normalized or treated as spherical keys.",
-            new ModelFidelityBounds(output.Precision.Domain, output.Precision.Unit, output.Precision.Maximum, combined)));
+            tier.Used
+                ? description + F($" On {tier.Spans} span(s) the source clock rounds and no narrower span meets the {precision.Maximum:R} {precision.Unit} allowance, so the imperceptible time tier draws a smooth affine retime instead of held runs (the time row): the reached derivative hull times the certified time error of at most {tier.TimeErrorSeconds:R} s induces at most {tier.ValueError:R} {precision.Unit} there, and at most {tier.ValueBound:R} {precision.Unit} at the tier's full {tier.TimeBoundSeconds:R} s, which is this row's declared bound.")
+                : description,
+            new ModelFidelityBounds(precision.Domain, precision.Unit, limit, combined)));
         rows.Add(Row(target, feature + "/key-placement", output.KeyErrorUlp > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
             BlendReasonCodes.AnimationClockCurves,
             "Clock-generated keys retain the shared independent Float32 time-placement bound. Adjacent-float discontinuity bridges are defined on representable source playback times, not arbitrary real subframes.",
             new ModelFidelityBounds("output key placement", "Float32 ULP", SceneClockConversion.MaximumKeyTimeErrorUlp, output.KeyErrorUlp)));
+        if (tier.Used)
+            rows.Add(Row(target, feature + "/time", ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationClockTime,
+                F($"The engine evaluates this clock in Float32, so its source time is a staircase of Float32 steps around the ideal affine time. On {tier.Spans} span(s) the native curve follows the ideal affine time instead of reproducing each step: the certified difference is at most {tier.TimeErrorSeconds:R} s, within the imperceptible time tier of {tier.TimeBoundSeconds:R} s (owner ruling 2026-09-27: 2^-11 s, about 3% of a 60 Hz frame). Held runs are not used there even where they would fit the key budget. The induced channel error is on the clock-retiming row. A clock whose time error exceeds the tier keeps exact held runs or refuses."),
+                new ModelFidelityBounds("source clock time: engine Float32 clock versus the exported affine time", "seconds",
+                    tier.TimeBoundSeconds, tier.TimeErrorSeconds)));
     }
 
     /// <summary>States the source of a clocked clip's window when the clip declares no duration.</summary>

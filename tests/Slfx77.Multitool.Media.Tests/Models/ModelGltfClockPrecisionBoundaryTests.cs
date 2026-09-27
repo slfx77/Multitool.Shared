@@ -46,6 +46,14 @@ public sealed class ModelGltfClockPrecisionBoundaryTests
     }
 
     /// <summary>A narrow authored feature cannot disappear behind a broad clock range or an ordinary origin.</summary>
+    /// <remarks>The 0 -> 1 -> 0 spike lasts 2e-7 source seconds and moves at 1e7 per second. Near it the clip's phase of
+    /// 0.25 rounds the clip output to steps of 2^-25 s, so the engine plays the spike on a staircase of source times
+    /// about 3e-8 s apart. That time error is far inside the imperceptible time tier (owner ruling 2026-09-27: the
+    /// engine's Float32 jitter is not reproduced while it is imperceptible), so the export draws the spike on the ideal
+    /// affine time instead of reproducing each step, as it did before the ruling (the Part B port gives 33 held steps
+    /// then, none now). The reported time error is one such step, and the reported value error, the spike's derivative
+    /// hull times that step, covers every sampled difference from the engine. The feature itself survives: the export
+    /// keeps the authored peak and is back at zero where the engine is.</remarks>
     [Fact]
     public void NarrowFeatureUsesCurveSensitivePrecision()
     {
@@ -55,6 +63,10 @@ public sealed class ModelGltfClockPrecisionBoundaryTests
         var track = new SceneAnimationClock(2, -0.5f, 0, 16777216, SceneAnimationCycle.Clamp);
         var lowered = ModelGltfClockLowering.RetimeKeys(times, values, 1, SceneInterpolation.Linear,
             false, clip, track, (4, false, true), TestContext.Current.CancellationToken);
+        var tier = lowered.TimeTier;
+        Assert.True(tier.Used);
+        Assert.InRange(tier.TimeErrorSeconds, double.Epsilon, Math.ScaleB(1, -24));
+        Assert.InRange(tier.ValueError, double.Epsilon, 1e7 * tier.TimeErrorSeconds * (1 + 1e-6));
         var playback = new ModelGltfLoweredCurve(lowered.Times, lowered.Values, 1, lowered.Interpolation, false);
         var source = new ModelGltfLoweredCurve(times, values, 1, SceneInterpolation.Linear, false);
         Span<double> actual = stackalloc double[1];
@@ -63,8 +75,11 @@ public sealed class ModelGltfClockPrecisionBoundaryTests
         {
             playback.Value(instant, false, actual);
             source.Value(track.Map(clip.Map(instant)), false, expected);
-            Assert.InRange(Math.Abs(actual[0] - expected[0]), 0, 1e-6);
+            Assert.InRange(Math.Abs(actual[0] - expected[0]), 0, tier.ValueError + 1e-6);
         }
+        Assert.InRange(lowered.Values.Max(), 1 - 1e-6, 1 + 1e-6);
+        playback.Value(2e-7f, false, actual);
+        Assert.InRange(actual[0], -1e-6, 1e-6);
         Assert.InRange(lowered.Times.Length, 2, 256);
     }
 

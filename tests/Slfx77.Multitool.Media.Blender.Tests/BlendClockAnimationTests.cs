@@ -225,6 +225,69 @@ public sealed class BlendClockAnimationTests
         foreach (var time in new[] { 0f, .125f, .5f, .75f, .875f }) AssertSample(original, scale, irrational.Map(time), time, .00001f);
     }
 
+    /// <summary>An inexact controller clock within the imperceptible time tier is packaged as smooth affine spans, not held
+    /// runs narrower than Blender's key search, and its time and induced value error are reported.</summary>
+    /// <param name="phase">The Loop phase: 0 is exact (Part A); 0.1 rounds the clock's output.</param>
+    /// <remarks>A LINEAR translation rises by one unit between 0.5 and 0.501 s of source time (1000 per second) under
+    /// <c>Loop(1, phase, 0, 1)</c>. With phase 0.1 one Float32 spacing of source time near 0.5 s, 2^-24 s, moves it by
+    /// 6e-5, sixty times the 1e-6 allowance, and without the tier the ramp would be about 33,600 held runs one or two
+    /// output Float32 steps wide (the Part B port's count): within the key budget, but each interval about 1e-6 frame,
+    /// far below Blender's 1e-4-frame key search. With the tier the only interval below that search is the one-step Loop
+    /// wrap bridge; the retiming row reports the induced value error above the allowance within its tier bound, and a
+    /// time row reports the certified time error of 2^-24 s within 2^-11 s. Control: phase 0 is exact, so there is no
+    /// time row and the retiming row is Converted.</remarks>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(.1f)]
+    public async Task ImperceptibleClockTimeReplacesSubFrameHeldRuns(float phase)
+    {
+        var clock = new SceneAnimationClock(1, phase, 0, 1, SceneAnimationCycle.Loop);
+        var translation = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, .5f, .501f, 1],
+            [0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0], clock: clock);
+        var clip = new SceneAnimation("ramp", [], transformTracks: [translation], durationSeconds: 1);
+        var source = Document([clip]);
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, source);
+        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
+        const string feature = "animation/transform-tracks/0/0/clock-retiming";
+        var retiming = Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == feature);
+        var time = plan.Fidelity.Rows.SingleOrDefault(row => row.FeatureId == feature + "/time");
+
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        var channel = Assert.Single(package.Root.GetProperty("animations")[0].GetProperty("channels").EnumerateArray());
+        var times = package.Floats(channel.GetProperty("times").GetProperty("path").GetString()!);
+        var narrow = Enumerable.Range(0, times.Length - 1).Where(index => ((double)times[index + 1] - times[index]) * 32 < 1e-4).ToArray();
+        Assert.InRange(narrow.Length, 0, 2);
+        Assert.All(narrow, index => Assert.Equal(MathF.BitIncrement(times[index]), times[index + 1]));
+        if (phase <= 0)
+        {
+            Assert.Null(time);
+            BlendFidelityRows.Expect(retiming, ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationClockCurves);
+            return;
+        }
+        Assert.NotNull(time);
+        BlendFidelityRows.Expect(time, ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationClockTime);
+        var timeBounds = Assert.IsType<ModelFidelityBounds>(time.Bounds);
+        Assert.Equal("seconds", timeBounds.Unit);
+        Assert.Equal(SceneClockPrecision.ImperceptibleTimeSeconds, timeBounds.MaximumError);
+        Assert.InRange(Assert.IsType<double>(timeBounds.ObservedError), Math.ScaleB(1, -25), Math.ScaleB(1, -24) * (1 + 1e-6));
+        BlendFidelityRows.Expect(retiming, ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationClockCurves);
+        var bounds = Assert.IsType<ModelFidelityBounds>(retiming.Bounds);
+        Assert.Equal("ratio", bounds.Unit);
+        Assert.True(bounds.IsWithinLimit);
+        // The ramp moves 1 / (0.501f - 0.5f), about 1000.013 per second.
+        var observed = Assert.IsType<double>(bounds.ObservedError);
+        Assert.InRange(observed, .000001, 1000.1 * Math.ScaleB(1, -24));
+        Assert.InRange(bounds.MaximumError, 1000 * SceneClockPrecision.ImperceptibleTimeSeconds,
+            1000.1 * SceneClockPrecision.ImperceptibleTimeSeconds);
+        var original = new SceneCurve(3, translation.Times, translation.Values);
+        var output = ReadCurve(package, channel);
+        // Key placement moves a key by at most two output Float32 steps along the 1000-per-second ramp.
+        var tolerance = (float)(observed + 1000.1 * 2 * Math.ScaleB(1, -24) + .000001);
+        foreach (var instant in new[] { 0f, .25f, .4f, .40025f, .4005f, .40075f, .401f, .6f, .875f })
+            AssertSample(original, output, clock.Map(instant), instant, tolerance);
+    }
+
     /// <summary>A controller clock whose window exceeds the Float32 range: 1e-40 source seconds per output second.</summary>
     internal static SceneAnimationClock UnrepresentableClock() => new(1e-40f, 0, 0, 1, SceneAnimationCycle.Clamp);
 

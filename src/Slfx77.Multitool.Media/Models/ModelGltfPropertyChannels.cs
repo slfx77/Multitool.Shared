@@ -41,16 +41,23 @@ internal static class ModelGltfPropertyChannels
             ModelFidelityRow row;
             try
             {
-                var curve = Build(source, clip, group, draw, materials, token, out _, out var bytes, out var error);
+                var curve = Build(source, clip, group, draw, materials, token, out _, out var bytes, out var error,
+                    out var visualError, out var visualBound);
                 budget.Reserve(curve.Times.Count);
                 budget.ReserveMorphBytes(bytes);
-                row = new(target, feature, ModelFidelityOutcome.Converted, "animation.material-pointer",
-                    "Independent property components become a required KHR_animation_pointer channel. " +
+                const string description = "Independent property components become a required KHR_animation_pointer channel. " +
                     "Original material/layer identity and rest components survive resource compaction. Source declarations remain metadata. " +
                     "Curve/clock conversion and affine source-factor projection share 0.0000005 absolute component error; " +
-                    "union-knot packing reserves another 0.0000005. The emitted polynomial is bounded within the target property domain.",
-                    new("combined property conversion, clock, affine and packing component error", "component",
-                        2 * ModelGltfPropertyCurves.StageAllowance, error));
+                    "union-knot packing reserves another 0.0000005. The emitted polynomial is bounded within the target property domain.";
+                row = visualError <= 0
+                    ? new(target, feature, ModelFidelityOutcome.Converted, "animation.material-pointer", description,
+                        new("combined property conversion, clock, affine and packing component error", "component",
+                            2 * ModelGltfPropertyCurves.StageAllowance, error))
+                    : new(target, feature, ModelFidelityOutcome.Approximated, "animation.material-pointer",
+                        description + string.Create(CultureInfo.InvariantCulture,
+                            $" Where a driving source clock rounds and no narrower span meets that allowance, the imperceptible time tier draws a smooth affine retime instead of exact held steps (the property tracks' /clock/time rows); after the same projection and packing it adds at most {visualError:R} component error there, and at most {visualBound:R} at the tier's full time bound, which is this row's declared bound."),
+                        new("combined property conversion, clock, affine and packing component error", "component",
+                            Math.Max(2 * ModelGltfPropertyCurves.StageAllowance, visualBound), Math.Max(error, visualError)));
             }
             catch (Exception exception) when (exception is NotSupportedException or ArithmeticException or InvalidDataException)
             {
@@ -98,7 +105,8 @@ internal static class ModelGltfPropertyChannels
             foreach (var group in Groups(clip, token))
             {
                 if (group[0].Target.Kind == ScenePropertyKind.NodeVisibility) continue;
-                var curve = Build(plan.Document, clip, group, plan.Draw, plan.Materials, token, out var binding, out var bytes, out _);
+                var curve = Build(plan.Document, clip, group, plan.Draw, plan.Materials, token, out var binding, out var bytes, out _,
+                    out _, out _);
                 budget.Reserve(curve.Times.Count);
                 budget.ReserveMorphBytes(bytes);
                 result.Add(new(index, plan.Draw.MaterialMap[group[0].Target.Index], binding, curve));
@@ -130,11 +138,16 @@ internal static class ModelGltfPropertyChannels
     /// <param name="token">Cancels preparation and certification.</param>
     /// <param name="binding">The exact ordinary pointer and its domain.</param>
     /// <param name="workingBytes">Conservative numeric preparation and output payload.</param>
-    /// <param name="maximumError">Combined conversion, clock, affine projection and packing error.</param>
+    /// <param name="maximumError">Combined conversion, clock, affine projection and packing error over the spans each
+    /// clock admits within the shared allowance.</param>
+    /// <param name="visualError">The same combined error over the spans a clock's imperceptible time tier admitted, which
+    /// is not held to the allowance; zero when no tier span exists.</param>
+    /// <param name="visualBound">The same spans' combined error at the tier's full time bound; zero without a tier span.</param>
     /// <returns>One complete numeric sampler retaining untouched property components.</returns>
     private static ModelGltfNumericCurve Build(ModelDocument source, SceneAnimation clip, List<ScenePropertyTrack> group,
         ModelGltfDrawPlan draw, IReadOnlyDictionary<int, ModelGltfMaterialPlan> materials, CancellationToken token,
-        out ModelGltfPropertyBinding binding, out long workingBytes, out double maximumError)
+        out ModelGltfPropertyBinding binding, out long workingBytes, out double maximumError, out double visualError,
+        out double visualBound)
     {
         var target = ModelGltfPropertyBinding.GroupTarget(group[0].Target);
         if (target.Kind is ScenePropertyKind.NodeVisibility or ScenePropertyKind.MaterialAmbientColor)
@@ -150,7 +163,7 @@ internal static class ModelGltfPropertyChannels
         var clocked = ModelGltfClockLowering.HasClock(clip, token);
         var window = clocked ? ModelGltfClockLowering.Window(clip, token) : default;
         long preparationBytes = 0;
-        double conversionError = 0;
+        double conversionError = 0, tierError = 0, tierBound = 0;
         foreach (var track in group)
         {
             token.ThrowIfCancellationRequested();
@@ -158,10 +171,19 @@ internal static class ModelGltfPropertyChannels
                 ModelGltfPropertyMaterialAdmission.Analyze(rest, material, track.Target.Kind, track.Target.LayerIndex, token);
             var curve = ModelGltfPropertyCurves.Lower(track.Curve, clip.DurationSeconds, token);
             var error = ModelGltfClockPrecision.Property(track.Curve, token).PriorError;
+            double trackTier = 0, trackBound = 0;
             if (track.Curve.State == SceneAnimationChannelState.Keyed && (clip.Clock is not null || track.Clock is not null))
-                curve = ModelGltfClockLowering.RetimeProperty(curve, clip, track, window, token, out error);
-            curve = ModelGltfPropertyAffine.Apply(curve, proof, error, token, out error);
+                curve = ModelGltfClockLowering.RetimeProperty(curve, clip, track, window, token, out error, out trackTier,
+                    out trackBound);
+            curve = ModelGltfPropertyAffine.Apply(curve, proof, error, token, out error, out var amplification, out var storage);
             conversionError = Math.Max(conversionError, error);
+            if (trackTier > 0)
+            {
+                // Spans a time tier admitted carry their own source error; it takes the same projection and storage
+                // rounding, but is reported rather than held to the shared allowance.
+                tierError = Math.Max(tierError, ModelGltfPropertyAffine.Project(trackTier, amplification, storage));
+                tierBound = Math.Max(tierBound, ModelGltfPropertyAffine.Project(trackBound, amplification, storage));
+            }
             preparationBytes = checked(preparationBytes + 32L * (curve.Times.Count + curve.Values.Count));
             if (preparationBytes > ModelGltfMorphTargetChannels.MaximumWorkingBytes / 2)
                 throw new NotSupportedException("Property conversion exceeds its bounded numeric preparation payload.");
@@ -178,6 +200,8 @@ internal static class ModelGltfPropertyChannels
         maximumError = conversionError == 0 ? packingError : packingError == 0 ? conversionError : Math.BitIncrement(conversionError + packingError);
         if (maximumError > 2 * ModelGltfPropertyCurves.StageAllowance)
             throw new NotSupportedException("The projected property exceeds its combined component-error allowance.");
+        visualError = tierError == 0 ? 0 : packingError == 0 ? tierError : Math.BitIncrement(tierError + packingError);
+        visualBound = tierBound == 0 ? 0 : packingError == 0 ? tierBound : Math.BitIncrement(tierBound + packingError);
         ModelGltfPropertyRange.Require(packed, binding.Minimum, binding.Maximum, token);
         return packed;
     }

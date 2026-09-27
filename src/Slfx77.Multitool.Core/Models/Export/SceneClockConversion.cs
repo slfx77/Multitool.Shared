@@ -5,7 +5,10 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// <remarks>Interpolation, normalized angular error and destination unit-knot requirements are independent policies.
 /// Clock partitioning preserves the intermediate Float32 result between outer and inner maps. Admission covers
 /// channel-sensitive clock arithmetic and separate key-time displacement; destination storage and playback arithmetic
-/// remain the caller's responsibility. Work and numeric scratch are bounded before width-sized arrays are allocated.</remarks>
+/// remain the caller's responsibility. Work and numeric scratch are bounded before width-sized arrays are allocated.
+/// A policy with a visual time tier (<see cref="SceneClockPrecision.WithVisualTime"/>) draws a span as a smooth affine
+/// retime instead of exact held steps where its certified source-time error is within the tier and no narrower span can
+/// meet the value allowance; the result's <see cref="SceneClockTimeTier"/> states what the tier admitted.</remarks>
 public static class SceneClockConversion
 {
     /// <summary>Maximum displacement of an emitted key from its mapped time, in output Float32 ULP.</summary>
@@ -118,11 +121,13 @@ public static class SceneClockConversion
     /// <param name="token">Cancels bounds, partitioning and emission.</param>
     /// <param name="maximumKeys">Caps both clock partitioning and derived emission before key arrays are allocated.</param>
     /// <param name="maximumNumericBytes">Caps intermediate and final numeric arrays; object overhead is not included.</param>
-    /// <returns>Output keys, independent key-time error, output interpolation and clock-induced value error.</returns>
+    /// <returns>Output keys, independent key-time error, output interpolation, the clock-induced value error of the spans
+    /// admitted within the channel allowance, and what the policy's visual time tier admitted.</returns>
     /// <exception cref="ArgumentException">A source or policy argument is malformed.</exception>
     /// <exception cref="NotSupportedException">The error, work, numeric storage or destination knot policy cannot be satisfied.</exception>
     /// <exception cref="OperationCanceledException">Validation, partitioning or emission is canceled.</exception>
-    public static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError)
+    public static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
+        SceneClockTimeTier TimeTier)
         RetimeKeys(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
         SceneInterpolation interpolation, bool sphericalRotation, bool angularRotation, bool requireUnitRotationKeys,
         SceneAnimationClock? clipClock, SceneAnimationClock? trackClock,
@@ -131,7 +136,7 @@ public static class SceneClockConversion
     {
         var result = RetimeCore(times, values, width, interpolation, null, false, sphericalRotation, angularRotation,
             requireUnitRotationKeys, clipClock, trackClock, window, precision, maximumKeys, maximumNumericBytes, token);
-        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, result.ValueError);
+        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, result.ValueError, result.TimeTier);
     }
 
     /// <summary>Retimes cubic payloads with independent LINEAR interval overrides and retains destination bridge policies.</summary>
@@ -151,12 +156,13 @@ public static class SceneClockConversion
     /// <param name="maximumKeys">Bound on clock pieces and generated keys.</param>
     /// <param name="maximumNumericBytes">Numeric collector and output allowance, including policy arrays.</param>
     /// <returns>Retimed numeric buffers and an optional policy per output interval. Adjacent Float32 bridges
-    /// are LINEAR, with no representable interior instant. A singleton cubic hold is returned as STEP.</returns>
+    /// are LINEAR, with no representable interior instant. A singleton cubic hold is returned as STEP. The value error
+    /// covers the spans admitted within the channel allowance; the time tier states what the visual tier admitted.</returns>
     /// <exception cref="NotSupportedException">A mixed STEP policy, clock bound or destination domain cannot be represented.</exception>
     /// <exception cref="ArgumentException">The policy list or numeric input is malformed.</exception>
     /// <exception cref="OperationCanceledException">The caller canceled before publication.</exception>
     public static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
-        SceneInterpolation[]? SegmentInterpolations) RetimeSegments(
+        SceneInterpolation[]? SegmentInterpolations, SceneClockTimeTier TimeTier) RetimeSegments(
         IReadOnlyList<float> times, IReadOnlyList<float> values, int width, SceneInterpolation interpolation,
         IReadOnlyList<SceneInterpolation>? segmentInterpolations,
         bool sphericalRotation, bool angularRotation, bool requireUnitRotationKeys,
@@ -168,9 +174,18 @@ public static class SceneClockConversion
 
     /// <summary>Shares exact clock traversal and emission between ordinary channels and explicitly tracked interval policies.</summary>
     /// <remarks>Policy tracking is opt-in so legacy uniform destinations retain their original keys, tangents and admission.
-    /// Input buffers are borrowed without mutation; all returned numeric and policy arrays are privately owned.</remarks>
+    /// Input buffers are borrowed without mutation; all returned numeric and policy arrays are privately owned.
+    /// Each continuous affine candidate is first tried against the channel allowance. Only then, and only with a visual
+    /// time tier, is a candidate admitted by the tier: at once where subdividing cannot tighten its bound (its
+    /// time-perturbed source range holds no interior source key, both source ends have one Float32 spacing and sign, so
+    /// every narrower span has the same derivative hull and the same rounding term, and it is not an angular channel,
+    /// whose normalization hull can tighten), and otherwise only where bisection stops being useful: the held-step floor,
+    /// or a span whose composed Float32 source values number at most 64. A channel that bisection can
+    /// certify within the allowance is therefore never replaced by a coarser tier approximation. The tier needs a finite
+    /// bound, refuses an exact-only policy, and never admits a certified time error above its time bound, so a visible
+    /// staircase keeps its exact held steps.</remarks>
     private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
-        SceneInterpolation[]? SegmentInterpolations) RetimeCore(
+        SceneInterpolation[]? SegmentInterpolations, SceneClockTimeTier TimeTier) RetimeCore(
         IReadOnlyList<float> times, IReadOnlyList<float> values, int width, SceneInterpolation interpolation,
         IReadOnlyList<SceneInterpolation>? segmentInterpolations, bool trackSegmentPolicies,
         bool sphericalRotation, bool angularRotation, bool requireUnitRotationKeys,
@@ -211,26 +226,56 @@ public static class SceneClockConversion
             throw new NotSupportedException("The preceding source-curve conversion exceeds the channel-value allowance before clock lowering.");
         var curve = new SceneLoweredCurve(times, values, width, interpolation, sphericalRotation, segmentInterpolations);
         var bounds = new SceneClockCurveBounds(times, values, width, interpolation, sphericalRotation, angularRotation, token, segmentInterpolations);
-        double valueError = 0;
+        double valueError = 0, tierTime = 0, tierValue = 0, tierBound = 0;
+        var tierSpans = 0;
+        double Error(double minimum, double maximum, double perturbation) =>
+            precision.Error(bounds.Error(minimum, maximum, perturbation, token), angularRotation);
+        bool Tier(double minimum, double maximum, double perturbation, double error)
+        {
+            if (precision.VisualTimeSeconds is not { } visual || precision.RequireExact || !(perturbation <= visual) ||
+                !double.IsFinite(error)) return false;
+            var bound = Error(minimum, maximum, visual);
+            if (!double.IsFinite(bound)) return false;
+            tierTime = Math.Max(tierTime, perturbation);
+            tierValue = Math.Max(tierValue, error);
+            tierBound = Math.Max(tierBound, Math.Max(bound, error));
+            tierSpans++;
+            return true;
+        }
         var pieces = interpolation == SceneInterpolation.Step
             ? SceneClockMap.EnumerateStep(clipClock, trackClock, window.Seconds, curve, maximumKeys, token)
             : SceneClockMap.Enumerate(clipClock, trackClock, window.Seconds, maximumKeys, token,
                 (minimum, maximum, perturbation) =>
                 {
-                    var error = precision.Error(bounds.Error(minimum, maximum, perturbation, token), angularRotation);
-                    if (!precision.Admits(error)) return false;
-                    valueError = Math.Max(valueError, error);
-                    return true;
-                }, sampleFinalClock: trackSegmentPolicies);
-        // A held piece contributes its two end keys; any other piece may also carry every authored key.
-        // The final exact composed-clock value can add one more key when the window ends at a wrap.
+                    var error = Error(minimum, maximum, perturbation);
+                    if (precision.Admits(error))
+                    {
+                        valueError = Math.Max(valueError, error);
+                        return true;
+                    }
+                    return !angularRotation && Indivisible(curve, minimum, maximum, perturbation) &&
+                        Tier(minimum, maximum, perturbation, error);
+                }, sampleFinalClock: trackSegmentPolicies,
+                admitAtFloor: precision.VisualTimeSeconds is null ? null : (minimum, maximum, perturbation) =>
+                    Tier(minimum, maximum, perturbation, Error(minimum, maximum, perturbation)));
+        // A held piece contributes its two end keys; any other piece its two end keys and the authored keys strictly
+        // inside its source range, exactly the keys Emit pushes for it (a colliding key is replaced, never added to).
+        // The final exact composed-clock value can add one more key when the window ends at a wrap. Charging every
+        // piece every authored key instead would refuse a channel split into many narrow pieces, each carrying a few.
         long needed = pieces.Count == 0 ? 0 : 1;
         foreach (var piece in pieces)
         {
             token.ThrowIfCancellationRequested();
 #pragma warning disable S1244 // A hold piece is constructed with an exact zero slope.
-            needed += piece.Slope == 0 ? 2 : (long)curve.Count + 2;
+            if (piece.Slope == 0)
+            {
+                needed += 2;
+                continue;
+            }
 #pragma warning restore S1244
+            var first = curve.UpperBound(Math.Min(piece.SourceStart, piece.SourceStop));
+            var inside = curve.UpperBound(Math.BitDecrement(Math.Max(piece.SourceStart, piece.SourceStop))) - first;
+            needed += Math.Max(0, inside) + 2L;
         }
         if (needed > maximumKeys)
             throw new NotSupportedException(SceneClockMap.BudgetMessage);
@@ -240,7 +285,33 @@ public static class SceneClockConversion
         var result = Emit(curve, pieces, window.Repeats, requireUnitRotationKeys, sourceEnd, trackSegmentPolicies, clipClock, trackClock, token);
         if (!double.IsFinite(result.ErrorUlp) || result.ErrorUlp > MaximumKeyTimeErrorUlp)
             throw new NotSupportedException("The output clock keys exceed the independent two-ULP time-placement bound.");
-        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, valueError, result.SegmentInterpolations);
+        var tier = new SceneClockTimeTier(precision.VisualTimeSeconds ?? 0, tierTime, tierValue, tierBound, tierSpans);
+        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, valueError, result.SegmentInterpolations, tier);
+    }
+
+    /// <summary>Whether no narrower span can tighten a candidate's clock-value bound.</summary>
+    /// <param name="curve">The lowered source curve.</param>
+    /// <param name="minimum">The smallest reached ideal source time.</param>
+    /// <param name="maximum">The largest reached ideal source time.</param>
+    /// <param name="perturbation">The certified source-time error.</param>
+    /// <returns>True when the source range widened by the perturbation holds no interior source key, so every narrower
+    /// span touches the same key interval and derivative hull (the holds before the first key and after the last move at
+    /// zero speed and add nothing), and both ends are on one side of zero with one Float32 spacing, so the clock's
+    /// rounding term cannot shrink either. This is a stopping rule for bisection, not a soundness condition: the admitted
+    /// bound is still computed for the span itself.</returns>
+    private static bool Indivisible(SceneLoweredCurve curve, double minimum, double maximum, double perturbation)
+    {
+        var high = Math.BitIncrement(maximum + perturbation);
+        for (var key = curve.UpperBound(Math.BitDecrement(minimum - perturbation)); key < curve.Count && curve.Time(key) < high; key++)
+            if (key > 0 && key < curve.Count - 1) return false;
+        return (minimum >= 0) == (maximum >= 0) && Spacing(Math.Abs(minimum)).Equals(Spacing(Math.Abs(maximum)));
+    }
+
+    /// <summary>The distance from a magnitude, rounded to Float32, to the next larger Float32 value.</summary>
+    private static double Spacing(double magnitude)
+    {
+        var value = (float)magnitude;
+        return float.IsFinite(value) ? (double)MathF.BitIncrement(value) - value : double.PositiveInfinity;
     }
 
     /// <summary>Emits output keys for every piece, joining pieces and applying the wrap and collision rules.</summary>

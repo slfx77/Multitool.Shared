@@ -17,7 +17,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// inputs a span reaches contributes no Float32 rounding to that certificate, and at most its binary64 arithmetic slack,
 /// so an exact clock such as a unit-frequency Loop from zero admits whole cycles at any channel allowance. A clock's
 /// unused range does not set the arithmetic tolerance. Actual pre-modulo cycle cells split discontinuities before
-/// bisection, including the initial held prefix of a descending Loop.</remarks>
+/// bisection, including the initial held prefix of a descending Loop. Where bisection reaches the held-step floor, or a
+/// span's composed Float32 source values are as few, an optional second callback lets a writer's visual time tier admit
+/// the certified affine span instead of exact held steps.</remarks>
 public static class SceneClockMap
 {
     /// <summary>The refusal reason when a window needs more pieces or keys than the derived-key budget allows.</summary>
@@ -70,12 +72,18 @@ public static class SceneClockMap
     /// inspection API and provides no channel-value certificate.</param>
     /// <param name="sampleFinalClock">Enumerate held fallback runs by the final composed Float32 source value,
     /// retaining narrow source transitions stretched by an inner clock without expanding every outer value.</param>
+    /// <param name="admitAtFloor">Consulted only with <paramref name="admitTimeError"/>, for a continuous affine
+    /// candidate whose source-time error is certified, which <paramref name="admitTimeError"/> refused, and which
+    /// bisection can no longer usefully divide: at most 64 output instants, clip values or composed Float32 source values,
+    /// or no representable midpoint. Returning true keeps the affine span instead of its exact held steps or further
+    /// bisection. It receives the same reached source interval and time error. Null keeps exact held steps and
+    /// bisection, as before this parameter existed.</param>
     /// <returns>Contiguous pieces covering [0, window] in increasing output time.</returns>
     /// <exception cref="NotSupportedException">The window would need more than <paramref name="maximumPieces"/> pieces,
     /// held steps for a rounded clip-clock output included.</exception>
     public static List<SceneClockPiece> Enumerate(SceneAnimationClock? clip, SceneAnimationClock? track, double window,
         int maximumPieces, CancellationToken token, Func<double, double, double, bool>? admitTimeError = null,
-        bool sampleFinalClock = false)
+        bool sampleFinalClock = false, Func<double, double, double, bool>? admitAtFloor = null)
     {
         if (!double.IsFinite(window) || window < 0) throw new NotSupportedException("The clock output window is not a finite nonnegative time.");
         var outer = new List<SceneClockPiece>();
@@ -106,8 +114,8 @@ public static class SceneClockMap
                     { throw new NotSupportedException(RoundingBudgetMessage, exception); }
                 }
                 foreach (var inner in composed)
-                    AppendCertified(clip, track, clipBasis, trackBasis, piece, inner, admitTimeError, result, maximumPieces, 0,
-                        ref visits, sampleFinalClock, token);
+                    AppendCertified(clip, track, clipBasis, trackBasis, piece, inner, admitTimeError, admitAtFloor, result,
+                        maximumPieces, 0, ref visits, sampleFinalClock, token);
             }
         }
         return result;
@@ -152,13 +160,16 @@ public static class SceneClockMap
 
     /// <summary>Retains an affine span only with a channel-sensitive bound; otherwise subdivides or emits exact runs.</summary>
     /// <remarks>Subdivision is bounded by the derived-key budget times four and by the complete Float32 exponent
-    /// range. Tiny rejected spans use exact clock samples. The callback is invoked only after clock discontinuities
-    /// have been excluded; its bound must cover every source key segment touched by the stated time perturbation. The
-    /// bases are the clip's and track's <see cref="SceneClockExactnessBasis"/>, null where the clock is null.</remarks>
+    /// range. Tiny rejected spans use exact clock samples, unless the optional floor callback admits the span's
+    /// certified time error instead; that callback is also asked, before bisecting further, when the span's composed
+    /// Float32 source values number at most 64. The callbacks are invoked only after clock discontinuities have been excluded;
+    /// their bound must cover every source key segment touched by the stated time perturbation. The bases are the clip's
+    /// and track's <see cref="SceneClockExactnessBasis"/>, null where the clock is null.</remarks>
     private static void AppendCertified(SceneAnimationClock? clip, SceneAnimationClock? track,
         SceneClockExactnessBasis? clipBasis, SceneClockExactnessBasis? trackBasis, SceneClockPiece outer,
         SceneClockPiece piece, Func<double, double, double, bool> admitTimeError,
-        List<SceneClockPiece> output, int maximumPieces, int depth, ref long visits, bool sampleFinalClock, CancellationToken token)
+        Func<double, double, double, bool>? admitAtFloor, List<SceneClockPiece> output, int maximumPieces, int depth,
+        ref long visits, bool sampleFinalClock, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (++visits > (long)maximumPieces * 4 || depth > 384)
@@ -170,8 +181,10 @@ public static class SceneClockMap
             Add(output, new(piece.OutputStart, piece.OutputStop, held, held, 0), maximumPieces);
             return;
         }
-        if (TryTimeError(clip, track, clipBasis, trackBasis, outer, piece, out var error) &&
-            admitTimeError(Math.Min(piece.SourceStart, piece.SourceStop), Math.Max(piece.SourceStart, piece.SourceStop), error))
+        var certified = TryTimeError(clip, track, clipBasis, trackBasis, outer, piece, out var error);
+        var sourceMinimum = Math.Min(piece.SourceStart, piece.SourceStop);
+        var sourceMaximum = Math.Max(piece.SourceStart, piece.SourceStop);
+        if (certified && admitTimeError(sourceMinimum, sourceMaximum, error))
         {
             Add(output, piece, maximumPieces);
             return;
@@ -185,13 +198,22 @@ public static class SceneClockMap
         var sourceValues = sampleFinalClock && first <= last
             ? Math.Abs(Ordinal(SceneClockSampling.Map(clip, track, first)) - Ordinal(SceneClockSampling.Map(clip, track, last))) + 3
             : long.MaxValue;
-        if (instants <= 64 || clipValues <= 64 || sourceValues <= 64)
+        var middle = (float)(piece.OutputStart + (piece.OutputStop - piece.OutputStart) / 2);
+        var atFloor = instants <= 64 || clipValues <= 64 || sourceValues <= 64 ||
+            !(middle > piece.OutputStart && middle < piece.OutputStop);
+        // A writer's visual time tier may keep the certified affine span instead of reproducing the rounded clock step by
+        // step: at the held-step floor, and wherever the span's composed Float32 source values are this few. A track clock
+        // near output zero crosses billions of Float32 output instants that all round to a handful of source values, so
+        // bisecting by output instants there would only multiply identical tier spans.
+        if (certified && admitAtFloor is not null &&
+            (atFloor || (first <= last && Math.Abs(Ordinal(SceneClockSampling.Map(clip, track, first)) -
+                Ordinal(SceneClockSampling.Map(clip, track, last))) + 3 <= 64)) &&
+            admitAtFloor(sourceMinimum, sourceMaximum, error))
         {
-            AppendSteps(clip, track, piece, output, maximumPieces, sampleFinalClock, token);
+            Add(output, piece, maximumPieces);
             return;
         }
-        var middle = (float)(piece.OutputStart + (piece.OutputStop - piece.OutputStart) / 2);
-        if (!(middle > piece.OutputStart && middle < piece.OutputStop))
+        if (atFloor)
         {
             AppendSteps(clip, track, piece, output, maximumPieces, sampleFinalClock, token);
             return;
@@ -199,10 +221,10 @@ public static class SceneClockMap
         var sourceMiddle = piece.SourceStart + piece.Slope * (middle - piece.OutputStart);
         AppendCertified(clip, track, clipBasis, trackBasis, outer,
             new(piece.OutputStart, middle, piece.SourceStart, sourceMiddle, piece.Slope),
-            admitTimeError, output, maximumPieces, depth + 1, ref visits, sampleFinalClock, token);
+            admitTimeError, admitAtFloor, output, maximumPieces, depth + 1, ref visits, sampleFinalClock, token);
         AppendCertified(clip, track, clipBasis, trackBasis, outer,
             new(middle, piece.OutputStop, sourceMiddle, piece.SourceStop, piece.Slope),
-            admitTimeError, output, maximumPieces, depth + 1, ref visits, sampleFinalClock, token);
+            admitTimeError, admitAtFloor, output, maximumPieces, depth + 1, ref visits, sampleFinalClock, token);
     }
 
     /// <summary>Bounds source-time rounding on one affine span, excluding any possible Loop discontinuity.</summary>

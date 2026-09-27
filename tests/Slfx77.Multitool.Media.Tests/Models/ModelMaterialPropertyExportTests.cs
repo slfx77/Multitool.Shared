@@ -165,6 +165,56 @@ public sealed class ModelMaterialPropertyExportTests
         Assert.Same(alphaClock, source.Animations[0].PropertyTracks[1].Clock);
     }
 
+    /// <summary>An alpha ramp under an inexact controller clock is drawn on the ideal affine time within the imperceptible
+    /// time tier; the pointer row widens its bound by exactly what the tier admits and playback stays within it.</summary>
+    /// <remarks>Alpha rises from 0 to 1 between 0.5 and 0.51 s (100 per second) under <c>Loop(1, 0.1, 0, 1)</c>. Near
+    /// 0.5 s one Float32 spacing of source time, 2^-24 s, moves alpha by about 6e-6, twelve times the 5e-7 property
+    /// allowance, and reproducing each step needs more held keys than the 65,536-key property budget, so this refused
+    /// before the ruling (the Part B port refuses it too and draws 34 affine pieces with the tier). Now the pointer row
+    /// is Approximated, its observed error exceeds the ordinary 1e-6 aggregate and stays within its declared bound, which
+    /// is the ramp's hull times the tier's 2^-11 s, and the property track carries a time row. The serialized sampler
+    /// matches the native pose evaluator, which plays the rounded clock, within that observed error and storage.</remarks>
+    [Fact]
+    public async Task ImperceptibleClockTimeWidensThePointerBoundByWhatItAdmits()
+    {
+        var clock = new SceneAnimationClock(1, .1f, 0, 1, SceneAnimationCycle.Loop);
+        var alpha = new SceneCurve(1, [0, .5f, .51f, 1], [0, 0, 1, 1]);
+        var source = Document([new("ramp", [], propertyTracks: [Track(ScenePropertyKind.MaterialAlpha, alpha, clock: clock)])]);
+        var writer = new ModelGlbWriter();
+        var plan = await Plan(writer, source);
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        var pointer = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == "animation.material-pointer");
+        Assert.Equal(ModelFidelityOutcome.Approximated, pointer.Outcome);
+        var bounds = Assert.IsType<ModelFidelityBounds>(pointer.Bounds);
+        Assert.True(bounds.IsWithinLimit);
+        var observed = Assert.IsType<double>(bounds.ObservedError);
+        // At most the ramp's hull times one spacing, plus the packing reserve the tier spans share with the others.
+        Assert.InRange(observed, 2 * ModelGltfPropertyCurves.StageAllowance,
+            100 * Math.ScaleB(1, -24) * (1 + 1e-5) + ModelGltfPropertyCurves.StageAllowance);
+        Assert.InRange(bounds.MaximumError, 100 * SceneClockPrecision.ImperceptibleTimeSeconds,
+            100 * SceneClockPrecision.ImperceptibleTimeSeconds * (1 + 1e-3));
+        var time = Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "animation/property-tracks/0/clock/time");
+        Assert.Equal(ModelFidelityOutcome.Approximated, time.Outcome);
+        Assert.Equal("animation.clock-time-approximated", time.ReasonCode);
+
+        var graph = await Export(source);
+        var sampler = PointerSampler(graph, 0, BaseColorPointer);
+        var evaluator = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        var instants = Enumerable.Range(0, 129).Select(index => index / 128f)
+            .Concat(Enumerable.Range(0, 41).Select(index => .4f + index * .00025f));
+        // Key placement moves a key by at most two output Float32 steps (2^-25 s near 0.4 s) along the ramp.
+        var tolerance = observed + 2 * 100 * Math.ScaleB(1, -25) + .000005;
+        foreach (var instant in instants)
+        {
+            evaluator.EvaluateClip(pose, 0, instant, TestContext.Current.CancellationToken);
+            var expected = pose.GetMaterial(0).BaseColor.W;
+            var actual = Sample(graph, sampler, instant)[3];
+            Assert.True(Math.Abs(actual - expected) <= tolerance,
+                $"At {instant}: expected alpha {expected}, serialized playback {actual}, reported error {observed}.");
+        }
+    }
+
     /// <summary>Duplicate material labels do not alias, and removing an unused material rebases only the output pointer identity.</summary>
     [Fact]
     public async Task MaterialIdentitySurvivesCompactionAndDuplicateNames()

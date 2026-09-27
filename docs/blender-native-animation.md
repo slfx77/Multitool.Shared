@@ -121,6 +121,34 @@ The portable tests inspect emitted bytes and source interpolation. The optional
 `BlendNativeAnimationIntegrationTests` uses `MULTITOOL_BLENDER_PATH` and launches
 only background processes to save/reopen an actual blend file.
 
+## Imperceptible clock time (gate 1b clock Part B, owner ruling 2026-09-27, unbuilt)
+
+An inexact controller or clip clock (a Loop with a nonzero phase, or with a nonzero start near t = 0) makes the engine
+evaluate source time as a Float32 staircase. The writer used to reproduce it with held runs one or two output Float32
+steps wide (about 1e-6 frame at 32 FPS), far below Blender's 1e-4-frame key search, or refused on the key budget
+(33 corpus clocks in 27 files). Following the owner's ruling that imperceptible engine jitter is not reproduced,
+`BlendAnimationClockCurves.Retime` gives every channel's policy the Core visual time tier
+(`SceneClockPrecision.ImperceptibleTimeSeconds`, 2^-11 s). A span that no narrower span can certify within the channel
+allowance, and whose certified source-time error is within 2^-11 s, becomes one smooth affine retime even where its
+held runs would fit the budget; a perceptible staircase (time error above 2^-11 s) keeps exact held runs or refuses.
+Spans the allowance admits are unchanged. The mechanism and its corpus effect are in
+`docs/scene-animation-clock-lowering.md`, "Imperceptible time tier".
+
+Rows, only for a channel where the tier admitted a span:
+
+- `animation/<domain>/<track>/<component>/clock-retiming` (`animation-clock-curves`) is Approximated; its observed error
+  includes the tier spans' induced error (derivative hull times the certified time error) and its declared bound is at
+  least their error at 2^-11 s, so it stays within its limit. A matrix channel adds its native tangent-conversion error
+  to both.
+- `animation/<domain>/<track>/<component>/clock-retiming/time` (`animation-clock-time`), Approximated, bounds the
+  difference between the engine's Float32 clock and the exported affine time in seconds: maximum 2^-11, observed the
+  largest certified time error.
+
+The importer needs no change: it reads keys, not rows. Test: `BlendClockAnimationTests.
+ImperceptibleClockTimeReplacesSubFrameHeldRuns` (a 1000-per-second ramp under `Loop(1, 0.1, 0, 1)`, whose held runs
+would have fit; the only packaged interval below the key search is the one-step wrap bridge; phase 0 is the exact
+control with no time row).
+
 ## Clock windows without an authored duration and Float32 skin weights (cut-1b writer gaps, unbuilt)
 
 These two changes supersede the statements below that controller clocks require an explicit `DurationSeconds` and that

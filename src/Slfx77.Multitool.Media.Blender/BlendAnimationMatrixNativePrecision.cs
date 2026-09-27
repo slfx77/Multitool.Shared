@@ -24,13 +24,30 @@ internal static class BlendAnimationMatrixNativePrecision
     /// <exception cref="NotSupportedException">The aggregate source, clock and tangent error exceeds its allowance.</exception>
     internal static double Apply(IReadOnlyList<float> times, float[] values, SceneInterpolation interpolation,
         IReadOnlyList<SceneInterpolation>? segments, SceneClockPrecision precision, double valueError,
-        CancellationToken token)
+        CancellationToken token) =>
+        Apply(times, values, interpolation, segments, precision, valueError, token, out _);
+
+    /// <summary>Zeroes collapsed active cubic ordinates and also returns the tangent-conversion error alone.</summary>
+    /// <param name="times">Validated retimed matrix seconds.</param>
+    /// <param name="values">Privately owned retimed matrix buffers, never borrowed source fields.</param>
+    /// <param name="interpolation">The retimed value layout and default interpolation.</param>
+    /// <param name="segments">Optional outgoing policies; inactive cubic controls remain untouched.</param>
+    /// <param name="precision">The fixed matrix magnitude domain and already charged source-conversion error.</param>
+    /// <param name="valueError">The clock error in that same fixed domain.</param>
+    /// <param name="token">Cancels both bounded passes before unpublished buffers escape.</param>
+    /// <param name="nativeError">The tangent-conversion error in the same domain, zero when no ordinate collapsed. A
+    /// caller that also carries spans admitted by a clock's time tier adds it to their value error too.</param>
+    /// <returns>The outward sum of clock error and this tangent-conversion error, excluding prior error.</returns>
+    /// <exception cref="NotSupportedException">The aggregate source, clock and tangent error exceeds its allowance.</exception>
+    internal static double Apply(IReadOnlyList<float> times, float[] values, SceneInterpolation interpolation,
+        IReadOnlyList<SceneInterpolation>? segments, SceneClockPrecision precision, double valueError,
+        CancellationToken token, out double nativeError)
     {
         token.ThrowIfCancellationRequested();
         if (precision.Normalized)
             throw new NotSupportedException("Native matrix tangent conversion requires a fixed component-error domain.");
         var absoluteError = Visit(times, values, interpolation, segments, false, token);
-        var nativeError = absoluteError > 0 ? Math.BitIncrement(absoluteError * precision.Factor) : 0;
+        nativeError = absoluteError > 0 ? Math.BitIncrement(absoluteError * precision.Factor) : 0;
         var combined = nativeError <= 0 ? valueError : valueError <= 0 ? nativeError
             : Math.BitIncrement(valueError + nativeError);
         if (!precision.Admits(combined))

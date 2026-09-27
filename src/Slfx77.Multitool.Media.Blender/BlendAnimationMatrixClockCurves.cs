@@ -10,10 +10,13 @@ internal static class BlendAnimationMatrixClockCurves
     /// <summary>Converts only the reached signed source hull before retiming its mixed component segments.</summary>
     /// <param name="curve">The immutable matrix declaration, source clocks and explicit output window.</param>
     /// <param name="token">Cancels reached-range discovery, polynomial admission, clock and native tangent conversion.</param>
-    /// <returns>Private output buffers, retained outgoing interpolation and separately scoped precision evidence.</returns>
+    /// <returns>Private output buffers, retained outgoing interpolation and separately scoped precision evidence. The
+    /// native tangent conversion error joins both the value error and the time tier's value error and bound, because
+    /// it applies to every span.</returns>
     /// <exception cref="NotSupportedException">Source conversion, clock precision or bounded work cannot be admitted.</exception>
     internal static (float[] Times, float[] Values, SceneInterpolation Interpolation, double KeyErrorUlp,
-        double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations)
+        double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations,
+        SceneClockTimeTier TimeTier)
         Lower(BlendAnimationCurve curve, CancellationToken token)
     {
         var track = curve.MatrixTrack ?? throw new InvalidOperationException("A matrix clock requires its source declaration.");
@@ -28,8 +31,15 @@ internal static class BlendAnimationMatrixClockCurves
         var output = BlendAnimationClockCurves.Retime(curve, source.Times, source.Values,
             source.Interpolation, source.SegmentInterpolations, precision, token);
         var valueError = BlendAnimationMatrixNativePrecision.Apply(output.Times, output.Values,
-            output.Interpolation, output.SegmentInterpolations, precision, output.ValueError, token);
+            output.Interpolation, output.SegmentInterpolations, precision, output.ValueError, token, out var nativeError);
+        var tier = output.TimeTier;
+        if (tier.Used && nativeError > 0)
+            tier = tier with
+            {
+                ValueError = Math.BitIncrement(tier.ValueError + nativeError),
+                ValueBound = Math.BitIncrement(tier.ValueBound + nativeError),
+            };
         return (output.Times, output.Values, output.Interpolation, output.KeyErrorUlp,
-            valueError, precision, output.SegmentInterpolations);
+            valueError, precision, output.SegmentInterpolations, tier);
     }
 }

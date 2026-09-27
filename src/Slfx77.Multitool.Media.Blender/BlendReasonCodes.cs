@@ -30,6 +30,9 @@ internal static class BlendReasonCodes
     public const string AnimationClockCurves = "animation-clock-curves";
     /// <summary>A clocked clip without an authored duration plays over its clocks' own declared window.</summary>
     public const string AnimationClockWindow = "animation-clock-window";
+    /// <summary>Spans of a rounding source clock follow the ideal affine time within the imperceptible time tier instead
+    /// of the engine's Float32 staircase; the row bounds that time difference in seconds.</summary>
+    public const string AnimationClockTime = "animation-clock-time";
     /// <summary>Cubic derivatives whose Float32 handle ordinate rounds onto its key are written as zero and bounded.</summary>
     public const string AnimationNativeOrdinates = "animation-native-ordinates";
 

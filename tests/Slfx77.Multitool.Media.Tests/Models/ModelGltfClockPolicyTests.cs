@@ -49,6 +49,61 @@ public sealed class ModelGltfClockPolicyTests
         Assert.Equal([0f, 0f, 0f, 0.1f, 0f, 0f], track.Values);
     }
 
+    /// <summary>An inexact clock whose certified time error is within the imperceptible time tier is written as affine
+    /// spans and reported by a time row and by the value it induces; an exact clock has no time row.</summary>
+    /// <param name="phase">The track Loop's phase: 0 is exact (Part A), 0.1 rounds the clock's output.</param>
+    /// <remarks>A LINEAR translation from 0 to 10 units over one second under <c>Loop(1, phase, 0, 1)</c>, written at an
+    /// output factor of 1000 m per unit, so one Float32 spacing of source time near 1 s moves the node by about 2 mm
+    /// against the 0.5 mm allowance. Before the ruling this refused on the held-step budget (the Part B port gives the
+    /// same refusal, and 56 affine pieces with the tier). With the tier the value row is Approximated above the
+    /// allowance, bounded by the derivative hull times the tier, and the time row states the certified time error, one
+    /// Float32 spacing of [0.5, 1) or 1 s, within 2^-11 s. Control: phase 0 is exact, so there is no time row and the
+    /// value row is Exact.</remarks>
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(0.1f)]
+    public void ImperceptibleClockTimeIsReportedWithItsInducedValue(float phase)
+    {
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 10, 0, 0],
+            clock: new(1, phase, 0, 1, SceneAnimationCycle.Loop));
+        var clip = new SceneAnimation("imperceptible clock", [], transformTracks: [track]);
+        var limitations = new List<string>();
+
+        var rows = ModelGltfClockLowering.Plan(clip, 0, new ModelGltfSplineBudget(), limitations,
+            TestContext.Current.CancellationToken, outputFactor: 1000).ToArray();
+
+        Assert.Empty(limitations);
+        Assert.DoesNotContain(rows, row => row.Outcome == ModelFidelityOutcome.Degraded);
+        var value = Assert.Single(rows, row => row.FeatureId == "animation/transform-tracks/0/clock/value");
+        var valueBounds = Assert.IsType<ModelFidelityBounds>(value.Bounds);
+        Assert.Equal("meters", valueBounds.Unit);
+        Assert.True(valueBounds.IsWithinLimit);
+        var time = rows.SingleOrDefault(row => row.FeatureId == "animation/transform-tracks/0/clock/time");
+        if (phase <= 0)
+        {
+            Assert.Null(time);
+            Assert.Equal(ModelFidelityOutcome.Exact, value.Outcome);
+            Assert.Equal(0.0005, valueBounds.MaximumError);
+            return;
+        }
+        Assert.NotNull(time);
+        Assert.Equal(ModelFidelityOutcome.Approximated, time.Outcome);
+        Assert.Equal("animation.clock-time-approximated", time.ReasonCode);
+        var timeBounds = Assert.IsType<ModelFidelityBounds>(time.Bounds);
+        Assert.Equal("seconds", timeBounds.Unit);
+        Assert.Equal(SceneClockPrecision.ImperceptibleTimeSeconds, timeBounds.MaximumError);
+        Assert.InRange(Assert.IsType<double>(timeBounds.ObservedError), Math.ScaleB(1, -24), Math.ScaleB(1, -23) * (1 + 1e-6));
+        Assert.True(timeBounds.IsWithinLimit);
+        Assert.Equal(ModelFidelityOutcome.Approximated, value.Outcome);
+        Assert.Equal("animation.clock-value-bounded", value.ReasonCode);
+        // Ten units per second at a thousand meters per unit, through the conservative sqrt(3) vector factor.
+        var speed = 10 * 1000 * Math.Sqrt(3);
+        Assert.InRange(Assert.IsType<double>(valueBounds.ObservedError), 0.0005, speed * Math.ScaleB(1, -23) * (1 + 1e-6));
+        Assert.InRange(valueBounds.MaximumError, speed * SceneClockPrecision.ImperceptibleTimeSeconds * (1 - 1e-6),
+            speed * SceneClockPrecision.ImperceptibleTimeSeconds * (1 + 1e-6));
+        Assert.Contains("imperceptible time tier", value.Description, StringComparison.Ordinal);
+    }
+
     /// <summary>The same local translation perturbation may be admitted or refused after the requested output-unit scale.</summary>
     [Fact]
     public void TranslationClockAllowanceUsesOutputUnits()

@@ -23,7 +23,8 @@ internal static class BlendAnimationClockCurves
     /// <remarks>A Gamebryo Squad channel's Blender playback premises are checked on its source-time keys during source
     /// lowering and again here on the retimed keys, whose intervals and inserted values the clocks can change.</remarks>
     internal static (float[] Times, float[] Values, SceneInterpolation Interpolation, double KeyErrorUlp,
-        double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations)
+        double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations,
+        SceneClockTimeTier TimeTier)
         Lower(BlendAnimationCurve curve, CancellationToken token)
     {
         if (curve.MatrixTrack is not null) return BlendAnimationMatrixClockCurves.Lower(curve, token);
@@ -40,10 +41,12 @@ internal static class BlendAnimationClockCurves
     /// <param name="values">Converted raw component values and per-second derivatives.</param>
     /// <param name="interpolation">The converted STEP, LINEAR or CUBICSPLINE policy.</param>
     /// <param name="token">Cancels certificate, partitioning and unpublished output creation.</param>
-    /// <returns>Private retimed arrays and independently scoped key-time and channel-error evidence.</returns>
+    /// <returns>Private retimed arrays and independently scoped key-time and channel-error evidence, including what the
+    /// imperceptible time tier admitted.</returns>
     /// <exception cref="NotSupportedException">A matrix policy, aggregate precision or bounded native payload cannot be admitted.</exception>
     internal static (float[] Times, float[] Values, SceneInterpolation Interpolation, double KeyErrorUlp,
-        double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations) Lower(BlendAnimationCurve curve,
+        double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations,
+        SceneClockTimeTier TimeTier) Lower(BlendAnimationCurve curve,
         IReadOnlyList<float> times, IReadOnlyList<float> values, SceneInterpolation interpolation, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
@@ -52,8 +55,14 @@ internal static class BlendAnimationClockCurves
     }
 
     /// <summary>Applies shared retiming and the same native payload allowance to ordinary and mixed matrix channels.</summary>
+    /// <remarks>Every channel carries the owner's imperceptible time tier
+    /// (<see cref="SceneClockPrecision.ImperceptibleTimeSeconds"/>, ruling 2026-09-27): a span that no narrower span can
+    /// certify within the channel allowance, and whose certified source-time error is within the tier, becomes one smooth
+    /// affine retime instead of held runs one output Float32 step wide, which Blender's 1e-4-frame key search cannot hold
+    /// anyway. The returned precision is the channel's own; the tier states what it admitted.</remarks>
     internal static (float[] Times, float[] Values, SceneInterpolation Interpolation, double KeyErrorUlp,
-        double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations)
+        double ValueError, SceneClockPrecision Precision, SceneInterpolation[]? SegmentInterpolations,
+        SceneClockTimeTier TimeTier)
         Retime(BlendAnimationCurve curve, IReadOnlyList<float> times, IReadOnlyList<float> values,
         SceneInterpolation interpolation, IReadOnlyList<SceneInterpolation>? segments,
         SceneClockPrecision precision, CancellationToken token)
@@ -61,18 +70,21 @@ internal static class BlendAnimationClockCurves
         var perKey = sizeof(float) * (1L + curve.Width * (interpolation == SceneInterpolation.CubicSpline ? 3L : 1L)) +
             curve.Width * 80L + (curve.MatrixTrack is null ? 0 : sizeof(int));
         var keyLimit = (int)Math.Min(1_048_576, 128L * 1024 * 1024 / perKey);
+        var tiered = precision.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds);
         if (curve.MatrixTrack is not null)
         {
             var mixed = SceneClockConversion.RetimeSegments(times, values, curve.Width, interpolation, segments,
                 sphericalRotation: false, angularRotation: false, requireUnitRotationKeys: false,
-                curve.ClipClock, curve.TrackClock, (curve.PlaybackDurationSeconds, false, true), precision, token,
+                curve.ClipClock, curve.TrackClock, (curve.PlaybackDurationSeconds, false, true), tiered, token,
                 maximumKeys: keyLimit);
-            return (mixed.Times, mixed.Values, mixed.Interpolation, mixed.ErrorUlp, mixed.ValueError, precision, mixed.SegmentInterpolations);
+            return (mixed.Times, mixed.Values, mixed.Interpolation, mixed.ErrorUlp, mixed.ValueError, precision,
+                mixed.SegmentInterpolations, mixed.TimeTier);
         }
         var lowered = SceneClockConversion.RetimeKeys(times, values, curve.Width, interpolation,
             sphericalRotation: false, angularRotation: curve.Property == "Rotation", requireUnitRotationKeys: false,
-            curve.ClipClock, curve.TrackClock, (curve.PlaybackDurationSeconds, false, true), precision, token,
+            curve.ClipClock, curve.TrackClock, (curve.PlaybackDurationSeconds, false, true), tiered, token,
             maximumKeys: keyLimit);
-        return (lowered.Times, lowered.Values, lowered.Interpolation, lowered.ErrorUlp, lowered.ValueError, precision, null);
+        return (lowered.Times, lowered.Values, lowered.Interpolation, lowered.ErrorUlp, lowered.ValueError, precision, null,
+            lowered.TimeTier);
     }
 }

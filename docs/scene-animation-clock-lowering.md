@@ -153,13 +153,109 @@ change. For an exact clock the clock adds exactly zero value error, so the per-c
 Approximated with the prior alone otherwise. The key-placement row is unchanged: a Loop window's end still maps to the
 wrapped value, which is source semantics.
 
-**Not covered (open).** Clocks that are really inexact on their reached inputs, such as a Loop with a nonzero phase or
-a Loop whose output magnitude exceeds its input near t = 0, keep the conservative bound and can still refuse on the
-held-step budget. A visually lossless time tier for them (design Part B) is not implemented; see the open items in the
-gate-1b clock-exactness implementation notes.
+Clocks that are really inexact on their reached inputs, such as a Loop with a nonzero phase or a Loop whose output
+magnitude exceeds its input near t = 0, keep the conservative bound; the imperceptible time tier below covers them.
 
-When an affine certificate does not fit, the map subdivides. Small spans become exact held runs, and large
-intermediate-origin cancellation takes the exact-run path directly. Actual pre-modulo cycle identity separates
+### Imperceptible time tier (gate 1b clock Part B, owner ruling 2026-09-27)
+
+**The ruling.** "The reported jitter feels more like a technical limitation that we don't need to reproduce. If it's
+imperceptible due to how quickly it occurs, then we don't need to do much. If it is perceptible, then we need to
+minimize it." An inexact clock makes the engine evaluate its source time as a Float32 staircase around the ideal
+affine time. Reproducing each step exactly needs one held step per Float32 value (millions for an ordinary 9 s Loop
+with a phase), which either exceeded the key budget and refused, or wrote held runs one output Float32 step wide that
+no player can resolve. The decision taken from the ruling:
+
+- **tau = 2^-11 s (0.49 ms, about 3% of a 60 Hz frame)**, `SceneClockPrecision.ImperceptibleTimeSeconds`, the same in
+  both writers. It is chosen from the visual criterion the review asked for, not from a Float32 spacing: a displayed pose
+  moves by at most 3% of the motion between two 60 Hz frames. The largest time error charged to any inexact clock of
+  the 65,764-file corpus is 2^-17 s, a factor of 64 below it, and 2^-11 s is the Float32 spacing only from 4096 s of
+  source time on, where no corpus clock reaches.
+- **An inexact span whose certified time error is at most tau is drawn as a smooth affine retime, with no held steps,
+  even where its exact held steps would fit the budget.** This overrides the design's "exact first" GLB policy: the
+  tier applies in both writers whenever the error is within tau.
+- **A span whose time error exceeds tau keeps exact held steps, or refuses, as before.** A perceptible staircase, such
+  as the 2 s steps of `Clamp(1, 2^24, ...)`, is therefore still reproduced step by step.
+
+**Mechanism (Core).** A writer adds the tier to its channel policy with `SceneClockPrecision.WithVisualTime(seconds)`;
+without it, nothing changes. `SceneClockConversion.RetimeKeys` / `RetimeSegments` then admit an affine candidate span:
+
+1. within the channel allowance, exactly as before (these spans are unchanged and report no time approximation);
+2. otherwise through the tier, when its certified source-time error is at most tau, the policy is not exact-only and
+   the bound at tau is finite, and either
+   - no narrower span can tighten the bound: its time-perturbed source range holds no interior source key (so every
+     narrower span has the same derivative hull; the holds before the first and after the last key move at zero speed),
+     both source ends have one Float32 spacing and sign (so the clock's rounding term cannot shrink), and the channel is
+     not angular (whose normalization hull can tighten); or
+   - bisection has stopped being useful: the held-step floor (at most 64 output instants or clip values, or no
+     representable midpoint), or a span whose composed Float32 source values number at most 64. There
+     `SceneClockMap.Enumerate` consults its new `admitAtFloor` callback before emitting exact held steps or bisecting. The
+     source-value condition matters for a track clock near output zero: its span crosses billions of Float32 output
+     instants that all round to a few source values, and bisecting by output instants there made the port's first
+     version emit about 480,000 identical tier spans and refuse on the piece budget (dlc05mzextquart01panel, block 42);
+     with it the channel takes 49 pieces;
+3. otherwise the existing bisection and held steps.
+
+The order follows the design review's correction: consulting the tier before bisection would replace channels that
+bisection certifies within the allowance by a coarser approximation (citadelflag01 target 1 under a phase 0.1 Loop:
+9.7e-7 in 4 spans, against 2.5e-6 as one tier span). With the order above that channel is unchanged. The stopping rule
+is not a soundness condition: each admitted span's bound is computed for that span. Over the corpus population below
+it produces a tier span exactly where the Part A code produced held steps or refused, and leaves every channel that
+Part A certified within the allowance unchanged.
+
+The result carries a `SceneClockTimeTier`: the time bound, the largest certified time error over the tier spans (the
+time error), the largest channel error those spans induce (derivative hull times that span's time error, the value
+error), the same spans' error at tau (the value bound, never below the value error) and the span count.
+`ValueError` keeps meaning the spans admitted within the allowance.
+
+**Reporting.** Both writers draw the same pieces (GLB planning and emission call one method; Blender uses the Core
+kernel directly) and report every loss with its bound:
+
+- a time row, Approximated, bound tau in seconds, observed the time error: GLB `animation/<domain>/<n>/clock/time`
+  (`animation.clock-time-approximated`), Blender `animation/<domain>/<n>/<component>/clock-retiming/time`
+  (`animation-clock-time`);
+- the value row (GLB `.../clock/value`, Blender `.../clock-retiming`) turns Approximated with the tier's value error
+  joining the observed error and its value bound raising the declared bound, so the row stays within its limit;
+- GLB material pointers carry the tier spans' error through the same affine source-factor projection and packing and
+  report it on the `animation.material-pointer` row (observed and declared bound widened likewise), while the shared
+  0.0000005 curve/clock/affine allowance and the 1e-6 aggregate still bind every span the allowance admitted;
+- a Blender matrix channel adds its native tangent-conversion error to the tier's value error and bound as well.
+
+The value bound is the derivative hull times tau. It is not capped by the channel's value range, so a very narrow,
+fast feature reports a large declared bound (the 1e7-per-second spike of `NarrowFeatureUsesCurveSensitivePrecision`
+declares about 4.9e3 at tau while its observed error is 0.30).
+
+**Key demand.** Before emitting, `RetimeCore` refuses a channel whose keys could exceed the budget. It used to charge
+every affine piece every authored key plus two, which grows with pieces times keys. The tier splits a densely keyed
+channel into many narrow pieces (at least one per key interval it touches), and on
+`dlcpittarcwelderanimobject.nif` block 49 that estimate reached 429,287 against the 65,536-key GLB property cap. The
+check now charges each piece exactly what `Emit` pushes for it: its two end keys and the authored keys strictly inside
+its source range (a colliding key is replaced, never added to), plus the final key; held pieces still count two. It is
+still an upper bound on the emitted keys, so it still bounds emission work and storage.
+
+**Corpus effect** (read-only Python port of this change over the census population, `clock-partb/validation/`):
+- The population is the census's: 782 inexact free-running Loop clocks on lowered controllers (every clip clock and
+  every Reverse clock in the 65,764-file corpus is exact under Part A), 1,048 continuous channel/writer pairs.
+- Control: the port at tau = 0 with the previous key-demand estimate reproduces the census's Part A verdict on 1,048 of
+  1,048 pairs. The exact key demand alone, still at tau = 0, changes no verdict.
+- Blender: the tier is used on 64 pairs, exactly the 31 whose held steps fitted and the 33 refused (27 files); none
+  refuses and no held step remains. The 565 pairs Part A admitted within the allowance keep the same pieces and no
+  tier span.
+- GLB: the tier is used on 135 pairs, exactly the 43 held and the 92 refused (49 files); none refuses and no held step
+  remains. The 284 pairs within the allowance are unchanged.
+- Largest certified time error 1.91e-6 s (2^-19, 256 times below tau). Largest induced value error 1.1e-5 ratio in
+  Blender (`dlcpittarcwelderanimobject.nif`) and 1.53e-4 component in GLB (the texture offset of `tlpodmale01.nif`);
+  largest value bound at tau 0.011 and 0.078. At most 1,706 and 2,904 pieces per channel; the exact key demand reaches
+  at most 9.9% of a channel's cap.
+- Not replayed: GLB Euler tracks (118, all within the allowance by the census's sound bound with a 150-fold margin) and
+  quaternion channels (none in the population).
+
+**Not changed.** STEP channels (exact source-key transitions), exact clocks (Part A), the Part A proof ladder, the
+visit and piece budgets, the map-only enumeration API and every policy without a tier, except that the key-demand check
+above is exact for every policy.
+
+When an affine certificate does not fit, the map subdivides. Small spans become exact held runs, unless a writer's
+imperceptible time tier admits their certified affine span, and large intermediate-origin cancellation takes the
+exact-run path directly. Actual pre-modulo cycle identity separates
 Loop wraps before bisection; equal rounded endpoint values cannot hide an intervening cycle. Source STEP channels
 use an independent exact source-key-index search, so discontinuities are not admitted using a continuous derivative
 bound. Mutable source data is never changed.
@@ -216,7 +312,8 @@ Matrix tracks also contribute to the Core window, which GLB never uses because i
 | --- | --- | --- | --- |
 | `animation/clock`, `animation/transform-tracks/N/clock`, `animation/morph-tracks/N/clock` | Exact | `animation.clock-identity` | keys bit-identical to the channel's lowered keys and zero additional clock-value error |
 | same | Converted | `animation.clock-retimed` | representation change; bounds only output key placement, `ulp` of the emitted time, maximum 2 |
-| `animation/transform-tracks/N/clock/value`, `animation/morph-tracks/N/clock/value` | Exact or Approximated | `animation.clock-value-bounded` | explicit channel-value certificate, including observed prior conversion error; Approximated when the aggregate is nonzero |
+| `animation/transform-tracks/N/clock/value`, `animation/morph-tracks/N/clock/value` | Exact or Approximated | `animation.clock-value-bounded` | explicit channel-value certificate, including observed prior conversion error; Approximated when the aggregate is nonzero. With imperceptible-tier spans the observed error includes their induced value error and the declared bound is at least their value at tau |
+| `animation/<domain>/N/clock/time` | Approximated | `animation.clock-time-approximated` | only when the imperceptible time tier admitted a span: the engine's Float32 clock versus the exported affine time, `seconds`, maximum 2^-11, observed the largest certified time error |
 | same | Metadata | `animation.clock-metadata` | a clip with no playing channel, or a NotDriven or Constant track |
 | `animation/cycle` | Metadata | `animation.cycle-metadata` | repeating clip; states the window and whether periods divide it |
 | `animation/clock` | Degraded | `animation.clock-duration-unsupported` | a clocked, playing clip that also declares a duration |
@@ -275,6 +372,36 @@ Map's formula in scaled integer arithmetic without rounding:
     which gives it no proof.
 
   Phase and frequency controls still refuse.
+
+`SceneClockTimeTierTests` (Core) checks the imperceptible time tier; every expected verdict was first predicted with the
+read-only Python port of the change:
+- `WithVisualTime` keeps every value field, validates the time and leaves the source policy without a tier;
+- citadelflag01's target 4 under `Loop(1, 0.1, 0, 9)` refuses without a tier and with a zero tier (the control), and
+  with 2^-11 s is drawn as affine spans whose time error is one Float32 spacing of [4, 8) s and whose value error is
+  at most the hull times it; a dense comparison against the source at the engine's clock stays within the reported
+  bound plus key placement and storage, and the same comparison fails by a factor over 1000 for the clock with its
+  phase dropped;
+- citadelflag01's target 1 under the same clock, which bisection certifies within the allowance, has the same keys
+  with and without the tier and no tier span;
+- a 1000-per-second ramp whose held steps fit the budget (about 13,700) becomes one affine span, and a zero tier
+  reproduces the held steps bit for bit;
+- an exact-only policy keeps its held steps;
+- the `74dbe96` staircase keeps its exact held steps under the tier; a 4 s tier, the control, would smooth it away;
+- at the Enumerate level the floor callback replaces exactly the held steps (a refusing callback, the control, gives
+  the same held steps as none).
+
+`SceneClockConversionTests.KeyBudgetChargesTheKeysEachPieceCarries` pins the exact key demand: 200 keys under an exact
+Loop over 1.5 s need 302 keys, which a 302-key budget admits and a 301-key budget (the control) refuses; the previous
+estimate, 405, refused both.
+
+`ModelGltfClockPolicyTests.ImperceptibleClockTimeIsReportedWithItsInducedValue` checks the GLB time and value rows of
+a clock that refused on the held-step budget before, with an exact-clock control; `ModelMaterialPropertyExportTests.
+ImperceptibleClockTimeWidensThePointerBoundByWhatItAdmits` checks a material pointer through projection, packing and
+serialized playback against the pose evaluator; `BlendClockAnimationTests.ImperceptibleClockTimeReplacesSubFrameHeldRuns`
+checks the Blender rows and that no packaged key interval is below Blender's 1e-4-frame key search except the Loop wrap
+bridge. `ModelGltfClockPrecisionBoundaryTests.NarrowFeatureUsesCurveSensitivePrecision` changed with the ruling: its
+spike under a phase 0.25 clip used to be reproduced as held steps 3e-8 s apart and is now drawn on the ideal affine
+time within its reported value error, keeping the authored peak.
 
 `SceneClockConversionTests.IdentityLoopRetimesTheSameKeysAsIdentityClamp` retimes nvlucky38reactor's Forward Euler
 X keys under `Clamp(1, 0, 0, 3)` and `Loop(1, 0, 0, 3)`: both admit with zero clock error (the Loop refused before).

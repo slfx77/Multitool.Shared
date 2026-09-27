@@ -121,6 +121,34 @@ public sealed class SceneClockConversionTests
         Assert.Equal([0f, 1, 0], values);
     }
 
+    /// <summary>The key budget is charged the keys each piece actually carries, not every authored key per piece.</summary>
+    /// <remarks>200 LINEAR keys at k/199 s under the exact <c>Loop(1, 0, 0, 1)</c> over a 1.5 s window give two pieces:
+    /// source [0, 1), carrying the 198 keys strictly inside it, and [0, 0.5), carrying 99. With their end keys and the
+    /// final wrap key that is 1 + 200 + 101 = 302 keys, which a 302-key budget admits and a 301-key budget, the control,
+    /// refuses. The previous estimate charged each piece every key plus two, 1 + 2 x 202 = 405, and refused both; it grew
+    /// with pieces times keys, which the imperceptible time tier makes large on densely keyed channels (the census's
+    /// dlcpittarcwelderanimobject.nif block 49: 429,287 estimated against a 65,536-key GLB cap).</remarks>
+    [Fact]
+    public void KeyBudgetChargesTheKeysEachPieceCarries()
+    {
+        var times = Enumerable.Range(0, 200).Select(key => (float)(key / 199.0)).ToArray();
+        var values = Enumerable.Range(0, 200).Select(key => (float)key).ToArray();
+        var clock = new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Loop);
+        var token = TestContext.Current.CancellationToken;
+        var result = SceneClockConversion.RetimeKeys(times, values, 1, SceneInterpolation.Linear, false, false, false,
+            null, clock, (1.5, true, true), NumericPrecision(), token, maximumKeys: 302);
+        Assert.InRange(result.Times.Length, 200, 302);
+        Assert.Equal(0, result.ValueError);
+        var output = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false);
+        var source = new SceneLoweredCurve(times, values, 1, SceneInterpolation.Linear, false);
+        foreach (var time in new[] { 0f, .25f, .5f, .75f, 1.25f, 1.5f })
+            Assert.InRange(Math.Abs(Sample(output, time) - Sample(source, clock.Map(time))), 0, .001);
+        var refused = Assert.Throws<NotSupportedException>(() => SceneClockConversion.RetimeKeys(times, values, 1,
+            SceneInterpolation.Linear, false, false, false, null, clock, (1.5, true, true), NumericPrecision(), token,
+            maximumKeys: 301));
+        Assert.Equal(SceneClockMap.BudgetMessage, refused.Message);
+    }
+
     /// <summary>The same keys retime exactly under an identity Loop clock, as they already did under an identity Clamp clock.</summary>
     /// <remarks>nvlucky38reactor.nif, clip Forward, Euler track 14 X: seven Hermite keys lowered to per-second CUBICSPLINE
     /// tuples, whose last segment moves at 6.77 per second. Both maps are the identity on [0, 3), but a Loop used to be

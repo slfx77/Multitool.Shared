@@ -42,6 +42,20 @@ and publishes beside the requested destination. Native process ownership, timeou
 memory limits and cancellation belong to Processing. External process/job memory is
 returned separately from host observations through `ModelWriteResult.WriterMemory`.
 
+The importer loads every image with Blender's `CHANNEL_PACKED` alpha mode unless the
+image's descriptor (its payload descriptor when present) declares premultiplied alpha,
+which loads as `PREMUL`.
+Sources sample the stored texel as is, and only declared blends, alpha tests and layer
+programs consume alpha. For an image not declared premultiplied, the stored texel is
+straight color. Blender's default `STRAIGHT` mode premultiplies a texture's Color output
+whenever the graph leaves its Alpha output unlinked. Under that default, every opaque
+surface whose texture carries alpha below 255 rendered darker than its source.
+`tests/Slfx77.Multitool.Media.Blender.Tests/Python/test_image_alpha_mode.py` pins the
+rule. The rendered texel in Cycles and EEVEE is an owner-run render measurement that has
+not been made yet. For an image declared premultiplied, `PREMUL` is right on the portable
+Blend route (straight color times alpha) but not on a render-state equation, whose source
+reads the stored bytes; no fidelity row reports that case yet.
+
 Near-rigid inverse binds can use an explicit static approximation. Admission retains
 the original matrices and measures projected rest positions in output meters across
 all affected instances, including parent transforms and stored influence weights.

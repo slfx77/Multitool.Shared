@@ -134,6 +134,22 @@ Blender representation
   winding). A material gets one datablock per vertex-color variant its
   primitives need (BYTE_COLOR versus FLOAT_COLOR storage, gamma versus
   linear multiplication); ``mt_vertex_color_variant`` names it.
+* Images load ``CHANNEL_PACKED`` unless their descriptor (the payload
+  descriptor when present) declares premultiplied alpha, which loads
+  ``PREMUL``. The source samples the stored texel as is, and alpha is
+  consumed only by the declared blend, alpha test and layer program. For
+  an image not declared premultiplied the stored texel is straight color,
+  so a texture node's Color output must be that texel whether or not its
+  Alpha output is linked. Blender's default ``STRAIGHT`` mode instead
+  hands an unlinked Color output premultiplied (Cycles:
+  ``floor(c * a / 255)`` on the 8-bit texel, measured on the 2026-09-25
+  hop F render), which darkened every opaque surface whose texture carries
+  alpha below 255. For an image declared premultiplied, ``PREMUL`` suits
+  the portable Blend route (straight color times alpha) but not a
+  render-state equation, whose source reads the stored bytes: where the
+  graph links the Alpha output, Blender hands it the stored color divided
+  by alpha (recalled, not rendered). No fidelity row reports that case
+  yet; no image in the gate corpus declares premultiplied alpha.
 * Billboards are constraints toward the ``mt_billboard_target`` empty.
 * Layer sets are collections ``mt_layer:<id>`` nested by node ancestry;
   visibility follows the manifest's layer selection.
@@ -746,6 +762,27 @@ def _image_color_space(entry, image_index):
     return "sRGB"
 
 
+def _image_alpha_mode(entry):
+    """Blender alpha mode for one image: ``PREMUL`` for declared premultiplied alpha, else ``CHANNEL_PACKED``.
+
+    The payload descriptor (the bytes Blender loads) takes precedence over the
+    source descriptor, as in ``_image_color_space``. Every other alpha meaning
+    (Unknown, Opaque, Straight, Coverage, Auxiliary) is straight or data, for
+    color and Non-Color images alike: ``CHANNEL_PACKED`` makes Cycles neither
+    associate at load nor unassociate at lookup, and makes EEVEE clear alpha
+    from the Color output (recalled from the Blender sources; the owner-run
+    hop F texel rule measures it), so the sampled color is the authored texel
+    even when the graph never links the Alpha output. Blender's default
+    ``STRAIGHT`` would premultiply exactly that unlinked case (measured in
+    Cycles: ``floor(c * a / 255)`` on the 8-bit texel). ``PREMUL`` is right
+    for the portable Blend route only; see the module docstring.
+    """
+    descriptor = entry.get("payloadDescriptor") or entry.get("descriptor") or {}
+    if str(descriptor.get("alphaMeaning") or "").lower() == "premultiplied":
+        return "PREMUL"
+    return "CHANNEL_PACKED"
+
+
 def _material_layers(material):
     """The material's ordered source layers (only a source declaration carries layers)."""
     return (material.get("source") or {}).get("layers") or []
@@ -757,6 +794,8 @@ def _load_images(ctx):
     A missing image (manifest entry with ``missing``) yields None and no
     datablock. Two document images sharing one payload become two Blender
     images (one per document image) loaded from the same extracted file.
+    Each image takes its color space from ``_image_color_space`` and its alpha
+    mode from ``_image_alpha_mode`` (never Blender's default ``STRAIGHT``).
     """
     images = []
     extracted = {}
@@ -781,12 +820,7 @@ def _load_images(ctx):
         image.name = name
         color_space = _image_color_space(entry, index)
         image.colorspace_settings.name = color_space
-        descriptor = entry.get("payloadDescriptor") or entry.get("descriptor") or {}
-        alpha = str(descriptor.get("alphaMeaning") or "")
-        if color_space == "Non-Color":
-            image.alpha_mode = "CHANNEL_PACKED"
-        elif alpha.lower() == "premultiplied":
-            image.alpha_mode = "PREMUL"
+        image.alpha_mode = _image_alpha_mode(entry)
         image.pack()
         # Detach the temp path without reloading; the packed bytes are the data.
         image.filepath_raw = "//mt_images/" + os.path.basename(entry_path)

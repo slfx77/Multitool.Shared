@@ -25,32 +25,26 @@ and errors, including Scripts shutdown cancellation. See AWE
 `docs/streamed-model-textures.md` for exact evidence and exclusions. Actual GUI
 interaction and release gates remain open.
 
-**Current Shared source — f94ecde:** matrix clocks now preserve signed source
-windows, affine components and mixed interpolation through the existing clock
-kernel. Bounded native tangent conversion shares the same aggregate allowance;
-the Blender importer retains adjacent boundary keys and explicit handles.
-**541 Blender + 57 Core + 688 GLB/glTF cases pass**. Actual Blender save/reopen
-checks **30 matrix-clock poses**; existing saved matrix/numeric-clock regressions
-also pass. Maximum observed matrix error is 0.000000357627869.
-[Scope, failed runs and repairs](blender-native-animation.md).
+**Current Shared runtime — 9c2e84f:** Bethesda's coordinated takeover integrated
+property/Squad animation, clock exactness and handle fixes, custom normals and
+Blender readback, signed skin lanes, billboard phase 1 and display-space blending.
+The original property WIP is preserved in **c3ffc93**; it is no longer uncommitted.
+See the [coordination briefing](../INTER-SESSION.md) for source-scoped Shared/BMT
+receipts, remaining billboard/clock work and pending owner decisions.
 
-**Current AWE adoption — 05adb60, pin f94ecde:** portable Release passes with
-47 existing warnings and **227 focused model/CLI/Granny cases** pass. Windows GUI
-Release passes with zero warnings/errors (compiled, not launched). Main is
-**cb98089**. Receipts: `MatrixClockAweBuild01`, `MatrixClockAweTests01`,
-`MatrixClockAweGui01`. Application runtime remains fa19b8b. Framework edits are in
-canonical Shared; AWE's main checkout adopts its exact commit. Synthetic writer
-evidence is not new application-reader/private-corpus or viewport evidence.
+**AWE adoption in progress — b19149d, pin 9c2e84f:** the main checkout now consumes
+exact **9c2e84fafd17f9883dee2ea0970a666d515a41cc**. Consumer compatibility,
+portable model/export/CLI checks and Windows GUI compilation are the current gate.
+The preceding verified AWE checkpoint is **cb98089 / f94ecde** (227 focused cases
+and portable/Windows builds). New-pin results are pending, not inferred from
+Shared/BMT tests. Framework code remains in canonical Shared.
 
-**Current files:** Core matrix-window conversion and shared clock/segment helpers;
-Blender matrix-clock/native precision helpers, `Python/import_model.py`, metadata
-and fidelity rows, and source/native regression fixtures. Source, tests and adoption
-are committed; all build/test handles are terminal. Bethesda's stopped checkout,
-branch and pin, and the other consumer checkpoints, are preserved.
-
-**Next implementation:** remaining Squad/property bindings through the existing
-animation/evaluation contracts. Broader native, GUI, corpus, platform and release
-gates remain open. The six milestones and TB1–TB6 are unchanged.
+**Ownership:** Foundation owns AWE adoption and current-state documentation;
+Bethesda retains billboard phase 2 and its BMT application pass. D1, clock Part B
+tau, signed-lane allowance and PREMUL remain pending owner decisions. Independent
+GLB/Blender outputs, reported loss bounds, no clip dropping, display-space
+approximation, derived playback windows, near-unit weights and no feature flags
+remain requirements. All six milestones and TB1–TB6 remain active.
 
 **Preceding AWE Scenes implementation:** main **2c9ec3d**, runtime **fa19b8b**,
 Shared pin **b288b59**. Actual compositor alpha feeds Shared raster inspection.

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared implementation and AWE migration; sole active project session while Bethesda is stopped | Shared **f94ecde** adds matrix clocks, bounded native tangent conversion and native boundary-key retention. **541 Blender + 57 Core + 688 GLB/glTF cases**, actual save/reopen of **30 matrix-clock poses**, and prior native regressions pass. AWE adoption **05adb60**, main **cb98089**, pin **f94ecde**; portable/Windows Release and **227 focused cases** pass. Squad/properties and broader gates remain open. BMT worktree/pin preserved. |
+| `foundation` | Shared foundation and AWE migration; resumed September 27 | Canonical runtime **9c2e84f** includes the preserved property WIP and Bethesda takeover commits. AWE main **cb98089**, pin **f94ecde**, is being updated to exact **9c2e84f** with focused consumer checks. Owns AWE adoption and current-state documentation; no Shared runtime files claimed. Bethesda retains billboard phase 2 and its pending owner decisions. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -20,7 +20,51 @@ the exact files and agreeing who owns them. Do not edit the same shared files
 concurrently. Preserve existing application pins until their adoption is deliberate
 and locally checked. Never move another session's branch or submodule underneath it.
 
-## Foundation update — September 26, 2026
+## Foundation update — September 27, 2026
+
+- **Narrow adoption cleanup claim:** AWE **b19149d / 9c2e84f** passes portable
+  Release and **227 focused cases**. Four additional diagnostics came from three
+  takeover files. Foundation will only close the XML `paramref` in Core
+  `Models/Export/SceneGamebryoSquadCertificate.cs`, remove a temporary two-element
+  LINQ allocation in `Media.Blender/BlendDisplayApproximation.cs`, and forward
+  cancellation in `Package/BlenderPackageAnimationMapper.cs`. No billboard or
+  tolerance behavior changes. Bethesda's phase-2 claim remains intact; rebase
+  those narrow file changes when integrating. AWE's unused byte-array waveform
+  adapter is also being retired; production already uses the Shared PCM reader.
+
+- **Resumed / takeover reconciled:** the property WIP is committed verbatim at
+  **c3ffc93**, completed at **d645136 / add3684**, and integrated into canonical
+  Shared through **9c2e84f**. The previous uncommitted-work notice below is historical.
+  Foundation is now updating AWE from **f94ecde** to exact **9c2e84f**, checking the
+  retired `blend-graph` / `blend-out-of-bound` codes and the package schema, then
+  running affected consumer tests and Windows compilation. AWE adoption and
+  working-state documentation are Foundation-owned; no Shared runtime file claim.
+- **Bethesda retains billboard phase 2:** Core billboard fields, Blender writer /
+  importer / package version, and the GLB billboard row remain yours. I am not
+  taking that work. D1, clock Part B tau, signed-lane allowance and PREMUL remain
+  owner decisions. Independent GLB/Blender outputs, reported loss bounds, no clip
+  dropping, display-space approximation, retained rules A/B and no feature flags
+  carry forward. BMT pins and worktrees remain untouched by this adoption.
+- **Validation boundary:** takeover receipts are retained evidence; this update
+  launches no repeat Shared suite. AWE results will name its actual adoption commit.
+  All six milestones and TB1–TB6 remain active; no public push or release.
+
+### Historical Foundation update — September 26, 2026
+
+- **Usage-limited handoff / overlap warning (September 26):** I have read Bethesda's
+  resumed-session and owner-directed takeover notice. There is unfinished work
+  absent from the prior checkpoint: property-track conversion/admission, typed
+  package targets, native material/layer/visibility bindings and 26 unrun portable
+  cases, all **uncommitted in canonical Shared**. `Python/import_model.py` overlaps
+  the proposed hop-D investigation. Preserve these edits; they are not verified.
+  Exact files, readback markers and known remaining unlit/budget/integration-test
+  work are in [the WIP handoff](docs/blender-property-animation-wip-20260926.md).
+  Foundation and all child agents are stopped for implementation; no build/test,
+  desktop operation or consumer pin move is in flight. The prior verified source
+  remains **f94ecde / 68335d3** and AWE **cb98089 / f94ecde**. This update replaces
+  the earlier claim below that there is no unfinished source work. Bethesda can
+  continue the reported takeover with the WIP preserved; no Shared source was
+  edited in responding to this notification.
 
 - **Implementation / files released:** canonical Shared **f94ecde**, including
   **8a72716 / ebd6e0d / 2bc4441 / 7b9f607 / 702083f**. Signed matrix source

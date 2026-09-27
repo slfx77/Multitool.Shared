@@ -4,10 +4,10 @@ Updated September 26, 2026. The completion program remains incomplete. All six m
 original requirement identifiers and TB1–TB6 remain in scope. AWE is the active
 application; Neversoft, Bethesda and Oregon Trail retain their pinned checkpoints.
 
-Bethesda is stopped due to its usage limit; Foundation is the sole active project
-session. Its preserved scope and checkout are in [the BMT handoff](docs/bethesda-session-handoff.md).
-The canonical [INTER-SESSION.md](INTER-SESSION.md) retains coordination history;
-Bethesda's branch, worktree and application pin remain unchanged.
+Foundation resumed September 27. Bethesda's takeover integrated the property WIP
+and subsequent animation/material fixes into canonical Shared **9c2e84f**.
+Foundation owns AWE adoption and current-state documentation; Bethesda retains
+billboard phase 2. Current coordination is in [INTER-SESSION.md](INTER-SESSION.md).
 
 ## Tracked plan
 
@@ -27,6 +27,20 @@ and acceptance requirements remain active.
 
 ## Execution status
 
+**Current adoption in progress:** update main AWE from **cb98089 / f94ecde** to
+exact Shared **9c2e84fafd17f9883dee2ea0970a666d515a41cc**. Check retired Blender
+reason codes and schema assumptions; then portable build, focused model/export/CLI
+checks and Windows GUI compilation. No Shared runtime edits or BMT pin changes.
+
+**Preserved work is integrated:** **c3ffc93** captured the property WIP unchanged;
+**d645136 / add3684** completed it. Later commits add Squad lowering, clock fixes,
+custom normals/readback, skins, billboards phase 1 and display-space blending.
+Takeover evidence is in the Bethesda mailbox section. The September 26
+[WIP handoff](docs/blender-property-animation-wip-20260926.md) is historical.
+AWE verification at the new pin is pending; preceding results below retain their
+original source scope. Owner decisions D1, clock Part B tau, signed-lane allowance
+and PREMUL are pending with Bethesda. All six milestones and TB1–TB6 remain active.
+
 **Verified Shared matrix-clock source — f94ecde:** signed source windows and
 mixed-segment retiming now preserve all matrix policies through composed clocks.
 Bounded native tangent conversion shares the existing precision allowance. The
@@ -42,7 +56,7 @@ Release passes with zero warnings/errors (compiled, not launched). Main is
 `MatrixClockAweGui01`. Application runtime remains fa19b8b. All handles are terminal.
 Bethesda's stopped checkout, branch and pin are unchanged.
 
-**Current files:** committed Core `SceneMatrixComponentConversion`, shared clock
+**Previous verified files:** committed Core `SceneMatrixComponentConversion`, shared clock
 conversion/segment policies, Blender matrix-clock/native precision helpers and
 `Python/import_model.py`, with matching source and saved-file regressions. Framework
 changes are in canonical Shared, not consumer submodules. Source and consumer adoption are committed; all checks are terminal. Remaining implementation includes Squad/property bindings and the

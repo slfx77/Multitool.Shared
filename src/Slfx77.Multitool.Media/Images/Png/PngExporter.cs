@@ -111,14 +111,30 @@ public static class PngExporter
     /// <summary>Returns PNG input unchanged, otherwise decodes by content and re-encodes to PNG.</summary>
     /// <param name="encoded">The source bytes, whose filename or extension is not trusted.</param>
     /// <returns>The original array for PNG input, or a newly encoded PNG.</returns>
-    public static byte[] EnsurePng(byte[] encoded)
+    public static byte[] EnsurePng(byte[] encoded) => EnsurePng(encoded, CancellationToken.None);
+
+    /// <summary>Retains exact PNG input or normalizes another recognized image with cancellable decoding and encoding.</summary>
+    /// <param name="encoded">Unchanged complete input bytes; the same array is returned for a PNG signature.</param>
+    /// <param name="cancellationToken">Cancels admission, complete image decoding and PNG encoding.</param>
+    /// <returns>The original PNG array or independently owned normalized PNG bytes.</returns>
+    /// <exception cref="ArgumentNullException">The input array is null.</exception>
+    /// <exception cref="ImageFormatException">A non-PNG image or one of its frames is malformed or unsupported.</exception>
+    /// <exception cref="OperationCanceledException">The request was canceled before the result is returned.</exception>
+    /// <remarks>PNG passthrough checks only the signature, as before. Non-PNG conversion preserves the
+    /// existing non-generic ImageSharp decode, all frames, metadata and default PNG encoding policy.
+    /// It does not resize, impose a thumbnail policy or restrict conversion to the first frame.</remarks>
+    public static byte[] EnsurePng(byte[] encoded, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(encoded);
+        cancellationToken.ThrowIfCancellationRequested();
         if (IsPng(encoded)) return encoded;
-        using var image = Image.Load(encoded);
+        using var source = new MemoryStream(encoded, writable: false);
         using var buffer = new MemoryStream();
-        image.SaveAsPng(buffer);
-        return buffer.ToArray();
+        NormalizeAsync(source, buffer, cancellationToken).GetAwaiter().GetResult();
+        cancellationToken.ThrowIfCancellationRequested();
+        var result = buffer.ToArray();
+        cancellationToken.ThrowIfCancellationRequested();
+        return result;
     }
 
     /// <summary>Replaces alpha with the maximum RGB channel for additive-art interchange export.</summary>
@@ -197,18 +213,35 @@ public static class PngExporter
     /// <summary>Decodes content and determines whether any pixel has alpha below 255.</summary>
     /// <param name="encoded">The source image bytes.</param>
     /// <returns>Whether at least one pixel is not fully opaque.</returns>
-    public static bool HasTransparentPixel(byte[] encoded)
+    public static bool HasTransparentPixel(byte[] encoded) => HasTransparentPixel(encoded, CancellationToken.None);
+
+    /// <summary>Uses shared alpha analysis to determine whether a decoded root-frame pixel is nonopaque.</summary>
+    /// <param name="encoded">Original encoded bytes, borrowed without mutation.</param>
+    /// <param name="cancellationToken">Cancels complete decoding and bounded root-frame scans.</param>
+    /// <returns>Whether the root frame has any alpha below 255.</returns>
+    /// <exception cref="ArgumentNullException">The encoded array is null.</exception>
+    /// <exception cref="ImageFormatException">The image or any decoded frame is malformed or unsupported.</exception>
+    /// <exception cref="OperationCanceledException">The request was canceled.</exception>
+    public static bool HasTransparentPixel(byte[] encoded, CancellationToken cancellationToken) =>
+        ImageAlphaAnalyzer.AnalyzeEncoded(encoded, cancellationToken).HasTransparency;
+
+    /// <summary>Normalizes a non-PNG image using the original complete-frame, native-pixel-type ImageSharp path.</summary>
+    /// <param name="source">Borrowed readable encoded input at its first byte; its cursor is consumed.</param>
+    /// <param name="destination">Borrowed writable PNG destination, which may contain partial output on failure.</param>
+    /// <param name="cancellationToken">Cancels decoding, encoding and result completion.</param>
+    /// <returns>Completion after every encoded frame and metadata has been written; both streams remain open.</returns>
+    /// <exception cref="ArgumentNullException">One of the streams is null.</exception>
+    /// <exception cref="ImageFormatException">The image or any decoded frame is malformed or unsupported.</exception>
+    /// <exception cref="OperationCanceledException">The request was canceled.</exception>
+    internal static async Task NormalizeAsync(Stream source, Stream destination, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(encoded);
-        using var image = Image.Load<Rgba32>(encoded);
-        var transparent = false;
-        image.ProcessPixelRows(accessor =>
-        {
-            for (var y = 0; y < accessor.Height && !transparent; y++)
-                foreach (ref var pixel in accessor.GetRowSpan(y))
-                    if (pixel.A < 255) { transparent = true; break; }
-        });
-        return transparent;
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(destination);
+        cancellationToken.ThrowIfCancellationRequested();
+        using var image = await Image.LoadAsync(source, cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        await image.SaveAsPngAsync(destination, cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
     }
 
     /// <summary>Encodes borrowed pixels through the shared generated-content publisher.</summary>

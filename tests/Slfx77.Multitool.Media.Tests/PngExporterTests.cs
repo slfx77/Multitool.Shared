@@ -49,9 +49,9 @@ public sealed class PngExporterTests
         Assert.Equal(new Rgba32(11, 22, 33, 0), decoded[0, 0]);
         Assert.Equal(new Rgba32(44, 55, 66, 127), decoded[0, 1]);
         Assert.Equal(original, pixels);
-        Assert.Same(png, PngExporter.EnsurePng(png));
+        Assert.Same(png, PngExporter.EnsurePng(png, TestContext.Current.CancellationToken));
         Assert.True(PngExporter.PngDeclaresAlpha(png));
-        Assert.True(PngExporter.HasTransparentPixel(png));
+        Assert.True(PngExporter.HasTransparentPixel(png, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Successful encoding, replacement refusal and cancellation leave only a completed destination.</summary>
@@ -155,7 +155,7 @@ public sealed class PngExporterTests
         Assert.Equal(new Rgba32(0, 200, 0, 200), decoded[0, 0]);
         Assert.Equal(new Rgba32(0, 0, 0, 0), decoded[1, 0]);
         Assert.True(PngExporter.PngDeclaresAlpha(result));
-        Assert.False(PngExporter.HasTransparentPixel(source));
+        Assert.False(PngExporter.HasTransparentPixel(source, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Deletes only the unique fixture directory directly beneath this suite's temporary root.</summary>

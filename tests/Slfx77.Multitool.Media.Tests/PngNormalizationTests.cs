@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: 0BSD
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
+using Slfx77.Multitool.Media.Images;
+using Xunit;
+
+namespace Slfx77.Multitool.Media.Tests;
+
+/// <summary>Checks cancellation-aware PNG normalization against the established complete-image conversion policy.</summary>
+public sealed class PngNormalizationTests
+{
+    /// <summary>The PNG signature retains the exact caller array, including unsupported trailing bytes, without re-encoding.</summary>
+    [Fact]
+    public void PngPassthroughRetainsTheExactArrayAndBytes()
+    {
+        byte[] encoded = [137, 80, 78, 71, 13, 10, 26, 10, 17, 34, 51, 68];
+        var original = encoded.ToArray();
+
+        // Keep explicit coverage of the original one-argument compatibility entry point.
+        Func<byte[], byte[]> legacyNormalize = PngExporter.EnsurePng;
+        Assert.Same(encoded, legacyNormalize(encoded));
+        Assert.Same(encoded, PngExporter.EnsurePng(encoded, TestContext.Current.CancellationToken));
+        Assert.Equal(original, encoded);
+        Assert.ThrowsAny<OperationCanceledException>(() => PngExporter.EnsurePng(encoded, new CancellationToken(true)));
+        Assert.Equal(original, encoded);
+    }
+
+    /// <summary>Animation conversion retains every frame and the prior decoder/encoder's metadata behavior byte for byte.</summary>
+    [Fact]
+    public void AnimatedNormalizationMatchesThePriorCompleteImagePath()
+    {
+        var encoded = GifWithTiming();
+        var original = encoded.ToArray();
+        byte[] expected;
+        using (var legacy = Image.Load(encoded))
+        using (var output = new MemoryStream())
+        {
+            Assert.Equal(2, legacy.Frames.Count);
+            Assert.Equal(7, legacy.Frames[0].Metadata.GetGifMetadata().FrameDelay);
+            Assert.Equal(13, legacy.Frames[1].Metadata.GetGifMetadata().FrameDelay);
+            Assert.Equal(3, legacy.Metadata.GetGifMetadata().RepeatCount);
+            legacy.SaveAsPng(output);
+            expected = output.ToArray();
+        }
+
+        var actual = PngExporter.EnsurePng(encoded, TestContext.Current.CancellationToken);
+
+        Assert.NotSame(encoded, actual);
+        Assert.Equal(expected, actual);
+        Assert.Equal(original, encoded);
+        using var readback = Image.Load<Rgba32>(actual);
+        Assert.Equal(2, readback.Frames.Count);
+        Assert.Equal(new Rgba32(255, 0, 0, 255), readback.Frames[0][0, 0]);
+        Assert.Equal(new Rgba32(0, 0, 255, 255), readback.Frames[1][0, 0]);
+    }
+
+    /// <summary>Normalization still validates later frames rather than replacing complete image conversion with a thumbnail recipe.</summary>
+    [Fact]
+    public void MalformedLaterFrameCannotBeNormalizedAsTheFirstFrame()
+    {
+        var encoded = ImageNormalizationFixture.TwoFrameGif();
+        encoded[39] = 0;
+        var original = encoded.ToArray();
+
+        Assert.ThrowsAny<ImageFormatException>(() => PngExporter.EnsurePng(encoded, TestContext.Current.CancellationToken));
+        Assert.Equal(original, encoded);
+    }
+
+    /// <summary>Cancellation during actual source reads stops normalization while both borrowed streams remain usable.</summary>
+    /// <returns>Completion after the encoded read has canceled and ownership is checked.</returns>
+    [Fact]
+    public async Task CancellationDuringDecodeRetainsBorrowedStreams()
+    {
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var encoded = ImageNormalizationFixture.TwoFrameGif();
+        var original = encoded.ToArray();
+        using var source = new ThumbnailCancelAfterReadStream(encoded, cancellation);
+        using var destination = new MemoryStream();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PngExporter.NormalizeAsync(source, destination, cancellation.Token));
+
+        Assert.True(source.ReadCount > 0);
+        Assert.True(source.CanRead);
+        Assert.True(destination.CanWrite);
+        Assert.Equal(original, encoded);
+    }
+
+    /// <summary>Cancellation at an actual PNG write stops normalization without closing source or destination.</summary>
+    /// <returns>Completion after a partial write cancels encoding and ownership is checked.</returns>
+    [Fact]
+    public async Task CancellationDuringEncodeRetainsBorrowedStreams()
+    {
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var encoded = ImageNormalizationFixture.TwoFrameGif();
+        var original = encoded.ToArray();
+        using var source = new MemoryStream(encoded, writable: false);
+        using var destination = new PngCancelAfterWriteStream(cancellation);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PngExporter.NormalizeAsync(source, destination, cancellation.Token));
+
+        Assert.True(source.CanRead);
+        Assert.True(destination.CanWrite);
+        Assert.True(destination.Length > 0);
+        Assert.Equal(original, encoded);
+    }
+
+    /// <summary>Authors explicit GIF frame delays and repeat count to detect accidental metadata stripping during normalization.</summary>
+    /// <returns>An owned two-frame GIF with distinct colors and timing metadata.</returns>
+    private static byte[] GifWithTiming()
+    {
+        using var image = Image.Load<Rgba32>(ImageNormalizationFixture.TwoFrameGif());
+        image.Metadata.GetGifMetadata().RepeatCount = 3;
+        image.Frames[0].Metadata.GetGifMetadata().FrameDelay = 7;
+        image.Frames[1].Metadata.GetGifMetadata().FrameDelay = 13;
+        using var output = new MemoryStream();
+        image.SaveAsGif(output);
+        return output.ToArray();
+    }
+}

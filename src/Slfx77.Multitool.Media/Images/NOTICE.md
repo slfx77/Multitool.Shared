@@ -65,3 +65,12 @@ single implementation. Both wrappers and the newly authored frame-size allocatio
 policy are under the root 0BSD license. They call the existing pinned ImageSharp
 dependency; ImageSharp retains its own license and distribution notice in
 [Png/NOTICE.md](Png/NOTICE.md). No ImageSharp decoder source is copied or relicensed.
+
+## Measured image alpha
+
+`ImageAlphaAnalyzer.cs` consolidates application-owned alpha scans from AWE's
+`Core/Formats/Images/LooseImageFile.cs` at `88bae11` and Shared's existing
+`PngExporter.HasTransparentPixel`. The analyzer, `ImageAlphaFacts.cs` and new
+cancellation handling are covered by the root 0BSD license. Encoded analysis
+uses the existing separately licensed ImageSharp dependency; it copies no
+third-party decoder implementation and preserves root-frame alpha semantics.

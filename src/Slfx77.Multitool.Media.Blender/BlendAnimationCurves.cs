@@ -20,9 +20,12 @@ internal static class BlendAnimationCurves
         if (BlendAnimationClockCurves.HasClock(curve) && curve.State == SceneAnimationChannelState.Keyed)
         {
             var retimed = BlendAnimationClockCurves.Lower(curve, token);
-            return (retimed.Times, retimed.Values, retimed.Interpolation, retimed.SegmentInterpolations);
+            return (retimed.Times, retimed.Values, retimed.Interpolation,
+                BlendAnimationCubicBridges.Bridge(retimed.Times, retimed.Interpolation, retimed.SegmentInterpolations, token));
         }
-        return LowerSource(curve, token);
+        var source = LowerSource(curve, token);
+        return (source.Times, source.Values, source.Interpolation,
+            BlendAnimationCubicBridges.Bridge(source.Times, source.Interpolation, source.SegmentInterpolations, token));
     }
 
     /// <summary>Converts interpolation in the original signed source-time domain before any clock retiming.</summary>

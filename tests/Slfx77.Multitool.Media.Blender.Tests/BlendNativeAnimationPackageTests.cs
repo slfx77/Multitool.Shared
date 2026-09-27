@@ -312,16 +312,29 @@ public sealed class BlendNativeAnimationPackageTests
         Assert.Equal((count - 1) / 32f, track.Times[^1]);
     }
 
-    /// <summary>Adjacent large Float32 key times cannot publish cubic handles that collapse onto their endpoint.</summary>
+    /// <summary>
+    ///     Adjacent large Float32 key times cannot hold a cubic handle, so that span packages LINEAR inside the cubic buffer
+    ///     (<see cref="BlendAnimationCubicBridges"/>) with both keys exact. Control: a handle whose time survives but whose
+    ///     nonzero value displacement vanishes in Float32 (value 1e7, tangent 0.1 over a third of a second) still refuses.
+    /// </summary>
     [Fact]
-    public async Task CollapsedNativeCubicHandleRefusesBeforeOutput()
+    public async Task CollapsedNativeCubicHandleTimeBridgesLinearButAnErasedValueRefuses()
     {
         float[] times = [16384, MathF.BitIncrement(16384)];
         var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, times,
             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0], SceneInterpolation.CubicSpline);
         var source = Document([new("collapsed handle", [], transformTracks: [track])]);
-        await RequireRefusalBeforeOutput(source, "nonzero displacement");
+        using (var tree = new BlendTestTree())
+        using (var package = await BlendTestPackage.WriteAsync(tree, source))
+        {
+            var channel = Assert.Single(package.Root.GetProperty("animations")[0].GetProperty("channels").EnumerateArray());
+            Assert.Equal(["Linear"], channel.GetProperty("segmentInterpolations").EnumerateArray().Select(static mode => mode.GetString()));
+        }
         Assert.Equal(times, track.Times);
+
+        var erased = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1],
+            [0, 0, 0, 1e7f, 0, 0, .1f, 0, 0, 0, 0, 0, 1e7f, 0, 0, 0, 0, 0], SceneInterpolation.CubicSpline);
+        await RequireRefusalBeforeOutput(Document([new("erased handle value", [], transformTracks: [erased])]), "nonzero displacement");
     }
 
     /// <summary>In-range morph key values do not permit a cubic control outside Blender's complete shape-key domain.</summary>

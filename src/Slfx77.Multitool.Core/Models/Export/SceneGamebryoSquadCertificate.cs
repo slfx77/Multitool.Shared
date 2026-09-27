@@ -6,7 +6,9 @@ using static Slfx77.Multitool.Core.Models.Export.SceneQuaternionGeometry;
 
 namespace Slfx77.Multitool.Core.Models.Export;
 
-/// <summary>Certifies LINEAR quaternion keys against the PC Float32 Gamebryo Squad sampler itself, including its nested FastNormalize rounding.</summary>
+/// <summary>Certifies LINEAR quaternion keys against the Gamebryo Squad sampler itself, including its nested normalization rounding:
+/// the PC Float32 Blow FastNormalize, or for the Xbox 360 estimate policy the unit-normalization center plus the hardware estimate's
+/// reach.</summary>
 /// <remarks>Every emitted key is the normalized sampler output at an exact Float32 time, so the player's parameter equals the
 /// source parameter and no time-displacement term exists. Each accepted sub-interval (a leaf) bounds the SO(3) angle between
 /// shortest-path slerp of its two keys and the sampler's direction by the outward sum of five terms over the projection
@@ -29,8 +31,30 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// computed once per internal key, is D_a for the first leaf of segment i and for its left descendants that still start at
 /// t_i; a split passes the parent's start key to the left child unchanged and the left child's returned 0 to the right child.
 /// D_a = 0 for segment 0 and for K(t_0). The term is charged on the settled and the box path;
-/// (3) unequal raw endpoint magnitudes against the normalized keys; (4) Float32 rounding of the emitted keys; and (5) nlerp
-/// against slerp, 2 tan(phi/2)^3.
+/// (3) unequal raw endpoint magnitudes against the normalized keys; (4) Float32 rounding of the emitted keys; (5) nlerp
+/// against slerp, 2 tan(phi/2)^3; and (6), for the Xbox 360 estimate policy only, the hardware-estimate term H.
+/// <para>Term (6). The Xbox 360 FastNormalize is <c>q * vrsqrtefp128(dot(q, q))</c> with no refinement (RE-24 answer 7). The
+/// sampler under that policy is the unit-normalization center, the same Float32 operations with each factor exactly
+/// <c>1 / sqrt(s)</c>; terms (1) to (5) certify the keys against it. A FastNormalize multiplies by one positive scalar, so the
+/// estimate cannot turn the unit inner results A and B, and the outer FastNormalize and the sequence normalization only
+/// rescale. The estimate therefore reaches the orientation through the outer blend alone: the X360 direction is
+/// <c>dir((1 - t') (1 + e_a) A + t' (1 + e_b) B)</c> with <c>t' = CW(w, (1 + e_a)(1 + e_b) d)</c>, against the center's
+/// <c>dir((1 - t) A + t B)</c> with <c>t = CW(w, d)</c>, <c>d = A . B = cos theta</c> and <c>|e| &lt;= E</c> =
+/// <see cref="Xbox360EstimateRelativeError"/>. Both lie on the arc from A to B. Along it, the quaternion angle moves at most
+/// <c>1/2 tan(theta/2)</c> per unit of log weight ratio (the maximum of <c>t (1 - t) sin(theta) / |r|^2</c>, at t = 1/2) and
+/// <c>sin(theta) / |r|^2</c> per unit of t, with <c>|r|^2 = 1 - 2 t (1 - t)(1 - d)</c>. By the mean-value theorem the SO(3)
+/// angle is at most <c>H = tan(theta/2) ln((1 + E)/(1 - E)) + 2 max(sin(theta)/|r|^2) max|dCW/dd| max|d| ((1 + E)^2 - 1)</c>,
+/// where <c>dCW/dd = w (1 - w)(1 - 2w) (-2 SLOPE ATTEN (1 - ATTEN d~))</c> is enclosed over every d~ between d and
+/// <c>(1 + e_a)(1 + e_b) d</c>, that is over <c>[(1 - E)^2, (1 + E)^2] d</c>; <c>|r|^2</c> over every t between t and t',
+/// which lie in <c>[0, CW(w_max, d_min) + delta]</c>; and <c>max|d|</c> over the upper dot bound as well as the lower. Theta
+/// is bounded above from the lower dot bound, which is the better of the interval dot product and <c>1 - |A - B|^2 / 2</c>
+/// (A and B are exactly unit), where <c>|A - B|</c> takes the smaller of the leaf's direct enclosure and its centered form
+/// about a point evaluation at the leaf's middle. A leaf whose lower dot bound is not provably above
+/// <c>-1 + 2^-20</c> has no finite term and splits. H is irreducible: the traversal adds it to terms (1) to (5) inside the same
+/// <see cref="AllowedRadians"/>, so it only reduces the headroom the reducible terms have. Its premises, not charged: the
+/// architected estimate accuracy, not measured on Xenon; X360-specific Float32 rounding (the retail X360 build was not
+/// examined, so fused multiply-adds are not ruled out); and the Xbox C runtime's acos, sin and cos that produced the inner
+/// points, both at the Float32 unit level.</para>
 /// The rounding bound is local to each leaf: over a whole segment the interval rules cannot see the cancellation inside the
 /// Newton-like FastNormalize refinements and the bound exceeds the budget by orders of magnitude, while on a narrow leaf it
 /// is small. The player's own slerp arithmetic is taken as exact-real, as the cubic certificate does. Inconclusive leaves
@@ -43,6 +67,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// playback, and term (5) is kept so one certificate serves both destinations. Blender additionally requires positive dot
 /// products between consecutive keys (component interpolation would take the long way across a sign flip) and key spacing
 /// its F-curve search can resolve; those are destination checks made by the Blender writer, not certificate terms.</para>
+/// <para>For the Xbox 360 estimate policy terms (1) to (5) bound the chord against the center, both its exact-real curve and its
+/// Float32 sampler, and term (6) bounds the center against the X360 sampler's exact-real curve for every admissible estimate,
+/// so the total bounds the chord against that set by the triangle inequality of the SO(3) angle.</para>
 /// <para>The budgets (<see cref="AllowedRadians"/>, <see cref="MaximumDepth"/>, <see cref="MaximumCertificateNodes"/> and
 /// <see cref="MaximumKeys"/>) are the ones the GLB cubic quaternion certificate uses; that certificate reads these
 /// constants, so both refuse at the same limits. The certificate moved from Media to Core with the Blender Squad slice
@@ -62,12 +89,45 @@ public static class SceneGamebryoSquadCertificate
     public static readonly double AllowedRadians = Math.BitDecrement(
         Math.BitDecrement(Math.BitDecrement(Math.PI) / 180) * Math.BitDecrement(0.1));
 
+    /// <summary>The Xbox 360 FastNormalize estimate's relative error bound E, 2^-12.</summary>
+    /// <remarks>Evidence: the architected accuracy of the AltiVec/VMX reciprocal-square-root estimate <c>vrsqrtefp</c>, a
+    /// relative error of at most one part in 4096 (AltiVec Technology Programming Environments Manual), which RE-24 answer 12
+    /// applies to the Xbox 360 <c>vrsqrtefp128</c> used without a Newton step by the X360 FastNormalize (RE-24 answer 7, verifier
+    /// point 8). It is a premise, not a measurement: the Xenon estimate table is not public and was not measured. With this E
+    /// the term is at most 0.028 degrees wherever the outer-blend dot product is nonnegative (0.02798 degrees at a
+    /// 90-degree quaternion angle, measured by brute force in the design); RE-24 answer 10 sampled that dot on retail at
+    /// u = 1/4, 1/2 and 3/4 and found 0 negative of 137,283.</remarks>
+    public const double Xbox360EstimateRelativeError = 1d / 4096;
+
+    /// <summary>The premises of the hardware-estimate term, worded for the fidelity rows of every writer that reports it.</summary>
+    public const string Xbox360EstimatePremise =
+        "The hardware-estimate term assumes the VMX128 reciprocal-square-root estimate's relative error is at most 2^-12, the " +
+        "AltiVec architected accuracy that RE-24 applies; the Xenon estimate table is not public and was not measured. Each " +
+        "accepted leaf's term is certified from its own outer-blend geometry. Where the outer-blend dot product is nonnegative " +
+        "the term is at most 0.028 degrees; RE-24 sampled that dot product on retail files at u = 1/4, 1/2 and 3/4 and found none " +
+        "of 137,283 negative. Xbox 360 Float32 rounding (fused multiply-adds are not ruled out) and the Xbox C runtime's acos, " +
+        "sin and cos that produced the inner points are premises at the Float32 unit level, about 1e-5 degrees, and are not charged.";
+
+    /// <summary>The margin above -1 the outer-blend dot product's lower bound must provably exceed for the estimate term to exist, 2^-20.</summary>
+    /// <remarks>The term grows as tan(theta/2), which diverges as the dot approaches -1; such a leaf has no finite term and splits.</remarks>
+    internal const double EstimateDotMargin = 1d / 1048576;
+
     private const double RelativeNormFloor = 1e-12;
 
+    /// <summary>A bracket around the stationary weight <c>(3 - sqrt 3) / 6</c> where the counter-warp's dot sensitivity peaks.</summary>
+    private const double StationaryWeightLow = 0.2113;
+
+    /// <summary>The upper end of the bracket around the stationary weight.</summary>
+    private const double StationaryWeightHigh = 0.2114;
+
+    /// <summary>The outward maximum of <c>w (1 - w)(1 - 2w)</c> over [0, 1/2], <c>sqrt(3) / 18</c>.</summary>
+    private static readonly double CoefficientMaximum = (Bound.Exact(3).Sqrt() / Bound.Exact(18)).High;
+
     /// <summary>Proves conversion admission and counts keys without allocating output-sized buffers.</summary>
-    /// <param name="track">The clock-free PC Float32 Squad track.</param>
+    /// <param name="track">The clock-free Squad track, under either normalization policy.</param>
     /// <param name="cancellationToken">Cancels the pre-pass, subdivision and key counting; cancellation is never reported as a refusal.</param>
-    /// <returns>A conservative continuous angular bound with the key count, or an explicit refusal.</returns>
+    /// <returns>A conservative continuous angular bound with the key count and, for the Xbox 360 estimate policy, the largest
+    /// hardware-estimate term it includes; or an explicit refusal.</returns>
     /// <exception cref="ArgumentNullException">The track is null.</exception>
     /// <exception cref="OperationCanceledException">Analysis was canceled.</exception>
     public static SceneGamebryoSquadAnalysis Analyze(SceneTransformTrack track, CancellationToken cancellationToken = default)
@@ -75,7 +135,7 @@ public static class SceneGamebryoSquadCertificate
         try
         {
             var output = Traverse(track, null, null, null, cancellationToken);
-            return new(true, output.Count, output.MaximumErrorRadians, null);
+            return new(true, output.Count, output.MaximumErrorRadians, null, output.MaximumEstimateRadians);
         }
         catch (NotSupportedException exception) { return new(false, 0, 0, exception.Message); }
         catch (ArithmeticException exception) { return new(false, 0, 0, exception.Message); }
@@ -84,8 +144,9 @@ public static class SceneGamebryoSquadCertificate
     /// <summary>Allocates exactly the admitted keys and repeats the identical deterministic traversal.</summary>
     /// <param name="track">The unchanged source track.</param>
     /// <param name="cancellationToken">Cancels before or during publication; incomplete arrays never escape.</param>
-    /// <returns>A single STEP hold for one key, otherwise LINEAR quaternion keys, each the normalized sampler output at an
-    /// exact Float32 source time; interpreted by glTF slerp or Blender's normalized component interpolation.</returns>
+    /// <returns>A single STEP hold for one key, otherwise LINEAR quaternion keys, each the normalized sampler output (the PC
+    /// FastNormalize or the Xbox 360 unit-normalization center) at an exact Float32 source time; interpreted by glTF slerp or
+    /// Blender's normalized component interpolation.</returns>
     /// <exception cref="ArgumentNullException">The track is null.</exception>
     /// <exception cref="NotSupportedException">The source cannot meet the angular, timeline or key-count bound.</exception>
     /// <exception cref="InvalidDataException">Admission and emission disagree on the key count.</exception>
@@ -106,9 +167,10 @@ public static class SceneGamebryoSquadCertificate
 
     /// <summary>Repeats the deterministic traversal and returns every accepted leaf with its certified bound, the per-leaf
     /// evidence a playback check compares against.</summary>
-    /// <param name="track">The clock-free PC Float32 Squad track.</param>
+    /// <param name="track">The clock-free Squad track, under either normalization policy.</param>
     /// <param name="cancellationToken">Cancels the traversal.</param>
-    /// <returns>The accepted leaves in emission order, each spanning two consecutive emitted keys; empty for a single key.</returns>
+    /// <returns>The accepted leaves in emission order, each spanning two consecutive emitted keys; empty for a single key. Each
+    /// bound includes the leaf's hardware-estimate term under the Xbox 360 estimate policy.</returns>
     /// <exception cref="ArgumentNullException">The track is null.</exception>
     /// <exception cref="NotSupportedException">The track is refused, with the same reason <see cref="Analyze"/> reports.</exception>
     /// <exception cref="OperationCanceledException">The traversal was canceled.</exception>
@@ -121,7 +183,7 @@ public static class SceneGamebryoSquadCertificate
     }
 
     /// <summary>Exposes one segment's Euclidean Float32 rounding bound over a parameter interval so a test can compare the sampler against the exact-real curve.</summary>
-    /// <param name="track">The clock-free PC Float32 Squad track.</param>
+    /// <param name="track">The clock-free Squad track; its policy selects the normalization.</param>
     /// <param name="segment">The zero-based segment.</param>
     /// <param name="parameterLow">The lower end of the parameter interval, at least zero.</param>
     /// <param name="parameterHigh">The upper end of the parameter interval, at most one; equal ends form the point evaluation.</param>
@@ -138,6 +200,35 @@ public static class SceneGamebryoSquadCertificate
         Span<Node> nodes = stackalloc Node[4];
         SceneGamebryoSquadCurve.Evaluate(track, segment, Node.Enclose(parameterLow, parameterHigh), roundingUnit, nodes, token);
         return EuclideanError(nodes);
+    }
+
+    /// <summary>Exposes one leaf's Xbox 360 hardware-estimate term, over the same parameter enclosure the traversal uses, so a
+    /// test can compare it with a brute-force deviation of the X360 sampler from the center.</summary>
+    /// <param name="track">The clock-free Squad track declaring the Xbox 360 estimate policy.</param>
+    /// <param name="segment">The zero-based segment containing the leaf.</param>
+    /// <param name="start">The leaf's exact Float32 start time, inside the segment.</param>
+    /// <param name="stop">The leaf's exact Float32 stop time, after the start and inside the segment.</param>
+    /// <param name="relativeError">The estimate's relative error bound E in [0, 1/2]; production uses <see cref="Xbox360EstimateRelativeError"/>.</param>
+    /// <param name="token">Cancels evaluation.</param>
+    /// <returns>The outward term H in radians, or positive infinity when it cannot be established on this leaf.</returns>
+    /// <exception cref="ArgumentException">The track does not declare the Xbox 360 estimate policy.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The segment, times or relative error are outside their domains.</exception>
+    internal static double LeafEstimateBound(SceneTransformTrack track, int segment, float start, float stop, double relativeError,
+        CancellationToken token)
+    {
+        Require(track);
+        if (track.GamebryoSquadPolicy != SceneGamebryoSquadPolicy.Xbox360Estimate)
+            throw new ArgumentException("The hardware-estimate term applies to the Xbox 360 estimate policy only.", nameof(track));
+        if (segment < 0 || segment >= track.Times.Count - 1) throw new ArgumentOutOfRangeException(nameof(segment));
+        if (!(start >= track.Times[segment]) || !(stop <= track.Times[segment + 1]) || !(start < stop))
+            throw new ArgumentOutOfRangeException(nameof(start));
+        if (!(relativeError >= 0) || !(relativeError <= 0.5)) throw new ArgumentOutOfRangeException(nameof(relativeError));
+        _ = SceneGamebryoSquadCurve.RequireDuration(track, segment, Node.Float32RoundingUnit);
+        var domain = LeafDomain(track, segment, start, stop);
+        Span<Node> nodes = stackalloc Node[4];
+        Span<Node> blend = stackalloc Node[SceneGamebryoSquadCurve.BlendNodeCount];
+        _ = SceneGamebryoSquadCurve.Evaluate(track, segment, domain, Node.Float32RoundingUnit, nodes, blend, token);
+        return EstimateTerm(track, segment, domain, blend, relativeError, token);
     }
 
     /// <summary>Walks the source with one common admission/publication implementation.</summary>
@@ -209,35 +300,38 @@ public static class SceneGamebryoSquadCertificate
         token.ThrowIfCancellationRequested();
         AdmitNode(ref certificateNodes);
         var (stopRaw, stopKey) = SceneGamebryoSquadCurve.Key(track, stop, token);
-        var origin = Bound.Exact(track.Times[segment]);
-        var duration = Bound.Exact(track.Times[segment + 1]) - origin;
-        var lower = (Bound.Exact(start) - origin) / duration;
-        var upper = (Bound.Exact(stop) - origin) / duration;
-        var domain = Node.Enclose(Math.Min(lower.Low, upper.Low), Math.Max(lower.High, upper.High));
+        var domain = LeafDomain(track, segment, start, stop);
+        var estimated = track.GamebryoSquadPolicy == SceneGamebryoSquadPolicy.Xbox360Estimate;
         Span<Node> nodes = stackalloc Node[4];
-        var discontinuous = SceneGamebryoSquadCurve.Evaluate(track, segment, domain, Node.Float32RoundingUnit, nodes, token);
+        Span<Node> blend = stackalloc Node[SceneGamebryoSquadCurve.BlendNodeCount];
+        var discontinuous = SceneGamebryoSquadCurve.Evaluate(track, segment, domain, Node.Float32RoundingUnit, nodes,
+            estimated ? blend : Span<Node>.Empty, token);
+        var hardware = estimated ? EstimateTerm(track, segment, domain, blend, Xbox360EstimateRelativeError, token) : 0d;
         var rounding = EuclideanError(nodes);
         var box = discontinuous ? BoxDiameter(nodes) : 0d;
         var total = Error(nodes, discontinuous, domain, (startKey.Raw, startKey.Key), (stopRaw, stopKey),
-            startKey.Deviation, rounding, box, floor, out var conditioned);
+            startKey.Deviation, rounding, box, floor, hardware, out var conditioned);
         if (double.IsFinite(total) && total <= AllowedRadians)
         {
             output.MaximumErrorRadians = Math.Max(output.MaximumErrorRadians, total);
+            output.MaximumEstimateRadians = Math.Max(output.MaximumEstimateRadians, hardware);
             output.Add(stop, stopKey);
             leaves?.Add((start, stop, total));
             return (stopRaw, stopKey, 0d);
         }
         var middle = (float)(((double)start + stop) / 2);
+        var estimateNote = hardware <= AllowedRadians ? "" :
+            " On the last sub-interval the Xbox 360 hardware-estimate term alone was not within the bound.";
         if (!(middle > start) || !(middle < stop))
             throw new NotSupportedException("Gamebryo Squad conversion cannot prove the 0.1-degree bound within Float32 time resolution." +
-                (conditioned ? "" : " On the last sub-interval its normalization was not provably nonzero."));
+                (conditioned ? "" : " On the last sub-interval its normalization was not provably nonzero.") + estimateNote);
         if (depth >= MaximumDepth)
-            throw new NotSupportedException("Gamebryo Squad conversion cannot prove the 0.1-degree bound within 32 subdivisions.");
+            throw new NotSupportedException("Gamebryo Squad conversion cannot prove the 0.1-degree bound within 32 subdivisions." + estimateNote);
         var middleKey = Certify(track, segment, start, middle, startKey, floor, depth + 1, output, leaves, ref certificateNodes, token);
         return Certify(track, segment, middle, stop, middleKey, floor, depth + 1, output, leaves, ref certificateNodes, token);
     }
 
-    /// <summary>Sums the five SO(3) error terms of one leaf with outward arithmetic.</summary>
+    /// <summary>Sums the SO(3) error terms of one leaf with outward arithmetic: the five reducible terms and the hardware-estimate term.</summary>
     /// <param name="nodes">The four result nodes over the leaf.</param>
     /// <param name="discontinuous">Whether a FastNormalize threshold straddles the leaf.</param>
     /// <param name="domain">The leaf's parameter enclosure.</param>
@@ -248,11 +342,13 @@ public static class SceneGamebryoSquadCertificate
     /// <param name="roundingBound">This leaf's Euclidean rounding bound.</param>
     /// <param name="boxDiameter">This leaf's widened value-box diameter, used when a threshold straddles it.</param>
     /// <param name="floor">The segment's projection floor.</param>
+    /// <param name="estimate">The leaf's Xbox 360 hardware-estimate term (6), zero for the PC Float32 policy, whose total is then
+    /// the five-term sum unchanged; positive infinity when it could not be established.</param>
     /// <param name="conditioned">Whether the projection floor was proved; an unproved floor yields an infinite term.</param>
     /// <returns>The outward total, or positive infinity when a term cannot be established on this leaf.</returns>
     private static double Error(ReadOnlySpan<Node> nodes, bool discontinuous, Bound domain, (Quaternion Raw, Quaternion Key) startKey,
         (Quaternion Raw, Quaternion Key) stopKey, double startDeviation, double roundingBound, double boxDiameter, double floor,
-        out bool conditioned)
+        double estimate, out bool conditioned)
     {
         conditioned = false;
         Span<Bound> reference = stackalloc Bound[4];
@@ -318,7 +414,147 @@ public static class SceneGamebryoSquadCertificate
         // 5. Normalized lerp against slerp between the emitted keys (the glTF player's slerp; Blender plays the nlerp itself).
         var t = Bound.Exact(tangent);
         var nlerpToSlerp = two * t * t * t;
-        return (curveToChord + samplerRounding + chordWeight + keyRounding + nlerpToSlerp).High;
+
+        // 6. The Xbox 360 hardware estimate's reach from the unit-normalization center; zero for the PC policy.
+        if (!(estimate <= double.MaxValue)) return double.PositiveInfinity;
+        return LeafTotal(curveToChord + samplerRounding + chordWeight + keyRounding + nlerpToSlerp, estimate);
+    }
+
+    /// <summary>Adds the hardware-estimate term (6) to the outward sum of terms (1) to (5), only when there is a term.</summary>
+    /// <param name="reducible">The outward sum of terms (1) to (5).</param>
+    /// <param name="estimate">The finite, nonnegative term (6); zero for the PC Float32 policy.</param>
+    /// <returns>The leaf total's upper end. With no term it is exactly the upper end of <paramref name="reducible">: an outward
+    /// addition of an exact zero would still step the upper end up one ulp, which would move every PC leaf total, and so the
+    /// PC rows' observed error, off the bits the five-term certificate published before the Xbox 360 term existed.</returns>
+    internal static double LeafTotal(Bound reducible, double estimate) =>
+        estimate == 0 ? reducible.High : (reducible + Bound.Exact(estimate)).High;
+
+    /// <summary>Bounds term (6): the SO(3) angle between the Xbox 360 sampler, for every estimate error within the relative bound,
+    /// and the unit-normalization center over one leaf, by the mean-value form in the class remarks.</summary>
+    /// <param name="track">The validated Xbox 360 estimate track.</param>
+    /// <param name="segment">The segment containing the leaf.</param>
+    /// <param name="domain">The leaf's outward parameter enclosure.</param>
+    /// <param name="blend">The leaf's outer-blend nodes from <c>SceneGamebryoSquadCurve.Evaluate</c>: A, then B.</param>
+    /// <param name="relativeError">The estimate's relative error bound E, in [0, 1/2].</param>
+    /// <param name="token">Cancels the midpoint evaluation.</param>
+    /// <returns>The outward term H in radians, or positive infinity when the lower dot bound is not provably above
+    /// <c>-1 + 2^-20</c> or an enclosure is unbounded.</returns>
+    /// <remarks>The outer weight <c>w = 2u(1 - u)</c> is enclosed from the parameter range directly (it rises to 1/2 at u = 1/2 and
+    /// falls after), and the counter-warp <c>t = CW(w, d)</c> from w and the dot product by monotonicity (it rises with w and falls
+    /// with d for w in [0, 1/2]), both tighter than the interval nodes, whose dependency widens them on a wide leaf.</remarks>
+    private static double EstimateTerm(SceneTransformTrack track, int segment, Bound domain, ReadOnlySpan<Node> blend,
+        double relativeError, CancellationToken token)
+    {
+        // The exact parameter of a leaf lies in [0, 1]; the outward enclosure may exceed it by rounding only.
+        var low = Math.Max(0, domain.Low);
+        var high = Math.Min(1, domain.High);
+        if (!(low <= high)) return double.PositiveInfinity;
+        var middle = low + (high - low) / 2;
+        Span<Node> pointResult = stackalloc Node[4];
+        Span<Node> point = stackalloc Node[SceneGamebryoSquadCurve.BlendNodeCount];
+        _ = SceneGamebryoSquadCurve.Evaluate(track, segment, Bound.Exact(middle), Node.Float32RoundingUnit, pointResult, point, token);
+        var offset = Node.Enclose((Bound.Exact(low) - Bound.Exact(middle)).Low, (Bound.Exact(high) - Bound.Exact(middle)).High);
+
+        // Theta: A and B are exactly unit, so A . B = 1 - |A - B|^2 / 2. |A - B| takes, per component, the smaller of the
+        // direct enclosure and the centered form D(m) + D'(xi)(u - m), which stays tight where A and B move together.
+        var dot = Bound.Exact(0);
+        var chordSquared = Bound.Exact(0);
+        for (var c = 0; c < 4; c++)
+        {
+            dot += blend[c].Value * blend[4 + c].Value;
+            var direct = (blend[c].Value - blend[4 + c].Value).Magnitude();
+            var centered = (point[c].Value - point[4 + c].Value + (blend[c].First - blend[4 + c].First) * offset).Magnitude();
+            chordSquared += Bound.Exact(Smaller(direct, centered)).Square();
+        }
+        var chord = chordSquared.Sqrt().High;
+        var one = Bound.Exact(1);
+        var cosineLow = Math.Max(-1, Larger(dot.Low, (one - Bound.Exact(chord).Square() * Bound.Exact(0.5)).Low));
+        var cosineHigh = Math.Min(1, dot.High);
+        if (!(cosineLow > -1 + EstimateDotMargin) || !(cosineLow <= cosineHigh)) return double.PositiveInfinity;
+        var cosineMagnitude = Math.Max(Math.Abs(cosineLow), Math.Abs(cosineHigh));
+
+        // tan(theta/2) from the lower dot bound, or from the chord (sin(theta/2) = |A - B| / 2), whichever is smaller.
+        var halfChord = Bound.Exact(chord) * Bound.Exact(0.5);
+        var halfCosine = (one - halfChord.Square()).Sqrt();
+        var tangent = Smaller(((one - Bound.Exact(cosineLow)) / (one + Bound.Exact(cosineLow))).Sqrt().High,
+            halfCosine.Low > 0 ? (halfChord / halfCosine).High : double.PositiveInfinity);
+        // sin(theta) <= |A - B|, and from the dot enclosure it peaks at the dot nearest zero.
+        var nearestZero = cosineLow > 0 ? cosineLow : cosineHigh < 0 ? -cosineHigh : 0;
+        var sine = Smaller(Math.Min(1, (one - Bound.Exact(nearestZero).Square()).Sqrt().High), chord);
+
+        // The outer weight over the leaf and the counter-warp's dot sensitivity |dCW/dd| over d~ in [(1 - E)^2, (1 + E)^2] d.
+        var weightLow = Math.Max(0, Math.Min(Weight(low).Low, Weight(high).Low));
+        var weightHigh = low <= 0.5 && high >= 0.5 ? 0.5 : Math.Min(0.5, Math.Max(Weight(low).High, Weight(high).High));
+        var coefficient = Math.Max(Coefficient(weightLow).High, Coefficient(weightHigh).High);
+        if (weightLow <= StationaryWeightHigh && weightHigh >= StationaryWeightLow) coefficient = Math.Max(coefficient, CoefficientMaximum);
+        var e = Bound.Exact(relativeError);
+        var scale = Node.Enclose((one - e).Square().Low, (one + e).Square().High);
+        var perturbed = Node.Enclose(cosineLow, cosineHigh) * scale;
+        var attenuation = (one - Bound.Exact(SceneGamebryoSquadCurve.DotWeight) * perturbed).Magnitude();
+        var sensitivity = Bound.Exact(2) * Bound.Exact(SceneGamebryoSquadCurve.CorrectionScale) *
+            Bound.Exact(SceneGamebryoSquadCurve.DotWeight) * Bound.Exact(attenuation) * Bound.Exact(coefficient);
+        var dotShift = ((one + e).Square() - one) * Bound.Exact(cosineMagnitude);
+        var warpShift = sensitivity * dotShift;
+
+        // |r|^2 = 1 - 2 t (1 - t)(1 - d) over every t between t and t', which lie in [0, CW(w_max, d_min) + shift] within [0, 1/2].
+        var warpHigh = Math.Min(0.5, (Bound.Exact(Warp(weightHigh, cosineLow).High) + warpShift).High);
+        var spread = Math.Min(0.25, (Bound.Exact(warpHigh) * (one - Bound.Exact(warpHigh))).High);
+        var radius = (one - Bound.Exact(2) * Bound.Exact(spread) * (one - Bound.Exact(cosineLow))).Low;
+        if (!(radius > 0)) return double.PositiveInfinity;
+        var turnRate = Bound.Exact(sine) / Bound.Exact(radius);
+
+        // ln((1 + E)/(1 - E)) = 2 atanh(E) <= 2E + E^3 for E <= 1/2.
+        var logRatio = Bound.Exact(2) * e + e * e * e;
+        var term = (Bound.Exact(tangent) * logRatio + Bound.Exact(2) * turnRate * warpShift).High;
+        return double.IsFinite(term) ? term : double.PositiveInfinity;
+    }
+
+    /// <summary>Encloses the outer weight <c>2u(1 - u)</c> at one parameter.</summary>
+    /// <param name="u">The parameter.</param>
+    /// <returns>The outward enclosure.</returns>
+    private static Bound Weight(double u) => Bound.Exact(2) * Bound.Exact(u) * (Bound.Exact(1) - Bound.Exact(u));
+
+    /// <summary>Encloses the counter-warp's correction coefficient <c>w (1 - w)(1 - 2w)</c>, its derivative with respect to k.</summary>
+    /// <param name="w">The outer weight.</param>
+    /// <returns>The outward enclosure.</returns>
+    private static Bound Coefficient(double w) =>
+        Bound.Exact(w) * (Bound.Exact(1) - Bound.Exact(w)) * (Bound.Exact(1) - Bound.Exact(2) * Bound.Exact(w));
+
+    /// <summary>Encloses the exact counter-warp <c>CW(w, d) = w + k w (1 - w)(1 - 2w)</c>, <c>k = SLOPE (1 - ATTEN d)^2</c>.</summary>
+    /// <param name="w">The outer weight.</param>
+    /// <param name="d">The dot product.</param>
+    /// <returns>The outward enclosure.</returns>
+    private static Bound Warp(double w, double d)
+    {
+        var attenuation = Bound.Exact(1) - Bound.Exact(SceneGamebryoSquadCurve.DotWeight) * Bound.Exact(d);
+        return Bound.Exact(w) + Bound.Exact(SceneGamebryoSquadCurve.CorrectionScale) * attenuation.Square() * Coefficient(w);
+    }
+
+    /// <summary>Takes the smaller of two upper bounds, ignoring one that is not a number.</summary>
+    /// <param name="a">The first bound.</param>
+    /// <param name="b">The second bound.</param>
+    /// <returns>The smaller valid bound.</returns>
+    private static double Smaller(double a, double b) => double.IsNaN(a) ? b : double.IsNaN(b) ? a : Math.Min(a, b);
+
+    /// <summary>Takes the larger of two lower bounds, ignoring one that is not a number.</summary>
+    /// <param name="a">The first bound.</param>
+    /// <param name="b">The second bound.</param>
+    /// <returns>The larger valid bound.</returns>
+    private static double Larger(double a, double b) => double.IsNaN(a) ? b : double.IsNaN(b) ? a : Math.Max(a, b);
+
+    /// <summary>Encloses a leaf's exact parameter interval from its exact Float32 times.</summary>
+    /// <param name="track">The validated source track.</param>
+    /// <param name="segment">The segment containing the leaf.</param>
+    /// <param name="start">The leaf's exact Float32 start time.</param>
+    /// <param name="stop">The leaf's exact Float32 stop time.</param>
+    /// <returns>The outward enclosure of the leaf's parameters.</returns>
+    private static Bound LeafDomain(SceneTransformTrack track, int segment, float start, float stop)
+    {
+        var origin = Bound.Exact(track.Times[segment]);
+        var duration = Bound.Exact(track.Times[segment + 1]) - origin;
+        var lower = (Bound.Exact(start) - origin) / duration;
+        var upper = (Bound.Exact(stop) - origin) / duration;
+        return Node.Enclose(Math.Min(lower.Low, upper.Low), Math.Max(lower.High, upper.High));
     }
 
     /// <summary>Bounds a single held key's error, which is the Float32 rounding of its normalized direction alone.</summary>
@@ -407,8 +643,8 @@ public static class SceneGamebryoSquadCertificate
     /// <summary>Refuses everything the certificate does not cover before any proof work.</summary>
     /// <param name="track">The source track.</param>
     /// <exception cref="ArgumentNullException">The track is null.</exception>
-    /// <exception cref="NotSupportedException">The track is clocked, not a keyed Squad rotation with complete triples,
-    /// declares the Xbox 360 estimate policy, or has nonfinite or nonincreasing times.</exception>
+    /// <exception cref="NotSupportedException">The track is clocked, not a keyed Squad rotation with complete triples, declares
+    /// no known normalization policy, or has nonfinite or nonincreasing times.</exception>
     private static void Require(SceneTransformTrack track)
     {
         ArgumentNullException.ThrowIfNull(track);
@@ -416,8 +652,8 @@ public static class SceneGamebryoSquadCertificate
             track.Property != SceneTransformProperty.Rotation || track.Interpolation != SceneInterpolation.GamebryoSquad ||
             track.Times.Count < 1 || (long)track.Times.Count * 12 != track.Values.Count)
             throw new NotSupportedException("Gamebryo Squad GLB conversion requires a clock-free keyed rotation with complete quaternion triples.");
-        if (track.GamebryoSquadPolicy != SceneGamebryoSquadPolicy.PcFloat32)
-            throw new NotSupportedException("Gamebryo Squad with the Xbox 360 estimate policy has no implemented hardware estimate sampler; no PC FastNormalize or exact-normalization substitute is used.");
+        if (track.GamebryoSquadPolicy is not (SceneGamebryoSquadPolicy.PcFloat32 or SceneGamebryoSquadPolicy.Xbox360Estimate))
+            throw new NotSupportedException("Gamebryo Squad conversion requires an explicit known nested normalization policy.");
         for (var key = 0; key < track.Times.Count; key++)
         {
             if (!float.IsFinite(track.Times[key]) || key > 0 && !(track.Times[key] > track.Times[key - 1]))

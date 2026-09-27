@@ -21,7 +21,7 @@ internal static class BlendAnimationAdmission
     /// <param name="skins">One reusable qualification of the document's bindings and joint ancestry.</param>
     /// <param name="token">Cancels the Gamebryo Squad certificate traversal; cancellation is never reported as a reason.</param>
     /// <returns>The unsupported behavior, or null for an implemented native clip. A Gamebryo Squad channel contributes the
-    /// Xbox 360 policy refusal or the Core certificate's own refusal reason. A clocked clip without an authored duration
+    /// Core certificate's own refusal reason under either normalization policy. A clocked clip without an authored duration
     /// plays over Core's <see cref="SceneClockConversion.PlaybackWindow"/>, and refuses with the GLB writer's own reason
     /// exactly when that window is not a finite Float32 time.</returns>
     internal static string? Unsupported(ModelDocument document, SceneAnimation clip, BlendAnimationSkinAdmission skins,
@@ -109,8 +109,8 @@ internal static class BlendAnimationAdmission
             var reason = Unsupported(document, clip, skins, token);
             if (reason is not null)
             {
-                // A Squad clip is typed like Euler, property and per-target morph clips: its refusal, including the Xbox 360
-                // policy and the certificate's own reason, refuses the whole export instead of silently dropping the clip.
+                // A Squad clip is typed like Euler, property and per-target morph clips: the certificate's own refusal reason,
+                // under either normalization policy, refuses the whole export instead of silently dropping the clip.
                 if (clip.TransformTracks.Any(static t => t.Interpolation == SceneInterpolation.GamebryoSquad))
                     throw new NotSupportedException($"Animation {index} declares Gamebryo Squad that cannot be published: {reason}");
                 if (clip.EulerRotationTracks.Count != 0 || clip.PropertyTracks.Count != 0 || clip.MorphTargetTracks.Count != 0)

@@ -1029,16 +1029,20 @@ internal static class BlendAdmission
 
     /// <summary>Reports the Core Squad certificate's observed bound for native normalized component interpolation.</summary>
     /// <param name="target">The original animation identity.</param>
-    /// <param name="curve">The admitted PC Float32 Gamebryo Squad curve.</param>
+    /// <param name="curve">The admitted Gamebryo Squad curve, under either normalization policy.</param>
     /// <param name="token">Cancels the certificate traversal.</param>
-    /// <returns>An angular approximation row mirroring the GLB <c>animation.gamebryo-squad-converted</c> row.</returns>
+    /// <returns>An angular approximation row mirroring the GLB <c>animation.gamebryo-squad-converted</c> row; for the Xbox 360
+    /// estimate policy it names the sampled unit-normalization center, the hardware-estimate term and its premises.</returns>
     /// <exception cref="NotSupportedException">The track is no longer admitted by the certificate.</exception>
     private static ModelFidelityRow GamebryoSquadRow(SceneElementRef target, BlendAnimationCurve curve, CancellationToken token)
     {
         var analysis = BlendAnimationGamebryoSquadCurves.Analyze(curve, token);
+        const string playback = "Consecutive keys have provably positive dot products and at least 2e-4 frame spacing at 32 FPS. It excludes native F-curve evaluation arithmetic, playback quantization and world-space amplification. Authored keys, inner points and signs remain source data; the original interpolation, normalization policy and inner points remain in action metadata.";
+        var description = curve.TransformTrack?.GamebryoSquadPolicy == SceneGamebryoSquadPolicy.Xbox360Estimate
+            ? F($"Gamebryo Squad rotation under the Xbox 360 estimate policy becomes adaptive component-LINEAR quaternion F-curves, or a single STEP hold, every key the normalized output of the sampled unit-normalization center (the RE-24 Float32 operations with each VMX128 reciprocal-square-root estimate replaced by an exactly rounded 1/sqrt) at an exact Float32 source time; Blender normalizes during evaluation. The continuous 0.1-degree bound covers the nested normalization curve and its Float32 rounding through interval Taylor arithmetic, the preceding-segment internal key, unequal key magnitudes and output quaternion precision, also charges the slerp term Blender's normalized component interpolation does not need, so it is conservative here, and adds to every accepted leaf the hardware-estimate term, the reach of the estimate's error from the center through the outer blend (largest {analysis.MaximumEstimateDegrees:G3} degrees, also in action metadata as gamebryoSquadEstimateDegrees). {SceneGamebryoSquadCertificate.Xbox360EstimatePremise} {playback}")
+            : "Gamebryo Squad rotation becomes adaptive component-LINEAR quaternion F-curves, or a single STEP hold, every key the normalized PC Float32 sampler output at an exact Float32 source time; Blender normalizes during evaluation. The continuous 0.1-degree bound covers the nested FastNormalize curve and its Float32 rounding through interval Taylor arithmetic, the preceding-segment internal key, unequal key magnitudes and output quaternion precision, and also charges the slerp term Blender's normalized component interpolation does not need, so it is conservative here. " + playback;
         return Row(target, F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/rotation"),
-            ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationGamebryoSquad,
-            "Gamebryo Squad rotation becomes adaptive component-LINEAR quaternion F-curves, or a single STEP hold, every key the normalized PC Float32 sampler output at an exact Float32 source time; Blender normalizes during evaluation. The continuous 0.1-degree bound covers the nested FastNormalize curve and its Float32 rounding through interval Taylor arithmetic, the preceding-segment internal key, unequal key magnitudes and output quaternion precision, and also charges the slerp term Blender's normalized component interpolation does not need, so it is conservative here. Consecutive keys have provably positive dot products and at least 2e-4 frame spacing at 32 FPS. It excludes native F-curve evaluation arithmetic, playback quantization and world-space amplification. Authored keys, inner points and signs remain source data; the original interpolation, normalization policy and inner points remain in action metadata.",
+            ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationGamebryoSquad, description,
             new ModelFidelityBounds("Gamebryo Squad rotation", "degrees", .1, analysis.MaximumErrorDegrees));
     }
 

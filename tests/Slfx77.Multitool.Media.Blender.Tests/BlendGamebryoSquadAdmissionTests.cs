@@ -15,65 +15,148 @@ public sealed class BlendGamebryoSquadAdmissionTests
     /// <summary>The smallest emitted key interval Blender admits, in seconds at the importer's 32 FPS: 2e-4 frame.</summary>
     private const double MinimumSpacingSeconds = 2e-4 / BlendAnimationAdmission.FramesPerSecond;
 
-    /// <summary>The Xbox 360 estimate policy refuses the whole export with its own reason; the identical document under the PC policy plans.</summary>
+    /// <summary>The Xbox 360 estimate policy, which used to refuse the whole export, plans with the Squad row: the certificate's
+    /// own bound, worded for the sampled unit-normalization center with the estimate's premise. Control: the identical document
+    /// under the PC policy plans with the PC wording, which names neither the Xbox 360 policy nor the premise.</summary>
     /// <param name="mixed">Includes an earlier legacy clip and translation beside the Squad rotation.</param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void XboxEstimateRefusesWhileThePcPolicyPlans(bool mixed)
+    public void XboxEstimatePlansWithTheEstimateTerm(bool mixed)
     {
         var source = Source(SceneGamebryoSquadPolicy.Xbox360Estimate, mixed);
         var token = TestContext.Current.CancellationToken;
         SceneValidation.ValidateStructure(source, token);
 
-        var error = Assert.Throws<NotSupportedException>(() => BlendAdmission.Plan(source,
-            BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token));
+        var plan = BlendAdmission.Plan(source, BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token);
 
-        Assert.Contains("Squad", error.Message, StringComparison.Ordinal);
-        Assert.Contains("Xbox 360", error.Message, StringComparison.Ordinal);
-        Assert.Equal(SceneGamebryoSquadPolicy.Xbox360Estimate, source.Animations[^1].TransformTracks[^1].GamebryoSquadPolicy);
+        var row = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == BlendReasonCodes.AnimationGamebryoSquad);
+        Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
+        Assert.NotNull(row.Bounds);
+        Assert.Equal("Gamebryo Squad rotation", row.Bounds.Domain);
+        Assert.Equal(.1, row.Bounds.MaximumError);
+        var rotation = source.Animations[^1].TransformTracks[^1];
+        Assert.Equal(SceneGamebryoSquadCertificate.Analyze(rotation, token).MaximumErrorDegrees, row.Bounds.ObservedError);
+        Assert.Contains("Xbox 360 estimate policy", row.Description, StringComparison.Ordinal);
+        Assert.Contains("sampled unit-normalization center", row.Description, StringComparison.Ordinal);
+        Assert.Contains("gamebryoSquadEstimateDegrees", row.Description, StringComparison.Ordinal);
+        Assert.Contains(SceneGamebryoSquadCertificate.Xbox360EstimatePremise, row.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
+        Assert.Equal(SceneGamebryoSquadPolicy.Xbox360Estimate, rotation.GamebryoSquadPolicy);
         Assert.Equal(mixed ? 2 : 1, source.Animations[^1].TransformTracks.Count);
-        SceneValidation.ValidateStructure(source, token);
-        // Control: the identical values under the PC policy plan, with the Squad row.
+        // Control: the identical values under the PC policy plan with the PC wording.
         var control = Source(SceneGamebryoSquadPolicy.PcFloat32, mixed);
         SceneValidation.ValidateStructure(control, token);
-        var plan = BlendAdmission.Plan(control, BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token);
-        Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == BlendReasonCodes.AnimationGamebryoSquad);
-        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
+        var pcPlan = BlendAdmission.Plan(control, BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token);
+        var pcRow = Assert.Single(pcPlan.Fidelity.Rows, row => row.ReasonCode == BlendReasonCodes.AnimationGamebryoSquad);
+        Assert.DoesNotContain("Xbox 360", pcRow.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain("2^-12", pcRow.Description, StringComparison.Ordinal);
     }
 
-    /// <summary>A caller-created package request cannot bypass the Xbox 360 refusal or leave an incomplete archive; the PC policy builds a manifest.</summary>
+    /// <summary>A caller-created package request with the Xbox 360 policy, which used to refuse, builds a manifest and writes
+    /// the archive. Control: an Xbox 360 track the certificate cannot admit (a quarter turn over one Float32 step) still
+    /// refuses before any output, so admission follows the certificate rather than a blanket policy pass.</summary>
     [Fact]
-    public async Task DirectPackageRequestRefusesTheXboxPolicyBeforeOutput()
+    public async Task DirectPackageRequestPackagesTheXboxPolicy()
     {
         using var tree = new BlendTestTree();
         var source = Source(SceneGamebryoSquadPolicy.Xbox360Estimate, mixed: true);
         var token = TestContext.Current.CancellationToken;
         SceneValidation.ValidateStructure(source, token);
         var request = new BlenderPackageRequest(source, BlendTestDocuments.Options(), new ModelFidelityReport([], token), []);
-        var path = Path.Combine(tree.OutputDirectory, "unsupported-squad.zip");
+        var path = Path.Combine(tree.OutputDirectory, "x360-squad.zip");
 
-        var manifestError = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, token));
+        _ = BlenderPackageWriter.BuildManifest(request, token);
+        await BlenderPackageWriter.WriteAsync(request, path, cancellationToken: token);
+
+        Assert.True(new FileInfo(path).Length > 0);
+        // Control: a one-ulp quarter-turn segment under the same policy is refused by the certificate before output.
+        var quarter = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, MathF.PI / 2);
+        var refused = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [1, MathF.BitIncrement(1)],
+        [
+            0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1,
+            quarter.X, quarter.Y, quarter.Z, quarter.W, quarter.X, quarter.Y, quarter.Z, quarter.W, quarter.X, quarter.Y, quarter.Z, quarter.W
+        ], SceneInterpolation.GamebryoSquad, gamebryoSquadPolicy: SceneGamebryoSquadPolicy.Xbox360Estimate);
+        var refusedSource = Document([new("close", [], transformTracks: [refused])]);
+        SceneValidation.ValidateStructure(refusedSource, token);
+        var refusedRequest = new BlenderPackageRequest(refusedSource, BlendTestDocuments.Options(), new ModelFidelityReport([], token), []);
+        var refusedPath = Path.Combine(tree.OutputDirectory, "refused-squad.zip");
+        var manifestError = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(refusedRequest, token));
         var writeError = await Assert.ThrowsAsync<NotSupportedException>(() =>
-            BlenderPackageWriter.WriteAsync(request, path, cancellationToken: token));
-
-        Assert.Contains("Xbox 360", manifestError.Message, StringComparison.Ordinal);
+            BlenderPackageWriter.WriteAsync(refusedRequest, refusedPath, cancellationToken: token));
+        Assert.Contains("Float32 time resolution", manifestError.Message, StringComparison.Ordinal);
         Assert.Equal(manifestError.Message, writeError.Message);
-        Assert.False(File.Exists(path));
-        Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
-        // Control: the same request path admits the PC policy.
-        var control = new BlenderPackageRequest(Source(SceneGamebryoSquadPolicy.PcFloat32, mixed: true), BlendTestDocuments.Options(),
-            new ModelFidelityReport([], token), []);
-        _ = BlenderPackageWriter.BuildManifest(control, token);
+        Assert.False(File.Exists(refusedPath));
     }
 
-    /// <summary>A PC Float32 Squad track plans and packages as the certificate's own LINEAR keys, reports the certificate's
-    /// bound, retains its declaration, and Blender's normalized component interpolation of those keys stays within every
-    /// leaf's own bound against the sampler.</summary>
+    /// <summary>The Xbox 360 SpecialIdle_AreaEffect rotation of <c>effects/nv/secanimfx.nif</c> (sample 0198, from the dump's
+    /// Float32 bits) plans and packages at its authored timing. The Squad row is the certificate's bound with a hardware-estimate
+    /// term of at most 1e-5 degrees. The four emitted keys pass Blender's two premises: the 0.0333-second first interval is over
+    /// one frame at 32 FPS, and every consecutive dot product is positive. The action metadata records the term. Control: the
+    /// same keys with only the first interval shortened by 2^-14 still certify with four keys, but that interval is 6.5e-5 frame
+    /// and Blender's spacing premise refuses, so the admission above is the premise passing on these keys.</summary>
     [Fact]
-    public async Task PcSquadPackagesTheCertificateKeysWithItsBound()
+    public async Task SecanimfxSpecialIdlePlansAndPackagesUnderTheEstimateTerm()
     {
-        var track = SegmentTrack();
+        var track = SpecialIdleTrack(1);
+        var source = Document([new("SpecialIdle_AreaEffect", [], transformTracks: [track])]);
+        var token = TestContext.Current.CancellationToken;
+        SceneValidation.ValidateStructure(source, token);
+        var analysis = SceneGamebryoSquadCertificate.Analyze(track, token);
+        Assert.True(analysis.IsSupported, analysis.Reason);
+        Assert.Equal(4, analysis.KeyCount);
+        Assert.InRange(analysis.MaximumEstimateDegrees, 0, 1e-5);
+        var (interpolation, times, values) = SceneGamebryoSquadCertificate.Emit(track, token);
+        Assert.Equal(SceneInterpolation.Linear, interpolation);
+        Assert.True(((double)times[1] - times[0]) * BlendAnimationAdmission.FramesPerSecond > 1,
+            "the first emitted interval is the authored 0.0333-second segment, over one frame");
+        for (var key = 1; key < times.Length; key++)
+        {
+            var dot = 0d;
+            for (var component = 0; component < 4; component++) dot += (double)values[(key - 1) * 4 + component] * values[key * 4 + component];
+            Assert.True(dot > 0, $"keys {key - 1} and {key} have dot product {dot}");
+        }
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, source);
+        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
+        var row = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == BlendReasonCodes.AnimationGamebryoSquad);
+        Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
+        Assert.NotNull(row.Bounds);
+        Assert.Equal(analysis.MaximumErrorDegrees, row.Bounds.ObservedError);
+        Assert.Contains(analysis.MaximumEstimateDegrees.ToString("G3", System.Globalization.CultureInfo.InvariantCulture) + " degrees",
+            row.Description, StringComparison.Ordinal);
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
+        var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
+        Assert.Equal("Linear", channel.GetProperty("interpolation").GetString());
+        Assert.Equal(times, Read(package, channel, "times"));
+        Assert.Equal(values, Read(package, channel, "values"));
+        var declaration = Assert.Single(clip.GetProperty("metadata").GetProperty("channels").EnumerateArray());
+        AssertDeclaration(track, declaration);
+        Assert.Equal(analysis.MaximumEstimateDegrees, declaration.GetProperty("gamebryoSquadEstimateDegrees").GetDouble());
+
+        // Control: a first interval of 2^-14 of the authored one; the held segment is constant, so the certificate still admits.
+        var close = SpecialIdleTrack(1f / 16384);
+        var closeAnalysis = SceneGamebryoSquadCertificate.Analyze(close, token);
+        Assert.True(closeAnalysis.IsSupported, closeAnalysis.Reason);
+        Assert.Equal(4, closeAnalysis.KeyCount);
+        var closeSource = Document([new("SpecialIdle_AreaEffect", [], transformTracks: [close])]);
+        SceneValidation.ValidateStructure(closeSource, token);
+        var error = await Assert.ThrowsAsync<NotSupportedException>(() => BlendTestWriter.PlanAsync(tree, closeSource));
+        Assert.Contains("closer than", error.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>A Squad track under either policy plans and packages as the certificate's own LINEAR keys, reports the
+    /// certificate's bound, retains its declaration (for the Xbox 360 policy also the largest hardware-estimate term), and
+    /// Blender's normalized component interpolation of those keys stays within every leaf's own bound against the sampler of
+    /// its policy.</summary>
+    /// <param name="policy">The declared normalization policy.</param>
+    [Theory]
+    [InlineData(SceneGamebryoSquadPolicy.PcFloat32)]
+    [InlineData(SceneGamebryoSquadPolicy.Xbox360Estimate)]
+    public async Task SquadPackagesTheCertificateKeysWithItsBound(SceneGamebryoSquadPolicy policy)
+    {
+        var track = SegmentTrack(policy);
         var source = Document([new("segment", [], transformTracks: [track])]);
         var token = TestContext.Current.CancellationToken;
         SceneValidation.ValidateStructure(source, token);
@@ -109,6 +192,12 @@ public sealed class BlendGamebryoSquadAdmissionTests
         Assert.Equal(values, packagedValues);
         var declaration = Assert.Single(clip.GetProperty("metadata").GetProperty("channels").EnumerateArray());
         AssertDeclaration(track, declaration);
+        if (policy == SceneGamebryoSquadPolicy.Xbox360Estimate)
+        {
+            Assert.True(analysis.MaximumEstimateRadians > 0, "the segment's outer-blend inputs are apart, so its estimate term is positive");
+            Assert.Equal(analysis.MaximumEstimateDegrees, declaration.GetProperty("gamebryoSquadEstimateDegrees").GetDouble());
+        }
+        else Assert.False(declaration.TryGetProperty("gamebryoSquadEstimateDegrees", out _));
 
         var leaves = SceneGamebryoSquadCertificate.Leaves(track, token);
         Assert.Equal(leaves.Count + 1, packagedTimes.Length);
@@ -132,13 +221,15 @@ public sealed class BlendGamebryoSquadAdmissionTests
         }
         Assert.True(shiftedExceeds, "a one-leaf time shift never exceeded a leaf bound, so the playback check cannot discriminate");
         Assert.Equal(SceneInterpolation.GamebryoSquad, track.Interpolation);
-        Assert.Equal(SceneGamebryoSquadPolicy.PcFloat32, track.GamebryoSquadPolicy);
+        Assert.Equal(policy, track.GamebryoSquadPolicy);
         Assert.Same(track, source.Animations[0].TransformTracks[0]);
 
-        // Control: the identical values under the Xbox 360 estimate policy refuse.
-        var xbox = Document([new("segment", [], transformTracks: [SegmentTrack(SceneGamebryoSquadPolicy.Xbox360Estimate)])]);
-        var refusal = await Assert.ThrowsAsync<NotSupportedException>(() => BlendTestWriter.PlanAsync(tree, xbox));
-        Assert.Contains("Xbox 360", refusal.Message, StringComparison.Ordinal);
+        // Control: the identical values under the other policy plan with that policy's own certificate, a different bound.
+        var other = policy == SceneGamebryoSquadPolicy.PcFloat32 ? SceneGamebryoSquadPolicy.Xbox360Estimate : SceneGamebryoSquadPolicy.PcFloat32;
+        var otherPlan = await BlendTestWriter.PlanAsync(tree, Document([new("segment", [], transformTracks: [SegmentTrack(other)])]));
+        var otherRow = Assert.Single(otherPlan.Fidelity.Rows, row => row.ReasonCode == BlendReasonCodes.AnimationGamebryoSquad);
+        Assert.Equal(SceneGamebryoSquadCertificate.Analyze(SegmentTrack(other), token).MaximumErrorDegrees, otherRow.Bounds!.ObservedError);
+        Assert.NotEqual(row.Bounds.ObservedError, otherRow.Bounds.ObservedError);
     }
 
     /// <summary>A single Squad key stays one held STEP key, the certificate's normalized key.</summary>
@@ -297,6 +388,20 @@ public sealed class BlendGamebryoSquadAdmissionTests
         F(1060439283u), F(2147483648u), F(2147483648u), F(3207922931u),
         F(1060439283u), F(2147483648u), F(2147483648u), F(3207922931u)
     ], SceneInterpolation.GamebryoSquad, gamebryoSquadPolicy: SceneGamebryoSquadPolicy.PcFloat32);
+
+    /// <summary>Creates the Xbox 360 SpecialIdle_AreaEffect rotation of <c>effects/nv/secanimfx.nif</c> from the dump's Float32
+    /// bits: three keys whose incoming, key and outgoing quaternions are all the key.</summary>
+    /// <param name="firstIntervalScale">Scales the first key interval by an exact power of two; one keeps the authored timing.</param>
+    /// <returns>The Squad track under the Xbox 360 estimate policy.</returns>
+    /// <remarks>Copied from Core's <c>SceneGamebryoSquadCertificateTests.SecanimfxLiteralsHaveANegligibleEstimateTerm</c>, whose
+    /// source is the gate 1b design receipt b_secanimfx_squad_x360.json; this project cannot see Core test helpers.</remarks>
+    private static SceneTransformTrack SpecialIdleTrack(float firstIntervalScale)
+    {
+        var first = new Quaternion(F(0x3F3504F4u), 0, 0, F(0x3F3504F2u));
+        var last = new Quaternion(F(0x3F34F53Au), 0, 0, F(0x3F34F538u));
+        return new(0, SceneTransformProperty.Rotation, [0, F(0x3D088889u) * firstIntervalScale, F(0x41055556u)],
+            Triples([first, first, last], 0), SceneInterpolation.GamebryoSquad, gamebryoSquadPolicy: SceneGamebryoSquadPolicy.Xbox360Estimate);
+    }
 
     /// <summary>Retains each key's incoming then outgoing inner point, as the metadata writes them.</summary>
     /// <param name="track">The Squad track.</param>

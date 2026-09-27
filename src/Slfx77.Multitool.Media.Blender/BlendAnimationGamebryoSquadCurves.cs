@@ -4,7 +4,7 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Blender;
 
-/// <summary>Lowers PC Float32 Gamebryo Squad rotations to the Core certificate's LINEAR keys and checks Blender's two playback premises.</summary>
+/// <summary>Lowers Gamebryo Squad rotations to the Core certificate's LINEAR keys and checks Blender's two playback premises.</summary>
 /// <remarks>Blender plays the emitted keys as four component-LINEAR F-curves and normalizes when it builds the matrix, which is
 /// the normalized linear interpolation the certificate's terms (1) to (4) bound; its total also charges the nlerp-to-slerp
 /// term (5), so it is a conservative bound here. Two destination premises are checked on the actual keys, each an explicit
@@ -12,8 +12,9 @@ namespace Slfx77.Multitool.Media.Blender;
 /// the long way across a sign flip; and every key interval is at least <see cref="MinimumKeySpacingFrames"/> at the importer's
 /// <see cref="BlendAnimationAdmission.FramesPerSecond"/>, because Blender's F-curve key search treats keys closer than
 /// <see cref="NativeKeySearchThresholdFrames"/> as one key. Both are checked on the certificate's source-time keys and again
-/// after clock retiming. The Xbox 360 estimate policy refuses: its VMX128 estimate table is unverified and no PC
-/// FastNormalize or exact-normalization substitute is used.</remarks>
+/// after clock retiming. Both normalization policies convert: the PC Float32 policy against the Blow FastNormalize sampler,
+/// the Xbox 360 estimate policy against the unit-normalization center with the certificate's hardware-estimate term added to
+/// every leaf (the PC formula is never its substitute).</remarks>
 internal static class BlendAnimationGamebryoSquadCurves
 {
     /// <summary>The frame distance below which Blender's F-curve evaluation search treats two keys as one key.</summary>
@@ -21,10 +22,6 @@ internal static class BlendAnimationGamebryoSquadCurves
 
     /// <summary>The smallest admitted key interval in native frames, twice the search threshold.</summary>
     internal const double MinimumKeySpacingFrames = 2 * NativeKeySearchThresholdFrames;
-
-    /// <summary>The explicit refusal for the Xbox 360 estimate policy.</summary>
-    internal const string XboxEstimateReason = "Gamebryo Squad with the Xbox 360 estimate policy has no implemented hardware estimate " +
-        "sampler; its VMX128 estimate table is unverified and no PC FastNormalize or exact-normalization substitute is used, so the clip is not published.";
 
     /// <summary>Identifies a keyed Gamebryo Squad transform rotation, independently of the counter-warped nlerp policy.</summary>
     /// <param name="curve">The source channel retaining its declared policy.</param>
@@ -35,28 +32,27 @@ internal static class BlendAnimationGamebryoSquadCurves
     /// <summary>Returns why a Squad channel cannot be published, without allocating its emitted keys.</summary>
     /// <param name="curve">A channel for which <see cref="IsSquad"/> holds.</param>
     /// <param name="token">Cancels the certificate traversal; cancellation is never reported as a refusal.</param>
-    /// <returns>The Xbox 360 policy refusal, the certificate's refusal reason, or null when the certificate admits the track.</returns>
+    /// <returns>The certificate's refusal reason, or null when the certificate admits the track under its declared policy.</returns>
     /// <exception cref="InvalidOperationException">The channel lost its original transform declaration.</exception>
     /// <exception cref="OperationCanceledException">The certificate traversal was canceled.</exception>
     internal static string? Unsupported(BlendAnimationCurve curve, CancellationToken token)
     {
         var track = SourceTrack(curve);
-        if (track.GamebryoSquadPolicy != SceneGamebryoSquadPolicy.PcFloat32) return XboxEstimateReason;
         var analysis = SceneGamebryoSquadCertificate.Analyze(track, token);
         return analysis.IsSupported ? null : analysis.Reason;
     }
 
-    /// <summary>Certifies an admitted PC Float32 channel, refusing the Xbox 360 policy and any certificate refusal.</summary>
+    /// <summary>Certifies an admitted channel under its declared policy, refusing any certificate refusal.</summary>
     /// <param name="curve">A channel for which <see cref="IsSquad"/> holds.</param>
     /// <param name="token">Cancels the certificate traversal.</param>
-    /// <returns>The certificate's key count and observed angular bound.</returns>
-    /// <exception cref="NotSupportedException">The policy is the Xbox 360 estimate or the certificate refuses.</exception>
+    /// <returns>The certificate's key count, observed angular bound and, for the Xbox 360 estimate policy, the largest
+    /// hardware-estimate term that bound includes.</returns>
+    /// <exception cref="NotSupportedException">The certificate refuses.</exception>
     /// <exception cref="InvalidOperationException">The channel lost its original transform declaration.</exception>
     /// <exception cref="OperationCanceledException">The certificate traversal was canceled.</exception>
     internal static SceneGamebryoSquadAnalysis Analyze(BlendAnimationCurve curve, CancellationToken token)
     {
         var track = SourceTrack(curve);
-        if (track.GamebryoSquadPolicy != SceneGamebryoSquadPolicy.PcFloat32) throw new NotSupportedException(XboxEstimateReason);
         var analysis = SceneGamebryoSquadCertificate.Analyze(track, token);
         if (!analysis.IsSupported) throw new NotSupportedException(analysis.Reason);
         return analysis;
@@ -66,7 +62,7 @@ internal static class BlendAnimationGamebryoSquadCurves
     /// <param name="curve">A channel for which <see cref="IsSquad"/> holds.</param>
     /// <param name="token">Cancels certification and unpublished emission.</param>
     /// <returns>LINEAR normalized XYZW keys, or a single STEP key, privately owned and never aliasing the source arrays.</returns>
-    /// <exception cref="NotSupportedException">The policy, the certificate or a Blender playback premise refuses.</exception>
+    /// <exception cref="NotSupportedException">The certificate or a Blender playback premise refuses.</exception>
     /// <exception cref="InvalidOperationException">The channel lost its original transform declaration.</exception>
     /// <exception cref="OperationCanceledException">Conversion was canceled before returning complete buffers.</exception>
     internal static (IReadOnlyList<float> Times, IReadOnlyList<float> Values, SceneInterpolation Interpolation,
@@ -74,7 +70,6 @@ internal static class BlendAnimationGamebryoSquadCurves
     {
         token.ThrowIfCancellationRequested();
         var track = SourceTrack(curve);
-        if (track.GamebryoSquadPolicy != SceneGamebryoSquadPolicy.PcFloat32) throw new NotSupportedException(XboxEstimateReason);
         var (interpolation, times, values) = SceneGamebryoSquadCertificate.Emit(track, token);
         RequireNative(times, values, interpolation, token);
         return (times, values, interpolation, null);

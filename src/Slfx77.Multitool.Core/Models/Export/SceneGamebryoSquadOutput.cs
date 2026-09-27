@@ -19,6 +19,9 @@ internal sealed class SceneGamebryoSquadOutput(float[]? times, float[]? values)
     /// <summary>The largest outward angular certificate over every accepted leaf, in radians.</summary>
     internal double MaximumErrorRadians { get; set; }
 
+    /// <summary>The largest Xbox 360 hardware-estimate term over every accepted leaf, in radians; zero for the PC Float32 policy.</summary>
+    internal double MaximumEstimateRadians { get; set; }
+
     /// <summary>Counts or writes one complete key, refusing overflow and rounded duplicate times.</summary>
     /// <param name="time">The finite Float32 source boundary or accepted subdivision boundary.</param>
     /// <param name="value">The independently normalized Float32 output quaternion.</param>

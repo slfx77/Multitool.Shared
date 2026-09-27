@@ -111,17 +111,51 @@ public sealed class SceneGamebryoSquadTests
         Assert.Throws<InvalidDataException>(() => SceneValidation.ValidateStructure(Source(ordinary), TestContext.Current.CancellationToken));
     }
 
-    /// <summary>The unverified Xenon estimate remains inspectable source data but cannot invoke the PC sampler or advertise pose readiness.</summary>
-    [Fact]
-    public void XboxPolicyRefusesSamplingWithoutSubstitution()
+    /// <summary>The Xbox 360 estimate policy samples the unit-normalization center, the RE-24 Float32 order with each factor
+    /// <c>1f / MathF.Sqrt(s)</c>, and the pose evaluator now prepares it and publishes that center normalized. Control: the PC
+    /// policy on identical values returns its Blow FastNormalize receipt bits instead, so the policy selects the formula and
+    /// neither is substituted for the other.</summary>
+    /// <param name="timeBits">The source sample's exact Float32 bits, the receipt's three times.</param>
+    /// <param name="wBits">The center's W bits.</param>
+    /// <param name="xBits">The center's X bits.</param>
+    /// <param name="pcWBits">The PC engine receipt's W bits at the same time.</param>
+    /// <remarks>The center literals come from an independent numpy Float32 model of the RE-24 operation order with each
+    /// factor <c>float32(1) / sqrt(float32 s)</c> (TestOutput/gap-impl-20260927/x360-squad); the same model's Blow branch reproduces
+    /// the three PC receipt observations of <see cref="PcFastNormalizeMatchesEngineReceipt"/> bit for bit.</remarks>
+    [Theory]
+    [InlineData(0u, 3212836864u, 0u, 3212831170u)]
+    [InlineData(1032358025u, 3212114443u, 1049927730u, 3212113129u)]
+    [InlineData(1040746633u, 3207922932u, 1060439284u, 3207918905u)]
+    public void XboxPolicySamplesTheUnitNormalizationCenter(uint timeBits, uint wBits, uint xBits, uint pcWBits)
     {
         var pc = ReceiptTrack();
         var track = new SceneTransformTrack(0, SceneTransformProperty.Rotation, pc.Times, pc.Values,
             SceneInterpolation.GamebryoSquad, gamebryoSquadPolicy: SceneGamebryoSquadPolicy.Xbox360Estimate);
+        var token = TestContext.Current.CancellationToken;
         var source = Source(track);
-        SceneValidation.ValidateStructure(source, TestContext.Current.CancellationToken);
-        Assert.Throws<NotSupportedException>(() => SceneGamebryoSquad.Sample(track, 0, TestContext.Current.CancellationToken));
-        Assert.Throws<NotSupportedException>(() => new ScenePoseEvaluator(source, TestContext.Current.CancellationToken));
+        SceneValidation.ValidateStructure(source, token);
+
+        var raw = SceneGamebryoSquad.Sample(track, F(timeBits), token);
+        Assert.Equal(wBits, BitConverter.SingleToUInt32Bits(raw.W));
+        Assert.Equal(xBits, BitConverter.SingleToUInt32Bits(raw.X));
+        Assert.Equal(0u, BitConverter.SingleToUInt32Bits(raw.Y));
+        Assert.Equal(0u, BitConverter.SingleToUInt32Bits(raw.Z));
+        // Control: the PC policy on the same values is the Blow formula, whose engine receipt differs from the center.
+        var blow = SceneGamebryoSquad.Sample(pc, F(timeBits), token);
+        Assert.Equal(pcWBits, BitConverter.SingleToUInt32Bits(blow.W));
+        Assert.NotEqual(wBits, pcWBits);
+
+        // Admission: the evaluator that used to refuse this policy prepares the document and publishes the normalized center.
+        var evaluator = new ScenePoseEvaluator(source, token);
+        var pose = evaluator.CreateWorkspace(0, token);
+        evaluator.EvaluateClip(pose, 0, F(timeBits), token);
+        Assert.Equal(1, pose.Version);
+        var rotation = ScenePoseChannel.SampleRotation(track, F(timeBits), token);
+        Assert.InRange(rotation.Length(), .9999999f, 1.0000001f);
+        Assert.True(rotation.W < 0); // No source sign-chain repair inside Shared.
+        var length = Math.Sqrt((double)raw.X * raw.X + (double)raw.Y * raw.Y + (double)raw.Z * raw.Z + (double)raw.W * raw.W);
+        Assert.InRange(Math.Abs(rotation.W - raw.W / length), 0, 1e-6);
+        Assert.InRange(Math.Abs(rotation.X - raw.X / length), 0, 1e-6);
     }
 
     /// <summary>Cancellation and a zero nested quaternion leave the complete previously published pose intact.</summary>

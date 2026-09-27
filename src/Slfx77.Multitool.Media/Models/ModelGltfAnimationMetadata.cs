@@ -15,8 +15,8 @@ internal static class ModelGltfAnimationMetadata
     /// <summary>Finds unlowered Squad curves before the direct graph path can interpret quaternion inner points as keys.</summary>
     /// <param name="clip">The original clip, including any ordinary channels beside Squad.</param>
     /// <param name="token">Cancels between source declarations.</param>
-    /// <returns>True when the clip still carries a Squad track; the model writer lowers PC Float32 tracks through
-    /// <see cref="ModelGltfGamebryoSquadRotation"/> and refuses the Xbox 360 policy there.</returns>
+    /// <returns>True when the clip still carries a Squad track; the model writer lowers it, under either normalization policy,
+    /// through <see cref="ModelGltfGamebryoSquadRotation"/>.</returns>
     internal static bool HasGamebryoSquad(SceneAnimation clip, CancellationToken token)
     {
         foreach (var track in clip.TransformTracks)

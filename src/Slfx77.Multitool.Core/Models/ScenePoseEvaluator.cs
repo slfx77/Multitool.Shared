@@ -11,6 +11,11 @@ namespace Slfx77.Multitool.Core.Models;
 /// a contributing transform basis requires complete affine local-matrix blending for that node.
 /// Use this evaluator and its workspaces sequentially. Each workspace
 /// belongs to this exact evaluator; its published views expire only after its next successful sample.
+/// A Gamebryo Squad rotation under the Xbox 360 estimate policy publishes the unit-normalization center
+/// (<see cref="SceneGamebryoSquad"/>): the middle of the orientations the VMX128 reciprocal-square-root estimate can reach
+/// under its architected relative error of at most 2^-12, which moves the orientation through the outer blend only. The
+/// distance from the center to that set is bounded per leaf by the certificate's estimate term
+/// (<see cref="Slfx77.Multitool.Core.Models.Export.SceneGamebryoSquadCertificate"/>), not by this evaluator.
 /// </remarks>
 public sealed class ScenePoseEvaluator
 {
@@ -27,12 +32,10 @@ public sealed class ScenePoseEvaluator
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="InvalidDataException">Any source graph, value or channel domain is invalid, or a morph uses
     /// absolute positions. Absolute forms are rejected before pose allocation even when their weight is zero.</exception>
-    /// <exception cref="NotSupportedException">A source rotation policy requires an unimplemented hardware estimate.</exception>
     /// <exception cref="OperationCanceledException">Preparation was canceled.</exception>
     public ScenePoseEvaluator(ModelDocument document, CancellationToken cancellationToken = default)
     {
         SceneValidation.ValidatePose(document, cancellationToken);
-        RequireSupportedAnimation(document, cancellationToken);
         Document = document;
         _parents = new int[document.Nodes.Count];
         Array.Fill(_parents, -1);
@@ -62,26 +65,6 @@ public sealed class ScenePoseEvaluator
             _matrixCurves[clip] = new SceneMatrixCurve[tracks.Count];
             for (var track = 0; track < tracks.Count; track++)
                 _matrixCurves[clip][track] = new SceneMatrixCurve(tracks[track], document.Animations[clip].Clock is not null, cancellationToken);
-        }
-    }
-
-    /// <summary>Rejects source interpolation whose hardware behavior has no implemented evaluator.</summary>
-    /// <param name="document">The structurally valid source, including every retained clip.</param>
-    /// <param name="cancellationToken">Cancels between immutable clip declarations.</param>
-    /// <exception cref="NotSupportedException">A rotation requires an unverified hardware normalization estimate.</exception>
-    private static void RequireSupportedAnimation(ModelDocument document, CancellationToken cancellationToken)
-    {
-        for (var index = 0; index < document.Animations.Count; index++)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var clip = document.Animations[index];
-            foreach (var track in clip.TransformTracks)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (track.Interpolation == SceneInterpolation.GamebryoSquad &&
-                    track.GamebryoSquadPolicy == SceneGamebryoSquadPolicy.Xbox360Estimate)
-                    throw new NotSupportedException("Gamebryo Squad requires an unimplemented Xbox 360 normalization estimate.");
-            }
         }
     }
 

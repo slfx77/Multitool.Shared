@@ -149,7 +149,8 @@ internal static class ModelGltfAdmission
         {
             token.ThrowIfCancellationRequested();
             var animation = source.Animations[index];
-            // Gamebryo Squad is admitted per track by its own certificate; its Xbox 360 policy refuses there.
+            // Gamebryo Squad is admitted per track by its own certificate under either normalization policy (in the transform
+            // channels); a track the certificate refuses becomes a Degraded row and a limitation carrying the certificate's reason.
             var eulerSupported = true;
             foreach (var row in ModelGltfEulerChannels.Plan(animation, index, splineBudget, limitations, token))
             {

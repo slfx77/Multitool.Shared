@@ -99,6 +99,40 @@ internal readonly struct SceneGamebryoSquadNode
         return new(value, first, second, Sum(carried, Rounding(value, carried, roundingUnit)));
     }
 
+    /// <summary>Encloses the Float32 reciprocal square root <c>1f / MathF.Sqrt(s)</c> of this squared-length node, the Xbox 360
+    /// unit-normalization center's factor.</summary>
+    /// <param name="roundingUnit">The unit roundoff charged for each of the two correctly rounded operations.</param>
+    /// <returns>The smooth factor node <c>f = s^-1/2</c> with <c>f' = -1/2 s^-3/2 s'</c> and
+    /// <c>f'' = 3/4 s^-5/2 s'^2 - 1/2 s^-3/2 s''</c>, or an unbounded node when the exact squared length or its Float32 value is
+    /// not provably positive.</returns>
+    /// <remarks>The node has no thresholds, so it never reports a discontinuity. Its rounding bound charges both operations: the
+    /// Float32 operand lies within <see cref="Error"/> of an exact <c>s</c>, so its square root lies within
+    /// <c>Error / sqrt(s_lo)</c> of <c>sqrt(s)</c> before the correctly rounded square root adds its own rounding; the rounded
+    /// root then lies within <c>e_r</c> of <c>sqrt(s) &gt;= r_lo</c>, so its reciprocal lies within
+    /// <c>e_r / (r_lo (r_lo - e_r))</c> of <c>s^-1/2</c> before the correctly rounded division adds its own.</remarks>
+    internal SceneGamebryoSquadNode ReciprocalSquareRoot(double roundingUnit)
+    {
+        if (!(Value.Low > 0) || !(LowInclusive > 0) || !double.IsFinite(Value.High) || !double.IsFinite(Error)) return Unbounded;
+        var root = Value.Sqrt();
+        if (!(root.Low > 0)) return Unbounded;
+        var factor = Bound.Exact(1) / root;
+        var cube = factor * factor * factor;
+        var fifth = cube * factor * factor;
+        var first = Bound.Exact(-0.5) * cube * First;
+        var second = Bound.Exact(0.75) * fifth * First.Square() - Bound.Exact(0.5) * cube * Second;
+        var rootCarried = (Bound.Exact(Error) / root).High;
+        var rootError = Sum(rootCarried, Rounding(root, rootCarried, roundingUnit));
+        var floor = Bound.Exact(root.Low) - Bound.Exact(rootError);
+        if (!(floor.Low > 0)) return Unbounded;
+        var carried = (Bound.Exact(rootError) / (Bound.Exact(root.Low) * floor)).High;
+        return new(factor, first, second, Sum(carried, Rounding(factor, carried, roundingUnit)));
+    }
+
+    /// <summary>A node that encloses nothing: its value, derivatives and rounding bound are the whole line, so every certificate
+    /// comparison built on it fails and the sub-interval splits.</summary>
+    private static SceneGamebryoSquadNode Unbounded => new(Bound.Around(0, double.PositiveInfinity),
+        Bound.Around(0, double.PositiveInfinity), Bound.Around(0, double.PositiveInfinity), double.PositiveInfinity);
+
     /// <summary>Encloses a branch whose Float32 decision cannot be settled over the interval.</summary>
     /// <param name="a">One branch's result.</param>
     /// <param name="b">The other branch's result.</param>

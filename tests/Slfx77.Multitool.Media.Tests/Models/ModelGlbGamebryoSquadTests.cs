@@ -238,9 +238,12 @@ public sealed class ModelGlbGamebryoSquadTests
         }
     }
 
-    /// <summary>The Xbox 360 policy refuses with the existing code while the same values under the PC policy convert.</summary>
+    /// <summary>The Xbox 360 policy, which used to refuse with its own code, converts under the certificate: its row is the
+    /// Xbox certificate's bound, names the largest hardware-estimate term, and its lowered keys are the normalized
+    /// unit-normalization center sampler outputs bit for bit. Control: the identical values under the PC policy certify to a
+    /// different bound with the PC wording, so the policy selects both the sampler and the term.</summary>
     [Fact]
-    public void XboxPolicyRefusesWithTheExistingCode()
+    public void XboxPolicyConvertsUnderTheEstimateTerm()
     {
         var pc = Fixture("receipt");
         var xbox = new SceneTransformTrack(0, SceneTransformProperty.Rotation, pc.Times, pc.Values,
@@ -248,17 +251,85 @@ public sealed class ModelGlbGamebryoSquadTests
         var token = TestContext.Current.CancellationToken;
         var limitations = new List<string>();
         var row = ModelGltfGamebryoSquadRotation.Plan(xbox, 3, 2, new ModelGltfSplineBudget(), limitations, token);
-        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
-        Assert.Equal("animation.gamebryo-squad-unsupported", row.ReasonCode);
+        Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
+        Assert.Equal("animation.gamebryo-squad-converted", row.ReasonCode);
         Assert.Equal(new SceneElementRef(SceneElementKind.Animation, 3), row.Target);
         Assert.Equal("animation/transform-tracks/2/interpolation", row.FeatureId);
-        Assert.Null(row.Bounds);
-        Assert.Contains(limitations, reason => reason.Contains("estimate", StringComparison.Ordinal));
-        Assert.Throws<NotSupportedException>(() => ModelGltfGamebryoSquadRotation.Lower(xbox, token));
-        // Control: the identical values under the PC policy convert.
+        Assert.Empty(limitations);
+        Assert.NotNull(row.Bounds);
+        Assert.True(row.Bounds.IsWithinLimit);
+        var analysis = SceneGamebryoSquadCertificate.Analyze(xbox, token);
+        Assert.Equal(analysis.MaximumErrorDegrees, row.Bounds.ObservedError);
+        Assert.True(analysis.MaximumEstimateRadians > 0, "the receipt's outer-blend inputs are apart, so its estimate term is positive");
+        Assert.InRange(analysis.MaximumEstimateRadians, 0, analysis.MaximumErrorRadians);
+        Assert.Contains(analysis.MaximumEstimateDegrees.ToString("G3", System.Globalization.CultureInfo.InvariantCulture) + " degrees",
+            row.Description, StringComparison.Ordinal);
+        var lowered = ModelGltfGamebryoSquadRotation.Lower(xbox, token);
+        Assert.Equal(SceneInterpolation.Linear, lowered.Interpolation);
+        Assert.Equal(analysis.KeyCount, lowered.Times.Count);
+        for (var index = 0; index < lowered.Times.Count; index++)
+        {
+            var expected = RoundNormalized(SceneGamebryoSquad.Sample(xbox, lowered.Times[index], token));
+            for (var c = 0; c < 4; c++)
+                Assert.Equal(BitConverter.SingleToUInt32Bits(Component(expected, c)), BitConverter.SingleToUInt32Bits(lowered.Values[index * 4 + c]));
+        }
+        // Control: the identical values under the PC policy certify the Blow sampler, with a different bound and wording.
         var control = ModelGltfGamebryoSquadRotation.Plan(pc, 3, 2, new ModelGltfSplineBudget(), [], token);
         Assert.Equal(ModelFidelityOutcome.Approximated, control.Outcome);
         Assert.Equal("animation.gamebryo-squad-converted", control.ReasonCode);
+        Assert.NotEqual(control.Bounds!.ObservedError, row.Bounds.ObservedError);
+        Assert.DoesNotContain("Xbox 360", control.Description, StringComparison.Ordinal);
+    }
+
+    /// <summary>The Xbox 360 SpecialIdle_AreaEffect rotation of <c>effects/nv/secanimfx.nif</c> (sample 0198, from the dump's
+    /// Float32 bits) plans through the GLB writer as the converted row: the certificate's bound, naming a hardware-estimate term
+    /// of at most 1e-5 degrees. The writer publishes the certificate's four LINEAR keys with the Xbox 360 policy in metadata.
+    /// Control: the same keys with their inner points turned 60 degrees about X either way plan with their own term, above 1e-3
+    /// degrees, which the SpecialIdle row does not state, so the row reads the track's own term rather than a constant.</summary>
+    [Fact]
+    public async Task SecanimfxSpecialIdleConvertsUnderTheEstimateTerm()
+    {
+        var track = SpecialIdleTrack(0);
+        var token = TestContext.Current.CancellationToken;
+        var analysis = SceneGamebryoSquadCertificate.Analyze(track, token);
+        Assert.True(analysis.IsSupported, analysis.Reason);
+        Assert.Equal(4, analysis.KeyCount);
+        Assert.InRange(analysis.MaximumEstimateDegrees, 0, 1e-5);
+        var writer = new ModelGlbWriter();
+        var plan = await Plan(writer, Document(track));
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        var row = Assert.Single(plan.Fidelity.Rows, row => row.ReasonCode == "animation.gamebryo-squad-converted");
+        Assert.Equal(ModelFidelityOutcome.Approximated, row.Outcome);
+        Assert.NotNull(row.Bounds);
+        Assert.Equal(analysis.MaximumErrorDegrees, row.Bounds.ObservedError);
+        Assert.Contains("Xbox 360 estimate policy", row.Description, StringComparison.Ordinal);
+        Assert.Contains(analysis.MaximumEstimateDegrees.ToString("G3", System.Globalization.CultureInfo.InvariantCulture) + " degrees",
+            row.Description, StringComparison.Ordinal);
+        var directory = Directory.CreateTempSubdirectory("multitool-squad-secanimfx-").FullName;
+        try
+        {
+            var path = Path.Combine(directory, "secanimfx.glb");
+            await writer.WriteAsync(new(plan, path), token);
+            var keys = ReadKeys(path, out var mode);
+            Assert.Equal(AnimationInterpolationMode.LINEAR, mode);
+            Assert.Equal(analysis.KeyCount, keys.Length);
+            var metadata = JsonNode.Parse(ModelRoot.Load(path).GetJsonPreview())!["extras"]!["multitoolAnimationMetadata"]!;
+            var clip = Assert.Single(metadata["clips"]!.AsArray())!;
+            var descriptor = Assert.Single(clip["transformTracks"]!.AsArray())!;
+            Assert.Equal("Xbox360Estimate", descriptor["gamebryoSquadPolicy"]!.GetValue<string>());
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+
+        // Control: inner points turned either way about X give the same keys a term above 1e-3 degrees, stated in their own row.
+        var turned = SpecialIdleTrack(MathF.PI / 3);
+        var turnedAnalysis = SceneGamebryoSquadCertificate.Analyze(turned, token);
+        Assert.True(turnedAnalysis.IsSupported, turnedAnalysis.Reason);
+        Assert.True(turnedAnalysis.MaximumEstimateDegrees > 1e-3, $"the turned control's term {turnedAnalysis.MaximumEstimateDegrees} degrees is not above 1e-3");
+        var turnedPlan = await Plan(writer, Document(turned));
+        var turnedRow = Assert.Single(turnedPlan.Fidelity.Rows, row => row.ReasonCode == "animation.gamebryo-squad-converted");
+        var turnedTerm = turnedAnalysis.MaximumEstimateDegrees.ToString("G3", System.Globalization.CultureInfo.InvariantCulture) + " degrees";
+        Assert.Contains(turnedTerm, turnedRow.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain(turnedTerm, row.Description, StringComparison.Ordinal);
     }
 
     /// <summary>Two keys one Float32 ulp apart with a quarter turn refuse at the Float32 time resolution; the same turn over a second converts.</summary>
@@ -708,6 +779,19 @@ public sealed class ModelGlbGamebryoSquadTests
         F(1060439283u), F(2147483648u), F(2147483648u), F(3207922931u),
         F(1060439283u), F(2147483648u), F(2147483648u), F(3207922931u)
     ]);
+
+    /// <summary>Creates the Xbox 360 SpecialIdle_AreaEffect rotation of <c>effects/nv/secanimfx.nif</c> from the dump's Float32
+    /// bits, three keys whose inner points are the keys turned about X by the given angle either way.</summary>
+    /// <remarks>Copied from Core's <c>SceneGamebryoSquadCertificateTests.SecanimfxLiteralsHaveANegligibleEstimateTerm</c>, whose
+    /// source is the gate 1b design receipt b_secanimfx_squad_x360.json; zero repeats each key as the retail file does, and
+    /// pi/3 is that test's turned control. The Media test project cannot see Core test helpers.</remarks>
+    private static SceneTransformTrack SpecialIdleTrack(float innerTurn)
+    {
+        var first = new Quaternion(F(0x3F3504F4u), 0, 0, F(0x3F3504F2u));
+        var last = new Quaternion(F(0x3F34F53Au), 0, 0, F(0x3F34F538u));
+        return new(0, SceneTransformProperty.Rotation, [0, F(0x3D088889u), F(0x41055556u)], Triples([first, first, last], innerTurn),
+            SceneInterpolation.GamebryoSquad, gamebryoSquadPolicy: SceneGamebryoSquadPolicy.Xbox360Estimate);
+    }
 
     /// <summary>Constructs an explicit PC track without any reader derivation or input normalization.</summary>
     private static SceneTransformTrack Track(float[] times, float[] values) =>

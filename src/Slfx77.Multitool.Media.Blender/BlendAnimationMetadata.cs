@@ -126,6 +126,10 @@ internal static class BlendAnimationMetadata
             if (curve.TransformTrack is { GamebryoSquadPolicy: { } squadPolicy } squad)
             {
                 Text(writer, "gamebryoSquadPolicy", squadPolicy.ToString());
+                // The Xbox 360 policy's keys are the unit-normalization center; the largest certified reach of the hardware
+                // estimate from it is the one number the native curve cannot show.
+                if (squadPolicy == SceneGamebryoSquadPolicy.Xbox360Estimate && BlendAnimationGamebryoSquadCurves.IsSquad(curve))
+                    writer.WriteNumber("gamebryoSquadEstimateDegrees", BlendAnimationGamebryoSquadCurves.Analyze(curve, token).MaximumEstimateDegrees);
                 SquadInnerPoints(writer, squad.Values, token);
             }
             if (curve.SourcePolicy is { } source)

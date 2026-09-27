@@ -148,28 +148,40 @@ public sealed class BlendQuaternionSkinAnimationTests
     }
 
     /// <summary>
-    ///     An Xbox 360 estimate Squad track remains a hard refusal even when another clip has supported ordinary quaternion
-    ///     channels. Control: the same document with the PC Float32 policy, which the certificate converts, packages.
+    ///     An Xbox 360 estimate Squad track, which used to be a hard refusal, now packages beside a clip of supported ordinary
+    ///     quaternion channels, as the PC Float32 policy does, with both clips in the archive. Control: an Xbox 360 Squad
+    ///     track the certificate cannot admit (a quarter turn over one Float32 step) still refuses before any output.
     /// </summary>
     [Fact]
-    public async Task EstimateSquadStillRefusesBeforeOutput()
+    public async Task EstimateSquadPackagesBesideOrdinaryQuaternionClips()
     {
         float[] values = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1];
-        ModelDocument Source(SceneGamebryoSquadPolicy policy) =>
+        var quarter = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, MathF.PI / 2);
+        float[] turn =
+        [
+            0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1,
+            quarter.X, quarter.Y, quarter.Z, quarter.W, quarter.X, quarter.Y, quarter.Z, quarter.W, quarter.X, quarter.Y, quarter.Z, quarter.W
+        ];
+        ModelDocument Source(SceneGamebryoSquadPolicy policy, float[] times, float[] triples) =>
             Document([new("supported", [], transformTracks: [Rotation(SceneInterpolation.Linear)]),
-                new("unsupported", [], transformTracks: [Translation(), new SceneTransformTrack(0, SceneTransformProperty.Rotation,
-                    [0, 1], values, SceneInterpolation.GamebryoSquad, gamebryoSquadPolicy: policy)])]);
-        var pc = new BlenderPackageRequest(Source(SceneGamebryoSquadPolicy.PcFloat32), BlendTestDocuments.Options(),
-            new ModelFidelityReport([], TestContext.Current.CancellationToken), []);
-        _ = BlenderPackageWriter.BuildManifest(pc, TestContext.Current.CancellationToken);
-        var source = Source(SceneGamebryoSquadPolicy.Xbox360Estimate);
+                new("squad", [], transformTracks: [Translation(), new SceneTransformTrack(0, SceneTransformProperty.Rotation,
+                    times, triples, SceneInterpolation.GamebryoSquad, gamebryoSquadPolicy: policy)])]);
+        var token = TestContext.Current.CancellationToken;
+        var pc = new BlenderPackageRequest(Source(SceneGamebryoSquadPolicy.PcFloat32, [0, 1], values), BlendTestDocuments.Options(),
+            new ModelFidelityReport([], token), []);
+        _ = BlenderPackageWriter.BuildManifest(pc, token);
         using var tree = new BlendTestTree();
-        var request = new BlenderPackageRequest(source, BlendTestDocuments.Options(), new ModelFidelityReport([], TestContext.Current.CancellationToken), []);
-        var path = Path.Combine(tree.OutputDirectory, "squad.zip");
-        var error = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
+        using var package = await BlendTestPackage.WriteAsync(tree, Source(SceneGamebryoSquadPolicy.Xbox360Estimate, [0, 1], values));
+        var clips = package.Root.GetProperty("animations").EnumerateArray().ToArray();
+        Assert.Equal([0, 1], clips.Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
+        // Control: the certificate, not the policy, decides; a quarter turn over one Float32 step refuses before output.
+        var refused = new BlenderPackageRequest(Source(SceneGamebryoSquadPolicy.Xbox360Estimate, [1, MathF.BitIncrement(1)], turn),
+            BlendTestDocuments.Options(), new ModelFidelityReport([], token), []);
+        var path = Path.Combine(tree.OutputDirectory, "refused-squad.zip");
+        var error = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(refused, token));
         Assert.Contains("Squad", error.Message, StringComparison.Ordinal);
-        await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageWriter.WriteAsync(request, path, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
+        await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageWriter.WriteAsync(refused, path, cancellationToken: token));
+        Assert.False(File.Exists(path));
     }
 
     /// <summary>Exact skin bindings carry complete ordinary quaternion and morph clips instead of falling back to a static package.</summary>

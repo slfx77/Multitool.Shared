@@ -31,7 +31,8 @@ internal static class BlendReasonCodes
     /// <summary>Source-signed Gamebryo interpolation uses certified native component curves.</summary>
     public const string AnimationGamebryoQuaternion = "animation-gamebryo-quaternion";
 
-    /// <summary>PC Float32 Gamebryo Squad becomes certified component-LINEAR quaternion keys under the Core Squad certificate.</summary>
+    /// <summary>Gamebryo Squad under either normalization policy becomes certified component-LINEAR quaternion keys under the Core
+    /// Squad certificate: the PC Float32 sampler, or the Xbox 360 unit-normalization center with the hardware-estimate term.</summary>
     public const string AnimationGamebryoSquad = "animation-gamebryo-squad";
 
     /// <summary>Source timing, events and curve declarations remain metadata rather than executable engine policy.</summary>

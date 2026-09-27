@@ -164,22 +164,19 @@ Blender representation
   winding). A material gets one datablock per vertex-color variant its
   primitives need (BYTE_COLOR versus FLOAT_COLOR storage, gamma versus
   linear multiplication); ``mt_vertex_color_variant`` names it.
-* Images load ``CHANNEL_PACKED`` unless their descriptor (the payload
-  descriptor when present) declares premultiplied alpha, which loads
-  ``PREMUL``. The source samples the stored texel as is, and alpha is
-  consumed only by the declared blend, alpha test and layer program. For
-  an image not declared premultiplied the stored texel is straight color,
-  so a texture node's Color output must be that texel whether or not its
-  Alpha output is linked. Blender's default ``STRAIGHT`` mode instead
-  hands an unlinked Color output premultiplied (Cycles:
-  ``floor(c * a / 255)`` on the 8-bit texel, measured on the 2026-09-25
-  hop F render), which darkened every opaque surface whose texture carries
-  alpha below 255. For an image declared premultiplied, ``PREMUL`` suits
-  the portable Blend route (straight color times alpha) but not a
-  render-state equation, whose source reads the stored bytes: where the
-  graph links the Alpha output, Blender hands it the stored color divided
-  by alpha (recalled, not rendered). No fidelity row reports that case
-  yet; no image in the gate corpus declares premultiplied alpha.
+* Images retain a canonical ``CHANNEL_PACKED`` datablock. A separate cached
+  ``PREMUL`` interpretation is used only for declared premultiplied color
+  samples whose own alpha feeds a portable Blend/Additive base-color path,
+  without an active alpha test or affine render-state blend. Disabled
+  render-state blends, explicit source layers, opaque materials, data and
+  non-base color samples
+  retain stored channels. The payload descriptor takes precedence over
+  the source descriptor. Each document image can serve both interpretations
+  without mutating other materials; payload extraction is shared, source
+  identity and metadata are retained on both datablocks, and bytes and
+  shader blend equations remain unchanged. PREMUL fidelity rows remain
+  Degraded with a 1/255 color allowance and unknown observed error until
+  rendered texel and filtering measurements establish a bound.
 * Billboards are constraints toward the ``mt_billboard_target`` empty. A camera-facing node (a typed
   billboard, or a legacy presentation billboard) is a controller object that keeps the node identity
   (``mt_node_index``), its exact source transform (decomposed for a node without authored TRS, in every
@@ -786,8 +783,8 @@ def _image_color_space(entry, image_index):
 
     ``sRGB`` and ``Non-Color`` are used as declared. ``Mixed`` (bound by
     both color and data roles) loads as sRGB; data bindings then re-encode
-    the sample in the node graph, so one Blender image serves both. An
-    unbound image (no value) follows its descriptor's declared color space.
+    the sample in the node graph. Alpha-mode variants retain that same
+    color space. An unbound image (no value) follows its descriptor's declared color space.
     """
     declared = entry.get("colorSpace")
     if declared is not None:
@@ -803,25 +800,32 @@ def _image_color_space(entry, image_index):
     return "sRGB"
 
 
-def _image_alpha_mode(entry):
-    """Blender alpha mode for one image: ``PREMUL`` for declared premultiplied alpha, else ``CHANNEL_PACKED``.
+def _image_alpha_mode(entry, material=None, portable_base=False):
+    """Select the image interpretation for a specific sample, without changing its payload.
 
-    The payload descriptor (the bytes Blender loads) takes precedence over the
-    source descriptor, as in ``_image_color_space``. Every other alpha meaning
-    (Unknown, Opaque, Straight, Coverage, Auxiliary) is straight or data, for
-    color and Non-Color images alike: ``CHANNEL_PACKED`` makes Cycles neither
-    associate at load nor unassociate at lookup, and makes EEVEE clear alpha
-    from the Color output (recalled from the Blender sources; the owner-run
-    hop F texel rule measures it), so the sampled color is the authored texel
-    even when the graph never links the Alpha output. Blender's default
-    ``STRAIGHT`` would premultiply exactly that unlinked case (measured in
-    Cycles: ``floor(c * a / 255)`` on the 8-bit texel). ``PREMUL`` is right
-    for the portable Blend route only; see the module docstring.
+    PREMUL requires declared premultiplied bytes, a color base sample whose alpha
+    feeds portable Blend/Additive, and no active alpha test or affine render-state
+    blend. Explicit source layers, data, non-base, opaque and unbound samples
+    use CHANNEL_PACKED: layer swizzles/equations need not preserve sample alpha. The
+    payload descriptor takes precedence over the source descriptor. This selects
+    an interpretation; it does not certify Blender's rendered color accuracy.
     """
     descriptor = entry.get("payloadDescriptor") or entry.get("descriptor") or {}
-    if str(descriptor.get("alphaMeaning") or "").lower() == "premultiplied":
-        return "PREMUL"
-    return "CHANNEL_PACKED"
+    if (not portable_base or material is None or material.get("source") is not None or
+            str(descriptor.get("alphaMeaning") or "").lower() != "premultiplied" or
+            _image_color_space(entry, -1) == "Non-Color"):
+        return "CHANNEL_PACKED"
+    state = material.get("renderState") or {}
+    alpha_test = state.get("alphaTest")
+    if alpha_test is not None and bool(alpha_test.get("enabled", True)):
+        return "CHANNEL_PACKED"
+    mode = _enum(material.get("alphaMode"), ALPHA_MODES, "Opaque", "alpha mode")
+    if mode not in ("Blend", "Additive"):
+        return "CHANNEL_PACKED"
+    blend = state.get("blend")
+    if blend is not None and (not bool(blend.get("enabled", True)) or _compile_blend_state(blend)[0] == "Affine"):
+        return "CHANNEL_PACKED"
+    return "PREMUL"
 
 
 def _material_layers(material):
@@ -830,59 +834,80 @@ def _material_layers(material):
 
 
 def _load_images(ctx):
-    """Load every packaged image once, pack it, and return the Blender images by index.
+    """Load canonical packed-texel images by document index; material-specific variants are lazy.
 
     A missing image (manifest entry with ``missing``) yields None and no
     datablock. Two document images sharing one payload become two Blender
     images (one per document image) loaded from the same extracted file.
-    Each image takes its color space from ``_image_color_space`` and its alpha
-    mode from ``_image_alpha_mode`` (never Blender's default ``STRAIGHT``).
+    The source payload is extracted once even when several document images or
+    alpha modes use it. Canonical images remain CHANNEL_PACKED for metadata and
+    unbound/data sampling. Additional modes never mutate these datablocks.
     """
     images = []
-    extracted = {}
+    ctx.image_paths = {}
+    ctx.image_variants = {}
     for index, entry in enumerate(ctx.manifest.get("images") or []):
-        name = str(entry.get("name") or ("image_%04d" % index))
         if entry.get("missing") is not None or not entry.get("path"):
             if entry.get("missing") is None:
                 raise PackageError("Image %d has neither a stored payload nor a missing reason." % index)
             images.append(None)
             continue
-        entry_path = _stream_path({"path": entry.get("path")}, "image %d" % index)
-        sha = str(entry.get("sha256") or "").lower()
-        container = str(entry.get("container") or "")
-        path = extracted.get(entry_path)
-        if path is None:
-            path = ctx.package.extract(entry_path, ctx.directory)
-            extracted[entry_path] = path
-        if entry.get("byteLength") is not None and os.path.getsize(path) != int(entry["byteLength"]):
-            raise PackageError("Image %d ('%s') holds %d bytes; %s are declared."
-                               % (index, name, os.path.getsize(path), entry["byteLength"]))
-        image = bpy.data.images.load(path, check_existing=False)
-        image.name = name
-        color_space = _image_color_space(entry, index)
-        image.colorspace_settings.name = color_space
-        image.alpha_mode = _image_alpha_mode(entry)
-        image.pack()
-        # Detach the temp path without reloading; the packed bytes are the data.
-        image.filepath_raw = "//mt_images/" + os.path.basename(entry_path)
-        _set_prop(image, "mt_name", name)
-        _set_prop(image, "mt_image_index", index)
-        _set_prop(image, "mt_sha256", sha)
-        _set_prop(image, "mt_source_container", container)
-        _set_prop(image, "mt_color_space", color_space)
-        _set_prop(image, "mt_role_color_space", entry.get("colorSpace"))
-        for key, prop in (("packing", "mt_packing"), ("originalContainer", "mt_original_container"),
-                          ("descriptor", "mt_descriptor"), ("payloadDescriptor", "mt_payload_descriptor"),
-                          ("origin", "mt_origin"), ("location", "mt_source_location"),
-                          ("standardPayloadNote", "mt_standard_payload_note"),
-                          ("standardPayloadEvidence", "mt_standard_payload_evidence"),
-                          ("derivation", "mt_derivation"), ("displayTransforms", "mt_display_transforms"),
-                          ("legacyMipLevelCount", "mt_legacy_mip_level_count"), ("extras", "mt_extras")):
-            value = entry.get(key)
-            if value is not None and value != []:
-                _set_prop(image, prop, value)
+        image = _load_image_variant(ctx, index, entry, "CHANNEL_PACKED")
+        ctx.image_variants[index, "CHANNEL_PACKED"] = image
         images.append(image)
     return images
+
+
+def _load_image_variant(ctx, index, entry, alpha_mode):
+    """Load and pack one privately owned interpretation, retaining source identity and metadata."""
+    name = str(entry.get("name") or ("image_%04d" % index))
+    entry_path = _stream_path({"path": entry.get("path")}, "image %d" % index)
+    path = ctx.image_paths.get(entry_path)
+    if path is None:
+        path = ctx.package.extract(entry_path, ctx.directory)
+        ctx.image_paths[entry_path] = path
+    if entry.get("byteLength") is not None and os.path.getsize(path) != int(entry["byteLength"]):
+        raise PackageError("Image %d ('%s') holds %d bytes; %s are declared."
+                           % (index, name, os.path.getsize(path), entry["byteLength"]))
+    image = bpy.data.images.load(path, check_existing=False)
+    image.name = name if alpha_mode == "CHANNEL_PACKED" else name + " [" + alpha_mode + "]"
+    color_space = _image_color_space(entry, index)
+    image.colorspace_settings.name = color_space
+    image.alpha_mode = alpha_mode
+    image.pack()
+    image.filepath_raw = "//mt_images/" + os.path.basename(entry_path)
+    _set_prop(image, "mt_name", name)
+    _set_prop(image, "mt_image_index", index)
+    _set_prop(image, "mt_sha256", str(entry.get("sha256") or "").lower())
+    _set_prop(image, "mt_source_container", str(entry.get("container") or ""))
+    _set_prop(image, "mt_color_space", color_space)
+    _set_prop(image, "mt_role_color_space", entry.get("colorSpace"))
+    _set_prop(image, "mt_alpha_mode", alpha_mode)
+    for key, prop in (("packing", "mt_packing"), ("originalContainer", "mt_original_container"),
+                      ("descriptor", "mt_descriptor"), ("payloadDescriptor", "mt_payload_descriptor"),
+                      ("origin", "mt_origin"), ("location", "mt_source_location"),
+                      ("standardPayloadNote", "mt_standard_payload_note"),
+                      ("standardPayloadEvidence", "mt_standard_payload_evidence"),
+                      ("derivation", "mt_derivation"), ("displayTransforms", "mt_display_transforms"),
+                      ("legacyMipLevelCount", "mt_legacy_mip_level_count"), ("extras", "mt_extras")):
+        value = entry.get(key)
+        if value is not None and value != []:
+            _set_prop(image, prop, value)
+    return image
+
+
+def _image_variant(ctx, image_index, alpha_mode):
+    """Return the cached interpretation for one document image; missing images never create a variant."""
+    image = ctx.images[image_index]
+    if image is None or alpha_mode == "CHANNEL_PACKED":
+        return image
+    if alpha_mode != "PREMUL":
+        raise PackageError("Unsupported image alpha interpretation '%s'." % alpha_mode)
+    key = (image_index, alpha_mode)
+    if key not in ctx.image_variants:
+        entry = ctx.manifest["images"][image_index]
+        ctx.image_variants[key] = _load_image_variant(ctx, image_index, entry, alpha_mode)
+    return ctx.image_variants[key]
 
 
 # ---------------------------------------------------------------------------
@@ -1442,7 +1467,7 @@ def _sampler_settings(ctx, binding):
     return wrap_u, wrap_v, nearest
 
 
-def _sample_binding(g, ctx, binding, layer_index=None):
+def _sample_binding(g, ctx, binding, layer_index=None, alpha_mode="CHANNEL_PACKED"):
     """Sample a binding's image; returns (rgb socket, alpha socket, image entry) or None when missing."""
     image_index = _optional_int(binding.get("image"), -1)
     if not 0 <= image_index < len(ctx.images):
@@ -1450,7 +1475,7 @@ def _sample_binding(g, ctx, binding, layer_index=None):
     if ctx.images[image_index] is None:
         ctx.missing.append(image_index)
         return None
-    image = ctx.images[image_index]
+    image = _image_variant(ctx, image_index, alpha_mode)
     entry = (ctx.manifest.get("images") or [])[image_index]
     container = str(entry.get("container") or "")
     wrap_u, wrap_v, nearest = _sampler_settings(ctx, binding)
@@ -1644,6 +1669,8 @@ class _BuildContext:
         self.directory = directory
         self.root = None                 # the mt_root empty
         self.images = []                 # per document image: bpy image, or None when missing
+        self.image_paths = {}            # package member -> one extracted payload
+        self.image_variants = {}         # (document image index, alpha mode) -> bpy image
         self.missing = []                # image indices the material being built could not sample
         self.material_keys = []          # per material: vertex-color variant keys, first-use order
         self.materials = {}              # (material index, key) -> bpy material
@@ -1861,14 +1888,20 @@ def _srgb(g, rgb, encode):
     return _apply_group(g, _srgb_curve_group(encode), rgb)
 
 
-def _sample(g, ctx, binding, want_color, layer_index=None):
+def _sample(g, ctx, binding, want_color, layer_index=None, portable_base=False):
     """Sample a binding in the domain its role reads; None when the image is missing.
 
     Color roles read linear values, data roles the stored values. An image
     whose Blender color space differs from the role (a ``Mixed`` image, or
     an unbound-by-role declaration) is converted here with the sRGB groups.
     """
-    sampled = _sample_binding(g, ctx, binding, layer_index)
+    image_index = _optional_int(binding.get("image"), -1)
+    entries = ctx.manifest.get("images") or []
+    if not 0 <= image_index < len(entries):
+        raise PackageError("A texture binding names the absent image %d." % image_index)
+    alpha_mode = _image_alpha_mode(entries[image_index], getattr(g, "material_entry", None),
+                                   portable_base=portable_base and want_color)
+    sampled = _sample_binding(g, ctx, binding, layer_index, alpha_mode)
     if sampled is None:
         return None
     rgb, alpha, _entry = sampled
@@ -1887,6 +1920,7 @@ def _run_chain(g, ctx, layers, chain, rgb, alpha):
         role = _enum(layer.get("role"), LAYER_ROLES, what="layer role")
         if ROLE_CHAIN.get(role) != chain:
             continue
+        # Explicit layer equations consume stored channels, even on the base chain.
         sampled = _sample(g, ctx, layer.get("binding") or {}, role in COLOR_ROLES, layer_index)
         if sampled is None:
             continue
@@ -1998,7 +2032,7 @@ def _portable_surface(g, ctx, entry, surface):
     surface.base_rgb, surface.alpha = _rgba(entry.get("baseColor"), (1.0, 1.0, 1.0, 1.0))
     surface.base_rgb = _material_property(g, "MaterialBaseColor", surface.base_rgb)
     surface.alpha = _material_property(g, "MaterialAlpha", surface.alpha)
-    sampled = _sample(g, ctx, entry["texture"], True) if entry.get("texture") else None
+    sampled = _sample(g, ctx, entry["texture"], True, portable_base=True) if entry.get("texture") else None
     if sampled is not None:
         surface.base_rgb = _mul_rgb(g, surface.base_rgb, sampled[0])
         surface.alpha = _mul_f(g, surface.alpha, sampled[1])
@@ -4483,7 +4517,9 @@ def _native_owners(ctx, target):
         return [ctx.materials[(index, key)] for key in ctx.material_keys[index]]
     if kind == "Image":
         require(len(ctx.images), "image")
-        return [ctx.images[index] if ctx.images[index] is not None else bpy.context.scene]
+        variants = getattr(ctx, "image_variants", {})
+        owners = [variants[index, mode] for mode in ("CHANNEL_PACKED", "PREMUL") if (index, mode) in variants]
+        return owners or [ctx.images[index] if ctx.images[index] is not None else bpy.context.scene]
     if kind == "Skin":
         if index not in ctx.armatures:
             raise PackageError("A native-state row names the absent skin %s." % index)

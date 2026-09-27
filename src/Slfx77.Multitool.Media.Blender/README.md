@@ -42,19 +42,30 @@ and publishes beside the requested destination. Native process ownership, timeou
 memory limits and cancellation belong to Processing. External process/job memory is
 returned separately from host observations through `ModelWriteResult.WriterMemory`.
 
-The importer loads every image with Blender's `CHANNEL_PACKED` alpha mode unless the
-image's descriptor (its payload descriptor when present) declares premultiplied alpha,
-which loads as `PREMUL`.
-Sources sample the stored texel as is, and only declared blends, alpha tests and layer
-programs consume alpha. For an image not declared premultiplied, the stored texel is
-straight color. Blender's default `STRAIGHT` mode premultiplies a texture's Color output
-whenever the graph leaves its Alpha output unlinked. Under that default, every opaque
-surface whose texture carries alpha below 255 rendered darker than its source.
-`tests/Slfx77.Multitool.Media.Blender.Tests/Python/test_image_alpha_mode.py` pins the
-rule. The rendered texel in Cycles and EEVEE is an owner-run render measurement that has
-not been made yet. For an image declared premultiplied, `PREMUL` is right on the portable
-Blend route (straight color times alpha) but not on a render-state equation, whose source
-reads the stored bytes; no fidelity row reports that case yet.
+The importer keeps a canonical `CHANNEL_PACKED` datablock for each source image.
+It creates a separate, cached `PREMUL` datablock only when the stored payload declares
+premultiplied alpha and a color sample feeds its own alpha into the portable Blend or
+Additive base-color path. Active alpha tests, affine render-state equations, opaque
+materials, data inputs and non-base color inputs retain `CHANNEL_PACKED`. Explicit
+source layers also retain stored channels: their swizzles and combination equations
+can reroute or discard alpha independently of their declared roles. A disabled
+render-state blend also suppresses the portable blend. Missing and legacy images
+never imply a premultiplication declaration. The stored payload descriptor takes
+precedence over the source descriptor; image bytes remain unchanged.
+
+One image can serve both interpretations without one material changing another's
+sampling. Payload extraction is shared, while datablocks and source metadata remain
+separate by document image identity and alpha interpretation. Direct texture nodes
+and mixed-wrap sampler groups use the same selected interpretation. Native metadata
+is attached to both datablocks. No package schema change is required.
+
+Fidelity rows report the interpretation used by each texture slot or layer. PREMUL
+base samples are Degraded with reason `texture-premultiplied-portable`, a normalized
+color budget of `1/255` and unknown observed error. This is an allowance, not a measured
+bound or a claim of visual parity. The rendered PREMUL texel/filtering result in
+Cycles and EEVEE remains unverified. Existing shader blend equations are unchanged;
+route and datablock-ownership regressions live in `BlendAdmissionPremultipliedTexelTests`
+and `Python/test_image_alpha_mode.py`.
 
 An enabled affine render-state blend is the source framebuffer's equation on display-encoded
 values (reverse-engineered for the Fallout: New Vegas PC runtime on 2026-09-27: no sRGB write or

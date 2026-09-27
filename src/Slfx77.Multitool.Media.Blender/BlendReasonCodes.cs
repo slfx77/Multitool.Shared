@@ -249,6 +249,10 @@ internal static class BlendReasonCodes
     /// <summary>A portable texture binding is wired to its Principled input.</summary>
     public const string TextureSlot = "texture-slot";
 
+    /// <summary>A declared premultiplied base-color sample uses PREMUL on the portable blend route without an
+    /// established rendered color-error bound.</summary>
+    public const string TexturePremultipliedPortable = "texture-premultiplied-portable";
+
     /// <summary>Triangles are created directly.</summary>
     public const string Triangles = "triangles";
 

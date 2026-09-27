@@ -44,7 +44,7 @@ internal static class BlendAdmission
         AddDocumentRows(document, options, rootScale, rootAxis, rootRadians, rows, cancellationToken);
         var packing = AddImageRows(document, rows, cancellationToken);
         AddSamplerRows(document, rows, cancellationToken);
-        var materials = AddMaterialRows(document, options, rows, cancellationToken);
+        var materials = AddMaterialRows(document, options, packing, rows, cancellationToken);
         var lanes = BlendSkinLaneLowering.Create(document, cancellationToken);
         var laneEvidence = BlendSkinLaneDisplacement.Measure(document, lanes, nativeAnimation, options.Layers, cancellationToken);
         AddMeshRows(document, options.Scale, rootScale, lanes, laneEvidence, rows, cancellationToken);
@@ -318,7 +318,7 @@ internal static class BlendAdmission
     }
 
     private static System.Collections.ObjectModel.ReadOnlyCollection<BlendMaterialRecipe?> AddMaterialRows(ModelDocument document, ModelConvertOptions options,
-        List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+        IReadOnlyList<BlenderPackageImagePacking> packing, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
         var recipes = new BlendMaterialRecipe?[document.Materials.Count];
         for (var index = 0; index < document.Materials.Count; index++)
@@ -382,6 +382,7 @@ internal static class BlendAdmission
                     : Row(target, "renderState/viewAngleOpacity", ModelFidelityOutcome.Exact, BlendReasonCodes.ViewAngleDisabled,
                         "The declared view-angle ramp is disabled; its parameters stay in mt_render_state."));
 
+            var alphaRoute = BlendPremultipliedTexels.Route(material);
             if (material.Source is { } layered)
             {
                 for (var layer = 0; layer < layered.Layers.Count; layer++)
@@ -389,8 +390,12 @@ internal static class BlendAdmission
                     cancellationToken.ThrowIfCancellationRequested();
                     var occurrence = layered.Layers[layer];
                     var (outcome, reason, text) = ClassifyLayer(occurrence.Role);
+                    var image = document.Images[occurrence.Binding.ImageIndex];
+                    var imagePacking = packing[occurrence.Binding.ImageIndex];
+                    var alpha = BlendPremultipliedTexels.Describe(image, imagePacking, alphaRoute,
+                        portableBase: false, sourceLayer: true);
                     rows.Add(Row(target, F($"layers/{layer}"), outcome, reason,
-                        F($"{occurrence.Role} layer on image {occurrence.Binding.ImageIndex}, sampler {occurrence.Binding.SamplerIndex}, UV set {occurrence.Binding.EffectiveTextureCoordinateSet}: {text}")));
+                        F($"{occurrence.Role} layer on image {occurrence.Binding.ImageIndex}, sampler {occurrence.Binding.SamplerIndex}, UV set {occurrence.Binding.EffectiveTextureCoordinateSet}: {text}{alpha}")));
                     if (occurrence.Binding.Transform is { } transform)
                         rows.Add(Row(target, F($"layers/{layer}/transform"), ModelFidelityOutcome.Exact, BlendReasonCodes.UvTransformMapping,
                             F($"Offset ({transform.Offset.X:R}, {transform.Offset.Y:R}), scale ({transform.Scale.X:R}, {transform.Scale.Y:R}), rotation {transform.Rotation:R} rad through a Mapping node.")));
@@ -398,15 +403,15 @@ internal static class BlendAdmission
             }
             else
             {
-                AddSlotRow(target, "textures/baseColor", material.Texture, "Base Color", rows);
-                AddSlotRow(target, "textures/normal", material.NormalTexture, "Normal", rows);
-                AddSlotRow(target, "textures/metallicRoughness", material.MetallicRoughnessTexture, "Metallic and Roughness", rows);
-                AddSlotRow(target, "textures/specular", material.SpecularTexture, "Specular IOR Level", rows);
-                AddSlotRow(target, "textures/specularColor", material.SpecularColorTexture, "Specular Tint", rows);
-                AddSlotRow(target, "textures/occlusion", material.OcclusionTexture, "ambient occlusion multiply", rows);
-                AddSlotRow(target, "textures/emissive", material.EmissiveTexture, "Emission Color", rows);
+                AddSlotRow(target, BlendPremultipliedTexels.BaseColorSlot, material.Texture, "Base Color", document, packing, alphaRoute, rows);
+                AddSlotRow(target, "textures/normal", material.NormalTexture, "Normal", document, packing, alphaRoute, rows);
+                AddSlotRow(target, "textures/metallicRoughness", material.MetallicRoughnessTexture, "Metallic and Roughness", document, packing, alphaRoute, rows);
+                AddSlotRow(target, "textures/specular", material.SpecularTexture, "Specular IOR Level", document, packing, alphaRoute, rows);
+                AddSlotRow(target, "textures/specularColor", material.SpecularColorTexture, "Specular Tint", document, packing, alphaRoute, rows);
+                AddSlotRow(target, "textures/occlusion", material.OcclusionTexture, "ambient occlusion multiply", document, packing, alphaRoute, rows);
+                AddSlotRow(target, "textures/emissive", material.EmissiveTexture, "Emission Color", document, packing, alphaRoute, rows);
                 if (BlendTransmission.Limitation(material) is null)
-                    AddSlotRow(target, "textures/transmission", material.TransmissionTexture, "Transmission Weight (linear red times factor)", rows);
+                    AddSlotRow(target, "textures/transmission", material.TransmissionTexture, "Transmission Weight (linear red times factor)", document, packing, alphaRoute, rows);
             }
         }
         return Array.AsReadOnly(recipes);
@@ -543,12 +548,30 @@ internal static class BlendAdmission
         _ => (ModelFidelityOutcome.Degraded, BlendReasonCodes.LayerEnvironmentUnwired, "image packed but not wired in cut 1.")
     };
 
+    /// <summary>Reports a portable slot's wiring and route-specific image alpha interpretation without claiming an
+    /// unmeasured PREMUL sampling error is exact.</summary>
+    /// <param name="target">The material identity.</param>
+    /// <param name="feature">The invariant texture-slot feature.</param>
+    /// <param name="binding">The optional binding; no binding emits no row.</param>
+    /// <param name="input">The graph input's display description.</param>
+    /// <param name="document">The document owning the bound image.</param>
+    /// <param name="packing">The image payload choices.</param>
+    /// <param name="route">The material's drawn alpha route.</param>
+    /// <param name="rows">The output fidelity rows.</param>
     private static void AddSlotRow(SceneElementRef target, string feature, SceneTextureBinding? binding, string input,
+        ModelDocument document, IReadOnlyList<BlenderPackageImagePacking> packing, BlendImageAlphaRoute route,
         List<ModelFidelityRow> rows)
     {
         if (binding is not { } texture) return;
-        rows.Add(Row(target, feature, ModelFidelityOutcome.Exact, BlendReasonCodes.TextureSlot,
-            F($"Image {texture.ImageIndex}, sampler {texture.SamplerIndex}, UV set {texture.EffectiveTextureCoordinateSet}{(texture.Transform is null ? "" : " with a Mapping node")} into {input}.")));
+        var image = document.Images[texture.ImageIndex];
+        var imagePacking = packing[texture.ImageIndex];
+        var portableBase = feature == BlendPremultipliedTexels.BaseColorSlot;
+        var premultiplied = BlendPremultipliedTexels.Mode(image, imagePacking, route, portableBase) == BlendPremultipliedTexels.Premultiplied;
+        var alpha = BlendPremultipliedTexels.Describe(image, imagePacking, route, portableBase);
+        rows.Add(Row(target, feature, premultiplied ? ModelFidelityOutcome.Degraded : ModelFidelityOutcome.Exact,
+            premultiplied ? BlendReasonCodes.TexturePremultipliedPortable : BlendReasonCodes.TextureSlot,
+            F($"Image {texture.ImageIndex}, sampler {texture.SamplerIndex}, UV set {texture.EffectiveTextureCoordinateSet}{(texture.Transform is null ? "" : " with a Mapping node")} into {input}.{alpha}"),
+            premultiplied ? BlendFidelityBounds.Color() : null));
     }
 
     private static void AddMeshRows(ModelDocument document, double outputScale, double rootScale, BlendSkinLaneLowering lanes,

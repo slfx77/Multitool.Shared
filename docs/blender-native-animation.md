@@ -202,8 +202,31 @@ valid; neither a Blender vertex group nor a glTF weight can hold one.
   replaced so the legacy validation, which rejects signed weights, reader units and bases, accepts it). Blender measures
   at the rest pose and every 1/32 s frame and channel key time of each written clip, dividing by the written sum; the
   `skin/laneLowering` row (`skin-weights-signed-engine-lane`, or `skin-weights-welded-lane-choice` when only copies
-  changed) is Approximated within the writer's 0.5 mm position bound and Degraded above it or when nothing could be
-  measured, never refused. The row also states the distance as a fraction of the primitive's skinned rest extent.
+  changed) is Approximated within the allowance and Degraded above it or when nothing could be measured, never
+  refused.
+- **Scale-relative allowance (owner ruling 2026-09-27).** The allowance of the posed displacement is 2^-11 of the
+  model's rest extent, about 0.94 px (exactly 0.9375 px) when the model fills a 1,920 px frame, in both writers; it
+  replaced the absolute 0.5 mm, which Degraded 12 of 55 lowered primitives in the 14-model X360 corpus sample (8 of the
+  14 models, up to 1.69 mm on deathclaw_mother) although every one of them stays within 3.4e-4 of its model's extent.
+  Under 2^-11 all 55 are Approximated in both writers, and they would be under 2^-11 of each primitive's own extent too
+  (worst 3.5e-4, nv_centaur_evolved), so the choice of extent changes no corpus outcome
+  (BMT `TestOutput/owner-rulings-20260927/signed-lane-allowance/measurement/extent_ratio_census.py`).
+  The model's rest extent is Core's `SceneSkinLaneEvidence.ModelRestExtent`: the bounding-box diagonal at the rest pose
+  of every vertex of every render-purpose primitive that frames the model, skinned nodes through their palette with the
+  document's own lanes, rigid nodes through their world matrix. Each writer says what frames the model, because an
+  extent over geometry the writer does not show would overstate the allowance (a hidden marker 10 m from a 1.4 m
+  creature would turn a 4.07 px displacement into a reported 0.52 px). The GLB frames what it draws in its default
+  scene (`ModelGltfSignedLanes.DefaultSceneDraws`: reached from the default scene through the layer plan, with a mesh
+  the draw selection keeps, so not a Helper, Marker, Collision or NoDraw node and not in a default-off layer). Blender
+  frames what the package shows (`BlendSkinLaneDisplacement.Frames`): the importer creates every node, whatever scene
+  lists it, and hides the layer collections the selection does not show (`BlendLayerVisibility` restates
+  `import_model.py`'s collection rule); NoDraw nodes and primitives whose material culls both faces, which the importer
+  hides whenever node visibility is animated, are left out on the conservative side. The ratio does not depend on the
+  output scale or the source units, which scale the displacement and the extent alike, so a small model is held to a
+  proportionally smaller displacement than half a millimeter. The row text states the model's rest extent and what it
+  covers (the GLB's default scene, or what the package shows in its one Blender scene under the layer selection), the
+  displacement as a fraction of it and in pixels of a 1,920 px frame, and the primitive's own skinned rest extent. A row
+  whose displacement could not be measured has no extent and states an allowance of 0 m.
 - **No clip: the moved weight is the bound.** When no clip is written (a static document, a mesh converted without the
   KF files that pose it, or a package without native animation), the rest pose is the only pose measured, and there
   r (p_z - p) is near zero by construction whatever r is, while the armature can be posed in Blender. A rest-pose
@@ -213,7 +236,8 @@ valid; neither a Blender vertex group nor a glTF weight can hold one.
   "|r| (weight)" rule. At any pose a vertex moves by at most that weight times the largest distance between the
   positions its joints' matrices give it; the text states that figure at the primitive's rest extent. The rest-pose
   distance is still stated, and a rest-pose distance above 0.5 mm (a bind that is not the rest pose) makes the row
-  Degraded. The engine residual (at most 3 x 2^-13) is Approximated; an authored -0.1 lane is Degraded.
+  Degraded. The engine residual (at most 3 x 2^-13) is Approximated; an authored -0.1 lane is Degraded. This static
+  rule, the absolute 0.5 mm rest-pose check included, is unchanged by the scale-relative allowance above.
 - **Bind measurements read the written lanes.** The static near-rigid bind projection (`BlendBindProjectionAnalysis`)
   and the helper decomposition's rest residual (`BlendBindAnalysis`) measure the lanes the package writes, so an admitted
   signed lane no longer makes the projection unmeasurable, and the projection error is that of the lanes Blender deforms
@@ -222,17 +246,29 @@ valid; neither a Blender vertex group nor a glTF weight can hold one.
   positive lanes are divided by their sum. The original-sum row measures the signed sum, and a new
   `geometry/skin-weights-signed-lane` row (`geometry.skin-weights-signed-lane`) bounds the displacement, measured once at
   admission (`ModelGltfSignedLanes`, stored on the plan for application) at the rest pose and every key time and 1/64 s
-  of each clip, with the written weights applied as stored. glTF has no welding. A document without a clip takes the
-  same moved-weight bound as Blender's, against the GLB's weight bound of 1/255.
+  of each clip, with the written weights applied as stored, against the same scale-relative allowance (its own
+  constant). glTF has no welding. A document without a clip takes the same moved-weight bound as Blender's, against the
+  GLB's weight bound of 1/255.
 
-Tests: `SceneSkinLaneDisplacementTests` (Core, an analytic rig: |r| x lever exactly, x100 with the lever, the division as
-the destination's, the legacy evaluator refusing the document outright); `BlendSkinSignedLaneTests` (the flag's
-vertex-44 halves admitted, written lowered, the row exact at 3 x 2^-13 m and x100 Degraded; the stored reading, a
-signed lane whose sum misses one, and a negative lane on a used joint still refuse; the positive-residual vector exact;
-seam copies chosen at 2^-12 and at the 3 x 2^-13 threshold, and refused 2^-16 above it and at 0.01; a static document
-bound by the moved weight, Approximated for the engine residual and Degraded for an authored -0.1 lane);
+Tests: `SceneSkinLaneDisplacementTests` (Core, an analytic rig: |r| x lever exactly, x100 with the lever, the division
+as the destination's, the legacy evaluator refusing the document outright, the model extent covering a translated rigid
+render primitive but not a collision one, a writer's framing narrowing the extent and the work, a scaled skinned node
+placed by its palette alone and a rotated rigid node in row-vector order); `BlendSkinSignedLaneTests` (the flag's
+vertex-44 halves admitted, written lowered, the row exact at 3 x 2^-13 m and x100 Degraded; the allowance relative to
+the model's extent: 7.32e-4 m Approximated on a large model and Degraded on a small one, 3.66e-4 m Degraded on the
+small one, and a small skinned primitive beside a large rigid one Approximated; the same outcomes at root scales 2, 0.5
+and 0.0142875; the extent over what the package shows: a rigid triangle in a default-off layer or on a NoDraw node left
+out, in a default-on or explicitly selected layer or a second scene counted; the stored reading, a signed lane whose sum
+misses one, and a negative lane on a used joint still refuse; the positive-residual vector exact; seam copies chosen at
+2^-12 and at the 3 x 2^-13 threshold, and refused 2^-16 above it and at 0.01; a static document bound by the moved
+weight, Approximated for the engine residual and Degraded for an authored -0.1 lane, and Degraded for a 0.6 mm rest-pose
+distance a relative check would admit; an unmeasured row stating 0 m); `BlendLayerVisibilityTests` (nested, shared and
+inherited layer memberships under the Default, All and Explicit selections);
 `BlendBindProjectionTests.MeasuresTheWrittenLanesOfAnAdmittedSignedLane`; `ModelGltfSignedLaneTests` (lowered lanes, the
-supplied bound, scale and lever controls, admission measuring the clip, static documents bound by the moved weight).
+unmeasured row stating 0 m, the supplied bound against the model's extent with the extent, scale and lever as controls,
+admission measuring the clip, the same four relative-allowance cases through admission, the extent over what the default
+scene draws (NoDraw and Marker nodes, a default-off layer and a second scene left out, a default-on layer counted),
+static documents bound by the moved weight with the absolute rest-pose check kept).
 
 ## Erased cubic handle ordinates (gate 1b gap, unbuilt)
 

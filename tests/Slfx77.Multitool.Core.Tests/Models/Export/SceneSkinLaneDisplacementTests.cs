@@ -35,7 +35,9 @@ public sealed class SceneSkinLaneDisplacementTests
     }
 
     /// <summary>The distance is the dropped weight times the lever, and scales with the lever: 100 units away the same
-    /// lanes measure exactly 100 times farther (a bound that tracked a constant, not the geometry, would fail).</summary>
+    /// lanes measure exactly 100 times farther (a bound that tracked a constant, not the geometry, would fail). The rest
+    /// extents do not move with the lever: the triangle's diagonal sqrt(2), for the primitive and for the model it alone
+    /// makes up.</summary>
     /// <param name="lever">Joint z's travel.</param>
     [Theory]
     [InlineData(1f)]
@@ -50,7 +52,97 @@ public sealed class SceneSkinLaneDisplacementTests
         Assert.True(evidence.IsMeasured, evidence.Failure);
         Assert.Equal(-(double)Residual * lever, evidence.MaximumDistance);
         Assert.Equal(Math.Sqrt(2), evidence.RestExtent);
+        Assert.Equal(Math.Sqrt(2), evidence.ModelRestExtent);
         Assert.Equal(Poses().Count, evidence.PoseCount);
+    }
+
+    /// <summary>Without a framing predicate, the model's rest extent covers every render primitive any node places, a
+    /// rigid one through its node's world matrix, in one box with the skinned triangle: a rigid copy of the triangle on a
+    /// node translated to (2, 0, 2) spans x 0..3, y 0..1 and z 0..2 with it, so the model extent is exactly sqrt(14),
+    /// while the measured primitive's own extent stays sqrt(2). Controls: the same copy declared as collision geometry
+    /// leaves the model extent at sqrt(2) (only displayed geometry frames the model), and a measurement that ignored the
+    /// rigid node's translation, or rigid placements altogether, would also report sqrt(2) for the render copy.</summary>
+    /// <param name="purpose">The rigid copy's declared purpose.</param>
+    /// <param name="expectedSquared">The square of the expected model extent.</param>
+    [Theory]
+    [InlineData(ScenePrimitivePurpose.Render, 14.0)]
+    [InlineData(ScenePrimitivePurpose.Collision, 2.0)]
+    public void TheModelExtentCoversEveryPlacedRenderPrimitive(ScenePrimitivePurpose purpose, double expectedSquared)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var document = Rig(1, frame: purpose);
+        var evidence = Assert.Single(SceneSkinLaneDisplacement.Measure(document,
+            [new SceneSkinLaneReplacement(0, 0, Lowered(document), [0], true)], Poses(), long.MaxValue, token));
+
+        Assert.True(evidence.IsMeasured, evidence.Failure);
+        Assert.Equal(Math.Sqrt(expectedSquared), evidence.ModelRestExtent);
+        Assert.Equal(Math.Sqrt(2), evidence.RestExtent);
+        Assert.Equal(-(double)Residual, evidence.MaximumDistance);
+    }
+
+    /// <summary>A writer's framing narrows the model's rest extent to the placements it shows, and the work counts only
+    /// those. Framing every placement keeps the rigid render copy's sqrt(14); leaving out the copy's node (7) leaves the
+    /// skinned triangle's sqrt(2) and three rigid vertices fewer, each counted once with one lane and no morph target (two
+    /// lane evaluations each, six in all). The predicate is asked once per render placement, before any pose. Controls: the
+    /// collision copy never frames the model, even when the predicate admits everything, and it is never asked about; the
+    /// measured distance and the primitive's own extent do not depend on the framing.</summary>
+    /// <param name="purpose">The rigid copy's declared purpose.</param>
+    /// <param name="copyShown">Whether the predicate admits the rigid copy's node.</param>
+    /// <param name="expectedSquared">The square of the expected model extent.</param>
+    /// <param name="workSaved">How many fewer lane evaluations the framed measurement needs than the default one.</param>
+    [Theory]
+    [InlineData(ScenePrimitivePurpose.Render, true, 14.0, 0L)]
+    [InlineData(ScenePrimitivePurpose.Render, false, 2.0, 6L)]
+    [InlineData(ScenePrimitivePurpose.Collision, true, 2.0, 0L)]
+    public void TheWritersFramingNarrowsTheModelExtent(ScenePrimitivePurpose purpose, bool copyShown, double expectedSquared,
+        long workSaved)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var document = Rig(1, frame: purpose);
+        var replacement = new SceneSkinLaneReplacement(0, 0, Lowered(document), [0], true);
+        var asked = new List<(int Node, int Primitive)>();
+        var evidence = Assert.Single(SceneSkinLaneDisplacement.Measure(document, [replacement], Poses(), long.MaxValue,
+            (node, primitive) =>
+            {
+                asked.Add((node, primitive));
+                return copyShown || node != 7;
+            }, token));
+
+        Assert.True(evidence.IsMeasured, evidence.Failure);
+        Assert.Equal(Math.Sqrt(expectedSquared), evidence.ModelRestExtent);
+        Assert.Equal(Math.Sqrt(2), evidence.RestExtent);
+        Assert.Equal(-(double)Residual, evidence.MaximumDistance);
+        var expectedAsked = purpose == ScenePrimitivePurpose.Render ? new[] { (6, 0), (7, 0) } : new[] { (6, 0) };
+        Assert.Equal(expectedAsked, asked.ToArray());
+        Assert.Equal(SceneSkinLaneDisplacement.Work(document, [replacement], Poses().Count) - workSaved,
+            SceneSkinLaneDisplacement.Work(document, [replacement], Poses().Count, (node, _) => copyShown || node != 7));
+    }
+
+    /// <summary>Each placement reaches the model's box through its own transform. A skinned node is placed by its palette
+    /// alone, so a scale of 3 on the skinned mesh's node leaves the model at the triangle's sqrt(2), where a reading
+    /// through the node's world matrix gives 3 sqrt(2). A rigid node is placed by its world matrix in row-vector order: the
+    /// rigid copy turned a quarter turn about +Y at (2, 0, 2) sends its +X leg along -Z, so with the skinned triangle it
+    /// spans x 0..2, y 0..1 and z 0..2, extent exactly 3; a transposed rotation sends that leg along +Z (box 2 x 1 x 3) and a
+    /// reading that ignored the rotation leaves it along +X (box 3 x 1 x 2), both sqrt(14). The rigs of the other tests use
+    /// identity palettes and a translated rigid node only, so neither mistake shows there.</summary>
+    /// <param name="meshScale">The skinned mesh node's uniform scale.</param>
+    /// <param name="rotatedCopy">Adds the rigid render copy on the rotated node.</param>
+    /// <param name="expectedSquared">The square of the expected model extent.</param>
+    [Theory]
+    [InlineData(3f, false, 2.0)]
+    [InlineData(1f, true, 9.0)]
+    public void TheModelExtentFollowsEachPlacementsTransform(float meshScale, bool rotatedCopy, double expectedSquared)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var document = Rig(1, frame: rotatedCopy ? ScenePrimitivePurpose.Render : (ScenePrimitivePurpose?)null,
+            meshScale: meshScale, rotatedFrame: rotatedCopy);
+        var evidence = Assert.Single(SceneSkinLaneDisplacement.Measure(document,
+            [new SceneSkinLaneReplacement(0, 0, Lowered(document), [0], true)], Poses(), long.MaxValue, token));
+
+        Assert.True(evidence.IsMeasured, evidence.Failure);
+        Assert.Equal(Math.Sqrt(expectedSquared), evidence.ModelRestExtent);
+        Assert.Equal(Math.Sqrt(2), evidence.RestExtent);
+        Assert.Equal(-(double)Residual, evidence.MaximumDistance);
     }
 
     /// <summary>Control: the legacy evaluator refuses the document outright (a negative weight), so the measurement is
@@ -139,7 +231,13 @@ public sealed class SceneSkinLaneDisplacementTests
     /// <summary>Builds the rig (see the type remarks).</summary>
     /// <param name="lever">Joint z's and joint y's travel.</param>
     /// <param name="absoluteMorph">Adds an absolute morph target, which the legacy evaluator does not take.</param>
-    private static ModelDocument Rig(float lever, bool absoluteMorph = false)
+    /// <param name="frame">When set, adds a rigid copy of the triangle with this purpose, placed by an unskinned node
+    /// translated to (2, 0, 2).</param>
+    /// <param name="meshScale">The uniform scale of the skinned mesh's own node, which skinning ignores.</param>
+    /// <param name="rotatedFrame">Also turns the rigid copy's node a quarter turn about +Y (its +X axis onto -Z), as an
+    /// exact matrix.</param>
+    private static ModelDocument Rig(float lever, bool absoluteMorph = false, ScenePrimitivePurpose? frame = null,
+        float meshScale = 1, bool rotatedFrame = false)
     {
         SceneVertex[] vertices =
         [
@@ -154,12 +252,21 @@ public sealed class SceneSkinLaneDisplacementTests
                 ? new[] { new SceneMorphTarget("absolute", [], absolutePositions: vertices.Select(static v => v.Position)) }
                 : null);
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
-        SceneNode[] nodes =
-        [
-            new("root", identity, children: [1, 2, 3, 4, 5, 6]),
+        var nodes = new List<SceneNode>
+        {
+            new("root", identity, children: frame is null ? new[] { 1, 2, 3, 4, 5, 6 } : new[] { 1, 2, 3, 4, 5, 6, 7 }),
             new("a", identity), new("b", identity), new("c", identity), new("z", identity), new("y", identity),
-            new("mesh", identity, meshIndex: 0, skinIndex: 0)
-        ];
+            new("mesh", new SceneTrs(Vector3.Zero, Quaternion.Identity, new Vector3(meshScale)), meshIndex: 0, skinIndex: 0)
+        };
+        var meshes = new List<SceneMesh> { new("mesh", [primitive]) };
+        if (frame is { } purpose)
+        {
+            // Row vectors: +X maps to row 1 (0, 0, -1), +Y to row 2, +Z to row 3 (1, 0, 0), then the translation row.
+            nodes.Add(rotatedFrame
+                ? new SceneNode("frame", new Matrix4x4(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 2, 0, 2, 1), meshIndex: 1)
+                : new SceneNode("frame", new SceneTrs(new Vector3(2, 0, 2), Quaternion.Identity, Vector3.One), meshIndex: 1));
+            meshes.Add(new SceneMesh("frame", [new ScenePrimitive("rigid", vertices, [0, 1, 2]) { Purpose = purpose }]));
+        }
         var clip = new SceneAnimation("move", [], transformTracks:
         [
             new SceneTransformTrack(4, SceneTransformProperty.Translation, [0, 2], [0, 0, 0, lever, 0, 0]),
@@ -167,6 +274,6 @@ public sealed class SceneSkinLaneDisplacementTests
         ], durationSeconds: 2);
         var skin = new SceneSkin("skin", [1, 2, 3, 4, 5], Enumerable.Repeat(Matrix4x4.Identity, 5), skeletonRootNodeIndex: 0);
         return new ModelDocument("fixture", "signed lanes", [new SceneDefinition("scene", [0])], nodes,
-            [new SceneMesh("mesh", [primitive])], animations: [clip], skins: [skin], units: new SceneUnits(1, SceneValueProvenance.Authored));
+            meshes, animations: [clip], skins: [skin], units: new SceneUnits(1, SceneValueProvenance.Authored));
     }
 }

@@ -26,6 +26,12 @@ internal static class BlendFidelityBounds
     /// <summary>The accepted morph rounding in float32 units in the last place.</summary>
     public const double MorphMaximumUlp = 0.5;
 
+    /// <summary>The accepted skinned vertex displacement of a skin lane lowering, as a fraction of the model's rest extent:
+    /// 2^-11, about 0.94 px (exactly 0.9375 px) of a 1,920 px frame the model fills. Unlike
+    /// <see cref="PositionMaximumMeters"/> it is relative, so a larger model is allowed a proportionally larger
+    /// displacement and a smaller one a smaller displacement.</summary>
+    public const double SkinDisplacementExtentRatio = 1d / 2048;
+
     /// <summary>The largest angle between any two orientations, the bound of a card that does not reproduce its source
     /// facing: no facing hypothesis is needed to state it.</summary>
     public const double BillboardOrientationMaximumDegrees = 180;
@@ -42,6 +48,13 @@ internal static class BlendFidelityBounds
     /// <returns>A bound of half a millimeter at the output scale.</returns>
     public static ModelFidelityBounds Position(double outputScale, double? observedError = null) =>
         new("position", "m", PositionMaximumMeters * outputScale, observedError);
+
+    /// <summary>Creates the skinned vertex displacement bound of a skin lane lowering, relative to the model's rest extent.</summary>
+    /// <param name="modelRestExtentMeters">The model's rest-pose bounding-box diagonal in output meters (0 when unknown).</param>
+    /// <param name="observedError">The established largest displacement in output meters, or null while unknown.</param>
+    /// <returns>A bound of <see cref="SkinDisplacementExtentRatio"/> times the extent.</returns>
+    public static ModelFidelityBounds SkinDisplacement(double modelRestExtentMeters, double? observedError = null) =>
+        new("skinned vertex displacement", "m", SkinDisplacementExtentRatio * modelRestExtentMeters, observedError);
 
     /// <summary>Creates the rotation and normal-direction bound in degrees.</summary>
     /// <param name="observedError">The established maximum angular error, or null while unknown.</param>

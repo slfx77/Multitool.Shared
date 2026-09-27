@@ -25,6 +25,15 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// applies the document's lanes exactly as stored (signed lanes included, no division), as
 /// <see cref="ScenePoseEvaluator"/> skins; the stored position applies the replacement lanes and, when the destination
 /// does, divides by their binary64 sum. The distance is the Euclidean norm of the difference, in source units.</para>
+/// <para>At the rest pose two scales are also measured, in the same units: the primitive's own skinned rest extent, and
+/// the model's rest extent (<see cref="SceneSkinLaneEvidence.ModelRestExtent"/>), the bounding-box diagonal of every
+/// vertex of every render-purpose primitive that frames the model, a skinned node's through its palette with the
+/// document's own lanes and any other node's through its world matrix, which is the scale a writer's scale-relative
+/// allowance is stated against. What frames the model is the writer's to say, because only the writer knows what it
+/// shows with the model (the node roles it suppresses, the layers it hides, the scene a viewer opens), and an extent that
+/// counted geometry the writer does not show would overstate its allowance: a writer passes a framing predicate, and
+/// without one every render-purpose primitive of every node frames the model. The distances and the primitive's own
+/// extent cover every skinned node that places the primitive, whatever scene lists it.</para>
 /// <para>The measurement is sampled: it establishes the largest distance at the given poses, not between them. Nothing is
 /// measured, and each result says why, when the pose proxy is rejected (for example absolute morph positions, which the
 /// evaluator does not take), a pose cannot be evaluated, or the work exceeds the caller's
@@ -33,7 +42,8 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// </remarks>
 public static class SceneSkinLaneDisplacement
 {
-    /// <summary>Measures every replacement at every pose.</summary>
+    /// <summary>Measures every replacement at every pose, framing the model with every render-purpose primitive of every
+    /// node.</summary>
     /// <param name="document">The structurally validated source whose own lanes are the reference.</param>
     /// <param name="replacements">The stored lanes to measure, one entry per primitive.</param>
     /// <param name="poses">The poses, each the rest pose or one clip at one input time.</param>
@@ -46,7 +56,29 @@ public static class SceneSkinLaneDisplacement
     /// <exception cref="OperationCanceledException">The measurement was canceled.</exception>
     public static IReadOnlyList<SceneSkinLaneEvidence> Measure(ModelDocument document,
         IReadOnlyList<SceneSkinLaneReplacement> replacements, IReadOnlyList<SceneSkinPoseSample> poses,
-        long maximumWork, CancellationToken cancellationToken = default)
+        long maximumWork, CancellationToken cancellationToken = default) =>
+        Measure(document, replacements, poses, maximumWork, null, cancellationToken);
+
+    /// <summary>Measures every replacement at every pose, framing the model with the placements the caller shows.</summary>
+    /// <param name="document">The structurally validated source whose own lanes are the reference.</param>
+    /// <param name="replacements">The stored lanes to measure, one entry per primitive.</param>
+    /// <param name="poses">The poses, each the rest pose or one clip at one input time.</param>
+    /// <param name="maximumWork">The largest number of lane evaluations the caller admits (see <see cref="Work"/>).</param>
+    /// <param name="frames">Whether one placement frames the model. It is called once for every node and every
+    /// render-purpose primitive of the node's mesh, with the node index and the primitive's index within that mesh, before
+    /// any pose is evaluated, and returns true when the writer shows that primitive with the model. Null frames every
+    /// render-purpose primitive of every node. Only <see cref="SceneSkinLaneEvidence.ModelRestExtent"/> and the work
+    /// depend on it; a primitive of another purpose never frames the model.</param>
+    /// <param name="cancellationToken">Cancels pose evaluation and the vertex traversal.</param>
+    /// <returns>One evidence record per replacement, in order; each carries the same failure when nothing was measured.</returns>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="frames"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The budget is negative, or an index or pose time is outside its domain.</exception>
+    /// <exception cref="ArgumentException">A replacement does not match its primitive's influence domain.</exception>
+    /// <exception cref="OperationCanceledException">The measurement was canceled.</exception>
+    /// <remarks>An exception the framing predicate throws propagates unchanged.</remarks>
+    public static IReadOnlyList<SceneSkinLaneEvidence> Measure(ModelDocument document,
+        IReadOnlyList<SceneSkinLaneReplacement> replacements, IReadOnlyList<SceneSkinPoseSample> poses,
+        long maximumWork, Func<int, int, bool>? frames, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(replacements);
@@ -63,12 +95,14 @@ public static class SceneSkinLaneDisplacement
         }
         if (replacements.Count == 0) return [];
         if (poses.Count == 0) return Failed(replacements.Count, "No pose was given to measure.");
-        var work = Work(document, replacements, poses.Count);
+        var framed = FramingMask(document, frames, cancellationToken);
+        var work = WorkCore(document, replacements, poses.Count, framed);
         if (work > maximumWork)
             return Failed(replacements.Count, FormattableString.Invariant(
                 $"The measurement needs about {work} lane evaluations over {poses.Count} poses, above its budget of {maximumWork}."));
         var distances = new double[replacements.Count];
         var extents = new double[replacements.Count];
+        double modelExtent;
         try
         {
             var evaluator = new ScenePoseEvaluator(PoseProxy(document, cancellationToken), cancellationToken);
@@ -79,6 +113,7 @@ public static class SceneSkinLaneDisplacement
             Array.Clear(current);
             for (var index = 0; index < replacements.Count; index++)
                 extents[index] = RestExtent(document, replacements[index], workspace, palettes, current, cancellationToken);
+            modelExtent = ModelRestExtent(document, framed, workspace, palettes, current, cancellationToken);
             foreach (var pose in poses)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -108,22 +143,40 @@ public static class SceneSkinLaneDisplacement
         }
         var result = new SceneSkinLaneEvidence[replacements.Count];
         for (var index = 0; index < result.Length; index++)
-            result[index] = new SceneSkinLaneEvidence(distances[index], extents[index], poses.Count, null);
+            result[index] = new SceneSkinLaneEvidence(distances[index], extents[index], modelExtent, poses.Count, null);
         return result;
     }
 
     /// <summary>The lane evaluations one measurement performs: per pose, every node and joint of the proxy evaluation, plus
-    /// for every measured vertex of every skinned node that places it both lane sets and the morph targets.</summary>
+    /// for every measured vertex of every skinned node that places it both lane sets and the morph targets; and once, the
+    /// model's rest extent: every vertex of every render-purpose primitive that frames the model, with its lanes (one for
+    /// a rigid placement) and its morph targets.</summary>
     /// <param name="document">The source document.</param>
     /// <param name="replacements">The replacements to measure.</param>
     /// <param name="poseCount">The number of poses.</param>
+    /// <param name="frames">The framing predicate the measurement is given, called as the measurement calls it, or null
+    /// when every render-purpose primitive of every node frames the model.</param>
     /// <returns>The work, saturated at <see cref="long.MaxValue"/>.</returns>
     /// <exception cref="ArgumentOutOfRangeException">A replacement names a primitive outside the document, or the pose count is negative.</exception>
-    public static long Work(ModelDocument document, IReadOnlyList<SceneSkinLaneReplacement> replacements, int poseCount)
+    public static long Work(ModelDocument document, IReadOnlyList<SceneSkinLaneReplacement> replacements, int poseCount,
+        Func<int, int, bool>? frames = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(replacements);
         ArgumentOutOfRangeException.ThrowIfNegative(poseCount);
+        return WorkCore(document, replacements, poseCount, FramingMask(document, frames, CancellationToken.None));
+    }
+
+    /// <summary>Computes <see cref="Work"/> over an evaluated framing mask.</summary>
+    /// <param name="document">The source document.</param>
+    /// <param name="replacements">The replacements to measure.</param>
+    /// <param name="poseCount">The nonnegative number of poses.</param>
+    /// <param name="framed">The framing mask (see <see cref="FramingMask"/>).</param>
+    /// <returns>The work, saturated at <see cref="long.MaxValue"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">A replacement names a primitive outside the document.</exception>
+    private static long WorkCore(ModelDocument document, IReadOnlyList<SceneSkinLaneReplacement> replacements, int poseCount,
+        bool[]?[] framed)
+    {
         try
         {
             long perPose = document.Nodes.Count;
@@ -141,7 +194,22 @@ public static class SceneSkinLaneDisplacement
                     if (node.MeshIndex == replacement.MeshIndex && node.SkinIndex is not null) placements++;
                 perPose = checked(perPose + placements * replacement.Vertices.Count * lanes);
             }
-            return checked((poseCount + 1L) * perPose);
+            long model = 0;
+            for (var nodeIndex = 0; nodeIndex < framed.Length; nodeIndex++)
+            {
+                if (framed[nodeIndex] is not { } kept) continue;
+                var node = document.Nodes[nodeIndex];
+                var primitives = document.Meshes[node.MeshIndex!.Value].Primitives;
+                for (var index = 0; index < kept.Length; index++)
+                {
+                    if (!kept[index]) continue;
+                    var primitive = primitives[index];
+                    long lanes = (node.SkinIndex is not null && primitive.SkinInfluences is { } skin ? skin.InfluencesPerVertex : 1) +
+                        primitive.MorphTargets.Count + 1;
+                    model = checked(model + primitive.Vertices.Count * lanes);
+                }
+            }
+            return checked(checked((poseCount + 1L) * perPose) + model);
         }
         catch (OverflowException)
         {
@@ -316,6 +384,85 @@ public static class SceneSkinLaneDisplacement
         return extent;
     }
 
+    /// <summary>Which placed primitives frame the model: per node, one flag per primitive of its mesh, true for a
+    /// render-purpose primitive the caller's framing admits (every one without a predicate); null for a node that frames
+    /// nothing, including one without a mesh.</summary>
+    /// <param name="document">The source document.</param>
+    /// <param name="frames">The caller's framing predicate, or null.</param>
+    /// <param name="token">Cancels the node traversal.</param>
+    /// <returns>The mask, one entry per node.</returns>
+    private static bool[]?[] FramingMask(ModelDocument document, Func<int, int, bool>? frames, CancellationToken token)
+    {
+        var framed = new bool[]?[document.Nodes.Count];
+        for (var nodeIndex = 0; nodeIndex < framed.Length; nodeIndex++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (document.Nodes[nodeIndex].MeshIndex is not { } mesh || (uint)mesh >= (uint)document.Meshes.Count) continue;
+            var primitives = document.Meshes[mesh].Primitives;
+            bool[]? kept = null;
+            for (var primitive = 0; primitive < primitives.Count; primitive++)
+            {
+                if (primitives[primitive].Purpose != ScenePrimitivePurpose.Render) continue;
+                if (frames is not null && !frames(nodeIndex, primitive)) continue;
+                kept ??= new bool[primitives.Count];
+                kept[primitive] = true;
+            }
+            framed[nodeIndex] = kept;
+        }
+        return framed;
+    }
+
+    /// <summary>The model's rest-pose bounding-box diagonal: every vertex of every primitive that frames the model, a
+    /// skinned node's skinned with the document's own lanes (applied as stored) and any other node's transformed by its
+    /// world matrix, all in one box; 0 when nothing frames the model.</summary>
+    private static double ModelRestExtent(ModelDocument document, bool[]?[] framed, ScenePoseWorkspace workspace,
+        Matrix4x4[]?[] palettes, bool[] current, CancellationToken token)
+    {
+        double minX = double.PositiveInfinity, minY = double.PositiveInfinity, minZ = double.PositiveInfinity;
+        double maxX = double.NegativeInfinity, maxY = double.NegativeInfinity, maxZ = double.NegativeInfinity;
+        for (var nodeIndex = 0; nodeIndex < document.Nodes.Count; nodeIndex++)
+        {
+            if (framed[nodeIndex] is not { } kept) continue;
+            var node = document.Nodes[nodeIndex];
+            var palette = node.SkinIndex is { } skin ? Palette(document, skin, workspace, palettes, current) : null;
+            var world = workspace.WorldMatrices.Span[nodeIndex];
+            var weights = workspace.GetMorphWeights(nodeIndex).Span;
+            var primitives = document.Meshes[node.MeshIndex!.Value].Primitives;
+            for (var primitiveIndex = 0; primitiveIndex < kept.Length; primitiveIndex++)
+            {
+                if (!kept[primitiveIndex]) continue;
+                var primitive = primitives[primitiveIndex];
+                for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
+                {
+                    if ((vertex & 255) == 0) token.ThrowIfCancellationRequested();
+                    var position = Morph(primitive, vertex, weights);
+                    var point = palette is not null && primitive.SkinInfluences is { } lanes
+                        ? Skin(position, lanes, vertex, palette, false)
+                        : Rigid(position, world);
+                    minX = Math.Min(minX, point.X);
+                    minY = Math.Min(minY, point.Y);
+                    minZ = Math.Min(minZ, point.Z);
+                    maxX = Math.Max(maxX, point.X);
+                    maxY = Math.Max(maxY, point.Y);
+                    maxZ = Math.Max(maxZ, point.Z);
+                }
+            }
+        }
+        if (double.IsPositiveInfinity(minX)) return 0;
+        var x = maxX - minX;
+        var y = maxY - minY;
+        var z = maxZ - minZ;
+        var extent = Math.Sqrt(x * x + y * y + z * z);
+        if (!double.IsFinite(extent)) throw new ArithmeticException("A rest position of the model is not finite.");
+        return extent;
+    }
+
+    /// <summary>Transforms one position by a node's world matrix in binary64 (System.Numerics row-vector order).</summary>
+    private static (double X, double Y, double Z) Rigid(Vector3 position, Matrix4x4 m) =>
+        (position.X * (double)m.M11 + position.Y * (double)m.M21 + position.Z * (double)m.M31 + m.M41,
+            position.X * (double)m.M12 + position.Y * (double)m.M22 + position.Z * (double)m.M32 + m.M42,
+            position.X * (double)m.M13 + position.Y * (double)m.M23 + position.Z * (double)m.M33 + m.M43);
+
     /// <summary>The evaluator's palette for one skin at the current pose, composed once per pose.</summary>
     private static Matrix4x4[] Palette(ModelDocument document, int skinIndex, ScenePoseWorkspace workspace,
         Matrix4x4[]?[] palettes, bool[] current)
@@ -371,7 +518,7 @@ public static class SceneSkinLaneDisplacement
     private static SceneSkinLaneEvidence[] Failed(int count, string reason)
     {
         var result = new SceneSkinLaneEvidence[count];
-        Array.Fill(result, new SceneSkinLaneEvidence(null, null, 0, reason));
+        Array.Fill(result, new SceneSkinLaneEvidence(null, null, null, 0, reason));
         return result;
     }
 }

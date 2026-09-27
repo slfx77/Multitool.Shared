@@ -12,7 +12,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// and morph channels inside that window: exactly the poses Blender evaluates at integer frames, and the keys. The
 /// written position divides by the written lanes' sum, as Blender's armature modifier does. The distance comes from Core's
 /// <see cref="SceneSkinLaneDisplacement"/>, evaluated through <see cref="ScenePoseEvaluator"/> joint matrices. Subframe
-/// evaluation (motion blur) is outside this sampled bound.</remarks>
+/// evaluation (motion blur) is outside this sampled bound. The model's rest extent, against which the row's allowance is
+/// stated, frames only what the package shows (<see cref="Frames"/>).</remarks>
 internal static class BlendSkinLaneDisplacement
 {
     /// <summary>The measurement's budget in lane evaluations, about a second of work.</summary>
@@ -25,13 +26,15 @@ internal static class BlendSkinLaneDisplacement
     /// <param name="document">The structurally validated document.</param>
     /// <param name="lanes">Its lane lowering.</param>
     /// <param name="nativeAnimation">Whether native animated armatures are written (else only the rest pose is shown).</param>
+    /// <param name="layers">The conversion's layer selection, which decides the layer collections the importer shows.</param>
     /// <param name="token">Cancels scheduling and measurement.</param>
     /// <returns>The evidence of every lowered primitive, keyed by original mesh and primitive index.</returns>
     internal static IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> Measure(ModelDocument document,
-        BlendSkinLaneLowering lanes, bool nativeAnimation, CancellationToken token)
+        BlendSkinLaneLowering lanes, bool nativeAnimation, ModelLayerSelection layers, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(lanes);
+        ArgumentNullException.ThrowIfNull(layers);
         var keys = new List<(int Mesh, int Primitive)>();
         var replacements = new List<SceneSkinLaneReplacement>();
         foreach (var (key, lowered) in lanes.Lowered)
@@ -43,12 +46,37 @@ internal static class BlendSkinLaneDisplacement
         var result = new Dictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence>();
         if (replacements.Count == 0) return result;
         var poses = Poses(document, lanes, nativeAnimation, token);
+        var shown = BlendLayerVisibility.ShownNodes(document, layers, token);
         var evidence = poses is null
-            ? Enumerable.Repeat(new SceneSkinLaneEvidence(null, null, 0, FormattableString.Invariant(
+            ? Enumerable.Repeat(new SceneSkinLaneEvidence(null, null, null, 0, FormattableString.Invariant(
                 $"the written clips need more than {MaximumPoses} measured poses")), keys.Count).ToArray()
-            : SceneSkinLaneDisplacement.Measure(document, replacements, poses, MaximumWork, token);
+            : SceneSkinLaneDisplacement.Measure(document, replacements, poses, MaximumWork,
+                (node, primitive) => Frames(document, shown, node, primitive), token);
         for (var index = 0; index < keys.Count; index++) result.Add(keys[index], evidence[index]);
         return result;
+    }
+
+    /// <summary>Whether one placed render-purpose primitive frames the model the package shows.</summary>
+    /// <param name="document">The document.</param>
+    /// <param name="shown">The nodes the importer shows under the layer selection
+    /// (<see cref="BlendLayerVisibility.ShownNodes"/>).</param>
+    /// <param name="node">The placing node's index.</param>
+    /// <param name="primitive">The primitive's index within the node's mesh.</param>
+    /// <returns>True when the node is shown, its role is not NoDraw, and the primitive's material does not cull both
+    /// faces.</returns>
+    /// <remarks>The importer creates every node, whatever scene lists it, and a node of any role as an ordinary object, so
+    /// layers are what hide geometry. Two more cases are left out on the conservative side (a smaller extent only lowers
+    /// the allowance): a NoDraw node and a primitive whose material culls both faces, which the importer hides for good
+    /// whenever the document animates node visibility and otherwise shows.</remarks>
+    internal static bool Frames(ModelDocument document, bool[] shown, int node, int primitive)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(shown);
+        var source = document.Nodes[node];
+        if (!shown[node] || source.Role == SceneNodeRole.NoDraw || source.MeshIndex is not { } mesh) return false;
+        return document.Meshes[mesh].Primitives[primitive].MaterialIndex is not { } material ||
+            (uint)material >= (uint)document.Materials.Count ||
+            document.Materials[material].RenderState?.Cull != SceneCullMode.FrontAndBack;
     }
 
     /// <summary>The poses Blender shows: the rest pose, then each written clip's frames and key times, ascending.</summary>

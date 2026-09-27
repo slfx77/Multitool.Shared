@@ -46,7 +46,7 @@ internal static class BlendAdmission
         AddSamplerRows(document, rows, cancellationToken);
         var materials = AddMaterialRows(document, options, rows, cancellationToken);
         var lanes = BlendSkinLaneLowering.Create(document, cancellationToken);
-        var laneEvidence = BlendSkinLaneDisplacement.Measure(document, lanes, nativeAnimation, cancellationToken);
+        var laneEvidence = BlendSkinLaneDisplacement.Measure(document, lanes, nativeAnimation, options.Layers, cancellationToken);
         AddMeshRows(document, options.Scale, rootScale, lanes, laneEvidence, rows, cancellationToken);
         var bindProjections = AddSkinRows(document, options, rootScale, nativeAnimation, lanes, rows, cancellationToken);
         AddAnimatedWeightRows(document, nativeAnimation, rows, cancellationToken);
@@ -681,14 +681,18 @@ internal static class BlendAdmission
     /// <param name="primitive">Its source.</param>
     /// <param name="lowered">What the lowering changed.</param>
     /// <param name="evidence">The displacement measurement, or null when none was made.</param>
-    /// <param name="outputScale">The output scale, which scales the position allowance.</param>
+    /// <param name="outputScale">The output scale, which scales the static rest-pose position allowance.</param>
     /// <param name="rootScale">Source meters per unit times the output scale.</param>
     /// <returns>Approximated within the bound, Degraded above it or when nothing could be measured.</returns>
     /// <remarks>
     /// <para>With a written clip, the bound is the displacement in output meters, measured at the poses Blender shows
-    /// (<see cref="BlendSkinLaneDisplacement"/>); the allowance is the writer's position bound (half a millimeter at the
-    /// output scale), and a larger displacement is stated as Degraded, never refused. The text also states the distance as
-    /// a fraction of the primitive's skinned rest extent, the scale at which it would be seen.</para>
+    /// (<see cref="BlendSkinLaneDisplacement"/>); the allowance is scale-relative, 2^-11 of the model's rest extent
+    /// (<see cref="BlendFidelityBounds.SkinDisplacementExtentRatio"/>, about 0.94 px when the model fills a 1,920 px
+    /// frame), framed by what the package shows (<see cref="BlendSkinLaneDisplacement.Frames"/>), and a larger
+    /// displacement is stated as Degraded, never refused. The text states the model's rest extent, the
+    /// displacement as a fraction of it and in pixels of such a frame, and the primitive's own skinned rest extent. The
+    /// ratio is independent of the output scale and the source units, which scale the displacement and the extent
+    /// alike. When nothing was measured the extent is unknown, so the row states an allowance of 0 m.</para>
     /// <para>Without one (a static document, or a document written without native animation), the rest pose is the only
     /// pose measured, and there the displacement r (p_z - p) of a dropped weight r is near zero by construction whatever r
     /// is, while the armature the package carries can be posed anywhere in Blender. A rest-pose distance therefore bounds
@@ -700,7 +704,6 @@ internal static class BlendAdmission
     private static ModelFidelityRow LaneLoweringRow(SceneElementRef target, ScenePrimitive primitive, BlendSkinPrimitiveLanes lowered,
         SceneSkinLaneEvidence? evidence, double outputScale, double rootScale)
     {
-        var allowance = BlendFidelityBounds.PositionMaximumMeters * outputScale;
         var reason = lowered.SignedVertices.Count != 0 ? BlendReasonCodes.WeightsSignedEngineLane : BlendReasonCodes.WeightsWeldedLaneChoice;
         var text = new System.Text.StringBuilder();
         var count = primitive.Vertices.Count;
@@ -711,14 +714,17 @@ internal static class BlendAdmission
         text.Append(F($"The largest skin weight moved between joints on one vertex, from its source lanes applied as stored to its written lanes divided by their sum, is {lowered.MaximumMovedWeight:R}. "));
         if (evidence is not { IsMeasured: true } measure)
         {
-            text.Append(F($"The displacement could not be measured ({(evidence?.Failure is { } failure ? Clip(failure) : "no skinned node places the primitive")}), so no bound is claimed; the lanes are still written as described."));
+            text.Append(F($"The displacement could not be measured ({(evidence?.Failure is { } failure ? Clip(failure) : "no skinned node places the primitive")}), so no bound is claimed, and without the model's rest extent the allowance (2^-11 of that extent) is stated as 0 m; the lanes are still written as described."));
             return Row(target, "skin/laneLowering", ModelFidelityOutcome.Degraded, reason, text.ToString(),
-                new ModelFidelityBounds("skinned vertex displacement", "m", allowance));
+                BlendFidelityBounds.SkinDisplacement(0));
         }
         var extent = measure.RestExtent is { } rest ? rest * rootScale : 0;
         var displacement = measure.MaximumDistance!.Value * rootScale;
         if (measure.PoseCount == 1)
         {
+            // The static rule is unchanged by the scale-relative allowance: the moved weight is the bound, and the rest-pose
+            // distance must stay within the writer's absolute position bound.
+            var allowance = BlendFidelityBounds.PositionMaximumMeters * outputScale;
             var moved = lowered.MaximumMovedWeight;
             var restWithin = displacement <= allowance;
             var restOutcome = moved <= BlendFidelityBounds.WeightMaximum && restWithin
@@ -740,16 +746,19 @@ internal static class BlendAdmission
             return Row(target, "skin/laneLowering", restOutcome, reason, text.ToString(),
                 new ModelFidelityBounds("skin weight moved between joints", "1", BlendFidelityBounds.WeightMaximum, moved));
         }
-        var outcome = displacement <= allowance ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded;
+        var model = measure.ModelRestExtent is { } modelRest ? modelRest * rootScale : 0;
+        var bounds = BlendFidelityBounds.SkinDisplacement(model, displacement);
+        var outcome = bounds.IsWithinLimit ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded;
         text.Append(F($"Measured against the source's own lanes (signed lanes applied as stored) through ScenePoseEvaluator joint matrices at {measure.PoseCount} poses (the rest pose, and every 1/{BlendAnimationAdmission.FramesPerSecond} s frame and channel key time of each written clip), with Blender's division by the written weight sum: the largest displacement is {displacement:R} m"));
-        text.Append(extent > 0
-            ? F($", {displacement / extent:R} of the primitive's skinned rest extent of {extent:R} m. ")
-            : ". ");
+        text.Append(model > 0
+            ? F($", {displacement / model:R} of the model's rest extent of {model:R} m (the bounding-box diagonal at the rest pose of every render primitive the package shows in its one Blender scene under the layer selection, NoDraw nodes and primitives whose material culls both faces left out), {displacement / model * 1920:R} px when the model fills a 1,920 px frame")
+            : ", and the model has no rest extent (the package shows no render primitive under the layer selection)");
+        text.Append(extent > 0 ? F($"; the primitive's own skinned rest extent is {extent:R} m. ") : ". ");
+        text.Append(F($"The allowance is 2^-11 of the model's rest extent, {bounds.MaximumError:R} m (0.9375 px of such a frame). "));
         text.Append(outcome == ModelFidelityOutcome.Approximated
-            ? F($"It is within the writer's position bound of {allowance:R} m.")
-            : F($"It exceeds the writer's position bound of {allowance:R} m; the lanes are still written as described."));
-        return Row(target, "skin/laneLowering", outcome, reason, text.ToString(),
-            new ModelFidelityBounds("skinned vertex displacement", "m", allowance, displacement));
+            ? "The displacement is within it."
+            : "The displacement exceeds it; the lanes are still written as described.");
+        return Row(target, "skin/laneLowering", outcome, reason, text.ToString(), bounds);
     }
 
     private static ModelFidelityRow MorphPositionRow(SceneElementRef target, ScenePrimitive primitive, SceneMorphTarget morph,

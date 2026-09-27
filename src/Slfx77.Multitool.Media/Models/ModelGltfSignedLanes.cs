@@ -18,8 +18,10 @@ namespace Slfx77.Multitool.Media.Models;
 /// through <see cref="ScenePoseEvaluator"/> joint matrices, with the written lanes applied as stored (a glTF skin does not
 /// divide): at the rest pose and, for every clip, at every channel key time and every 1/<see cref="SamplesPerSecond"/>
 /// second over the clip's window (its authored duration, else Core's <see cref="SceneClockConversion.PlaybackWindow"/>).
-/// glTF has no frame rate, so the measurement is a sampled bound, not certified between samples. This is the GLB path's
-/// own schedule and row; the Blender writer measures its own.</para>
+/// glTF has no frame rate, so the measurement is a sampled bound, not certified between samples. The model's rest extent,
+/// against which the row's allowance is stated, frames only what the GLB draws in its default scene
+/// (<see cref="DefaultSceneDraws"/>). This is the GLB path's own schedule, framing and row; the Blender writer measures
+/// its own.</para>
 /// </remarks>
 internal static class ModelGltfSignedLanes
 {
@@ -121,12 +123,57 @@ internal static class ModelGltfSignedLanes
         var result = new Dictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence>();
         if (replacements.Count == 0) return result;
         var poses = Poses(source, token);
+        var drawn = DefaultSceneDraws(source, draw, token);
         var evidence = poses is null
-            ? Enumerable.Repeat(new SceneSkinLaneEvidence(null, null, 0, FormattableString.Invariant(
+            ? Enumerable.Repeat(new SceneSkinLaneEvidence(null, null, null, 0, FormattableString.Invariant(
                 $"the clips need more than {MaximumPoses} measured poses")), keys.Count).ToArray()
-            : SceneSkinLaneDisplacement.Measure(source, replacements, poses, MaximumWork, token);
+            : SceneSkinLaneDisplacement.Measure(source, replacements, poses, MaximumWork,
+                (node, primitive) => drawn.Contains((node, primitive)), token);
         for (var index = 0; index < keys.Count; index++) result.Add(keys[index], evidence[index]);
         return result;
+    }
+
+    /// <summary>The placements the GLB draws in its default scene, which frame the model's rest extent.</summary>
+    /// <param name="source">The structurally validated source.</param>
+    /// <param name="draw">The draw selection, bound to its layer plan.</param>
+    /// <param name="token">Cancels the traversal.</param>
+    /// <returns>Every (node, primitive) pair such that the node is reached from the default scene's retained roots through
+    /// the layer plan's retained children, the draw selection binds it a mesh (so it is reachable, keeps its mesh under the
+    /// layer selection and has an ordinary role), and the primitive is one the selection keeps in that mesh (a
+    /// render-purpose one).</returns>
+    /// <remarks>The written default scene is the layer plan's scene at the source's default index: the plan lists every
+    /// source scene's default selection first, in source order, and the applied document keeps the default index. A node
+    /// that only another source scene, or an All-mode layer alternative, reaches is drawn in a glTF scene a viewer does not
+    /// open with the default one, so it does not frame the model.</remarks>
+    internal static HashSet<(int Node, int Primitive)> DefaultSceneDraws(ModelDocument source, ModelGltfDrawPlan draw,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(draw);
+        var drawn = new HashSet<(int Node, int Primitive)>();
+        var layers = draw.Layers;
+        if ((uint)source.DefaultSceneIndex >= (uint)layers.Scenes.Count) return drawn;
+        var reached = new bool[source.Nodes.Count];
+        var queue = new Queue<int>();
+        foreach (var root in layers.Scenes[source.DefaultSceneIndex].RootNodeIndices)
+        {
+            if ((uint)root >= (uint)reached.Length || reached[root]) continue;
+            reached[root] = true;
+            queue.Enqueue(root);
+        }
+        while (queue.TryDequeue(out var node))
+        {
+            token.ThrowIfCancellationRequested();
+            if (draw.NodeMeshIndices[node] is not null && source.Nodes[node].MeshIndex is { } mesh)
+                foreach (var primitive in draw.KeptPrimitiveIndices[mesh]) drawn.Add((node, primitive));
+            foreach (var child in layers.Nodes[node].Children)
+            {
+                if ((uint)child >= (uint)reached.Length || reached[child]) continue;
+                reached[child] = true;
+                queue.Enqueue(child);
+            }
+        }
+        return drawn;
     }
 
     /// <summary>The rest pose, then every clip's key times and 1/<see cref="SamplesPerSecond"/> s grid over its window.</summary>

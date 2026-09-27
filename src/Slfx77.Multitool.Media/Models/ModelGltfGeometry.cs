@@ -17,6 +17,10 @@ internal static class ModelGltfGeometry
     private const double MaximumTangentDegrees = 0.1;
     private const double MaximumWeightSumError = 1.0 / 255;
     private const double MaximumPositionMeters = 0.0005;
+
+    /// <summary>The accepted skinned vertex displacement of the signed-lane lowering as a fraction of the model's rest
+    /// extent: 2^-11, about 0.94 px (exactly 0.9375 px) of a 1,920 px frame the model fills.</summary>
+    private const double MaximumSkinDisplacementExtentRatio = 1.0 / 2048;
     private const double MaximumMorphUlp = 0.5;
     private const int MaximumRows = 65536;
 
@@ -468,13 +472,19 @@ internal static class ModelGltfGeometry
     /// <param name="scale">The output meters per source position unit.</param>
     /// <param name="evidence">The measurement, or null when none was made.</param>
     /// <returns>Approximated within the bound, Degraded above it or when nothing was measured.</returns>
-    /// <remarks>When the document has clips, the bound is the displacement measured over their poses against the
-    /// half-millimeter position bound. When it has none, the rest pose is the only pose measured, where the displacement
-    /// r (p_z - p) of a dropped weight r is near zero by construction whatever r is, while a viewer can pose the skin
-    /// anywhere; the bound is then the moved weight against the GLB's weight bound of one eight-bit step (the design's
-    /// "|r| (weight)" rule), and the rest-pose distance is stated and must itself be within the position bound. At any pose
-    /// a vertex moves by at most the moved weight times the largest distance between the positions its joints' matrices
-    /// give it, plus its source sum's deviation from one (the original-sum row) times its distance from the origin.</remarks>
+    /// <remarks>When the document has clips, the bound is the displacement measured over their poses, against a
+    /// scale-relative allowance of 2^-11 of the model's rest extent (<see cref="SceneSkinLaneEvidence.ModelRestExtent"/>,
+    /// framed by what the GLB draws in its default scene, <see cref="ModelGltfSignedLanes.DefaultSceneDraws"/>, and about
+    /// 0.94 px when the model fills a 1,920 px frame); the ratio is independent of the output scale, which scales the
+    /// displacement and the extent alike, and the text states the extent, the ratio and the primitive's own skinned rest
+    /// extent. When nothing was measured the extent is unknown, so the row states an allowance of 0 m. When the document
+    /// has no clip, the rest pose is the only pose measured, where the displacement r (p_z - p) of a dropped weight r is
+    /// near zero by construction whatever r is, while a viewer can pose the skin anywhere; the bound is then the moved
+    /// weight against the GLB's weight bound of one eight-bit step (the design's "|r| (weight)" rule), and the rest-pose
+    /// distance is stated and must itself be within the absolute half-millimeter position bound (this static rule is
+    /// unchanged by the scale-relative allowance). At any pose a vertex moves by at most the moved weight times the largest
+    /// distance between the positions its joints' matrices give it, plus its source sum's deviation from one (the
+    /// original-sum row) times its distance from the origin.</remarks>
     private static ModelFidelityRow SignedLaneRow(SceneElementRef target, ScenePrimitive source, int signedCount,
         double maximumDropped, double maximumMoved, double scale, SceneSkinLaneEvidence? evidence)
     {
@@ -483,13 +493,13 @@ internal static class ModelGltfGeometry
         if (evidence is not { IsMeasured: true } measured)
             return new(target, "geometry/skin-weights-signed-lane", ModelFidelityOutcome.Degraded, "geometry.skin-weights-signed-lane",
                 text + FormattableString.Invariant(
-                    $"The skinned displacement could not be measured ({evidence?.Failure ?? "no measurement was supplied for this primitive"}), so no bound is claimed; the lanes are still written as described."),
-                new("skinned vertex displacement", "meters", MaximumPositionMeters));
+                    $"The skinned displacement could not be measured ({evidence?.Failure ?? "no measurement was supplied for this primitive"}), so no bound is claimed, and without the model's rest extent the allowance (2^-11 of that extent) is stated as 0 m; the lanes are still written as described."),
+                new("skinned vertex displacement", "meters", 0));
         var meters = measured.MaximumDistance!.Value * scale;
         var extent = (measured.RestExtent ?? 0) * scale;
-        var within = meters <= MaximumPositionMeters;
         if (measured.PoseCount == 1)
         {
+            var within = meters <= MaximumPositionMeters;
             var weightWithin = maximumMoved <= MaximumWeightSumError;
             return new(target, "geometry/skin-weights-signed-lane",
                 weightWithin && within ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded,
@@ -504,13 +514,20 @@ internal static class ModelGltfGeometry
                 (weightWithin && within ? "" : " The lanes are still written as described."),
                 new("skin weight moved between joints", "weight", MaximumWeightSumError, maximumMoved));
         }
-        return new(target, "geometry/skin-weights-signed-lane", within ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded,
+        var model = (measured.ModelRestExtent ?? 0) * scale;
+        var allowance = MaximumSkinDisplacementExtentRatio * model;
+        var inside = meters <= allowance;
+        return new(target, "geometry/skin-weights-signed-lane", inside ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded,
             "geometry.skin-weights-signed-lane",
             text + FormattableString.Invariant(
                 $"Measured against the source's own lanes (signed lanes applied as stored) through ScenePoseEvaluator joint matrices at {measured.PoseCount} poses (the rest pose, and every channel key time and 1/{ModelGltfSignedLanes.SamplesPerSecond} s over each clip's window; a sampled bound): the largest displacement is {meters:R} m") +
-            (extent > 0 ? FormattableString.Invariant($", {meters / extent:R} of the primitive's skinned rest extent of {extent:R} m") : "") +
-            (within ? ", within the position bound." : ", above the position bound; the lanes are still written as described."),
-            new("skinned vertex displacement", "meters", MaximumPositionMeters, meters));
+            (model > 0
+                ? FormattableString.Invariant($", {meters / model:R} of the model's rest extent of {model:R} m (the bounding-box diagonal at the rest pose of every render primitive the GLB draws in its default scene), {meters / model * 1920:R} px when the model fills a 1,920 px frame")
+                : ", and the model has no rest extent (the GLB's default scene draws no render primitive)") +
+            (extent > 0 ? FormattableString.Invariant($"; the primitive's own skinned rest extent is {extent:R} m. ") : ". ") +
+            FormattableString.Invariant($"The allowance is 2^-11 of the model's rest extent, {allowance:R} m (0.9375 px of such a frame). ") +
+            (inside ? "The displacement is within it." : "The displacement exceeds it; the lanes are still written as described."),
+            new("skinned vertex displacement", "meters", allowance, meters));
     }
 
     /// <summary>Converts absolute target positions while measuring reconstructed output positions and preserving direction deltas.</summary>

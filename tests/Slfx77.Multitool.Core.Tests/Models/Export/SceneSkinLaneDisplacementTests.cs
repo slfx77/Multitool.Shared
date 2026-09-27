@@ -20,6 +20,8 @@ public sealed class SceneSkinLaneDisplacementTests
     private const float W1 = 0.31884765625f;
     private const float W2 = 0.1229248046875f;
     private const float Residual = -0.0003662109375f;
+    private static readonly int[] RigChildren = [1, 2, 3, 4, 5, 6];
+    private static readonly int[] RigChildrenWithFrame = [1, 2, 3, 4, 5, 6, 7];
 
     /// <summary>The vector's own arithmetic: the Float32 sum of the three halves exceeds one by exactly 3 * 2^-13, so the
     /// engine lane is negative; the stored reading (slot 3 = 0) sums to 1.0003662109375 (the control the reader test
@@ -175,7 +177,9 @@ public sealed class SceneSkinLaneDisplacementTests
     {
         var document = Rig(1);
         IReadOnlyList<SceneSkinLaneReplacement> replacements = [new(0, 0, Lowered(document), [0], true)];
+#pragma warning disable xUnit1051 // Verifies that the original default-token call remains unambiguous.
         var measured = Assert.Single(SceneSkinLaneDisplacement.Measure(document, replacements, Poses(), long.MaxValue, default));
+#pragma warning restore xUnit1051
         Func<ModelDocument, IReadOnlyList<SceneSkinLaneReplacement>, int, long> estimate = SceneSkinLaneDisplacement.Work;
         Assert.True(measured.IsMeasured, measured.Failure);
         Assert.Equal(SceneSkinLaneDisplacement.Work(document, replacements, Poses().Count),
@@ -348,7 +352,7 @@ public sealed class SceneSkinLaneDisplacementTests
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         var nodes = new List<SceneNode>
         {
-            new("root", identity, children: frame is null ? new[] { 1, 2, 3, 4, 5, 6 } : new[] { 1, 2, 3, 4, 5, 6, 7 }),
+            new("root", identity, children: frame is null ? RigChildren : RigChildrenWithFrame),
             new("a", identity), new("b", identity), new("c", identity), new("z", identity), new("y", identity),
             new("mesh", new SceneTrs(Vector3.Zero, Quaternion.Identity, new Vector3(meshScale)), meshIndex: 0, skinIndex: 0)
         };

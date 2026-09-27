@@ -22,6 +22,8 @@ public sealed class BlendSkinSignedLaneTests
     private const float W1 = 0.31884765625f;
     private const float W2 = 0.1229248046875f;
     private const float Residual = -0.0003662109375f;
+    private static readonly int[] RigChildren = [1, 2, 3, 4, 5, 6];
+    private static readonly int[] RigChildrenWithFrame = [1, 2, 3, 4, 5, 6, 7];
 
     /// <summary>A signed engine lane is admitted (no clip dropped), written as zero with the three positive lanes divided
     /// by their binary64 sum, and its row carries the analytic displacement against 2^-11 of the model's rest extent (the
@@ -273,7 +275,7 @@ public sealed class BlendSkinSignedLaneTests
     [InlineData(0.01, false)]
     public async Task WeldedCopiesTakeTheFirstCopysLanes(double transfer, bool welded)
     {
-        Assert.Equal(3 * Math.Pow(2, -13), BlendSkinLaneLowering.MaximumWeldTransfer);
+        Assert.Equal(3d / 8192, BlendSkinLaneLowering.MaximumWeldTransfer);
         var t = (float)transfer;
         float[] lanes = transfer == 0.000244140625
             ? [0.57568359375f, 0.268310546875f, 0.15576171875f, t]
@@ -449,7 +451,7 @@ public sealed class BlendSkinSignedLaneTests
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         var nodes = new List<SceneNode>
         {
-            new("root", identity, children: frame > 0 && !frameOwnScene ? new[] { 1, 2, 3, 4, 5, 6, 7 } : new[] { 1, 2, 3, 4, 5, 6 }),
+            new("root", identity, children: frame > 0 && !frameOwnScene ? RigChildrenWithFrame : RigChildren),
             new("a", identity), new("b", identity), new("c", identity),
             new("z", new SceneTrs(new Vector3(zRest, 0, 0), Quaternion.Identity, Vector3.One)), new("y", identity),
             new("mesh", identity, meshIndex: 0, skinIndex: 0)

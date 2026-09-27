@@ -51,7 +51,7 @@ public sealed class BlendAdmissionMaterialRowTests
     /// <summary>The eleven measured FNV blend pairs, built as BMT's NIF reader builds them (clamped), take their display
     /// rows: the three exact pairs are Exact (blend-display-exact, error 0), the other eight Degraded
     /// (blend-display-degraded) with the set-B pin of display_blend_constants.json as the observed error, within
-    /// 0.01/255, and every Degraded row states the framebuffer model as inferred.</summary>
+    /// 0.01/255, and every Degraded row states the framebuffer model's provenance.</summary>
     [Theory]
     [InlineData("SRC_ALPHA", "INV_SRC_ALPHA", 14.1854)]
     [InlineData("SRC_ALPHA", "ONE", 13.1153)]
@@ -71,7 +71,7 @@ public sealed class BlendAdmissionMaterialRowTests
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "blend");
         Assert.NotNull(row.Bounds);
         Assert.InRange(row.Bounds!.ObservedError!.Value * 255, pin255 - 0.01, pin255 + 0.01);
-        Assert.Contains("inferred for the Gamebryo PC source", row.Description, StringComparison.Ordinal);
+        Assert.Contains("reverse-engineered for the Fallout: New Vegas PC runtime", row.Description, StringComparison.Ordinal);
         if (pin255 == 0)
         {
             BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact, "blend-display-exact");
@@ -84,7 +84,7 @@ public sealed class BlendAdmissionMaterialRowTests
 
     /// <summary>ONE/ONE clamped and unclamped take the same additive code and bound: the bound compares displayed values,
     /// which a display clips to [0, 1] either way (display-blend CHALLENGE item 8). Only the text differs: the unclamped
-    /// row does not assert the inferred 8-bit UNORM target (review finding 7).</summary>
+    /// row does not assert the clamping 8-bit target (review finding 7).</summary>
     [Fact]
     public async Task ClampFlagDoesNotChangeTheBlendRow()
     {

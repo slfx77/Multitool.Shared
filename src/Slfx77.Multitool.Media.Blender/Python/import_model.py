@@ -138,9 +138,10 @@ Blender representation
   ``E + T * Cd`` (an emission or scaled lit term plus a Transparent BSDF) in
   scene-linear light and cannot read the destination (measured on the
   2026-09-25 hop F render), while a render-state blend is the source
-  framebuffer's equation on display-encoded values (inferred for the Gamebryo
-  PC source: a D3D9 8-bit UNORM target without sRGB write, the source
-  saturated; not established for Xbox 360 or PS3 framebuffers). So an enabled
+  framebuffer's equation on display-encoded values (reverse-engineered for the
+  Fallout: New Vegas PC runtime: no sRGB write or read; an 8-bit target
+  clamping each blend with HDR off, an FP16 target clamped once for display
+  with HDR on; not established for Xbox 360 or PS3 framebuffers). So an enabled
   affine render-state blend draws the display-space fit its
   ``renderState.blend.display`` record declares: per channel, E and T are
   display-space fits of the source's result, computed from the same compiled

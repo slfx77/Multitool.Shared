@@ -182,7 +182,7 @@ public sealed class BlendAdmissionTests
         Assert.Null(plan.Recipe.Materials[3]);
     }
 
-    /// <summary>The blend row's text (review findings 7 and 8). A clamped target states the inferred UNORM framebuffer; an
+    /// <summary>The blend row's text (review findings 7 and 8). A clamped target states the reverse-engineered framebuffer model; an
     /// unclamped one (Clamp false) states instead that the source declares an unclamped target the UNORM model does not
     /// describe and that the bound covers one displayed layer, while the row keeps its code and bound. A pinned bound names
     /// its supremum; a grid-measured one says grid maximum and names the largest grid error, never a supremum. A lit

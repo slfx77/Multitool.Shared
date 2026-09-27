@@ -41,8 +41,9 @@ namespace Slfx77.Multitool.Media.Blender;
 /// 209.419865/255), and the set-B additive numbers in that directory's README and in
 /// <c>docs/design/model-document-design-20260923.md</c> section 6.2.</item>
 /// </list></para>
-/// <para>Every bound is relative to the source framebuffer model in <see cref="FramebufferModel"/>, which is inferred,
-/// not established (display-blend CHALLENGE item 3).</para>
+/// <para>Every bound is relative to the source framebuffer model in <see cref="FramebufferModel"/>, reverse-engineered
+/// for the Fallout: New Vegas PC runtime on 2026-09-27 (Fallout 3 PC and the GECK cross-checked) and not established for
+/// the Xbox 360 or PS3 framebuffers (display-blend CHALLENGE item 3).</para>
 /// </remarks>
 internal static class BlendDisplayConstants
 {
@@ -56,16 +57,20 @@ internal static class BlendDisplayConstants
 
     /// <summary>The source framebuffer model every display bound assumes, with its provenance, for the fidelity rows.</summary>
     public const string FramebufferModel =
-        "The source model is a D3D9 8-bit UNORM framebuffer without sRGB write, the source saturated before blending, so " +
-        "the equation runs on display-encoded values; that model is inferred for the Gamebryo PC source and not established " +
-        "for Xbox 360 or PS3 framebuffers.";
+        "The source model runs the equation on display-encoded values: the Gamebryo PC renderer never enables sRGB write or " +
+        "sRGB texture reads and samples texture color raw. With HDR off it blends into an 8-bit A8R8G8B8 target, which clamps " +
+        "the source and each blend to [0, 1]; with HDR on it blends into an FP16 target without a clamp between layers and " +
+        "clamps once for display, which shows a single layer identically when the HDR scale is 1, there is no bloom and the " +
+        "cinematic is at identity. That model is reverse-engineered for the Fallout: New Vegas PC runtime (Fallout 3 PC " +
+        "cross-checked) and not established for Xbox 360 or PS3 framebuffers.";
 
     /// <summary>What a row says in place of <see cref="FramebufferModel"/> when the source declares an unclamped blend target
     /// (<c>SceneBlendEquation.Clamp</c> false): it asserts no 8-bit UNORM target, which by definition clamps, and says what
     /// the bound covers, one displayed layer (display-blend CHALLENGE item 8).</summary>
     public const string UnclampedTargetModel =
-        "The source declares an unclamped blend target, which the inferred model of a D3D9 8-bit UNORM framebuffer (inferred " +
-        "for the Gamebryo PC source, not established for Xbox 360 or PS3 framebuffers) does not describe; the equation is " +
+        "The source declares an unclamped blend target, which the clamping 8-bit target of the Gamebryo PC renderer's HDR-off " +
+        "path does not describe (the model is reverse-engineered for the Fallout: New Vegas PC runtime and not established " +
+        "for Xbox 360 or PS3 framebuffers); the equation is " +
         "taken on display-encoded values, and the bound covers a single displayed layer, whose displayed value the display " +
         "clips to [0, 1] whether or not the target clamps, not the out-of-range value a later blend reads from the target.";
 

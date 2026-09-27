@@ -73,10 +73,13 @@ equations (each factor's constant, scale and input, the operation and the clamp 
 whether blending is enabled. The dump does not say in which color space the equation runs;
 that is the source's semantics. For the Gamebryo PC source (BMT's NIF reader, the only current
 producer of render-state blends; AWE uses `SceneBlendEquation` for texture layers only and NMT
-declares none) the equation is the framebuffer blend on display-encoded values: a D3D9 8-bit
-UNORM target without sRGB write, the pixel shader output saturated before blending. That model
-is inferred, not measured or read from the engine, and it is not established for the Xbox 360
-or PS3 framebuffers, which may blend in a gamma or floating-point format. A consumer that
+declares none) the equation is the framebuffer blend on display-encoded values: the renderer
+never enables sRGB write or sRGB texture reads and samples texture color raw; with HDR off it
+blends into an 8-bit A8R8G8B8 target that clamps each blend to [0, 1], and with HDR on into an
+FP16 target with no clamp between layers and one clamp for display. That model is
+reverse-engineered for the Fallout: New Vegas PC runtime (2026-09-27; Fallout 3 PC and the GECK
+cross-checked); it is not established for the Xbox 360 or PS3 framebuffers, which may blend in a
+gamma or floating-point format. A consumer that
 composites in scene-linear light converts instead of evaluating the equation on linear values;
 the Blender writer's display-space fit and its reported bounds are described in the
 Media.Blender README.

@@ -28,7 +28,7 @@ namespace Slfx77.Multitool.Media.Blender;
 /// displayed value, and a display clips every stored value to [0, 1], so a single blended layer over a displayed
 /// destination shows the same image whether the target clamps or not. What an unclamped target changes, the out-of-range
 /// value a later blend reads, is outside the single-layer bound exactly as stacked layers are; the row says so
-/// (<see cref="BlendDisplayConstants.UnclampedTargetModel"/>). The fits saturate the source as the inferred UNORM target
+/// (<see cref="BlendDisplayConstants.UnclampedTargetModel"/>). The fits saturate the source as the HDR-off 8-bit target
 /// does. FNV's NIF reader always sets Clamp.</para>
 /// <para>Lit curves: over, SRC_ALPHA/ONE and ONE/ONE are tabulated by exact terms from set B, and replace (ONE/ZERO) is
 /// exact. Every other lit-scaled equation (the source term the lit color times one factor <c>s(As) = m0 + m1 As</c> for R,

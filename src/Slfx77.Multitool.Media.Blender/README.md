@@ -57,7 +57,9 @@ Blend route (straight color times alpha) but not on a render-state equation, who
 reads the stored bytes; no fidelity row reports that case yet.
 
 An enabled affine render-state blend is the source framebuffer's equation on display-encoded
-values (inferred for the Gamebryo PC source; not established for Xbox 360 or PS3 framebuffers),
+values (reverse-engineered for the Fallout: New Vegas PC runtime on 2026-09-27: no sRGB write or
+read, an 8-bit target clamping each blend with HDR off, an FP16 target clamped once for display with
+HDR on, which shows a single layer identically; not established for Xbox 360 or PS3 framebuffers),
 while Blender composites a Transparent BSDF plus an Emission as `E + T * Cd` in scene-linear light
 and cannot read the destination (measured on the 2026-09-25 hop F render).
 `BlendDisplayApproximation` classifies the compiled RGB terms and chooses a display-space fit of E

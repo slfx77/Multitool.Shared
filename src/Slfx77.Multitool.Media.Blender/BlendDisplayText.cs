@@ -75,7 +75,7 @@ internal static class BlendDisplayText
     /// <param name="equations">The declared equations, as the admission describes them.</param>
     /// <param name="display">The display recipe.</param>
     /// <param name="clamp">The color equation's <c>Clamp</c> flag: false states the unclamped target in place of the
-    /// inferred UNORM framebuffer (<see cref="BlendDisplayConstants.UnclampedTargetModel"/>).</param>
+    /// clamping 8-bit framebuffer (<see cref="BlendDisplayConstants.UnclampedTargetModel"/>).</param>
     /// <param name="litSurface">Whether the material is lit: a lit surface under an equation with a lit route draws that
     /// route, not the fit, and the row says so first.</param>
     /// <returns>The row text.</returns>

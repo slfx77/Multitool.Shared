@@ -261,7 +261,15 @@ internal static class BlendDisplayApproximation
         ArgumentNullException.ThrowIfNull(curve);
         if (curve.Form != BlendDisplayLitForm.Linear || curve is not { M: { } m, MAlpha: { } mAlpha, Tau: { } tau, TauAlpha: { } tauAlpha })
             throw new ArgumentException("Only a linear lit curve has bases to read.", nameof(curve));
-        return new[] { 0d, 1d }.Where(end => m + mAlpha * end == 1 && tau + tauAlpha * end == 1).ToArray();
+        var atZero = m == 1 && tau == 1;
+        var atOne = m + mAlpha == 1 && tau + tauAlpha == 1;
+        return (atZero, atOne) switch
+        {
+            (true, true) => [0d, 1d],
+            (true, false) => [0d],
+            (false, true) => [1d],
+            _ => []
+        };
     }
 
     /// <summary>The coefficients of the generic lit route, <c>m(As) = m0 + m1 As</c> and <c>tau(As) = t0 + t1 As</c>, when

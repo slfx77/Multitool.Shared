@@ -423,7 +423,7 @@ public static class SceneGamebryoSquadCertificate
     /// <summary>Adds the hardware-estimate term (6) to the outward sum of terms (1) to (5), only when there is a term.</summary>
     /// <param name="reducible">The outward sum of terms (1) to (5).</param>
     /// <param name="estimate">The finite, nonnegative term (6); zero for the PC Float32 policy.</param>
-    /// <returns>The leaf total's upper end. With no term it is exactly the upper end of <paramref name="reducible">: an outward
+    /// <returns>The leaf total's upper end. With no term it is exactly the upper end of <paramref name="reducible"/>: an outward
     /// addition of an exact zero would still step the upper end up one ulp, which would move every PC leaf total, and so the
     /// PC rows' observed error, off the bits the five-term certificate published before the Xbox 360 term existed.</returns>
     internal static double LeafTotal(Bound reducible, double estimate) =>

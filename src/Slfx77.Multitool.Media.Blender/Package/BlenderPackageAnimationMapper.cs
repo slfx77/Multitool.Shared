@@ -40,7 +40,7 @@ internal static class BlenderPackageAnimationMapper
                     BlendAnimationQuaternionCurves.IsComponentPolynomial(curve) ? "ComponentPolynomial" : null,
                     curve.Target is { } target ? new(target.Kind.ToString(), target.Index, target.LayerIndex) : null));
             }
-            result.Add(new(index, clip.Name, BlendAnimationAdmission.Duration(clip), channels.AsReadOnly(),
+            result.Add(new(index, clip.Name, BlendAnimationAdmission.Duration(clip, token), channels.AsReadOnly(),
                 BlendAnimationMetadata.Create(clip, token), clip.ExtrasJson));
         }
         return result.AsReadOnly();

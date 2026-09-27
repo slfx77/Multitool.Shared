@@ -27,13 +27,13 @@ public static class SceneBillboardEvaluator
     {
         ArgumentNullException.ThrowIfNull(billboard);
         ArgumentNullException.ThrowIfNull(camera);
-        RequireSupported(billboard);
         if (!SceneAffineTransform.IsFiniteAffine(preFacingTransform))
             throw new NotSupportedException("Billboard evaluation requires a finite affine pre-facing transform.");
         var anchor = SceneBillboardVector.From(preFacingTransform.Translation).Add(SceneBillboardVector.From(billboard.Anchor));
         var delta = SceneBillboardVector.From(camera.Position).Subtract(anchor);
         if (billboard.UnfacedDistanceSquared is { } radiusSquared && delta.LengthSquared < radiusSquared)
             return preFacingTransform;
+        RequireSupported(billboard);
         var original = Orientation(preFacingTransform, out var scale);
         var front = billboard.Front is { } declaredFront
             ? SceneBillboardVector.From(declaredFront).Unit("front")
@@ -63,7 +63,7 @@ public static class SceneBillboardEvaluator
     internal static void RequireSupported(SceneBillboard billboard)
     {
         if (billboard.Aim is null || billboard.Rigid is null || billboard.Front is null)
-            throw new NotSupportedException("Billboard aim, rotation policy and front must be established before presentation.");
+            throw new NotSupportedException("Billboard aim, rotation policy or front is unresolved; establish each before presentation.");
         if (billboard.LockedAxis is not null && billboard.LockedAxisFrame is null)
             throw new NotSupportedException("Billboard lock frame is unresolved; a sampled transform cannot establish its rest frame.");
         if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Node || billboard.Rigid == false) return;

@@ -339,6 +339,10 @@ public static class SceneClockConversion
                 }, sampleFinalClock: trackSegmentPolicies,
                 admitAtFloor: precision.VisualTimeSeconds is null ? null : (minimum, maximum, perturbation) =>
                     Tier(minimum, maximum, perturbation, Error(minimum, maximum, perturbation)), token: token);
+        // Certification may subdivide one affine clock line to tighten its local value bounds. Those proof
+        // boundaries are not source discontinuities or authored keys; retaining them as output knots can create
+        // needless sub-frame intervals. Keep the accumulated certificates while removing identical continuations.
+        SceneClockPieceCoalescer.Coalesce(pieces, token);
         // A held piece contributes its two end keys; any other piece its two end keys and the authored keys strictly
         // inside its source range, exactly the keys Emit pushes for it (a colliding key is replaced, never added to).
         // The final exact composed-clock value can add one more key when the window ends at a wrap. Charging every

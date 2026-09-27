@@ -8,5 +8,6 @@ namespace Slfx77.Multitool.Media.Models;
 /// <param name="Document">The independently prepared output graph, with no original opaque payloads.</param>
 /// <param name="Fidelity">The resolved feature report for the original source document.</param>
 /// <param name="PropertyChannels">Lowered numeric pointer channels carrying original clip and compacted material identities.</param>
+/// <param name="VisibilityChannels">Lowered node-visibility pointer channels carrying original clip and node identities.</param>
 internal sealed record ModelGltfLoweringResult(ModelDocument Document, ModelFidelityReport Fidelity,
-    IReadOnlyList<ModelGltfPropertyChannel> PropertyChannels);
+    IReadOnlyList<ModelGltfPropertyChannel> PropertyChannels, IReadOnlyList<ModelGltfVisibilityChannel> VisibilityChannels);

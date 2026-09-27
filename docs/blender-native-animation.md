@@ -36,7 +36,8 @@ Budgets cover 1,048,576 emitted keys, 128 MiB of reserved numeric/native curve
 storage, 4 MiB of source metadata and 32,767 seconds per clip. These are payload
 limits, not a bound on Blender's complete scene/process memory.
 
-Numeric curves, explicit-window numeric/matrix clocks and the qualified affine skin profile below are implemented.
+Numeric curves, numeric/matrix clocks over an authored or derived window (next section) and the qualified affine skin
+profile below are implemented.
 Squad quaternion and material-property animation,
 camera-dependent presentation and broader source behavior still
 need destination-specific conversion.
@@ -49,6 +50,50 @@ Implementation: `BlendAnimation*`, versioned animation manifests/streams,
 The portable tests inspect emitted bytes and source interpolation. The optional
 `BlendNativeAnimationIntegrationTests` uses `MULTITOOL_BLENDER_PATH` and launches
 only background processes to save/reopen an actual blend file.
+
+## Clock windows without an authored duration and Float32 skin weights (cut-1b writer gaps, unbuilt)
+
+These two changes supersede the statements below that controller clocks require an explicit `DurationSeconds` and that
+animated skin weights must sum exactly to one. They are written but not yet built or run.
+
+**One playback window for both writers.** The GLB writer's window rule moved to Core as
+`SceneClockConversion.PlaybackWindow(SceneAnimation, CancellationToken)`, returning `(Seconds, Repeats, Commensurate)`,
+with `PlaybackWindowFailure` and `UnrepresentableWindowMessage` for the one refusal ("The clock output window is not a
+finite Float32 time."). GLB's `ModelGltfClockLowering.Window` now delegates to it. A clocked clip with an authored
+`DurationSeconds` keeps using it in Blender exactly as before (GLB still refuses that combination). A clocked clip
+without one now plays in Blender over the Core window, rounded to Float32 seconds, instead of being refused:
+
+- The window is the clocks' own declared interval, never an inferred playback period: one clip-clock period (one
+  interval for Loop, out and back for Reverse, the time a Clamp clock takes to reach its far endpoint); without a clip
+  clock, the smallest multiple (up to 64) of the longest repeating track period that covers every track extent and that
+  every repeating period divides, otherwise the longest extent. Unclocked tracks contribute their last key or spline
+  stop; matrix tracks contribute their curve duration and take part so matrix-only clips have a window (GLB refuses
+  matrix clips before choosing a window, so its windows are unchanged).
+- Blender refuses exactly where GLB refuses: a window beyond the Float32 range. Periods with no common multiple within
+  64 repetitions are not a refusal in either writer; the window is then the longest extent, and the row says a player
+  repeating the action restarts every track together, which the source does not.
+- Each such clip gets an `animation/playback-window` row (`animation-clock-window`, Converted) naming the rule, the
+  length and what happens after the window. The action holds its final value after the window; a repeating source
+  cycle beyond it is not played, and its clocks remain in the action metadata.
+
+Tests: `ScenePlaybackWindowTests` (Core, hand-derived windows); the Blender clock, curve-track, declaration, matrix
+clock, property, native-package and quaternion-skin tests now admit clocked clips without a duration, each with a
+control (an authored duration still wins without a window row; a window beyond Float32 time still drops or refuses);
+explicit `BlendClockWindowIntegrationTests` plays a saved Loop clip and a saved Clamp clip without a duration against
+`ScenePoseEvaluator` inside their 1.5-second windows, away from the Loop wrap, with a swapped-clip control.
+
+**Animated skin weights within Float32 tolerance of one.** Blender's armature modifier divides each vertex's
+deformation by its total bone weight s (deformed position = source position / s in armature space), while the source
+applies the stored weights. The repository asserted this only in row text until now; the explicit
+`BlendSkinWeightNormalizationIntegrationTests` measures it on a raw bpy armature (sums 0.5, 0.25 + 0.25, 1 - 1e-6 and 1,
+against `ScenePoseEvaluator` on the normalized weights, with the stored-weight and rest-blend alternatives as controls)
+and through the writer at the admitted two-lane boundary s = 1 - 2^-16 (a vertex 30 units from the origin moves about
+4.6e-4, measurably). `BlendAnimationSkinAdmission` now admits a vertex when |s - 1| is at most 2^-17 (64 Float32 ulps of
+1.0) per positive lane, counting at most 32 lanes (so never more than 2^-12); deliberate partial weights such as 0.5
+keep the existing refusal text. Each affected primitive gets a `skin/weightNormalization` row
+(`weights-armature-normalized`, Approximated) whose bound is the relative armature-space position change |1 - 1/s|
+(maximum 2^-12 / (1 - 2^-12)), independent of the pose. The importer applies the same tolerance to the same sequential
+float64 sum. Weights are written unchanged.
 
 ## Matrix clocks and native key retention — f94ecde
 

@@ -7,13 +7,13 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models;
 
-/// <summary>Emits geometry and material channels in one original-indexed animation sequence.</summary>
+/// <summary>Emits geometry, material and node-visibility channels in one original-indexed animation sequence.</summary>
 internal static class ModelGltfPropertyAnimationBuilder
 {
     /// <summary>Constructs complete clips without using names to associate properties with geometry.</summary>
     /// <param name="model">The prepared graph, with no animation channels yet.</param>
     /// <param name="source">Original clip identities, names and metadata-only entries.</param>
-    /// <param name="prepared">Strict geometry channels and separately certified material curves.</param>
+    /// <param name="prepared">Strict geometry channels and separately certified material and visibility curves.</param>
     /// <param name="token">Cancels between clips and pointer keys before file publication.</param>
     /// <exception cref="InvalidDataException">The prepared animation identity domains are inconsistent.</exception>
     internal static void Apply(ModelRoot model, ModelDocument source, ModelGltfLoweringResult prepared, CancellationToken token)
@@ -21,6 +21,7 @@ internal static class ModelGltfPropertyAnimationBuilder
         if (model.LogicalAnimations.Count != 0)
             throw new InvalidDataException("Property animation emission requires an unpopulated animation domain.");
         var channels = prepared.PropertyChannels.ToLookup(channel => channel.SourceAnimation);
+        var visibility = prepared.VisibilityChannels.ToLookup(channel => channel.SourceAnimation);
         var standardIndex = 0;
         model.UseAnimationPointer(required: true);
         for (var index = 0; index < source.Animations.Count; index++)
@@ -39,6 +40,7 @@ internal static class ModelGltfPropertyAnimationBuilder
                 EnsureBacking(model, channel);
                 Add(animation, channel, token);
             }
+            foreach (var channel in visibility[index]) AddVisibility(model, animation, channel, token);
             if (animation.Channels.Count == 0)
                 throw new InvalidDataException("A playing source clip produced no output channels.");
         }
@@ -67,6 +69,31 @@ internal static class ModelGltfPropertyAnimationBuilder
             _ = channelInfo.EnsureTextureTransform();
         }
         if (binding.RequiredExtension is { } extension) model.UseExtension(extension);
+    }
+
+    /// <summary>Writes the node's KHR_node_visibility rest value and its STEP unsigned-byte pointer channel.</summary>
+    /// <param name="model">The output graph whose node ordinals equal the source node indices.</param>
+    /// <param name="animation">The exact output clip.</param>
+    /// <param name="channel">The admitted binary STEP keys.</param>
+    /// <param name="token">Cancels key copying before an encoded output exists.</param>
+    /// <remarks>The rest value is visible, which SharpGLTF stores as the extension object without the default-valued
+    /// field; the pointer targets that schema default. The extension is declared used, not required.</remarks>
+    /// <exception cref="InvalidDataException">The channel's node is outside the output graph.</exception>
+    private static void AddVisibility(ModelRoot model, Animation animation, ModelGltfVisibilityChannel channel, CancellationToken token)
+    {
+        if ((uint)channel.OutputNode >= (uint)model.LogicalNodes.Count)
+            throw new InvalidDataException("An animated visibility node is outside the output node domain.");
+        var node = model.LogicalNodes[channel.OutputNode];
+        node.SetVisibility(true);
+        model.UseExtension(ModelGltfVisibilityChannels.ExtensionName, required: false);
+        var curve = channel.Curve;
+        var keys = new Dictionary<float, bool>(curve.Times.Count);
+        for (var key = 0; key < curve.Times.Count; key++)
+        {
+            token.ThrowIfCancellationRequested();
+            keys.Add(curve.Times[key], curve.Values[key] > 0);
+        }
+        animation.CreateVisibilityChannel(node, keys);
     }
 
     /// <summary>Selects the numeric accessor width without treating four-component values as rotations.</summary>

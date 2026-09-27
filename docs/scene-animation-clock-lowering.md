@@ -124,6 +124,11 @@ range at their mapped output times, and, for LINEAR and CUBICSPLINE, a key at it
 
 ## Window and cycle
 
+The window rule below lives in Core as `SceneClockConversion.PlaybackWindow` (cut-1b writer gaps, unbuilt); GLB's
+`ModelGltfClockLowering.Window` delegates to it, and the Blender writer uses the same window for a clocked clip that
+declares no duration. The refusal text for an unrepresentable window is `SceneClockConversion.UnrepresentableWindowMessage`.
+Matrix tracks also contribute to the Core window, which GLB never uses because it refuses matrix clips first.
+
 - With a clip clock, the window is one clip period: the time a Clamp clock takes to reach its far endpoint (zero if it
   starts there), one interval for Loop, out and back for Reverse, and zero for a hold. Track clocks inside repeat with
   it.

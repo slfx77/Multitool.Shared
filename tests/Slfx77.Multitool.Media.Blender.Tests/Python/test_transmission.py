@@ -25,6 +25,8 @@ def _load_functions():
         "_mul_f": lambda graph, left, right: left * right,
         "_component": lambda graph, value, index: value[index],
         "_enum": lambda value, choices, default=None, what=None: default if value is None else value,
+        # With no animated source property the importer's binding returns the authored value unchanged.
+        "_material_property": lambda graph, kind, original: original,
         "LIGHTING_MODELS": (),
         "ALPHA_MODES": (),
     }

@@ -24,8 +24,6 @@ internal static class ModelGltfClockLowering
     internal const double MaximumKeyTimeErrorUlp = SceneClockConversion.MaximumKeyTimeErrorUlp;
     /// <summary>Bounds scalar morph clock pieces and keys before allocation, reserving bounded scratch for later packing.</summary>
     internal const int MaximumScalarMorphKeys = 65_536;
-    private const int MaximumRepetitions = 64;
-    private const double CommensurateTolerance = 1e-6;
     private const double UnitTolerance = SceneClockConversion.UnitTolerance;
 
     /// <summary>Finds clip, transform, Euler, morph or property clocks; matrix-track clocks are not lowered here.</summary>
@@ -67,58 +65,13 @@ internal static class ModelGltfClockLowering
     /// <param name="clip">The source clip with at least one clock.</param>
     /// <param name="token">Cancels track traversal.</param>
     /// <returns>The window in seconds, whether any lowered clock repeats, and whether every repeating period divides the window.</returns>
-    /// <remarks>With a clip clock the window is its <see cref="ModelGltfClockMap.Extent"/>, and nested track clocks repeat
-    /// with it. Without one, keyed tracks contribute their clock extent or, when unclocked, their last key time; the
-    /// window is the smallest multiple (up to 64) of the longest repeating period that covers every extent and that
-    /// each repeating period divides to within one part in a million, otherwise the longest extent.</remarks>
-    internal static (double Seconds, bool Repeats, bool Commensurate) Window(SceneAnimation clip, CancellationToken token)
-    {
-        if (clip.Clock is { } clipClock) return (ModelGltfClockMap.Extent(clipClock), ModelGltfClockMap.Repeats(clipClock), true);
-        double extent = 0;
-        var periods = new List<double>();
-        foreach (var track in clip.TransformTracks)
-        {
-            token.ThrowIfCancellationRequested();
-            if (track.State != SceneAnimationChannelState.Keyed) continue;
-            Accumulate(track.Clock, track.Times.Count == 0 ? 0 : track.Times[^1], track.Spline?.StopSeconds, ref extent, periods);
-        }
-        foreach (var track in clip.EulerRotationTracks)
-        {
-            token.ThrowIfCancellationRequested();
-            if (!ModelGltfEulerChannels.HasKeyedAxis(track)) continue;
-            var last = Math.Max(AxisStop(track.X), Math.Max(AxisStop(track.Y), AxisStop(track.Z)));
-            Accumulate(track.Clock, last, null, ref extent, periods);
-        }
-        foreach (var track in clip.MorphTracks)
-        {
-            token.ThrowIfCancellationRequested();
-            Accumulate(track.Clock, track.Times.Count == 0 ? 0 : track.Times[^1], null, ref extent, periods);
-        }
-        foreach (var track in clip.MorphTargetTracks)
-        {
-            token.ThrowIfCancellationRequested();
-            var weight = track.Weight;
-            if (weight.State != SceneAnimationChannelState.Keyed) continue;
-            Accumulate(track.Clock, weight.Times.Count == 0 ? 0 : weight.Times[^1], weight.Spline?.StopSeconds, ref extent, periods);
-        }
-        foreach (var track in clip.PropertyTracks)
-        {
-            token.ThrowIfCancellationRequested();
-            var curve = track.Curve;
-            if (curve.State != SceneAnimationChannelState.Keyed) continue;
-            Accumulate(track.Clock, curve.Times.Count == 0 ? 0 : curve.Times[^1], curve.Spline?.StopSeconds, ref extent, periods);
-        }
-        if (periods.Count == 0) return (extent, false, true);
-        var longest = periods.Max();
-        var need = Math.Max(extent, longest);
-        for (var count = 1; count <= MaximumRepetitions; count++)
-        {
-            var candidate = count * longest;
-            if (candidate < need * (1 - 1e-12)) continue;
-            if (periods.TrueForAll(period => Divides(candidate, period))) return (candidate, true, true);
-        }
-        return (need, true, false);
-    }
+    /// <remarks>The window derivation is Core's <see cref="SceneClockConversion.PlaybackWindow"/>, shared with the Blender
+    /// writer: with a clip clock the window is its extent, and nested track clocks repeat with it. Without one, keyed
+    /// tracks contribute their clock extent or, when unclocked, their last key time; the window is the smallest multiple
+    /// (up to 64) of the longest repeating period that covers every extent and that each repeating period divides to
+    /// within one part in a million, otherwise the longest extent.</remarks>
+    internal static (double Seconds, bool Repeats, bool Commensurate) Window(SceneAnimation clip, CancellationToken token) =>
+        SceneClockConversion.PlaybackWindow(clip, token);
 
     /// <summary>Copies a transform track without its clock, sharing no mutable state with the source.</summary>
     /// <param name="track">The source track.</param>
@@ -242,7 +195,7 @@ internal static class ModelGltfClockLowering
         try
         {
             window = Window(clip, token);
-            if (!double.IsFinite(window.Seconds) || window.Seconds > float.MaxValue) windowFailure = "The clock output window is not a finite Float32 time.";
+            windowFailure = SceneClockConversion.PlaybackWindowFailure(window);
         }
         catch (NotSupportedException exception)
         {
@@ -536,36 +489,12 @@ internal static class ModelGltfClockLowering
         return true;
     }
 
-    /// <summary>Returns one independently keyed axis endpoint while constants contribute no timeline.</summary>
-    private static float AxisStop(SceneCurve curve) => curve.State != SceneAnimationChannelState.Keyed ? 0 :
-        Math.Max(curve.Times.Count == 0 ? 0 : curve.Times[^1], curve.Spline?.StopSeconds ?? 0);
-
     /// <summary>Retains the complete source Euler certificate without charging its keys to the document budget twice.</summary>
     private static ModelGltfClockPrecision EulerPrecision(SceneEulerRotationTrack source, CancellationToken token)
     {
         var analysis = ModelGltfEulerRotation.Analyze(source, token);
         if (!analysis.IsSupported) throw new NotSupportedException(analysis.Reason);
         return ModelGltfClockPrecision.Euler(analysis.MaximumErrorRadians <= 0 ? 0 : analysis.MaximumErrorDegrees);
-    }
-
-    /// <summary>Adds one keyed track's extent and, when its clock repeats, its period.</summary>
-    private static void Accumulate(SceneAnimationClock? clock, float lastKey, float? splineStop, ref double extent, List<double> periods)
-    {
-        if (clock is null)
-        {
-            extent = Math.Max(extent, Math.Max(lastKey, splineStop ?? lastKey));
-            return;
-        }
-        var clockExtent = ModelGltfClockMap.Extent(clock);
-        extent = Math.Max(extent, clockExtent);
-        if (ModelGltfClockMap.Repeats(clock)) periods.Add(clockExtent);
-    }
-
-    /// <summary>Whether a positive period divides a window to within one part in a million.</summary>
-    private static bool Divides(double window, double period)
-    {
-        var ratio = window / period;
-        return Math.Abs(ratio - Math.Round(ratio)) <= CommensurateTolerance * Math.Max(1, ratio);
     }
 
     /// <summary>Retains clocks of channels that do not vary with time.</summary>

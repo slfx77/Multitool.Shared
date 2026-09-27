@@ -181,8 +181,29 @@ public sealed class BlendPropertyAnimationTests
         Assert.Same(outer, source.Clock);
     }
 
+    /// <summary>A clocked visibility track without an authored duration plays one Loop period, the clocks' own window.</summary>
+    [Fact]
+    public async Task ClockedVisibilityWithoutDurationPlaysOneLoopPeriod()
+    {
+        var curve = new SceneCurve(1, [0, .5f], [1, 0], SceneInterpolation.Step);
+        var clock = new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Loop);
+        var track = new ScenePropertyTrack(new(ScenePropertyKind.NodeVisibility, 0), curve, clock);
+        var ordinary = new ScenePropertyTrack(new(ScenePropertyKind.MaterialAlpha, 1), new(1, [0, 1], [.25f, .75f]));
+        var document = Document([new("same", [], propertyTracks: [ordinary]), new("same", [], propertyTracks: [track])]);
+        using var tree = new BlendTestTree();
+        using var package = await BlendTestPackage.WriteAsync(tree, document);
+        var clip = package.Root.GetProperty("animations")[1];
+        Assert.Equal(1, clip.GetProperty("durationSeconds").GetSingle());
+        var channel = Assert.Single(clip.GetProperty("channels").EnumerateArray());
+        Assert.Equal("Step", channel.GetProperty("interpolation").GetString());
+        var output = ReadCurve(package, channel);
+        Assert.All(output.Values, value => Assert.True(value is 0 or 1));
+        foreach (var time in new[] { 0f, .25f, .5f, .75f, .9375f, 1f }) AssertSample(curve, output, clock.Map(time), time);
+        Assert.Same(clock, track.Clock);
+    }
+
     /// <summary>Unsupported active bindings reject the whole request, including ordinary preceding clips, before file creation.</summary>
-    /// <param name="failure">The unsupported native binding or missing clock extent.</param>
+    /// <param name="failure">The unsupported native binding or a clock window beyond Float32 time.</param>
     [Theory]
     [InlineData("ambient")]
     [InlineData("parallax")]
@@ -190,12 +211,12 @@ public sealed class BlendPropertyAnimationTests
     [InlineData("environment mask")]
     [InlineData("unlit specular")]
     [InlineData("Lambert specular")]
-    [InlineData("clock duration")]
+    [InlineData("clock window")]
     public async Task UnsupportedPropertiesRefuseAtomicallyBeforeOutput(string failure)
     {
         var kind = failure == "ambient" ? ScenePropertyKind.MaterialAmbientColor :
             failure.EndsWith("specular", StringComparison.Ordinal) ? ScenePropertyKind.MaterialSpecularColor :
-            failure == "clock duration" ? ScenePropertyKind.NodeVisibility : ScenePropertyKind.LayerRotation;
+            failure == "clock window" ? ScenePropertyKind.NodeVisibility : ScenePropertyKind.LayerRotation;
         var role = failure switch
         {
             "parallax" => SceneTextureLayerRole.Parallax,
@@ -206,7 +227,7 @@ public sealed class BlendPropertyAnimationTests
         var curve = Width(kind) == 3 ? new SceneCurve(3, [0, 1], [.25f, .5f, .75f, .5f, .25f, .125f]) :
             new SceneCurve(1, [0, 1], [1, 0], kind == ScenePropertyKind.NodeVisibility ? SceneInterpolation.Step : SceneInterpolation.Linear);
         var track = new ScenePropertyTrack(new(kind, 0, IsLayer(kind) ? 0 : -1), curve,
-            failure == "clock duration" ? new(1, 0, 0, 1, SceneAnimationCycle.Loop) : null);
+            failure == "clock window" ? BlendClockAnimationTests.UnrepresentableClock() : null);
         var ordinary = new ScenePropertyTrack(new(ScenePropertyKind.MaterialAlpha, 1), new(1, [0, 1], [.25f, .75f]));
         var material = Material(role, failure == "unlit specular", failure == "Lambert specular" ? SceneLightingModel.Lambert : SceneLightingModel.MetallicRoughness);
         var document = Document([new("same", [], propertyTracks: [ordinary]), new("same", [], propertyTracks: [track])], material);

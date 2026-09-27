@@ -138,6 +138,9 @@ def load_module():
              "_PrimitiveGeometry", "_weld"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and (node.name in names or node.name.startswith("_animation_"))]
+    # The importer's own ANIMATION_* constants, in file order (the property-kind tables are built from each other).
+    constants = [node for node in parsed.body if isinstance(node, ast.Assign)
+                 and all(isinstance(target, ast.Name) and target.id.startswith("ANIMATION_") for target in node.targets)]
     actions = Collection(Action)
     scene = {"frames": []}
     surface = types.SimpleNamespace(render=types.SimpleNamespace(), frame_set=scene["frames"].append)
@@ -158,7 +161,7 @@ def load_module():
                  "_optional_int": lambda value, default=None: default if value is None else int(value),
                  "bpy": types.SimpleNamespace(data=types.SimpleNamespace(actions=actions),
                                               context=types.SimpleNamespace(scene=surface))}
-    exec(compile(ast.Module(body=selected, type_ignores=[]), str(path), "exec"), namespace)
+    exec(compile(ast.Module(body=constants + selected, type_ignores=[]), str(path), "exec"), namespace)
     return namespace, actions
 
 
@@ -193,7 +196,8 @@ class NumericAnimationTests(unittest.TestCase):
         nodes = [types.SimpleNamespace(object=Owner(), entry=entry) for entry in source["nodes"]]
         prepared = self.module["_animation_prepare"](source, self.package)
         return types.SimpleNamespace(manifest=source, package=self.package, animations=prepared,
-                                     nodes=nodes, primitive_objects=[])
+                                     nodes=nodes, primitive_objects=[], visibility_enabled=False,
+                                     property_targets={}, property_bindings={}, material_keys=[], materials={})
 
     def test_cubic_free_handles_retain_seconds_derivatives_in_frame_units(self):
         raw = channel(self.package, times=(.125, .75), values=(0, 2, 3, -4, 7, 0),
@@ -451,6 +455,16 @@ class NumericAnimationTests(unittest.TestCase):
             with self.subTest(case=index), self.assertRaises(self.module["PackageError"]):
                 self.module["_animation_prepare"](source, self.package)
 
+    def test_posed_preflight_admits_float32_weight_sums_within_tolerance_and_refuses_beyond(self):
+        """Blender divides by the weight sum; only Float32 storage deviations, 2^-17 per positive lane, are admitted."""
+        admitted = self.skin_source(weights=(.25, .75 - 2.0 ** -24, 1, 0))
+        self.module["_animation_prepare"](admitted, self.package)
+        self.assertEqual({0, 1}, self.module["_animation_skin_preflight"](admitted, self.package))
+        # Two positive lanes admit 2^-16; one admits 2^-17; a deliberate partial weight is never admitted.
+        for weights in ((.25, .75 - 2.0 ** -15, 1, 0), (1, 0, 1 - 2.0 ** -12, 0), (.5, 0, 1, 0)):
+            with self.subTest(weights=weights), self.assertRaises(self.module["PackageError"]):
+                self.module["_animation_prepare"](self.skin_source(weights=weights), self.package)
+
     def point_skin_source(self):
         """Use permuted sparse IDs, seam duplicates and an unrelated point at an identical position."""
         source = self.skin_source()
@@ -660,7 +674,7 @@ class NumericAnimationTests(unittest.TestCase):
             "meshes": [{"primitives": [{}]}]}
         mesh = object()
         context = types.SimpleNamespace(manifest=source, nodes=[], root=Owner(), primitive_objects=[],
-                                        geometry={(0, 0): types.SimpleNamespace(mesh=mesh)})
+                                        geometry={(0, 0): types.SimpleNamespace(mesh=mesh)}, visibility_enabled=False)
 
         def make_object(name, data):
             obj = Owner()

@@ -169,7 +169,9 @@ public sealed class BlendNativeAnimationPackageTests
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var clips = package.Root.GetProperty("animations").EnumerateArray().ToArray();
-        Assert.Equal([1, 3], clips.Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
+        // Clip 0's rotation clock has no Float32 window; clip 2's clip clock plays over its own one-second Clamp window.
+        Assert.Equal([1, 2, 3], clips.Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
+        Assert.Equal(1, clips[1].GetProperty("durationSeconds").GetSingle());
         Assert.All(clips, clip => Assert.Equal("same", clip.GetProperty("name").GetString()));
         Assert.Equal(7, clips[0].GetProperty("extras").GetProperty("marker").GetInt32());
         Assert.Contains("authored rate", clips[0].GetProperty("metadata").GetRawText(), StringComparison.Ordinal);
@@ -195,7 +197,27 @@ public sealed class BlendNativeAnimationPackageTests
         BlendFidelityRows.Expect(clip, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b);
     }
 
-    /// <summary>Unsupported typed source behavior rejects the whole package even when another clip and channel are supported.</summary>
+    /// <summary>Typed clocks without an authored duration play over their own one-second Clamp window beside a supported clip.</summary>
+    /// <param name="kind">The clocked typed declaration.</param>
+    [Theory]
+    [InlineData("Euler clock")]
+    [InlineData("morph spline clock")]
+    [InlineData("property clock")]
+    public async Task TypedClocksWithoutDurationPlayOverTheirWindow(string kind)
+    {
+        var source = Document([new("supported", [], transformTracks: [Translation()]),
+            TypedClockClip(kind, new(1, 0, 0, 1, SceneAnimationCycle.Clamp))]);
+        using var tree = new BlendTestTree();
+        var manifest = BlenderPackageWriter.BuildManifest(Request(source), TestContext.Current.CancellationToken);
+        Assert.NotNull(manifest);
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        var clips = package.Root.GetProperty("animations").EnumerateArray().ToArray();
+        Assert.Equal([0, 1], clips.Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
+        Assert.Equal(1, clips[1].GetProperty("durationSeconds").GetSingle());
+    }
+
+    /// <summary>Unsupported typed source behavior, here a clock window beyond Float32 time, rejects the whole package even when
+    /// another clip and channel are supported.</summary>
     /// <param name="failure">The unsupported typed declaration.</param>
     [Theory]
     [InlineData("Euler clock")]
@@ -203,23 +225,30 @@ public sealed class BlendNativeAnimationPackageTests
     [InlineData("property clock")]
     public async Task UnsupportedTypedBehaviorRefusesAtomically(string failure)
     {
-        var clip = new SceneAnimation("mixed typed", [], transformTracks: [Translation()],
-            eulerRotationTracks: failure == "Euler clock" ? [new(1, SceneEulerOrder.Xyz, Scalar(), Scalar(), Scalar(),
-                new(1, 0, 0, 1, SceneAnimationCycle.Clamp))] : [],
-            morphTargetTracks: failure == "morph spline clock" ? [new(1, 1, new(1, [], [], SceneInterpolation.BSpline,
-                spline: new SceneBSplineCurve(3, 1, 0, 1, [0f, .25f, .5f, 1])), new(1, 0, 0, 1, SceneAnimationCycle.Clamp))] : [],
-            propertyTracks: failure == "property clock" ? [new(new(ScenePropertyKind.NodeVisibility, 0), new(1, [0, 1], [1, 0], SceneInterpolation.Step), new(1, 0, 0, 1, SceneAnimationCycle.Clamp))] : []);
+        var clip = TypedClockClip(failure, BlendClockAnimationTests.UnrepresentableClock());
         var source = Document([new("supported", [], transformTracks: [Translation()]), clip]);
         using var tree = new BlendTestTree();
         var request = Request(source);
         var path = Path.Combine(tree.OutputDirectory, "refused.zip");
-        Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
+        var error = Assert.Throws<NotSupportedException>(() => BlenderPackageWriter.BuildManifest(request, TestContext.Current.CancellationToken));
+        Assert.Contains(SceneClockConversion.UnrepresentableWindowMessage, error.Message, StringComparison.Ordinal);
         await Assert.ThrowsAsync<NotSupportedException>(() => BlenderPackageWriter.WriteAsync(request, path,
             cancellationToken: TestContext.Current.CancellationToken));
         Assert.False(File.Exists(path));
         Assert.Empty(Directory.EnumerateFileSystemEntries(tree.OutputDirectory));
         Assert.Same(clip, source.Animations[1]);
     }
+
+    /// <summary>Builds one clip whose only typed declaration carries the supplied controller clock and no authored duration.</summary>
+    /// <param name="kind">Euler clock, morph spline clock or property clock.</param>
+    /// <param name="clock">The typed track's clock.</param>
+    /// <returns>A clip beside an ordinary translation.</returns>
+    private static SceneAnimation TypedClockClip(string kind, SceneAnimationClock clock) =>
+        new("mixed typed", [], transformTracks: [Translation()],
+            eulerRotationTracks: kind == "Euler clock" ? [new(1, SceneEulerOrder.Xyz, Scalar(), Scalar(), Scalar(), clock)] : [],
+            morphTargetTracks: kind == "morph spline clock" ? [new(1, 1, new(1, [], [], SceneInterpolation.BSpline,
+                spline: new SceneBSplineCurve(3, 1, 0, 1, [0f, .25f, .5f, 1])), clock)] : [],
+            propertyTracks: kind == "property clock" ? [new(new(ScenePropertyKind.NodeVisibility, 0), new(1, [0, 1], [1, 0], SceneInterpolation.Step), clock)] : []);
 
     /// <summary>Identical native animation packages have identical bytes independent of output path.</summary>
     [Fact]
@@ -388,9 +417,9 @@ public sealed class BlendNativeAnimationPackageTests
     /// <summary>Creates a supported translation channel on the first placement.</summary>
     private static SceneTransformTrack Translation() => new(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 2, 3]);
 
-    /// <summary>Creates a rotation whose controller clock still requires native destination retiming.</summary>
+    /// <summary>Creates a rotation whose controller clock window cannot be written as Float32 time.</summary>
     private static SceneTransformTrack ClockedRotation() => new(0, SceneTransformProperty.Rotation, [0, 1],
-        [0, 0, 0, 1, 0, 0, 1, 0], clock: new(1, 0, 0, 1, SceneAnimationCycle.Clamp));
+        [0, 0, 0, 1, 0, 0, 1, 0], clock: BlendClockAnimationTests.UnrepresentableClock());
 
     /// <summary>Creates one independently owned ordinary scalar axis.</summary>
     private static SceneCurve Scalar() => new(1, [0, 1], [0, 1]);

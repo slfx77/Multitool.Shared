@@ -147,11 +147,30 @@ public sealed class BlendMatrixClockTests
         Assert.True(maximum <= .00005, $"Serialized matrix curves exceed the source comparison tolerance: {maximum:G9}; {worst}");
     }
 
-    /// <summary>An undeclared playback window keeps the complete legacy matrix clip dropped while preserving later clip identities.</summary>
+    /// <summary>A matrix clock without an authored duration plays over its own Loop period, the clocks' declared window.</summary>
     [Fact]
-    public async Task MissingDurationKeepsLegacyWholeClipOmission()
+    public async Task MissingDurationPlaysOverTheMatrixClockWindow()
     {
-        var clocked = Track(SceneMatrixInterpolation.NextKey, 0, new(1, 0, -1, 2, SceneAnimationCycle.Loop));
+        // The Loop stays inside the signed knots [-1, 1.5], so every reached source time selects an authored key.
+        var clocked = Track(SceneMatrixInterpolation.NextKey, 0, new(1, 0, -1, 1.5f, SceneAnimationCycle.Loop));
+        var supported = new SceneMatrixTrack(0, [0, 2], [Matrix4x4.Identity, BlendMatrixAnimationTests.Asymmetric(1)], SceneMatrixInterpolation.LinearClamped);
+        var source = Document([new("same", [], matrixTracks: [clocked]), new("same", [], matrixTracks: [supported], durationSeconds: 2)]);
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, source);
+        Assert.DoesNotContain(plan.Fidelity.Rows, row => row.Target.Kind == SceneElementKind.Animation && row.Outcome == ModelFidelityOutcome.Dropped);
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        var clips = package.Root.GetProperty("animations").EnumerateArray().ToArray();
+        Assert.Equal([0, 1], clips.Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
+        // A Loop over [-1, 1.5) at unit frequency repeats every 2.5 seconds.
+        Assert.Equal(2.5f, clips[0].GetProperty("durationSeconds").GetSingle());
+        Assert.Same(clocked, source.Animations[0].MatrixTracks[0]);
+    }
+
+    /// <summary>A matrix clock window beyond Float32 time keeps the complete legacy matrix clip dropped while preserving later clip identities.</summary>
+    [Fact]
+    public async Task UnrepresentableWindowKeepsLegacyWholeClipOmission()
+    {
+        var clocked = Track(SceneMatrixInterpolation.NextKey, 0, BlendClockAnimationTests.UnrepresentableClock());
         var supported = new SceneMatrixTrack(0, [0, 2], [Matrix4x4.Identity, BlendMatrixAnimationTests.Asymmetric(1)], SceneMatrixInterpolation.LinearClamped);
         var source = Document([new("same", [], matrixTracks: [clocked]), new("same", [], matrixTracks: [supported], durationSeconds: 2)]);
         using var tree = new BlendTestTree();

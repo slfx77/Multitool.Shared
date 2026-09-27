@@ -137,27 +137,103 @@ public sealed class BlendClockAnimationTests
         Assert.Same(weight.Spline, clip.MorphTargetTracks[0].Weight.Spline);
     }
 
-    /// <summary>Missing playback windows and unresolved matrix controller clocks refuse the complete export before publication.</summary>
-    /// <param name="matrix">Uses a matrix rather than a transform channel without a playback duration.</param>
+    /// <summary>A clocked clip without an authored duration plays over its clocks' own declared window, the GLB writer's window.</summary>
+    /// <param name="matrix">Uses a matrix rather than a transform channel.</param>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task UnqualifiedClockWindowDropsCompleteLegacyClip(bool matrix)
+    public async Task MissingDurationPlaysOverTheClocksOwnWindow(bool matrix)
     {
-        var clock = new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Clamp);
-        var clip = matrix ? new SceneAnimation("clock", [],
-            matrixTracks: [new(0, [0, 1], [Matrix4x4.Identity, Matrix4x4.CreateTranslation(1, 0, 0)], SceneMatrixInterpolation.LinearClamped, clock: clock)]) :
-            new SceneAnimation("clock", [], transformTracks: [new(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0], clock: clock)]);
+        // A half-speed Clamp clock over [0, 1] reaches its far endpoint after exactly two seconds: the window.
+        var clock = new SceneAnimationClock(.5f, 0, 0, 1, SceneAnimationCycle.Clamp);
+        var clip = ClockedClip(matrix, clock, null);
         var source = Document([clip]);
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, source);
-        var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0));
-        Assert.Contains(rows, row => row.FeatureId == "clip" && row.Outcome == ModelFidelityOutcome.Dropped);
-        Assert.All(rows, row => Assert.Equal(ModelFidelityOutcome.Dropped, row.Outcome));
+        Assert.DoesNotContain(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)), row => row.Outcome == ModelFidelityOutcome.Dropped);
+        var window = BlendFidelityRows.Single(plan, BlendFidelityRows.Animation(0), "playback-window");
+        BlendFidelityRows.Expect(window, ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationClockWindow);
+        Assert.Contains("not an inferred playback period", window.Description, StringComparison.Ordinal);
         using var package = await BlendTestPackage.WriteAsync(tree, source);
-        Assert.False(package.Root.TryGetProperty("animations", out _));
+        var exported = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
+        Assert.Equal(2, exported.GetProperty("durationSeconds").GetSingle());
+        Assert.False(exported.GetProperty("metadata").TryGetProperty("authoredDurationSeconds", out _));
+        if (!matrix)
+        {
+            var output = ReadCurve(package, Assert.Single(exported.GetProperty("channels").EnumerateArray()));
+            Assert.Equal(2, output.Times[^1]);
+            var original = new SceneCurve(3, clip.TransformTracks[0].Times, clip.TransformTracks[0].Values);
+            foreach (var time in SampleTimes) AssertSample(original, output, clock.Map(time), time, .00001f);
+        }
+        Assert.Null(source.Animations[0].DurationSeconds);
         Assert.Same(clock, matrix ? clip.MatrixTracks[0].Clock : clip.TransformTracks[0].Clock);
     }
+
+    /// <summary>Controls: an authored duration still wins without a window row, and a window beyond Float32 time drops the
+    /// complete legacy clip with the GLB writer's own reason.</summary>
+    /// <param name="matrix">Uses a matrix rather than a transform channel.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AuthoredDurationWinsAndUnrepresentableWindowDrops(bool matrix)
+    {
+        var clock = new SceneAnimationClock(.5f, 0, 0, 1, SceneAnimationCycle.Clamp);
+        var authored = Document([ClockedClip(matrix, clock, 3)]);
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, authored);
+        Assert.DoesNotContain(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)), row => row.Outcome == ModelFidelityOutcome.Dropped);
+        Assert.Empty(BlendFidelityRows.Matching(plan, BlendFidelityRows.Animation(0), "playback-window"));
+        using (var package = await BlendTestPackage.WriteAsync(tree, authored, name: "authored.zip"))
+            Assert.Equal(3, Assert.Single(package.Root.GetProperty("animations").EnumerateArray()).GetProperty("durationSeconds").GetSingle());
+
+        var slow = UnrepresentableClock();
+        var refused = ClockedClip(matrix, slow, null);
+        var source = Document([refused]);
+        plan = await BlendTestWriter.PlanAsync(tree, source);
+        var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0));
+        var clip = Assert.Single(rows, row => row.FeatureId == "clip");
+        Assert.Contains(SceneClockConversion.UnrepresentableWindowMessage, clip.Description, StringComparison.Ordinal);
+        Assert.All(rows, row => Assert.Equal(ModelFidelityOutcome.Dropped, row.Outcome));
+        using var dropped = await BlendTestPackage.WriteAsync(tree, source, name: "dropped.zip");
+        Assert.False(dropped.Root.TryGetProperty("animations", out _));
+        Assert.Same(slow, matrix ? refused.MatrixTracks[0].Clock : refused.TransformTracks[0].Clock);
+    }
+
+    /// <summary>Track clocks with no common multiple within 64 repetitions are admitted over the longest extent, as the GLB
+    /// writer admits them, and the window row says that repeating the action restarts every track together.</summary>
+    [Fact]
+    public async Task IncommensurateTrackClocksShareTheGlbWindow()
+    {
+        var one = new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Loop);
+        var irrational = new SceneAnimationClock(1, 0, 0, .70710677f, SceneAnimationCycle.Loop);
+        var first = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0], clock: one);
+        var second = new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, .5f], [1, 1, 1, 2, 2, 2], clock: irrational);
+        var source = Document([new("incommensurate", [], transformTracks: [first, second])]);
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, source);
+        Assert.DoesNotContain(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)), row => row.Outcome == ModelFidelityOutcome.Dropped);
+        var window = BlendFidelityRows.Single(plan, BlendFidelityRows.Animation(0), "playback-window");
+        Assert.Contains("no common multiple within 64 repetitions", window.Description, StringComparison.Ordinal);
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        var exported = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
+        Assert.Equal(1, exported.GetProperty("durationSeconds").GetSingle());
+        var channels = exported.GetProperty("channels").EnumerateArray().ToArray();
+        Assert.Equal(2, channels.Length);
+        var original = new SceneCurve(3, second.Times, second.Values);
+        var scale = ReadCurve(package, Assert.Single(channels, channel => channel.GetProperty("property").GetString() == "Scale"));
+        // Sample away from the inner Loop wrap at 0.70710677 s: two keys one Float32 step apart there.
+        foreach (var time in new[] { 0f, .125f, .5f, .75f, .875f }) AssertSample(original, scale, irrational.Map(time), time, .00001f);
+    }
+
+    /// <summary>A controller clock whose window exceeds the Float32 range: 1e-40 source seconds per output second.</summary>
+    internal static SceneAnimationClock UnrepresentableClock() => new(1e-40f, 0, 0, 1, SceneAnimationCycle.Clamp);
+
+    /// <summary>Builds one clocked translation or affine matrix clip with an optional authored duration.</summary>
+    private static SceneAnimation ClockedClip(bool matrix, SceneAnimationClock clock, float? duration) => matrix
+        ? new SceneAnimation("clock", [], durationSeconds: duration,
+            matrixTracks: [new(0, [0, 1], [Matrix4x4.Identity, Matrix4x4.CreateTranslation(1, 0, 0)], SceneMatrixInterpolation.LinearClamped, clock: clock)])
+        : new SceneAnimation("clock", [], durationSeconds: duration,
+            transformTracks: [new(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0], clock: clock)]);
 
     /// <summary>Shares the parented native fixture, including reversed clocks and distinct partial channels for clip restoration.</summary>
     internal static ModelDocument NativeDocument() => new("fixture", "native clocks", [new("same", [0])],

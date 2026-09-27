@@ -47,6 +47,7 @@ internal static class BlendAdmission
         var materials = AddMaterialRows(document, options, rows, cancellationToken);
         AddMeshRows(document, options.Scale, rows, cancellationToken);
         var bindProjections = AddSkinRows(document, options, rootScale, nativeAnimation, rows, cancellationToken);
+        AddAnimatedWeightRows(document, nativeAnimation, rows, cancellationToken);
         AddNodeRows(document, nativeAnimation, rows, cancellationToken);
         AddAnimationRows(document, rows, cancellationToken);
 
@@ -749,6 +750,29 @@ internal static class BlendAdmission
         return Array.AsReadOnly(projections);
     }
 
+    /// <summary>Reports Blender's armature normalization of admitted animated skins whose Float32 weight sums are not exactly one.</summary>
+    /// <param name="document">The validated source.</param>
+    /// <param name="nativeAnimation">Whether native animated armatures are built; static skins keep the weight-sum row only.</param>
+    /// <param name="rows">Receives one approximation row per affected primitive.</param>
+    /// <param name="cancellationToken">Cancels the weight scan.</param>
+    /// <remarks>Blender divides each deformation by the vertex's weight sum s while the source applies the stored weights,
+    /// so the evaluated armature-space position is the source position divided by s: a relative change of |1 - 1/s| that
+    /// does not depend on the pose. The stored weights are written unchanged.</remarks>
+    private static void AddAnimatedWeightRows(ModelDocument document, bool nativeAnimation, List<ModelFidelityRow> rows,
+        CancellationToken cancellationToken)
+    {
+        if (!nativeAnimation) return;
+        foreach (var normalization in BlendAnimationSkinAdmission.Create(document, cancellationToken).WeightNormalizations)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            rows.Add(Row(new SceneElementRef(SceneElementKind.Primitive, normalization.MeshIndex, normalization.PrimitiveIndex),
+                "skin/weightNormalization", ModelFidelityOutcome.Approximated, BlendReasonCodes.WeightsArmatureNormalized,
+                F($"The stored Float32 weights of {normalization.VertexCount} vertices sum within {normalization.MaximumSumDeviation:R} of one, inside the admitted Float32 storage tolerance of 64 ulps of 1.0 per positive lane (never more than 2^-12). Blender's armature modifier divides each vertex's deformation by its weight sum s, while the source applies the weights as stored, so each deformed armature-space position (measured from the conversion root's origin) differs from the source by the relative factor |1 - 1/s|, at most {normalization.MaximumRelativePositionError:R} here, in every pose. The weights are written unchanged; native Float32 evaluation is separate."),
+                new ModelFidelityBounds("skinned armature-space position change relative to its distance from the conversion root", "ratio",
+                    BlendAnimationSkinAdmission.MaximumRelativePositionError, normalization.MaximumRelativePositionError)));
+        }
+    }
+
     private static void AddNodeRows(ModelDocument document, bool nativeAnimation, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
         var worlds = WorldMatrices(document);
@@ -842,6 +866,8 @@ internal static class BlendAdmission
                     ? "Complete admitted channels become editable native actions on independent grids. Seconds map to Float32 frames at 32 FPS; cubic derivatives become free Bezier handles with native Float32 rounding. Animated skins retain affine inverse binds or joint-local identity, authored joint TRS including scale, and normalized complete influence lanes. Engine and renderer fidelity remain separate."
                     : F($"Clip '{Clip(clip.Name)}' is not written: {unsupported}")));
             var target = new SceneElementRef(SceneElementKind.Animation, index);
+            if (supported && clip.DurationSeconds is null && BlendAnimationClockCurves.HasClock(clip))
+                rows.Add(WindowRow(target, clip, cancellationToken));
             if (clip.Clock is not null) rows.Add(AnimationDeclaration(target, supported, "animation/clock"));
             if (clip.Timing is not null) rows.Add(AnimationDeclaration(target, supported, "animation/timing"));
             if (clip.Events.Count != 0) rows.Add(AnimationDeclaration(target, supported, "animation/events"));
@@ -931,12 +957,37 @@ internal static class BlendAdmission
         var feature = F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/{curve.ComponentOffset}/clock-retiming");
         rows.Add(Row(target, feature, combined > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
             BlendReasonCodes.AnimationClockCurves,
-            "Composed source clocks drive native component curves over the explicit playback duration, including intermediate Float32 mapping, negative rates and exact STEP boundaries. The bound includes prior source conversion, clock arithmetic and any explicitly bounded collapsed matrix-handle conversion. Remaining native key/handle rounding, evaluation, playback quantization and world-space amplification require separate qualification. Raw quaternion knots are not normalized or treated as spherical keys.",
+            "Composed source clocks drive native component curves over the clip's playback window (its authored duration, or without one the clocks' own declared window stated by the playback-window row), including intermediate Float32 mapping, negative rates and exact STEP boundaries. The bound includes prior source conversion, clock arithmetic and any explicitly bounded collapsed matrix-handle conversion. Remaining native key/handle rounding, evaluation, playback quantization and world-space amplification require separate qualification. Raw quaternion knots are not normalized or treated as spherical keys.",
             new ModelFidelityBounds(output.Precision.Domain, output.Precision.Unit, output.Precision.Maximum, combined)));
         rows.Add(Row(target, feature + "/key-placement", output.KeyErrorUlp > 0 ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Converted,
             BlendReasonCodes.AnimationClockCurves,
             "Clock-generated keys retain the shared independent Float32 time-placement bound. Adjacent-float discontinuity bridges are defined on representable source playback times, not arbitrary real subframes.",
             new ModelFidelityBounds("output key placement", "Float32 ULP", SceneClockConversion.MaximumKeyTimeErrorUlp, output.KeyErrorUlp)));
+    }
+
+    /// <summary>States the source of a clocked clip's window when the clip declares no duration.</summary>
+    /// <param name="target">The original animation identity.</param>
+    /// <param name="clip">The admitted clocked clip without an authored duration.</param>
+    /// <param name="token">Cancels the clock-window traversal.</param>
+    /// <returns>A conversion row naming Core's window rule, its length and what happens after it.</returns>
+    /// <remarks>The window is the clocks' own declared interval, never an inferred playback period, and is the same window
+    /// the GLB writer chooses for the clip. A clip with an authored duration keeps that duration and no such row.</remarks>
+    private static ModelFidelityRow WindowRow(SceneElementRef target, SceneAnimation clip, CancellationToken token)
+    {
+        var window = SceneClockConversion.PlaybackWindow(clip, token);
+        var seconds = BlendAnimationAdmission.Duration(clip, token);
+        var rule = clip.Clock is not null
+            ? "one period of the clip clock: one interval for Loop, out and back for Reverse, and until it reaches its far endpoint for Clamp; track clocks inside repeat with it"
+            : window.Repeats
+                ? "the smallest multiple, up to 64, of the longest repeating track-clock period that covers every track's extent (clock extents and unclocked last keys) and that every repeating period divides"
+                : "the longest track extent: each clock's extent and each unclocked track's last key";
+        var after = !window.Repeats
+            ? "No clock repeats, so the action holds its final value after the window exactly as the source does."
+            : window.Commensurate
+                ? "The repeating cycle beyond the window is not played; the clocks remain in the action metadata, and a player repeating the action every window restarts every track together."
+                : "The repeating track periods have no common multiple within 64 repetitions, so the window is the longest extent; a player repeating the action restarts every track together, which the source does not.";
+        return Row(target, "animation/playback-window", ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationClockWindow,
+            F($"The clip declares no duration, so its native playback window of {seconds:R} s is its clocks' own declared interval, not an inferred playback period: {rule}. The GLB writer uses the same window (Core SceneClockConversion.PlaybackWindow). {after}"));
     }
 
     /// <summary>Reports the source sampler and derived coefficient allowance separately from native runtime arithmetic.</summary>

@@ -10,7 +10,8 @@ namespace Slfx77.Multitool.Media.Blender.Tests;
 /// <summary>Prevents the Blender writer and directly requested packages from silently omitting new curve tracks.</summary>
 public sealed class BlendCurveTrackAdmissionTests
 {
-    /// <summary>Numeric Euler and morph drivers are admitted while unsupported properties still reject the complete request.</summary>
+    /// <summary>Numeric Euler, morph and clocked visibility drivers are admitted, while a clock window beyond Float32 time
+    /// still rejects the complete request.</summary>
     /// <param name="collection">The independently evaluated source collection.</param>
     /// <param name="mixed">Includes translation channels in this clip and a preceding translation-only clip.</param>
     [Theory]
@@ -18,6 +19,8 @@ public sealed class BlendCurveTrackAdmissionTests
     [InlineData("euler", true)]
     [InlineData("property", false)]
     [InlineData("property", true)]
+    [InlineData("unrepresentable", false)]
+    [InlineData("unrepresentable", true)]
     [InlineData("morph", false)]
     [InlineData("morph", true)]
     public void AdmissionDistinguishesSupportedNumericTracksFromProperties(string collection, bool mixed)
@@ -26,11 +29,12 @@ public sealed class BlendCurveTrackAdmissionTests
         var token = TestContext.Current.CancellationToken;
         SceneValidation.ValidateStructure(source, token);
 
-        if (collection == "property")
+        if (collection == "unrepresentable")
         {
             var error = Assert.Throws<NotSupportedException>(() => BlendAdmission.Plan(source,
                 BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token));
             Assert.Contains("Euler rotation, property or per-target morph", error.Message, StringComparison.Ordinal);
+            Assert.Contains(SceneClockConversion.UnrepresentableWindowMessage, error.Message, StringComparison.Ordinal);
         }
         else
         {
@@ -48,7 +52,7 @@ public sealed class BlendCurveTrackAdmissionTests
     public async Task DirectPackageRequestRefusesBeforeCreatingOutput()
     {
         using var tree = new BlendTestTree();
-        var source = Source("property", mixed: true);
+        var source = Source("unrepresentable", mixed: true);
         var token = TestContext.Current.CancellationToken;
         SceneValidation.ValidateStructure(source, token);
         var request = new BlenderPackageRequest(source, BlendTestDocuments.Options(), new ModelFidelityReport([], token), []);
@@ -65,7 +69,8 @@ public sealed class BlendCurveTrackAdmissionTests
     }
 
     /// <summary>Creates an ordinary triangle with one relative morph target and distinct animation property domains.</summary>
-    /// <param name="collection">Euler rotation, node visibility without a declared clock window, or one target's weight.</param>
+    /// <param name="collection">Euler rotation, clocked node visibility without an authored duration, the same with a clock
+    /// window beyond Float32 time, or one target's weight.</param>
     /// <param name="mixed">Whether to retain old translation channels beside and before the new tracks.</param>
     /// <returns>A valid source document that needs only the new animation implementation.</returns>
     private static ModelDocument Source(string collection, bool mixed)
@@ -74,8 +79,9 @@ public sealed class BlendCurveTrackAdmissionTests
         var translation = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0]);
         var clip = new SceneAnimation("new channels", [], transformTracks: mixed ? [translation] : [],
             eulerRotationTracks: collection == "euler" ? [new(0, SceneEulerOrder.Xyz, scalar, scalar, scalar)] : [],
-            propertyTracks: collection == "property"
-                ? [new(new(ScenePropertyKind.NodeVisibility, 0), new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step), new(1, 0, 0, 1, SceneAnimationCycle.Clamp))] : [],
+            propertyTracks: collection is "property" or "unrepresentable"
+                ? [new(new(ScenePropertyKind.NodeVisibility, 0), new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step),
+                    collection == "property" ? new(1, 0, 0, 1, SceneAnimationCycle.Clamp) : BlendClockAnimationTests.UnrepresentableClock())] : [],
             morphTargetTracks: collection == "morph" ? [new(0, 0, scalar)] : []);
         SceneAnimation[] clips = mixed
             ? [new("ordinary", [], transformTracks: [translation]), clip] : [clip];

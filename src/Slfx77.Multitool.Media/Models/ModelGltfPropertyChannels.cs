@@ -6,6 +6,7 @@ using Slfx77.Multitool.Core.Models.Export;
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Admits projected material factors and exact texture occurrences through shared numeric pointer channels.</summary>
+/// <remarks>Node-visibility tracks are planned and lowered by <see cref="ModelGltfVisibilityChannels"/>.</remarks>
 internal static class ModelGltfPropertyChannels
 {
     /// <summary>Plans each exact material group without accepting dropped or partially emitted properties.</summary>
@@ -17,7 +18,7 @@ internal static class ModelGltfPropertyChannels
     /// <param name="budget">Shared document expansion budget.</param>
     /// <param name="limitations">Receives explicit unsupported group reasons.</param>
     /// <param name="token">Cancels grouping, conversion and range certification.</param>
-    /// <returns>One conversion or refusal row for each original target group.</returns>
+    /// <returns>One conversion or refusal row for each original target group, and the node-visibility rows.</returns>
     internal static IEnumerable<ModelFidelityRow> Plan(ModelDocument source, SceneAnimation clip, int clipIndex,
         ModelGltfDrawPlan draw, IReadOnlyDictionary<int, ModelGltfMaterialPlan> materials,
         ModelGltfSplineBudget budget, List<string> limitations, CancellationToken token)
@@ -31,6 +32,7 @@ internal static class ModelGltfPropertyChannels
         }
         foreach (var group in Groups(clip, token))
         {
+            if (group[0].Target.Kind == ScenePropertyKind.NodeVisibility) continue;
             var groupTarget = ModelGltfPropertyBinding.GroupTarget(group[0].Target);
             var feature = "animation/property-targets/" + groupTarget.Index.ToString(CultureInfo.InvariantCulture) +
                 (groupTarget.Kind == ScenePropertyKind.MaterialBaseColor ? string.Empty :
@@ -57,6 +59,7 @@ internal static class ModelGltfPropertyChannels
             }
             yield return row;
         }
+        foreach (var row in ModelGltfVisibilityChannels.Plan(clip, clipIndex, budget, limitations, token)) yield return row;
     }
 
     /// <summary>Reports the original curve's conversion certificate independently of later clocks and vector packing.</summary>
@@ -94,6 +97,7 @@ internal static class ModelGltfPropertyChannels
             var clip = plan.Document.Animations[index];
             foreach (var group in Groups(clip, token))
             {
+                if (group[0].Target.Kind == ScenePropertyKind.NodeVisibility) continue;
                 var curve = Build(plan.Document, clip, group, plan.Draw, plan.Materials, token, out var binding, out var bytes, out _);
                 budget.Reserve(curve.Times.Count);
                 budget.ReserveMorphBytes(bytes);

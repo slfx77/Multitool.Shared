@@ -53,7 +53,8 @@ internal static class ModelGltfLowering
             }
             derived = ModelGltfCoordinates.Apply(derived, plan.Coordinates, token);
             SceneValidation.Validate(derived, token);
-            return new(derived, fidelity.Complete(token), ModelGltfPropertyChannels.Lower(plan, token));
+            return new(derived, fidelity.Complete(token), ModelGltfPropertyChannels.Lower(plan, token),
+                ModelGltfVisibilityChannels.Lower(plan, token));
         }
         finally
         {

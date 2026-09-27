@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
 using System.Text;
 
 namespace Slfx77.Multitool.Media.Blender;
@@ -20,13 +21,16 @@ internal static class BlendAnimationAdmission
     /// <param name="skins">One reusable qualification of the document's bindings and joint ancestry.</param>
     /// <param name="token">Cancels the Gamebryo Squad certificate traversal; cancellation is never reported as a reason.</param>
     /// <returns>The unsupported behavior, or null for an implemented native clip. A Gamebryo Squad channel contributes the
-    /// Xbox 360 policy refusal or the Core certificate's own refusal reason.</returns>
+    /// Xbox 360 policy refusal or the Core certificate's own refusal reason. A clocked clip without an authored duration
+    /// plays over Core's <see cref="SceneClockConversion.PlaybackWindow"/>, and refuses with the GLB writer's own reason
+    /// exactly when that window is not a finite Float32 time.</returns>
     internal static string? Unsupported(ModelDocument document, SceneAnimation clip, BlendAnimationSkinAdmission skins,
         CancellationToken token = default)
     {
         if (skins.UnsupportedReason is { } skinReason) return skinReason;
-        if (BlendAnimationClockCurves.HasClock(clip) && clip.DurationSeconds is null)
-            return "Controller clocks require an explicit destination playback duration.";
+        if (BlendAnimationClockCurves.HasClock(clip) && clip.DurationSeconds is null &&
+            SceneClockConversion.PlaybackWindowFailure(SceneClockConversion.PlaybackWindow(clip, token)) is { } windowReason)
+            return windowReason;
         var driven = false;
         foreach (var curve in BlendAnimationCurves.Enumerate(clip))
         {
@@ -113,7 +117,7 @@ internal static class BlendAnimationAdmission
                     throw new NotSupportedException($"Animation {index} declares Euler rotation, property or per-target morph tracks that cannot be published: {reason}");
                 continue;
             }
-            var duration = Duration(clip);
+            var duration = Duration(clip, token);
             hasNativeClips = true;
             nativeClipCount++;
             if (duration > MaximumDurationSeconds)
@@ -186,10 +190,14 @@ internal static class BlendAnimationAdmission
 
     /// <summary>Retains authored duration and ordinary key endpoints; explicit playback bounds matrix source knots.</summary>
     /// <param name="clip">The complete supported clip.</param>
-    /// <returns>The explicit clock window, or the largest ordinary authored duration and keyed endpoint in seconds.</returns>
-    internal static float Duration(SceneAnimation clip)
+    /// <param name="token">Cancels the clock-window traversal of a clocked clip without an authored duration.</param>
+    /// <returns>For a clocked clip, the authored duration or, when none is declared, Core's
+    /// <see cref="SceneClockConversion.PlaybackWindow"/> rounded to Float32 (the clocks' own declared interval, the same
+    /// window the GLB writer uses); otherwise the largest ordinary authored duration and keyed endpoint in seconds.</returns>
+    internal static float Duration(SceneAnimation clip, CancellationToken token = default)
     {
-        if (BlendAnimationClockCurves.HasClock(clip)) return clip.DurationSeconds ?? 0;
+        if (BlendAnimationClockCurves.HasClock(clip))
+            return clip.DurationSeconds ?? (float)SceneClockConversion.PlaybackWindow(clip, token).Seconds;
         var result = clip.DurationSeconds ?? 0;
         foreach (var track in clip.TransformTracks)
         {

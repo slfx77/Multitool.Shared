@@ -4222,7 +4222,15 @@ def _animation_skin_points(package, primitive, count, lanes):
 
 
 def _animation_skin_weights(package, primitive, joint_count):
-    """Stream every original influence before scene mutation, refusing Blender normalization and duplicate-group rounding."""
+    """Stream every original influence before scene mutation, refusing duplicate-group rounding and any weight sum
+    Blender's armature normalization would change by more than the writer's Float32 storage tolerance.
+
+    Blender divides each vertex's deformation by its weight sum s; the writer admits |s - 1| up to 2^-17 (64 Float32
+    ulps of 1.0) per positive lane, counting at most 32 lanes, and reports the relative change |1 - 1/s|. The sum is
+    the sequential float64 sum of the stored float32 lanes, exactly as BlendAnimationSkinAdmission computes it.
+    """
+    tolerance_per_lane = 2.0 ** -17
+    maximum_tolerance_lanes = 32
     influences = primitive.get("influences")
     if not isinstance(influences, dict):
         raise PackageError("An animated skin primitive requires explicit source influences.")
@@ -4244,8 +4252,11 @@ def _animation_skin_weights(package, primitive, joint_count):
                 if (np.any(joints < 0) or np.any(joints >= joint_count) or not np.all(np.isfinite(weights))
                         or np.any(weights < 0) or np.any(weights > 1)):
                     raise PackageError("Posed skin influences require finite unclamped weights and valid joint indices.")
-                if np.any(np.add.accumulate(weights, axis=1, dtype=np.float64)[:, -1] != 1.0):
-                    raise PackageError("Posed skin weights must sum exactly to one; Blender normalization is not source lowering.")
+                sums = np.add.accumulate(weights, axis=1, dtype=np.float64)[:, -1]
+                lanes_counted = np.minimum(np.count_nonzero(weights > 0, axis=1), maximum_tolerance_lanes)
+                if not np.all(np.abs(sums - 1.0) <= lanes_counted * tolerance_per_lane):
+                    raise PackageError("Posed skin weights must sum to one within 2^-17 per positive lane (at most 2^-12); "
+                                       "larger deviations are never normalized.")
                 positive = np.sort(np.where(weights > 0, joints, -1), axis=1)
                 if np.any((positive[:, 1:] >= 0) & (positive[:, 1:] == positive[:, :-1])):
                     raise PackageError("Posed skins cannot merge repeated positive weights for one source joint.")

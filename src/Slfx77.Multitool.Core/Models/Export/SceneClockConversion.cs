@@ -16,6 +16,92 @@ public static class SceneClockConversion
     public const int MaximumKeys = 2_097_152;
     /// <summary>Default bound on intermediate and final numeric key arrays, excluding runtime object overhead.</summary>
     public const long MaximumNumericBytes = 128L * 1024 * 1024;
+    /// <summary>The refusal reason when a clip's derived clock output window is not a finite Float32 time.</summary>
+    public const string UnrepresentableWindowMessage = "The clock output window is not a finite Float32 time.";
+    private const int MaximumWindowRepetitions = 64;
+    private const double CommensurateTolerance = 1e-6;
+
+    /// <summary>Chooses a clip's output window from its declared clocks: one clip-clock period, or a common window for
+    /// per-track clocks.</summary>
+    /// <param name="clip">The source clip; its keys and clocks are read and never changed.</param>
+    /// <param name="token">Cancels track traversal.</param>
+    /// <returns>The window in seconds, whether any clock in it repeats, and whether every repeating period divides the
+    /// window.</returns>
+    /// <remarks>The window is the clocks' own declared interval, not an inferred playback period. With a clip clock it is
+    /// that clock's <see cref="SceneClockMap.Extent"/>: one interval for Loop, out and back for Reverse, and the time a
+    /// Clamp clock takes to reach its far endpoint; nested track clocks repeat with it. Without one, keyed tracks
+    /// contribute their clock's extent or, when unclocked, their last key time or spline stop (a matrix track its curve
+    /// duration). The window is then the smallest multiple, up to 64, of the longest repeating period that covers every
+    /// extent and that each repeating period divides to within one part in a million; otherwise it is the longest extent
+    /// and Commensurate is false. Matrix tracks take part so that a destination animating them receives a window; the
+    /// GLB writer refuses matrix clips before choosing one, so its windows are the same as before this API moved to Core.
+    /// The value is returned unchecked; <see cref="PlaybackWindowFailure"/> states when it cannot be written.</remarks>
+    /// <exception cref="ArgumentNullException">The clip is null.</exception>
+    /// <exception cref="OperationCanceledException">Traversal is canceled.</exception>
+    public static (double Seconds, bool Repeats, bool Commensurate) PlaybackWindow(SceneAnimation clip, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(clip);
+        token.ThrowIfCancellationRequested();
+        if (clip.Clock is { } clipClock) return (SceneClockMap.Extent(clipClock), SceneClockMap.Repeats(clipClock), true);
+        double extent = 0;
+        var periods = new List<double>();
+        foreach (var track in clip.TransformTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.State != SceneAnimationChannelState.Keyed) continue;
+            AccumulateWindow(track.Clock, track.Times.Count == 0 ? 0 : track.Times[^1], track.Spline?.StopSeconds, ref extent, periods);
+        }
+        foreach (var track in clip.EulerRotationTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            if (track.X.State != SceneAnimationChannelState.Keyed && track.Y.State != SceneAnimationChannelState.Keyed &&
+                track.Z.State != SceneAnimationChannelState.Keyed) continue;
+            var last = Math.Max(AxisStop(track.X), Math.Max(AxisStop(track.Y), AxisStop(track.Z)));
+            AccumulateWindow(track.Clock, last, null, ref extent, periods);
+        }
+        foreach (var track in clip.MorphTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            AccumulateWindow(track.Clock, track.Times.Count == 0 ? 0 : track.Times[^1], null, ref extent, periods);
+        }
+        foreach (var track in clip.MorphTargetTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            var weight = track.Weight;
+            if (weight.State != SceneAnimationChannelState.Keyed) continue;
+            AccumulateWindow(track.Clock, weight.Times.Count == 0 ? 0 : weight.Times[^1], weight.Spline?.StopSeconds, ref extent, periods);
+        }
+        foreach (var track in clip.PropertyTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            var curve = track.Curve;
+            if (curve.State != SceneAnimationChannelState.Keyed) continue;
+            AccumulateWindow(track.Clock, curve.Times.Count == 0 ? 0 : curve.Times[^1], curve.Spline?.StopSeconds, ref extent, periods);
+        }
+        foreach (var track in clip.MatrixTracks)
+        {
+            token.ThrowIfCancellationRequested();
+            AccumulateWindow(track.Clock, track.Times.Count == 0 ? 0 : track.Times[^1], track.CurveDurationSeconds, ref extent, periods);
+        }
+        if (periods.Count == 0) return (extent, false, true);
+        var longest = periods.Max();
+        var need = Math.Max(extent, longest);
+        for (var count = 1; count <= MaximumWindowRepetitions; count++)
+        {
+            token.ThrowIfCancellationRequested();
+            var candidate = count * longest;
+            if (candidate < need * (1 - 1e-12)) continue;
+            if (periods.TrueForAll(period => DividesWindow(candidate, period))) return (candidate, true, true);
+        }
+        return (need, true, false);
+    }
+
+    /// <summary>States why a window from <see cref="PlaybackWindow"/> cannot be written as output time.</summary>
+    /// <param name="window">The derived window.</param>
+    /// <returns><see cref="UnrepresentableWindowMessage"/> for a nonfinite window or one beyond the Float32 range;
+    /// otherwise null. Incommensurate periods are not a failure: the window is then the longest extent.</returns>
+    public static string? PlaybackWindowFailure((double Seconds, bool Repeats, bool Commensurate) window) =>
+        !double.IsFinite(window.Seconds) || window.Seconds > float.MaxValue ? UnrepresentableWindowMessage : null;
 
     /// <summary>Admits clock arithmetic against analytic curve sensitivity before emitting its keys.</summary>
     /// <param name="times">Strictly increasing lowered source times.</param>
@@ -279,6 +365,35 @@ public static class SceneClockConversion
         for (var component = 0; component < derivative.Length; component++) derivative[component] *= slope;
         return derivative;
     }
+
+    /// <summary>Adds one keyed track's extent and, when its clock repeats, its period.</summary>
+    /// <param name="clock">The track clock, or null for a track that plays its own keys.</param>
+    /// <param name="lastKey">The last authored key time.</param>
+    /// <param name="stop">A spline stop or matrix curve duration that can extend the unclocked timeline.</param>
+    /// <param name="extent">The running longest extent.</param>
+    /// <param name="periods">The repeating clock periods found so far.</param>
+    private static void AccumulateWindow(SceneAnimationClock? clock, float lastKey, float? stop, ref double extent, List<double> periods)
+    {
+        if (clock is null)
+        {
+            extent = Math.Max(extent, Math.Max(lastKey, stop ?? lastKey));
+            return;
+        }
+        var clockExtent = SceneClockMap.Extent(clock);
+        extent = Math.Max(extent, clockExtent);
+        if (SceneClockMap.Repeats(clock)) periods.Add(clockExtent);
+    }
+
+    /// <summary>Whether a positive period divides a window to within one part in a million.</summary>
+    private static bool DividesWindow(double window, double period)
+    {
+        var ratio = window / period;
+        return Math.Abs(ratio - Math.Round(ratio)) <= CommensurateTolerance * Math.Max(1, ratio);
+    }
+
+    /// <summary>Returns one independently keyed axis endpoint, while constants contribute no timeline.</summary>
+    private static float AxisStop(SceneCurve curve) => curve.State != SceneAnimationChannelState.Keyed ? 0 :
+        Math.Max(curve.Times.Count == 0 ? 0 : curve.Times[^1], curve.Spline?.StopSeconds ?? 0);
 
     /// <summary>Checks borrowed numeric buffers without allocation before analytic clock traversal.</summary>
     /// <param name="times">Source keys, which may have a signed origin.</param>

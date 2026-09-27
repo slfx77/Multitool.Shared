@@ -19,8 +19,10 @@ internal static class BlendReasonCodes
     public const string AnimationQuaternionComponents = "animation-quaternion-components";
     /// <summary>Raw component quaternion polynomials retain signs and amplitudes with bounded coefficient conversion.</summary>
     public const string AnimationQuaternionPolynomial = "animation-quaternion-polynomial";
-    /// <summary>Controller clocks become bounded native component curves over an explicit playback window.</summary>
+    /// <summary>Controller clocks become bounded native component curves over the clip's playback window.</summary>
     public const string AnimationClockCurves = "animation-clock-curves";
+    /// <summary>A clocked clip without an authored duration plays over its clocks' own declared window.</summary>
+    public const string AnimationClockWindow = "animation-clock-window";
 
     /// <summary>Source-signed Gamebryo interpolation uses certified native component curves.</summary>
     public const string AnimationGamebryoQuaternion = "animation-gamebryo-quaternion";
@@ -288,6 +290,9 @@ internal static class BlendReasonCodes
 
     /// <summary>Weight sums deviate from one beyond the weight bound.</summary>
     public const string WeightsUnnormalized = "weights-unnormalized";
+
+    /// <summary>Animated Float32 weight sums within tolerance of one are divided out by Blender's armature normalization.</summary>
+    public const string WeightsArmatureNormalized = "weights-armature-normalized";
 
     /// <summary>Absolute morph positions become shape-key coordinates unchanged.</summary>
     public const string MorphAbsolute = "morph-absolute";

@@ -109,12 +109,31 @@ public sealed class BlendQuaternionSkinAnimationTests
         Assert.All(channels, channel => Assert.Equal(0, channel.GetProperty("node").GetInt32()));
     }
 
-    /// <summary>An unsupported controller clock omits its complete legacy clip while keeping subsequent supported clip indices.</summary>
+    /// <summary>A rotation clock without an authored duration plays over its own Clamp window, beside the ordinary clip.</summary>
     [Fact]
-    public async Task UnsupportedRotationClockDropsWholeLegacyClip()
+    public async Task RotationClockWithoutDurationPlaysOverItsWindow()
     {
         var clocked = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 1],
             [0, 0, 0, 1, 0, 0, 1, 0], clock: new(1, 0, 0, 1, SceneAnimationCycle.Clamp));
+        var source = Document([new("same", [], transformTracks: [Translation(), clocked]),
+            new("same", [], transformTracks: [Rotation(SceneInterpolation.Step)])]);
+        using var tree = new BlendTestTree();
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        var clips = package.Root.GetProperty("animations").EnumerateArray().ToArray();
+        Assert.Equal([0, 1], clips.Select(clip => clip.GetProperty("sourceIndex").GetInt32()));
+        Assert.Equal(1, clips[0].GetProperty("durationSeconds").GetSingle());
+        var plan = await BlendTestWriter.PlanAsync(tree, source);
+        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Animation(0), "playback-window"),
+            ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationClockWindow);
+        Assert.Same(clocked, source.Animations[0].TransformTracks[1]);
+    }
+
+    /// <summary>A controller clock whose window exceeds Float32 time omits its complete legacy clip while keeping subsequent supported clip indices.</summary>
+    [Fact]
+    public async Task UnrepresentableRotationClockDropsWholeLegacyClip()
+    {
+        var clocked = new SceneTransformTrack(0, SceneTransformProperty.Rotation, [0, 1],
+            [0, 0, 0, 1, 0, 0, 1, 0], clock: BlendClockAnimationTests.UnrepresentableClock());
         var source = Document([new("same", [], transformTracks: [Translation(), clocked]),
             new("same", [], transformTracks: [Rotation(SceneInterpolation.Step)])]);
         using var tree = new BlendTestTree();
@@ -219,8 +238,10 @@ public sealed class BlendQuaternionSkinAnimationTests
     /// <param name="mode">The explicit inverse-bind or joint-local source interpretation.</param>
     /// <param name="driveScale">Adds a scale driver to the first clip for affine binding coverage.</param>
     /// <param name="pointIndices">Adds explicit point topology requiring separate animated influence-welding qualification.</param>
+    /// <param name="weights">Optional replacement for the six two-lane source weights, which otherwise sum exactly to one.</param>
     /// <returns>A source fixture shared with the saved-file deformation integration test.</returns>
-    internal static ModelDocument SkinDocument(SceneSkinBindMode mode, bool driveScale = false, bool pointIndices = false)
+    internal static ModelDocument SkinDocument(SceneSkinBindMode mode, bool driveScale = false, bool pointIndices = false,
+        float[]? weights = null)
     {
         var rootRotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, 2.4f);
         var childRotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -.8f);
@@ -240,7 +261,7 @@ public sealed class BlendQuaternionSkinAnimationTests
                     [0, 0, 0, 1, childRotation.X, childRotation.Y, childRotation.Z, childRotation.W, 0, 0, 0, 1], SceneInterpolation.Step)], durationSeconds: 2)
         ];
         var primitive = new ScenePrimitive("triangle", BlendTestDocuments.Triangle(), [0, 1, 2],
-            skinInfluences: new(2, [0, 1, 0, 1, 0, 1], [.75f, .25f, .25f, .75f, .5f, .5f]),
+            skinInfluences: new(2, [0, 1, 0, 1, 0, 1], weights ?? [.75f, .25f, .25f, .75f, .5f, .5f]),
             morphTargets: [new("shape", [new(.2f, 0, 0), new(.5f, 0, .2f), new(0, -.3f, .2f)])])
         { PointIndices = pointIndices ? new(3, [0, 1, 2]) : null };
         var skin = new SceneSkin("skin", [0, 1], mode == SceneSkinBindMode.InverseBind

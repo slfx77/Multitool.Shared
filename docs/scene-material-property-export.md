@@ -21,7 +21,7 @@ images and unanimated transform components survive. Pointwise normal green-flip
 preparation retains its UV domain. Independently animated normal/specular domains
 that were combined into one image are refused.
 
-The current subset explicitly refuses ambient and visibility pointers, unlit
+The current subset explicitly refuses ambient pointers, unlit
 lighting animation, undeclared Lambert specular response, consumed clamps or
 unrecognized source programs, blend-prepared pixel dependencies, duplicate role
 occurrences, and coupled HDR emission normalization. Missing targets, range and
@@ -29,6 +29,23 @@ precision failures refuse complete publication. Squad writer work, Blender
 parity and reader/visual fidelity remain outstanding. Admitted Euler conversion is
 now recorded in [Euler export](scene-euler-export.md). The native renderer has
 separate admission in [native-animated-properties.md](native-animated-properties.md).
+
+Node visibility (cut-1b writer gaps, unbuilt) is lowered by `ModelGltfVisibilityChannels`: each animated node
+carries a `KHR_node_visibility` extension object at its rest value (visible, the schema default, so SharpGLTF writes
+the object without the field) and one `KHR_animation_pointer` channel on
+`/nodes/{i}/extensions/KHR_node_visibility/visible`, written with SharpGLTF's own `Animation.CreateVisibilityChannel`:
+a STEP sampler whose output accessor is SCALAR UNSIGNED_BYTE holding 0 and 1. The node index is the source node index,
+because lowering only appends coordinate and helper nodes. The repository holds no copy of either specification; the
+[KHR_animation_pointer README](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_animation_pointer)
+states that a `bool` target's output accessor component type MUST be unsigned byte (0 false, any other value true)
+and that `bool` samplers MUST use STEP; the
+[KHR_node_visibility README](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_node_visibility)
+defines `visible` as a boolean defaulting to true that hides the node and its whole subtree, and does not make the
+extension required. The writer lists it in `extensionsUsed` only: its rest value equals the glTF default, so a viewer
+without it still draws the rest pose and only loses the animated hiding. KHR_animation_pointer itself stays required,
+as for every property channel. Each track gets an `animation.node-visibility-pointer` row and an
+`animation.node-visibility-viewer-support` row stating that a viewer without the extension shows the node always
+visible. The design's wrapper-node fallback (step scale 0/1 so such viewers also hide the node) is not implemented.
 
 Constant, STEP, LINEAR, CUBICSPLINE, normalized Hermite, named TBC and numeric
 B-spline curves use existing conversion and clock calculations.

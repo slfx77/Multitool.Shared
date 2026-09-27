@@ -10,7 +10,8 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks planned scalar morph support while unsupported raw curves still require explicit admission.</summary>
 public sealed class ModelCurveTrackAdmissionTests
 {
-    /// <summary>Planned Euler and per-target morph tracks lower explicitly; unsupported properties still block publication.</summary>
+    /// <summary>Planned Euler and per-target morph tracks lower explicitly; an unsupported property (ambient color, beside an
+    /// admitted node-visibility track) still blocks publication.</summary>
     /// <param name="collection">One new collection, or all three independent drivers together.</param>
     /// <param name="mixed">Includes old translation channels and a preceding old-only clip.</param>
     [Theory]
@@ -73,7 +74,8 @@ public sealed class ModelCurveTrackAdmissionTests
         var clip = new SceneAnimation("new channels", [], transformTracks: mixed ? [translation] : [],
             eulerRotationTracks: collection is "euler" or "all" ? [new(0, SceneEulerOrder.Xyz, scalar, scalar, scalar)] : [],
             propertyTracks: collection is "property" or "all"
-                ? [new(new(ScenePropertyKind.NodeVisibility, 0), new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step))] : [],
+                ? [new(new(ScenePropertyKind.NodeVisibility, 0), new SceneCurve(1, [0, 1], [1, 0], SceneInterpolation.Step)),
+                    new(new(ScenePropertyKind.MaterialAmbientColor, 0), new SceneCurve(3, [0, 1], [.1f, .2f, .3f, .4f, .5f, .6f]))] : [],
             morphTargetTracks: collection is "morph" or "all" ? [new(0, 0, scalar)] : []);
         SceneAnimation[] clips = mixed
             ? [new("ordinary", [], transformTracks: [translation]), clip] : [clip];
@@ -87,6 +89,6 @@ public sealed class ModelCurveTrackAdmissionTests
             morphTargets: [new SceneMorphTarget("shape", [Vector3.UnitZ, Vector3.Zero, Vector3.Zero])])]);
         return new ModelDocument("fixture", "curve admission", [new SceneDefinition("scene", [0])],
             [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0)],
-            [mesh], animations: clips);
+            [mesh], [new SceneMaterial("ambient target", Vector4.One)], animations: clips);
     }
 }

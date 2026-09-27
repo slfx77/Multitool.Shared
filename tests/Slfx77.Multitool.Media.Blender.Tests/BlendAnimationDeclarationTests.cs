@@ -12,27 +12,48 @@ public sealed class BlendAnimationDeclarationTests
     private static readonly string[] ClockFeatures = ["clip", "animation/clock"];
     private static readonly string[] EventFeatures = ["clip", "animation/events"];
 
-    /// <summary>Unsupported clocks drop their complete source clip while a preceding supported clip receives native curves.</summary>
+    /// <summary>Clocks without an authored duration are admitted over their own window, and their declarations become
+    /// action metadata beside a supported preceding clip.</summary>
     /// <param name="kind">The clock location on the second, identically named animation.</param>
     [Theory]
     [InlineData("clip")]
     [InlineData("transform")]
     [InlineData("morph")]
     [InlineData("matrix")]
-    public async Task UnsupportedClocksAreDroppedWithoutDroppingSupportedClips(string kind)
+    public async Task ClocksWithoutDurationAreAdmittedWithTheirDeclarations(string kind)
     {
         using var tree = new BlendTestTree();
-        var clock = new SceneAnimationClock(-2, 0.25f, -1, 2, SceneAnimationCycle.Reverse);
-        var timing = new SceneAnimationTiming(24, 4800, "ticks", SceneValueProvenance.Authored, "source rate");
-        SceneAnimationEvent[] events = [new(-0.5f, "start"), new(0.25f, "voice"), new(0.25f, "voice")];
-        var clip = kind switch
-        {
-            "transform" => new SceneAnimation("same", [], transformTracks: [Translation(clock)], timing: timing, events: events),
-            "morph" => new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 1], clock: clock)], timing: timing, events: events),
-            "matrix" => new SceneAnimation("same", [], matrixTracks: [new SceneMatrixTrack(0, [0, 1],
-                [Matrix4x4.Identity, Matrix4x4.CreateTranslation(1, 0, 0)], SceneMatrixInterpolation.LinearClamped, clock: clock)], timing: timing, events: events),
-            _ => new SceneAnimation("same", [], transformTracks: [Translation()], clock: clock, timing: timing, events: events)
-        };
+        // Reverse at unit frequency over [0, 1]: out and back, a two-second window.
+        var clip = Clip(kind, new SceneAnimationClock(1, 0, 0, 1, SceneAnimationCycle.Reverse), out var events);
+        var source = Fixture(new SceneAnimation("same", [], transformTracks: [Translation()]), clip);
+        var plan = await BlendTestWriter.PlanAsync(tree, source);
+        var rows = BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(1));
+        Assert.DoesNotContain(rows, row => row.Outcome == ModelFidelityOutcome.Dropped);
+        BlendFidelityRows.Expect(Assert.Single(rows, row => row.FeatureId == "clip"), ModelFidelityOutcome.Converted, "animation-native-curves");
+        BlendFidelityRows.Expect(Assert.Single(rows, row => row.FeatureId == "animation/playback-window"),
+            ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationClockWindow);
+        var clockFeature = kind == "clip" ? "animation/clock" : $"animation/{kind}-tracks/0/clock";
+        foreach (var feature in new[] { "animation/timing", "animation/events", clockFeature })
+            BlendFidelityRows.Expect(Assert.Single(rows, row => row.FeatureId == feature), ModelFidelityOutcome.Metadata, BlendReasonCodes.AnimationSourceMetadata);
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        var exported = package.Root.GetProperty("animations").EnumerateArray().ToArray();
+        Assert.Equal([0, 1], exported.Select(value => value.GetProperty("sourceIndex").GetInt32()));
+        Assert.Equal(2, exported[1].GetProperty("durationSeconds").GetSingle());
+        Assert.Same(clip, source.Animations[1]);
+        Assert.Equal(events, clip.Events);
+    }
+
+    /// <summary>Clocks whose window exceeds Float32 time drop their complete source clip while a preceding supported clip receives native curves.</summary>
+    /// <param name="kind">The clock location on the second, identically named animation.</param>
+    [Theory]
+    [InlineData("clip")]
+    [InlineData("transform")]
+    [InlineData("morph")]
+    [InlineData("matrix")]
+    public async Task UnrepresentableClocksAreDroppedWithoutDroppingSupportedClips(string kind)
+    {
+        using var tree = new BlendTestTree();
+        var clip = Clip(kind, BlendClockAnimationTests.UnrepresentableClock(), out var events);
         var source = Fixture(new SceneAnimation("same", [], transformTracks: [Translation()]), clip);
         var plan = await BlendTestWriter.PlanAsync(tree, source);
         var legacy = Assert.Single(BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(0)));
@@ -60,6 +81,25 @@ public sealed class BlendAnimationDeclarationTests
         Assert.Equal(EventFeatures, BlendFidelityRows.Of(plan, BlendFidelityRows.Animation(1)).Select(row => row.FeatureId));
         Assert.All(plan.Fidelity.Rows.Where(row => row.Target.Kind == SceneElementKind.Animation),
             row => BlendFidelityRows.Expect(row, ModelFidelityOutcome.Dropped, BlendReasonCodes.LaterCut1b));
+    }
+
+    /// <summary>Places one clock on the clip or on its only transform, morph or matrix track, with timing and events.</summary>
+    /// <param name="kind">The clock location.</param>
+    /// <param name="clock">The clock to place.</param>
+    /// <param name="events">Receives the clip's declared events.</param>
+    /// <returns>A clip without an authored duration.</returns>
+    private static SceneAnimation Clip(string kind, SceneAnimationClock clock, out SceneAnimationEvent[] events)
+    {
+        var timing = new SceneAnimationTiming(24, 4800, "ticks", SceneValueProvenance.Authored, "source rate");
+        events = [new(-0.5f, "start"), new(0.25f, "voice"), new(0.25f, "voice")];
+        return kind switch
+        {
+            "transform" => new SceneAnimation("same", [], transformTracks: [Translation(clock)], timing: timing, events: events),
+            "morph" => new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 1], clock: clock)], timing: timing, events: events),
+            "matrix" => new SceneAnimation("same", [], matrixTracks: [new SceneMatrixTrack(0, [0, 1],
+                [Matrix4x4.Identity, Matrix4x4.CreateTranslation(1, 0, 0)], SceneMatrixInterpolation.LinearClamped, clock: clock)], timing: timing, events: events),
+            _ => new SceneAnimation("same", [], transformTracks: [Translation()], clock: clock, timing: timing, events: events)
+        };
     }
 
     /// <summary>Creates one component channel without baking its optional source clock.</summary>

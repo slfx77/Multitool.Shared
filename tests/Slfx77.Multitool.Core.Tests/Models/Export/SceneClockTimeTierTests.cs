@@ -42,7 +42,7 @@ public sealed class SceneClockTimeTierTests
     [Fact]
     public void WithVisualTimeCopiesThePolicyAndValidatesTheTime()
     {
-        Assert.Equal(Math.ScaleB(1, -11), SceneClockPrecision.ImperceptibleTimeSeconds);
+        Assert.Equal(1d / 2048, SceneClockPrecision.ImperceptibleTimeSeconds);
         var policy = new SceneClockPrecision(.5, "domain", "unit", 3, true, false, .25);
         var tiered = policy.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds);
         Assert.Null(policy.VisualTimeSeconds);
@@ -330,16 +330,16 @@ public sealed class SceneClockTimeTierTests
         const double window = 1e-4;
         Func<double, double, double, bool> exactOnly = (_, _, error) => error <= 0;
         var held = SceneClockMap.Enumerate(clock, null, window, 65_536, token, exactOnly);
-        var refused = SceneClockMap.Enumerate(clock, null, window, 65_536, token, exactOnly, sampleFinalClock: false,
-            admitAtFloor: (_, _, _) => false);
+        var refused = SceneClockMap.Enumerate(clock, null, window, 65_536, exactOnly, sampleFinalClock: false,
+            admitAtFloor: (_, _, _) => false, token: token);
         var calls = 0;
         var largest = 0d;
-        var affine = SceneClockMap.Enumerate(clock, null, window, 65_536, token, exactOnly, sampleFinalClock: false, admitAtFloor: (_, _, error) =>
+        var affine = SceneClockMap.Enumerate(clock, null, window, 65_536, exactOnly, sampleFinalClock: false, admitAtFloor: (_, _, error) =>
         {
             calls++;
             largest = Math.Max(largest, error);
             return true;
-        });
+        }, token: token);
 
         Assert.Contains(held, piece => piece.Slope <= 0);
         Assert.True(held.Count > 10_000);

@@ -78,7 +78,7 @@ public static class SceneClockMap
     public static List<SceneClockPiece> Enumerate(SceneAnimationClock? clip, SceneAnimationClock? track, double window,
         int maximumPieces, CancellationToken token, Func<double, double, double, bool>? admitTimeError = null,
         bool sampleFinalClock = false) =>
-        Enumerate(clip, track, window, maximumPieces, token, admitTimeError, sampleFinalClock, null);
+        Enumerate(clip, track, window, maximumPieces, admitTimeError, sampleFinalClock, null, token);
 
     /// <summary>Enumerates composed source time with an additional admission callback at the held-step floor.</summary>
     /// <param name="clip">The optional outer clock; null is identity.</param>
@@ -101,8 +101,8 @@ public static class SceneClockMap
     /// held steps for a rounded clip-clock output included.</exception>
     /// <exception cref="OperationCanceledException">The caller canceled traversal.</exception>
     public static List<SceneClockPiece> Enumerate(SceneAnimationClock? clip, SceneAnimationClock? track, double window,
-        int maximumPieces, CancellationToken token, Func<double, double, double, bool>? admitTimeError,
-        bool sampleFinalClock, Func<double, double, double, bool>? admitAtFloor)
+        int maximumPieces, Func<double, double, double, bool>? admitTimeError,
+        bool sampleFinalClock, Func<double, double, double, bool>? admitAtFloor, CancellationToken token)
     {
         if (!double.IsFinite(window) || window < 0) throw new NotSupportedException("The clock output window is not a finite nonnegative time.");
         var outer = new List<SceneClockPiece>();

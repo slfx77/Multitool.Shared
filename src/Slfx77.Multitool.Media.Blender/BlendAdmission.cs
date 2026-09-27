@@ -322,7 +322,7 @@ internal static class BlendAdmission
     }
 
     private static System.Collections.ObjectModel.ReadOnlyCollection<BlendMaterialRecipe?> AddMaterialRows(ModelDocument document, ModelConvertOptions options,
-        IReadOnlyList<BlenderPackageImagePacking> packing, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+        ReadOnlyCollection<BlenderPackageImagePacking> packing, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
         var recipes = new BlendMaterialRecipe?[document.Materials.Count];
         for (var index = 0; index < document.Materials.Count; index++)

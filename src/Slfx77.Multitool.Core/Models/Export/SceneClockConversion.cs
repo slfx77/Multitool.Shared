@@ -319,7 +319,7 @@ public static class SceneClockConversion
         }
         var pieces = interpolation == SceneInterpolation.Step
             ? SceneClockMap.EnumerateStep(clipClock, trackClock, window.Seconds, curve, maximumKeys, token)
-            : SceneClockMap.Enumerate(clipClock, trackClock, window.Seconds, maximumKeys, token,
+            : SceneClockMap.Enumerate(clipClock, trackClock, window.Seconds, maximumKeys,
                 (minimum, maximum, perturbation) =>
                 {
                     var error = Error(minimum, maximum, perturbation);
@@ -338,7 +338,7 @@ public static class SceneClockConversion
                         Tier(minimum, maximum, perturbation, error);
                 }, sampleFinalClock: trackSegmentPolicies,
                 admitAtFloor: precision.VisualTimeSeconds is null ? null : (minimum, maximum, perturbation) =>
-                    Tier(minimum, maximum, perturbation, Error(minimum, maximum, perturbation)));
+                    Tier(minimum, maximum, perturbation, Error(minimum, maximum, perturbation)), token: token);
         // A held piece contributes its two end keys; any other piece its two end keys and the authored keys strictly
         // inside its source range, exactly the keys Emit pushes for it (a colliding key is replaced, never added to).
         // The final exact composed-clock value can add one more key when the window ends at a wrap. Charging every

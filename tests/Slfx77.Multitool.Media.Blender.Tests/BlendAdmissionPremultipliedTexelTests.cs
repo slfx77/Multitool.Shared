@@ -70,8 +70,8 @@ public sealed class BlendAdmissionPremultipliedTexelTests
             ModelFidelityOutcome.Degraded, BlendReasonCodes.TexturePremultipliedPortable);
         foreach (var slot in new[] { "emissive", "specularColor", "normal", "metallicRoughness", "specular", "occlusion" })
         {
-            var row = Assert.Single(plan.Fidelity.Rows.Where(row => row.Target == BlendFidelityRows.Material() &&
-                row.FeatureId == "textures/" + slot));
+            var row = Assert.Single(plan.Fidelity.Rows, row => row.Target == BlendFidelityRows.Material() &&
+                row.FeatureId == "textures/" + slot);
             BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact, BlendReasonCodes.TextureSlot);
             Assert.Contains("Loaded CHANNEL_PACKED", row.Description, StringComparison.Ordinal);
         }

@@ -277,7 +277,11 @@ public sealed class BlendClockAnimationTests
         var channel = Assert.Single(package.Root.GetProperty("animations")[0].GetProperty("channels").EnumerateArray());
         var times = package.Floats(channel.GetProperty("times").GetProperty("path").GetString()!);
         var narrow = Enumerable.Range(0, times.Length - 1).Where(index => ((double)times[index + 1] - times[index]) * 32 < 1e-4).ToArray();
-        Assert.InRange(narrow.Length, 0, 2);
+        var emittedValues = package.Floats(channel.GetProperty("values").GetProperty("path").GetString()!);
+        var narrowEvidence = string.Join(Environment.NewLine, narrow.Select(index =>
+            FormattableString.Invariant($"keys {index}/{index + 1}: time {times[index]:R} -> {times[index + 1]:R}; X {emittedValues[index * 3]:R} -> {emittedValues[(index + 1) * 3]:R}; adjacent {MathF.BitIncrement(times[index]).Equals(times[index + 1])}")));
+        Assert.True(narrow.Length <= 2,
+            $"Expected at most two narrow intervals; found {narrow.Length} among {times.Length} keys.{Environment.NewLine}{narrowEvidence}");
         Assert.All(narrow, index => Assert.Equal(MathF.BitIncrement(times[index]), times[index + 1]));
         if (phase <= 0)
         {

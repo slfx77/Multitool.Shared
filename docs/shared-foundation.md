@@ -1,12 +1,13 @@
 # Shared GUI and processing foundation
 
-**Current bounded-thumbnail adoption:** Shared **b2ccb51** provides one ordinary-image
-first-frame decoder; AWE **f56d000** (tested **23cab48**, runtime **2293dc3**) consumes it
-for loose and archived thumbnails. Source/output limits, cancellation, cursor ownership
-and persistent recipe invalidation have focused evidence. Real sequential-cabinet GLB
-and Blender package outputs now pass geometry/material/identity/partial-failure checks.
-Portable and Windows GUI Release builds pass; the GUI was not launched. Exact test scopes,
-retained failures and remaining application/release gates are in [WORKING-STATE](../WORKING-STATE.md).
+**Current image-decoder adoption:** Shared **d78cacb** provides one ordinary-image
+first-frame implementation with caller-specific admission. AWE **df51d76**
+(tested **88bae11**, runtime **caaf214**) consumes it for full-size Textures,
+Archive/Files, scene art, Granny loose textures, PNG export and thumbnails.
+Shared 29 decoder cases and AWE 222 scoped cases pass. Portable Release passes
+with 14 existing warnings; Windows GUI Release passes with zero warnings/errors,
+compiled not launched. Actual interaction, corpus and release gates remain open.
+Next: shared cancellable PNG preparation and alpha analysis for model textures.
 
 The [active-work record](../WORKING-STATE.md) identifies current Git commits,
 checkouts and changed files. The [video archive continuation](completion-program-2026-09-12.md#video-archive-ownership-and-preview-retirement)

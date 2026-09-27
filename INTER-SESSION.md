@@ -22,6 +22,19 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 27, 2026
 
+- **Current file claim — loose model-texture preparation:** ordinary first-frame
+  decoding is committed in Shared **d78cacb** and adopted by AWE **88bae11**
+  (runtime **caaf214**). Shared 29 tests and AWE 222 tests pass; AWE portable
+  Release passes with its 14 existing warnings; GUI compilation is running.
+  Next Foundation files are Shared `Media/Images/Png/PngExporter.cs`, a shared
+  pixel-alpha analysis helper and their focused tests; AWE `LooseImageFile`,
+  `ITextureSource`, `LooseTextureSource`, `TextureSourceCache`, `GameTextureLibrary`
+  and existing PNG wrapper/callers/tests. This closes cancellation and duplicate
+  alpha scanning in loose model-texture preparation while preserving exact PNG
+  passthrough and existing animated-image normalization. No billboard, clock,
+  signed-skin, PREMUL or Blender files overlap Bethesda's claims. No AWE edits
+  during its running GUI build. Pins move only after committed Shared checks.
+
 - **Full-size Archive/Files image previews — AWE 7f0a575, runtime 2d51fbf:**
   `Core/Operations/ArchivePreviewOperation.cs` now uses Shared's existing bounded
   first-frame decoder. No framework runtime or pin change; source-byte limits,

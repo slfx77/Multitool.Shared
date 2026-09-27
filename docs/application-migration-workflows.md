@@ -32,15 +32,18 @@ The original property WIP is preserved in **c3ffc93**; it is no longer uncommitt
 See the [coordination briefing](../INTER-SESSION.md) for source-scoped Shared/BMT
 receipts, remaining billboard/clock work and pending owner decisions.
 
-**Current AWE image-preview checkpoint — 7f0a575 (runtime 2d51fbf), Shared b2ccb51:**
-Archive and loose Files now use Shared first-frame decoding for full-size ordinary
-images, retaining caller area limits and cancellable DDS adaptation. Portable
-Release passes with 14 existing warnings and no changed-file diagnostic; all 25
-focused preview tests pass. The source is committed and the checkout clean.
-This adds no GUI, corpus or release acceptance; see [current work](../WORKING-STATE.md)
-and AWE `docs/bounded-image-thumbnails.md` for exact receipts.
+**Current AWE image-decoding checkpoint — df51d76 (tested 88bae11, runtime caaf214), Shared d78cacb:**
+Shared `ImageFrameDecoder` now owns ordinary-image decoding; the thumbnail API
+is a compatibility delegate. AWE Textures, Archive/Files, scene art, Granny loose
+textures and PNG export use it with cancellation and full-image dimensions.
+DDS/OmCv interpretation remains in AWE. Shared 29 decoder cases and AWE 222 scoped
+image/export/reader cases pass; portable Release has 14 existing warnings,
+Windows GUI Release has zero warnings/errors (compiled, not launched).
+The next component closes cancellation and duplicate alpha analysis in loose
+model-texture PNG preparation. See [current work](../WORKING-STATE.md) and AWE
+`docs/bounded-image-thumbnails.md` for exact receipts and remaining gates.
 
-**Current AWE thumbnail and cabinet checkpoint — f56d000 (tested 23cab48), Shared b2ccb51:**
+**Previous AWE thumbnail and cabinet checkpoint — f56d000 (tested 23cab48), Shared b2ccb51:**
 Both loose and archive thumbnails use Shared first-frame decoding, with bounded
 source/output dimensions in cached and uncached paths. AWE owns DDS/OmCv adapters.
 Shared's 35 decoder/fitter checks pass; all selected AWE thumbnail checks pass at

@@ -563,7 +563,7 @@ internal static class BlendAdmission
     /// <param name="route">The material's drawn alpha route.</param>
     /// <param name="rows">The output fidelity rows.</param>
     private static void AddSlotRow(SceneElementRef target, string feature, SceneTextureBinding? binding, string input,
-        ModelDocument document, IReadOnlyList<BlenderPackageImagePacking> packing, BlendImageAlphaRoute route,
+        ModelDocument document, ReadOnlyCollection<BlenderPackageImagePacking> packing, BlendImageAlphaRoute route,
         List<ModelFidelityRow> rows)
     {
         if (binding is not { } texture) return;

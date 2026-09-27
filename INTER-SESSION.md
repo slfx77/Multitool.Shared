@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime **1ce2229**: clock/PREMUL and billboard contracts/evaluator verified; full billboard backend remains open. AWE **74f00b7**, tested **257bd4b**, pin **1ce2229** passes portable/GUI Release and 227 model cases. All handles terminal, source released; BMT checkout/pins and paused worktrees preserved. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared **f9b94be** includes typed native billboard presentation/culling/inspection. Core 229, native 109 and actual GPU 16-case checks pass. AWE main **4ad3966**, tested **761a9a0**, exact pin **f9b94be**, passes portable/GUI Release and 227 model cases. All handles terminal, files released; BMT checkout/pins and paused worktrees preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,31 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Typed native billboard integration verified — f9b94be:** runtime **31e941f**
+  and fallback compatibility repair **91cf768** apply declared facing after sampled
+  animation and inherited presentation. Descendants, preview bounds, draw order and
+  inspection use the same orthogonal correction, including reflections. Native
+  raster culling honors AuthoredFront/DrawnWinding while picks retain geometric
+  Front/Back meaning. Source pose buffers remain unchanged; camera-affected skins,
+  sampled shear/singular axes and authored-front skinned culling fail explicitly.
+- **Actual execution and adoption:** Core **229/229**, native portable **109/109**;
+  Windows gallery Release and matching GPU payload pass **15 raster cases plus one
+  mounted lifecycle case**, 27 query batches and 227 final assertions. Sources and
+  graphics leases retire; window closure succeeds. Existing twelve GPU fixtures
+  are unchanged; three new typed-facing/reflection fixtures use literal identity,
+  depth and face expectations. AWE tested **761a9a0**, main **4ad3966**, exact pin
+  **f9b94be**, passes portable Release, **227** model/CLI/Granny cases, and Windows
+  GUI Release with zero warnings/errors. AWE compiled, not launched.
+- **Scope / next:** `docs/native-typed-billboard-presentation.md` and WORKING-STATE
+  identify exact files, receipts, repaired failures and limitations. Blender's
+  extended constraints/culling, game-specific reader adapters, camera-affected
+  skinning and full engine/interactive parity remain open. The Core evaluator is
+  declared ideal geometry, not an engine Float32 oracle. All handles terminal and
+  source released; default 4 GiB admission unchanged. BMT checkout/pins, paused
+  worktrees and peer dirty paths untouched. No push, backup or new worktree. All
+  original milestones/TB1–TB6 remain active.
+
 
 - **Shared takeover checkpoint verified — runtime 1ce2229:** extended billboard
   contracts/ideal Core evaluator and reflected-face declarations are in **5ff50b5**.

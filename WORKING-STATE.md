@@ -11,19 +11,22 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime `1ce2229`; billboard contracts `5ff50b5`; clock continuation repair `7cb72eb`; PREMUL `314f125` | Core, GLB, Blender and importer focused checks pass. Extended billboard renderer/Blender lowering and rendered PREMUL parity remain open. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main `74f00b7`, tested adoption `257bd4b`, exact Shared `1ce22298fd21420a20c5f2b2a558584d72f5a0af` | Portable Release, all 227 focused model/CLI cases and Windows GUI Release pass. GUI compiled, not launched; native/rendered acceptance remains open. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime `91cf768`, GPU harness `f9b94be`; preceding billboard contracts `5ff50b5` | Typed native billboard presentation, reflected-face culling and inspection integrated. Core 229, native 109 and actual GPU 16-case checks pass. Extended Blender lowering and game-fixture parity remain open. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main `4ad3966`, tested adoption `761a9a0`, exact Shared `f9b94be92a80929cf5485977395a794198784a3a` | Portable Release, all 227 selected model/CLI cases and Windows GUI Release pass. GUI compiled, not launched. Exact current adoption is in `docs/shared-animation-adoption.md` in AWE. |
 
-Current implementation files are Core `SceneBillboard`, `SceneBillboardEvaluator`,
-its basis/vector helpers, `SceneReflectedFaces`, document composition/dump support;
-GLB `ModelGltfCarriers`; Blender admission, constraints, package manifests and
-`Python/import_model.py`; and their focused tests. Core executes declared ideal
-facing with explicit lock frames, scale, roll, reflection and distance/cone rules.
-Source/platform adapters must provide established thresholds and evidence. Native
-viewer integration, animation scheduling, Blender constraint/culling lowering and
-engine/rendered parity are not complete. Exporters retain those declarations and
-report the currently unimplemented behavior. Extended Blender packages use version 5
-with evaluationVersion 2/3/4; existing declarations retain their earlier schema.
+Current component: Core `ScenePresentationWorkspace`, `SceneBillboardEvaluator`,
+pose/source validation and orthogonal corrections; native `SceneRenderer`,
+`SceneWindingPolicy`, material admission, preparation, inspection/collision setup;
+and focused Core/native/GPU fixtures. All runtime edits are committed in canonical
+Shared; the consumer contains only an exact pin and adoption record.
+
+Typed facing executes after animation and inherited parent presentation. Native
+rendering and picking share the correction and preserve source culling versus final
+geometric Front/Back semantics. Conservative preview bounds include nested pivots,
+anchor offsets and unfaced fallback states. Source pose buffers remain unchanged.
+See [implementation and evidence](docs/native-typed-billboard-presentation.md).
+Camera-affected skins, sampled shear/singular axes, authored-front skinned culling,
+Blender extended constraints and source-specific adapter/engine parity remain open.
 
 Clock Part B retains public tuple APIs, preserves perceptible steps, and reports the
 2^-11-second tier separately from value and key-placement error. The first Blender
@@ -39,7 +42,7 @@ The 28 C# routing cases and 90 importer test methods pass; importer tests mock B
 surfaces and do not establish rendered texel/filtering fidelity. PREMUL fidelity rows
 remain Degraded with a 1/255 allowance and unknown observed error.
 
-All Shared and AWE build/test handles are terminal. Source is released; AWE is clean. Default
+All Shared/AWE checks are terminal. Source is released and AWE is clean. Default
 4 GiB admission, isolated compilation and one node remain; no override was used.
 Original Bethesda worktrees, its application checkout/pin and peer dirty paths are
 preserved. No backup generations, payload copies, new worktrees or public pushes.
@@ -66,6 +69,10 @@ Receipts are under canonical Shared `TestOutput/archive-waveform-20260914/`.
 
 | Receipt | Scope and result |
 | --- | --- |
+| `TypedBillboardAweBuild01/Tests01/Gui01` | Tested `761a9a0`, exact Shared `f9b94be`: portable Release (37 existing warnings), all **227** model/CLI/Granny cases, Windows GUI Release (zero warnings/errors) pass. Pinned native renderer compiled/copied by the GUI build; AWE not launched. |
+| `TypedBillboardCoreBuild02/Tests02` | `91cf768`: Release, 45 existing warnings; all **229** selected pose/presentation/inspection cases pass. Initial two compatibility failures were repaired without changing their tests. |
+| `TypedBillboardNativeBuild01/Tests01` | `f9b94be`: Release, 25 existing warnings; all **109** selected native admission/presentation/inspection cases pass. |
+| `TypedBillboardGalleryBuild01/Gpu01` | `f9b94be`: Windows Release passes; five existing code warnings and two NU1900 warnings. Actual matching GPU payload passes **15 raster cases + one mounted lifecycle case**, 27 query batches, 227 final assertions; sources and graphics leases released, normal closure, no failures. No physical click/drag acceptance. |
 | `FacingFoundationAweBuild01/Tests01/Gui01` | Tested AWE `257bd4b`, main `74f00b7`, exact Shared `1ce2229`: portable Release passes with 37 existing warnings; all 227 selected model/CLI/Granny cases pass; Windows GUI Release passes with zero warnings/errors. Compiled, not launched. |
 | `FacingFoundationCoreBuild02/Tests02` | Runtime `7cb72eb`: Release passes with 45 existing warnings; all 140 selected clock, billboard, reflected-face and source-node cases pass. Later `1ce2229` changes only a private Blender collection parameter. |
 | `FacingFoundationMediaBuild02/Tests03` | `1ce2229`: GLB/Media Release and all 301 selected clock/property/carrier cases pass. Tests01 had an invalid runner filter and executed no cases; corrected Tests02 passed before the clock continuation repair. |
@@ -93,18 +100,19 @@ inferred from these checks. No desktop interaction is running.
 
 ## Next acceptance and remaining scope
 
-AWE `257bd4b / 1ce2229` passes portable/Windows GUI Release and 227 focused model/CLI cases. Continue actual native/GUI acceptance and remaining workflow implementation. Existing AWE
+AWE `761a9a0 / f9b94be` passes portable/Windows GUI Release and 227 focused model/CLI cases. Continue actual AWE native/GUI acceptance and remaining workflow implementation. Existing AWE
 operations already delegate packaging and result formatting to Shared; no version
 assumptions or retired blend reason-code dependencies required an application repair.
-Billboards phase 2 still needs native scheduling/renderer integration, real Blender
-constraint and reflected-culling implementations, reader adapters and fixture parity.
+Typed billboard native scheduling, rigid rendering and reflected-culling integration
+now pass focused Core/native/GPU checks. Billboards phase 2 still needs camera-affected
+skins, Blender constraints/culling, reader adapters and engine/fixture parity.
 The preserved research includes later corrections to the revision-4 proposal; its
 numerical emulations do not substitute for real Blender or engine evidence.
 
 The channel control is implemented and adopted in AWE Textures/Archive/Files.
 Next native acceptance is actual channel selection, hidden RGB/alpha presentation,
 replacement/clear, keyboard, localization, resizing and zoom/pan retention. No
-desktop interaction was attempted for this increment. The 64 MiB media-admission
+channel-control desktop interaction was attempted for that earlier increment. The 64 MiB media-admission
 repair preserves image and archive read bounds; actual native playback above the
 former limit remains unverified. Continue
 AWE's remaining native/domain and processing integration. Native browser mode/focus,

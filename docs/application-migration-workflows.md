@@ -32,7 +32,19 @@ The original property WIP is preserved in **c3ffc93**; it is no longer uncommitt
 See the [coordination briefing](../INTER-SESSION.md) for source-scoped Shared/BMT
 receipts, remaining billboard/clock work and pending owner decisions.
 
-**Current AWE implementation — bf67a08, main checkout 10d531b, pin f5db6e9:**
+**Current AWE thumbnail and cabinet checkpoint — f56d000 (tested 23cab48), Shared b2ccb51:**
+Both loose and archive thumbnails use Shared first-frame decoding, with bounded
+source/output dimensions in cached and uncached paths. AWE owns DDS/OmCv adapters.
+Shared's 35 decoder/fitter checks pass; all selected AWE thumbnail checks pass at
+the unchanged runtime **2293dc3**. Actual cabinet GLB/package tests pass at **23cab48**,
+including valid/corrupt/valid duplicate records, decoded output geometry/artwork and
+retained source access. Portable Release passes (14 existing warnings); Windows GUI
+Release passes (zero warnings/errors), compiled not launched. AWE's documentation
+retains initial fixture and memory-admission failures; [current work](../WORKING-STATE.md)
+records exact source-scoped receipts. All handles are terminal. Native interaction,
+clean restore/publish, wider corpus/platforms and remaining workflow gates stay open.
+
+**Previous AWE implementation — bf67a08, main checkout 10d531b, pin f5db6e9:**
 registered Granny companions reuse one retained sibling stream/catalog; selected
 canvas reads preserve v1 full-source hashes and original occurrences. Registered
 OMT readers now stage known-length sequential input using existing Shared file

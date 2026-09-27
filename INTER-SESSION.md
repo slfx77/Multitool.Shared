@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; resumed September 27 | AWE **bf67a08**, main **10d531b**, pins **f5db6e9**. Registered Granny companions stream; sequential OMT models reuse Shared staging. Portable Release passes (14 existing warnings, no changed-file diagnostic), Windows GUI Release passes (zero warnings/errors). 143 broader model cases pass at d51ff35 (two explicit excluded); final 53 companion/source-reader cases pass at bf67a08. All handles terminal and Foundation files released. Bethesda retains its recorded Shared claims. |
+| `foundation` | Shared foundation and AWE migration; resumed September 27 | AWE **f56d000**, tested **23cab48**, runtime **2293dc3**, pin **b2ccb51**. Shared bounded first-frame decoding adopted for loose/archive thumbnails; cabinet GLB/package output checks pass. Shared 35 focused tests pass; AWE portable Release (14 existing warnings) and Windows GUI Release (zero warnings/errors) pass, compiled not launched. All handles terminal and files released; actual native interaction/release gates remain open. Bethesda retains its recorded Shared claims. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,25 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Bounded thumbnails and cabinet exports verified — Shared b2ccb51 / AWE f56d000:**
+  Shared `Images/ImageThumbnailDecoder.cs` centralizes ordinary-image first-frame
+  admission/decoding with cancellation and borrowed cursor restoration. AWE loose
+  and archive producers use it; DDS/OmCv interpretation stays in AWE. Source/output
+  bounds apply with or without caching; loose recipe v2 invalidates old entries.
+  Shared Release and 35 focused tests pass. AWE tested **23cab48** (runtime **2293dc3**)
+  passes portable Release (14 existing warnings, no changed-file diagnostic) and
+  Windows GUI Release (zero warnings/errors; compiled, not launched). All selected
+  thumbnail cases pass at the same runtime. Three actual cabinet GLB/package cases
+  now pass after correcting a filename-order fixture and a later real memory stop;
+  no admission override or weakened production behavior. They verify geometry,
+  material-bound pixels, duplicate identities, partial outputs and retained sources.
+  Exact overlapping test/source scopes and retained failures are in AWE
+  `docs/bounded-image-thumbnails.md`, `docs/streamed-model-textures.md` and canonical
+  WORKING-STATE. All handles terminal, files released, AWE clean. Next: actual AWE
+  native interaction and remaining domain/operation work; release/corpus/platform
+  and full quality gates remain open. No edits to Bethesda's claimed files/pins.
+  D1 set B is reflected as confirmed in the Foundation ledgers (`c726944`).
 
 - **AWE stream ownership verified — bf67a08, main 10d531b, pin f5db6e9:**
   **716063e** streams registered Granny sibling OMT companions; **5565e0a** fixes

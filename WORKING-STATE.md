@@ -27,13 +27,36 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Active files (September 27):** Shared `Images/ImageThumbnailDecoder.cs` and its
-focused tests; AWE loose/archive thumbnail producers, the DDS adapter, admission
-tests and actual cabinet GLB/package export tests. This closes the loose-image
-first-frame/allocation gap using one Shared implementation. No build is live;
-verification follows the committed source and deliberate AWE pin adoption.
+**Current AWE checkpoint — f56d000; tested source 23cab48, runtime 2293dc3, pin b2ccb51:**
+Shared owns bounded first-frame ordinary-image decoding; AWE loose and archive
+thumbnails execute it, retaining only DDS/OmCv interpretation in their adapters.
+The loose cached, uncached and large encoded-file paths all enforce source/output
+pixel bounds and cancellation. Its v2 recipe invalidates older thumbnails without
+changing the 512 MiB disk budget. Source streams retain ownership and position.
 
-**Current AWE implementation — bf67a08, main checkout 10d531b, unchanged Shared f5db6e9:** registered
+Shared Release and **35 focused decoder/fitter checks pass** at **b2ccb51**
+(102 existing warnings, no new-file diagnostic). AWE portable Release at **23cab48**
+passes with 14 existing warnings, no changed-file diagnostic; Windows GUI Release
+passes with zero warnings/errors (**compiled, not launched**). At **2293dc3**,
+67 of 68 scoped cases pass, including every selected thumbnail/sequential-reader
+case; the new export fixture's filename-order assumption was corrected at **efa0dd1**.
+That follow-up passes 21 of 22, with only GLB conversion stopped by its real memory
+gate. After memory recovered, **all three actual GLB/package cabinet cases pass**
+at **23cab48**, without overrides. Successful outputs, duplicate occurrence identity,
+geometry, material-bound pixels, source reuse and per-item failure are checked.
+These counts overlap and retain their actual source scopes.
+
+Receipts: `FirstFrameSharedBuild02/Tests02`, `FirstFrameAweBuild04`,
+`FirstFrameAweTests01/02/03`, `FirstFrameAweGui01`, under the existing
+`TestOutput/archive-waveform-20260914/`. Initial build diagnostics and the corrected
+fixture/memory outcomes remain in AWE `docs/bounded-image-thumbnails.md` and
+`docs/streamed-model-textures.md`. Builds reuse existing restore assets. All handles
+are terminal and Foundation files are released. AWE is clean; no new worktrees,
+backups or corpus copies were created. Next is actual AWE native workflow interaction
+and the remaining domain/operation checklist. Clean restore/publish, broader corpus,
+other platforms, quality coverage and the full six milestones/TB1–TB6 remain open.
+
+**Previous AWE implementation — bf67a08, main checkout 10d531b, unchanged Shared f5db6e9:** registered
 Granny sibling streaming is committed at **716063e**. Registered OMT readers now
 also accept known-length sequential archive inputs at **5565e0a**, through the
 existing Shared temporary-file staging and original read context. Seekable paths,

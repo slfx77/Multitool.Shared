@@ -84,7 +84,7 @@ Takeover evidence is in the Bethesda mailbox section. The September 26
 AWE adoption checks at that pin passed as recorded above; preceding results below
 retain their original source scope. The newer September 27 owner rulings assign
 Bethesda clock Part B (tau 2^-11 s), signed-lane allowance (2^-11 of rest extent)
-and route-dependent PREMUL implementation. D1 remains provisional. All six
+and route-dependent PREMUL implementation. D1 additive set B is owner-confirmed (September 27); Bethesda tracks the wording change on `bethesda/d1-confirmed-v1` at `4c657da`, pending its next verified merge. All six
 milestones and TB1–TB6 remain active.
 
 **Previous verified Shared matrix-clock source — f94ecde:** signed source windows and

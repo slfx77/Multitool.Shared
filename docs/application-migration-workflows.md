@@ -68,7 +68,7 @@ No new AWE reader, corpus, rendering or release parity is inferred from this pin
 **Ownership:** Foundation owns AWE adoption and current-state documentation;
 Bethesda retains billboard phase 2, its BMT pass, and implementation of the newer
 September 27 owner rulings: clock Part B tau 2^-11 s, signed-lane allowance 2^-11
-of rest extent, and route-dependent PREMUL. D1 remains provisional. Independent
+of rest extent, and route-dependent PREMUL. D1 additive set B is owner-confirmed (September 27); Bethesda tracks the wording change on `bethesda/d1-confirmed-v1` at `4c657da`, pending its next verified merge. Independent
 GLB/Blender outputs, reported loss bounds, no clip dropping, display-space
 approximation, derived playback windows, near-unit weights and no feature flags
 remain requirements. All six milestones and TB1–TB6 remain active.

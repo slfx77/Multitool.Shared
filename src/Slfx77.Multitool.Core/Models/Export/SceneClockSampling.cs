@@ -146,7 +146,9 @@ public static class SceneClockSampling
     }
 
     /// <summary>Decomposes a finite binary64 number into its exact signed integer and binary exponent.</summary>
-    private static (BigInteger Significand, int Exponent) Dyadic(double value)
+    /// <param name="value">A finite binary64 value; zero decomposes as zero times 2^-1074.</param>
+    /// <returns>The signed significand, including the implicit bit of a normal value, and the exponent of its unit.</returns>
+    internal static (BigInteger Significand, int Exponent) Dyadic(double value)
     {
         var bits = BitConverter.DoubleToInt64Bits(value);
         var exponent = (int)((bits >> 52) & 0x7ff);

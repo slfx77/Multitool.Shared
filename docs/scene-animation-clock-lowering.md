@@ -88,6 +88,76 @@ also require a positive norm bound along the source-to-converted raw curve. Cert
 channel allowance; a prior bound already over the limit refuses before exact-held fallback. Inconclusive quaternion
 conditioning still requires zero additional clock error and can exhaust the bounded key budget.
 
+### Exact clocks (gate 1b, `SceneClockExactness`)
+
+A clock's source-time perturbation used to include one full Float32 spacing of the reached source magnitude for every
+Loop, and half a spacing for Reverse and most Clamp clocks. Only a Clamp clock with phase 0 and a power-of-two
+frequency of at least 1 was charged nothing. That spacing depends on the source magnitude, not on the span width, and
+the curve bound uses each touched segment's whole derivative hull. Subdivision therefore never shrinks the product:
+any segment faster than about 1e-6 / spacing per second was expanded into one held step per Float32 instant, and 13
+Blender packages and one GLB (citadelflag01) of the gate-1b sample set refused on `RoundingBudgetMessage`. Every clock
+involved was exact: a unit-frequency Loop from 0 maps every Float32 input to exactly `t - k*L`.
+
+`SceneClockExactness.IsExact(clock, first, last)` proves, on the Float32 inputs a span actually reaches, that
+`SceneAnimationClock.Map` returns its real affine value `s*f*t + c0`:
+
+- **Region.** Every input lies in one Loop cell k, one Reverse half-cycle or the closed Clamp interval. The constants
+  use Map's own binary64 length `L = (double)b - a`: `c0 = p - k*L` for Loop; `p - 2*k*L` on a rising Reverse half;
+  `b + a + (2*k + 1)*L - p` with `s = -1` on a falling half, which does not assume `b - a` is exact; `p` for Clamp.
+  The result must also stay inside `[a, b)` (Loop) or `[a, b]`, so the stop guard, the start guard and the final clamp
+  cannot move it.
+- **Arithmetic.** The Float32 product `f*t` and the binary64 remainder are always exact. Every remaining binary64
+  addition (`+ p`, `- a`, the correction of a negative remainder, `offset - L`) and the final Float32 conversion is
+  exact when its exact operand is representable. For each Float32 input binade the proof takes each intermediate's
+  lattice (a power of two dividing every value it takes, because t is a multiple of the binade's spacing) and its
+  largest magnitude (at the binade's end instants, because each intermediate is affine). It then requires at most
+  53 significant bits in binary64, and a multiple of the Float32 spacing at the largest magnitude for the result. The
+  result's lattice comes from its closed form, which keeps cancellations such as `a + (t - a) = t`.
+- **Exact arithmetic.** Every quantity is an integer multiple of 2^-350, so the proof runs on `BigInteger` values with no
+  rounding. A Loop or Clamp with frequency 1, phase 0 and start 0 on nonnegative inputs takes a constant-time path:
+  there `t - k*b` lies in `[0, b)` and below t, so its Float32 spacing divides both the spacing of t and the lowest
+  bit of b. The phase, interval, binary64 length and frequency bit do not depend on the range, so `SceneClockMap`
+  scales them once per enumeration (`SceneClockExactness.Basis`, one `SceneClockExactnessBasis` per clock) rather
+  than once per proof.
+- **Sufficient, never necessary.** False means only that exactness is not proven; the conservative bound then applies
+  as before.
+
+It certifies, among others, dlc05's Loop `[-46.67, 286.67)` in cell 0 from t = 2^-24 and in cell 1 up to a result
+of 64. It refuses:
+- the same clock on any range reaching below t = 2^-24, the binade boundary where `t + 46.67` stops being exact for
+  every instant (Map rounds half the instants of `[2^-25, 2^-24)` and nearly all below);
+- the same clock from a result of 64 on, where the result really rounds;
+- dynamite's `Loop(1, 0, -1/30, 0)` over `[0, 2^-6)`, where most instants round, by up to about 1.9e-9 s;
+- `Loop [0.1, 8.2)` in cell 1, phase 0.1 and frequency 0.7.
+
+`SceneClockMap.TryTimeError` asks for the proof on the clip's reached inputs (the span's first and last Float32 output
+instants, never the piece's declared end, which is the next cell's start) and on the track's reached inputs (the hull
+of the clip's Float32 outputs at those instants, used only where the clip is monotone: Clamp, a Loop inside its
+checked cell, or a proven Reverse half). An unproven Reverse clip gives the track no proof, because the span could
+hold a turn that the hull of its end outputs does not cover. A proven clock's `RoundingError` is 0. When every clock
+that contributes a bound is proven, the endpoint checks then compare the proven map with the binary64 piece line
+exactly. Where a piece line misses the map by its own binary64 residual, such as a wrap at `k/3` s, the proven clock
+is retried with its binary64 arithmetic slack alone (8 binary64 ULPs of the raw magnitude, about 1.4e-14 s at 9 s),
+which is sound because both the map and the line are affine on the span. An unproven clip with a nonzero bound makes
+the endpoint checks carry its propagated tolerance, so they cannot isolate the track line's own residual; a proven
+track under such a clip keeps its binary64 slack from the first attempt instead of 0. The conservative Float32 bound
+is tried last, so the proof never refuses a span that the conservative bound admits. That last attempt is defensive:
+no span has been built that needs it. In the review search (about 550,000 randomized and targeted spans with a proven
+clock, about 73,000 of them admitted at the slack), none did. On the 27,157 spans where every present clock was proven
+and the slack was admitted, the largest endpoint residual was 0.19 of the slack. The reported zero excludes the piece
+line's own binary64 evaluation residual of a few binary64 ULPs; the separate two-ULP key-placement row covers it.
+
+Both writers inherit the rule through the Core kernel (`ModelGltfClockMap` forwards to `SceneClockMap`), with no writer
+change. For an exact clock the clock adds exactly zero value error, so the per-channel `clock/value` row (GLB) and
+`clock-retiming` row (Blender) report only the prior conversion certificate: Exact or Converted when that is zero, and
+Approximated with the prior alone otherwise. The key-placement row is unchanged: a Loop window's end still maps to the
+wrapped value, which is source semantics.
+
+**Not covered (open).** Clocks that are really inexact on their reached inputs, such as a Loop with a nonzero phase or
+a Loop whose output magnitude exceeds its input near t = 0, keep the conservative bound and can still refuse on the
+held-step budget. A visually lossless time tier for them (design Part B) is not implemented; see the open items in the
+gate-1b clock-exactness implementation notes.
+
 When an affine certificate does not fit, the map subdivides. Small spans become exact held runs, and large
 intermediate-origin cancellation takes the exact-run path directly. Actual pre-modulo cycle identity separates
 Loop wraps before bisection; equal rounded endpoint values cannot hide an intervening cycle. Source STEP channels
@@ -182,6 +252,35 @@ B-spline cases check the refusals.
 - a control in which ordinary origins must stay affine (a rule firing there would need millions of steps and be
   refused);
 - the budget refusal.
+
+`SceneClockExactnessTests` (Core) checks the exactness certificate against an independent oracle that evaluates
+Map's formula in scaled integer arithmetic without rounding:
+- the required refusals (dynamite over `[0, 2^-6)`, dlc05 x-cell 1 over `[397.33, 400)`, `Loop [0.1, 8.2)` cell 1,
+  phase 0.1, frequency 0.7, plus Clamp phase 0.25 over `[4, 8)` and dlc05 cell 0 from t = 0 and from t = 2^-25), each
+  of which must also show at least one real mismatch;
+- `Loop(1, 0, 0, L)` cells 0 to 3, 7 and 100 for the gate's Loop lengths, by the constant-time path and the lattice
+  proof alone;
+- certified general ranges (nonzero starts and phases, frequency 2, Reverse rising and falling halves, signed and
+  subnormal inputs), the tight dlc05 boundaries (certified from t = 2^-24, refused one instant past a result of 64),
+  and a seeded random sweep in which no certified range may mismatch;
+- a mutation control in which an always-exact certificate fails the same soundness check;
+- Enumerate-level cases:
+  - identity Loop cycles admitted at zero error against the reached instants;
+  - a frequency-3 track Loop whose rounded wrap times force the binary64-slack retry, with every admitted bound
+    covering the sampled deviation;
+  - a `Clamp(4, 0, 1, 12)` clip feeding `Loop(1, 0, 1, 3)`, admitted at zero error only because the track is proven on
+    the clip's outputs (the raw output instants lie in the track's cell -1, where it is inexact);
+  - what a proven `Loop(1, 0, 0, 8)` track is charged under an unproven phase-0.1 clip: its binary64 slack (at least
+    four binary64 ULPs of 8, at most 1e-12 s) under a Clamp clip, and its full Float32 spacing under a Reverse clip,
+    which gives it no proof.
+
+  Phase and frequency controls still refuse.
+
+`SceneClockConversionTests.IdentityLoopRetimesTheSameKeysAsIdentityClamp` retimes nvlucky38reactor's Forward Euler
+X keys under `Clamp(1, 0, 0, 3)` and `Loop(1, 0, 0, 3)`: both admit with zero clock error (the Loop refused before).
+The output equals the lowered source curve bit for bit at every 1/256 s instant and its Float32 neighbours. The
+exception is the last authored segment under the Loop, which the wrap bridge reshapes by at most 1.25 x its largest
+derivative x one Float32 step at 3 s. The same keys under a phase 0.1 Loop still refuse with `RoundingBudgetMessage`.
 
 Current precision additions include analytic curve-bound tests, source STEP transition and narrow/high-slope
 regressions, plus `ModelGltfClockPolicyTests` for explicit approximation rows, output-unit factors, shared prior

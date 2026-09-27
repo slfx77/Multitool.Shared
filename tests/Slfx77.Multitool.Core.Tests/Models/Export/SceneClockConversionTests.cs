@@ -121,6 +121,80 @@ public sealed class SceneClockConversionTests
         Assert.Equal([0f, 1, 0], values);
     }
 
+    /// <summary>The same keys retime exactly under an identity Loop clock, as they already did under an identity Clamp clock.</summary>
+    /// <remarks>nvlucky38reactor.nif, clip Forward, Euler track 14 X: seven Hermite keys lowered to per-second CUBICSPLINE
+    /// tuples, whose last segment moves at 6.77 per second. Both maps are the identity on [0, 3), but a Loop used to be
+    /// charged one Float32 spacing of source time: 6.77 x 2.4e-7 exceeds the 1e-6 allowance, so that segment could only
+    /// be held step by step, which needs about 700,000 steps and refuses at this budget. The exactness certificate admits
+    /// it as one affine piece with no clock error. Output must equal the source bit for bit at every 1/256 s instant and at
+    /// its Float32 neighbours, except on the last authored segment: the Loop moves the key at 3 s back one Float32 step so
+    /// that it can wrap to curve(0) at 3 s, and that step reshapes the segment by at most its largest derivative (the
+    /// incoming tangent at 3 s, 6.770459 per second) times one step. Measured: 1.000 of that product over every instant of
+    /// the segment and 0.998 at the instants sampled here. The bound allows 1.25 of it, so a key moved by two steps
+    /// (twice the product) fails. The oracle is the lowered source curve, which is the retimer's input, so the comparison
+    /// isolates the clock; the authored Hermite form differs from it by the separately certified prior conversion.
+    /// Discriminating control: the same keys under a phase 0.1 Loop are an inexact clock and still refuse on the held
+    /// steps within the same budget, so admission comes from proven exactness, not a looser bound.</remarks>
+    [Fact]
+    public void IdentityLoopRetimesTheSameKeysAsIdentityClamp()
+    {
+        float[] times = [0, 1.1666667f, 1.5f, 2.5f, 2.6666667f, 2.8333335f, 3];
+        float[] values =
+        [
+            0, 0, 0, 0, 0, .17719465f, 0, 0, 0, .68574977f, .8813913f, .6857494f, 0, .94417506f, .534023f,
+            -1.9673907f, .84980905f, -2.474972f, -6.770459f, -.03381622f, 0,
+        ];
+        var token = TestContext.Current.CancellationToken;
+        var clamp = new SceneAnimationClock(1, 0, 0, 3, SceneAnimationCycle.Clamp);
+        var loop = new SceneAnimationClock(1, 0, 0, 3, SceneAnimationCycle.Loop);
+        var clamped = SceneClockConversion.RetimeKeys(times, values, 1, SceneInterpolation.CubicSpline, false, false, false,
+            clamp, null, (3, false, true), NumericPrecision(), token, maximumKeys: 16_384);
+        var looped = SceneClockConversion.RetimeKeys(times, values, 1, SceneInterpolation.CubicSpline, false, false, false,
+            loop, null, (3, true, true), NumericPrecision(), token, maximumKeys: 16_384);
+        Assert.Equal(0, clamped.ValueError);
+        Assert.Equal(0, looped.ValueError);
+        Assert.InRange(looped.Times.Length, 2, times.Length + 2);
+        var source = new SceneLoweredCurve(times, values, 1, SceneInterpolation.CubicSpline, false);
+        var fromClamp = new SceneLoweredCurve(clamped.Times, clamped.Values, 1, clamped.Interpolation, false);
+        var fromLoop = new SceneLoweredCurve(looped.Times, looped.Values, 1, looped.Interpolation, false);
+        var bridge = 1.25 * 6.770459 * (3 - (double)MathF.BitDecrement(3f));
+        foreach (var time in SameKeyInstants())
+        {
+            Assert.Equal(Sample(source, clamp.Map(time)), Sample(fromClamp, time));
+            // The Loop's final key moves one Float32 step back to keep its wrap to curve(0) at 3 s, which reshapes only
+            // the last authored segment by that step.
+            if (time < times[^2]) Assert.Equal(Sample(source, loop.Map(time)), Sample(fromLoop, time));
+            else Assert.InRange(Math.Abs(Sample(fromLoop, time) - Sample(source, loop.Map(time))), 0, bridge);
+        }
+        Assert.Equal(Sample(source, loop.Map(3)), Sample(fromLoop, 3));
+        Assert.Equal(Sample(source, clamp.Map(3)), Sample(fromClamp, 3));
+        var phased = new SceneAnimationClock(1, .1f, 0, 3, SceneAnimationCycle.Loop);
+        var failure = Assert.Throws<NotSupportedException>(() => SceneClockConversion.RetimeKeys(times, values, 1,
+            SceneInterpolation.CubicSpline, false, false, false, phased, null, (3, true, true), NumericPrecision(), token,
+            maximumKeys: 16_384));
+        Assert.Equal(SceneClockMap.RoundingBudgetMessage, failure.Message);
+    }
+
+    /// <summary>Returns every 1/256 s instant of [0, 3) with its nonnegative Float32 neighbours.</summary>
+    private static IEnumerable<float> SameKeyInstants()
+    {
+        for (var step = 0; step < 768; step++)
+        {
+            var time = step / 256f;
+            yield return time;
+            yield return MathF.BitIncrement(time);
+            if (time > 0) yield return MathF.BitDecrement(time);
+        }
+    }
+
+    /// <summary>Evaluates one scalar lowered curve at a source instant.</summary>
+    private static double Sample(SceneLoweredCurve curve, double seconds)
+    {
+        var value = new double[1];
+        curve.Value(seconds, false, value);
+        return value[0];
+    }
+
     /// <summary>Reserves the normalized orientation allowance independently from source key normalization.</summary>
     private static SceneClockPrecision AngularPrecision() => new(.1, "clock rotation", "degrees", 1, false, false);
 

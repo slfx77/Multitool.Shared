@@ -11,8 +11,8 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Verified signed-lane checkpoint `e50a1d9`; prepared clock source `4654fd5` | Signed-lane allowance passes Core 17, GLB 25 and Blender 62 focused cases. Integrating clock Part B: preserve public tuple APIs and enforce the 2^-11-second threshold even for slowly varying channels. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Current `f928978`, exact Shared `e50a1d9` | Adopts signed-lane reporting; portable Release passes with 14 existing warnings. Tests did not start because memory admission timed out; GUI compilation remains pending. Earlier `7575c69 / 35fd68f` passed portable/GUI Release and 217 image/preview cases; those results remain scoped to that source. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Verified signed-lane checkpoint `e50a1d9`; clock integration `07d3622` | Signed-lane allowance passes Core 17, GLB 25 and Blender 62 focused cases. Clock Part B preserves public tuple APIs and enforces the 2^-11-second threshold even for slowly varying channels; compilation/tests await memory admission. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main `487acf7`, tested `f928978`, exact Shared `e50a1d9` | Adopts signed-lane reporting; portable Release passes with 14 existing warnings. Tests did not start because memory admission timed out; GUI compilation remains pending. Earlier `7575c69 / 35fd68f` passed portable/GUI Release and 217 image/preview cases; those results remain scoped to that source. |
 
 Current component files: Core `SceneClockConversion`, `SceneClockPrecision`,
 `SceneClockMap`, `SceneClockTimeTier`; Media `ModelGltfClockLowering` and property
@@ -73,6 +73,13 @@ restore assets. No clean restore, publish, Linux/macOS or broad corpus result is
 inferred from these checks. No desktop interaction is running.
 
 ## Next acceptance and remaining scope
+
+First compile and run the focused Core/Media/Blender clock checks at **07d3622**
+when the maintained 4 GiB admission floor is available. Then finish AWE's pending
+model-operation and GUI checks at its signed-lane pin, and deliberately adopt the
+clock commit after Shared checks pass. Do not repeat passed signed-lane suites
+unless related code changes. PREMUL requires the route-policy correction described
+above; paused source remains intact. Billboards phase 2 remains outstanding.
 
 The channel control is implemented and adopted in AWE Textures/Archive/Files.
 Next native acceptance is actual channel selection, hidden RGB/alpha presentation,

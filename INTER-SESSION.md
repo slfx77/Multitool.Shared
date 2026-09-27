@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; owner-authorized paused-Bethesda takeover | Signed-lane allowance verified at **e50a1d9**: Core17 / GLB25 / Blender62 cases pass. AWE **f928978** adopts that pin; consumer checks running. Clock Part B prepared source **4654fd5** is in canonical main, with API/threshold integration edits in progress. Preserve paused worktrees; PREMUL WIP needs policy correction. BMT pin unchanged. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Signed-lane verified **e50a1d9** (104 focused cases). AWE main **487acf7**, tested **f928978**, pin **e50a1d9**: portable Release passes; tests did not start at the 4 GiB admission floor, GUI pending. Clock Part B implemented **07d3622**, compilation/tests pending memory. All handles terminal. Paused worktrees and BMT pin preserved; PREMUL policy repair remains. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,26 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Current checkpoint / handles terminal:** signed-lane allowance is implemented
+  and verified at **e50a1d9** (Core 17, GLB 25, Blender 62). AWE main **487acf7**,
+  tested **f928978**, exact pin **e50a1d9**, passes portable Release with 14 existing
+  warnings. `SignedAllowanceAweTests01` timed out BEFORE test execution at the
+  default 4 GiB admission floor; no tests failed, and GUI compilation did not start.
+  Free RAM was about 2.2 GiB then and 1.6 GiB at the latest observation. No limit
+  was lowered, process killed, backup created or public push performed.
+- **Clock Part B implementation committed at 07d3622:** original tuple APIs and
+  map overload retained; detailed evidence APIs used by both writers; above-threshold
+  nonconstant clock steps retained, with constant output preserved. New Core and
+  writer regressions cover shallow ramps, constants, cancellation, budgets and API
+  compatibility. Compilation and focused tests await memory admission; AWE does
+  not yet adopt this unverified clock commit. Source is in canonical main, and
+  Bethesda's original WIP remains unchanged in its paused worktree.
+- **Next:** compile/test the clock component, finish AWE's pending signed-lane
+  consumer checks, then adopt the verified clock revision. PREMUL needs the
+  recorded route-policy repair; billboards phase 2 remains outstanding. Do not
+  remove the paused worktrees. All six milestones and TB1–TB6 remain active.
+
 
 - **Signed-lane allowance integrated / clock Part B active:** Shared **c246bcc**
   preserves Bethesda's prepared source, **b4f83c8** fixes rendered-corner framing

@@ -193,10 +193,15 @@ keep the existing refusal text. Each affected primitive gets a `skin/weightNorma
 (maximum 2^-12 / (1 - 2^-12)), independent of the pose. The importer applies the same tolerance to the same sequential
 float64 sum. Weights are written unchanged.
 
-## Signed engine lanes and welded seam copies (gate 1b one-off (c), unbuilt)
+## Signed engine lanes and welded seam copies
 
 This supersedes, for one case, the statements above that animated skin weights are written unchanged and that a
-negative weight refuses. It is written but not yet built or run.
+negative weight refuses. The scale-relative implementation is verified at **e50a1d9**: Core **17/17**, GLB **25/25**,
+and Blender **62/62** focused cases pass, including rendered-corner framing, layer visibility and legacy API calls.
+Release builds pass with no changed-file diagnostic. Receipts are `SignedAllowanceCoreBuild02/Tests02`,
+`SignedAllowanceMediaBuild01/Tests01` (unchanged runtime **b4f83c8**) and `SignedAllowanceBlenderBuild02/Tests02`
+under the existing `TestOutput/archive-waveform-20260914/` directory. These synthetic/package checks do not establish
+new private-corpus or saved-Blender acceptance. AWE's pin and consumer checks are recorded in WORKING-STATE.
 
 Console FNV skins store three binary16 weights and a fourth half the X360 engine never reads: its skinning shaders
 derive the fourth weight as 1 - ((w0 + w1) + w2) on the stored slot-3 bone. The BMT reader now types those engine lanes

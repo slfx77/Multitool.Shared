@@ -85,7 +85,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
             var cases = SceneRasterInspectionInputs.Create();
             foreach (var fixture in cases) await RunCaseAsync(fixture, lease, surface, _cancellation.Token);
             await RunMountedAsync(view, cases[0].Document, cases[6].Document, _cancellation.Token);
-            Require(_cases == 13, "twelve GPU cases and one mounted ownership case completed");
+            Require(_cases == 16, "fifteen GPU cases and one mounted ownership case completed");
             WriteJson("raster-inspection.json", new JsonObject { ["state"] = State, ["queries"] = _queries.DeepClone() });
             _trace.Write("suite-passed", State);
             completion.SetResult();
@@ -115,10 +115,16 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
         _frames++;
         var mapping = new SceneTriangleInspectionProvider(new object(), 1, samples.Pose,
             new SceneTriangleInspectionLimits(16, 16, 64, 16), token);
+        ScenePresentationWorkspace? presentation = null;
+        if (ScenePresentationWorkspace.HasEffects(fixture.Document))
+        {
+            presentation = new ScenePresentationWorkspace(fixture.Document, samples.Pose.SceneIndex, token);
+            presentation.Update(samples.Pose, camera, token);
+        }
         foreach (var query in fixture.Queries)
         {
             var location = new SceneInspectionLocation(query.Position, 257, 129);
-            var candidates = SceneInspectionCandidates.Create(mapping, samples.Pose, null, camera, location, token);
+            var candidates = SceneInspectionCandidates.Create(mapping, samples.Pose, presentation, camera, location, token);
             Require(candidates.Count == query.Instances.Length, fixture.Id + ": complete candidate batch " + query.Id);
             var results = RunQuery(fixture.Id, query, renderer, mapping, samples.Pose, candidates, camera, location, token);
             if (fixture.Cycle)

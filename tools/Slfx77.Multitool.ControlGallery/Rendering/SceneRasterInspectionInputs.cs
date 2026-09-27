@@ -12,7 +12,7 @@ internal static class SceneRasterInspectionInputs
 {
     private static readonly Vector2 Center = new(0.5f, 0.53f);
 
-    /// <summary>Builds twelve bounded GPU cases without external fixtures or a second alpha implementation.</summary>
+    /// <summary>Builds fifteen bounded GPU cases without external fixtures or a second alpha implementation.</summary>
     /// <returns>Literal visibility, identity and source-plane expectations for the native inspection shader.</returns>
     internal static SceneRasterInspectionCase[] Create()
     {
@@ -68,7 +68,21 @@ internal static class SceneRasterInspectionInputs
                  Query("posed-back", [0, 2, 0], [0, 1, 0], [0, 0, 0], InspectionTriangleFaces.Back)]),
             new("wireframe", Single("wireframe", front, Material(SceneAlphaMode.Opaque), opaque, nearest),
                 [Query("interior-miss", [0], [0], [0]),
-                 new("bottom-edge", new Vector2(0.5f, 0.95f), [1], [1], [0])], Wireframe: true)
+                 new("bottom-edge", new Vector2(0.5f, 0.95f), [1], [1], [0])], Wireframe: true),
+            new("typed-camera-plane", TypedFacing("typed-camera-plane", opaque, nearest),
+                [new("faced-off-center", new Vector2(0.60f, 0.53f), [1], [1], [0]),
+                 new("faced-front", new Vector2(0.60f, 0.53f), [1], [1], [0], InspectionTriangleFaces.Front),
+                 new("faced-back", new Vector2(0.60f, 0.53f), [0], [0], [0], InspectionTriangleFaces.Back)]),
+            new("typed-reflected-authored-front", TypedFacing("typed-reflected-authored-front", opaque, nearest,
+                SceneReflectedFaceRule.AuthoredFront),
+                [Query("material-culling", [1, 0], [1, 0], [0, 0]),
+                 Query("posed-front", [0, 0], [0, 0], [0, 0], InspectionTriangleFaces.Front),
+                 Query("posed-back", [1, 0], [1, 0], [0, 0], InspectionTriangleFaces.Back)]),
+            new("typed-reflected-drawn-winding", TypedFacing("typed-reflected-drawn-winding", opaque, nearest,
+                SceneReflectedFaceRule.DrawnWinding),
+                [Query("material-culling", [0, 2], [0, 1], [0, 0]),
+                 Query("posed-front", [0, 2], [0, 1], [0, 0], InspectionTriangleFaces.Front),
+                 Query("posed-back", [0, 0], [0, 0], [0, 0], InspectionTriangleFaces.Back)])
         ];
     }
 
@@ -170,4 +184,36 @@ internal static class SceneRasterInspectionInputs
             [new SceneMesh("front", [Triangle("front", 0, 1, new Vector2(0.5f))]),
              new SceneMesh("back", [Triangle("back", 0, 1, new Vector2(0.5f), reverse: true)])],
             [Material(SceneAlphaMode.Opaque)], [image], [sampler], sourceIdentity: "sidedness-reflected");
+
+    /// <summary>Starts an exact edge-on card, then declares camera-plane facing and optional source-specific reflection culling.</summary>
+    /// <param name="id">Stable fixture and source identity.</param><param name="image">Opaque white source image.</param>
+    /// <param name="sampler">Explicit texture sampler.</param>
+    /// <param name="reflectedFaces">An optional culling rule; when supplied, both source windings receive a local X reflection.</param>
+    /// <returns>One faced triangle, or two independently culled reflected placements at the literal world plane Z=0.</returns>
+    private static ModelDocument TypedFacing(string id, SceneImage image, SceneSampler sampler,
+        SceneReflectedFaceRule? reflectedFaces = null)
+    {
+        // Exact quarter turn about Y: the original triangle lies in X=0 and cannot cover the off-center query.
+        // Camera-plane facing restores its XY plane. A local X reflection then reverses its drawn winding.
+        var edgeOn = new Matrix4x4(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1);
+        var billboard = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
+            null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null,
+            reflection: reflectedFaces is null ? null : Vector3.UnitX,
+            facingProvenance: SceneValueProvenance.Authored, facingEvidence: "Synthetic camera-plane card and optional local X reflection.",
+            scheduleProvenance: SceneValueProvenance.Authored, scheduleEvidence: "Apply facing after the exact static quarter turn.");
+        var nodes = new List<SceneNode> { new("front", edgeOn, meshIndex: 0) { Billboard = billboard } };
+        var meshes = new List<SceneMesh> { new("front", [Triangle("front", 0, 1, new Vector2(0.5f))]) };
+        if (reflectedFaces is not null)
+        {
+            nodes.Add(new SceneNode("reversed", edgeOn, meshIndex: 1) { Billboard = billboard });
+            meshes.Add(new SceneMesh("reversed", [Triangle("reversed", 0, 1, new Vector2(0.5f), reverse: true)]));
+        }
+        return new ModelDocument("native-raster-inspection-probe", id,
+            [new SceneDefinition("typed-facing", Enumerable.Range(0, nodes.Count))], nodes, meshes,
+            [Material(SceneAlphaMode.Opaque)], [image], [sampler], sourceIdentity: id)
+        {
+            ReflectedFaces = reflectedFaces is { } rule
+                ? new SceneReflectedFaces(rule, SceneValueProvenance.Authored, "Synthetic explicit front-face convention.") : null
+        };
+    }
 }

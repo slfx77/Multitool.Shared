@@ -179,6 +179,29 @@ public sealed class BlendSkinSignedLaneTests
             row.Description, StringComparison.Ordinal);
     }
 
+    /// <summary>Only corners the importer renders frame the allowance. An unused distant position has no effect, but an
+    /// authored polygon that uses it does, independently of the rendering triangulation.</summary>
+    /// <param name="sourceFaceUsesOutlier">Null uses triangles; otherwise an authored face includes or excludes the outlier.</param>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OnlyRenderedCornersCanEnlargeTheAllowance(bool? sourceFaceUsesOutlier)
+    {
+        var source = Rig(2, [0, 1, 2, 3], [W0, W1, W2, Residual], distantVertex: true,
+            sourceFaceUsesOutlier: sourceFaceUsesOutlier);
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, source);
+        var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Primitive(), "skin/laneLowering");
+        var shown = sourceFaceUsesOutlier == true;
+        BlendFidelityRows.Expect(row, shown ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded,
+            BlendReasonCodes.WeightsSignedEngineLane);
+        var extent = shown ? Math.Sqrt(1_000_000d * 1_000_000 + 1) : Math.Sqrt(2);
+        Assert.Equal(extent / 2048, row.Bounds!.MaximumError);
+        Assert.Equal(-(double)Residual * 2, row.Bounds.ObservedError);
+        Assert.Equal(4, source.Meshes[0].Primitives[0].Vertices.Count);
+    }
+
     /// <summary>Control: the stored-lane reading (slot 3 read as 0, the lanes summing to 1.0003662109375) keeps the existing
     /// refusal: the clip is dropped with the unchanged text, no lane is lowered and the stored weights are written as they
     /// are. The tolerance does not widen for it.</summary>
@@ -382,10 +405,13 @@ public sealed class BlendSkinSignedLaneTests
     /// <param name="zRest">Joint z's rest translation along +X; nonzero makes the rest pose differ from the bind.</param>
     /// <param name="absoluteMorph">Adds an absolute morph target to the skinned triangle, which the pose proxy refuses.</param>
     /// <param name="metersPerUnit">The document's meters per unit.</param>
+    /// <param name="distantVertex">Adds an unused position far from the drawn triangle, rigid on joint a.</param>
+    /// <param name="sourceFaceUsesOutlier">Null retains triangles; otherwise adds a polygon using or excluding the distant position.</param>
     /// <returns>The source document.</returns>
     private static ModelDocument Rig(float lever, int[] joints, float[] weights, int? seamJoint = null, bool animated = true,
         float size = 1, float frame = 0, SceneNodeRole? frameRole = null, bool? frameLayerOn = null, bool frameOwnScene = false,
-        float zRest = 0, bool absoluteMorph = false, double metersPerUnit = 1)
+        float zRest = 0, bool absoluteMorph = false, double metersPerUnit = 1, bool distantVertex = false,
+        bool? sourceFaceUsesOutlier = null)
     {
         var vertices = new List<SceneVertex>
         {
@@ -405,11 +431,21 @@ public sealed class BlendSkinSignedLaneTests
             indices = [0, 1, 2, 3, 2, 1];
             points = new ScenePointIndices(3, [0, 1, 2, 0]);
         }
+        if (distantVertex)
+        {
+            vertices.Add(new SceneVertex(new Vector3(1_000_000, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero));
+            laneJoints.AddRange([0, 0, 0, 0]);
+            laneWeights.AddRange([1, 0, 0, 0]);
+        }
         var primitive = new ScenePrimitive("triangle", vertices, indices,
             skinInfluences: new SceneSkinInfluences(4, laneJoints, laneWeights),
             morphTargets: absoluteMorph
                 ? new[] { new SceneMorphTarget("absolute", [], absolutePositions: vertices.Select(static vertex => vertex.Position)) }
-                : null) { PointIndices = points };
+                : null)
+        {
+            PointIndices = points,
+            Faces = sourceFaceUsesOutlier is { } useOutlier ? new SceneFaceList([3], [0, useOutlier ? 3 : 1, 2]) : null
+        };
         var identity = new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One);
         var nodes = new List<SceneNode>
         {

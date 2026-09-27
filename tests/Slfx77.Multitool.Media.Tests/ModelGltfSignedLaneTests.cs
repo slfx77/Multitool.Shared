@@ -252,6 +252,38 @@ public sealed class ModelGltfSignedLaneTests
         Assert.Equal(drawn || ownScene, plan.Draw.NodeMeshIndices[6] is not null);
     }
 
+    /// <summary>Unused positions cannot enlarge the displacement allowance, even when authored polygons reference them:
+    /// glTF draws the rendering triangles independently of those source polygons.</summary>
+    /// <param name="sourceFaceUsesOutlier">Whether a retained source polygon references the unused position.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void UnusedPositionsCannotInflateTheAllowance(bool sourceFaceUsesOutlier)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var triangle = Primitive();
+        var primitive = new ScenePrimitive("signed with unused position",
+            [.. triangle.Vertices, new(new Vector3(1_000_000, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero)],
+            triangle.Indices, skinInfluences: new SceneSkinInfluences(4,
+                [.. triangle.SkinInfluences!.JointIndices, 0, 0, 0, 0],
+                [.. triangle.SkinInfluences.Weights, 1, 0, 0, 0]))
+        {
+            Faces = sourceFaceUsesOutlier ? new SceneFaceList([3], [0, 3, 2]) : null
+        };
+        const long imageBudget = 1024 * 1024;
+        var source = Rig(2, primitive, animated: true);
+        var plan = ModelGltfAdmission.Plan(source, new ModelGlbEnvironment(new ModelGlbWriter(imageBudget), imageBudget),
+            new ModelConvertOptions(), token);
+
+        Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
+        var row = Assert.Single(plan.Fidelity.Rows, static row => row.FeatureId == "geometry/skin-weights-signed-lane");
+        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
+        Assert.Equal(Math.Sqrt(2), plan.SignedLanes[(0, 0)].ModelRestExtent);
+        Assert.Equal(Math.Sqrt(2) / 2048, row.Bounds!.MaximumError);
+        Assert.Equal(-(double)Residual * 2, row.Bounds.ObservedError);
+        Assert.Equal(4, primitive.Vertices.Count);
+    }
+
     /// <summary>The primitive: vertex 0 carries the signed engine lanes, vertices 1 and 2 are rigid on joint 0.</summary>
     /// <param name="size">The triangle's leg length.</param>
     private static ScenePrimitive Primitive(float size = 1) =>

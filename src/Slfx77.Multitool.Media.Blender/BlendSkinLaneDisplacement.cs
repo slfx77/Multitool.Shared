@@ -51,7 +51,8 @@ internal static class BlendSkinLaneDisplacement
             ? Enumerable.Repeat(new SceneSkinLaneEvidence(null, null, null, 0, FormattableString.Invariant(
                 $"the written clips need more than {MaximumPoses} measured poses")), keys.Count).ToArray()
             : SceneSkinLaneDisplacement.Measure(document, replacements, poses, MaximumWork,
-                (node, primitive) => Frames(document, shown, node, primitive), token);
+                (node, primitive) => Frames(document, shown, node, primitive),
+                static primitive => primitive.Faces?.CornerIndices ?? primitive.Indices, token);
         for (var index = 0; index < keys.Count; index++) result.Add(keys[index], evidence[index]);
         return result;
     }

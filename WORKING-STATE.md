@@ -3,20 +3,28 @@
 Updated September 27, 2026. The six-milestone completion program, original
 requirement identifiers and TB1–TB6 remain active and incomplete. AWE is the
 active Foundation consumer; migrate AWE → Neversoft → Bethesda → Oregon Trail.
-Bethesda also has the owner's authorized parallel session. Shared implementation,
+Bethesda's session is paused; the owner authorized Foundation to take its pending
+Shared work on September 27. Shared implementation,
 consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime `35fd68f` | Borrowed binary views preserve request cancellation. Normalized image-channel display is implemented in the existing shared native control; portable Release and 31 focused cases pass. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Verified image runtime `35fd68f`; D1 merge `604bea5`; prepared signed-lane source `c246bcc` | Integrating Bethesda's scale-relative skin-displacement allowance in canonical Shared. Correcting unused-vertex framing and preserving public API compatibility before focused checks. Clock Part B and PREMUL WIP are preserved for subsequent integration. |
 | `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main checkout `18f4536`, runtime `2c1c41c`, tested `7575c69`, Shared `35fd68f` | OMT PNG encoding and shape parsing retain source cancellation. Archive/Files separate image byte limits from media admission. Portable/Windows GUI Release and 217 focused cases pass. Textures/Archive adopt shared channel inspection; registered Granny loose textures now also delegate alpha scanning/PNG encoding to Shared. |
 
-Current component files: Shared `Images/ImagePreviewControl`, portable channel
-conversion/types, localization and focused tests; AWE `TexturesTab`, `ArchiveTab`,
-`GrannyModelSourceTextures`, focused tests and component records. All handles are terminal; files are released and AWE is clean.
-Other application pins remain untouched.
+Current component files: Core `SceneSkinLaneDisplacement`/`SceneSkinLaneEvidence`,
+Media `ModelGltfSignedLanes`/`ModelGltfGeometry`, Blender `BlendAdmission`,
+`BlendFidelityBounds`, `BlendSkinLaneDisplacement`, `BlendLayerVisibility`, and their
+focused tests. AWE is clean; all application pins remain untouched during this
+Shared implementation. Paused Bethesda worktrees retain their original dirty
+source; the earlier claim that all were merged/safe to remove is superseded.
+
+Signed-lane source has been carried forward verbatim before integration fixes.
+The prepared PREMUL change uses CHANNEL_PACKED everywhere, contrary to the recorded
+route-dependent ruling, so it will need correction rather than wholesale adoption.
+No build acceptance of the new signed-lane source is claimed yet.
 
 Verified files for the PNG-preparation component: Shared `Png/PngExporter`,
 `ImageAlphaAnalyzer`, `ImageAlphaFacts` and focused tests; AWE `LooseImageFile`,

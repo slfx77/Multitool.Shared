@@ -212,8 +212,10 @@ valid; neither a Blender vertex group nor a glTF weight can hold one.
   (worst 3.5e-4, nv_centaur_evolved), so the choice of extent changes no corpus outcome
   (BMT `TestOutput/owner-rulings-20260927/signed-lane-allowance/measurement/extent_ratio_census.py`).
   The model's rest extent is Core's `SceneSkinLaneEvidence.ModelRestExtent`: the bounding-box diagonal at the rest pose
-  of every vertex of every render-purpose primitive that frames the model, skinned nodes through their palette with the
-  document's own lanes, rigid nodes through their world matrix. Each writer says what frames the model, because an
+  of the rendered corners of every render-purpose primitive that frames the model, skinned nodes through their palette with the
+  document's own lanes, rigid nodes through their world matrix. GLB uses rendering triangle indices; Blender uses
+  authored polygon corners when present and rendering triangles otherwise. Unreferenced stored positions never enlarge
+  the allowance. Each writer says what frames the model, because an
   extent over geometry the writer does not show would overstate the allowance (a hidden marker 10 m from a 1.4 m
   creature would turn a 4.07 px displacement into a reported 0.52 px). The GLB frames what it draws in its default
   scene (`ModelGltfSignedLanes.DefaultSceneDraws`: reached from the default scene through the layer plan, with a mesh

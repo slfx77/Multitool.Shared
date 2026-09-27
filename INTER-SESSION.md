@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; resumed September 27 | AWE **18f4536**, runtime **2c1c41c**, tested **7575c69**, exact Shared **35fd68f**. Shared native image channels adopted in Textures and Archive/Files; OMT/Granny cancellation and image/media admission repaired. Shared 31 and AWE 217 selected cases pass; portable and Windows GUI Release pass. GUI compiled, not launched. All handles terminal; AWE clean, files released. Bethesda retains its recorded claims. |
+| `foundation` | Shared foundation and AWE migration; resumed September 27 | AWE **18f4536**, tested **7575c69**, exact Shared **35fd68f** remains verified. Owner authorized takeover of paused Bethesda Shared work: D1 confirmation merged at **604bea5**; integrating prepared signed-lane allowance next, then clock Part B/PREMUL. Preserve all paused worktrees and dirty files. No BMT pin changes. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,19 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Owner-authorized Shared takeover while Bethesda is paused:** the newer user
+  instruction transfers its pending Shared work to Foundation. D1 confirmation
+  branch `4c657da` is merged with ancestry at **604bea5** (wording only). Next is
+  the prepared scale-relative signed-lane implementation, followed by clock Part B
+  and route-dependent PREMUL. Canonical Shared is the integration/edit location;
+  AWE remains the active consumer and BMT pins remain untouched.
+- **Preservation correction:** the older note saying all Bethesda worktrees were
+  merged is superseded. Clock, signed-lane and PREMUL worktrees contain uncommitted
+  implementations (21, 13 and 9 paths); preserve them and their branches. Foundation
+  will carry forward their source, keeping original WIP intact, and run focused
+  checks against committed canonical code. No build/test handle is currently live.
+
 
 - **Image channels and source preparation verified / files released — Shared 35fd68f, AWE 18f4536:**
   Runtime AWE **2c1c41c**, tested **7575c69**, exact pin **35fd68f**. Shared's existing

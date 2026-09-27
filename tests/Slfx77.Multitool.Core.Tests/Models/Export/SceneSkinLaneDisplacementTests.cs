@@ -118,6 +118,98 @@ public sealed class SceneSkinLaneDisplacementTests
             SceneSkinLaneDisplacement.Work(document, [replacement], Poses().Count, (node, _) => copyShown || node != 7));
     }
 
+    /// <summary>An unused vertex a million units away is retained as source data but cannot enlarge the triangle
+    /// renderer's model frame or its work estimate. The rigid triangle still spans the same box with the skinned one.</summary>
+    [Fact]
+    public void UnusedVerticesDoNotEnlargeTheModelsFrame()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var document = Rig(1, frame: ScenePrimitivePurpose.Render, frameFarVertex: true);
+        var replacement = new SceneSkinLaneReplacement(0, 0, Lowered(document), [0], true);
+        var evidence = Assert.Single(SceneSkinLaneDisplacement.Measure(document, [replacement], Poses(), long.MaxValue, token));
+        var ordinary = Rig(1, frame: ScenePrimitivePurpose.Render);
+
+        Assert.True(evidence.IsMeasured, evidence.Failure);
+        Assert.Equal(Math.Sqrt(14), evidence.ModelRestExtent);
+        Assert.Equal(Math.Sqrt(2), evidence.RestExtent);
+        Assert.Equal(-(double)Residual, evidence.MaximumDistance);
+        Assert.Equal(SceneSkinLaneDisplacement.Work(ordinary, [replacement], Poses().Count),
+            SceneSkinLaneDisplacement.Work(document, [replacement], Poses().Count));
+    }
+
+    /// <summary>A writer rendering authored faces can select their corners instead of triangles. The far vertex then
+    /// legitimately frames the model, and three extra rigid corners cost six evaluations. Selection is evaluated once
+    /// per admitted placement and reused for both the exact budget boundary and measurement.</summary>
+    [Fact]
+    public void WriterCornerSelectionControlsTheExtentAndBudget()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var document = Rig(1, frame: ScenePrimitivePurpose.Render, frameFarVertex: true);
+        var replacement = new SceneSkinLaneReplacement(0, 0, Lowered(document), [0], true);
+        var work = SceneSkinLaneDisplacement.Work(document, [replacement], Poses().Count, null,
+            static primitive => primitive.Faces?.CornerIndices ?? primitive.Indices);
+        Assert.Equal(SceneSkinLaneDisplacement.Work(document, [replacement], Poses().Count) + 6, work);
+        var calls = 0;
+        var evidence = Assert.Single(SceneSkinLaneDisplacement.Measure(document, [replacement], Poses(), work, null,
+            primitive =>
+            {
+                calls++;
+                return primitive.Faces?.CornerIndices ?? primitive.Indices;
+            }, token));
+
+        Assert.Equal(2, calls);
+        Assert.True(evidence.IsMeasured, evidence.Failure);
+        Assert.Equal(Math.Sqrt(1000002.0 * 1000002.0 + 5), evidence.ModelRestExtent);
+        Assert.Equal(Math.Sqrt(2), evidence.RestExtent);
+        Assert.Equal(-(double)Residual, evidence.MaximumDistance);
+        var refused = Assert.Single(SceneSkinLaneDisplacement.Measure(document, [replacement], Poses(), work - 1, null,
+            static primitive => primitive.Faces?.CornerIndices ?? primitive.Indices, token));
+        Assert.False(refused.IsMeasured);
+        Assert.Contains("budget", refused.Failure, StringComparison.Ordinal);
+    }
+
+    /// <summary>The original default-token call and three-argument work method group remain usable, and legacy evidence
+    /// retains named construction and four-value deconstruction without claiming an unmeasured model extent.</summary>
+    [Fact]
+    public void LegacyCallsAndEvidenceRemainCompatible()
+    {
+        var document = Rig(1);
+        IReadOnlyList<SceneSkinLaneReplacement> replacements = [new(0, 0, Lowered(document), [0], true)];
+        var measured = Assert.Single(SceneSkinLaneDisplacement.Measure(document, replacements, Poses(), long.MaxValue, default));
+        Func<ModelDocument, IReadOnlyList<SceneSkinLaneReplacement>, int, long> estimate = SceneSkinLaneDisplacement.Work;
+        Assert.True(measured.IsMeasured, measured.Failure);
+        Assert.Equal(SceneSkinLaneDisplacement.Work(document, replacements, Poses().Count),
+            estimate(document, replacements, Poses().Count));
+
+        var legacy = new SceneSkinLaneEvidence(MaximumDistance: .125, RestExtent: 2, PoseCount: 3, Failure: null);
+        var (distance, extent, count, failure) = legacy;
+        Assert.Equal(.125, distance);
+        Assert.Equal(2.0, extent);
+        Assert.Equal(3, count);
+        Assert.Null(failure);
+        Assert.Null(legacy.ModelRestExtent);
+        Assert.True(legacy.IsMeasured);
+        Assert.False(new SceneSkinLaneEvidence(null, null, 0, "unmeasured").IsMeasured);
+    }
+
+    /// <summary>A custom topology cannot read outside its primitive, and cancellation requested by its selector is
+    /// observed before any selected corner is read or any pose is evaluated.</summary>
+    [Fact]
+    public void FramingCornersAreValidatedAndCancelable()
+    {
+        var document = Rig(1);
+        IReadOnlyList<SceneSkinLaneReplacement> replacements = [new(0, 0, Lowered(document), [0], true)];
+        Assert.Throws<ArgumentOutOfRangeException>(() => SceneSkinLaneDisplacement.Measure(document, replacements,
+            Poses(), long.MaxValue, null, static primitive => new[] { primitive.Vertices.Count }, TestContext.Current.CancellationToken));
+        using var cancellation = new CancellationTokenSource();
+        Assert.Throws<OperationCanceledException>(() => SceneSkinLaneDisplacement.Measure(document, replacements,
+            Poses(), long.MaxValue, null, primitive =>
+            {
+                cancellation.Cancel();
+                return primitive.Indices;
+            }, cancellation.Token));
+    }
+
     /// <summary>Each placement reaches the model's box through its own transform. A skinned node is placed by its palette
     /// alone, so a scale of 3 on the skinned mesh's node leaves the model at the triangle's sqrt(2), where a reading
     /// through the node's world matrix gives 3 sqrt(2). A rigid node is placed by its world matrix in row-vector order: the
@@ -236,8 +328,10 @@ public sealed class SceneSkinLaneDisplacementTests
     /// <param name="meshScale">The uniform scale of the skinned mesh's own node, which skinning ignores.</param>
     /// <param name="rotatedFrame">Also turns the rigid copy's node a quarter turn about +Y (its +X axis onto -Z), as an
     /// exact matrix.</param>
+    /// <param name="frameFarVertex">Adds a far vertex to the rigid mesh, unused by its triangles but used by its
+    /// separately authored second face.</param>
     private static ModelDocument Rig(float lever, bool absoluteMorph = false, ScenePrimitivePurpose? frame = null,
-        float meshScale = 1, bool rotatedFrame = false)
+        float meshScale = 1, bool rotatedFrame = false, bool frameFarVertex = false)
     {
         SceneVertex[] vertices =
         [
@@ -265,7 +359,14 @@ public sealed class SceneSkinLaneDisplacementTests
             nodes.Add(rotatedFrame
                 ? new SceneNode("frame", new Matrix4x4(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 2, 0, 2, 1), meshIndex: 1)
                 : new SceneNode("frame", new SceneTrs(new Vector3(2, 0, 2), Quaternion.Identity, Vector3.One), meshIndex: 1));
-            meshes.Add(new SceneMesh("frame", [new ScenePrimitive("rigid", vertices, [0, 1, 2]) { Purpose = purpose }]));
+            SceneVertex[] frameVertices = frameFarVertex
+                ? [.. vertices, new(new Vector3(1000000, 0, 0), Vector3.UnitZ, Vector4.One, Vector2.Zero)]
+                : vertices;
+            meshes.Add(new SceneMesh("frame", [new ScenePrimitive("rigid", frameVertices, [0, 1, 2])
+            {
+                Purpose = purpose,
+                Faces = frameFarVertex ? new SceneFaceList([3, 3], [0, 1, 2, 0, 2, 3]) : null
+            }]));
         }
         var clip = new SceneAnimation("move", [], transformTracks:
         [

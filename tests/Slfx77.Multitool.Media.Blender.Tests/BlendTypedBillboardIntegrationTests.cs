@@ -120,7 +120,7 @@ public sealed class BlendTypedBillboardIntegrationTests
                     [-.9f, 1.1f, 1.4f, .9f, 1.1f, 1.4f, -.9f, 1.1f, 1.4f], SceneInterpolation.Step)], eulerRotationTracks:
                 [Rotation(0, true, .2f, .65f), Rotation(1, false, .15f, .6f),
                     Rotation(2, false, .3f, .8f), Rotation(4, true, .1f, .7f), Rotation(7, false, .2f, .65f)])],
-            units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.ZUp);
+            units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
     }
 
     /// <summary>Creates an exactly linear authored Euler rotation so quaternion curve approximation does not mask facing errors.</summary>
@@ -197,7 +197,7 @@ public sealed class BlendTypedBillboardIntegrationTests
     /// <summary>Compares evaluated geometry and transforms to Core's explicitly ideal normalized facing contract.</summary>
     /// <param name="source">The original immutable scene.</param><param name="samples">The exact requested cameras and times.</param>
     /// <param name="receipt">Saved-file observations from the separate Blender process.</param><param name="token">Cancellation for source evaluation.</param>
-    private static void AssertReceipt(ModelDocument source, IReadOnlyList<(float Seconds, CameraFrame Camera)> samples,
+    private static void AssertReceipt(ModelDocument source, (float Seconds, CameraFrame Camera)[] samples,
         JsonElement receipt, CancellationToken token)
     {
         Assert.True(receipt.GetProperty("background").GetBoolean());
@@ -210,12 +210,12 @@ public sealed class BlendTypedBillboardIntegrationTests
         Assert.True(receipt.GetProperty("constraintCount").GetInt32() > 0);
         var observed = receipt.GetProperty("samples").EnumerateArray().ToArray();
         var drawableCount = source.Nodes.Count - 1;
-        Assert.Equal(samples.Count * drawableCount, observed.Length);
+        Assert.Equal(samples.Length * drawableCount, observed.Length);
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
         var presentation = new ScenePresentationWorkspace(source, 0, token);
         var cursor = 0;
-        for (var sampleIndex = 0; sampleIndex < samples.Count; sampleIndex++)
+        for (var sampleIndex = 0; sampleIndex < samples.Length; sampleIndex++)
         {
             var (seconds, camera) = samples[sampleIndex];
             evaluator.EvaluateClip(pose, 0, seconds, token);

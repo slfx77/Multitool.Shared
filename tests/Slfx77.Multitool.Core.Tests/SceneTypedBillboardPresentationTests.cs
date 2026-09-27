@@ -201,6 +201,55 @@ public sealed class SceneTypedBillboardPresentationTests
         Assert.Equal(sourcePositions, pose.GetWorldPositions(0).ToArray());
     }
 
+    /// <summary>An unfaced rotated, nonuniform node keeps its exact sampled matrix and inherited correction through descendants and reseeking.</summary>
+    /// <param name="inheritedFacing">Whether an ancestor supplies a nonidentity presentation correction.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NearCameraFallbackPreservesExactWorldAndInheritedCorrection(bool inheritedFacing)
+    {
+        var rotation = Quaternion.CreateFromYawPitchRoll(.37f, -.42f, .18f);
+        var anchorOffset = new Vector3(2, -3, 1);
+        var source = Document([
+            new SceneNode("ancestor", Matrix4x4.Identity, [1]) { Billboard = inheritedFacing ? Plane() : null },
+            new SceneNode("near card", new SceneTrs(new(3, 4, 5), rotation, new(1.2f, 2.3f, .7f)), [2])
+                { Billboard = new(SceneBillboardAim.CameraPosition, null, true, new(1, -2, .5f), anchorOffset,
+                    null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.CameraSwung, null,
+                    reflection: Vector3.UnitX, unfacedDistanceSquared: 1) },
+            new SceneNode("descendant", Matrix4x4.CreateTranslation(1, 2, 3), meshIndex: 0)],
+            [new SceneAnimation("move", [], transformTracks:
+                [new SceneTransformTrack(1, SceneTransformProperty.Translation, [0, 1], [3, 4, 5, 6, 7, 8])])]);
+        var (evaluator, pose) = Rest(source);
+        var presentation = new ScenePresentationWorkspace(source, 0, TestContext.Current.CancellationToken);
+        var inherited = inheritedFacing
+            ? new Matrix4x4(0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+            : Matrix4x4.Identity;
+        evaluator.EvaluateClip(pose, 0, 0, TestContext.Current.CancellationToken);
+        var originalWorld = pose.WorldMatrices.Span[1] * inherited;
+        var originalDescendant = pose.WorldMatrices.Span[2] * inherited;
+
+        foreach (var time in new[] { 0f, 1f, 0f })
+        {
+            evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
+            var expected = pose.WorldMatrices.Span[1] * inherited;
+            var descendant = pose.WorldMatrices.Span[2] * inherited;
+            var sampledPositions = pose.GetWorldPositions(0).ToArray();
+            var anchor = expected.Translation + anchorOffset;
+            presentation.Update(pose, Frame(anchor + 10 * Vector3.UnitZ, -Vector3.UnitZ, Vector3.UnitX),
+                TestContext.Current.CancellationToken);
+            presentation.Update(pose, Frame(anchor + .25f * Vector3.UnitZ, -Vector3.UnitZ, Vector3.UnitX),
+                TestContext.Current.CancellationToken);
+
+            Assert.Equal(expected, presentation.GetWorldTransform(1));
+            Assert.Equal(inherited, presentation.GetWorldCorrection(1));
+            Assert.Equal(descendant, presentation.GetWorldTransform(2));
+            Assert.Equal(inherited, presentation.GetWorldCorrection(2));
+            Assert.Equal(sampledPositions, pose.GetWorldPositions(0).ToArray());
+        }
+        Assert.Equal(originalWorld, presentation.GetWorldTransform(1));
+        Assert.Equal(originalDescendant, presentation.GetWorldTransform(2));
+    }
+
     /// <summary>Canceled and geometrically undefined camera changes retain the last complete publication.</summary>
     [Fact]
     public void CanceledAndDegenerateUpdatesKeepPriorPublication()

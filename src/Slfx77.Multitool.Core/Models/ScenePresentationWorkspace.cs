@@ -202,9 +202,12 @@ public sealed class ScenePresentationWorkspace
                 else if (_selected[index] && node.Billboard is { } typed)
                 {
                     var faced = SceneBillboardEvaluator.Evaluate(typed, world, camera!.Pose);
-                    correction *= SceneBillboardEvaluator.WorldCorrection(world, faced);
-                    SceneBillboardFacing.RequireOrthogonal(correction);
-                    world = sourceWorld * correction;
+                    if (faced != world)
+                    {
+                        correction *= SceneBillboardEvaluator.WorldCorrection(world, faced);
+                        SceneBillboardFacing.RequireOrthogonal(correction);
+                        world = sourceWorld * correction;
+                    }
                 }
                 if (!SceneAffineTransform.IsFiniteAffine(world) || !SceneAffineTransform.IsFiniteAffine(correction))
                     throw new ArithmeticException("Scene presentation produced a nonfinite world transform.");

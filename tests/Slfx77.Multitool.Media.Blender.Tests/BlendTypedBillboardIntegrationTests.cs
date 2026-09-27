@@ -72,7 +72,7 @@ public sealed class BlendTypedBillboardIntegrationTests
     }
 
     /// <summary>Builds independent orthogonal facing cases, declared distance/cone fallbacks and a signed local scale control.</summary>
-    /// <returns>An eight-node scene with seven placements of one asymmetric triangle and one source animation.</returns>
+    /// <returns>A fourteen-node scene with thirteen placements of one asymmetric triangle and one source animation.</returns>
     private static ModelDocument Document()
     {
         var plane = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
@@ -105,7 +105,14 @@ public sealed class BlendTypedBillboardIntegrationTests
             new("cone and near-ball", new SceneTrs(new(0, -4, 0), Quaternion.CreateFromAxisAngle(Vector3.UnitY, .35f), new(1.2f, .8f, 1.1f)), meshIndex: 0)
                 { Billboard = fallback },
             new("changing node handedness", new SceneTrs(new(-5, 4, 1), Quaternion.CreateFromAxisAngle(Vector3.UnitZ, .2f), new(-.9f, 1.1f, 1.4f)), meshIndex: 0)
-                { Billboard = lockedNode }
+                { Billboard = lockedNode },
+            Additional("plane camera", new(-8, 3, 0), SceneBillboardAim.CameraPlane, true, SceneBillboardRoll.Camera),
+            Additional("plane fixed up", new(-8, 0, 0), SceneBillboardAim.CameraPlane, true, SceneBillboardRoll.FixedUp,
+                -Vector3.UnitX, Vector3.UnitY),
+            Additional("position fixed up", new(-8, -3, 0), SceneBillboardAim.CameraPosition, true, SceneBillboardRoll.FixedUp),
+            Additional("plane minimum arc", new(-12, 3, 0), SceneBillboardAim.CameraPlane, false, null),
+            Additional("position minimum arc", new(-12, 0, 0), SceneBillboardAim.CameraPosition, false, null),
+            Additional("position node up", new(-12, -3, 0), SceneBillboardAim.CameraPosition, true, SceneBillboardRoll.NodeUp)
         ];
         var primitive = new ScenePrimitive("triangle",
         [
@@ -113,7 +120,7 @@ public sealed class BlendTypedBillboardIntegrationTests
             new(new(.8f, -.2f, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitX),
             new(new(.1f, .9f, 0), Vector3.UnitZ, Vector4.One, Vector2.UnitY)
         ], [0, 1, 2]);
-        return new ModelDocument("fixture", "typed native billboards", [new SceneDefinition("scene", [0, 4, 6, 7])], nodes,
+        return new ModelDocument("fixture", "typed native billboards", [new SceneDefinition("scene", [0, 4, 6, 7, 8, 9, 10, 11, 12, 13])], nodes,
             [new SceneMesh("asymmetric triangle", [primitive])], animations:
             [new SceneAnimation("independent source rotations", [], durationSeconds: 1, transformTracks:
                 [new SceneTransformTrack(7, SceneTransformProperty.Scale, [0, .5f, 1],
@@ -122,6 +129,19 @@ public sealed class BlendTypedBillboardIntegrationTests
                     Rotation(2, false, .3f, .8f), Rotation(4, true, .1f, .7f), Rotation(7, false, .2f, .65f)])],
             units: new SceneUnits(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
     }
+
+    /// <summary>Places each remaining construction in the same saved-file fixture, with independent orthogonal scale and rotation.</summary>
+    /// <param name="name">Readable construction identity.</param><param name="position">Document-space placement.</param>
+    /// <param name="aim">Declared target direction.</param><param name="rigid">Whether roll is reconstructed.</param>
+    /// <param name="roll">Declared roll, absent for minimum arcs.</param><param name="front">Optional nondefault local front.</param>
+    /// <param name="up">Optional nondefault roll reference.</param><returns>The source node using the shared asymmetric triangle.</returns>
+    private static SceneNode Additional(string name, Vector3 position, SceneBillboardAim aim, bool rigid,
+        SceneBillboardRoll? roll, Vector3? front = null, Vector3? up = null) =>
+        new(name, new SceneTrs(position, Quaternion.CreateFromAxisAngle(Vector3.UnitY, .31f), new(.9f, 1.2f, 1.4f)), meshIndex: 0)
+        {
+            Billboard = new(aim, null, rigid, Vector3.Zero, Vector3.Zero,
+                front: front ?? Vector3.UnitZ, up: up ?? Vector3.UnitY, roll: roll)
+        };
 
     /// <summary>Creates an exactly linear authored Euler rotation so quaternion curve approximation does not mask facing errors.</summary>
     /// <param name="node">Original node identity.</param><param name="aroundY">True animates local Y; false animates local Z.</param>

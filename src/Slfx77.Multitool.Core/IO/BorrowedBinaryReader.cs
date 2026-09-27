@@ -13,10 +13,18 @@ public readonly ref struct BorrowedBinaryReader
 
     /// <summary>Captures a borrowed span without retaining any owner or allocating a copy.</summary>
     /// <param name="data">The complete parser payload.</param>
-    public BorrowedBinaryReader(ReadOnlySpan<byte> data)
+    public BorrowedBinaryReader(ReadOnlySpan<byte> data) : this(data, default)
+    {
+    }
+
+    /// <summary>Captures borrowed bytes and the lifetime shared by decoding and downstream processing.</summary>
+    /// <param name="data">The unchanged parser payload; no copy or owner is retained.</param>
+    /// <param name="cancellationToken">Observed by reads and slices and available for subsequent encoding.</param>
+    public BorrowedBinaryReader(ReadOnlySpan<byte> data, CancellationToken cancellationToken)
     {
         _data = data;
         Length = data.Length;
+        _cancellationToken = cancellationToken;
     }
 
     /// <summary>Captures the remaining extent of a readable, seekable stream.</summary>
@@ -60,12 +68,15 @@ public readonly ref struct BorrowedBinaryReader
         if (offset < 0 || offset > Length || length < 0 || length > Length - offset)
             throw new ArgumentOutOfRangeException(nameof(offset), "The nested range exceeds the payload.");
         return _stream is null
-            ? new BorrowedBinaryReader(_data.Slice((int)offset, (int)length))
+            ? new BorrowedBinaryReader(_data.Slice((int)offset, (int)length), _cancellationToken)
             : new BorrowedBinaryReader(_stream, checked(_origin + offset), length, _cancellationToken);
     }
 
     /// <summary>The borrowed extent measured from the captured payload origin.</summary>
     public long Length { get; }
+
+    /// <summary>The original request lifetime, retained unchanged by nested views and available to downstream processing.</summary>
+    public CancellationToken CancellationToken => _cancellationToken;
 
     /// <summary>Observes caller cancellation without touching the source.</summary>
     public void CheckCancellation() => _cancellationToken.ThrowIfCancellationRequested();

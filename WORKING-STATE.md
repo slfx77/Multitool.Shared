@@ -27,24 +27,33 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Current AWE implementation — 716063e, main checkout ab40592:** registered Grn/Gr2 readers now retain one
-sibling OMT stream, reuse its catalog and read selected leaves instead of retaining
-the entire container. The unchanged v1 provenance keeps a full streaming SHA-256
-scan. Known-length nonseekable inputs reuse Shared temporary-file staging;
-unknown-length forward-only inputs keep the bounded compatibility fallback.
-Files: `GrannyModelSourceTextures`, `GrannySiblingTextureSource`, both readers and
-companion tests. Nine new cases cover a virtual 129 MiB sibling, incoming stream
-origin, exact pixels/payload/hash/occurrence, cached metadata, staging retirement,
-failure/cancellation and duplicate/fallback rules. They are **implemented, unrun**.
-Shared pin remains **f5db6e9**; no Shared runtime or Bethesda claim is touched.
+**Current AWE implementation — bf67a08, main checkout 10d531b, unchanged Shared f5db6e9:** registered
+Granny sibling streaming is committed at **716063e**. Registered OMT readers now
+also accept known-length sequential archive inputs at **5565e0a**, through the
+existing Shared temporary-file staging and original read context. Seekable paths,
+shape/source identity, native detail, full-source hashes and caller ownership stay
+intact. Unknown-length sequential OMT input is explicitly unsupported.
 
-**Validation pending:** `GrannyCompanionStreamAweBuild01` at **716063e / f5db6e9**
-ended with build-admission timeout before compilation (about 2.4 GiB free,
-unchanged 4 GiB gate). No compiler or test outcome is inferred. All handles are
-terminal. Next: portable Release, focused Granny/reader/job cases, then Windows
-GUI compilation after memory admission is available. Do not repeat admission
-attempts until capacity changes; no new copies, worktrees or backup generations.
-The preceding verified source below remains the last completed build/test result.
+**Verification:** `GrannyCompanionStreamAweBuild04` passes portable Release at
+**bf67a08 / f5db6e9** (14 existing warnings, zero errors, no changed-file warning).
+The final hashing/retirement correction passes **53 companion/source-reader cases**
+in `GrannyCompanionStreamAweTests03`. Before that narrow correction, **143 broader
+Granny/OMT/model-workflow cases pass** at **d51ff35**, with two explicit cases
+excluded in Tests02. This includes the actual Shared inspection operation over
+compressed/uncompressed duplicate cabinet records and twelve direct sequential
+OMT cases. `GrannyCompanionStreamAweGui01` passes at **bf67a08** with zero warnings
+and errors (compiled, not launched). All handles are terminal; no files remain
+under active Foundation editing. AWE's checkout is clean. The scoped implementation
+and tests are complete; broader application/corpus, native interaction, clean
+restore/publish and other-platform acceptance remain open. Next is AWE's remaining
+archive-backed model workflow acceptance and browser/domain/operation checklist.
+
+Initial evidence remains: Build01 never compiled because memory admission failed;
+Tests01 passed 140, failed three fixture assumptions, and excluded two explicit
+cases. **d51ff35** supplies conversion units and preserves OMT's existing duplicate
+ID suffix policy in those fixtures. **bf67a08** waits safely on the hashing
+ValueTask and resolves the remaining changed-file diagnostics without changing
+selection rules. No new copies, worktrees or backup generations were created.
 
 **Previous verified AWE checkpoint:** **0c6adb7** pins Shared runtime
 **f5db6e9d75b6d3c8c3f5187ef424847e47c8998f**, including takeover **9c2e84f** and

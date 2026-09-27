@@ -32,14 +32,22 @@ The original property WIP is preserved in **c3ffc93**; it is no longer uncommitt
 See the [coordination briefing](../INTER-SESSION.md) for source-scoped Shared/BMT
 receipts, remaining billboard/clock work and pending owner decisions.
 
-**Current AWE implementation — 716063e, main checkout ab40592, pin f5db6e9:** registered Grn/Gr2
-inspection/conversion now shares one retained sibling stream and catalog, with
-bounded selected-canvas reads and existing Shared staging for known-length
-nonseekable sources. Full companion SHA-256 identity is unchanged. Nine new
-regression cases are implemented but unrun. `GrannyCompanionStreamAweBuild01`
-stopped at the unchanged 4 GiB admission gate before compilation; portable checks
-and Windows compilation remain pending. This extends the preview-helper streaming
-above to the registered reader path. See AWE `docs/streamed-model-textures.md`.
+**Current AWE implementation — bf67a08, main checkout 10d531b, pin f5db6e9:**
+registered Granny companions reuse one retained sibling stream/catalog; selected
+canvas reads preserve v1 full-source hashes and original occurrences. Registered
+OMT readers now stage known-length sequential input using existing Shared file
+ownership, fixing the actual InstallShield stream incompatibility while retaining
+caller ownership, shape selection, encoded texture identity and complete coverage.
+The final portable Release build passes with 14 existing warnings and no changed-
+file diagnostic; Windows GUI Release passes with zero warnings/errors (compiled,
+not launched). At **d51ff35**, **143 broader model cases pass**, two explicit cases
+excluded; after the final hash-wait/retirement correction, **53 affected companion
+and source-reader cases pass** at **bf67a08**. Actual Shared inspection over duplicate
+compressed/uncompressed cabinet records is included. All handles are terminal.
+Unknown-length sequential OMT inputs remain explicitly unsupported; Granny's
+unknown-length companion fallback stays bounded. Initial admission/fixture
+failures remain documented in AWE `docs/streamed-model-textures.md`; broader
+workflow/corpus/native and release acceptance remain separate.
 
 **Previous verified AWE adoption — 0c6adb7, pin f5db6e9:** the main checkout consumes takeover
 **9c2e84f** plus three narrow diagnostic/cancellation repairs at exact Shared

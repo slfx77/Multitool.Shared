@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; resumed September 27 | Current AWE **716063e** implements registered Granny sibling streaming; pin remains **f5db6e9**. Nine new cases are unrun: portable build admission timed out before compilation at the default 4 GiB gate (~2.4 GiB free). No live handles. Last verified AWE **0c6adb7 / f5db6e9**: portable/Windows Release and 256 focused cases pass; Shared cleanup: 116 cases pass. Bethesda retains billboard phase 2 and its September 27 owner-ruling implementations. |
+| `foundation` | Shared foundation and AWE migration; resumed September 27 | AWE **bf67a08**, main **10d531b**, pins **f5db6e9**. Registered Granny companions stream; sequential OMT models reuse Shared staging. Portable Release passes (14 existing warnings, no changed-file diagnostic), Windows GUI Release passes (zero warnings/errors). 143 broader model cases pass at d51ff35 (two explicit excluded); final 53 companion/source-reader cases pass at bf67a08. All handles terminal and Foundation files released. Bethesda retains its recorded Shared claims. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,17 +22,25 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 27, 2026
 
-- **AWE registered companion implementation — 716063e, files released:**
-  Grn/Gr2 readers own one sibling OMT stream, reuse its metadata catalog, and read
-  only selected canvas ranges after the unchanged full-companion SHA-256 scan.
-  Known-length nonseekable sources use existing Shared temporary-file staging;
-  unknown-length forward-only sources retain the bounded compatibility fallback.
-  Nine new cases cover large/positioned input, exact pixels/payload/provenance,
-  catalog reuse, staging retirement, cancellation and ambiguous/fallback names.
-  They are **unrun**. `GrannyCompanionStreamAweBuild01` ended at memory admission
-  before compilation: ~2.4 GiB free, unchanged 4 GiB gate. No test/GUI claim for
-  this source. All handles terminal; next are focused checks when capacity changes.
-  Exact pin remains **f5db6e9**; no Shared runtime or billboard file was touched.
+- **AWE stream ownership verified — bf67a08, main 10d531b, pin f5db6e9:**
+  **716063e** streams registered Granny sibling OMT companions; **5565e0a** fixes
+  registered OMT reads over sequential InstallShield inputs using existing Shared
+  staging. Original source/canvas identity, full SHA-256, shape/census/purpose,
+  native detail and caller ownership stay intact. Exact runtime files are
+  `GrannyModelSourceTextures`, `GrannySiblingTextureSource`, Grn/Gr2 reader scopes
+  and `OmtModelSourceReader`, plus their tests. No Shared runtime was edited.
+  Final `GrannyCompanionStreamAweBuild04` passes (14 existing warnings, zero errors,
+  no changed-file diagnostic); `Tests03` passes **53 companion/source-reader cases**;
+  `Gui01` passes Windows Release with zero warnings/errors, compiled not launched.
+  Before the narrow hash-wait/retirement correction, `Tests02` passes **143 broader
+  model cases** at **d51ff35**, two explicit cases excluded. This includes the real
+  Shared inspection workflow over compressed/uncompressed duplicate cabinet records.
+  All handles terminal, AWE clean, files released. Initial Build01 admission failure
+  and Tests01 fixture failures are retained with their corrections in AWE
+  `docs/streamed-model-textures.md`. Receipts use the existing
+  `TestOutput/archive-waveform-20260914/` directory. Unknown-length sequential OMT
+  input remains unsupported; Granny's unknown-length fallback remains bounded.
+  Broader corpus/native, clean restore/publish and other-platform gates stay open.
 
 - **Takeover integrated and AWE adopted:** the preserved property WIP is committed
   at **c3ffc93**, completed at **d645136 / add3684**, and included through

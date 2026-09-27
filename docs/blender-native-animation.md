@@ -107,9 +107,9 @@ storage, 4 MiB of source metadata and 32,767 seconds per clip. These are payload
 limits, not a bound on Blender's complete scene/process memory.
 
 Numeric curves, numeric/matrix clocks over an authored or derived window (next section) and the qualified affine skin
-profile below are implemented.
-Squad quaternion and material-property animation,
-camera-dependent presentation and broader source behavior still
+profile below are implemented. Native animation on and under camera-facing nodes composes with their presentation
+("Camera-facing nodes under animation" below); one typed case still refuses the whole export there.
+Squad quaternion and material-property animation and broader source behavior still
 need destination-specific conversion.
 Unsupported legacy clips retain whole-clip Dropped rows; unsupported typed
 collections refuse the complete export. Versions 2 and 3 retain static behavior.
@@ -234,6 +234,127 @@ matrix clocked, whose ordinate is zeroed and charged once in its `clock-retiming
 `BlendNativeAnimationPackageTests.CollapsedNativeCubicHandleTimeBridgesLinearButAnErasedValueIsZeroedAndReported`
 (value 1e7, tangent 0.1, with a tangent-3.1 control); and two importer tests in `Python/test_numeric_animation.py` over
 the same sweep and tie vectors, pinning the same erased count (9,876).
+
+## Camera-facing nodes under animation (gate 1b billboards gap, phase 1, unbuilt)
+
+This supersedes the statement that camera-dependent presentation needs destination-specific conversion. It is written but
+not yet built or run. Design: BMT `TestOutput/gate1b-gap-designs-20260927/billboards/DESIGN.md`, with every correction in
+its `CHALLENGE.md` and the review fixes recorded in `TestOutput/gap-impl-20260927/billboards/IMPLEMENTATION.md`.
+
+The slice-10 gate refused 7 Blender packages with "Animation 0 declares Euler rotation, property or per-target morph tracks
+that cannot be published: Camera-dependent node presentation requires separate Blender animation qualification". Two
+blanket writer rules (any node curve on a billboard or presentation node; any animated transform under one, in
+`RequireNativeAncestry`) and their importer mirrors (`_animation_transform_ancestry` and "Numeric animation does not admit
+camera-dependent node presentation.") protected two implementation facts: a billboard's pivot residual lived in its
+children's `matrix_parent_inverse`, which an animated child's rest keys replaced with identity, and the anchor overwrote
+the node object's `location`, which a Translation F-curve replaced. Both rules and both mirrors are removed.
+
+**Structure** (every package version, static packages included; no switch). A camera-facing node (a typed billboard, or a
+legacy presentation billboard other than None) becomes:
+
+- the controller `<name>`: `mt_node_index`, `mt_billboard` / `mt_presentation`, the exact source transform, every action
+  and NLA track, and never a constraint or geometry. It is never the single mesh object: its primitives are separate
+  objects, so no object carries `mt_primitive_index` without the node's `mt_node_index`. A camera-facing node without
+  authored TRS keeps the v2/v3 decomposition in every version, v4 included (location, rotation and scale from the local
+  matrix; any shear residual on the pivot empty below), because its facing constraint must see an unsheared basis:
+  Blender's `COPY_ROTATION` and `TRACK_TO` rebuild the owner from location, rotation and size and would drop a shear, and
+  `DAMPED_TRACK` and `LOCKED_TRACK` would read their axes from it. So adding a clip to a document never changes how a
+  camera-facing node's static geometry is built;
+- the presentation child `<name>.mt_facing` (`mt_facing_node_index`): identity parent inverse, location, rotation and
+  scale; it carries the `mt_billboard*` constraints, `mt_billboard_constraint` and `mt_billboard_raw_mode`. A nonzero
+  document-space anchor (`SceneBillboard.Anchor`, "the document-coordinate offset from the sampled node origin") is its
+  first constraint, `mt_billboard_anchor`: a `COPY_LOCATION` with `use_offset`, owner and target space `CUSTOM` with
+  `mt_root` as the space object, toward the empty `<name>.mt_anchor` (`mt_anchor_node_index`) placed under `mt_root` at the
+  anchor. In the document frame the child lands at the node's sampled origin plus the anchor whatever the node's or its
+  ancestors' animated rotation, scale or shear, or an ancestor's facing, and its orientation is untouched; the facing
+  constraint follows. No basis is inverted, so no offset is solved through a sheared or animated frame;
+- when the node's children must compose with a nonidentity `residual @ Translation(-pivot)`, a constant pivot empty
+  `<name>.mt_pivot` (`mt_pivot_node_index`) under the presentation child carries it as its own `matrix_parent_inverse`,
+  which no action ever keys. The node's children and primitives hang under the pivot empty, or else under the
+  presentation child, with an identity parent inverse (or, in v4, their own local matrix).
+
+A v4 node without authored TRS that is not camera-facing stores its complete local matrix in its parent inverse; the
+`transform` row reports it as `node-matrix` Converted, and a camera-facing one keeps the decomposition rows (the shear row
+names the pivot empty). An identity parent inverse is not multiplied in, so a stored local matrix keeps its exact bits,
+negative zeros included. A skin joint follows the node's attach object (the presentation child or the pivot empty of a
+camera-facing node), which is the world the joint followed before the split. Rest keys for `matrix_parent_inverse` take the
+object's actual stored value (`_animation_parent_inverse_rest`) instead of identity or `localMatrix`; for every existing
+package the values are unchanged.
+
+A complete-matrix track on a camera-facing node without TRS is admitted only when every key keeps the rest basis, so it is
+its translation lanes and nothing else: the importer keys the decomposed controller's `location` from lanes M41..M43
+(`_matrix_keys_location`) and keeps its rotation, scale and parent inverse at their stored rests
+(`animation-matrix-location` row). Keying `matrix_parent_inverse` there would apply the shear residual twice. The writer
+writes those tracks' non-translation lanes as the exact rest bits (`BlendAnimationPresentationAdmission.Pin`, applied by
+`Validate` and the package mapper to the same lowered buffer): the lowering samples inserted times through
+`Matrix4x4.Lerp`, whose (1 - t) a + t b form can round an equal pair off by one ulp, and the importer re-checks those lanes
+with exact equality.
+
+Blender evaluates `parent world @ matrix_parent_inverse @ matrix_basis(animated)`, then the object's constraints, and a
+child reads the constrained world. So the controller's evaluated world is the source pose whatever the camera, the
+constraints on the presentation child take the animated world as their input, and descendants read the constrained world.
+For a NIF source, that the engine uses the same order (interpolated local transform, world transform, `NiBillboardNode`
+facing, descendants) is **[inferred]** from symbol names and the RE-17 finding that interpolators write the local
+transform; it is not read from code (RE-25 Q1). For any other source, legacy presentation billboards included, the engine
+order is not established.
+
+**Admission.** `BlendAnimationPresentationAdmission` is built once per document by `BlendAnimationAdmission.Validate`,
+`BlendAdmission.AddAnimationRows` and `BlenderPackageAnimationMapper.Map`, and `BlendAnimationAdmission.Unsupported` returns
+its reason only when the clip has no ordinary reason, so admission, the rows and the manifest classify every clip alike
+and a clip the base admission already dropped or refused keeps that outcome and reason. One typed refusal remains, and
+`Validate` throws it for the whole export on an otherwise admissible clip whatever its track kinds (never a Dropped clip):
+a complete-matrix track or post-transform that changes a camera-facing node's own linear basis. Keys that keep the rest
+basis are admitted: Core's `SceneBillboardAnimationAdmission.PreservesBasis` (now public and shared with the preview
+workspace) for a matrix track, `IsTranslation` for a post-transform. The importer repeats it on the packaged buffers
+(`_animation_presentation_check`) with the C# message verbatim, and it is the importer's only camera-facing refusal.
+
+Closed rather than refused: sky and flipbook presentation (metadata only in Blender, so animating their node loses
+nothing), the pivot residual (the pivot empty), basis-preserving matrix keys, and the anchor under any animated basis (the
+document-space constraint). A basis change over a locked track, or a rotation under a facing constraint, is published and
+reported per clip (next list), not refused; the base published those on ancestors, and refusing them now would be a new
+refusal. None of the 8 animated-billboard gate samples reaches the refusal. The skin ancestry refusal through a
+camera-facing node is unchanged.
+
+**Fidelity rows** (Blender writer only; the GLB writer is unchanged):
+
+- every Degraded `billboard` row (`billboard-unresolved`, `billboard-approximated`) carries the bound
+  ("card orientation versus a camera-facing card", degrees, maximum 180, established 180): the hypothesis-free worst case
+  of a card that does not reproduce its source facing. The text says it is not visually lossless until the facing
+  function is read (RE-25) and mapped;
+- `presentation/animation-order` (`billboard-animation-order`, Metadata) is emitted per camera-facing node only when the
+  importer may build a facing constraint for it (`BlendBillboardConstraints.EmitsConstraint`; a locked axis on a singular
+  world is `Undetermined` and counts) and native animation is packaged. It states the construction's order and qualifies
+  the engine order by source as above. No NIF billboard emits a constraint today, so no NIF package carries it;
+- `animation/camera-facing/<node>` (`billboard-animated-basis`, Degraded, the same 180-degree bound) per admitted clip and
+  constrained camera-facing node that the clip reaches with rotation (on the node or an ancestor: a quaternion or Euler
+  track not held at the rest rotation, a basis-changing matrix, a non-translation post-transform) or with a non-uniform
+  scale on a strict ancestor. Value-based: a track held at the rest rotation (Euler within 1e-6 radians, since the
+  composed Euler angles and the authored quaternion are two Float32 encodings), uniform scale, and the node's own
+  non-uniform scale (it scales the card along the node's own axes and cannot move a document lock axis off its node axis)
+  report nothing. The text says what the constraint does with the animated basis: a replacing constraint (legacy
+  billboards, typed `COPY_ROTATION` and `TRACK_TO`) overrides the rotation, so the track does not turn the card in
+  Blender; a locked track turns its rest-mapped lock axis with the node (a node-local reading of an axis the source
+  declares in document coordinates); a damped track tracks on top of it. Whether the source composes a pre-facing
+  rotation or scale with its facing is not established (RE-25 Q2 for NIF; not studied elsewhere);
+- `billboard/anchor` (`billboard-anchor-constraint`, Converted) for a nonzero anchor, naming the constraint.
+
+Not fixed here: the camera facing of NIF billboards (no NIF billboard has a constraint; phase 2 and RE-25 own it, so the
+5 packages this publishes are not visually lossless); the locked axis's source frame and the pre-facing composition
+(phase 2, before `Front`/`Up` are populated for NIF); 0052/0162 (they move to the `SceneClockMap` rounding-budget gap);
+0198 (the Xbox 360 Squad policy); skins with camera-facing ancestry.
+
+Tests: `BlendBillboardAnimationTests` (the consoledamage and spacedome shapes admitted and packaged, with the Degraded
+bound; the order row qualified by source, with a static and an unconstrained control; a matrix child under a pivoted
+billboard; every basis change over an anchored billboard admitted with its anchor row; locked tracks and replacing
+constraints reported per clip, with held-rotation, own-scale, uniform, translation and front-axis controls; basis-preserving
+matrix keys on sheared and unsheared TRS-less camera-facing nodes keying the controller location, with basis-changing and
+non-facing controls; the refusal never dropping a clip; a clip dropped for another reason keeping it; a sky node animating;
+the constraint mirror against the shared `Python/billboard_constraint_vectors.json`; the importer's only camera-facing
+refusal message; the exact rest lanes written by `Pin`); `BlendMatrixAnimationTests.MatrixUnderCameraAncestorIsPublishedButNotOnTheCameraFacingNode`;
+and in `Python/test_numeric_animation.py` the controller / presentation child / pivot empty / anchor structure, a sheared
+anchored v2 billboard, the v4 sheared camera-facing decomposition, the location-keyed matrix channel, the constraint
+builders over the shared vectors, the constraint placement, the stored-value rest keys, and the importer's admission of the
+corpus shapes (the spacedome child under a billboard included) and its one refusal.
 
 ## Matrix clocks and native key retention — f94ecde
 

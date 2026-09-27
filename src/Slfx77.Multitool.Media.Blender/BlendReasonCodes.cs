@@ -13,6 +13,11 @@ internal static class BlendReasonCodes
 
     /// <summary>Full affine source curves become native parent-inverse matrix component actions.</summary>
     public const string AnimationMatrixComponents = "animation-matrix-components";
+
+    /// <summary>A complete-matrix curve whose every key keeps a camera-facing node's rest basis drives the node's decomposed
+    /// controller location from its translation lanes; the constant basis stays decomposed on the controller and its pivot
+    /// empty.</summary>
+    public const string AnimationMatrixLocation = "animation-matrix-location";
     /// <summary>Rigid numeric channels become editable native actions on their independent grids.</summary>
     public const string AnimationNativeCurves = "animation-native-curves";
     /// <summary>Ordinary spherical rotation is lowered to bounded native component curves.</summary>
@@ -361,6 +366,20 @@ internal static class BlendReasonCodes
     /// <summary>A resolved billboard the importer can only approximate (a damped or locked track, or axes it cannot
     /// reproduce exactly); no plan-time error exists, so it is reported degraded until the owner-run probe measures it.</summary>
     public const string BillboardApproximated = "billboard-approximated";
+
+    /// <summary>A camera-facing node under native animation: its controller object keeps the exact transform and actions,
+    /// and its presentation child carries the constraint, which Blender evaluates after the animated local transforms and
+    /// before the descendants. Reported as metadata because the engine's matching order is inferred, not read from code.</summary>
+    public const string BillboardAnimationOrder = "billboard-animation-order";
+
+    /// <summary>A clip rotates a constrained camera-facing node or an ancestor, or scales an ancestor non-uniformly: the
+    /// facing constraint overrides, turns or tracks on top of that basis in Blender, while the source's composition of a
+    /// pre-facing basis with its facing is not established; reported degraded with the hypothesis-free orientation bound.</summary>
+    public const string BillboardAnimatedBasis = "billboard-animated-basis";
+
+    /// <summary>A typed billboard's document-space anchor is a COPY_LOCATION offset constraint in the root's space on the
+    /// presentation child, so it stays a document offset from the sampled node origin under any animated basis.</summary>
+    public const string BillboardAnchorConstraint = "billboard-anchor-constraint";
 
     /// <summary>A lit surface under a blend whose source term is not the lit color scaled by one factor in [0, 1], or
     /// whose transmission reads the source color: the importer draws the unlit color there, so lighting is lost.</summary>

@@ -19,13 +19,27 @@ internal static class BlendAnimationAdmission
     /// <param name="document">The validated scene supplying node and skin domains.</param>
     /// <param name="clip">The exact source clip to classify as a whole.</param>
     /// <param name="skins">One reusable qualification of the document's bindings and joint ancestry.</param>
+    /// <param name="presentation">One reusable qualification of the document's camera-facing nodes; every caller (admission,
+    /// the fidelity rows and the package mapper) builds it once and passes it, so all three classify a clip alike.</param>
     /// <param name="token">Cancels the Gamebryo Squad certificate traversal; cancellation is never reported as a reason.</param>
     /// <returns>The unsupported behavior, or null for an implemented native clip. A Gamebryo Squad channel contributes the
     /// Core certificate's own refusal reason under either normalization policy. A clocked clip without an authored duration
     /// plays over Core's <see cref="SceneClockConversion.PlaybackWindow"/>, and refuses with the GLB writer's own reason
-    /// exactly when that window is not a finite Float32 time.</returns>
+    /// exactly when that window is not a finite Float32 time. The camera-facing presentation reason is returned only when the
+    /// clip has no ordinary reason: a clip dropped or refused for another reason keeps that reason, and
+    /// <see cref="Validate"/> refuses the whole export on a presentation reason, so it never becomes a dropped clip.</returns>
     internal static string? Unsupported(ModelDocument document, SceneAnimation clip, BlendAnimationSkinAdmission skins,
-        CancellationToken token = default)
+        BlendAnimationPresentationAdmission presentation, CancellationToken token = default) =>
+        OrdinaryReason(document, clip, skins, token) ?? presentation.Unsupported(clip, token);
+
+    /// <summary>The first missing implementation for a clip other than camera-facing presentation.</summary>
+    /// <param name="document">The validated scene supplying node and skin domains.</param>
+    /// <param name="clip">The exact source clip to classify as a whole.</param>
+    /// <param name="skins">One reusable qualification of the document's bindings and joint ancestry.</param>
+    /// <param name="token">Cancels the Gamebryo Squad certificate traversal.</param>
+    /// <returns>The unsupported behavior the base admission already reported, or null.</returns>
+    private static string? OrdinaryReason(ModelDocument document, SceneAnimation clip, BlendAnimationSkinAdmission skins,
+        CancellationToken token)
     {
         if (skins.UnsupportedReason is { } skinReason) return skinReason;
         if (BlendAnimationClockCurves.HasClock(clip) && clip.DurationSeconds is null &&
@@ -47,8 +61,6 @@ internal static class BlendAnimationAdmission
             }
             else
             {
-                if (document.Nodes[curve.Node].Billboard is not null || document.Nodes[curve.Node].Presentation is not null)
-                    return "Camera-dependent node presentation requires separate Blender animation qualification.";
                 if (curve.Property is not ("MorphWeights" or "LocalMatrix") && document.Nodes[curve.Node].LocalTrs is null)
                     return "Animated native components require an authored local TRS basis.";
             }
@@ -87,12 +99,15 @@ internal static class BlendAnimationAdmission
     /// <param name="document">The structurally validated source.</param>
     /// <param name="token">Cancels before and during numeric conversion scans.</param>
     /// <returns>Whether any complete native clip will be emitted, selecting animated rather than static bind preparation.</returns>
-    /// <exception cref="NotSupportedException">A typed clip or emitted numeric payload cannot be represented.</exception>
+    /// <exception cref="NotSupportedException">A typed clip or emitted numeric payload cannot be represented, or a clip that is
+    /// otherwise admissible animates camera-facing presentation in a way <see cref="BlendAnimationPresentationAdmission"/>
+    /// refuses (whatever the clip's track kinds: that refusal never drops a clip).</exception>
     internal static bool Validate(ModelDocument document, CancellationToken token)
     {
         long bytes = 0, keys = 0, metadataBytes = 0, nativeBytes = 0;
         var hasNativeClips = false;
         var skins = BlendAnimationSkinAdmission.Create(document, token);
+        var presentation = BlendAnimationPresentationAdmission.Create(document, token);
         var rotationModes = new Dictionary<int, string>();
         var owners = new HashSet<(int Node, bool Morph)>();
         var propertyOwners = new HashSet<ScenePropertyTarget>();
@@ -101,12 +116,16 @@ internal static class BlendAnimationAdmission
         long restBytes = 0;
         long visibilityBytes = 0;
         var nativeClipCount = 0;
-        var parents = ParentIndices(document, token);
         for (var index = 0; index < document.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            var reason = Unsupported(document, clip, skins, token);
+            // The ordinary reason comes first, so a clip the base admission already dropped or refused keeps that outcome.
+            // A presentation reason on an otherwise admissible clip refuses the whole export whatever its track kinds,
+            // never becoming a dropped clip.
+            var reason = OrdinaryReason(document, clip, skins, token);
+            if (reason is null && presentation.Unsupported(clip, token) is { } presentationReason)
+                throw new NotSupportedException($"Animation {index} animates camera-facing presentation that cannot be published: {presentationReason}");
             if (reason is not null)
             {
                 // A Squad clip is typed like Euler, property and per-target morph clips: the certificate's own refusal reason,
@@ -132,8 +151,9 @@ internal static class BlendAnimationAdmission
                         throw new NotSupportedException("A Blender action owner cannot mix native Euler and quaternion rotation modes across clips.");
                     rotationModes[curve.Node] = curve.Property;
                 }
-                if (curve.Target is null && curve.Property != "MorphWeights") RequireNativeAncestry(document, curve.Node, parents, token);
                 var (times, values, interpolation, segments) = BlendAnimationCurves.Lower(curve, token);
+                // The same exact rest lanes the package mapper writes (see BlendAnimationPresentationAdmission.Pin).
+                values = presentation.Pin(curve, values, interpolation, token);
                 var count = times.Count;
                 var cubic = interpolation == SceneInterpolation.CubicSpline;
                 keys += count;
@@ -234,29 +254,5 @@ internal static class BlendAnimationAdmission
                 if (track.Times.Count > 0) result = Math.Max(result, track.Times[^1]);
             }
         return result;
-    }
-
-    /// <summary>Builds the validated scene's single-parent hierarchy once for native action admission.</summary>
-    private static int[] ParentIndices(ModelDocument document, CancellationToken token)
-    {
-        var result = new int[document.Nodes.Count];
-        Array.Fill(result, -1);
-        for (var index = 0; index < document.Nodes.Count; index++)
-        {
-            token.ThrowIfCancellationRequested();
-            foreach (var child in document.Nodes[index].Children) result[child] = index;
-        }
-        return result;
-    }
-
-    /// <summary>Refuses camera-dependent residual bases that replacing a native parent-inverse matrix would erase.</summary>
-    private static void RequireNativeAncestry(ModelDocument document, int node, int[] parents, CancellationToken token)
-    {
-        for (; node >= 0; node = parents[node])
-        {
-            token.ThrowIfCancellationRequested();
-            if (document.Nodes[node].Billboard is not null || document.Nodes[node].Presentation is not null)
-                throw new NotSupportedException("Native animated transforms cannot replace a camera-dependent ancestor's residual basis.");
-        }
     }
 }

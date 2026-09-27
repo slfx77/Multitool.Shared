@@ -792,24 +792,69 @@ internal static class BlendAdmission
             {
                 if (billboard.Aim is not { } aim)
                     rows.Add(Row(target, "billboard", ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardUnresolved,
-                        F($"Unresolved billboard mode {billboard.RawMode}: no constraint; the raw mode stays in mt_native.")));
+                        F($"Unresolved billboard mode {billboard.RawMode}: no constraint; the raw mode stays in mt_native. {UnfacedCard}"),
+                        BlendFidelityBounds.BillboardOrientation()));
                 else if (billboard.Rigid is not { } rigid)
                     rows.Add(Row(target, "billboard", ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardUnresolved,
-                        F($"Billboard aim {aim} with an unresolved rotation policy: no constraint; the state stays in mt_native.")));
+                        F($"Billboard aim {aim} with an unresolved rotation policy: no constraint; the state stays in mt_native. {UnfacedCard}"),
+                        BlendFidelityBounds.BillboardOrientation()));
                 else if (!BillboardIsExact(billboard, aim, rigid, worlds[index]))
                     rows.Add(Row(target, "billboard", ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardApproximated,
-                        F($"Aim {aim}, {(rigid ? "non-minimized" : "minimum-arc")} rotation{(billboard.LockedAxis is null ? "" : " with a locked axis")}: the importer approximates it with a damped or locked track, or cannot place it; the exact state stays in mt_billboard.")));
+                        F($"Aim {aim}, {(rigid ? "non-minimized" : "minimum-arc")} rotation{(billboard.LockedAxis is null ? "" : " with a locked axis")}: the importer approximates it with a damped or locked track, or cannot place it; the exact state stays in mt_billboard. {UnfacedCard}"),
+                        BlendFidelityBounds.BillboardOrientation()));
                 else
                     rows.Add(Row(target, "billboard", ModelFidelityOutcome.Converted, BlendReasonCodes.BillboardConstraint,
                         F($"Aim {aim}, {(rigid ? "non-minimized" : "minimum-arc")} rotation{(billboard.LockedAxis is { } axis ? ", locked axis (" + axis.X.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ", " + axis.Y.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ", " + axis.Z.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ")" : "")} as a constraint toward mt_billboard_target; the stored rest pose differs and the aim is reproduced at evaluation.")));
+                if (billboard.Anchor != Vector3.Zero)
+                    rows.Add(Row(target, "billboard/anchor", ModelFidelityOutcome.Converted, BlendReasonCodes.BillboardAnchorConstraint,
+                        F($"Anchor ({billboard.Anchor.X:R}, {billboard.Anchor.Y:R}, {billboard.Anchor.Z:R}) in document coordinates: the presentation child's first constraint, 'mt_billboard_anchor', is a COPY_LOCATION with offset in mt_root's custom space toward the empty '.mt_anchor' placed at the anchor under mt_root, so the facing anchor stays that document offset from the sampled node origin under any animated or camera-facing basis, in Blender's Float32 constraint arithmetic.")));
             }
             else if (node.Presentation is { Billboard: not SceneBillboardMode.None } legacy)
             {
                 rows.Add(Row(target, "billboard", ModelFidelityOutcome.Converted, BlendReasonCodes.BillboardConstraint,
                     F($"Legacy {legacy.Billboard} billboard as a constraint toward mt_billboard_target in the normalized +Y-up, +Z-front convention.")));
             }
+            // The composition order matters only where a facing constraint may exist and something can animate under it;
+            // an unconstrained camera-facing node's presentation child carries no facing and needs no order row.
+            if (nativeAnimation && BlendBillboardConstraints.EmitsConstraint(node, worlds[index]))
+                rows.Add(Row(target, "presentation/animation-order", ModelFidelityOutcome.Metadata, BlendReasonCodes.BillboardAnimationOrder,
+                    "The node's controller object keeps its exact transform and every action; the camera-facing constraint is on its presentation child '.mt_facing', which Blender evaluates after the animated local transforms of the node and its ancestors and before the node's children and primitives. " +
+                    (node.Billboard is null
+                        ? "For a legacy presentation billboard the source engine's order is not established (no engine evidence applies), so the order is reported as metadata; facing fidelity is stated by the billboard row and by each clip's camera-facing rows."
+                        : "For a NIF source, that the engine uses the same order (interpolated local transform, world transform, billboard facing, descendants) is [inferred] from NiBillboardNode's symbol names, not read from code (RE-25 Q1); for any other source the engine order is not established. The order is reported as metadata; facing fidelity is stated by the billboard row and by each clip's camera-facing rows.")));
         }
     }
+
+    /// <summary>One clip's Degraded row for a constrained camera-facing node whose inherited basis the clip changes.</summary>
+    /// <param name="target">The clip.</param>
+    /// <param name="document">The validated source.</param>
+    /// <param name="effect">The node, and the nearest rotated node and non-uniformly scaled strict ancestor.</param>
+    /// <param name="worlds">The document's rest worlds.</param>
+    /// <returns>A Degraded row with the hypothesis-free <see cref="BlendFidelityBounds.BillboardOrientation"/> bound, whose text
+    /// says what the node's constraint does with the animated basis (overrides it, turns a node-mapped lock axis with it, or
+    /// tracks on top of it) and that the source's composition is not established.</returns>
+    private static ModelFidelityRow CameraFacingEffectRow(SceneElementRef target, ModelDocument document,
+        BlendCameraFacingAnimationEffect effect, Matrix4x4[] worlds)
+    {
+        var node = document.Nodes[effect.Node];
+        var world = worlds[effect.Node];
+        var reach = effect.RotatedNode < 0 ? ""
+            : effect.RotatedNode == effect.Node ? "rotates the node itself" : F($"rotates its ancestor node {effect.RotatedNode}");
+        if (effect.ScaledAncestor >= 0)
+            reach += (reach.Length == 0 ? "" : " and ") + F($"scales its ancestor node {effect.ScaledAncestor} non-uniformly");
+        var consequence = BlendBillboardConstraints.ReplacesRotation(node, world)
+            ? "Its presentation child's facing constraint (a legacy billboard's COPY_ROTATION, or a typed COPY_ROTATION or TRACK_TO) replaces the inherited rotation and keeps only per-axis scale magnitudes, so in Blender that animation moves and scales the card but never turns it, and any skew from an ancestor's non-uniform scale is discarded; the track itself is overridden by the facing."
+            : node.Billboard is { } billboard && BlendBillboardConstraints.MayLockTrack(billboard, world)
+                ? "Its locked axis is mapped into the node frame at the rest pose (a LOCKED_TRACK about a node axis), so the animation turns the lock axis with the node: a node-local reading of an axis the source declares in document coordinates, whose frame is not established."
+                : "Its presentation child's DAMPED_TRACK applies on top of the inherited orientation, so the animation still turns the card about its tracked axis.";
+        return Row(target, F($"animation/camera-facing/{effect.Node}"), ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardAnimatedBasis,
+            F($"Camera-facing node {effect.Node} ('{Clip(node.Name)}'): the clip {reach}. {consequence} Whether the source composes a pre-facing rotation or scale with its facing is not established (RE-25 Q2 for NIF sources; not studied for other sources), so the card's orientation can differ from the source by up to 180 degrees, the hypothesis-free bound; the node's position still follows the animation exactly."),
+            BlendFidelityBounds.BillboardOrientation());
+    }
+
+    /// <summary>The shared sentence of every Degraded billboard row, matching its <see cref="BlendFidelityBounds.BillboardOrientation"/> bound.</summary>
+    private const string UnfacedCard =
+        "The card does not reproduce the source facing, so its orientation can be up to 180 degrees from a camera-facing card (the hypothesis-free worst case, stated as the bound); this is not visually lossless until the facing function is read (RE-25) and mapped.";
 
     private static ModelFidelityRow TransformRow(SceneElementRef target, SceneNode node, bool nativeAnimation)
     {
@@ -821,7 +866,10 @@ internal static class BlendAdmission
                 : Row(target, "transform", ModelFidelityOutcome.Exact, BlendReasonCodes.NodeTrs,
                     "Authored translation, rotation and scale set directly.");
         }
-        if (nativeAnimation && node.Billboard is null && node.Presentation is null)
+        // A camera-facing node keeps its decomposed controller in every package version: its facing constraint must see an
+        // unsheared basis, so a shear residual stays on the constant pivot empty below the constraint (as in a static package).
+        var facing = BlendBillboardConstraints.IsCameraFacing(node);
+        if (nativeAnimation && !facing)
             return Row(target, "transform", ModelFidelityOutcome.Converted, BlendReasonCodes.NodeMatrix,
                 "The complete affine matrix is stored in the object's native parent-inverse matrix with identity local components, retaining shear, reflection and singular scale.");
         var m = node.LocalTransform;
@@ -834,9 +882,13 @@ internal static class BlendAdmission
                 "Authored matrix with a negative determinant carries its reflection as negative object scale.");
         return HasShear(r1, r2) || HasShear(r1, r3) || HasShear(r2, r3)
             ? Row(target, "transform", ModelFidelityOutcome.Exact, BlendReasonCodes.NodeShearParentInverse,
-                "Authored matrix with shear applied through the children's matrix_parent_inverse.")
+                facing
+                    ? "Authored matrix with shear on a camera-facing node: the controller holds its decomposed translation, rotation and scale, and the shear residual is applied through the matrix_parent_inverse of the constant pivot empty '.mt_pivot' below the presentation child's facing constraint, which no action keys."
+                    : "Authored matrix with shear applied through the children's matrix_parent_inverse.")
             : Row(target, "transform", ModelFidelityOutcome.Exact, BlendReasonCodes.NodeMatrix,
-                "Authored matrix without shear or reflection set as the local matrix.");
+                facing
+                    ? "Authored matrix without shear or reflection set as the camera-facing controller's decomposed local transform."
+                    : "Authored matrix without shear or reflection set as the local matrix.");
     }
 
     private static bool HasShear(double[] a, double[] b)
@@ -853,12 +905,15 @@ internal static class BlendAdmission
     private static void AddAnimationRows(ModelDocument document, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
         var skins = BlendAnimationSkinAdmission.Create(document, cancellationToken);
+        var presentation = BlendAnimationPresentationAdmission.Create(document, cancellationToken);
+        Matrix4x4[]? worlds = null;
         for (var index = 0; index < document.Animations.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            var unsupported = BlendAnimationAdmission.Unsupported(document, clip, skins, cancellationToken);
+            var unsupported = BlendAnimationAdmission.Unsupported(document, clip, skins, presentation, cancellationToken);
             var supported = unsupported is null;
+            var effects = supported ? presentation.Effects(clip, cancellationToken) : Array.Empty<BlendCameraFacingAnimationEffect>();
             rows.Add(Row(new SceneElementRef(SceneElementKind.Animation, index), "clip",
                 supported ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Dropped,
                 supported ? BlendReasonCodes.AnimationNativeCurves : BlendReasonCodes.LaterCut1b,
@@ -866,6 +921,11 @@ internal static class BlendAdmission
                     ? "Complete admitted channels become editable native actions on independent grids. Seconds map to Float32 frames at 32 FPS; cubic derivatives become free Bezier handles with native Float32 rounding. Animated skins retain affine inverse binds or joint-local identity, authored joint TRS including scale, and normalized complete influence lanes. Engine and renderer fidelity remain separate."
                     : F($"Clip '{Clip(clip.Name)}' is not written: {unsupported}")));
             var target = new SceneElementRef(SceneElementKind.Animation, index);
+            if (effects.Count != 0)
+            {
+                worlds ??= WorldMatrices(document);
+                foreach (var effect in effects) rows.Add(CameraFacingEffectRow(target, document, effect, worlds));
+            }
             if (supported && clip.DurationSeconds is null && BlendAnimationClockCurves.HasClock(clip))
                 rows.Add(WindowRow(target, clip, cancellationToken));
             if (clip.Clock is not null) rows.Add(AnimationDeclaration(target, supported, "animation/clock"));
@@ -913,7 +973,12 @@ internal static class BlendAdmission
             for (var track = 0; track < clip.MatrixTracks.Count; track++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (supported)
+                var matrixNode = document.Nodes[clip.MatrixTracks[track].NodeIndex];
+                if (supported && BlendBillboardConstraints.IsCameraFacing(matrixNode) && matrixNode.LocalTrs is null)
+                    rows.Add(Row(target, F($"animation/matrix-tracks/{track}/components"),
+                        ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationMatrixLocation,
+                        "Every key keeps the camera-facing node's rest basis, so the curve's translation lanes (M41..M43) drive the decomposed controller's location F-curves; the constant basis stays in the controller's decomposed rotation and scale and any shear residual on the constant pivot empty, never applied twice. Source endpoint and knot-selection policies are retained on representable Float32 times; discontinuities may use adjacent-float bridges."));
+                else if (supported)
                     rows.Add(Row(target, F($"animation/matrix-tracks/{track}/components"),
                         ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationMatrixComponents,
                         "The full affine curve drives native parent-inverse matrix components without TRS decomposition. Source endpoint and knot-selection policies are retained on representable Float32 times; discontinuities may use adjacent-float bridges. Bounded coefficient conversion does not establish a world-position or engine-arithmetic error bound."));
@@ -1131,13 +1196,13 @@ internal static class BlendAdmission
     private static bool BillboardIsExact(SceneBillboard billboard, SceneBillboardAim aim, bool rigid, Matrix4x4 world)
     {
         if (billboard.Front is not { } declaredFront || billboard.Up is not { } declaredUp) return false;
-        var front = AxisOf(declaredFront);
-        var up = AxisOf(declaredUp);
+        var front = BlendBillboardConstraints.AxisOf(declaredFront);
+        var up = BlendBillboardConstraints.AxisOf(declaredUp);
         if (front is null || up is null) return false;
         if (billboard.LockedAxis is { } locked)
         {
             if (aim != SceneBillboardAim.CameraPosition || !Matrix4x4.Invert(world, out var inverse)) return false;
-            var lockedAxis = AxisOf(Vector3.TransformNormal(locked, inverse));
+            var lockedAxis = BlendBillboardConstraints.AxisOf(Vector3.TransformNormal(locked, inverse));
             return lockedAxis is not null && lockedAxis.Value.Axis != front.Value.Axis;
         }
         if (!rigid) return false;
@@ -1150,24 +1215,10 @@ internal static class BlendAdmission
         };
     }
 
-    /// <summary>The axis index and sign when a direction lies on one coordinate axis after normalization (the other two
-    /// components within 1e-6, as the importer tests), else null.</summary>
-    private static (int Axis, int Sign)? AxisOf(Vector3 direction)
-    {
-        var length = direction.Length();
-        if (!(length > 0) || !float.IsFinite(length)) return null;
-        var unit = direction / length;
-        var components = new[] { unit.X, unit.Y, unit.Z };
-        for (var axis = 0; axis < 3; axis++)
-        {
-            var others = Enumerable.Range(0, 3).Where(other => other != axis).Max(other => Math.Abs(components[other]));
-            if (others <= 1e-6f) return (axis, components[axis] > 0 ? 1 : -1);
-        }
-        return null;
-    }
-
     /// <summary>Document-space world matrices (row-vector convention, no output root), parents before children.</summary>
-    private static Matrix4x4[] WorldMatrices(ModelDocument document)
+    /// <param name="document">The structurally validated document.</param>
+    /// <returns>One rest world per node, also used by the camera-facing animation qualification.</returns>
+    internal static Matrix4x4[] WorldMatrices(ModelDocument document)
     {
         var parent = new int[document.Nodes.Count];
         Array.Fill(parent, -1);

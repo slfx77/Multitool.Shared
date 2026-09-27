@@ -62,11 +62,12 @@ _FOREACH_ATTRIBUTE_LAYOUTS = {
     "FLOAT4X4": ("value", "f", 16),
 }
 
-# Constraint fields worth reporting for the billboard constraints import_model.py creates.
+# Constraint fields worth reporting for the billboard constraints import_model.py creates (use_offset: the anchor's
+# COPY_LOCATION; the custom-space object is reported by name beside the target).
 _CONSTRAINT_FIELDS = (
     "subtarget", "track_axis", "up_axis", "lock_axis", "use_target_z",
     "use_x", "use_y", "use_z", "invert_x", "invert_y", "invert_z",
-    "mix_mode", "target_space", "owner_space",
+    "mix_mode", "target_space", "owner_space", "use_offset",
 )
 
 
@@ -167,6 +168,8 @@ def _dump_constraint(constraint):
              "influence": float(constraint.influence)}
     target = getattr(constraint, "target", None)
     entry["target"] = target.name if target is not None else None
+    space_object = getattr(constraint, "space_object", None)
+    entry["space_object"] = space_object.name if space_object is not None else None
     for field in _CONSTRAINT_FIELDS:
         if hasattr(constraint, field):
             entry[field] = _property_value(getattr(constraint, field))

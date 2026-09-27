@@ -26,6 +26,10 @@ internal static class BlendFidelityBounds
     /// <summary>The accepted morph rounding in float32 units in the last place.</summary>
     public const double MorphMaximumUlp = 0.5;
 
+    /// <summary>The largest angle between any two orientations, the bound of a card that does not reproduce its source
+    /// facing: no facing hypothesis is needed to state it.</summary>
+    public const double BillboardOrientationMaximumDegrees = 180;
+
     /// <summary>Creates the color bound with an observed per-channel error in the normalized [0, 1] domain.</summary>
     /// <param name="observedError">The established maximum error, or null while unknown.</param>
     /// <returns>A bound of one eight-bit step.</returns>
@@ -56,6 +60,14 @@ internal static class BlendFidelityBounds
     /// <returns>A bound of one eight-bit step of weight.</returns>
     public static ModelFidelityBounds Weight(double? observedError = null) =>
         new("weight", "1", WeightMaximum, observedError);
+
+    /// <summary>Creates the bound of a Degraded billboard: a card that keeps its rest or approximated orientation instead of
+    /// the source facing can be up to 180 degrees from a camera-facing card.</summary>
+    /// <returns>A bound of 180 degrees whose established error is the same hypothesis-free worst case, never an estimate of
+    /// what one particular camera would show.</returns>
+    public static ModelFidelityBounds BillboardOrientation() =>
+        new("card orientation versus a camera-facing card", "degrees", BillboardOrientationMaximumDegrees,
+            BillboardOrientationMaximumDegrees);
 
     /// <summary>Creates the morph rounding bound in float32 units in the last place.</summary>
     /// <param name="observedError">The established maximum rounding in ulp, or null while unknown.</param>

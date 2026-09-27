@@ -8,22 +8,29 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 internal static class BlenderPackageAnimationMapper
 {
     /// <summary>Maps only complete admitted clips and appends their deferred immutable numeric streams.</summary>
+    /// <remarks>The skin and camera-facing presentation qualifications are built once here and passed to
+    /// <see cref="BlendAnimationAdmission.Unsupported"/>, exactly as <see cref="BlendAnimationAdmission.Validate"/> and the
+    /// fidelity rows do, so the manifest carries exactly the clips admission accepted; a complete-matrix track on a
+    /// camera-facing node is written with its rest basis lanes pinned exactly as admission validated them
+    /// (<see cref="BlendAnimationPresentationAdmission.Pin"/>).</remarks>
     internal static IReadOnlyList<BlenderPackageAnimationManifest> Map(ModelDocument document,
         List<BlenderPackageEntry> entries, CancellationToken token)
     {
         var result = new List<BlenderPackageAnimationManifest>();
         var skins = BlendAnimationSkinAdmission.Create(document, token);
+        var presentation = BlendAnimationPresentationAdmission.Create(document, token);
         for (var index = 0; index < document.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
             var clip = document.Animations[index];
-            if (BlendAnimationAdmission.Unsupported(document, clip, skins, token) is not null) continue;
+            if (BlendAnimationAdmission.Unsupported(document, clip, skins, presentation, token) is not null) continue;
             var channels = new List<BlenderPackageAnimationChannelManifest>();
             foreach (var curve in BlendAnimationCurves.Enumerate(clip))
             {
                 token.ThrowIfCancellationRequested();
                 if (curve.State == SceneAnimationChannelState.NotDriven) continue;
                 var (times, values, interpolation, segments) = BlendAnimationCurves.Lower(curve, token);
+                values = presentation.Pin(curve, values, interpolation, token);
                 var prefix = "streams/animation_" + index.ToString("D4", CultureInfo.InvariantCulture) +
                     "_channel_" + channels.Count.ToString("D4", CultureInfo.InvariantCulture);
                 channels.Add(new(curve.SourceDomain, curve.SourceTrack, curve.Node, curve.Property,

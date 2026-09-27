@@ -16,7 +16,9 @@ unsupported effect in an unselected scene does not block the selected scene.
 
 `SceneBillboardAnimationAdmission` performs a constant-space scan of matrix keys;
 the existing workspace retains its bounded node arrays. Cancellation is checked
-per key. Native rendering and geometric inspection use the same published
+per key. The type is public so the Blender writer's camera-facing animation
+qualification admits exactly the same basis-preserving matrix keys and
+translation-only post-transforms (`docs/blender-native-animation.md`). Native rendering and geometric inspection use the same published
 presentation corrections; no second animation clock or source owner is added.
 
 The motivating AWE fixture previously rejected an OMT-type sprite with two

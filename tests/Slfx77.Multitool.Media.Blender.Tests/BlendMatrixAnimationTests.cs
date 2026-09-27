@@ -83,20 +83,28 @@ public sealed class BlendMatrixAnimationTests
         Assert.Equal(new Vector3(1, 2, 3), source.Nodes[0].LocalTrs!.Value.Translation);
     }
 
-    /// <summary>A transformed descendant of camera-facing presentation does not silently publish unsupported native animation.</summary>
+    /// <summary>A complete-matrix track on the descendant of camera-facing presentation is published: the child animates
+    /// under the parent's presentation child, and no residual sits on its parent inverse. Control: the same basis-changing
+    /// track moved onto the camera-facing parent itself refuses the whole export with the typed reason.</summary>
     [Fact]
-    public async Task MatrixUnderCameraAncestorRemainsUnsupported()
+    public async Task MatrixUnderCameraAncestorIsPublishedButNotOnTheCameraFacingNode()
     {
-        var track = new SceneMatrixTrack(1, [0, 1], [Asymmetric(0), Asymmetric(1)], SceneMatrixInterpolation.LinearClamped);
-        var source = new ModelDocument("fixture", "camera ancestor", [new("scene", [0])],
+        ModelDocument Source(int node) => new("fixture", "camera ancestor", [new("scene", [0])],
             [new("parent", Matrix4x4.Identity, children: [1], presentation: new(billboard: SceneBillboardMode.CameraPlane)),
                 new("child", Matrix4x4.Identity, meshIndex: 0)],
             [new("mesh", [new("triangle", BlendTestDocuments.Triangle(), [0, 1, 2])])],
-            animations: [new("camera matrix", [], matrixTracks: [track], durationSeconds: 1)],
+            animations: [new("camera matrix", [], matrixTracks:
+                [new SceneMatrixTrack(node, [0, 1], [Asymmetric(0), Asymmetric(1)], SceneMatrixInterpolation.LinearClamped)],
+                durationSeconds: 1)],
             units: new(1, SceneValueProvenance.Authored), sourceBasis: BlendTestScenes.YUp);
         using var tree = new BlendTestTree();
-        var error = await Assert.ThrowsAsync<NotSupportedException>(() => BlendTestWriter.PlanAsync(tree, source));
-        Assert.Contains("camera-dependent ancestor", error.Message, StringComparison.Ordinal);
+        var plan = await BlendTestWriter.PlanAsync(tree, Source(1));
+        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Animation(), "clip"),
+            ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationNativeCurves);
+        using var package = await BlendTestPackage.WriteAsync(tree, Source(1));
+        Assert.Equal(4, package.Root.GetProperty("packageVersion").GetInt32());
+        var error = await Assert.ThrowsAsync<NotSupportedException>(() => BlendTestWriter.PlanAsync(tree, Source(0)));
+        Assert.EndsWith(BlendAnimationPresentationAdmission.MatrixBasisReason, error.Message, StringComparison.Ordinal);
     }
 
     /// <summary>Produces unequal off-diagonal and translation components that expose matrix transposition or partial indexing.</summary>

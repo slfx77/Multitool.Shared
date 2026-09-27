@@ -69,6 +69,7 @@ class Owner(dict):
         self.animation_data = None
         self.location, self.scale = (3, 4, 5), (1, 2, 3)
         self.rotation_quaternion = (1, 0, 0, 0)
+        self.matrix_parent_inverse = np.eye(4)  # the stored static value the importer keys as the rest
 
     def animation_data_create(self):
         if self.animation_data is None:
@@ -76,6 +77,24 @@ class Owner(dict):
                 lambda: types.SimpleNamespace(strips=Collection(
                     lambda name, frame, action: types.SimpleNamespace(name=name, action=action)))))
         return self.animation_data
+
+
+class Vec(np.ndarray):
+    """A float64 stand-in for mathutils.Vector: length, length_squared and in-place normalize."""
+
+    def __new__(cls, values):
+        return np.array(values, dtype=np.float64).view(cls)
+
+    @property
+    def length(self):
+        return float(np.linalg.norm(self))
+
+    @property
+    def length_squared(self):
+        return float(np.dot(self, self))
+
+    def normalize(self):
+        self /= np.linalg.norm(self)
 
 
 class Block:
@@ -135,12 +154,18 @@ def load_module():
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
     names = {"PackageError", "_make_animations", "_check_manifest", "_build", "_skin_joint_plan", "_rigid_part",
              "_NodeRecord", "_create_node_object", "_make_objects", "_is_identity", "_bind_skin",
-             "_PrimitiveGeometry", "_weld"}
+             "_PrimitiveGeometry", "_weld", "_enum", "_vec", "_row_major_array", "_camera_facing",
+             "_billboard_offset", "_matrix_keys_location", "_create_presentation_objects", "_create_primitive_objects",
+             "_place_billboard_anchor", "_apply_billboards", "_legacy_billboard_constraints", "_constraint",
+             "_typed_billboard_constraints", "_axis", "_track_axis"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and (node.name in names or node.name.startswith("_animation_"))]
-    # The importer's own ANIMATION_* constants, in file order (the property-kind tables are built from each other).
+    # The importer's own ANIMATION_* constants, in file order (the property-kind tables are built from each other), and
+    # the enum tables the camera-facing structure reads.
+    tables = {"BILLBOARD_MODES", "BILLBOARD_AIMS", "BILLBOARD_ROLLS", "NODE_ROLES"}
     constants = [node for node in parsed.body if isinstance(node, ast.Assign)
-                 and all(isinstance(target, ast.Name) and target.id.startswith("ANIMATION_") for target in node.targets)]
+                 and all(isinstance(target, ast.Name) and (target.id.startswith("ANIMATION_") or target.id in tables)
+                         for target in node.targets)]
     actions = Collection(Action)
     scene = {"frames": []}
     surface = types.SimpleNamespace(render=types.SimpleNamespace(), frame_set=scene["frames"].append)
@@ -932,20 +957,368 @@ class NumericAnimationTests(unittest.TestCase):
         with self.assertRaises(self.module["PackageError"]):
             self.context(manifest([clip(0, [matrix])]))
 
-    def test_matrix_only_targets_are_admitted_but_camera_ancestors_are_not(self):
+    def test_matrix_targets_under_camera_facing_ancestors_are_admitted_unless_a_typed_rule_applies(self):
+        """A pivot or residual lives on the parent's pivot empty, so a matrix child is admitted under any billboard (P3 is
+        closed), and a basis change on the ancestor of a locked track is published (the writer reports it per clip).
+        Refused: only a basis-changing matrix on the camera-facing node itself (a translation-only change is the
+        control)."""
         local = np.eye(4)
         local[0, 1], local[3, 0] = .25, 3
-        raw = channel(self.package, "LocalMatrix", width=16, values=np.stack((local, local)))
-        source = manifest([clip(0, [raw])])
-        source["nodes"][0].pop("trs")
-        source["nodes"][0]["localMatrix"] = local.ravel().tolist()
-        context = self.context(source)
+        changed = local.copy()
+        changed[1, 0] = .5
+        moved = local.copy()
+        moved[3, 1] = 7
+        error = self.module["PackageError"]
+
+        def source(values):
+            raw = channel(self.package, "LocalMatrix", width=16, values=values)
+            result = manifest([clip(0, [raw])])
+            for node in result["nodes"]:
+                node["localMatrix"] = np.eye(4).ravel().tolist()
+            result["nodes"][0].pop("trs")
+            result["nodes"][0]["localMatrix"] = local.ravel().tolist()
+            return result
+
+        admitted = source(np.stack((local, local)))
+        context = self.context(admitted)
         self.module["_make_animations"](context)
         self.assertEqual(16, sum(curve.data_path == "matrix_parent_inverse" for curve in self.actions[0].container.fcurves))
-        source["nodes"][0]["parent"] = 1
-        source["nodes"][1]["billboard"] = {}
-        with self.assertRaises(self.module["PackageError"]):
-            self.context(source)
+        for billboard in ({}, {"pivot": [.5, 0, 0]}, {"presentation": True}):
+            with self.subTest(billboard=billboard):
+                under = source(np.stack((local, changed)))
+                under["nodes"][0]["parent"] = 1
+                if billboard.get("presentation"):
+                    under["nodes"][1]["presentation"] = {"isSky": False, "legacyBillboard": "CameraPlane"}
+                else:
+                    under["nodes"][1]["billboard"] = billboard
+                self.assertEqual(1, len(self.context(under).animations))
+
+        facing = source(np.stack((local, changed)))
+        facing["nodes"][0]["billboard"] = {}
+        with self.assertRaisesRegex(error, "changes a camera-facing node's linear basis"):
+            self.context(facing)
+        facing = source(np.stack((local, moved)))
+        facing["nodes"][0]["billboard"] = {}
+        self.assertEqual(1, len(self.context(facing).animations))
+
+        for axis in ([0, 1, 0], [0, 0, 1]):
+            with self.subTest(locked_axis=axis):
+                locked = source(np.stack((local, changed)))
+                locked["nodes"][1]["parent"] = 0
+                locked["nodes"][1]["billboard"] = {"aim": "CameraPosition", "rigid": True, "front": [0, 0, 1],
+                                                   "up": [0, 1, 0], "roll": "FixedUp", "lockedAxis": axis}
+                self.assertEqual(1, len(self.context(locked).animations))
+
+    def test_billboard_animation_admits_the_corpus_shapes_and_every_basis_change_over_anchors_and_locked_tracks(self):
+        """The consoledamage shape (translation, scale and XYZ Euler on an unconstrained billboard) is admitted, and so is the
+        spacedome shape: an Euler spin and a scale on node 2, a child of billboard node 1 (the previous
+        _animation_transform_ancestry refused it, since node 2's ancestry contains a billboard). Animation on a sky node is
+        admitted. An anchored billboard (a document-space offset constraint) and a locked track admit rotation and
+        non-uniform scale on themselves or their parent; the writer reports what it cannot establish per clip."""
+        rotation = (0, 0, 0, 1, 0, 0, .0998334, .9950042)
+
+        def source(channels, billboard=None, presentation=None, nodes=2):
+            result = manifest([clip(0, channels)], nodes=nodes)
+            for node in result["nodes"]:
+                node["localMatrix"] = np.eye(4).ravel().tolist()
+            for index in range(1, nodes):
+                result["nodes"][index]["parent"] = index - 1
+            if billboard is not None:
+                result["nodes"][1]["billboard"] = billboard
+            if presentation is not None:
+                result["nodes"][1]["presentation"] = presentation
+            return result
+
+        unconstrained = {"aim": "CameraPosition", "rawMode": 1}
+        console = [channel(self.package, node=1), channel(self.package, "Scale", node=1, values=(1, 1, 1, 2, 2, 2))]
+        console += [channel(self.package, "EulerRotation", node=1, width=1, offset=axis, values=(1.5, 1.5)) for axis in range(3)]
+        self.assertEqual(5, len(self.context(source(console, unconstrained)).animations[0]["channels"]))
+        spin = [channel(self.package, "EulerRotation", node=2, width=1, offset=2, values=(0, 3)),
+                channel(self.package, "Scale", node=2, values=(1, 1, 1, 2, 2, 2))]
+        spinning = source(spin, unconstrained, nodes=3)
+        self.assertEqual([None, 0, 1], [node.get("parent") for node in spinning["nodes"]])
+        self.assertEqual(2, len(self.context(spinning).animations[0]["channels"]))
+        sky = [channel(self.package, "Rotation", node=1, width=4, values=rotation)]
+        self.assertEqual(1, len(self.context(source(sky, presentation={"isSky": True, "legacyBillboard": "None"})).animations))
+
+        anchored = {"aim": "CameraPlane", "rigid": True, "front": [0, 0, 1], "up": [0, 1, 0], "roll": "Camera",
+                    "anchor": [0, 0, 2]}
+        locked = {"aim": "CameraPosition", "rigid": True, "front": [0, 0, 1], "up": [0, 1, 0], "roll": "FixedUp",
+                  "lockedAxis": [0, 1, 0]}
+        for node in (0, 1):
+            for billboard in (anchored, locked):
+                with self.subTest(node=node, billboard=sorted(billboard)):
+                    turned = [channel(self.package, "Rotation", node=node, width=4, values=rotation)]
+                    self.assertEqual(1, len(self.context(source(turned, billboard)).animations))
+                    stretched = [channel(self.package, "Scale", node=node, values=(1, 1, 1, 2, 1, 1))]
+                    self.assertEqual(1, len(self.context(source(stretched, billboard)).animations))
+
+    def test_rest_parent_inverse_is_the_objects_stored_value(self):
+        """A rest action keys the object's stored matrix_parent_inverse, not identity: here a child's stored
+        Translation(-pivot). The previous rule keyed identity for every TRS owner and fails this test. Control: an owner
+        whose stored parent inverse is identity rests at identity."""
+        source = manifest([clip(0, [channel(self.package, node=1)]), clip(1, [channel(self.package, node=0)])])
+        context = self.context(source)
+        stored = np.eye(4)
+        stored[:3, 3] = (-.5, 0, .25)
+        context.nodes[1].object.matrix_parent_inverse = stored
+        self.module["_make_animations"](context)
+
+        def rest(clip_index, node_index):
+            action = next(action for action in self.actions
+                          if action["mt_animation_index"] == clip_index and action["mt_node_index"] == node_index)
+            values = {curve.array_index: curve.keyframe_points[0].co[1] for curve in action.container.fcurves
+                      if curve.data_path == "matrix_parent_inverse"}
+            listed = {item["component"]: item["restValue"] for item in action["mt_animation_rest_components"]
+                      if item["dataPath"] == "matrix_parent_inverse"}
+            self.assertEqual(values, listed)
+            return [values[index] for index in range(16)]
+
+        self.assertEqual([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -.5, 0, .25, 1], rest(1, 1))
+        self.assertEqual([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], rest(0, 0))
+
+    def objects_context(self, source, node_local, worlds):
+        """A _make_objects context over fake Blender objects; the node decomposition and worlds are supplied."""
+
+        def translation(vector):
+            matrix = np.eye(4)
+            matrix[:3, 3] = np.asarray(vector, dtype=np.float64)
+            return matrix
+
+        def make_object(name, data):
+            obj = Owner()
+            obj.name, obj.data, obj.parent, obj.location = name, data, None, (0.0, 0.0, 0.0)
+            obj.constraints = Collection(lambda kind: types.SimpleNamespace(type=kind))
+            return obj
+
+        mesh = object()
+        root = make_object("mt_root", None)
+        context = types.SimpleNamespace(manifest=source, nodes=[], root=root, primitive_objects=[],
+                                        geometry={(0, 0): types.SimpleNamespace(mesh=mesh)}, visibility_enabled=False)
+        self.module["bpy"].data.objects = Collection(make_object)
+        self.module["bpy"].context.scene.collection = types.SimpleNamespace(objects=types.SimpleNamespace(link=lambda obj: None))
+        self.module.update(Matrix=types.SimpleNamespace(Identity=lambda width: np.eye(width), Translation=translation),
+                           Vector=Vec, _display_size=lambda ctx: 1, _node_local=node_local, _node_worlds=lambda ctx: worlds,
+                           _to_matrix=lambda array: np.array(array, dtype=np.float64),
+                           _matrix_to_row_major=lambda matrix: np.asarray(matrix, dtype=np.float64).T.ravel().tolist())
+        self.module["_make_objects"](context)
+        return context, mesh
+
+    def test_camera_facing_node_is_a_controller_with_a_presentation_child_and_a_pivot_empty(self):
+        """The controller keeps the source transform and never the mesh; the presentation child sits under it with an
+        identity parent inverse and an identity location; the pivot empty under that holds Translation(-pivot), and the
+        node's children and primitive objects hang below it with identity parent inverses. The anchor is not a stored
+        offset: the empty '<name>.mt_anchor' sits under mt_root at the document anchor, and the presentation child's first
+        constraint is a COPY_LOCATION with offset in mt_root's custom space toward it. Control: a node that is not
+        camera-facing keeps its single mesh object and has no presentation child or anchor."""
+        local = np.eye(4)
+        local[:3, :3] *= 2
+        local[3, :3] = (1, 2, 3)
+        identity = np.eye(4).ravel().tolist()
+        billboard = {"aim": "CameraPlane", "rigid": True, "front": [0, 0, 1], "up": [0, 1, 0], "roll": "Camera",
+                     "pivot": [.5, 0, 0], "anchor": [0, 0, 2]}
+        source = {"packageVersion": 2, "meshes": [{"primitives": [{}]}], "nodes": [
+            {"name": "card", "trs": {}, "localMatrix": local.ravel().tolist(), "mesh": 0, "billboard": billboard},
+            {"name": "child", "trs": {}, "localMatrix": identity, "parent": 0},
+            {"name": "plain", "trs": {}, "localMatrix": identity, "mesh": 0}]}
+        context, mesh = self.objects_context(
+            source, lambda entry, index: (None, (0, 0, 0), (1, 0, 0, 0), (1, 1, 1), np.eye(4)), [local.T, local.T, np.eye(4)])
+        card, child, plain = context.nodes
+        facing, pivot, anchor = card.presentation, card.pivot, card.anchor
+        self.assertIsNone(card.object.data)
+        self.assertEqual((0, 0, 0), tuple(card.object.location))
+        self.assertIs(facing.parent, card.object)
+        np.testing.assert_array_equal(facing.matrix_parent_inverse, np.eye(4))
+        self.assertEqual(0, facing["mt_facing_node_index"])
+        self.assertNotIn("mt_node_index", facing)
+        self.assertEqual((0.0, 0.0, 0.0), tuple(facing.location))
+        self.assertIs(anchor.parent, context.root)
+        np.testing.assert_array_equal(anchor.matrix_parent_inverse, np.eye(4))
+        self.assertEqual((0.0, 0.0, 2.0), tuple(anchor.location))
+        self.assertEqual(0, anchor["mt_anchor_node_index"])
+        constraint, = facing.constraints
+        self.assertEqual(("COPY_LOCATION", "mt_billboard_anchor"), (constraint.type, constraint.name))
+        self.assertIs(constraint.target, anchor)
+        self.assertIs(constraint.space_object, context.root)
+        self.assertEqual(("CUSTOM", "CUSTOM", True), (constraint.owner_space, constraint.target_space, constraint.use_offset))
+        self.assertEqual([], list(card.object.constraints))
+        self.assertIs(pivot.parent, facing)
+        np.testing.assert_array_equal(pivot.matrix_parent_inverse, self.module["Matrix"].Translation((-.5, 0, 0)))
+        self.assertEqual(0, pivot["mt_pivot_node_index"])
+        self.assertIs(card.attach, pivot)
+        self.assertIs(child.object.parent, pivot)
+        np.testing.assert_array_equal(child.object.matrix_parent_inverse, np.eye(4))
+        primitives = [obj for node, _, _, obj in context.primitive_objects if node == 0]
+        self.assertEqual(1, len(primitives))
+        self.assertIs(primitives[0].parent, pivot)
+        np.testing.assert_array_equal(primitives[0].matrix_parent_inverse, np.eye(4))
+        self.assertEqual(0, primitives[0]["mt_node_index"])
+        self.assertTrue(all(any(obj is item for obj in card.owned) for item in (facing, pivot, anchor)))
+        self.assertIs(plain.object.data, mesh)
+        self.assertIsNone(plain.presentation)
+        self.assertIsNone(plain.anchor)
+        self.assertIs(plain.attach, plain.object)
+
+    def test_sheared_anchored_billboard_places_its_anchor_in_document_space_whatever_the_basis(self):
+        """A version-2 TRS-less typed billboard with a shear residual and an anchor: the controller holds the decomposition
+        and the residual goes to the pivot empty, and the anchor is the document-space COPY_LOCATION offset, not an offset
+        solved through any basis (the previous importer solved Linear(D X)^-1 anchor in the node frame, which lands 0.51
+        units off for shear 0.5 and anchor (1, 1, 0), because the presentation child only inherits D). Control: the stored
+        location of the presentation child is identity, so no basis can scale or skew the anchor."""
+        residual = np.eye(4)
+        residual[0, 1] = .5
+        local = np.eye(4)
+        local[1, 0] = .5  # row-vector shear: M21
+        billboard = {"aim": "CameraPlane", "rigid": True, "front": [0, 0, 1], "up": [0, 1, 0], "roll": "Camera",
+                     "anchor": [1, 1, 0]}
+        source = {"packageVersion": 2, "meshes": [{"primitives": [{}]}], "nodes": [
+            {"name": "sheared", "localMatrix": local.ravel().tolist(), "mesh": 0, "billboard": billboard}]}
+        context, _ = self.objects_context(
+            source, lambda entry, index: (None, (0, 0, 0), (1, 0, 0, 0), (1, 1, 1), residual), [local.T])
+        card, = context.nodes
+        self.assertEqual((0.0, 0.0, 0.0), tuple(card.presentation.location))
+        self.assertEqual((1.0, 1.0, 0.0), tuple(card.anchor.location))
+        self.assertEqual(["COPY_LOCATION"], [constraint.type for constraint in card.presentation.constraints])
+        np.testing.assert_array_equal(card.pivot.matrix_parent_inverse, residual)
+        np.testing.assert_array_equal(card.object.matrix_parent_inverse, np.eye(4))
+
+    def test_version_4_sheared_camera_facing_matrix_node_keeps_the_decomposed_controller(self):
+        """In a version-4 package a legacy camera-plane node without TRS is NOT a direct-matrix controller: its full, sheared
+        local matrix would sit under the facing constraint, which rebuilds from location, rotation and size and drops the
+        shear. It keeps the v2/v3 decomposition, with the residual on the pivot empty below the constraint, exactly as when
+        the document has no clip. Control: the same matrix on a node that is not camera-facing is a direct-matrix controller
+        (its parent inverse is the local matrix, with no decomposition)."""
+        residual = np.eye(4)
+        residual[0, 1] = .5
+        local = np.eye(4)
+        local[1, 0] = .5
+        local[3, :3] = (1, 2, 3)
+        decomposed = []
+
+        def node_local(entry, index):
+            decomposed.append(index)
+            return None, (1, 2, 3), (1, 0, 0, 0), (1, 1, 1), residual
+
+        entries = [{"name": name, "localMatrix": local.ravel().tolist(), "mesh": 0} for name in ("facing", "plain")]
+        entries[0]["presentation"] = {"isSky": False, "legacyBillboard": "CameraPlane"}
+        source = {"packageVersion": 4, "meshes": [{"primitives": [{}]}], "nodes": entries}
+        context, _ = self.objects_context(source, node_local, [local.T, local.T])
+        facing, plain = context.nodes
+        self.assertEqual([0], decomposed)
+        self.assertEqual((1, 2, 3), tuple(facing.object.location))
+        np.testing.assert_array_equal(facing.object.matrix_parent_inverse, np.eye(4))
+        np.testing.assert_array_equal(facing.pivot.matrix_parent_inverse, residual)
+        self.assertIs(facing.attach, facing.pivot)
+        np.testing.assert_array_equal(plain.object.matrix_parent_inverse, local.T)
+        self.assertEqual((0, 0, 0), tuple(plain.object.location))
+        self.assertTrue(self.module["_matrix_keys_location"](entries[0]))
+        self.assertFalse(self.module["_matrix_keys_location"](entries[1]))
+
+    def test_camera_facing_matrix_channel_keys_the_decomposed_controller_location(self):
+        """An admitted complete-matrix channel on a camera-facing node without TRS keeps every key on the rest basis, so it
+        keys the decomposed controller's location from lanes M41..M43 and leaves its rotation, scale and parent inverse at
+        their stored rests; keying matrix_parent_inverse would apply the shear residual twice (the controller's full
+        matrix, then the pivot empty). Control: the same channel on a node that is not camera-facing keys all sixteen
+        parent-inverse components."""
+        local = np.eye(4)
+        local[1, 0], local[3, :3] = .5, (1, 2, 3)
+        moved = local.copy()
+        moved[3, :3] = (4, 5, 6)
+
+        def run(facing):
+            self.actions.clear()
+            raw = channel(self.package, "LocalMatrix", width=16, values=np.stack((local, moved)))
+            source = manifest([clip(0, [raw])], nodes=1)
+            source["nodes"][0].pop("trs")
+            source["nodes"][0]["localMatrix"] = local.ravel().tolist()
+            if facing:
+                source["nodes"][0]["presentation"] = {"isSky": False, "legacyBillboard": "CameraPlane"}
+            context = self.context(source)
+            self.module["_make_animations"](context)
+            action, = self.actions
+            curves = {}
+            for curve in action.container.fcurves:
+                curves.setdefault(curve.data_path, {})[curve.array_index] = [point.co[1] for point in curve.keyframe_points]
+            return action, curves
+
+        action, curves = run(True)
+        self.assertEqual({0: [1, 4], 1: [2, 5], 2: [3, 6]}, curves["location"])
+        self.assertEqual({index: [1.0 if index in (0, 5, 10, 15) else 0.0] for index in range(16)}, curves["matrix_parent_inverse"])
+        self.assertEqual({0: [1], 1: [2], 2: [3]}, curves["scale"])
+        self.assertEqual({0: [1], 1: [0], 2: [0], 3: [0]}, curves["rotation_quaternion"])
+        self.assertEqual(23, len(action["mt_animation_rest_components"]))
+        _, curves = run(False)
+        self.assertEqual(16, sum(len(points) == 2 for points in curves["matrix_parent_inverse"].values()))
+        self.assertEqual({0: [0], 1: [0], 2: [0]}, curves["location"])
+
+    def test_constraint_builders_follow_the_shared_vectors(self):
+        """_typed_billboard_constraints and _legacy_billboard_constraints over billboard_constraint_vectors.json, the table
+        BlendBillboardAnimationTests.ConstraintMirrorMatchesTheSharedVectors checks the C# restatement against: the
+        constraint types, and the lock axis a locked track maps to (a quarter-turned world moves the document Y axis onto
+        node X, which pins the row-vector convention). A locked axis on a singular world (C# Undetermined) may build no
+        constraint or one LOCKED_TRACK."""
+        vectors = json.loads((Path(__file__).resolve().parent / "billboard_constraint_vectors.json").read_text(encoding="utf-8"))
+        target = types.SimpleNamespace(name="mt_billboard_target")
+        self.module.update(Vector=Vec, _billboard_target=lambda ctx: target)
+
+        class World:
+            def __init__(self, matrix):
+                self.matrix = matrix
+
+            def to_3x3(self):
+                return types.SimpleNamespace(inverted_safe=lambda: np.linalg.pinv(self.matrix[:3, :3]))
+
+        count = 0
+        for vector in vectors["vectors"]:
+            with self.subTest(vector=vector["name"]):
+                presentation = Owner()
+                presentation.constraints = Collection(lambda kind: types.SimpleNamespace(type=kind))
+                world = np.asarray(vector["world"], dtype=np.float64).reshape(4, 4).T
+                entry = {"name": vector["name"]}
+                record = self.module["_NodeRecord"](0, entry, Owner(), World(world), np.eye(4))
+                record.presentation = record.attach = presentation
+                context = types.SimpleNamespace(root=types.SimpleNamespace(name="mt_root"))
+                if "legacy" in vector:
+                    rows, _ = self.module["_legacy_billboard_constraints"](context, record, vector["legacy"])
+                else:
+                    rows, _ = self.module["_typed_billboard_constraints"](context, record, vector["billboard"])
+                types_built = [row["type"] for row in rows]
+                self.assertEqual(types_built, [constraint.type for constraint in presentation.constraints])
+                if vector["constraints"] is None:
+                    self.assertIn(types_built, ([], ["LOCKED_TRACK"]))
+                else:
+                    self.assertEqual(vector["constraints"], types_built)
+                if vector.get("lockAxis") is not None:
+                    self.assertEqual(vector["lockAxis"], rows[-1]["lock_axis"])
+                self.assertEqual(vector["emits"], vector["constraints"] is None or bool(vector["constraints"]))
+                count += 1
+        self.assertGreaterEqual(count, 16)
+
+    def test_billboard_constraints_are_placed_on_the_presentation_child(self):
+        """The facing constraint and mt_billboard_constraint go on the presentation child, never on the controller that
+        carries the node's actions. Control: a node that is not camera-facing gets no constraint."""
+        target = types.SimpleNamespace(name="mt_billboard_target")
+
+        def owner():
+            obj = Owner()
+            obj.constraints = Collection(lambda kind: types.SimpleNamespace(type=kind))
+            return obj
+
+        records = []
+        entries = ({"name": "legacy", "presentation": {"isSky": False, "legacyBillboard": "CameraPlane"}}, {"name": "plain"})
+        for index, entry in enumerate(entries):
+            record = self.module["_NodeRecord"](index, entry, owner(), np.eye(4), np.eye(4))
+            if index == 0:
+                record.presentation = record.attach = owner()
+            records.append(record)
+        self.module["_billboard_target"] = lambda ctx: target
+        self.module["_apply_billboards"](types.SimpleNamespace(nodes=records))
+        legacy, plain = records
+        self.assertEqual(["COPY_ROTATION"], [constraint.type for constraint in legacy.presentation.constraints])
+        self.assertEqual([], list(legacy.object.constraints))
+        self.assertIn("mt_billboard_constraint", legacy.presentation)
+        self.assertNotIn("mt_billboard_constraint", legacy.object)
+        self.assertEqual([], list(plain.object.constraints))
 
     def test_untargeted_matrix_owner_gets_its_authored_affine_rest_in_every_clip(self):
         rest_matrix = np.eye(4)
@@ -958,6 +1331,8 @@ class NumericAnimationTests(unittest.TestCase):
         source["nodes"][0]["localMatrix"] = rest_matrix.ravel().tolist()
         context = self.context(source)
         context.nodes[0].object.location, context.nodes[0].object.scale = (0, 0, 0), (1, 1, 1)
+        # _make_objects stores a v4 matrix node's local matrix (column-vector) as its parent inverse; the rest keys it.
+        context.nodes[0].object.matrix_parent_inverse = rest_matrix.T
         self.module["_make_animations"](context)
         rest_action = next(action for action in self.actions
                            if action["mt_animation_index"] == 1 and action["mt_node_index"] == 0)

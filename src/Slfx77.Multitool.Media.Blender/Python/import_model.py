@@ -150,7 +150,18 @@ Blender representation
   graph links the Alpha output, Blender hands it the stored color divided
   by alpha (recalled, not rendered). No fidelity row reports that case
   yet; no image in the gate corpus declares premultiplied alpha.
-* Billboards are constraints toward the ``mt_billboard_target`` empty.
+* Billboards are constraints toward the ``mt_billboard_target`` empty. A camera-facing node (a typed
+  billboard, or a legacy presentation billboard) is a controller object that keeps the node identity
+  (``mt_node_index``), its exact source transform (decomposed for a node without authored TRS, in every
+  package version) and every action, and never a constraint or geometry; its presentation child
+  ``<name>.mt_facing`` (``mt_facing_node_index``) holds the facing constraint, preceded by a
+  ``COPY_LOCATION`` offset constraint in ``mt_root``'s custom space toward the empty ``<name>.mt_anchor``
+  (``mt_anchor_node_index``, under ``mt_root`` at the document-space anchor) when the billboard declares
+  a nonzero anchor, and a constant pivot empty ``<name>.mt_pivot`` (``mt_pivot_node_index``) under that
+  child carries a nonidentity pivot or shear residual in its never-animated ``matrix_parent_inverse``.
+  The node's children and primitives hang below. Blender evaluates the animated basis, then the
+  constraints, and descendants read the constrained world, so native actions compose with camera-facing
+  presentation without replacing either.
 * Layer sets are collections ``mt_layer:<id>`` nested by node ancestry;
   visibility follows the manifest's layer selection.
 * Every datablock carries ``mt_name``; native state is ``mt_native``
@@ -3150,13 +3161,16 @@ def _make_armature(ctx, skin_index, skin):
             inverse_bind = (np.eye(4) if mode == "JointLocalIdentity" else
                             _animation_matrix(binds[joint_index], "animated inverse bind"))
             helper_matrix = _animation_skin_helper(inverse_bind, _from_matrix(data.bones[bone_name].matrix_local))
-        target = record.object
+        # A joint follows the node's attach object: the controller of an ordinary node; for a camera-facing node the
+        # presentation child (which carried the node's constraint before the controller split), or the pivot empty
+        # under it, whose world already composes the residual that record.child_inverse (now identity) used to add.
+        target = record.attach
         if helper_matrix is not None:
             target = bpy.data.objects.new(_clip_name("%s mt_bind" % bone_name), None)
             target.empty_display_type = "PLAIN_AXES"
             target.empty_display_size = length
             bpy.context.scene.collection.objects.link(target)
-            target.parent = record.object
+            target.parent = record.attach
             target.matrix_parent_inverse = record.child_inverse @ _to_matrix(helper_matrix)
             _set_prop(target, "mt_name", bone_name)
             _set_prop(target, "mt_bind", "helper")
@@ -3496,17 +3510,22 @@ LAYER_SELECTION_MODES = ("Default", "All", "Explicit")
 
 
 class _NodeRecord:
-    """A node's object, its exact document-world matrix and what its children compose with."""
+    """A node's objects, its exact document-world matrix and what its children compose with."""
 
-    __slots__ = ("index", "entry", "object", "world", "child_inverse", "owned")
+    __slots__ = ("index", "entry", "object", "world", "child_inverse", "owned", "presentation", "pivot", "anchor",
+                 "attach")
 
     def __init__(self, index, entry, obj, world, child_inverse):
         self.index = index
         self.entry = entry
-        self.object = obj
+        self.object = obj                   # the controller: node identity, exact source transform, every action
         self.world = world                  # document-space world matrix W (without the root)
-        self.child_inverse = child_inverse  # matrix_parent_inverse every child of this node uses
+        self.child_inverse = child_inverse  # matrix_parent_inverse every object parented to ``attach`` uses
         self.owned = [obj]                  # Blender objects that belong to this node (layer sets)
+        self.presentation = None            # a camera-facing node's <name>.mt_facing child: anchor and constraint
+        self.pivot = None                   # its constant <name>.mt_pivot empty, when the child inverse is not identity
+        self.anchor = None                  # its <name>.mt_anchor empty under mt_root, for a nonzero document anchor
+        self.attach = obj                   # what the node's children and primitives parent to
 
 
 def _is_identity(matrix):
@@ -3569,6 +3588,28 @@ def _node_worlds(ctx):
     return worlds
 
 
+def _camera_facing(entry):
+    """Whether a node is camera-facing: a typed billboard, or a legacy presentation billboard other than None.
+
+    Mirrors BlendBillboardConstraints.IsCameraFacing. Such a node is split into its controller and a presentation child.
+    """
+    if entry.get("billboard") is not None:
+        return True
+    presentation = entry.get("presentation") or {}
+    return _enum(presentation.get("legacyBillboard"), BILLBOARD_MODES, "None", "billboard mode") != "None"
+
+
+def _matrix_keys_location(entry):
+    """Whether a node's complete-matrix channels key its controller's location: a camera-facing node without authored TRS.
+
+    Its controller holds the decomposition of its local matrix in every package version (the facing constraint on its
+    presentation child must see an unsheared basis; a shear residual lives on the pivot empty below it), so an admitted
+    complete-matrix track, whose every key keeps the rest basis (_animation_presentation_check), is its translation lanes
+    M41..M43 and nothing else. Mirrors the C# AnimationMatrixLocation row.
+    """
+    return entry.get("trs") is None and _camera_facing(entry)
+
+
 def _billboard_offset(entry):
     """(pivot, anchor) vectors when a typed billboard declares a nonzero one, else None."""
     billboard = entry.get("billboard")
@@ -3587,7 +3628,17 @@ def _display_size(ctx):
 
 
 def _create_node_object(ctx, index, entry, world):
-    """Create a node owner; v4 static affine matrices live on its parent inverse without TRS decomposition."""
+    """Create a node's controller, and for a camera-facing node its presentation child and pivot empty.
+
+    v4 static affine matrices live on the controller's parent inverse without TRS decomposition, except on a
+    camera-facing node: its facing constraint on the presentation child must see the decomposed, unsheared basis (Blender's
+    COPY_ROTATION and TRACK_TO rebuild from location, rotation and size and would discard a shear, and DAMPED_TRACK and
+    LOCKED_TRACK would read their axes from it), so it keeps the v2/v3 decomposition in every version, its shear residual on
+    the pivot empty below the constraint, and its complete-matrix channels key the controller's location
+    (_matrix_keys_location). A camera-facing controller is never the single mesh object; its primitives are separate
+    children of the presentation child (or of the pivot empty), so geometry never carries mt_primitive_index without the
+    node's own mt_node_index.
+    """
     name = str(entry.get("name") or ("node_%04d" % index))
     mesh_index = entry.get("mesh")
     primitives = []
@@ -3595,8 +3646,8 @@ def _create_node_object(ctx, index, entry, world):
         if not 0 <= int(mesh_index) < len(ctx.manifest.get("meshes") or []):
             raise PackageError("Node %d names the absent mesh %s." % (index, mesh_index))
         primitives = ctx.manifest["meshes"][int(mesh_index)].get("primitives") or []
-    direct_matrix = (ctx.manifest.get("packageVersion") == 4 and entry.get("trs") is None
-                     and entry.get("billboard") is None and entry.get("presentation") is None)
+    facing = _camera_facing(entry)
+    direct_matrix = ctx.manifest.get("packageVersion") == 4 and entry.get("trs") is None and not facing
     if direct_matrix:
         _local = _to_matrix(_animation_matrix(entry.get("localMatrix"), "native matrix node %d" % index))
         translation, rotation, scale, residual = (0, 0, 0), (1, 0, 0, 0), (1, 1, 1), Matrix.Identity(4)
@@ -3604,7 +3655,7 @@ def _create_node_object(ctx, index, entry, world):
         _local, translation, rotation, scale, residual = _node_local(entry, index)
     offset = _billboard_offset(entry)
     single = (len(primitives) == 1 and entry.get("skin") is None and _is_identity(residual) and offset is None
-              and not ctx.visibility_enabled)
+              and not ctx.visibility_enabled and not facing)
     data = ctx.geometry[(int(mesh_index), 0)].mesh if single else None
     obj = bpy.data.objects.new(name, data)
     if data is None:
@@ -3638,16 +3689,60 @@ def _create_node_object(ctx, index, entry, world):
     if not _is_identity(residual):
         _set_prop(obj, "mt_shear_residual", _matrix_to_row_major(residual))
     _set_prop(obj, "mt_extras", entry.get("extras"))
+    if facing:
+        _create_presentation_objects(ctx, record, name)
     if single:
         _set_prop(obj, "mt_primitive_index", 0)
         ctx.primitive_objects.append((index, int(mesh_index), 0, obj))
     return record, primitives
 
 
+def _create_presentation_objects(ctx, record, name):
+    """The presentation child <name>.mt_facing of a camera-facing controller, and its pivot empty when needed.
+
+    The presentation child has an identity parent inverse and an identity location, rotation and scale; a nonzero anchor
+    is its first constraint (_place_billboard_anchor) and the facing constraint follows (_apply_billboards). When the
+    node's children must compose with a pivot or shear residual, the constant empty <name>.mt_pivot under it carries
+    ``residual @ Translation(-pivot)`` as its own matrix_parent_inverse, which no action ever keys, so a child's
+    matrix_parent_inverse stays free for its own LocalMatrix F-curves and the node's children and primitives then use an
+    identity parent inverse.
+    """
+    label = str(record.entry.get("name") or "")
+    facing = bpy.data.objects.new(_clip_name(name + ".mt_facing"), None)
+    facing.empty_display_type = "PLAIN_AXES"
+    facing.empty_display_size = _display_size(ctx)
+    bpy.context.scene.collection.objects.link(facing)
+    facing.parent = record.object
+    facing.matrix_parent_inverse = Matrix.Identity(4)
+    _set_prop(facing, "mt_name", label)
+    _set_prop(facing, "mt_facing_node_index", record.index)
+    record.presentation = facing
+    record.attach = facing
+    record.owned.append(facing)
+    if _is_identity(record.child_inverse):
+        return
+    pivot = bpy.data.objects.new(_clip_name(name + ".mt_pivot"), None)
+    pivot.empty_display_type = "PLAIN_AXES"
+    pivot.empty_display_size = _display_size(ctx)
+    bpy.context.scene.collection.objects.link(pivot)
+    pivot.parent = facing
+    pivot.matrix_parent_inverse = record.child_inverse
+    _set_prop(pivot, "mt_name", label)
+    _set_prop(pivot, "mt_pivot_node_index", record.index)
+    record.pivot = pivot
+    record.attach = pivot
+    record.owned.append(pivot)
+    record.child_inverse = Matrix.Identity(4)
+
+
 def _create_primitive_objects(ctx, record, primitives):
-    """One child object per primitive; skinned primitives sit under mt_root with an identity transform."""
+    """One child object per primitive, under the node's attach object; skinned primitives sit under mt_root.
+
+    The single-mesh test reads the attach object, the object that would hold the mesh: a camera-facing node's attach
+    object is its presentation child or pivot empty, which never holds one, so its primitives are always separate.
+    """
     entry = record.entry
-    if not primitives or record.object.data is not None:
+    if not primitives or record.attach.data is not None:
         return
     mesh_index = int(entry["mesh"])
     name = record.object.name
@@ -3659,7 +3754,7 @@ def _create_primitive_objects(ctx, record, primitives):
         if skinned:
             obj.parent = ctx.root
         else:
-            obj.parent = record.object
+            obj.parent = record.attach
             obj.matrix_parent_inverse = record.child_inverse
         _set_prop(obj, "mt_name", str(entry.get("name") or ""))
         _set_prop(obj, "mt_node_index", record.index)
@@ -3686,9 +3781,17 @@ def _make_objects(ctx):
             if local_parent_inverse is not None:
                 record.object.matrix_parent_inverse = local_parent_inverse
         else:
-            record.object.parent = ctx.nodes[int(parent)].object
+            record.object.parent = ctx.nodes[int(parent)].attach
             parent_inverse = ctx.nodes[int(parent)].child_inverse
-            record.object.matrix_parent_inverse = parent_inverse if local_parent_inverse is None else parent_inverse @ local_parent_inverse
+            # An identity parent inverse (every v4 parent: a pivot or residual lives on the parent's pivot empty) is not
+            # multiplied in, so the stored matrix keeps the local matrix's exact bits, negative zeros included; the
+            # animation rest keys read this stored value (_animation_parent_inverse_rest).
+            if local_parent_inverse is None:
+                record.object.matrix_parent_inverse = parent_inverse
+            elif _is_identity(parent_inverse):
+                record.object.matrix_parent_inverse = local_parent_inverse
+            else:
+                record.object.matrix_parent_inverse = parent_inverse @ local_parent_inverse
     for record, primitives in zip(ctx.nodes, pending):
         _place_billboard_anchor(ctx, record)
         _create_primitive_objects(ctx, record, primitives)
@@ -3696,17 +3799,40 @@ def _make_objects(ctx):
 
 
 def _place_billboard_anchor(ctx, record):
-    """Move a billboard node's origin to the facing anchor (document offset from its origin)."""
-    offset = _billboard_offset(record.entry)
-    if offset is None:
+    """Make a billboard's document-space anchor the presentation child's first constraint, never a stored offset.
+
+    SceneBillboard.Anchor is the document-coordinate offset from the sampled node origin to the facing anchor. The empty
+    <name>.mt_anchor sits under mt_root at that offset, and the presentation child's COPY_LOCATION ``mt_billboard_anchor``
+    (use_offset, owner and target space CUSTOM with mt_root as the space object) adds it to the child's own document
+    position: in mt_root's space the child lands at (node origin + anchor) whatever the node's or its ancestors' animated
+    rotation, scale or shear, or an ancestor's facing constraint, while its orientation is untouched. The controller keeps
+    the exact source transform, the facing constraint that follows turns about the anchor, and the pivot empty maps the
+    node-local pivot onto it.
+    """
+    billboard = record.entry.get("billboard")
+    if billboard is None or record.presentation is None:
         return
-    parent = record.entry.get("parent")
-    parent_world = Matrix.Identity(4) if parent is None else ctx.nodes[int(parent)].world
-    anchor_world = record.world.translation + offset[1]
-    try:
-        record.object.location = parent_world.inverted() @ anchor_world
-    except ValueError:
-        raise PackageError("Billboard node %d has a singular parent transform." % record.index)
+    anchor = _vec(billboard.get("anchor"), 3, (0.0, 0.0, 0.0))
+    if not any(anchor):
+        return
+    empty = bpy.data.objects.new(_clip_name(record.object.name + ".mt_anchor"), None)
+    empty.empty_display_type = "PLAIN_AXES"
+    empty.empty_display_size = _display_size(ctx)
+    bpy.context.scene.collection.objects.link(empty)
+    empty.parent = ctx.root
+    empty.matrix_parent_inverse = Matrix.Identity(4)
+    empty.location = anchor
+    _set_prop(empty, "mt_name", str(record.entry.get("name") or ""))
+    _set_prop(empty, "mt_anchor_node_index", record.index)
+    record.anchor = empty
+    record.owned.append(empty)
+    constraint = record.presentation.constraints.new("COPY_LOCATION")
+    constraint.name = "mt_billboard_anchor"
+    constraint.target = empty
+    constraint.space_object = ctx.root
+    constraint.owner_space = "CUSTOM"
+    constraint.target_space = "CUSTOM"
+    constraint.use_offset = True
 
 
 def _bind_all(ctx):
@@ -3791,8 +3917,11 @@ def _constraint(obj, kind, name, target, **settings):
 
 
 def _typed_billboard_constraints(ctx, record, billboard):
-    """Constraints for a SceneBillboard; ([rows], note) with no rows when the state is unresolved."""
-    obj = record.object
+    """Constraints on the presentation child for a SceneBillboard; ([rows], note) with no rows when unresolved.
+
+    BlendBillboardConstraints.Typed restates which constraint this builds, for admission and the fidelity rows.
+    """
+    obj = record.presentation
     aim = billboard.get("aim")
     rigid = billboard.get("rigid")
     if aim is None or rigid is None:
@@ -3830,8 +3959,8 @@ def _typed_billboard_constraints(ctx, record, billboard):
 
 
 def _legacy_billboard_constraints(ctx, record, mode):
-    """Constraints for the legacy normalized +Y-up, +Z-front presentation billboard."""
-    obj = record.object
+    """Constraints on the presentation child for the legacy normalized +Y-up, +Z-front presentation billboard."""
+    obj = record.presentation
     target = _billboard_target(ctx)
     if mode == "CameraPlane":
         return [_constraint(obj, "COPY_ROTATION", "mt_billboard", target, mix_mode="REPLACE",
@@ -3843,7 +3972,12 @@ def _legacy_billboard_constraints(ctx, record, mode):
 
 
 def _apply_billboards(ctx):
-    """Billboard constraints per node (plan section 1.14 item 11); axes stay in the source basis."""
+    """Billboard constraints per node (plan section 1.14 item 11); axes stay in the source basis.
+
+    The constraint, mt_billboard_constraint and mt_billboard_raw_mode go on the presentation child, after any anchor
+    constraint; mt_billboard and mt_presentation stay on the controller. The lock-axis mapping uses the node's rest world:
+    the presentation child's rest orientation is the controller's.
+    """
     for record in ctx.nodes:
         billboard = record.entry.get("billboard")
         presentation = record.entry.get("presentation") or {}
@@ -3854,9 +3988,9 @@ def _apply_billboards(ctx):
             rows, note = _legacy_billboard_constraints(ctx, record, legacy)
         else:
             continue
-        _set_prop(record.object, "mt_billboard_constraint", {"constraints": rows, "note": note})
+        _set_prop(record.presentation, "mt_billboard_constraint", {"constraints": rows, "note": note})
         if billboard is not None and billboard.get("rawMode") is not None:
-            _set_prop(record.object, "mt_billboard_raw_mode", int(billboard["rawMode"]))
+            _set_prop(record.presentation, "mt_billboard_raw_mode", int(billboard["rawMode"]))
 
 
 # ---------------------------------------------------------------------------
@@ -4043,6 +4177,9 @@ def _summary(ctx, output_path):
         "blender": bpy.app.version_string,
         "packageVersion": ctx.manifest["packageVersion"],
         "nodes": len(ctx.nodes),
+        "presentationObjects": sum(1 for record in ctx.nodes if record.presentation is not None),
+        "pivotObjects": sum(1 for record in ctx.nodes if record.pivot is not None),
+        "anchorObjects": sum(1 for record in ctx.nodes if record.anchor is not None),
         "primitiveMeshes": len(ctx.geometry),
         "primitiveObjects": len(ctx.primitive_objects),
         "materials": len(ctx.materials),
@@ -4512,22 +4649,78 @@ def _animation_polynomial_rotation(channel):
             pending.append((left_lower, left_upper, depth + 1))
 
 
-def _animation_transform_ancestry(nodes, node_index, validated):
-    """Reject camera/remainder dependencies before actions replace a node's complete parent-inverse matrix."""
-    chain = set()
-    current = node_index
-    while current is not None:
-        current = _animation_integer(current, "animation ancestor")
-        if current >= len(nodes) or current in chain:
+def _animation_parents(nodes):
+    """Each node's parent index, checked in range and acyclic before any ancestry walk."""
+    parents = []
+    for node in nodes:
+        parent = node.get("parent")
+        if parent is not None:
+            parent = _animation_integer(parent, "node parent")
+            if parent >= len(nodes):
+                raise PackageError("An animated transform has an absent or cyclic ancestor.")
+        parents.append(parent)
+    state = [0] * len(nodes)  # 0 unvisited, 1 on the current walk, 2 finished
+    for start in range(len(nodes)):
+        walk = []
+        current = start
+        while current is not None and state[current] == 0:
+            state[current] = 1
+            walk.append(current)
+            current = parents[current]
+        if current is not None and state[current] == 1:
             raise PackageError("An animated transform has an absent or cyclic ancestor.")
-        if current in validated:
-            break
-        chain.add(current)
-        node = nodes[current]
-        if node.get("billboard") is not None or node.get("presentation") is not None:
-            raise PackageError("Animated transform ancestry cannot contain camera-dependent transforms.")
-        current = node.get("parent")
-    validated.update(chain)
+        for index in walk:
+            state[index] = 2
+    return parents
+
+
+def _animation_presentation_qualification(nodes):
+    """The camera-facing node indices, after checking every parent index is in range and acyclic.
+
+    Mirrors BlendAnimationPresentationAdmission.Create for the one refusal it keeps (_animation_presentation_check).
+    """
+    _animation_parents(nodes)
+    return {index for index, node in enumerate(nodes) if _camera_facing(node)}
+
+
+def _animation_changes_basis(node, property_name, values, interpolation):
+    """Whether a packaged complete-matrix or post-transform channel can change its node's linear basis.
+
+    Mirrors the C# ChangesBasis: a complete-matrix channel whose every key keeps the rest local matrix's lanes other
+    than M41..M43 (SceneBillboardAnimationAdmission.PreservesBasis), and a post-transform that only translates, do not.
+    A cubic matrix channel must also carry zero derivatives on those lanes. The writer pins those lanes of an admitted
+    camera-facing matrix channel to the rest bits (BlendAnimationPresentationAdmission.Pin), so exact equality here
+    agrees with its source-key test by construction.
+    """
+    if property_name not in ("LocalMatrix", "PostTransform"):
+        return True
+    lanes = list(range(12)) + [15]
+    if property_name == "PostTransform":
+        rest = np.eye(4, dtype=F32).ravel()
+    else:
+        rest = np.asarray([float(value) for value in node.get("localMatrix") or []], dtype=F32)
+        if rest.size != 16:
+            return True
+    cubic = interpolation == "CubicSpline"
+    matrices = np.asarray(values, dtype=F32).reshape(-1, 3 if cubic else 1, 16)
+    if np.any(matrices[:, 1 if cubic else 0][:, lanes] != rest[lanes]):
+        return True
+    return bool(cubic and (np.any(matrices[:, 0][:, lanes] != 0) or np.any(matrices[:, 2][:, lanes] != 0)))
+
+
+def _animation_presentation_check(facing, nodes, node_index, property_name, values, interpolation):
+    """Refuse the one typed case BlendAnimationPresentationAdmission refuses; everything else composes exactly.
+
+    The controller keeps the exact animated transform, the presentation child's anchor and facing constraints evaluate
+    after it, and a pivot or residual lives on a never-animated pivot empty, so only a basis-changing complete matrix or
+    post-transform on a camera-facing node itself remains (its controller is decomposed or TRS, and the constraint needs a
+    rigid, unsheared basis). The message is the C# constant verbatim. Rotation or a non-uniform ancestor scale reaching a
+    constrained camera-facing node is published; the writer reports it per clip.
+    """
+    if property_name not in ("LocalMatrix", "PostTransform") or node_index not in facing:
+        return
+    if _animation_changes_basis(nodes[node_index], property_name, values, interpolation):
+        raise PackageError("A complete-matrix track that changes a camera-facing node's linear basis needs a per-key rigid-basis qualification that is not implemented; keys that keep the rest basis are admitted.")
 
 
 def _animation_channel_target(manifest, raw):
@@ -4681,7 +4874,7 @@ def _animation_prepare(manifest, package):
     clips, identities = [], set()
     global_owners, point_bytes = _animation_owner_reserve(manifest, entries)
     rotation_modes = {}
-    transform_ancestors = set()
+    presentation = _animation_presentation_qualification(nodes)
     numeric_bytes = 0
     total_keys = 0
     for entry in entries:
@@ -4709,7 +4902,6 @@ def _animation_prepare(manifest, package):
                 if previous != property_name:
                     raise PackageError("An object cannot mix Euler and quaternion rotation modes across native clips.")
             if property_target is None and property_name != "MorphWeights":
-                _animation_transform_ancestry(nodes, node_index, transform_ancestors)
                 trs = nodes[node_index].get("trs")
                 if not isinstance(trs, dict) and property_name != "LocalMatrix":
                     raise PackageError("Animated transform nodes require retained authored TRS; matrix decomposition is not animation lowering.")
@@ -4719,9 +4911,6 @@ def _animation_prepare(manifest, package):
                 if properties and (property_name == "LocalMatrix" or "LocalMatrix" in properties):
                     raise PackageError("A clip cannot combine a complete local matrix with other transform channels on one node.")
                 properties.add(property_name)
-            if property_target is None and (nodes[node_index].get("billboard") is not None
-                                             or nodes[node_index].get("presentation") is not None):
-                raise PackageError("Numeric animation does not admit camera-dependent node presentation.")
             source_domain = raw.get("sourceDomain")
             if not isinstance(source_domain, str) or not source_domain:
                 raise PackageError("An animation channel requires its original source domain.")
@@ -4806,6 +4995,8 @@ def _animation_prepare(manifest, package):
                         or segments is not None and any(mode != "Step" for mode in segments)
                         or np.any(matrices != matrices[0])):
                     raise PackageError("A source post-transform basis must be a constant STEP matrix.")
+            if property_target is None:
+                _animation_presentation_check(presentation, nodes, node_index, property_name, values, interpolation)
             channel = {"source": raw, "node": node_index, "property": property_name, "width": width,
                        "offset": offset, "interpolation": interpolation, "segmentInterpolations": segments,
                        "times": times, "values": values, "target": property_target}
@@ -4849,6 +5040,19 @@ def _animation_fcurve(container, path, index, channel, component):
     # adjacent-Float32 boundary pairs and changing their neighboring cubics.
     # Preserve the explicitly supplied coordinates for evaluation and storage.
     return curve
+
+
+def _animation_parent_inverse_rest(obj):
+    """The object's actual static matrix_parent_inverse as the 16 rest components, in the channels' flat order.
+
+    The flat order is the manifest's row-major row-vector order, which is Blender's column-major storage of the
+    column-vector matrix (component i is row i % 4, column i // 4). A TRS node's and a camera-facing controller's parent
+    inverse is identity and any other v4 matrix node's is its local matrix (a camera-facing parent's pivot or residual
+    lives on its pivot empty), so the values match the previous identity / localMatrix rests; keying the stored value
+    keeps that true for any structure.
+    """
+    matrix = obj.matrix_parent_inverse
+    return tuple(float(matrix[row][column]) for column in range(4) for row in range(4))
 
 
 def _animation_rest_curve(container, path, index, value):
@@ -5038,6 +5242,9 @@ def _make_animations(ctx):
                        if channel["target"] is None or channel["property"] == "NodeVisibility"]
     global_owners = dict.fromkeys((channel["node"], channel["property"] == "MorphWeights")
                                  for channel in object_channels)
+    # A camera-facing node without authored TRS keeps its decomposed controller; its admitted complete-matrix channels
+    # (every key on the rest basis) key only the location, from lanes M41..M43, and keep the ordinary TRS rests.
+    location_matrices = {index for index, record in enumerate(ctx.nodes) if _matrix_keys_location(record.entry)}
     rests = {}
     for node_index in {channel["node"] for channel in object_channels
                        if channel["target"] is None and channel["property"] != "MorphWeights"}:
@@ -5051,11 +5258,8 @@ def _make_animations(ctx):
             rest_rotation = tuple(obj.rotation_quaternion)
             obj.rotation_mode = "QUATERNION"
             rotation_path = "rotation_quaternion"
-        entry = ctx.nodes[node_index].entry
-        matrix_rest = (tuple(float(value) for value in entry["localMatrix"]) if entry.get("trs") is None else
-                       tuple(np.eye(4).ravel()))
         rests[node_index] = {"location": tuple(obj.location), "scale": tuple(obj.scale), rotation_path: rest_rotation,
-                             "matrix_parent_inverse": matrix_rest}
+                             "matrix_parent_inverse": _animation_parent_inverse_rest(obj)}
     for node_index in visibility_nodes:
         rests.setdefault(node_index, {})['["mt_visibility"]'] = (1.0,)
     for clip in ctx.animations:
@@ -5069,7 +5273,8 @@ def _make_animations(ctx):
             if not owners:
                 raise PackageError("An animated morph node has no corresponding primitive shape-key owners.")
             for primitive_index, owner, defaults in owners:
-                if not morph and any(channel["property"] == "LocalMatrix" for channel in channels):
+                if (not morph and node_index not in location_matrices
+                        and any(channel["property"] == "LocalMatrix" for channel in channels)):
                     rotation_path = "rotation_euler" if node_index in euler_nodes else "rotation_quaternion"
                     defaults = {"location": (0, 0, 0), "scale": (1, 1, 1),
                                 rotation_path: (0, 0, 0) if node_index in euler_nodes else (1, 0, 0, 0),
@@ -5079,9 +5284,12 @@ def _make_animations(ctx):
                 action, slot, container = _animation_action(owner, "KEY" if morph else "OBJECT", clip, node_index, primitive_index)
                 animated = set()
                 for channel in channels:
-                    for component in range(channel["width"]):
+                    lowered = not morph and channel["property"] == "LocalMatrix" and node_index in location_matrices
+                    for component in (12, 13, 14) if lowered else range(channel["width"]):
                         index = channel["offset"] + component
-                        if morph:
+                        if lowered:
+                            path, array_index = "location", component - 12
+                        elif morph:
                             block = owner.key_blocks[index + 1]
                             path = block.path_from_id("value")
                             point_arrays = _animation_coordinates(channel, component)

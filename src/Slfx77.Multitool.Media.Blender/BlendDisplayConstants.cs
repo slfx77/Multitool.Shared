@@ -15,7 +15,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// that both Cycles and EEVEE composite such a color unclamped when it arrives through linked Value nodes, and drew every
 /// set-B graph within 1/255 of its model. A constant transmission above one therefore never becomes a socket default
 /// (the constants' <c>importerRules</c>); the importer routes it through Value nodes.</para>
-/// <para>Owner decision D1 (the additive trade-off) is taken as set B provisionally: the additive bound is 13.1153/255
+/// <para>Owner decision D1 (the additive trade-off) is set B, confirmed by the owner on 2026-09-27 after a side-by-side
+/// comparison of the three sets: the additive bound is 13.1153/255
 /// everywhere, 13.0/255 over black. The alternative, set K, keeps today's black-anchored additive graph, exact over black
 /// and 80.1618/255 at mid gray. Swapping to set K is a data edit here, then a re-pin of the tests and documents that state
 /// set-B additive numbers. The data: <see cref="Additive"/> becomes <c>BlendDisplayFit.OneNode(0)</c> with bound
@@ -82,8 +83,8 @@ internal static class BlendDisplayConstants
         BlendDisplayFit.Anchored(0.1004, 0.7991, 1.25, 0.6905, AnchorGuard), 14.1854 / 255, "Cs 1, As 0.1999, Cd 0");
 
     /// <summary>The set-B additive fit: anchored x1 0.0512, x2 0.5928, tmax 8, frac 0.6925, guard 1/16 (constants
-    /// <c>sets.B.pairs</c> SRC_ALPHA/ONE, ONE/ONE and SRC_COLOR/ONE). <see cref="Additive"/> draws it under D1's provisional
-    /// set B, and <see cref="UntabulatedCandidates"/> keeps it whatever D1 decides.</summary>
+    /// <c>sets.B.pairs</c> SRC_ALPHA/ONE, ONE/ONE and SRC_COLOR/ONE). <see cref="Additive"/> draws it under D1's set B
+    /// (confirmed 2026-09-27), and <see cref="UntabulatedCandidates"/> keeps it whatever D1 decides.</summary>
     public static BlendDisplayFit AdditiveSetBFit { get; } = BlendDisplayFit.Anchored(0.0512, 0.5928, 8, 0.6925, AnchorGuard);
 
     /// <summary>The additive family (T identically 1, E nonnegative), set B: <see cref="AdditiveSetBFit"/>; pin 13.1153/255

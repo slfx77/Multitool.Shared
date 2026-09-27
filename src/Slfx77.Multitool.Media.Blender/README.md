@@ -87,7 +87,7 @@ slice-10 census, but premultiplied over is common elsewhere) draws the candidate
 smallest grid-measured bound: the set-B fits, then set A's two-node fit (premultiplied over takes
 the SRC_ALPHA/SRC_COLOR fit at 16.1935/255). A row for an unclamped target (`Clamp` false) scopes
 its bound to one displayed layer instead of asserting the UNORM model. The additive constants are
-owner decision D1, taken as set B provisionally; the alternative set K (exact over black,
+owner decision D1, set B, confirmed by the owner on 2026-09-27; the alternative set K (exact over black,
 80.1618/255 at mid gray) is a data edit in `BlendDisplayConstants` followed by the re-pins its
 remarks list (tests, this paragraph, BMT's harness setting and documents). Portable Blend and
 Additive alpha modes keep glTF's own linear graph.

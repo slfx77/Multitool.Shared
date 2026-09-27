@@ -27,6 +27,22 @@ and acceptance requirements remain active.
 
 ## Execution status
 
+**Current preview checkpoint — AWE 7f0a575, runtime 2d51fbf, unchanged Shared b2ccb51:**
+Archive and Files full-size ordinary-image previews execute Shared's bounded
+first-frame decoder with cancellable metadata/pixel reads and the caller's area
+limit. DDS remains an AWE adapter with cancellable parsing. Unknown-image probes
+retire before native media preparation; source-byte limits and exports are unchanged.
+Runtime file: `Core/Operations/ArchivePreviewOperation.cs`; regressions:
+`ArchiveImagePreviewTests.cs`; details: AWE `docs/bounded-image-thumbnails.md`.
+`ArchiveImagePreviewAweBuild02` passes portable Release (14 existing warnings,
+no changed-file diagnostic); `ArchiveImagePreviewAweTests02` passes all 25 cases.
+Both used default 4 GiB admission; the build reused restore assets. The initial
+run's two new warnings were repaired. AWE is clean; files released, handles terminal.
+No new GUI build or interaction is claimed. The preceding ordinary AWE launch
+succeeded, but the folder-picker check was stopped with Escape; that workflow
+acceptance remains open. Next: remaining AWE workflow/processing integration and
+native acceptance when desktop work resumes. The full program remains unfinished.
+
 **Current AWE checkpoint — f56d000; tested source 23cab48, runtime 2293dc3, pin b2ccb51:**
 Shared owns bounded first-frame ordinary-image decoding; AWE loose and archive
 thumbnails execute it, retaining only DDS/OmCv interpretation in their adapters.

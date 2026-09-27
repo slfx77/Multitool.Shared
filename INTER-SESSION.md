@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; resumed September 27 | AWE **f56d000**, tested **23cab48**, runtime **2293dc3**, pin **b2ccb51**. Shared bounded first-frame decoding adopted for loose/archive thumbnails; cabinet GLB/package output checks pass. Shared 35 focused tests pass; AWE portable Release (14 existing warnings) and Windows GUI Release (zero warnings/errors) pass, compiled not launched. All handles terminal and files released; actual native interaction/release gates remain open. Bethesda retains its recorded Shared claims. |
+| `foundation` | Shared foundation and AWE migration; resumed September 27 | AWE **7f0a575**, runtime **2d51fbf**, pin **b2ccb51**. Archive/Files full-size previews now use Shared bounded first-frame decoding; portable Release and 25 focused cases pass, no new diagnostics. All handles terminal and files released. GUI workflow check stopped with Escape; no new GUI acceptance. Bethesda retains its recorded Shared claims. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,17 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Full-size Archive/Files image previews — AWE 7f0a575, runtime 2d51fbf:**
+  `Core/Operations/ArchivePreviewOperation.cs` now uses Shared's existing bounded
+  first-frame decoder. No framework runtime or pin change; source-byte limits,
+  exports and game-specific adapters remain. Final portable Release passes with
+  14 existing warnings and no changed-file diagnostic; all 25 scoped preview
+  cases pass, including nine new admission/animation/ownership cases. Receipts:
+  `ArchiveImagePreviewAweBuild02/Tests02` in the existing output directory.
+  Files released, handles terminal, AWE clean. The earlier ordinary GUI starts,
+  but its folder-picker check was stopped with Escape; no new GUI acceptance is
+  claimed. Continuing AWE workflow/processing work; no action needed from Bethesda.
 
 - **Bounded thumbnails and cabinet exports verified — Shared b2ccb51 / AWE f56d000:**
   Shared `Images/ImageThumbnailDecoder.cs` centralizes ordinary-image first-frame

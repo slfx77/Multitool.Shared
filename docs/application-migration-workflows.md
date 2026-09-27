@@ -32,6 +32,14 @@ The original property WIP is preserved in **c3ffc93**; it is no longer uncommitt
 See the [coordination briefing](../INTER-SESSION.md) for source-scoped Shared/BMT
 receipts, remaining billboard/clock work and pending owner decisions.
 
+**Current AWE image-preview checkpoint — 7f0a575 (runtime 2d51fbf), Shared b2ccb51:**
+Archive and loose Files now use Shared first-frame decoding for full-size ordinary
+images, retaining caller area limits and cancellable DDS adaptation. Portable
+Release passes with 14 existing warnings and no changed-file diagnostic; all 25
+focused preview tests pass. The source is committed and the checkout clean.
+This adds no GUI, corpus or release acceptance; see [current work](../WORKING-STATE.md)
+and AWE `docs/bounded-image-thumbnails.md` for exact receipts.
+
 **Current AWE thumbnail and cabinet checkpoint — f56d000 (tested 23cab48), Shared b2ccb51:**
 Both loose and archive thumbnails use Shared first-frame decoding, with bounded
 source/output dimensions in cached and uncached paths. AWE owns DDS/OmCv adapters.

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 using System.Runtime.InteropServices;
+using System.Runtime.ExceptionServices;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Memory;
@@ -135,17 +136,17 @@ public static class ImageThumbnailDecoder
     {
         var start = input.Position;
         Exception? failure = null;
-        try { return read(); }
-        catch (Exception error) { failure = error; throw; }
-        finally
+        T result = default!;
+        try { result = read(); }
+        catch (Exception error) { failure = error; }
+        try { input.Position = start; }
+        catch (Exception restoration)
         {
-            try { input.Position = start; }
-            catch (Exception restoration) when (failure is not null)
-            {
-                throw new AggregateException("Thumbnail decoding and source position restoration both failed.",
-                    failure, restoration);
-            }
+            failure = failure is null ? restoration :
+                new AggregateException("Thumbnail decoding and source position restoration both failed.", failure, restoration);
         }
+        if (failure is not null) ExceptionDispatchInfo.Capture(failure).Throw();
+        return result;
     }
 
     /// <summary>Creates private, single-frame decoder settings without mutating the application's ImageSharp defaults.</summary>

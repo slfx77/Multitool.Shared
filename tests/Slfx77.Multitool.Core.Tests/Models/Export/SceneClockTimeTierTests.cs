@@ -191,7 +191,7 @@ public sealed class SceneClockTimeTierTests
         var token = TestContext.Current.CancellationToken;
         (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
             SceneClockTimeTier TimeTier) Staircase(SceneClockPrecision policy) =>
-            SceneClockConversion.RetimeKeys([0, 4], [0, 4], 1, SceneInterpolation.Linear, false, false, false,
+            SceneClockConversion.RetimeKeysWithEvidence([0, 4], [0, 4], 1, SceneInterpolation.Linear, false, false, false,
                 outer, inner, (4, false, true), policy, token);
         var plain = Staircase(precision);
         var tiered = Staircase(precision.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds));
@@ -209,6 +209,114 @@ public sealed class SceneClockTimeTierTests
         Assert.NotEqual(0, Sample(smooth, .5f));
     }
 
+    /// <summary>A shallow nonconstant curve retains perceptible clock steps even when their value error fits the allowance.</summary>
+    /// <remarks>The clock near 32768 s rounds to 1/256 s source steps, whose half-step exceeds the 2^-11 s tier. The
+    /// ramp moves only 1e-6 units per source second, so ordinary value-only admission permits a smooth result. That
+    /// untiered result is a discriminating control; a zero tier preserves it while the positive tier preserves the steps.</remarks>
+    [Fact]
+    public void AboveThresholdShallowRampRetainsClockSteps()
+    {
+        float[] times = [32768, 32772];
+        float[] values = [0, .000004f];
+        var clock = new SceneAnimationClock(1, 32768, 32768, 32772, SceneAnimationCycle.Clamp);
+        var precision = new SceneClockPrecision(.000001, "clock component", "component", 1, false, false);
+        var token = TestContext.Current.CancellationToken;
+        var plain = SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, SceneInterpolation.Linear,
+            false, false, false, clock, null, (4, false, true), precision, token, maximumKeys: 8192);
+        var zero = SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, SceneInterpolation.Linear,
+            false, false, false, clock, null, (4, false, true), precision.WithVisualTime(0), token, maximumKeys: 8192);
+        var tiered = SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, SceneInterpolation.Linear,
+            false, false, false, clock, null, (4, false, true),
+            precision.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds), token, maximumKeys: 8192);
+
+        Assert.Equal(plain.Times, zero.Times);
+        Assert.Equal(plain.Values, zero.Values);
+        Assert.True(precision.Admits(plain.ValueError));
+        Assert.False(tiered.TimeTier.Used);
+        Assert.True(tiered.Times.Length > plain.Times.Length);
+        var source = new SceneLoweredCurve(times, values, 1, SceneInterpolation.Linear, false);
+        var smooth = new SceneLoweredCurve(plain.Times, plain.Values, 1, plain.Interpolation, false);
+        var held = new SceneLoweredCurve(tiered.Times, tiered.Values, 1, tiered.Interpolation, false);
+        Assert.True(Math.Abs(Sample(smooth, .001f) - Sample(source, clock.Map(.001f))) > 1e-12);
+        foreach (var instant in new[] { .001f, .003f, .005f, .009f, .5001f, 1.001f, 3.999f })
+            Assert.InRange(Math.Abs(Sample(held, instant) - Sample(source, clock.Map(instant))), 0, 1e-12);
+    }
+
+    /// <summary>Constant values do not consume held-step budgets for clocks above the positive time threshold.</summary>
+    /// <param name="interpolation">The constant curve's layout, with zero active tangents for cubic keys.</param>
+    [Theory]
+    [InlineData(SceneInterpolation.Linear)]
+    [InlineData(SceneInterpolation.CubicSpline)]
+    public void AboveThresholdConstantCurveRemainsCompact(SceneInterpolation interpolation)
+    {
+        float[] values = interpolation == SceneInterpolation.CubicSpline ? [0, 3, 0, 0, 3, 0] : [3, 3];
+        var clock = new SceneAnimationClock(1, 32768, 32768, 32772, SceneAnimationCycle.Clamp);
+        var precision = new SceneClockPrecision(.000001, "clock component", "component", 1, false, false)
+            .WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds);
+        var result = SceneClockConversion.RetimeKeysWithEvidence([32768, 32772], values, 1, interpolation,
+            false, false, false, clock, null, (4, false, true), precision, TestContext.Current.CancellationToken,
+            maximumKeys: 4);
+
+        Assert.False(result.TimeTier.Used);
+        Assert.InRange(result.Times.Length, 1, 3);
+        var output = new SceneLoweredCurve(result.Times, result.Values, 1, result.Interpolation, false);
+        foreach (var instant in new[] { 0f, .001f, .5f, 1.001f, 4f }) Assert.Equal(3, Sample(output, instant));
+    }
+
+    /// <summary>A tier cannot bypass key or numeric-byte limits, cancellation, or borrowed-source ownership.</summary>
+    [Fact]
+    public void TierPreservesBudgetCancellationAndSourceOwnership()
+    {
+        float[] times = [0, 1];
+        float[] values = [0, 1000];
+        var clock = new SceneAnimationClock(1, .1f, 0, 1, SceneAnimationCycle.Loop);
+        var precision = new SceneClockPrecision(.000001, "clock component", "component", 1, false, false)
+            .WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds);
+        var token = TestContext.Current.CancellationToken;
+        Assert.Throws<NotSupportedException>(() => SceneClockConversion.RetimeKeysWithEvidence(times, values, 1,
+            SceneInterpolation.Linear, false, false, false, clock, null, (1e-4, false, true), precision, token,
+            maximumKeys: 2));
+        Assert.Throws<NotSupportedException>(() => SceneClockConversion.RetimeKeysWithEvidence(times, values, 1,
+            SceneInterpolation.Linear, false, false, false, clock, null, (1e-4, false, true), precision, token,
+            maximumNumericBytes: 8));
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        Assert.Throws<OperationCanceledException>(() => SceneClockConversion.RetimeKeysWithEvidence(times, values, 1,
+            SceneInterpolation.Linear, false, false, false, clock, null, (1e-4, false, true), precision, canceled.Token));
+        Assert.Equal([0f, 1], times);
+        Assert.Equal([0f, 1000], values);
+    }
+
+    /// <summary>The established tuple arities and map delegate remain source-compatible and include the tier's value error.</summary>
+    [Fact]
+    public void LegacyTupleSignaturesRetainCompleteValueError()
+    {
+        float[] times = [0, 1];
+        float[] values = [0, 1000];
+        var clock = new SceneAnimationClock(1, .1f, 0, 1, SceneAnimationCycle.Loop);
+        var precision = new SceneClockPrecision(.000001, "clock component", "component", 1, false, false)
+            .WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds);
+        var token = TestContext.Current.CancellationToken;
+        var evidence = Ramp(times, values, clock, precision);
+        Assert.True(evidence.TimeTier.Used);
+        (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError) legacy =
+            SceneClockConversion.RetimeKeys(times, values, 1, SceneInterpolation.Linear, false, false, false,
+                clock, null, (1e-4, false, true), precision, token);
+        (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
+            SceneInterpolation[]? SegmentInterpolations) segmented =
+            SceneClockConversion.RetimeSegments(times, values, 1, SceneInterpolation.Linear, null, false, false, false,
+                clock, null, (1e-4, false, true), precision, token);
+        Assert.Equal(evidence.Times, legacy.Times);
+        Assert.Equal(evidence.Values, legacy.Values);
+        Assert.Equal(Math.Max(evidence.ValueError, evidence.TimeTier.ValueError), legacy.ValueError);
+        Assert.Equal(legacy.Times, segmented.Times);
+        Assert.Equal(legacy.Values, segmented.Values);
+        Assert.Equal(legacy.ValueError, segmented.ValueError);
+        Func<SceneAnimationClock?, SceneAnimationClock?, double, int, CancellationToken,
+            Func<double, double, double, bool>?, bool, List<SceneClockPiece>> enumerate = SceneClockMap.Enumerate;
+        Assert.Single(enumerate(clock, null, 1e-4, 4, token, null, false));
+    }
+
     /// <summary>At the held-step floor the second callback replaces exact held steps with the certified affine span.</summary>
     /// <remarks>Clip <c>Loop(1, 0.1, 0, 1)</c> over 1e-4 s with an admission that accepts only zero error: every span
     /// bisects to the floor. Without the floor callback, and with one that refuses (the control), the window becomes the
@@ -222,10 +330,11 @@ public sealed class SceneClockTimeTierTests
         const double window = 1e-4;
         Func<double, double, double, bool> exactOnly = (_, _, error) => error <= 0;
         var held = SceneClockMap.Enumerate(clock, null, window, 65_536, token, exactOnly);
-        var refused = SceneClockMap.Enumerate(clock, null, window, 65_536, token, exactOnly, admitAtFloor: (_, _, _) => false);
+        var refused = SceneClockMap.Enumerate(clock, null, window, 65_536, token, exactOnly, sampleFinalClock: false,
+            admitAtFloor: (_, _, _) => false);
         var calls = 0;
         var largest = 0d;
-        var affine = SceneClockMap.Enumerate(clock, null, window, 65_536, token, exactOnly, admitAtFloor: (_, _, error) =>
+        var affine = SceneClockMap.Enumerate(clock, null, window, 65_536, token, exactOnly, sampleFinalClock: false, admitAtFloor: (_, _, error) =>
         {
             calls++;
             largest = Math.Max(largest, error);
@@ -261,13 +370,13 @@ public sealed class SceneClockTimeTierTests
     /// <summary>Retimes one cubic scalar over the 9 s window within a 16,384-key budget, which the held steps exceed.</summary>
     private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
         SceneClockTimeTier TimeTier) Retime(float[] times, float[] values, SceneAnimationClock clock, SceneClockPrecision precision) =>
-        SceneClockConversion.RetimeKeys(times, values, 1, SceneInterpolation.CubicSpline, false, false, false, clock, null,
+        SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, SceneInterpolation.CubicSpline, false, false, false, clock, null,
             (9, true, true), precision, TestContext.Current.CancellationToken, maximumKeys: 16_384);
 
     /// <summary>Retimes the LINEAR ramp over 1e-4 s under the clip clock.</summary>
     private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
         SceneClockTimeTier TimeTier) Ramp(float[] times, float[] values, SceneAnimationClock clock, SceneClockPrecision precision) =>
-        SceneClockConversion.RetimeKeys(times, values, 1, SceneInterpolation.Linear, false, false, false, clock, null,
+        SceneClockConversion.RetimeKeysWithEvidence(times, values, 1, SceneInterpolation.Linear, false, false, false, clock, null,
             (1e-4, false, true), precision, TestContext.Current.CancellationToken);
 
     /// <summary>Every 1/256 s instant of [0, end) with its nonnegative Float32 neighbours.</summary>

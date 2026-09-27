@@ -191,7 +191,7 @@ public sealed class SceneClockSegmentTests
 
     /// <summary>Invokes the common segmented retimer with one scalar, preserving all returned interval policies.</summary>
     private static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
-        SceneInterpolation[]? SegmentInterpolations, SceneClockTimeTier TimeTier) Retime(float[] times, float[] values, SceneInterpolation[]? segments,
+        SceneInterpolation[]? SegmentInterpolations) Retime(float[] times, float[] values, SceneInterpolation[]? segments,
         SceneAnimationClock? clip, SceneAnimationClock? track, double duration) =>
         SceneClockConversion.RetimeSegments(times, values, 1, SceneInterpolation.CubicSpline, segments,
             false, false, false, clip, track, (duration, false, true), Precision(), TestContext.Current.CancellationToken);

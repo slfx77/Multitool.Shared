@@ -73,14 +73,14 @@ internal static class BlendAnimationClockCurves
         var tiered = precision.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds);
         if (curve.MatrixTrack is not null)
         {
-            var mixed = SceneClockConversion.RetimeSegments(times, values, curve.Width, interpolation, segments,
+            var mixed = SceneClockConversion.RetimeSegmentsWithEvidence(times, values, curve.Width, interpolation, segments,
                 sphericalRotation: false, angularRotation: false, requireUnitRotationKeys: false,
                 curve.ClipClock, curve.TrackClock, (curve.PlaybackDurationSeconds, false, true), tiered, token,
                 maximumKeys: keyLimit);
             return (mixed.Times, mixed.Values, mixed.Interpolation, mixed.ErrorUlp, mixed.ValueError, precision,
                 mixed.SegmentInterpolations, mixed.TimeTier);
         }
-        var lowered = SceneClockConversion.RetimeKeys(times, values, curve.Width, interpolation,
+        var lowered = SceneClockConversion.RetimeKeysWithEvidence(times, values, curve.Width, interpolation,
             sphericalRotation: false, angularRotation: curve.Property == "Rotation", requireUnitRotationKeys: false,
             curve.ClipClock, curve.TrackClock, (curve.PlaybackDurationSeconds, false, true), tiered, token,
             maximumKeys: keyLimit);

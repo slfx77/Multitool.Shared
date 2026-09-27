@@ -460,7 +460,7 @@ internal static class ModelGltfClockLowering
         int maximumKeys = ModelGltfSplineBudget.MaximumKeys) =>
         // GLB retains its existing document key cap and channel-specific numeric reservations. The shared
         // native destination's default byte cap must not narrow previously admitted GLB transform curves.
-        SceneClockConversion.RetimeKeys(times, values, width, interpolation, rotation, rotation, rotation,
+        SceneClockConversion.RetimeKeysWithEvidence(times, values, width, interpolation, rotation, rotation, rotation,
             clipClock, trackClock, window, precision.Core.WithVisualTime(SceneClockPrecision.ImperceptibleTimeSeconds),
             token, maximumKeys, maximumNumericBytes: long.MaxValue);
     /// <summary>Plans one retimed channel, charging its extra keys and folding its result into the clip totals.</summary>

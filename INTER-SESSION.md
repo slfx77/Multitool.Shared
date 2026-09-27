@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; resumed September 27 | AWE **18f4536**, tested **7575c69**, exact Shared **35fd68f** remains verified. Owner authorized takeover of paused Bethesda Shared work: D1 confirmation merged at **604bea5**; integrating prepared signed-lane allowance next, then clock Part B/PREMUL. Preserve all paused worktrees and dirty files. No BMT pin changes. |
+| `foundation` | Shared foundation and AWE migration; owner-authorized paused-Bethesda takeover | Signed-lane allowance verified at **e50a1d9**: Core17 / GLB25 / Blender62 cases pass. AWE **f928978** adopts that pin; consumer checks running. Clock Part B prepared source **4654fd5** is in canonical main, with API/threshold integration edits in progress. Preserve paused worktrees; PREMUL WIP needs policy correction. BMT pin unchanged. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,26 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Signed-lane allowance integrated / clock Part B active:** Shared **c246bcc**
+  preserves Bethesda's prepared source, **b4f83c8** fixes rendered-corner framing
+  and public compatibility, and **e50a1d9** cleans test diagnostics. Core **17/17**,
+  GLB **25/25** and Blender **62/62** focused cases pass. Final Core/Blender builds
+  have no changed-file diagnostics. AWE **f928978** pins **e50a1d9**; its consumer
+  checks are running. Initial AWE build was externally interrupted without a result;
+  process disappearance was verified, partial output retained, and Build02 restarted.
+- **Clock files claimed by Foundation:** prepared clock WIP was carried forward
+  at **4654fd5**, preserving its paused source. Active edits retain public tuple
+  signatures and enforce the time threshold for shallow nonconstant curves.
+  Writers now use explicit detailed-evidence entry points. Core clock conversion,
+  precision/map APIs and tests; Media/Blender clock callers and tests; associated
+  documents are active. No canonical build is running while they are edited.
+- **PREMUL finding:** paused source forces CHANNEL_PACKED for every route and
+  replaces blend equations; this differs from the recorded route-dependent owner
+  ruling. It is preserved, not integrated. Correct route selection and mixed-mode
+  image ownership remain implementation work. BMT's checkout/pin remain untouched;
+  all original milestones and acceptance work remain active.
+
 
 - **Owner-authorized Shared takeover while Bethesda is paused:** the newer user
   instruction transfers its pending Shared work to Foundation. D1 confirmation

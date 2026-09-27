@@ -121,14 +121,48 @@ public static class SceneClockConversion
     /// <param name="token">Cancels bounds, partitioning and emission.</param>
     /// <param name="maximumKeys">Caps both clock partitioning and derived emission before key arrays are allocated.</param>
     /// <param name="maximumNumericBytes">Caps intermediate and final numeric arrays; object overhead is not included.</param>
-    /// <returns>Output keys, independent key-time error, output interpolation, the clock-induced value error of the spans
-    /// admitted within the channel allowance, and what the policy's visual time tier admitted.</returns>
+    /// <returns>Output keys, independent key-time error, output interpolation and the complete clock-induced value error,
+    /// including any spans admitted by a visual time tier. Use <see cref="RetimeKeysWithEvidence"/> to retain the
+    /// independent time-tier certificate.</returns>
     /// <exception cref="ArgumentException">A source or policy argument is malformed.</exception>
     /// <exception cref="NotSupportedException">The error, work, numeric storage or destination knot policy cannot be satisfied.</exception>
     /// <exception cref="OperationCanceledException">Validation, partitioning or emission is canceled.</exception>
+    public static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError)
+        RetimeKeys(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
+        SceneInterpolation interpolation, bool sphericalRotation, bool angularRotation, bool requireUnitRotationKeys,
+        SceneAnimationClock? clipClock, SceneAnimationClock? trackClock,
+        (double Seconds, bool Repeats, bool Commensurate) window, SceneClockPrecision precision, CancellationToken token,
+        int maximumKeys = MaximumKeys, long maximumNumericBytes = MaximumNumericBytes)
+    {
+        var result = RetimeKeysWithEvidence(times, values, width, interpolation, sphericalRotation, angularRotation,
+            requireUnitRotationKeys, clipClock, trackClock, window, precision, token, maximumKeys, maximumNumericBytes);
+        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation,
+            Math.Max(result.ValueError, result.TimeTier.ValueError));
+    }
+
+    /// <summary>Retimes keys and retains separate channel-allowance and visual-time certificates.</summary>
+    /// <param name="times">Strictly increasing lowered source times.</param>
+    /// <param name="values">Values in the lowered channel layout.</param>
+    /// <param name="width">Number of components per key value.</param>
+    /// <param name="interpolation">LINEAR, STEP or CUBICSPLINE.</param>
+    /// <param name="sphericalRotation">Use shortest-path spherical LINEAR interpolation instead of component interpolation.</param>
+    /// <param name="angularRotation">Measure normalized quaternion angular error independently of component interpolation.</param>
+    /// <param name="requireUnitRotationKeys">Require newly inserted cubic quaternion values to be unit length.</param>
+    /// <param name="clipClock">The outer source clock, or identity.</param>
+    /// <param name="trackClock">The inner source clock, or identity.</param>
+    /// <param name="window">The admitted clip output window and repeat policy.</param>
+    /// <param name="precision">The channel allowance and optional visual time tier.</param>
+    /// <param name="token">Cancels bounds, partitioning and emission.</param>
+    /// <param name="maximumKeys">Caps clock partitioning and derived emission before key arrays are allocated.</param>
+    /// <param name="maximumNumericBytes">Caps intermediate and final numeric arrays; object overhead is excluded.</param>
+    /// <returns>Output keys, key-time error, interpolation, the value error admitted within the channel allowance,
+    /// and the independent certificate for spans admitted by the visual time tier.</returns>
+    /// <exception cref="ArgumentException">A source or policy argument is malformed.</exception>
+    /// <exception cref="NotSupportedException">Error, work, storage or destination knot requirements cannot be satisfied.</exception>
+    /// <exception cref="OperationCanceledException">Validation, partitioning or emission is canceled.</exception>
     public static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
         SceneClockTimeTier TimeTier)
-        RetimeKeys(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
+        RetimeKeysWithEvidence(IReadOnlyList<float> times, IReadOnlyList<float> values, int width,
         SceneInterpolation interpolation, bool sphericalRotation, bool angularRotation, bool requireUnitRotationKeys,
         SceneAnimationClock? clipClock, SceneAnimationClock? trackClock,
         (double Seconds, bool Repeats, bool Commensurate) window, SceneClockPrecision precision, CancellationToken token,
@@ -157,12 +191,50 @@ public static class SceneClockConversion
     /// <param name="maximumNumericBytes">Numeric collector and output allowance, including policy arrays.</param>
     /// <returns>Retimed numeric buffers and an optional policy per output interval. Adjacent Float32 bridges
     /// are LINEAR, with no representable interior instant. A singleton cubic hold is returned as STEP. The value error
-    /// covers the spans admitted within the channel allowance; the time tier states what the visual tier admitted.</returns>
+    /// includes spans admitted by a visual time tier. Use <see cref="RetimeSegmentsWithEvidence"/> to retain its
+    /// independent certificate.</returns>
     /// <exception cref="NotSupportedException">A mixed STEP policy, clock bound or destination domain cannot be represented.</exception>
     /// <exception cref="ArgumentException">The policy list or numeric input is malformed.</exception>
     /// <exception cref="OperationCanceledException">The caller canceled before publication.</exception>
     public static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
-        SceneInterpolation[]? SegmentInterpolations, SceneClockTimeTier TimeTier) RetimeSegments(
+        SceneInterpolation[]? SegmentInterpolations) RetimeSegments(
+        IReadOnlyList<float> times, IReadOnlyList<float> values, int width, SceneInterpolation interpolation,
+        IReadOnlyList<SceneInterpolation>? segmentInterpolations,
+        bool sphericalRotation, bool angularRotation, bool requireUnitRotationKeys,
+        SceneAnimationClock? clipClock, SceneAnimationClock? trackClock,
+        (double Seconds, bool Repeats, bool Commensurate) window, SceneClockPrecision precision, CancellationToken token,
+        int maximumKeys = MaximumKeys, long maximumNumericBytes = MaximumNumericBytes)
+    {
+        var result = RetimeSegmentsWithEvidence(times, values, width, interpolation, segmentInterpolations,
+            sphericalRotation, angularRotation, requireUnitRotationKeys, clipClock, trackClock, window, precision, token,
+            maximumKeys, maximumNumericBytes);
+        return (result.Times, result.Values, result.ErrorUlp, result.Interpolation,
+            Math.Max(result.ValueError, result.TimeTier.ValueError), result.SegmentInterpolations);
+    }
+
+    /// <summary>Retimes independently controlled cubic intervals and retains the visual-time certificate.</summary>
+    /// <param name="times">Strictly increasing signed source times.</param>
+    /// <param name="values">Key-major values or cubic in/value/out tuples; overrides keep this layout.</param>
+    /// <param name="width">The component width, including sixteen for raw matrices.</param>
+    /// <param name="interpolation">Uniform payload layout and default interpolation.</param>
+    /// <param name="segmentInterpolations">Optional Times.Count-1 LINEAR/CUBICSPLINE policies for a cubic layout.</param>
+    /// <param name="sphericalRotation">Use spherical evaluation on LINEAR rotation intervals.</param>
+    /// <param name="angularRotation">Measure quaternion angular rather than ordinary component error.</param>
+    /// <param name="requireUnitRotationKeys">Require inserted cubic quaternion knots to be unit length.</param>
+    /// <param name="clipClock">The outer clock, or identity.</param>
+    /// <param name="trackClock">The inner clock, or identity.</param>
+    /// <param name="window">The finite output interval and repeat declaration.</param>
+    /// <param name="precision">The channel allowance and optional visual time tier.</param>
+    /// <param name="token">Cancels validation, partitioning, emission and policy publication.</param>
+    /// <param name="maximumKeys">Bound on clock pieces and generated keys.</param>
+    /// <param name="maximumNumericBytes">Numeric collector and output allowance, including policy arrays.</param>
+    /// <returns>Retimed buffers, optional outgoing interval policies, and separate channel-allowance and time-tier errors.
+    /// Adjacent Float32 bridges are LINEAR; a singleton cubic hold is returned as STEP.</returns>
+    /// <exception cref="NotSupportedException">A mixed STEP policy, clock bound or destination domain cannot be represented.</exception>
+    /// <exception cref="ArgumentException">The policy list or numeric input is malformed.</exception>
+    /// <exception cref="OperationCanceledException">The caller canceled before publication.</exception>
+    public static (float[] Times, float[] Values, double ErrorUlp, SceneInterpolation Interpolation, double ValueError,
+        SceneInterpolation[]? SegmentInterpolations, SceneClockTimeTier TimeTier) RetimeSegmentsWithEvidence(
         IReadOnlyList<float> times, IReadOnlyList<float> values, int width, SceneInterpolation interpolation,
         IReadOnlyList<SceneInterpolation>? segmentInterpolations,
         bool sphericalRotation, bool angularRotation, bool requireUnitRotationKeys,
@@ -175,7 +247,9 @@ public static class SceneClockConversion
     /// <summary>Shares exact clock traversal and emission between ordinary channels and explicitly tracked interval policies.</summary>
     /// <remarks>Policy tracking is opt-in so legacy uniform destinations retain their original keys, tangents and admission.
     /// Input buffers are borrowed without mutation; all returned numeric and policy arrays are privately owned.
-    /// Each continuous affine candidate is first tried against the channel allowance. Only then, and only with a visual
+    /// A positive visual time tier refuses an inexact affine candidate above its time bound unless the channel-error
+    /// certificate is exactly zero or the source curve is provably constant. Remaining candidates are first tried against
+    /// the channel allowance. Only then, with a visual
     /// time tier, is a candidate admitted by the tier: at once where subdividing cannot tighten its bound (its
     /// time-perturbed source range holds no interior source key, both source ends have one Float32 spacing and sign, so
     /// every narrower span has the same derivative hull and the same rounding term, and it is not an angular channel,
@@ -228,6 +302,7 @@ public static class SceneClockConversion
         var bounds = new SceneClockCurveBounds(times, values, width, interpolation, sphericalRotation, angularRotation, token, segmentInterpolations);
         double valueError = 0, tierTime = 0, tierValue = 0, tierBound = 0;
         var tierSpans = 0;
+        bool? constantCurve = null;
         double Error(double minimum, double maximum, double perturbation) =>
             precision.Error(bounds.Error(minimum, maximum, perturbation, token), angularRotation);
         bool Tier(double minimum, double maximum, double perturbation, double error)
@@ -248,6 +323,12 @@ public static class SceneClockConversion
                 (minimum, maximum, perturbation) =>
                 {
                     var error = Error(minimum, maximum, perturbation);
+                    // A small value change does not authorize smoothing a perceptible clock staircase. Outward
+                    // interval rounding can give a constant curve a positive bound, so prove that case independently.
+                    // A null or zero tier keeps ordinary value-based admission.
+                    if (precision.VisualTimeSeconds is { } visual && visual > 0 && perturbation > visual && error > 0 &&
+                        !(constantCurve ??= IsConstant(curve, token)))
+                        return false;
                     if (precision.Admits(error))
                     {
                         valueError = Math.Max(valueError, error);
@@ -287,6 +368,30 @@ public static class SceneClockConversion
             throw new NotSupportedException("The output clock keys exceed the independent two-ULP time-placement bound.");
         var tier = new SceneClockTimeTier(precision.VisualTimeSeconds ?? 0, tierTime, tierValue, tierBound, tierSpans);
         return (result.Times, result.Values, result.ErrorUlp, result.Interpolation, valueError, result.SegmentInterpolations, tier);
+    }
+
+    /// <summary>Proves that all source intervals have the same component values.</summary>
+    /// <param name="curve">The validated lowered source curve.</param>
+    /// <param name="token">Cancels key and component traversal.</param>
+    /// <returns>True for identical key values and zero active cubic tangents; unused handles do not affect the proof.</returns>
+    /// <remarks>This permits constant output above the visual time threshold even when outward interval arithmetic
+    /// reports a positive derivative enclosure for equal values.</remarks>
+    /// <exception cref="OperationCanceledException">The caller canceled traversal.</exception>
+    private static bool IsConstant(SceneLoweredCurve curve, CancellationToken token)
+    {
+        for (var key = 0; key + 1 < curve.Count; key++)
+        {
+            token.ThrowIfCancellationRequested();
+            var cubic = curve.SegmentInterpolation(key) == SceneInterpolation.CubicSpline;
+            for (var component = 0; component < curve.Width; component++)
+            {
+                if ((component & 255) == 0) token.ThrowIfCancellationRequested();
+                if (!curve.Component(key, component).Equals(curve.Component(key + 1, component))) return false;
+                if (cubic && (!curve.TangentComponent(key, component, true).Equals(0d) ||
+                    !curve.TangentComponent(key + 1, component, false).Equals(0d))) return false;
+            }
+        }
+        return true;
     }
 
     /// <summary>Whether no narrower span can tighten a candidate's clock-value bound.</summary>

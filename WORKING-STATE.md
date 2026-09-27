@@ -11,20 +11,24 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Verified image runtime `35fd68f`; D1 merge `604bea5`; prepared signed-lane source `c246bcc` | Integrating Bethesda's scale-relative skin-displacement allowance in canonical Shared. Correcting unused-vertex framing and preserving public API compatibility before focused checks. Clock Part B and PREMUL WIP are preserved for subsequent integration. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main checkout `18f4536`, runtime `2c1c41c`, tested `7575c69`, Shared `35fd68f` | OMT PNG encoding and shape parsing retain source cancellation. Archive/Files separate image byte limits from media admission. Portable/Windows GUI Release and 217 focused cases pass. Textures/Archive adopt shared channel inspection; registered Granny loose textures now also delegate alpha scanning/PNG encoding to Shared. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Verified signed-lane checkpoint `e50a1d9`; prepared clock source `4654fd5` | Signed-lane allowance passes Core 17, GLB 25 and Blender 62 focused cases. Integrating clock Part B: preserve public tuple APIs and enforce the 2^-11-second threshold even for slowly varying channels. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Current `f928978`, exact Shared `e50a1d9` | Adopts signed-lane reporting; portable Release passes with 14 existing warnings. Tests did not start because memory admission timed out; GUI compilation remains pending. Earlier `7575c69 / 35fd68f` passed portable/GUI Release and 217 image/preview cases; those results remain scoped to that source. |
 
-Current component files: Core `SceneSkinLaneDisplacement`/`SceneSkinLaneEvidence`,
-Media `ModelGltfSignedLanes`/`ModelGltfGeometry`, Blender `BlendAdmission`,
-`BlendFidelityBounds`, `BlendSkinLaneDisplacement`, `BlendLayerVisibility`, and their
-focused tests. AWE is clean; all application pins remain untouched during this
-Shared implementation. Paused Bethesda worktrees retain their original dirty
+Current component files: Core `SceneClockConversion`, `SceneClockPrecision`,
+`SceneClockMap`, `SceneClockTimeTier`; Media `ModelGltfClockLowering` and property
+conversion; Blender clock/matrix conversion and admission; focused clock tests.
+AWE is clean and consumes an immutable submodule copy of `e50a1d9`. Its portable
+build is terminal; tests were stopped before execution by the 4 GiB admission
+floor (about 2.2 GiB free). All build/test handles are terminal. Other application pins are untouched.
+Paused Bethesda worktrees retain their original dirty
 source; the earlier claim that all were merged/safe to remove is superseded.
 
-Signed-lane source has been carried forward verbatim before integration fixes.
+Signed-lane and clock source were carried forward verbatim before integration fixes.
 The prepared PREMUL change uses CHANNEL_PACKED everywhere, contrary to the recorded
 route-dependent ruling, so it will need correction rather than wholesale adoption.
-No build acceptance of the new signed-lane source is claimed yet.
+Clock Part B integration fixes are implemented, including legacy API compatibility,
+constant-output handling, threshold enforcement and writer regressions. Compilation
+and focused tests are pending memory admission; no acceptance is claimed yet.
 
 Verified files for the PNG-preparation component: Shared `Png/PngExporter`,
 `ImageAlphaAnalyzer`, `ImageAlphaFacts` and focused tests; AWE `LooseImageFile`,
@@ -48,6 +52,10 @@ Receipts are under canonical Shared `TestOutput/archive-waveform-20260914/`.
 
 | Receipt | Scope and result |
 | --- | --- |
+| `SignedAllowanceAweBuild02` | AWE `f928978`, Shared `e50a1d9`: portable Release passes with 14 existing warnings. `SignedAllowanceAweTests01` timed out before executing tests at the 4 GiB admission floor; GUI check did not start. Build01 was interrupted without a terminal receipt; its partial output is preserved. |
+| `SignedAllowanceCoreBuild02/Tests02` | Shared `e50a1d9`: Release passes with 45 existing warnings, no changed-file diagnostic; all 17 focused cases pass. |
+| `SignedAllowanceMediaBuild01/Tests01` | Shared runtime `b4f83c8`: Release passes with 81 recorded warnings, no changed-file diagnostic; all 25 signed-lane cases pass. Later `e50a1d9` changes only Core/Blender test code. |
+| `SignedAllowanceBlenderBuild02/Tests02` | Shared `e50a1d9`: Release passes with two existing warnings, no changed-file diagnostic; all 62 signed-lane, layer, bind and skin cases pass. |
 | `ImageChannelsAweBuild02` / `ImageChannelsAweTests01` | AWE `7575c69`, pin `35fd68f`: portable Release passes with 14 existing warnings and no changed-file diagnostic; all 217 selected cases pass. Windows GUI Release also passes with zero warnings/errors (`ImageChannelsAweGui01`), compiled not launched. |
 | `ImageChannelsSharedBuild01` / `ImageChannelsSharedTests01` | Shared `35fd68f`: Release passes with 102 existing warnings and no changed-file diagnostic; all 31 channel/pixel cases pass. |
 | `ArchiveMediaOmtAweBuild02` / `ArchiveMediaOmtAweTests02` | AWE `972825a`, pin `96fd21c`: portable Release passes with 14 existing warnings and no changed-file diagnostic; all 189 selected cases pass. Later Windows GUI compilation passes at `7575c69` below. |

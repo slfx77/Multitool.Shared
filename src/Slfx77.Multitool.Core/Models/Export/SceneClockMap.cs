@@ -30,7 +30,7 @@ public static class SceneClockMap
 
     /// <summary>The reached-timeline heuristic that selects exact held runs before curve-sensitive certification.</summary>
     /// <remarks>This is not an admission bound. Spans below this trigger still require the independent channel-error
-    /// certificate passed to <see cref="Enumerate"/>. Neither this trigger nor that value bound replaces the separate
+    /// certificate passed to <c>Enumerate</c>. Neither this trigger nor that value bound replaces the separate
     /// emitted-key displacement bound.</remarks>
     public const double MaximumIntermediateErrorUlp = 2;
 
@@ -72,6 +72,24 @@ public static class SceneClockMap
     /// inspection API and provides no channel-value certificate.</param>
     /// <param name="sampleFinalClock">Enumerate held fallback runs by the final composed Float32 source value,
     /// retaining narrow source transitions stretched by an inner clock without expanding every outer value.</param>
+    /// <returns>Contiguous pieces covering [0, window] in increasing output time.</returns>
+    /// <exception cref="NotSupportedException">The window requires too many pieces or held steps for the budget.</exception>
+    /// <exception cref="OperationCanceledException">The caller canceled traversal.</exception>
+    public static List<SceneClockPiece> Enumerate(SceneAnimationClock? clip, SceneAnimationClock? track, double window,
+        int maximumPieces, CancellationToken token, Func<double, double, double, bool>? admitTimeError = null,
+        bool sampleFinalClock = false) =>
+        Enumerate(clip, track, window, maximumPieces, token, admitTimeError, sampleFinalClock, null);
+
+    /// <summary>Enumerates composed source time with an additional admission callback at the held-step floor.</summary>
+    /// <param name="clip">The optional outer clock; null is identity.</param>
+    /// <param name="track">The optional inner clock; null is identity.</param>
+    /// <param name="window">The finite nonnegative output window in seconds.</param>
+    /// <param name="maximumPieces">The refusal limit on pieces.</param>
+    /// <param name="token">Cancels long enumerations.</param>
+    /// <param name="admitTimeError">Certifies the channel error of a continuous affine candidate's reached source range
+    /// and time perturbation. Null retains map-only inspection and ignores the floor callback.</param>
+    /// <param name="sampleFinalClock">Enumerate held runs by the final composed Float32 source value, preserving narrow
+    /// source transitions without expanding every outer value.</param>
     /// <param name="admitAtFloor">Consulted only with <paramref name="admitTimeError"/>, for a continuous affine
     /// candidate whose source-time error is certified, which <paramref name="admitTimeError"/> refused, and which
     /// bisection can no longer usefully divide: at most 64 output instants, clip values or composed Float32 source values,
@@ -81,9 +99,10 @@ public static class SceneClockMap
     /// <returns>Contiguous pieces covering [0, window] in increasing output time.</returns>
     /// <exception cref="NotSupportedException">The window would need more than <paramref name="maximumPieces"/> pieces,
     /// held steps for a rounded clip-clock output included.</exception>
+    /// <exception cref="OperationCanceledException">The caller canceled traversal.</exception>
     public static List<SceneClockPiece> Enumerate(SceneAnimationClock? clip, SceneAnimationClock? track, double window,
-        int maximumPieces, CancellationToken token, Func<double, double, double, bool>? admitTimeError = null,
-        bool sampleFinalClock = false, Func<double, double, double, bool>? admitAtFloor = null)
+        int maximumPieces, CancellationToken token, Func<double, double, double, bool>? admitTimeError,
+        bool sampleFinalClock, Func<double, double, double, bool>? admitAtFloor)
     {
         if (!double.IsFinite(window) || window < 0) throw new NotSupportedException("The clock output window is not a finite nonnegative time.");
         var outer = new List<SceneClockPiece>();

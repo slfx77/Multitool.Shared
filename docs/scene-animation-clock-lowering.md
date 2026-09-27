@@ -1,5 +1,15 @@
 # Animation clock lowering (GLB)
 
+**Current Part B integration (September 27, 2026): in progress.** Prepared source
+from the paused Bethesda worktree is preserved at `4654fd5`. Foundation is retaining
+the original public `RetimeKeys` and `RetimeSegments` tuple shapes; new
+`RetimeKeysWithEvidence` and `RetimeSegmentsWithEvidence` APIs carry the time-tier
+evidence used by both writers. A tier-enabled nonconstant curve must retain exact
+held steps above 2^-11 seconds even when its small value change fits the ordinary
+channel allowance. Constant output and exact clocks remain eligible for exact
+compact output. Fresh compiled acceptance is pending; earlier evidence below keeps
+its original source and scope.
+
 **Integration status (September 26, 2026): focused precision and playback checks pass at `b288b59`.**
 
 Release Media compilation passes with 101 existing warnings and zero errors; all **444 Models cases pass**, no skips.

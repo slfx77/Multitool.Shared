@@ -14,6 +14,26 @@ public sealed class BlendClockAnimationTests
     private static readonly float[] SampleTimes = [0, .125f, .3125f, .5f, .78125f, 1, 1.328125f, 1.75f, 2];
     private static readonly float[] Boundaries = [0, .5f, 1, 1.5f, 2];
 
+    /// <summary>The native package retains large clock steps even when their value error fits the ordinary channel bound.</summary>
+    [Fact]
+    public async Task ShallowRampRetainsPerceptibleClockSteps()
+    {
+        const float slope = 1f / 16777216;
+        var outer = new SceneAnimationClock(1, 16777216, 16777216, 16777220, SceneAnimationCycle.Clamp);
+        var inner = new SceneAnimationClock(1, -16777216, 0, 4, SceneAnimationCycle.Clamp);
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 4],
+            [0, 0, 0, 4 * slope, 0, 0], clock: inner);
+        var source = Document([new("shallow clock", [], transformTracks: [track], durationSeconds: 4, clock: outer)]);
+        using var tree = new BlendTestTree();
+        using var package = await BlendTestPackage.WriteAsync(tree, source);
+        var clip = Assert.Single(package.Root.GetProperty("animations").EnumerateArray());
+        var output = ReadCurve(package, Assert.Single(clip.GetProperty("channels").EnumerateArray()));
+        var original = new SceneCurve(3, track.Times, track.Values);
+        foreach (var time in Boundaries)
+            AssertSample(original, output, inner.Map(outer.Map(time)), time, 0);
+        Assert.True(output.Times.Count > 2);
+    }
+
     /// <summary>Descending native STEP channels preserve exact wrap, turnaround and terminal samples for every cycle policy.</summary>
     /// <param name="cycle">The authored inner controller cycle.</param>
     [Theory]

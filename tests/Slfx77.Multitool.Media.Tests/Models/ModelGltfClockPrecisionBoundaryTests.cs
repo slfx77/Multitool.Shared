@@ -8,6 +8,26 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks observable composed-clock rounding across unused ranges and descending cycle boundaries.</summary>
 public sealed class ModelGltfClockPrecisionBoundaryTests
 {
+    /// <summary>A small value change cannot authorize smoothing a clock whose time error exceeds the visual threshold.</summary>
+    /// <param name="seconds">An instant at which Float32 clock rounding differs from a smooth ramp.</param>
+    [Theory]
+    [InlineData(0.5f)]
+    [InlineData(1.5f)]
+    public void ShallowRampRetainsPerceptibleClockSteps(float seconds)
+    {
+        const float slope = 1f / 16777216;
+        var outer = new SceneAnimationClock(1, 16777216, 16777216, 16777220, SceneAnimationCycle.Clamp);
+        var inner = new SceneAnimationClock(1, -16777216, 0, 4, SceneAnimationCycle.Clamp);
+        var lowered = ModelGltfClockLowering.RetimeKeys([0, 4], [0, 4 * slope], 1, SceneInterpolation.Linear,
+            false, outer, inner, (4, false, true), TestContext.Current.CancellationToken);
+        Assert.False(lowered.TimeTier.Used);
+        var playback = new ModelGltfLoweredCurve(lowered.Times, lowered.Values, 1, lowered.Interpolation, false);
+        Span<double> actual = stackalloc double[1];
+        playback.Value(seconds, false, actual);
+        Assert.Equal(inner.Map(outer.Map(seconds)) * (double)slope, actual[0]);
+        Assert.NotEqual(seconds * (double)slope, actual[0]);
+    }
+
     /// <summary>Increasing an unused clock endpoint must not change playback over the same source keys.</summary>
     /// <param name="seconds">An output instant affected by intermediate Float32 rounding.</param>
     [Theory]

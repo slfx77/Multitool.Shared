@@ -6,7 +6,9 @@ namespace Slfx77.Multitool.Core.Models.Export;
 /// an exact-only policy refuses any additional clock-induced value error. A writer may add a visual time tier
 /// (<see cref="WithVisualTime"/>): where a source clock's certified time error is at most that many seconds and no
 /// narrower affine span can meet the value allowance, the span is drawn as a smooth affine retime instead of exact
-/// held steps, and the writer reports the time error and the value error it induces.</remarks>
+/// held steps, and the writer reports the time error and the value error it induces. A positive tier prevents smoothing
+/// above its time bound even when the channel-value allowance would admit it; an exactly zero channel-error certificate
+/// or a proven constant curve still admits constant output. A null or zero tier retains ordinary value-based admission.</remarks>
 public sealed class SceneClockPrecision
 {
     /// <summary>The owner's visual time tier: 2^-11 s (0.49 ms), about 3% of a 60 Hz frame.</summary>

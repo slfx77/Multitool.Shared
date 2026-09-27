@@ -1,17 +1,14 @@
 // SPDX-License-Identifier: 0BSD
 namespace Slfx77.Multitool.Media.Blender;
 
-/// <summary>How the emission plus transparent graph relates to a declared blend state.</summary>
+/// <summary>The structural class of a declared blend state: whether a plan-time emission plus transparent graph exists.</summary>
+/// <remarks>An affine state's fidelity is judged in display space by <see cref="BlendDisplayApproximation"/>, never by
+/// same-space algebra.</remarks>
 internal enum BlendGraphClass
 {
-    /// <summary>The normalized-domain polynomial bound proves the graph reproduces the declared equations.</summary>
-    Exact,
-
-    /// <summary>The graph's established error bound is within the color bound.</summary>
-    Approximated,
-
-    /// <summary>The graph's conservative error bound exceeds the color bound.</summary>
-    OutOfBound,
+    /// <summary>Every component is affine in the destination color, so the importer draws a display-space fit of
+    /// <c>E + T·Cd</c>.</summary>
+    Affine,
 
     /// <summary>A Min or Max operation, or a destination factor reading destination color, is not affine in the destination.</summary>
     NonAffine,

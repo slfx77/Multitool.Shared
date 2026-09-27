@@ -48,35 +48,56 @@ public sealed class BlendAdmissionMaterialRowTests
         BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "layers/1"), ModelFidelityOutcome.Exact);
     }
 
-    /// <summary>The eleven measured FNV blend pairs reproduce the E + T·Cd graph with zero error and are exact.</summary>
+    /// <summary>The eleven measured FNV blend pairs, built as BMT's NIF reader builds them (clamped), take their display
+    /// rows: the three exact pairs are Exact (blend-display-exact, error 0), the other eight Degraded
+    /// (blend-display-degraded) with the set-B pin of display_blend_constants.json as the observed error, within
+    /// 0.01/255, and every Degraded row states the framebuffer model as inferred.</summary>
     [Theory]
-    [InlineData("SRC_ALPHA", "INV_SRC_ALPHA")]
-    [InlineData("SRC_ALPHA", "ONE")]
-    [InlineData("ZERO", "SRC_COLOR")]
-    [InlineData("ONE", "ONE")]
-    [InlineData("ONE", "ZERO")]
-    [InlineData("SRC_COLOR", "ONE")]
-    [InlineData("ZERO", "INV_SRC_ALPHA")]
-    [InlineData("SRC_COLOR", "SRC_COLOR")]
-    [InlineData("SRC_ALPHA", "SRC_COLOR")]
-    [InlineData("SRC_COLOR", "ZERO")]
-    [InlineData("ZERO", "ZERO")]
-    public async Task TheElevenFnvBlendPairsAreExact(string source, string destination)
+    [InlineData("SRC_ALPHA", "INV_SRC_ALPHA", 14.1854)]
+    [InlineData("SRC_ALPHA", "ONE", 13.1153)]
+    [InlineData("ZERO", "SRC_COLOR", 4.1849)]
+    [InlineData("ONE", "ONE", 13.1153)]
+    [InlineData("ONE", "ZERO", 0d)]
+    [InlineData("SRC_COLOR", "ONE", 13.1153)]
+    [InlineData("ZERO", "INV_SRC_ALPHA", 4.1849)]
+    [InlineData("SRC_COLOR", "SRC_COLOR", 15.9039)]
+    [InlineData("SRC_ALPHA", "SRC_COLOR", 16.1405)]
+    [InlineData("SRC_COLOR", "ZERO", 0d)]
+    [InlineData("ZERO", "ZERO", 0d)]
+    public async Task TheElevenFnvBlendPairsTakeTheirDisplayRows(string source, string destination, double pin255)
     {
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", source, destination)));
+        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", source, destination, clamp: true)));
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "blend");
-        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact);
-        if (row.Bounds is { } bounds) Assert.Equal(0, bounds.ObservedError);
+        Assert.NotNull(row.Bounds);
+        Assert.InRange(row.Bounds!.ObservedError!.Value * 255, pin255 - 0.01, pin255 + 0.01);
+        Assert.Contains("inferred for the Gamebryo PC source", row.Description, StringComparison.Ordinal);
+        if (pin255 == 0)
+        {
+            BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact, "blend-display-exact");
+            return;
+        }
+        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Degraded, "blend-display-degraded");
+        Assert.Contains("not established for Xbox 360 or PS3", row.Description, StringComparison.Ordinal);
+        Assert.Contains("0.05/255 margin", row.Description, StringComparison.Ordinal);
     }
 
-    /// <summary>ONE/ONE with output clamping cannot be reproduced by the unclamped graph: the corner error is one, so it degrades.</summary>
+    /// <summary>ONE/ONE clamped and unclamped take the same additive code and bound: the bound compares displayed values,
+    /// which a display clips to [0, 1] either way (display-blend CHALLENGE item 8). Only the text differs: the unclamped
+    /// row does not assert the inferred 8-bit UNORM target (review finding 7).</summary>
     [Fact]
-    public async Task ClampedOneOneBlendIsDegraded()
+    public async Task ClampFlagDoesNotChangeTheBlendRow()
     {
         using var tree = new BlendTestTree();
-        var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "ONE", "ONE", clamp: true)));
-        BlendFidelityRows.Expect(BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "blend"), ModelFidelityOutcome.Degraded, "blend-out-of-bound");
+        var clamped = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "ONE", "ONE", clamp: true)));
+        var unclamped = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "ONE", "ONE", clamp: false)));
+        var clampedRow = BlendFidelityRows.Single(clamped, BlendFidelityRows.Material(), "blend");
+        var unclampedRow = BlendFidelityRows.Single(unclamped, BlendFidelityRows.Material(), "blend");
+        BlendFidelityRows.Expect(clampedRow, ModelFidelityOutcome.Degraded, "blend-display-degraded");
+        Assert.Equal(clampedRow.ReasonCode, unclampedRow.ReasonCode);
+        Assert.Equal(clampedRow.Bounds!.ObservedError, unclampedRow.Bounds!.ObservedError);
+        Assert.Contains("declares an unclamped blend target", unclampedRow.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain("declares an unclamped blend target", clampedRow.Description, StringComparison.Ordinal);
     }
 
     /// <summary>Subtract and reverse-subtract share one class under the affine corner rule; Min and Max are non-affine and degrade.</summary>
@@ -124,8 +145,7 @@ public sealed class BlendAdmissionMaterialRowTests
         using var tree = new BlendTestTree();
         var plan = await BlendTestWriter.PlanAsync(tree, BlendTestScenes.WithMaterial(BlendTestScenes.Blended("blend", "SRC_ALPHA", "INV_SRC_ALPHA", enabled: false)));
         var row = BlendFidelityRows.Single(plan, BlendFidelityRows.Material(), "blend");
-        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact);
-        Assert.NotEqual("blend-out-of-bound", row.ReasonCode);
+        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Exact, "blend-disabled");
     }
 
     /// <summary>Every compare function is an exact Math compare on the undivided reference.</summary>
@@ -243,8 +263,13 @@ public sealed class BlendAdmissionMaterialRowTests
             .Where(field => field.IsLiteral && field.FieldType == typeof(string))
             .Select(field => (string)field.GetRawConstantValue()!)
             .ToHashSet(StringComparer.Ordinal);
-        foreach (var code in new[] { "blender-not-located", "color-encoding", "blend-out-of-bound", "blend-nonaffine", "blend-destination-alpha", "billboard-constraint", "image-missing" })
+        foreach (var code in new[] { "blender-not-located", "color-encoding", "blend-display-exact", "blend-display-approximated",
+                     "blend-display-degraded", "blend-display-lit", "blend-lit-fallback", "blend-nonaffine", "blend-destination-alpha",
+                     "billboard-constraint", "image-missing" })
             Assert.Contains(code, constants);
+        // the same-space codes are retired: no render-state blend row is judged by same-space algebra any more
+        Assert.DoesNotContain("blend-graph", constants);
+        Assert.DoesNotContain("blend-out-of-bound", constants);
         Assert.Contains(constants, code => code.StartsWith("later-cut(", StringComparison.Ordinal));
     }
 }

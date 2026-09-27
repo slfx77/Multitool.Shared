@@ -68,6 +68,19 @@ to per-second derivatives without rewriting the dump. Exact-dump, composition an
 validation checks pass within the **108/108** scoped Core cases; writer and consumer
 evidence remain separate in [WORKING-STATE](../WORKING-STATE.md).
 
+Materials retain `renderState.blend` exactly as the reader declared it: the color and alpha
+equations (each factor's constant, scale and input, the operation and the clamp flag) and
+whether blending is enabled. The dump does not say in which color space the equation runs;
+that is the source's semantics. For the Gamebryo PC source (BMT's NIF reader, the only current
+producer of render-state blends; AWE uses `SceneBlendEquation` for texture layers only and NMT
+declares none) the equation is the framebuffer blend on display-encoded values: a D3D9 8-bit
+UNORM target without sRGB write, the pixel shader output saturated before blending. That model
+is inferred, not measured or read from the engine, and it is not established for the Xbox 360
+or PS3 framebuffers, which may blend in a gamma or floating-point format. A consumer that
+composites in scene-linear light converts instead of evaluating the equation on linear values;
+the Blender writer's display-space fit and its reported bounds are described in the
+Media.Blender README.
+
 Diagnostic messages preserve their raw/resource kind, original text or resource
 key, and tagged immutable arguments. Numeric diagnostic arguments retain type and
 value; floating-point arguments also retain IEEE bits, including NaN payloads.

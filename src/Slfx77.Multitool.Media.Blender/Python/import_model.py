@@ -72,6 +72,13 @@ f32x4, ``indices`` i32, ``faces.sizes`` and ``faces.corners`` i32,
 (the attribute's own component type and stride). Images are entries
 ``images/<sha256>.<ext>`` named by ``images[].path``.
 
+Every enabled affine render-state blend carries
+``materials[].renderState.blend.display{family, fit{kind, x1, x2, xa, tmax,
+frac, guard}, bound, lit{form, p, s, mmax, tmax, q, r, m, tau, mAlpha,
+tauAlpha, bound}}``
+(members a form does not use are omitted; ``bound`` is the display error
+bound per channel in [0, 1] units, the planned row's observed error).
+
 The members ``payload``, ``extras`` and ``details`` hold verbatim JSON; the
 manifest parser keeps their exact text (member order, escaping and number
 spelling) and the custom properties store that text unchanged.
@@ -127,10 +134,32 @@ Blender representation
   channels. The first clip is active; all clips persist as fake-user actions
   on muted NLA tracks.
 * Materials are node graphs compiled from the exact render state and the
-  ordered texture layers; blended surfaces draw ``E + T * Cd`` as an
-  emission (or scaled lit) term plus a Transparent BSDF, alpha tests mix
-  toward a transparent branch, and culling follows cull mode, front face and
-  stencil draw mode (culling Blender's front faces reverses the primitive's
+  ordered texture layers. Blender composites a blended surface as
+  ``E + T * Cd`` (an emission or scaled lit term plus a Transparent BSDF) in
+  scene-linear light and cannot read the destination (measured on the
+  2026-09-25 hop F render), while a render-state blend is the source
+  framebuffer's equation on display-encoded values (inferred for the Gamebryo
+  PC source: a D3D9 8-bit UNORM target without sRGB write, the source
+  saturated; not established for Xbox 360 or PS3 framebuffers). So an enabled
+  affine render-state blend draws the display-space fit its
+  ``renderState.blend.display`` record declares: per channel, E and T are
+  display-space fits of the source's result, computed from the same compiled
+  terms evaluated on the display-encoded source (exact where that result is
+  affine in the linear destination, otherwise a one-node, two-node or
+  saturation-anchored two-node interpolation, the transmission up to the
+  record's tmax), and a lit surface whose record carries a lit curve draws
+  ``m(As)`` times the lit closure (two Mix Shader factors, so m reaches 2)
+  plus a Transparent BSDF of ``tau(As)``, blind to the lit color: a tabulated
+  curve, or the generic ``linear`` one (``(m + mAlpha As)^p``, ``(tau +
+  tauAlpha As)^p``: the equation's own source scale and transmission raised
+  to the exponent the writer chose by its grid-measured lit bound). A color
+  component above 1 always arrives through Value nodes, never as a socket
+  default. The writer chooses the fit and reports its display error bound in
+  the fidelity rows; a package whose enabled affine render-state blend lacks
+  the record is refused. Portable Blend and Additive alpha modes (no render
+  state) keep glTF's own linear ``E + T * Cd``. Alpha tests mix toward a
+  transparent branch, and culling follows cull mode, front face and stencil
+  draw mode (culling Blender's front faces reverses the primitive's
   winding). A material gets one datablock per vertex-color variant its
   primitives need (BYTE_COLOR versus FLOAT_COLOR storage, gamma versus
   linear multiplication); ``mt_vertex_color_variant`` names it.
@@ -881,6 +910,13 @@ VERTEX_COLOR_SOURCES = ("Ignore", "Emissive", "AmbientDiffuse")
 VERTEX_LIGHTING_MODES = ("Emissive", "EmissiveAmbientDiffuse")
 NORMAL_GREENS = ("Up", "Down")
 COLOR_SPACES = ("Unknown", "Srgb", "Linear")
+# Display-space blend records (renderState.blend.display): the writer's tokens, matched like every other manifest enum
+# (so "scaled-power" reads as "scaledPower").
+DISPLAY_FAMILIES = ("exact", "additive", "multiplicative", "over", "other")
+DISPLAY_FIT_KINDS = ("exact", "one", "two", "anchored")
+DISPLAY_LIT_FORMS = ("power", "scaledPower", "constant", "linear")
+# Two Mix Shader factors, min(m, 1) and clamp(m - 1, 0, 1), realize a lit factor m up to this value.
+DISPLAY_LIT_FACTOR_MAXIMUM = 2.0
 
 # Which accumulator chain each layer role feeds; roles absent here are
 # packed but left unwired (Degraded rows in the admission).
@@ -2202,13 +2238,14 @@ def _uniform_source_scale(terms):
 
 
 def _blend_closure(g, surface, unlit_color, emission_terms, transmission_terms, record):
-    """Draw E + clamp(T) * Cd: the emission term plus a Transparent BSDF (plan section 1.14 item 5).
+    """Draw a PORTABLE alpha mode (Blend or Additive, glTF semantics) as E + clamp(T) * Cd in linear light.
 
-    An unlit surface's source color is a value, so E is an exact Emission.
-    A lit surface keeps its lighting when E is the lit closure scaled by
-    k(Sa) within [0, 1] (Mix Shader); otherwise E falls back to the unlit
-    color and the record says so. T reads the unlit color when it depends
-    on the source color.
+    Only a material without an enabled affine render-state blend comes here: glTF defines its Blend and Additive modes
+    on linear values, so the emission term plus a Transparent BSDF is their own semantics (a render-state blend is the
+    source framebuffer's display-encoded equation and goes through _display_blend_closure instead). An unlit surface's
+    source color is a value, so E is an exact Emission. A lit surface keeps its lighting when E is the lit closure scaled
+    by k(Sa) within [0, 1] (Mix Shader); otherwise E falls back to the unlit color and the record says so. T reads the
+    unlit color when it depends on the source color.
     """
     alpha = surface.alpha
     emission = None
@@ -2234,6 +2271,308 @@ def _blend_closure(g, surface, unlit_color, emission_terms, transmission_terms, 
     transparent = None
     if _is_socket(transmission) or any(component != 0.0 for component in transmission):
         transparent = _transparent_closure(g, transmission)
+    closure = _add_closures(g, emission, transparent)
+    return closure if closure is not None else _emission_closure(g, (0.0, 0.0, 0.0), "blend_black")
+
+
+# ---------------------------------------------------------------------------
+# Display-space blend: a render-state equation drawn as a fit of the source's display-encoded result
+# ---------------------------------------------------------------------------
+#
+# Gamebryo writes clamp(k0 + k1 * Cd) per channel on display-encoded values (k0 the source term, k1 the destination
+# factor: the compiled polynomials evaluated on the display source); Blender composites E + T * lin(Cd) in scene-linear
+# light and cannot read Cd. The writer chooses a fit of E and T from display-space k0 and k1 and states it in
+# renderState.blend.display (C# BlendDisplayApproximation); this section draws it exactly, per channel, the way the
+# display-blend probe's variant drew it in Blender 5.1 (both engines within 1/255 of display_blend_math). Constants fold
+# in Python; sockets become Math nodes; the sRGB curves are the mt_srgb_encode / mt_srgb_decode channel chains.
+
+
+def _display_number(entry, member, what, minimum=None, maximum=None, above=None):
+    """A required finite number of a display record, range-checked."""
+    value = entry.get(member)
+    if value is None or isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise PackageError("The blend display %s lacks the number '%s'." % (what, member))
+    number = float(value)
+    if (not math.isfinite(number) or (minimum is not None and number < minimum)
+            or (maximum is not None and number > maximum) or (above is not None and number <= above)):
+        raise PackageError("The blend display %s's '%s' is out of range: %r." % (what, member, value))
+    return number
+
+
+def _display_record(display, material_name):
+    """Validate renderState.blend.display and return it normalized: {family, fit, bound, lit}.
+
+    Every enabled affine render-state blend carries one (the writer decides, the importer draws); a missing or
+    malformed record is a PackageError, never a silent fallback to another graph.
+    """
+    if not isinstance(display, dict):
+        raise PackageError("Material '%s': an enabled affine render-state blend has no display record." % material_name)
+    family = _enum(display.get("family"), DISPLAY_FAMILIES, what="blend display family")
+    fit_entry = display.get("fit")
+    if not isinstance(fit_entry, dict):
+        raise PackageError("Material '%s': the blend display record has no fit." % material_name)
+    form = _enum(fit_entry.get("kind"), DISPLAY_FIT_KINDS, what="blend display fit")
+    fit = {"kind": form}
+    if form == "one":
+        fit["xa"] = _display_number(fit_entry, "xa", "fit", 0.0, 1.0)
+    elif form in ("two", "anchored"):
+        fit["x1"] = _display_number(fit_entry, "x1", "fit", 0.0, 1.0)
+        fit["x2"] = _display_number(fit_entry, "x2", "fit", maximum=1.0, above=fit["x1"])
+        fit["tmax"] = _display_number(fit_entry, "tmax", "fit", above=0.0)
+        if form == "anchored":
+            fit["frac"] = _display_number(fit_entry, "frac", "fit", 0.0)
+            fit["guard"] = _display_number(fit_entry, "guard", "fit", above=0.0)
+    lit = None
+    lit_entry = display.get("lit")
+    if lit_entry is not None:
+        if not isinstance(lit_entry, dict):
+            raise PackageError("Material '%s': the blend display lit curve is not an object." % material_name)
+        shape = _enum(lit_entry.get("form"), DISPLAY_LIT_FORMS, what="blend display lit form")
+        lit = {"form": shape}
+        if shape == "power":
+            lit["p"] = _display_number(lit_entry, "p", "lit curve", above=0.0)
+        elif shape == "scaledPower":
+            lit["s"] = _display_number(lit_entry, "s", "lit curve", 0.0)
+            lit["p"] = _display_number(lit_entry, "p", "lit curve", above=0.0)
+            lit["mmax"] = _display_number(lit_entry, "mmax", "lit curve", 0.0, DISPLAY_LIT_FACTOR_MAXIMUM)
+            lit["q"] = _display_number(lit_entry, "q", "lit curve", 0.0)
+            lit["r"] = _display_number(lit_entry, "r", "lit curve", above=0.0)
+            lit["tmax"] = _display_number(lit_entry, "tmax", "lit curve", 0.0)
+        elif shape == "constant":
+            lit["m"] = _display_number(lit_entry, "m", "lit curve", 0.0, DISPLAY_LIT_FACTOR_MAXIMUM)
+            lit["tau"] = _display_number(lit_entry, "tau", "lit curve", 0.0)
+        else:
+            # linear: m(As) = (m + mAlpha As)^p within [0, 2] and tau(As) = (tau + tauAlpha As)^p over As in [0, 1], both
+            # bases at least 0; the bases are affine in As and p is positive, so the endpoints bound them
+            for member in ("m", "mAlpha", "tau", "tauAlpha"):
+                lit[member] = _display_number(lit_entry, member, "lit curve")
+            lit["p"] = _display_number(lit_entry, "p", "lit curve", above=0.0)
+            ends = (lit["m"], lit["m"] + lit["mAlpha"])
+            # max(ends)^p > 2 compared through logarithms, so a huge exponent is refused rather than overflowing
+            if min(ends) < 0.0 or (max(ends) > 0.0 and lit["p"] * math.log(max(ends)) > math.log(DISPLAY_LIT_FACTOR_MAXIMUM)):
+                raise PackageError("Material '%s': the linear lit curve's m leaves [0, %g]: bases %r, exponent %r." % (
+                    material_name, DISPLAY_LIT_FACTOR_MAXIMUM, ends, lit["p"]))
+            if min(lit["tau"], lit["tau"] + lit["tauAlpha"]) < 0.0:
+                raise PackageError("Material '%s': the linear lit curve's tau is negative." % material_name)
+        lit["bound"] = _display_number(lit_entry, "bound", "lit curve", 0.0)
+    return {"family": family, "fit": fit, "bound": _display_number(display, "bound", "record", 0.0), "lit": lit}
+
+
+def _nonzero(value):
+    """Whether a pipeline scalar can be nonzero: a socket, or a nonzero constant."""
+    return _is_socket(value) or float(value) != 0.0
+
+
+def _div_f(g, a, b):
+    """Blender's DIVIDE, a / b and 0 where b is 0; constants fold."""
+    if not _is_socket(a) and not _is_socket(b):
+        return float(a) / float(b) if float(b) != 0.0 else 0.0
+    if not _is_socket(b) and float(b) == 1.0:
+        return a
+    return g.math("DIVIDE", a, b)
+
+
+def _pow_f(g, base, exponent):
+    """POWER on a nonnegative base; constants fold, an exponent of one is the base."""
+    if not _is_socket(base) and not _is_socket(exponent):
+        return math.pow(max(float(base), 0.0), float(exponent))
+    if not _is_socket(exponent) and float(exponent) == 1.0:
+        return base
+    return g.math("POWER", base, exponent)
+
+
+def _clamp_range_f(g, value, low, high):
+    """Clamp to [low, high] (a MINMAX Clamp node for a socket; its bounds are plain float inputs)."""
+    if not _is_socket(value):
+        return min(float(high), max(float(low), float(value)))
+    node = g.node("ShaderNodeClamp", "clamp")
+    node.clamp_type = "MINMAX"
+    g.link(value, node.inputs["Value"])
+    node.inputs["Min"].default_value = float(low)
+    node.inputs["Max"].default_value = float(high)
+    return node.outputs["Result"]
+
+
+def _srgb_encode_f(g, x):
+    """One channel of mt_srgb_encode: the Math-node chain for a socket, the Python mirror for a constant."""
+    return _srgb_encode_channel(g, x) if _is_socket(x) else _srgb_encode_value(x)
+
+
+def _srgb_decode_f(g, x):
+    """One channel of mt_srgb_decode: the Math-node chain for a socket, the Python mirror for a constant."""
+    return _srgb_decode_channel(g, x) if _is_socket(x) else _srgb_decode_value(x)
+
+
+def _poly_f(g, terms, s, s_a):
+    """c0 + c1*S + c2*Sa + c3*S*S + c4*S*Sa for one channel; zero coefficients add no node."""
+    c0, c1, c2, c3, c4 = (float(term) for term in terms)
+    result = c0
+    if c1:
+        result = _add_f(g, result, _mul_f(g, c1, s))
+    if c2:
+        result = _add_f(g, result, _mul_f(g, c2, s_a))
+    if c3:
+        result = _add_f(g, result, _mul_f(g, c3, _mul_f(g, s, s)))
+    if c4:
+        result = _add_f(g, result, _mul_f(g, c4, _mul_f(g, s, s_a)))
+    return result
+
+
+def _value_node(g, value):
+    """A Value node carrying a constant (how a color component outside [0, 1] reaches a color input)."""
+    node = g.node("ShaderNodeValue", "value")
+    node.outputs[0].default_value = float(value)
+    return node.outputs[0]
+
+
+def _separate_color(g, rgb):
+    """(R, G, B) scalars of an RGB value: constants fold, a socket goes through a Separate Color node."""
+    if not _is_socket(rgb):
+        return _as_components(rgb, 3)
+    node = g.node("ShaderNodeSeparateColor", "separate_color")
+    node.mode = "RGB"
+    g.link(rgb, node.inputs["Color"])
+    return node.outputs["Red"], node.outputs["Green"], node.outputs["Blue"]
+
+
+def _display_color(g, values):
+    """An RGB value for an Emission or Transparent BSDF color from three scalars.
+
+    THE RULE (display_blend_constants.json importerRules; probe 2026-09-27): a color component above 1 (or below 0) is
+    never a socket default, because whether Blender stores and composites one is not established; such a constant
+    arrives through a Value node into a Combine Color, the path the probe's linked sentinels measured unclamped in both
+    engines. A color of constants within [0, 1] stays a default.
+    """
+    values = [value if _is_socket(value) or 0.0 <= float(value) <= 1.0 else _value_node(g, value) for value in values]
+    if not any(_is_socket(value) for value in values):
+        return tuple(float(value) for value in values)
+    node = g.node("ShaderNodeCombineColor", "combine_color")
+    node.mode = "RGB"
+    for value, name in zip(values, ("Red", "Green", "Blue")):
+        g.plug(value, node.inputs[name])
+    return node.outputs["Color"]
+
+
+def _display_fit_channel(g, fit, emission_terms, transmission_terms, s_linear, alpha):
+    """(E, T) of one channel: the display fit on the compiled terms (display_blend_math.fit_terms, node for node).
+
+    Sd = clamp(encode(S)) and a = clamp(Sa) (the UNORM target saturates the source), k0 = poly(E terms, Sd, a),
+    k1 = poly(T terms, Sd, a);
+      exact     E = decode(clamp(k0)) (E = clamp(S) when k0 is Sd itself), T = k1
+      one       E = max(decode(clamp(k0 + xa)) - lin(xa), 0), T = 1
+      two       Y_i = decode(clamp(k0 + k1 x_i)), T = clamp((Y2 - Y1) / (lin(x2) - lin(x1)), 0, tmax), E = max(Y1 - T lin(x1), 0)
+      anchored  as two with x2 -> max(min(x2, x1 + frac max((1 - k0) / k1 - x1, 0)), x1 + guard), the saturation point a
+                safe divide (0 where k1 is 0) and the node decoded in the graph.
+    """
+    form = fit["kind"]
+    exact_source = form == "exact" and [float(term) for term in emission_terms] == [0.0, 1.0, 0.0, 0.0, 0.0]
+    read = (transmission_terms,) if exact_source else (emission_terms, transmission_terms)
+    # the encoded source and the clamped alpha only where a term reads them, so no unused node is built
+    sd = _clamp_f(g, _srgb_encode_f(g, s_linear)) if any(float(terms[i]) != 0.0 for terms in read for i in (1, 3, 4)) else 0.0
+    a = _clamp_f(g, alpha) if any(float(terms[i]) != 0.0 for terms in read for i in (2, 4)) else 0.0
+    k1 = _poly_f(g, transmission_terms, sd, a)
+    if exact_source:
+        return _clamp_f(g, s_linear), k1
+    k0 = _poly_f(g, emission_terms, sd, a)
+    if form == "exact":
+        return _srgb_decode_f(g, _clamp_f(g, k0)), k1
+    if form == "one":
+        xa = fit["xa"]
+        return _max_f(g, _sub_f(g, _srgb_decode_f(g, _clamp_f(g, _add_f(g, k0, xa))), _srgb_decode_value(xa)), 0.0), 1.0
+    x1, x2, tmax = fit["x1"], fit["x2"], fit["tmax"]
+    node1 = _srgb_decode_value(x1)
+    y1 = _srgb_decode_f(g, _clamp_f(g, _add_f(g, k0, _mul_f(g, k1, x1))))
+    if form == "two":
+        y2 = _srgb_decode_f(g, _clamp_f(g, _add_f(g, k0, _mul_f(g, k1, x2))))
+        transmission = _clamp_range_f(g, _mul_f(g, _sub_f(g, y2, y1), 1.0 / (_srgb_decode_value(x2) - node1)), 0.0, tmax)
+    else:
+        saturation = _div_f(g, _sub_f(g, 1.0, k0), k1)
+        node2 = _max_f(g, _min_f(g, x2, _add_f(g, x1, _mul_f(g, fit["frac"], _max_f(g, _sub_f(g, saturation, x1), 0.0)))),
+                       x1 + fit["guard"])
+        y2 = _srgb_decode_f(g, _clamp_f(g, _add_f(g, k0, _mul_f(g, k1, node2))))
+        transmission = _clamp_range_f(g, _div_f(g, _sub_f(g, y2, y1), _sub_f(g, _srgb_decode_f(g, node2), node1)), 0.0, tmax)
+    emission = _max_f(g, _sub_f(g, y1, _mul_f(g, transmission, node1)), 0.0)
+    return emission, transmission
+
+
+def _display_lit_factors(g, lit, alpha):
+    """(m, tau) of a lit curve at the clamped source alpha (display_blend_math.lit_terms); the linear form is
+    (m + mAlpha a)^p, (tau + tauAlpha a)^p, a zero coefficient adding no node and an exponent of 1 no POWER node."""
+    a = _clamp_f(g, alpha)
+    shape = lit["form"]
+    if shape == "power":
+        return _pow_f(g, a, lit["p"]), _pow_f(g, _sub_f(g, 1.0, a), lit["p"])
+    if shape == "scaledPower":
+        factor = _min_f(g, lit["mmax"], _mul_f(g, lit["s"], _pow_f(g, a, lit["p"])))
+        transmission = _min_f(g, lit["tmax"], _add_f(g, 1.0, _mul_f(g, lit["q"], _pow_f(g, a, lit["r"]))))
+        return factor, transmission
+    if shape == "linear":
+        factor = _add_f(g, lit["m"], _mul_f(g, lit["mAlpha"], a)) if lit["mAlpha"] else lit["m"]
+        transmission = _add_f(g, lit["tau"], _mul_f(g, lit["tauAlpha"], a)) if lit["tauAlpha"] else lit["tau"]
+        return _pow_f(g, factor, lit["p"]), _pow_f(g, transmission, lit["p"])
+    return lit["m"], lit["tau"]
+
+
+def _scaled_closure(g, factor, closure):
+    """factor * closure for a factor in [0, 1] (Mix Shader against no closure); None when the factor is the constant 0."""
+    if not _is_socket(factor):
+        if float(factor) == 0.0:
+            return None
+        if float(factor) == 1.0:
+            return closure
+    return _mix_closures(g, factor, None, closure)
+
+
+def _display_blend_route(lit, display):
+    """The route _display_blend_closure draws: ``display-lit`` for a lit surface whose record carries a lit curve,
+    ``display-lit-fallback`` for a lit surface without one, ``display`` for an unlit surface (the harness reads it too)."""
+    if not lit:
+        return "display"
+    return "display-lit" if display.get("lit") is not None else "display-lit-fallback"
+
+
+def _display_blend_closure(g, surface, unlit_color, emission_terms, transmission_terms, display, record):
+    """Draw an enabled affine render-state blend as the display fit its package record declares (design 4.4, set B).
+
+    A lit surface whose record carries a lit curve (a tabulated one, or the generic linear curve of any other lit-scaled
+    equation, raised to its exponent) draws E = m(As) times the lit closure, through two Mix Shader factors min(m, 1) and clamp(m - 1, 0, 1)
+    (so m reaches 2), plus a Transparent BSDF of tau(As); the curve is blind to the lit color (route ``display-lit``).
+    Every other surface draws the fit per channel from the unlit color (route
+    ``display``, or ``display-lit-fallback`` for a lit surface without a curve, whose lighting the admission reports
+    lost unless the source term is identically zero). A transmission above 1 reaches the Transparent BSDF through Value
+    nodes or Math-node outputs, never as a socket default. The record gains the route; ``display`` already holds the
+    package's display record verbatim.
+    """
+    alpha = surface.alpha
+    lit = display["lit"]
+    route = _display_blend_route(surface.lit, display)
+    if route == "display-lit":
+        factor, tau = _display_lit_factors(g, lit, alpha)
+        emission = None
+        if _nonzero(factor):
+            principled = _principled_closure(g, surface)
+            emission = _add_closures(g, _scaled_closure(g, _clamp_f(g, factor), principled),
+                                     _scaled_closure(g, _clamp_f(g, _sub_f(g, factor, 1.0)), principled))
+        transmission = [tau, tau, tau]
+    else:
+        reads_color = any(float(terms[channel][i]) != 0.0 for terms in (emission_terms, transmission_terms)
+                          for channel in range(3) for i in (1, 3, 4))
+        channels = _separate_color(g, unlit_color) if reads_color else (0.0, 0.0, 0.0)
+        emissions, transmission = [], []
+        for channel in range(3):
+            value, weight = _display_fit_channel(g, display["fit"], emission_terms[channel], transmission_terms[channel],
+                                                 channels[channel], alpha)
+            emissions.append(value)
+            transmission.append(weight)
+        emission = None
+        if any(_nonzero(value) for value in emissions):
+            emission = _emission_closure(g, _display_color(g, emissions), "blend_emission")
+    transparent = None
+    if any(_nonzero(weight) for weight in transmission):
+        transparent = _transparent_closure(g, _display_color(g, transmission))
+    record["route"] = route
+    record["transmissionReadsSourceColor"] = any(
+        term[1] != 0.0 or term[3] != 0.0 or term[4] != 0.0 for term in transmission_terms[:3])
     closure = _add_closures(g, emission, transparent)
     return closure if closure is not None else _emission_closure(g, (0.0, 0.0, 0.0), "blend_black")
 
@@ -2320,7 +2659,12 @@ def _material_surface(g, ctx, entry, key):
 
 
 def _material_blend(entry):
-    """(E terms, T terms, record) of the drawn blend, or (None, None, record) for an opaque surface."""
+    """(E terms, T terms, record) of the drawn blend, or (None, None, record) for an opaque surface.
+
+    An enabled affine render-state blend must carry its display record (``renderState.blend.display``, validated here
+    so a package without one fails before any node exists); the record keeps it verbatim under ``display``, which
+    selects the display-space graph.
+    """
     state = entry.get("renderState") or {}
     alpha_mode = _enum(entry.get("alphaMode"), ALPHA_MODES, "Opaque", "alpha mode")
     blend = state.get("blend")
@@ -2333,9 +2677,11 @@ def _material_blend(entry):
         klass, emission, transmission = _compile_blend_state(blend)
         record["class"] = klass
         if klass == "Affine":
+            _display_record(blend.get("display"), entry.get("name"))
             record["source"] = "renderState"
             record["emission"] = emission
             record["transmission"] = transmission
+            record["display"] = blend.get("display")
             return emission, transmission, record
         record["fallback"] = "alphaMode"
     portable = _portable_blend_terms(alpha_mode)
@@ -2394,7 +2740,10 @@ def _build_material(ctx, index, key, culling):
     unlit_color = _add_rgb(g, surface.base_rgb, surface.emission)
     emission_terms, transmission_terms, blend_record = _material_blend(entry)
     blended = emission_terms is not None
-    if blended:
+    if blended and blend_record.get("display") is not None:
+        closure = _display_blend_closure(g, surface, unlit_color, emission_terms, transmission_terms,
+                                         _display_record(blend_record["display"], name), blend_record)
+    elif blended:
         closure = _blend_closure(g, surface, unlit_color, emission_terms, transmission_terms, blend_record)
     elif surface.lit:
         closure = _principled_closure(g, surface)
@@ -4735,6 +5084,26 @@ def _animation_presentation_check(facing, nodes, node_index, property_name, valu
         raise PackageError("A complete-matrix track that changes a camera-facing node's linear basis needs a per-key rigid-basis qualification that is not implemented; keys that keep the rest basis are admitted.")
 
 
+def _specular_reaches_output(material):
+    """Whether a lit material's blend draws the lit closure, so an animated specular color reaches the output.
+
+    Mirrors C# BlendAnimationPropertyAdmission (BlendAdmission.DrawsLitClosure: the recipe has a lit curve). An enabled
+    affine render-state blend carries its display record and draws the lit closure exactly when that record carries a lit
+    curve (_display_blend_route gives ``display-lit``; a tabulated curve, replace, or the generic linear curve with any m
+    in [0, 2]); without one it draws the unlit color (``display-lit-fallback``). A portable Blend or Additive alpha mode
+    (_blend_closure) keeps the lit closure when its emission is the lit color scaled by one factor in [0, 1]. A
+    material with no blend draws the lit closure itself.
+    """
+    emission_terms, _, record = _material_blend(material)
+    display = record.get("display")
+    if display is not None:
+        return _display_blend_route(True, _display_record(display, material.get("name"))) == "display-lit"
+    if emission_terms is None:
+        return True
+    scale = _uniform_source_scale(emission_terms)
+    return scale is not None and 0.0 <= min(scale[0], scale[0] + scale[1]) and max(scale[0], scale[0] + scale[1]) <= 1.0
+
+
 def _animation_channel_target(manifest, raw):
     """Validate original typed property ordinals independently of labels or Blender datablock names."""
     kind = raw.get("property")
@@ -4767,14 +5136,8 @@ def _animation_channel_target(manifest, raw):
                 or _enum(source.get("lightingModel", material.get("lightingModel")), LIGHTING_MODELS,
                          "Lambert", "lighting model") == "Lambert"):
             raise PackageError("Animated specular color requires a lit specular material.")
-        if kind == "MaterialSpecularColor":
-            # Mirrors _blend_closure: a blend whose emission is not the lit color scaled by one factor in [0, 1] draws
-            # the unlit color, so an animated specular color would reach no output.
-            emission_terms, _, _ = _material_blend(material)
-            scale = _uniform_source_scale(emission_terms) if emission_terms is not None else None
-            if emission_terms is not None and (scale is None or min(scale[0], scale[0] + scale[1]) < 0.0
-                                               or max(scale[0], scale[0] + scale[1]) > 1.0):
-                raise PackageError("Animated specular color requires a blend drawn through the lit closure.")
+        if kind == "MaterialSpecularColor" and not _specular_reaches_output(material):
+            raise PackageError("Animated specular color requires a blend drawn through the lit closure.")
         if kind in ANIMATION_LAYER_PROPERTIES:
             layers = _material_layers(material)
             if layer < 0 or layer >= len(layers):

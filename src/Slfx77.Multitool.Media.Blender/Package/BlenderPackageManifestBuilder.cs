@@ -51,7 +51,7 @@ internal static class BlenderPackageManifestBuilder
 
         var nodes = MapNodes(document, cancellationToken);
         var meshes = BlenderPackageGeometryMapper.Map(document, streams, out var primitiveCount, cancellationToken);
-        var materials = BlenderPackageMaterialMapper.Map(document, cancellationToken);
+        var materials = BlenderPackageMaterialMapper.Map(document, request.DisplayBlends, cancellationToken);
         var imageRows = BlenderPackageImageMapper.Map(document, request.ImagePacking, images, cancellationToken);
 
         var samplers = new List<BlenderPackageSamplerManifest>(document.Samplers.Count);

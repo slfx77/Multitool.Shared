@@ -15,6 +15,7 @@ public sealed class BlendAdmissionImporterParityTests
     private static readonly SceneBlendTerm SourceAlpha = Term(0, 1, SceneBlendInput.SourceAlpha);
     private static readonly SceneBlendTerm InverseSourceAlpha = Term(1, -1, SceneBlendInput.SourceAlpha);
     private static readonly SceneBlendTerm One = Term(1, 0, SceneBlendInput.Zero);
+    private static readonly SceneBlendTerm Zero = Term(0, 0, SceneBlendInput.Zero);
 
     /// <summary>A repeated triangle still loses its topology and corner data when omitted; zero area does not erase that loss.</summary>
     [Fact]
@@ -64,18 +65,62 @@ public sealed class BlendAdmissionImporterParityTests
         Assert.Null(row.Bounds!.ObservedError);
     }
 
-    /// <summary>A lit surface under SRC_COLOR/ONE cannot keep its lighting (the source term is not the lit color
-    /// scaled by one factor), so a Degraded lighting row appears; SRC_ALPHA/INV_SRC_ALPHA keeps lighting and gets none.</summary>
+    /// <summary>The lighting rows follow the importer's _display_blend_closure: a lit surface under SRC_COLOR/ONE has no
+    /// lit route (its source term is not the lit color times one factor) and draws the unlit color (blend-lit-fallback);
+    /// lit SRC_ALPHA/INV_SRC_ALPHA draws the tabulated power curve (blend-display-lit at the set-B lit pin 36.4189/255); lit
+    /// ONE/INV_SRC_ALPHA and SRC_ALPHA/ZERO draw the generic linear curve at its chosen exponent (blend-display-lit,
+    /// grid-measured: p 1 at 80.1618/255, and p 2.07 at 6.9032/255 where p 1 measured 73.2697; review_fixes2_mirror.json),
+    /// and premultiplied over's row states that it is ONE/ONE at As 0, where the generic route (tau within [0, 1]) does not
+    /// reach the tabulated ONE/ONE curve's 43.6370/255, while SRC_ALPHA/ZERO's transmission never reaches one and its row
+    /// states nothing of the kind; lit ONE/ZERO draws the lit closure alone, exact, with no row; lit ZERO/SRC_COLOR has a vanishing
+    /// source term but a transmission reading the source color (fallback), and lit SRC_ALPHA/SRC_COLOR a lit-scaled source
+    /// term beside such a transmission (fallback: no lit route); lit ZERO/INV_SRC_ALPHA loses nothing (no row); an unlit
+    /// surface has no lighting row.</summary>
     [Fact]
-    public void LitBlendFallsBackOnlyWhereTheImporterDoes()
+    public void LitBlendRowsFollowTheImporter()
     {
-        var fallback = Plan(Single(materials: [Lit(Pair(SourceColor, One))]));
-        var row = fallback.Fidelity.Rows.Single(r => r.FeatureId == "renderState/blend/lighting");
-        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
-        Assert.Equal(BlendReasonCodes.BlendLitFallback, row.ReasonCode);
+        var fallback = LightingRow(Pair(SourceColor, One));
+        Assert.Equal(ModelFidelityOutcome.Degraded, fallback!.Outcome);
+        Assert.Equal(BlendReasonCodes.BlendLitFallback, fallback.ReasonCode);
+        Assert.Contains("The source term is not the lit color", fallback.Description, StringComparison.Ordinal);
+        Assert.Contains("no lit route exists", fallback.Description, StringComparison.Ordinal);
 
-        var kept = Plan(Single(materials: [Lit(Pair(SourceAlpha, InverseSourceAlpha))]));
-        Assert.DoesNotContain(kept.Fidelity.Rows, r => r.FeatureId == "renderState/blend/lighting");
+        var over = LightingRow(Pair(SourceAlpha, InverseSourceAlpha));
+        Assert.Equal(ModelFidelityOutcome.Degraded, over!.Outcome);
+        Assert.Equal(BlendReasonCodes.BlendDisplayLit, over.ReasonCode);
+        Assert.InRange(over.Bounds!.ObservedError!.Value * 255, 36.4189 - 0.01, 36.4189 + 0.01);
+        Assert.Contains("the supremum was found at", over.Description, StringComparison.Ordinal);
+
+        foreach (var (source, destination, exponent, bound255, oneOne) in new[]
+                 { (One, InverseSourceAlpha, "1", 80.1618, true), (SourceAlpha, Zero, "2.07", 6.9032, false) })
+        {
+            var linear = LightingRow(Pair(source, destination));
+            Assert.Equal(ModelFidelityOutcome.Degraded, linear!.Outcome);
+            Assert.Equal(BlendReasonCodes.BlendDisplayLit, linear.ReasonCode);
+            Assert.InRange(linear.Bounds!.ObservedError!.Value * 255, bound255 - 1e-3, bound255 + 1e-3);
+            Assert.Contains("the generic lit route: the equation's own source scale and source-alpha transmission raised to the exponent " + exponent + ",",
+                linear.Description, StringComparison.Ordinal);
+            Assert.Contains("grid maximum", linear.Description, StringComparison.Ordinal);
+            Assert.Contains("the largest grid error was found at", linear.Description, StringComparison.Ordinal);
+            Assert.DoesNotContain("supremum", linear.Description, StringComparison.Ordinal);
+            Assert.Equal(oneOne, linear.Description.Contains("does not search one above it", StringComparison.Ordinal));
+            Assert.Equal(oneOne, linear.Description.Contains(
+                "At As 0 this equation is ONE/ONE, where the generic route draws m = tau = 1 whatever its exponent, so it does not reach the tabulated ONE/ONE curve's 43.6370/255 there.",
+                StringComparison.Ordinal));
+        }
+        // a transmission that reaches one without a ONE/ONE end (0.5 S over ONE) states the unsearched transmission only
+        var half = LightingRow(Pair(Term(0.5f, 0, SceneBlendInput.Zero), One));
+        Assert.Contains("does not search one above it", half!.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain("this equation is ONE/ONE", half.Description, StringComparison.Ordinal);
+        var readsSource = LightingRow(Pair(SourceAlpha, SourceColor));
+        Assert.Equal(BlendReasonCodes.BlendLitFallback, readsSource!.ReasonCode);
+        Assert.Contains("which Blender cannot read from the lit closure", readsSource.Description, StringComparison.Ordinal);
+
+        Assert.Null(LightingRow(Pair(One, Zero)));
+        var multiplicative = LightingRow(Pair(Zero, SourceColor));
+        Assert.Equal(BlendReasonCodes.BlendLitFallback, multiplicative!.ReasonCode);
+        Assert.Contains("transmission term reads the source color", multiplicative.Description, StringComparison.Ordinal);
+        Assert.Null(LightingRow(Pair(Zero, InverseSourceAlpha)));
 
         var unlit = new SceneMaterial("unlit", Vector4.One, unlit: true)
         {
@@ -83,6 +128,10 @@ public sealed class BlendAdmissionImporterParityTests
         };
         Assert.DoesNotContain(Plan(Single(materials: [unlit])).Fidelity.Rows, r => r.FeatureId == "renderState/blend/lighting");
     }
+
+    /// <summary>The lighting row of a lit material under one blend, or null.</summary>
+    private static ModelFidelityRow? LightingRow(SceneBlendState blend) =>
+        Plan(Single(materials: [Lit(blend)])).Fidelity.Rows.SingleOrDefault(r => r.FeatureId == "renderState/blend/lighting");
 
     /// <summary>A lit material (the constructor defaults to unlit) whose only declared state is the blend.</summary>
     private static SceneMaterial Lit(SceneBlendState blend) =>

@@ -9,30 +9,34 @@ internal static class BlenderPackageMaterialMapper
 {
     /// <summary>Maps every document material in index order.</summary>
     /// <param name="document">The structurally validated document.</param>
+    /// <param name="displays">One display recipe per material, parallel to the materials: present exactly for an enabled
+    /// affine render-state blend (the request validated them against the document and the plan's rows).</param>
     /// <param name="cancellationToken">Cancellation checked per material.</param>
     /// <returns>Material manifests in document order.</returns>
-    internal static IReadOnlyList<BlenderPackageMaterialManifest> Map(ModelDocument document, CancellationToken cancellationToken)
+    internal static IReadOnlyList<BlenderPackageMaterialManifest> Map(ModelDocument document, IReadOnlyList<BlendDisplayRecipe?> displays,
+        CancellationToken cancellationToken)
     {
         var materials = new List<BlenderPackageMaterialManifest>(document.Materials.Count);
-        foreach (var material in document.Materials)
+        for (var index = 0; index < document.Materials.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            materials.Add(MapMaterial(material));
+            materials.Add(MapMaterial(document.Materials[index], displays[index]));
         }
         return materials.AsReadOnly();
     }
 
     /// <summary>Maps one material's portable fields, bindings, source values and render state.</summary>
     /// <param name="material">The immutable material.</param>
+    /// <param name="display">The display recipe of its enabled affine render-state blend, or null.</param>
     /// <returns>The complete material row.</returns>
-    internal static BlenderPackageMaterialManifest MapMaterial(SceneMaterial material) => new(
+    internal static BlenderPackageMaterialManifest MapMaterial(SceneMaterial material, BlendDisplayRecipe? display) => new(
         material.Name, ToArray(material.BaseColor), MapOptionalBinding(material.Texture), Name(material.AlphaMode),
         material.AlphaCutoff, material.DoubleSided, material.Unlit, Name(material.LightingModel),
         MapOptionalBinding(material.NormalTexture), material.NormalScale, MapOptionalBinding(material.MetallicRoughnessTexture),
         material.MetallicFactor, material.RoughnessFactor, material.IndexOfRefraction, MapOptionalBinding(material.SpecularTexture),
         material.SpecularFactor, MapOptionalBinding(material.SpecularColorTexture), ToArray(material.SpecularColorFactor),
         MapOptionalBinding(material.OcclusionTexture), material.OcclusionStrength, MapOptionalBinding(material.EmissiveTexture),
-        ToArray(material.EmissiveFactor), material.EmissiveStrength, MapSource(material.Source), MapRenderState(material.RenderState),
+        ToArray(material.EmissiveFactor), material.EmissiveStrength, MapSource(material.Source), MapRenderState(material.RenderState, display),
         material.ExtrasJson, material.TransmissionFactor, MapOptionalBinding(material.TransmissionTexture));
 
     /// <summary>Maps an optional binding.</summary>
@@ -92,12 +96,14 @@ internal static class BlenderPackageMaterialMapper
 
     /// <summary>Maps the exact render state; null members stay null rather than becoming engine defaults.</summary>
     /// <param name="state">The optional source render state.</param>
+    /// <param name="display">The display recipe of its enabled affine blend, or null.</param>
     /// <returns>The render-state row, or null.</returns>
-    private static BlenderPackageRenderStateManifest? MapRenderState(SceneRenderState? state)
+    private static BlenderPackageRenderStateManifest? MapRenderState(SceneRenderState? state, BlendDisplayRecipe? display)
     {
         if (state is null) return null;
         var blend = state.Blend is { } blendState
-            ? new BlenderPackageBlendStateManifest(MapEquation(blendState.ColorEquation), MapEquation(blendState.AlphaEquation), blendState.Enabled)
+            ? new BlenderPackageBlendStateManifest(MapEquation(blendState.ColorEquation), MapEquation(blendState.AlphaEquation),
+                blendState.Enabled, display is null ? null : MapDisplay(display))
             : null;
         var alphaTest = state.AlphaTest is { } test
             ? new BlenderPackageAlphaTestManifest(Name(test.Compare), test.Reference, test.RawReference, test.Enabled)
@@ -127,5 +133,21 @@ internal static class BlenderPackageMaterialMapper
             : null;
         return new BlenderPackageRenderStateManifest(blend, alphaTest, depth, stencil, OptionalName(state.Cull),
             OptionalName(state.FrontFace), drawOrder, vertexColor, viewAngle);
+    }
+
+    /// <summary>Maps a display recipe to its manifest: the family, the fit, the bound and the lit curve, with the tokens
+    /// <c>display_blend_math</c> and the importer read.</summary>
+    /// <param name="display">The display recipe.</param>
+    /// <returns>The display row.</returns>
+    internal static BlenderPackageBlendDisplayManifest MapDisplay(BlendDisplayRecipe display)
+    {
+        var fit = display.Fit;
+        var lit = display.Lit is { } curve
+            ? new BlenderPackageBlendDisplayLitManifest(BlendDisplayText.LitToken(curve.Form), curve.P, curve.S, curve.Mmax, curve.Tmax,
+                curve.Q, curve.R, curve.M, curve.Tau, curve.MAlpha, curve.TauAlpha, curve.Bound)
+            : null;
+        return new BlenderPackageBlendDisplayManifest(BlendDisplayText.FamilyToken(display.Family),
+            new BlenderPackageBlendDisplayFitManifest(BlendDisplayText.FitToken(fit.Kind), fit.X1, fit.X2, fit.Xa, fit.Tmax, fit.Frac,
+                fit.Guard), display.Bound, lit);
     }
 }

@@ -4,46 +4,31 @@ using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Blender;
 
-/// <summary>Compiles a declared blend state and bounds its emission plus transparent graph against the equations.</summary>
-/// <remarks>The graph is <c>E + T·Cd</c> per component with <c>T</c> clamped to the Transparent BSDF domain [0, 1] and
-/// <c>E</c> clamped at zero: negative emission is not treated as representable until the owner-run render probe (hop F)
-/// shows Blender reproduces it. Polynomial extrema over normalized source RGBA establish a conservative upper bound
-/// on the error introduced by emission, transmission and final-output clamping. Real Blender shading and values
-/// outside the normalized domain require separate validation.</remarks>
+/// <summary>Compiles a declared blend state into per-component source terms and destination factors, and classifies it.</summary>
+/// <remarks>The structural pass splits each component into the source-only term E and the destination factor T of
+/// <c>E + T·Cd</c>. An affine state is then judged in display space by <see cref="BlendDisplayApproximation"/>: Gamebryo
+/// evaluates these same polynomials on display-encoded values, while Blender composites in scene-linear light, so a
+/// same-space algebraic bound (which called 73/255 errors zero) is never reported.</remarks>
 internal static class BlendGraphCompiler
 {
-    /// <summary>Compiles both equations and classifies the graph; a disabled state is not compiled.</summary>
+    /// <summary>Compiles both equations and classifies the state; a disabled state is not compiled.</summary>
     /// <param name="blend">The declared blend state.</param>
-    /// <returns>The recipe with its class and, for affine graphs, the established error bound.</returns>
+    /// <returns>The recipe with its class and, for an affine state, its display-space fit.</returns>
     /// <exception cref="ArgumentNullException">The state is null.</exception>
     public static BlendMaterialRecipe Compile(SceneBlendState blend)
     {
         ArgumentNullException.ThrowIfNull(blend);
         var emission = new BlendGraphTerm[4];
         var transmission = new BlendGraphTerm[4];
-        var worst = BlendGraphClass.Exact;
+        var worst = BlendGraphClass.Affine;
         for (var component = 0; component < 4; component++)
         {
             var equation = component == 3 ? blend.AlphaEquation : blend.ColorEquation;
             var status = CompileComponent(equation, component, out emission[component], out transmission[component]);
             worst = Worse(worst, status);
         }
-        if (worst is BlendGraphClass.NonAffine or BlendGraphClass.DestinationAlpha)
-            return new BlendMaterialRecipe(worst, Array.AsReadOnly(emission), Array.AsReadOnly(transmission), null);
-
-        double error = 0;
-        for (var component = 0; component < 4; component++)
-        {
-            var equation = component == 3 ? blend.AlphaEquation : blend.ColorEquation;
-            var bound = ErrorBound(equation, component, emission[component], transmission[component]);
-            if (!double.IsFinite(bound))
-                return new BlendMaterialRecipe(BlendGraphClass.OutOfBound, Array.AsReadOnly(emission),
-                    Array.AsReadOnly(transmission), null);
-            error = Math.Max(error, bound);
-        }
-        var result = error == 0 ? BlendGraphClass.Exact
-            : error <= BlendFidelityBounds.ColorMaximum ? BlendGraphClass.Approximated : BlendGraphClass.OutOfBound;
-        return new BlendMaterialRecipe(result, Array.AsReadOnly(emission), Array.AsReadOnly(transmission), error);
+        var display = worst == BlendGraphClass.Affine ? BlendDisplayApproximation.For(blend.ColorEquation, emission, transmission) : null;
+        return new BlendMaterialRecipe(worst, Array.AsReadOnly(emission), Array.AsReadOnly(transmission), display);
     }
 
     /// <summary>Splits one component of an equation into the source-only emission and the destination coefficient.</summary>
@@ -51,7 +36,7 @@ internal static class BlendGraphCompiler
     /// <param name="component">The zero-based RGBA component.</param>
     /// <param name="emission">The compiled emission term.</param>
     /// <param name="transmission">The compiled transmission term before clamping.</param>
-    /// <returns>Exact when the component is affine in the destination, otherwise the disqualifying class.</returns>
+    /// <returns>Affine when the component is affine in the destination, otherwise the disqualifying class.</returns>
     private static BlendGraphClass CompileComponent(SceneBlendEquation equation, int component,
         out BlendGraphTerm emission, out BlendGraphTerm transmission)
     {
@@ -125,70 +110,7 @@ internal static class BlendGraphCompiler
         }
         emission = e;
         transmission = t;
-        return BlendGraphClass.Exact;
-    }
-
-    /// <summary>Bounds clamp changes by polynomial extrema and the triangle inequality for one component.</summary>
-    /// <param name="equation">The declared equation.</param>
-    /// <param name="component">The zero-based RGBA component.</param>
-    /// <param name="emission">The compiled emission term.</param>
-    /// <param name="transmission">The compiled transmission term before clamping.</param>
-    /// <returns>A conservative maximum over normalized RGBA; zero proves the algebraic graph is unchanged.</returns>
-    private static double ErrorBound(SceneBlendEquation equation, int component, BlendGraphTerm emission,
-        BlendGraphTerm transmission)
-    {
-        var e = Range(emission, component == 3);
-        var t = Range(transmission, component == 3);
-        var sum = Range(new BlendGraphTerm(emission.Constant + transmission.Constant,
-            emission.SourceColor + transmission.SourceColor, emission.SourceAlpha + transmission.SourceAlpha,
-            emission.SourceColorSquared + transmission.SourceColorSquared,
-            emission.SourceColorAlpha + transmission.SourceColorAlpha), component == 3);
-        var outputMinimum = Math.Min(e.Minimum, sum.Minimum);
-        var outputMaximum = Math.Max(e.Maximum, sum.Maximum);
-        if (!equation.Clamp && (outputMinimum < -float.MaxValue || outputMaximum > float.MaxValue))
-            return double.PositiveInfinity;
-        var error = Math.Max(0, -e.Minimum) + Math.Max(0, Math.Max(-t.Minimum, t.Maximum - 1));
-        if (equation.Clamp)
-            error += Math.Max(0, Math.Max(-outputMinimum, outputMaximum - 1));
-        return error;
-    }
-
-    /// <summary>Finds polynomial extrema: alpha endpoints suffice for RGB, and alpha equals source for the alpha channel.</summary>
-    /// <param name="term">The polynomial, quadratic in source and affine in alpha.</param>
-    /// <param name="alphaChannel">Whether alpha is the source variable rather than an independent variable.</param>
-    /// <returns>The minimum and maximum over the normalized source domain.</returns>
-    private static (double Minimum, double Maximum) Range(BlendGraphTerm term, bool alphaChannel)
-    {
-        if (alphaChannel)
-            return QuadraticRange(term.Constant, term.SourceColor + term.SourceAlpha,
-                term.SourceColorSquared + term.SourceColorAlpha);
-        var zero = QuadraticRange(term.Constant, term.SourceColor, term.SourceColorSquared);
-        var one = QuadraticRange(term.Constant + term.SourceAlpha,
-            term.SourceColor + term.SourceColorAlpha, term.SourceColorSquared);
-        return (Math.Min(zero.Minimum, one.Minimum), Math.Max(zero.Maximum, one.Maximum));
-    }
-
-    /// <summary>Checks endpoints and the single stationary point of a quadratic on the unit interval.</summary>
-    /// <param name="constant">The constant term.</param>
-    /// <param name="linear">The linear coefficient.</param>
-    /// <param name="quadratic">The quadratic coefficient.</param>
-    /// <returns>The established minimum and maximum, including an interior extremum when present.</returns>
-    private static (double Minimum, double Maximum) QuadraticRange(double constant, double linear, double quadratic)
-    {
-        var atOne = constant + linear + quadratic;
-        var minimum = Math.Min(constant, atOne);
-        var maximum = Math.Max(constant, atOne);
-        if (quadratic != 0)
-        {
-            var stationary = -linear / (2 * quadratic);
-            if (stationary is > 0 and < 1)
-            {
-                var value = constant + stationary * (linear + stationary * quadratic);
-                minimum = Math.Min(minimum, value);
-                maximum = Math.Max(maximum, value);
-            }
-        }
-        return (minimum, maximum);
+        return BlendGraphClass.Affine;
     }
 
     /// <summary>Reads one component of a vector as a double.</summary>
@@ -211,6 +133,6 @@ internal static class BlendGraphCompiler
     {
         if (current == BlendGraphClass.NonAffine || candidate == BlendGraphClass.NonAffine) return BlendGraphClass.NonAffine;
         if (current == BlendGraphClass.DestinationAlpha || candidate == BlendGraphClass.DestinationAlpha) return BlendGraphClass.DestinationAlpha;
-        return BlendGraphClass.Exact;
+        return BlendGraphClass.Affine;
     }
 }

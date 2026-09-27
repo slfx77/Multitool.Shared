@@ -249,7 +249,9 @@ public sealed class BlendPropertyAnimationTests
     /// <summary>
     ///     An animated specular color on a lit material whose blend the importer draws with the unlit color (SRC_COLOR/ONE:
     ///     the emission is not the lit color scaled by one factor) refuses at plan time, because no specular response reaches
-    ///     the output. Control: SRC_ALPHA/INV_SRC_ALPHA keeps the lit closure and plans.
+    ///     the output. Controls: SRC_ALPHA/INV_SRC_ALPHA keeps the lit closure through its tabulated curve and plans, and
+    ///     ONE/INV_SRC_ALPHA (premultiplied over) keeps it through the generic linear lit route and plans again (display-blend
+    ///     review finding 1: specular-color animation is admitted wherever the lit closure is drawn).
     /// </summary>
     [Fact]
     public void SpecularOnABlendThatDropsLightingRefuses()
@@ -266,6 +268,45 @@ public sealed class BlendPropertyAnimationTests
         Assert.Contains("lit closure", error.Message, StringComparison.Ordinal);
         BlendAdmission.Plan(SpecularDocument(BlendTestDocuments.Pair(sourceAlpha, inverseSourceAlpha), token),
             BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token);
+        BlendAdmission.Plan(SpecularDocument(BlendTestDocuments.Pair(one, inverseSourceAlpha), token),
+            BlendTestDocuments.UnlocatedEnvironment(), BlendTestDocuments.Options(), token);
+    }
+
+    /// <summary>
+    ///     Review fixes 2, finding 1: the specular-color gate is <c>DrawsLitClosure</c> (the recipe has a lit curve), and
+    ///     the importer's <c>_specular_reaches_output</c> refuses exactly the same cases; the Python test
+    ///     <c>test_display_blend.SpecularAnimationGateTests</c> runs these four equations, with the display records this
+    ///     writer emits for them, through the importer's gate. A constant source factor of 2 over ZERO takes the generic lit
+    ///     curve with m 2 (the retired importer rule, a uniform source scale within [0, 1], refused it) and plans; over plans;
+    ///     SRC_ALPHA/SRC_COLOR (the transmission reads the source color) and ZERO/INV_SRC_ALPHA (the source term vanishes)
+    ///     have no lit curve and refuse (the retired importer rule admitted both). Each row is a case where the two rules
+    ///     disagree, or the tabulated control.
+    /// </summary>
+    /// <param name="sourceConstant">The source factor's constant.</param>
+    /// <param name="sourceScale">The source factor's scale.</param>
+    /// <param name="sourceInput">The source factor's input.</param>
+    /// <param name="destinationConstant">The destination factor's constant.</param>
+    /// <param name="destinationScale">The destination factor's scale.</param>
+    /// <param name="destinationInput">The destination factor's input.</param>
+    /// <param name="admitted">Whether the lit closure is drawn, so the track plans.</param>
+    [Theory]
+    [InlineData(2f, 0f, SceneBlendInput.Zero, 0f, 0f, SceneBlendInput.Zero, true)]
+    [InlineData(0f, 1f, SceneBlendInput.SourceAlpha, 1f, -1f, SceneBlendInput.SourceAlpha, true)]
+    [InlineData(0f, 1f, SceneBlendInput.SourceAlpha, 0f, 1f, SceneBlendInput.SourceColor, false)]
+    [InlineData(0f, 0f, SceneBlendInput.Zero, 1f, -1f, SceneBlendInput.SourceAlpha, false)]
+    internal void SpecularGateFollowsTheLitCurve(float sourceConstant, float sourceScale, SceneBlendInput sourceInput,
+        float destinationConstant, float destinationScale, SceneBlendInput destinationInput, bool admitted)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var blend = BlendTestDocuments.Pair(BlendTestDocuments.Term(sourceConstant, sourceScale, sourceInput),
+            BlendTestDocuments.Term(destinationConstant, destinationScale, destinationInput), clamp: true);
+        Assert.Equal(admitted, BlendAdmission.DrawsLitClosure(BlendGraphCompiler.Compile(blend)));
+        Action plan = () => BlendAdmission.Plan(SpecularDocument(blend, token), BlendTestDocuments.UnlocatedEnvironment(),
+            BlendTestDocuments.Options(), token);
+        if (admitted)
+            plan();
+        else
+            Assert.Contains("lit closure", Assert.Throws<NotSupportedException>(plan).Message, StringComparison.Ordinal);
     }
 
     /// <summary>A validated one-clip document animating material 0's specular color under the given blend.</summary>

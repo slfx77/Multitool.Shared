@@ -130,17 +130,25 @@ internal static class BlendReasonCodes
     /// <summary>The declared blend state is disabled, so the surface is opaque.</summary>
     public const string BlendDisabled = "blend-disabled";
 
-    /// <summary>The blend equations are reproduced by the emission plus transparent graph.</summary>
-    public const string BlendGraph = "blend-graph";
+    /// <summary>Gamebryo's display-space result is affine in the linear destination, so the exact display fit reproduces it.</summary>
+    public const string BlendDisplayExact = "blend-display-exact";
+
+    /// <summary>The display-space fit's error bound is within one eight-bit step.</summary>
+    public const string BlendDisplayApproximated = "blend-display-approximated";
+
+    /// <summary>The display-space fit's error bound exceeds one eight-bit step: Blender composites in scene-linear light and
+    /// cannot read the destination, while the source blends display-encoded values.</summary>
+    public const string BlendDisplayDegraded = "blend-display-degraded";
+
+    /// <summary>A lit surface draws a lit curve, blind to the lit color, with its lit display error bound: a tabulated curve
+    /// (pinned bound) or the generic linear curve from the equation's own terms (grid-measured bound).</summary>
+    public const string BlendDisplayLit = "blend-display-lit";
 
     /// <summary>A Min or Max operation, or a destination factor reading destination color, is not affine in the destination.</summary>
     public const string BlendNonAffine = "blend-nonaffine";
 
     /// <summary>A factor reads destination alpha, which no plan-time graph can evaluate.</summary>
     public const string BlendDestinationAlpha = "blend-destination-alpha";
-
-    /// <summary>The graph's error against the declared equations exceeds the color bound.</summary>
-    public const string BlendOutOfBound = "blend-out-of-bound";
 
     /// <summary>The alpha comparison is reproduced exactly against the undivided reference.</summary>
     public const string AlphaTestCompare = "alpha-test-compare";
@@ -389,8 +397,9 @@ internal static class BlendReasonCodes
     /// presentation child, so it stays a document offset from the sampled node origin under any animated basis.</summary>
     public const string BillboardAnchorConstraint = "billboard-anchor-constraint";
 
-    /// <summary>A lit surface under a blend whose source term is not the lit color scaled by one factor in [0, 1], or
-    /// whose transmission reads the source color: the importer draws the unlit color there, so lighting is lost.</summary>
+    /// <summary>A lit surface under a blend with no lit route (its terms do not factor into the lit color times m(As) beside a
+    /// transmission tau(As)) whose source term is not identically zero, or whose transmission reads the source color: the
+    /// importer draws the unlit color there, so lighting is lost.</summary>
     public const string BlendLitFallback = "blend-lit-fallback";
 
     /// <summary>Animation belongs to cut 1b.</summary>

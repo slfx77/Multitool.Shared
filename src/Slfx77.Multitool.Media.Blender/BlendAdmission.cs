@@ -343,8 +343,8 @@ internal static class BlendAdmission
             var state = material.RenderState;
             if (state?.Blend is { } blend)
             {
-                recipes[index] = AddBlendRow(target, blend, rows);
-                AddBlendLightingRow(target, material, recipes[index], rows);
+                recipes[index] = AddBlendRow(target, blend, !(material.Source?.Unlit ?? material.Unlit), rows);
+                AddBlendLightingRow(target, material, recipes[index], blend, rows);
             }
             else
                 rows.Add(AlphaModeRow(target, material));
@@ -412,43 +412,58 @@ internal static class BlendAdmission
         return Array.AsReadOnly(recipes);
     }
 
-    /// <summary>Reports a lit surface whose blend the importer can only draw with the unlit color.</summary>
-    /// <remarks>Mirrors <c>_blend_closure</c> in <c>Python/import_model.py</c>: lighting survives only when the emission
-    /// is <c>S × (k0 + k1 × Sa)</c> with one k0 and one k1 for R, G and B and the factor staying in [0, 1] over the
-    /// source alpha range, and when the transmission does not read the source color.</remarks>
+    /// <summary>Reports how a lit surface's render-state blend keeps or loses its lighting.</summary>
+    /// <remarks>Mirrors <c>_display_blend_closure</c> in <c>Python/import_model.py</c>: a lit surface draws the display
+    /// recipe's lit curve when it has one, tabulated or the generic linear curve (a Degraded row with the curve's lit bound;
+    /// the exact replace curve needs no row), and otherwise the unlit color through the display fit. That loses lighting
+    /// unless the source term is identically zero, and a transmission reading the source color takes it from the unlit
+    /// color.</remarks>
     private static void AddBlendLightingRow(SceneElementRef target, SceneMaterial material, BlendMaterialRecipe? recipe,
-        List<ModelFidelityRow> rows)
+        SceneBlendState blend, List<ModelFidelityRow> rows)
     {
-        if (recipe is null || recipe.Class is BlendGraphClass.NonAffine or BlendGraphClass.DestinationAlpha) return;
+        if (recipe?.Display is not { } display) return;
         if (material.Source?.Unlit ?? material.Unlit) return;
-        var keepsLighting = EmissionKeepsLighting(recipe);
-        var transmissionReadsSource = recipe.Transmission.Take(3)
-            .Any(term => term.SourceColor != 0 || term.SourceColorSquared != 0 || term.SourceColorAlpha != 0);
-        if (keepsLighting && !transmissionReadsSource) return;
-        rows.Add(Row(target, "renderState/blend/lighting", ModelFidelityOutcome.Degraded, BlendReasonCodes.BlendLitFallback,
-            keepsLighting
-                ? "The transmission term reads the source color, which the importer takes from the unlit color; the lit response does not tint the destination."
-                : "The source term is not the lit color scaled by one factor in [0, 1], so the importer draws the unlit color and lighting is lost for this blend."));
-    }
-
-    /// <summary>Whether the importer draws a compiled affine blend through the lit closure.</summary>
-    /// <remarks>Mirrors <c>_uniform_source_scale</c> and <c>_blend_closure</c> in <c>Python/import_model.py</c>: the
-    /// emission must be <c>S × (k0 + k1 × Sa)</c> with one k0 and one k1 for R, G and B, and the factor must stay in
-    /// [0, 1] over the source alpha range; otherwise the importer draws the unlit color and no lit response (specular
-    /// included) reaches the output.</remarks>
-    /// <param name="recipe">A recipe whose class is neither non-affine nor destination-alpha.</param>
-    /// <returns>True when lighting survives the blend.</returns>
-    internal static bool EmissionKeepsLighting(BlendMaterialRecipe recipe)
-    {
+        if (display.Lit is { } lit)
+        {
+            if (lit.Bound != 0)
+                rows.Add(Row(target, "renderState/blend/lighting", ModelFidelityOutcome.Degraded, BlendReasonCodes.BlendDisplayLit,
+                    BlendDisplayText.LitRow(lit, blend.ColorEquation.Clamp), BlendFidelityBounds.Color(lit.Bound)));
+            return;
+        }
         var color = recipe.Emission.Take(3).ToArray();
-        var uniform = color.All(term => term.Constant == 0 && term.SourceAlpha == 0 && term.SourceColorSquared == 0)
-            && color.Select(term => term.SourceColor).Distinct().Count() == 1
-            && color.Select(term => term.SourceColorAlpha).Distinct().Count() == 1;
-        return uniform && Math.Min(color[0].SourceColor, color[0].SourceColor + color[0].SourceColorAlpha) >= 0
-            && Math.Max(color[0].SourceColor, color[0].SourceColor + color[0].SourceColorAlpha) <= 1;
+        var sourceTermVanishes = color.All(static term => term == BlendGraphTerm.Zero);
+        var transmissionReadsSource = recipe.Transmission.Take(3).Any(BlendDisplayApproximation.ReadsSourceColor);
+        if (sourceTermVanishes && !transmissionReadsSource) return;
+        rows.Add(Row(target, "renderState/blend/lighting", ModelFidelityOutcome.Degraded, BlendReasonCodes.BlendLitFallback,
+            sourceTermVanishes
+                ? "The transmission term reads the source color, which the importer takes from the unlit color; the lit response does not tint the destination."
+                : transmissionReadsSource
+                    ? "The transmission term reads the source color, which Blender cannot read from the lit closure, so no lit route exists; the importer draws the unlit color through the display fit and lighting is lost for this blend."
+                    : F($"The source term is not the lit color times one factor of the source alpha for R, G and B within [0, {BlendDisplayConstants.LitFactorMaximum:R}] beside a transmission of the source alpha alone, the same for R, G and B, within [0, {BlendDisplayConstants.LinearLitTransmissionMaximum:R}] (the lit route's form), so no lit route exists; the importer draws the unlit color through the display fit and lighting is lost for this blend.")));
     }
 
-    private static BlendMaterialRecipe? AddBlendRow(SceneElementRef target, SceneBlendState blend, List<ModelFidelityRow> rows)
+    /// <summary>Whether a lit surface under a compiled render-state blend is drawn through the lit closure.</summary>
+    /// <remarks>Mirrors <c>_display_blend_closure</c> in <c>Python/import_model.py</c>: an equation with a lit curve
+    /// (tabulated: over, SRC_ALPHA/ONE, ONE/ONE, replace; or the generic linear curve of any other lit-scaled equation)
+    /// reaches the lit closure, scaled by m(As), which a lit curve never makes identically zero; every other one draws the
+    /// unlit color, so no lit response (specular included) reaches the output. The importer's specular-color animation
+    /// gate (<c>_specular_reaches_output</c>) refuses exactly where this is false: it asks the display record for a lit
+    /// curve (<c>_display_blend_route</c>), never the uniform-source-scale rule of the portable route.</remarks>
+    /// <param name="recipe">A compiled recipe.</param>
+    /// <returns>True when the lit closure is drawn.</returns>
+    internal static bool DrawsLitClosure(BlendMaterialRecipe recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        return recipe.Display?.Lit is not null;
+    }
+
+    /// <summary>Adds the render-state blend row and returns the compiled recipe (null for a disabled state).</summary>
+    /// <param name="target">The material.</param>
+    /// <param name="blend">The declared blend state.</param>
+    /// <param name="litSurface">Whether the material is lit, so the row can say the surface draws the lit route.</param>
+    /// <param name="rows">The rows.</param>
+    /// <returns>The recipe, or null.</returns>
+    private static BlendMaterialRecipe? AddBlendRow(SceneElementRef target, SceneBlendState blend, bool litSurface, List<ModelFidelityRow> rows)
     {
         if (!blend.Enabled)
         {
@@ -458,21 +473,14 @@ internal static class BlendAdmission
         }
         var recipe = BlendGraphCompiler.Compile(blend);
         var equations = F($"color {Describe(blend.ColorEquation)}, alpha {Describe(blend.AlphaEquation)}");
-        var row = recipe.Class switch
-        {
-            BlendGraphClass.Exact => Row(target, "renderState/blend", ModelFidelityOutcome.Exact, BlendReasonCodes.BlendGraph,
-                F($"Emission plus Transparent graph E + T*Cd reproduces {equations}; polynomial extrema establish zero algebraic error over normalized RGBA. Actual Blender shading remains a separate validation gate."), BlendFidelityBounds.Color(0)),
-            BlendGraphClass.Approximated => Row(target, "renderState/blend", ModelFidelityOutcome.Approximated, BlendReasonCodes.BlendGraph,
-                F($"Emission plus Transparent graph, with E clamped at zero and T to [0, 1], has a conservative error bound of {recipe.ObservedError!.Value:R} against {equations} over normalized RGBA."),
-                BlendFidelityBounds.Color(recipe.ObservedError)),
-            BlendGraphClass.OutOfBound => Row(target, "renderState/blend", ModelFidelityOutcome.Degraded, BlendReasonCodes.BlendOutOfBound,
-                F($"Emission plus Transparent graph cannot be admitted within the color bound for {equations}; its conservative error bound is {(recipe.ObservedError is { } error ? error.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : "unrepresentable")}. The exact equations stay in mt_render_state."),
-                recipe.ObservedError is { } finite ? BlendFidelityBounds.Color(finite) : null),
-            BlendGraphClass.NonAffine => Row(target, "renderState/blend", ModelFidelityOutcome.Degraded, BlendReasonCodes.BlendNonAffine,
-                F($"{equations} is not affine in the destination color (Min, Max or a destination factor reading destination color); no plan-time graph exists.")),
-            _ => Row(target, "renderState/blend", ModelFidelityOutcome.Degraded, BlendReasonCodes.BlendDestinationAlpha,
-                F($"{equations} reads destination alpha, which no plan-time graph can evaluate."))
-        };
+        var row = recipe.Display is { } display
+            ? Row(target, "renderState/blend", display.Outcome, display.ReasonCode,
+                BlendDisplayText.BlendRow(equations, display, blend.ColorEquation.Clamp, litSurface), BlendFidelityBounds.Color(display.Bound))
+            : recipe.Class == BlendGraphClass.NonAffine
+                ? Row(target, "renderState/blend", ModelFidelityOutcome.Degraded, BlendReasonCodes.BlendNonAffine,
+                    F($"{equations} is not affine in the destination color (Min, Max or a destination factor reading destination color); no plan-time graph exists."))
+                : Row(target, "renderState/blend", ModelFidelityOutcome.Degraded, BlendReasonCodes.BlendDestinationAlpha,
+                    F($"{equations} reads destination alpha, which no plan-time graph can evaluate."));
         rows.Add(row);
         return recipe;
     }

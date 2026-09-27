@@ -154,23 +154,74 @@ public sealed class BlendAdmissionTests
         Assert.Equal(BlendReasonCodes.DepthTestDisabled, row.ReasonCode);
     }
 
-    /// <summary>Blend rows classify through the compiler: exact pairs, out-of-bound clamps and destination readers.</summary>
+    /// <summary>Blend rows classify through the display recipe: a Degraded display fit with its pinned bound, the exact
+    /// replace equation, a destination reader and a disabled state.</summary>
     [Fact]
     public void BlendRowsFollowTheCompiler()
     {
-        var exact = Blended(Pair(Term(0, 1, SceneBlendInput.SourceAlpha), Term(1, -1, SceneBlendInput.SourceAlpha)));
-        var clampedAdd = Blended(Pair(Term(1, 0, SceneBlendInput.Zero), Term(1, 0, SceneBlendInput.Zero), clamp: true));
+        var over = Blended(Pair(Term(0, 1, SceneBlendInput.SourceAlpha), Term(1, -1, SceneBlendInput.SourceAlpha), clamp: true));
+        var replace = Blended(Pair(Term(1, 0, SceneBlendInput.Zero), Term(0, 0, SceneBlendInput.Zero), clamp: true));
         var destinationAlpha = Blended(Pair(Term(0, 1, SceneBlendInput.DestinationAlpha), Term(0, 0, SceneBlendInput.Zero)));
         var disabled = Blended(new SceneBlendState(new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero),
             new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero), enabled: false));
-        var plan = Plan(Single(materials: [exact, clampedAdd, destinationAlpha, disabled]));
+        var plan = Plan(Single(materials: [over, replace, destinationAlpha, disabled]));
 
-        Assert.Equal(ModelFidelityOutcome.Exact, Row(plan, SceneElementKind.Material, "renderState/blend", 0).Outcome);
-        Assert.Equal(BlendReasonCodes.BlendOutOfBound, Row(plan, SceneElementKind.Material, "renderState/blend", 1).ReasonCode);
+        var overRow = Row(plan, SceneElementKind.Material, "renderState/blend", 0);
+        Assert.Equal(ModelFidelityOutcome.Degraded, overRow.Outcome);
+        Assert.Equal(BlendReasonCodes.BlendDisplayDegraded, overRow.ReasonCode);
+        Assert.InRange(overRow.Bounds!.ObservedError!.Value * 255, 14.1854 - 0.01, 14.1854 + 0.01);
+        Assert.Equal(plan.Recipe.Materials[0]!.Display!.Bound, overRow.Bounds.ObservedError);
+        var replaceRow = Row(plan, SceneElementKind.Material, "renderState/blend", 1);
+        Assert.Equal(ModelFidelityOutcome.Exact, replaceRow.Outcome);
+        Assert.Equal(BlendReasonCodes.BlendDisplayExact, replaceRow.ReasonCode);
+        Assert.Equal(0, replaceRow.Bounds!.ObservedError);
         Assert.Equal(BlendReasonCodes.BlendDestinationAlpha, Row(plan, SceneElementKind.Material, "renderState/blend", 2).ReasonCode);
         Assert.Equal(BlendReasonCodes.BlendDisabled, Row(plan, SceneElementKind.Material, "renderState/blend", 3).ReasonCode);
         Assert.NotNull(plan.Recipe.Materials[0]);
+        Assert.Null(plan.Recipe.Materials[2]!.Display);
         Assert.Null(plan.Recipe.Materials[3]);
+    }
+
+    /// <summary>The blend row's text (review findings 7 and 8). A clamped target states the inferred UNORM framebuffer; an
+    /// unclamped one (Clamp false) states instead that the source declares an unclamped target the UNORM model does not
+    /// describe and that the bound covers one displayed layer, while the row keeps its code and bound. A pinned bound names
+    /// its supremum; a grid-measured one says grid maximum and names the largest grid error, never a supremum. A lit
+    /// surface under an equation with a lit route says first that it draws the lit route, with the lit bound; an unlit
+    /// surface does not.</summary>
+    [Fact]
+    public void BlendRowTextStatesTargetBoundKindAndRoute()
+    {
+        var sourceAlpha = Term(0, 1, SceneBlendInput.SourceAlpha);
+        var inverseSourceAlpha = Term(1, -1, SceneBlendInput.SourceAlpha);
+        var one = Term(1, 0, SceneBlendInput.Zero);
+        var clamped = Blended(Pair(sourceAlpha, inverseSourceAlpha, clamp: true));
+        var unclamped = Blended(Pair(sourceAlpha, inverseSourceAlpha, clamp: false));
+        var untabulated = Blended(Pair(one, inverseSourceAlpha, clamp: true));
+        var lit = new SceneMaterial("lit", Vector4.One, unlit: false)
+        {
+            RenderState = new SceneRenderState(blend: Pair(sourceAlpha, inverseSourceAlpha, clamp: true))
+        };
+        var plan = Plan(Single(materials: [clamped, unclamped, untabulated, lit]));
+        var clampedRow = Row(plan, SceneElementKind.Material, "renderState/blend", 0);
+        var unclampedRow = Row(plan, SceneElementKind.Material, "renderState/blend", 1);
+        var gridRow = Row(plan, SceneElementKind.Material, "renderState/blend", 2);
+        var litRow = Row(plan, SceneElementKind.Material, "renderState/blend", 3);
+
+        Assert.Contains(BlendDisplayConstants.FramebufferModel, clampedRow.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain(BlendDisplayConstants.FramebufferModel, unclampedRow.Description, StringComparison.Ordinal);
+        Assert.Contains("declares an unclamped blend target", unclampedRow.Description, StringComparison.Ordinal);
+        Assert.Contains("covers a single displayed layer", unclampedRow.Description, StringComparison.Ordinal);
+        Assert.Equal((clampedRow.ReasonCode, clampedRow.Bounds!.ObservedError), (unclampedRow.ReasonCode, unclampedRow.Bounds!.ObservedError));
+
+        Assert.Contains("the supremum was found at", clampedRow.Description, StringComparison.Ordinal);
+        Assert.Contains("grid maximum", gridRow.Description, StringComparison.Ordinal);
+        Assert.Contains("the largest grid error was found at", gridRow.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain("supremum", gridRow.Description, StringComparison.Ordinal);
+
+        Assert.StartsWith("This lit surface draws the lit route", litRow.Description, StringComparison.Ordinal);
+        Assert.Contains("36.4189/255", litRow.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain("lit route", clampedRow.Description, StringComparison.Ordinal);
+        Assert.Equal(clampedRow.Bounds.ObservedError, litRow.Bounds!.ObservedError);
     }
 
     /// <summary>A portable material without render state gets one alpha-mode row.</summary>

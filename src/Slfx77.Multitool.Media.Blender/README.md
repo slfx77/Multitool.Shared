@@ -56,6 +56,42 @@ not been made yet. For an image declared premultiplied, `PREMUL` is right on the
 Blend route (straight color times alpha) but not on a render-state equation, whose source
 reads the stored bytes; no fidelity row reports that case yet.
 
+An enabled affine render-state blend is the source framebuffer's equation on display-encoded
+values (inferred for the Gamebryo PC source; not established for Xbox 360 or PS3 framebuffers),
+while Blender composites a Transparent BSDF plus an Emission as `E + T * Cd` in scene-linear light
+and cannot read the destination (measured on the 2026-09-25 hop F render).
+`BlendDisplayApproximation` classifies the compiled RGB terms and chooses a display-space fit of E
+and T per channel; the package carries it as `renderState.blend.display` and `import_model.py`
+draws it exactly, refusing a package that lacks it. Pairs whose display result is affine in the
+linear destination (ONE/ZERO, SRC_COLOR/ZERO, ZERO/ZERO) are Exact. Every other pair is Degraded
+with a display error bound (over 14.1854/255, additive 13.1153, multiplicative 4.1849,
+SRC_COLOR/SRC_COLOR 15.9039, SRC_ALPHA/SRC_COLOR 16.1405), each the seeded supremum plus a 0.05/255
+margin from set B of BMT's `display_blend_constants.json`, held in `BlendDisplayConstants`. Set B
+lets a Transparent BSDF color exceed one, which the display-blend probe measured unclamped in both
+Cycles and EEVEE when it arrives through Value nodes; the importer never writes such a color as a
+socket default. A lit surface draws a lit curve (the lit closure times m(As), up to 2, plus
+tau(As)) with its own Degraded lighting row: a tabulated curve (over 36.4189/255, SRC_ALPHA/ONE
+45.5909, ONE/ONE 43.637; replace is exact), or, for every other lit-scaled equation, the generic
+linear curve: the equation's own source scale and source-alpha transmission raised to an exponent p
+(design 3.5, m = s(As)^p, tau = t(As)^p) chosen by the smallest lit bound the grid routine measures at plan
+time, over a coarse search of 0.5 to 3 in steps of 0.25 and a local refinement to hundredths (not every
+hundredth is measured; an exponent that lifts m above 2 is skipped), p 1 winning ties (SRC_ALPHA/ZERO takes p 2.07 at 6.9032/255
+where p 1 measures 73.2697; premultiplied over keeps p 1 at 80.1618/255, since at As 0 it is ONE/ONE
+and the route keeps tau within [0, 1], which its lighting row states). Only a lit
+blend whose terms do not factor that way (the source term is not the lit color times one factor of
+the source alpha, or the transmission reads the source color) draws the unlit color and reports
+the lost lighting. An affine equation outside every family and tabulated pair (none in the FNV
+slice-10 census, but premultiplied over is common elsewhere) draws the candidate fit with the
+smallest grid-measured bound: the set-B fits, then set A's two-node fit (premultiplied over takes
+the SRC_ALPHA/SRC_COLOR fit at 16.1935/255). A row for an unclamped target (`Clamp` false) scopes
+its bound to one displayed layer instead of asserting the UNORM model. The additive constants are
+owner decision D1, taken as set B provisionally; the alternative set K (exact over black,
+80.1618/255 at mid gray) is a data edit in `BlendDisplayConstants` followed by the re-pins its
+remarks list (tests, this paragraph, BMT's harness setting and documents). Portable Blend and
+Additive alpha modes keep glTF's own linear graph.
+`tests/Slfx77.Multitool.Media.Blender.Tests/Python/test_display_blend.py` evaluates the importer's
+graph on a mock node tree against the reference math.
+
 Near-rigid inverse binds can use an explicit static approximation. Admission retains
 the original matrices and measures projected rest positions in output meters across
 all affected instances, including parent transforms and stored influence weights.

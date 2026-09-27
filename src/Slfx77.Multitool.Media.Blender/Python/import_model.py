@@ -4493,9 +4493,16 @@ def _typed_facing_constraints(ctx, record, billboard, kind):
         curve = helper.driver_add("scale", axis)
         driver = curve.driver
         driver.type = "SCRIPTED"
-        for name, transform in zip(("sx", "sy", "sz"), ("SCALE_X", "SCALE_Y", "SCALE_Z")):
-            _facing_transform_variable(driver, name, record.object, transform)
-        driver.expression = "-1.0 if sx*sy*sz < 0.0 else 1.0"
+        # WORLD_SPACE scale transform variables contain magnitudes, not the reflected determinant. Read the
+        # evaluated controller matrix itself so actions, parent inverses and already-faced ancestry all contribute.
+        for row in range(3):
+            for column in range(3):
+                variable = driver.variables.new()
+                variable.name, variable.type = "m%d%d" % (row, column), "SINGLE_PROP"
+                variable.targets[0].id = record.object
+                variable.targets[0].data_path = "matrix_world[%d][%d]" % (row, column)
+        determinant = "m00*(m11*m22-m12*m21)-m01*(m10*m22-m12*m20)+m02*(m10*m21-m11*m20)"
+        driver.expression = "-1.0 if (%s) < 0.0 else 1.0" % determinant
         if near != "False":
             # Outside the ball Locked Track erases handedness; inside it the original reflected basis already survives.
             variable = driver.variables.new()
@@ -4503,7 +4510,7 @@ def _typed_facing_constraints(ctx, record, billboard, kind):
             for item, source in zip(variable.targets, (target, origin)):
                 item.id, item.transform_space = source, "WORLD_SPACE"
             _facing_transform_variable(driver, "k", ctx.root, "SCALE_X")
-            driver.expression = "1.0 if (%s) else (-1.0 if sx*sy*sz < 0.0 else 1.0)" % near
+            driver.expression = "1.0 if (%s) else (-1.0 if (%s) < 0.0 else 1.0)" % (near, determinant)
     if billboard.get("reflection") is not None:
         helper = _facing_insert(ctx, record, ".mt_reflection")
         axis = "XYZ".index(_axis(billboard["reflection"])[0])

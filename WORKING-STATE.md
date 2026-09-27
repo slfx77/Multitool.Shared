@@ -27,6 +27,12 @@ and acceptance requirements remain active.
 
 ## Execution status
 
+**Active files (September 27):** Shared `Images/ImageThumbnailDecoder.cs` and its
+focused tests; AWE loose/archive thumbnail producers, the DDS adapter, admission
+tests and actual cabinet GLB/package export tests. This closes the loose-image
+first-frame/allocation gap using one Shared implementation. No build is live;
+verification follows the committed source and deliberate AWE pin adoption.
+
 **Current AWE implementation — bf67a08, main checkout 10d531b, unchanged Shared f5db6e9:** registered
 Granny sibling streaming is committed at **716063e**. Registered OMT readers now
 also accept known-length sequential archive inputs at **5565e0a**, through the

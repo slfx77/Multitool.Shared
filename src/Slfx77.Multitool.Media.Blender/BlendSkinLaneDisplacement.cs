@@ -63,11 +63,12 @@ internal static class BlendSkinLaneDisplacement
         var poses = new List<SceneSkinPoseSample> { new(null, 0) };
         if (!nativeAnimation) return poses;
         var skins = BlendAnimationSkinAdmission.Create(document, lanes, token);
+        var presentation = BlendAnimationPresentationAdmission.Create(document, token);
         for (var clipIndex = 0; clipIndex < document.Animations.Count; clipIndex++)
         {
             token.ThrowIfCancellationRequested();
             var clip = document.Animations[clipIndex];
-            if (BlendAnimationAdmission.Unsupported(document, clip, skins, token) is not null) continue;
+            if (BlendAnimationAdmission.Unsupported(document, clip, skins, presentation, token) is not null) continue;
             var duration = BlendAnimationAdmission.Duration(clip, token);
             if (!float.IsFinite(duration) || duration < 0 || duration > BlendAnimationAdmission.MaximumDurationSeconds) continue;
             var frames = (long)Math.Floor(duration * (double)BlendAnimationAdmission.FramesPerSecond);

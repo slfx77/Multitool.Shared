@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Signed-lane verified **e50a1d9** (104 focused cases). AWE main **487acf7**, tested **f928978**, pin **e50a1d9**: portable Release passes; tests did not start at the 4 GiB admission floor, GUI pending. Clock Part B implemented **07d3622**, compilation/tests pending memory. All handles terminal. Paused worktrees and BMT pin preserved; PREMUL policy repair remains. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Signed-lane verified **e50a1d9** (104 cases), AWE **487acf7 / e50a1d9**, portable Release passes; model tests/GUI pending. Clock **07d3622** and PREMUL **314f125** implemented; compilation/runtime checks await 4 GiB admission. All handles terminal, code frozen. BMT pins/paused worktrees preserved; billboards phase 2 outstanding. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,25 +22,26 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 27, 2026
 
-- **Current checkpoint / handles terminal:** signed-lane allowance is implemented
-  and verified at **e50a1d9** (Core 17, GLB 25, Blender 62). AWE main **487acf7**,
-  tested **f928978**, exact pin **e50a1d9**, passes portable Release with 14 existing
-  warnings. `SignedAllowanceAweTests01` timed out BEFORE test execution at the
-  default 4 GiB admission floor; no tests failed, and GUI compilation did not start.
-  Free RAM was about 2.2 GiB then and 1.6 GiB at the latest observation. No limit
-  was lowered, process killed, backup created or public push performed.
-- **Clock Part B implementation committed at 07d3622:** original tuple APIs and
-  map overload retained; detailed evidence APIs used by both writers; above-threshold
-  nonconstant clock steps retained, with constant output preserved. New Core and
-  writer regressions cover shallow ramps, constants, cancellation, budgets and API
-  compatibility. Compilation and focused tests await memory admission; AWE does
-  not yet adopt this unverified clock commit. Source is in canonical main, and
-  Bethesda's original WIP remains unchanged in its paused worktree.
-- **Next:** compile/test the clock component, finish AWE's pending signed-lane
-  consumer checks, then adopt the verified clock revision. PREMUL needs the
-  recorded route-policy repair; billboards phase 2 remains outstanding. Do not
-  remove the paused worktrees. All six milestones and TB1–TB6 remain active.
-
+- **PREMUL implementation checkpoint — 314f125:** canonical Shared now selects
+  image alpha interpretation per material use. Eligible ordinary portable base
+  textures use PREMUL; actual render-state equations, active alpha tests, explicit
+  source-layer programs, data/non-base slots and opaque routes retain stored
+  channels. The same document image can own two cached datablocks, with one payload
+  extraction and metadata on both. Shader blend equations and package schema are
+  unchanged. PREMUL fidelity rows are Degraded with a 1/255 allowance and unknown
+  observed error; no rendered texel/filtering parity is claimed.
+- **Source frozen / execution pending:** 28 C# cases and 15 Python test methods
+  were added or updated. Importer/test syntax and scoped whitespace checks pass;
+  no compilation or runtime test execution yet. RAM remains below default 4 GiB
+  admission (latest about 2.8 GiB). Clock Part B **07d3622** also awaits compilation
+  and focused checks. All build/test handles are terminal. No limit lowered,
+  process killed, backup created, public push or application pin change.
+- **Verified baseline and next:** signed-lane **e50a1d9** retains Core 17, GLB 25,
+  Blender 62 passing cases. AWE main **487acf7**, tested **f928978**, pin **e50a1d9**
+  passes portable Release; model tests did not start at admission and GUI is pending.
+  Next run the affected clock/PREMUL suites, then finish consumer checks and adopt
+  verified source. Preserve all paused worktrees; the alternate PREMUL draft was
+  not adopted. Billboards phase 2 and all original milestones/TB1–TB6 remain open.
 
 - **Signed-lane allowance integrated / clock Part B active:** Shared **c246bcc**
   preserves Bethesda's prepared source, **b4f83c8** fixes rendered-corner framing

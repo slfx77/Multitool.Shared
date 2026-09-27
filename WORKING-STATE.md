@@ -11,24 +11,37 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Verified signed-lane checkpoint `e50a1d9`; clock integration `07d3622` | Signed-lane allowance passes Core 17, GLB 25 and Blender 62 focused cases. Clock Part B preserves public tuple APIs and enforces the 2^-11-second threshold even for slowly varying channels; compilation/tests await memory admission. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Verified signed-lane checkpoint `e50a1d9`; clock integration `07d3622`; PREMUL implementation `314f125` | Signed-lane allowance passes Core 17, GLB 25 and Blender 62 focused cases. Clock Part B and route-dependent Blender image alpha handling are implemented; compilation and runtime checks await memory admission. |
 | `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main `487acf7`, tested `f928978`, exact Shared `e50a1d9` | Adopts signed-lane reporting; portable Release passes with 14 existing warnings. Tests did not start because memory admission timed out; GUI compilation remains pending. Earlier `7575c69 / 35fd68f` passed portable/GUI Release and 217 image/preview cases; those results remain scoped to that source. |
 
-Current component files: Core `SceneClockConversion`, `SceneClockPrecision`,
-`SceneClockMap`, `SceneClockTimeTier`; Media `ModelGltfClockLowering` and property
-conversion; Blender clock/matrix conversion and admission; focused clock tests.
-AWE is clean and consumes an immutable submodule copy of `e50a1d9`. Its portable
-build is terminal; tests were stopped before execution by the 4 GiB admission
-floor (about 2.2 GiB free). All build/test handles are terminal. Other application pins are untouched.
-Paused Bethesda worktrees retain their original dirty
-source; the earlier claim that all were merged/safe to remove is superseded.
+Current component files: Blender `BlendPremultipliedTexels`, `BlendImageAlphaRoute`,
+`BlendAdmission`, `BlendReasonCodes`, `Python/import_model.py`, its README and focused
+C#/Python tests. PREMUL is selected per portable base-texture use; actual render-state
+blends, alpha tests, explicit source-layer equations, data/non-base inputs and opaque
+paths retain CHANNEL_PACKED. One document image can own two cached datablocks while
+sharing extraction. Metadata/identity are retained on both, and shader blend equations
+are unchanged. PREMUL rows are Degraded with a 1/255 color allowance and unknown
+observed error; actual rendered texel/filtering fidelity remains unverified.
 
-Signed-lane and clock source were carried forward verbatim before integration fixes.
-The prepared PREMUL change uses CHANNEL_PACKED everywhere, contrary to the recorded
-route-dependent ruling, so it will need correction rather than wholesale adoption.
-Clock Part B integration fixes are implemented, including legacy API compatibility,
-constant-output handling, threshold enforcement and writer regressions. Compilation
-and focused tests are pending memory admission; no acceptance is claimed yet.
+Added 28 C# cases and 15 Python test methods (including route-table subcases).
+Importer/test Python syntax and scoped whitespace checks pass. No new runtime tests
+or compiler checks ran: free RAM remains below the default 4 GiB admission threshold
+(about 2.8 GiB at the latest observation). No memory override was used. All build/test
+handles are terminal. These implementation commits are not consumer acceptance.
+
+Pending clock files: Core `SceneClockConversion`, `SceneClockPrecision`, `SceneClockMap`,
+`SceneClockTimeTier`; Media `ModelGltfClockLowering`/property conversion; Blender
+clock/matrix conversion and focused tests. Part B retains legacy APIs, constants and
+perceptible held steps while admitting sub-threshold smooth curves with explicit
+error evidence. Compilation and focused checks remain pending.
+
+AWE is clean at `487acf7`, consuming the immutable `e50a1d9` submodule. Its portable
+Release build passed; model tests did not start at memory admission and GUI compilation
+remains pending. Other application pins are untouched. Signed-lane/clock source was
+carried forward before integration fixes. Paused Bethesda worktrees retain their
+original dirty source; the PREMUL worktree's all-CHANNEL_PACKED/shader-redesign draft
+was preserved rather than adopted. The earlier claim that all worktrees are safe to
+remove is superseded.
 
 Verified files for the PNG-preparation component: Shared `Png/PngExporter`,
 `ImageAlphaAnalyzer`, `ImageAlphaFacts` and focused tests; AWE `LooseImageFile`,
@@ -74,12 +87,13 @@ inferred from these checks. No desktop interaction is running.
 
 ## Next acceptance and remaining scope
 
-First compile and run the focused Core/Media/Blender clock checks at **07d3622**
-when the maintained 4 GiB admission floor is available. Then finish AWE's pending
-model-operation and GUI checks at its signed-lane pin, and deliberately adopt the
-clock commit after Shared checks pass. Do not repeat passed signed-lane suites
-unless related code changes. PREMUL requires the route-policy correction described
-above; paused source remains intact. Billboards phase 2 remains outstanding.
+Next, when the maintained 4 GiB floor is available, compile the committed clock and
+PREMUL source and run focused Core/Media/Blender clock tests plus the new C#/Python
+image-routing regressions. Run the affected existing importer suites too; syntax-only
+checks do not establish runtime correctness or Blender rendered fidelity. Then finish
+AWE's pending signed-lane model-operation/GUI checks and deliberately adopt the verified
+Shared revision. Do not repeat passed signed-lane suites unless related code changes.
+Billboards phase 2 remains outstanding; its paused source/design is preserved.
 
 The channel control is implemented and adopted in AWE Textures/Archive/Files.
 Next native acceptance is actual channel selection, hidden RGB/alpha presentation,
@@ -95,8 +109,8 @@ Full ownership/complexity/analyzer coverage, clean recursive publish and platfor
 validation remain outstanding. Advance to the next application only after AWE's
 applicable integration gates pass; do not equate this component with migration.
 
-Bethesda retains billboard phase 2, clock Part B, signed-skin allowance and PREMUL
-work. Read the current [coordination file](INTER-SESSION.md) before shared changes.
+Foundation has taken over the pending Shared work while Bethesda is paused. BMT
+application work/pins remain preserved. Read the current [coordination file](INTER-SESSION.md) before shared changes.
 D1 additive set B is owner-confirmed. Independent GLB/Blender outputs, reported
 loss bounds, no dropped clips, retained writer rules and no feature flags remain
 requirements. Higher-degree Granny scale/shear and broader corpus/engine fidelity

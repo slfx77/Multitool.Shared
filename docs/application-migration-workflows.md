@@ -98,10 +98,14 @@ manifest construction assumption. Actual ASE/OMT/Granny readers retain their
 existing contracts; display-space recipes are produced by the shared writer.
 No new AWE reader, corpus, rendering or release parity is inferred from this pin.
 
-**Ownership:** Foundation owns AWE adoption and current-state documentation;
-Bethesda retains billboard phase 2, its BMT pass, and implementation of the newer
-September 27 owner rulings: clock Part B tau 2^-11 s, signed-lane allowance 2^-11
-of rest extent, and route-dependent PREMUL. D1 additive set B is owner-confirmed (September 27); Bethesda tracks the wording change on `bethesda/d1-confirmed-v1` at `4c657da`, pending its next verified merge. Independent
+**Ownership:** Foundation owns AWE adoption and current-state documentation.
+The owner authorized Foundation to take Bethesda's pending Shared work while its
+session is paused. Signed-lane allowance (2^-11 of visible rest extent) is verified
+at `e50a1d9`; clock Part B (tau 2^-11 s) is implemented at `07d3622` with compilation
+and focused checks pending memory admission. Route-dependent PREMUL is implemented at `314f125`; compilation, runtime tests and
+rendered fidelity remain unverified. BMT pins and paused worktrees remain preserved; billboard phase 2
+is outstanding. D1 additive set B is owner-confirmed (September 27), and its wording
+commit `4c657da` is integrated with ancestry at `604bea5`. Independent
 GLB/Blender outputs, reported loss bounds, no clip dropping, display-space
 approximation, derived playback windows, near-unit weights and no feature flags
 remain requirements. All six milestones and TB1–TB6 remain active.

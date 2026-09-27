@@ -75,9 +75,12 @@ public sealed class BlendQuaternionSignContinuityTests
         var values = Read(package, channel, "values");
         Assert.Equal(bridged.Times.ToArray(), times);
         Assert.Equal(bridged.Values.Count, values.Length);
-        // Keys before the wrap are byte-identical; the wrap key and every later key are exactly negated, tangents included.
+        // Keys before the wrap are byte-identical; the wrap key and every later key are exactly negated, tangents included
+        // (then flattened as the writer flattens every Float32-erased ordinate, which negation does not change).
+        var expected = Flattened(curve, bridged.Times, bridged.Values.Select((value, index) => index < wrap * stride ? value : -value).ToArray(),
+            bridged.Interpolation, bridged.SegmentInterpolations, token);
         for (var index = 0; index < values.Length; index++)
-            Assert.Equal(Bits(index < wrap * stride ? bridged.Values[index] : -bridged.Values[index]), Bits(values[index]));
+            Assert.Equal(Bits(expected[index]), Bits(values[index]));
         Assert.True(BlendAnimationQuaternionSigns.Dot(values, (wrap - 1) * stride + offset, wrap * stride + offset) > .99);
         BlendAnimationQuaternionDomain.Require(curve, times, values, bridged.Interpolation, bridged.SegmentInterpolations, token);
 
@@ -132,16 +135,16 @@ public sealed class BlendQuaternionSignContinuityTests
         var values = Read(package, channel, "values");
         Assert.Equal(bridged.Times.ToArray(), times);
         Assert.Equal(bridged.Values.Count, values.Length);
-        // A key is negated when an odd number of wraps end at or before it.
+        // A key is negated when an odd number of wraps end at or before it (then flattened as the writer does).
+        var signed = bridged.Values.Select((value, index) => wraps.Count(wrap => wrap <= index / stride) % 2 == 1 ? -value : value).ToArray();
+        var expected = Flattened(curve, bridged.Times, signed, bridged.Interpolation, bridged.SegmentInterpolations, token);
         for (var index = 0; index < values.Length; index++)
-        {
-            var negated = wraps.Count(wrap => wrap <= index / stride) % 2 == 1;
-            Assert.Equal(Bits(negated ? -bridged.Values[index] : bridged.Values[index]), Bits(values[index]));
-        }
-        // The third cycle, between the second and third wraps, is byte-identical to the bridged input.
+            Assert.Equal(Bits(expected[index]), Bits(values[index]));
+        // The third cycle, between the second and third wraps, is byte-identical to the (flattened) bridged input.
         Assert.True(wraps[2] - wraps[1] >= 2, "The third cycle must hold keys of its own.");
+        var unsigned = Flattened(curve, bridged.Times, bridged.Values, bridged.Interpolation, bridged.SegmentInterpolations, token);
         for (var index = wraps[1] * stride; index < wraps[2] * stride; index++)
-            Assert.Equal(Bits(bridged.Values[index]), Bits(values[index]));
+            Assert.Equal(Bits(unsigned[index]), Bits(values[index]));
         foreach (var wrap in wraps)
             Assert.True(BlendAnimationQuaternionSigns.Dot(values, (wrap - 1) * stride + offset, wrap * stride + offset) > .99);
         BlendAnimationQuaternionDomain.Require(curve, times, values, bridged.Interpolation, bridged.SegmentInterpolations, token);
@@ -182,8 +185,22 @@ public sealed class BlendQuaternionSignContinuityTests
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         var channel = Assert.Single(package.Root.GetProperty("animations")[0].GetProperty("channels").EnumerateArray());
         Assert.Equal(bridged.Times.ToArray(), Read(package, channel, "times"));
-        Assert.Equal(bridged.Values.Select(Bits), Read(package, channel, "values").Select(Bits));
+        Assert.Equal(Flattened(curve, bridged.Times, bridged.Values, bridged.Interpolation, bridged.SegmentInterpolations, token).Select(Bits),
+            Read(package, channel, "values").Select(Bits));
     }
+
+    /// <summary>The package value stream for an expected buffer before ordinate flattening: the writer flattens every
+    /// Float32-erased cubic ordinate after sign continuity (<see cref="BlendAnimationCurves.LowerNative"/>).</summary>
+    /// <param name="curve">The channel, for its width.</param>
+    /// <param name="times">The native key times.</param>
+    /// <param name="values">The expected values before flattening.</param>
+    /// <param name="interpolation">The native policy.</param>
+    /// <param name="segments">The native per-span policies.</param>
+    /// <param name="token">Cancels the flattening.</param>
+    /// <returns>The flattened values.</returns>
+    private static float[] Flattened(BlendAnimationCurve curve, IReadOnlyList<float> times, IReadOnlyList<float> values,
+        SceneInterpolation interpolation, IReadOnlyList<SceneInterpolation>? segments, CancellationToken token) =>
+        BlendAnimationNativeOrdinates.Flatten(times, values, curve.Width, interpolation, segments, token).Values.ToArray();
 
     /// <summary>
     ///     Only a LINEAR span with no Float32 frame inside it and a negative dot product changes the running sign. The same

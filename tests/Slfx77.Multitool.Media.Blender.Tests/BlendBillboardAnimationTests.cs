@@ -48,8 +48,8 @@ public sealed class BlendBillboardAnimationTests
     }
 
     /// <summary>The order row is Metadata and appears only where a constraint exists and native animation is emitted. Its
-    /// provenance follows the source: a typed billboard names NIF's [inferred] order (RE-25 Q1) and says any other source is
-    /// not established; a legacy presentation billboard claims no Gamebryo evidence. Controls: the same constrained node in a
+    /// provenance follows the source declaration; an absent schedule remains unestablished without inferring an engine rule.
+    /// Controls: the same constrained node in a
     /// static document, and an unconstrained node in an animated one, get no order row; translation reports no
     /// camera-facing clip row.</summary>
     /// <param name="legacy">Uses a legacy CameraPlane presentation billboard instead of a typed one.</param>
@@ -74,9 +74,8 @@ public sealed class BlendBillboardAnimationTests
         }
         else
         {
-            Assert.Contains("For a NIF source", row.Description, StringComparison.Ordinal);
-            Assert.Contains("[inferred]", row.Description, StringComparison.Ordinal);
-            Assert.Contains("RE-25 Q1", row.Description, StringComparison.Ordinal);
+            Assert.Contains("Source schedule provenance: Unknown", row.Description, StringComparison.Ordinal);
+            Assert.DoesNotContain("RE-25", row.Description, StringComparison.Ordinal);
         }
         Assert.Null(row.Bounds);
         Assert.Empty(EffectRows(animated));
@@ -226,8 +225,9 @@ public sealed class BlendBillboardAnimationTests
         var row = Assert.Single(EffectRows(Plan(Document([facing], [Clip(Rotation(0))]))));
         BlendFidelityRows.Expect(row, ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardAnimatedBasis);
         Assert.Equal(new SceneElementRef(SceneElementKind.Animation, 0), row.Target);
-        Assert.Contains("overridden by the facing", row.Description, StringComparison.Ordinal);
-        Assert.Contains("RE-25 Q2", row.Description, StringComparison.Ordinal);
+        Assert.Contains(legacy ? "overridden by the facing" : "version-six PlaneCamera", row.Description, StringComparison.Ordinal);
+        Assert.Contains("not established", row.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain("RE-25", row.Description, StringComparison.Ordinal);
         Assert.Equal(180, row.Bounds!.MaximumError);
         Assert.Equal(180, row.Bounds.ObservedError);
 
@@ -373,7 +373,10 @@ public sealed class BlendBillboardAnimationTests
                 node = new SceneNode(name!, Rest()) { Billboard = billboard };
             }
             Assert.True(vector.GetProperty("emits").GetBoolean() == BlendBillboardConstraints.EmitsConstraint(node, world), $"{name}: emits");
-            Assert.True(vector.GetProperty("replaces").GetBoolean() == BlendBillboardConstraints.ReplacesRotation(node, world), $"{name}: replaces");
+            // The historical typed classifier stays pinned to these vectors. New packages also implement negative
+            // fixed-up as a frame replacement instead of the legacy damped-track approximation.
+            var replaces = vector.GetProperty("replaces").GetBoolean() || name == "camera position, negative up";
+            Assert.True(replaces == BlendBillboardConstraints.ReplacesRotation(node, world), $"{name}: replaces");
             count++;
         }
         Assert.True(count >= 16, "the shared vector table lost rows");

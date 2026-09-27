@@ -390,9 +390,12 @@ internal static class BlendReasonCodes
     /// reproduce exactly); no plan-time error exists, so it is reported degraded until the owner-run probe measures it.</summary>
     public const string BillboardApproximated = "billboard-approximated";
 
+    /// <summary>Typed stock constraints construct the declared ideal rule, but source arithmetic and degenerate cases lack a tighter certificate.</summary>
+    public const string BillboardEvaluationLimits = "billboard-evaluation-limits";
+
     /// <summary>A camera-facing node under native animation: its controller object keeps the exact transform and actions,
     /// and its presentation child carries the constraint, which Blender evaluates after the animated local transforms and
-    /// before the descendants. Reported as metadata because the engine's matching order is inferred, not read from code.</summary>
+    /// before the descendants. Source schedule provenance and evidence are retained independently as metadata.</summary>
     public const string BillboardAnimationOrder = "billboard-animation-order";
 
     /// <summary>A clip rotates a constrained camera-facing node or an ancestor, or scales an ancestor non-uniformly: the

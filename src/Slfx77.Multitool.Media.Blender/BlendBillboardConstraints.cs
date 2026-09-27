@@ -12,13 +12,48 @@ namespace Slfx77.Multitool.Media.Blender;
 /// importer's builder to the same table.</remarks>
 internal static class BlendBillboardConstraints
 {
-    /// <summary>Whether explicit semantics require the extended facing construction, which this importer has not adopted.</summary>
+    /// <summary>Whether explicit semantics require the extended package schema rather than a legacy declaration.</summary>
     /// <param name="billboard">The complete retained source declaration.</param>
     /// <returns>True when a legacy constraint would discard an axis frame, reflection, fallback or roll rule.</returns>
     internal static bool RequiresFacingLowering(SceneBillboard billboard) =>
         billboard.LockedAxisFrame is not null || billboard.Reflection is not null ||
         billboard.PlaneFallbackCosine is not null || billboard.UnfacedDistanceSquared is not null ||
         billboard.Roll is SceneBillboardRoll.NodeUp or SceneBillboardRoll.CameraSwung;
+
+    /// <summary>Classifies the declared facing rule for version-six stock constraints without inferring missing source semantics.</summary>
+    /// <param name="billboard">The exact source declaration; provenance never changes the selected construction.</param>
+    /// <returns>The implemented construction, or none for unresolved or unsupported directions and rules.</returns>
+    internal static BlendTypedBillboardKind ExtendedKind(SceneBillboard billboard)
+    {
+        if (billboard.Aim is not { } aim || billboard.Rigid is not { } rigid ||
+            billboard.Front is not { } declaredFront || AxisOf(declaredFront) is not { } front ||
+            billboard.Reflection is { } reflection && AxisOf(reflection) is null)
+            return BlendTypedBillboardKind.None;
+        if (billboard.LockedAxis is { } locked)
+        {
+            if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Node)
+                return AxisOf(locked) is { } axis && axis.Axis != front.Axis
+                    ? BlendTypedBillboardKind.NodeLocked : BlendTypedBillboardKind.None;
+            return billboard.LockedAxisFrame == SceneBillboardAxisFrame.Document &&
+                billboard.Up is { } lockedUp && AxisOf(lockedUp) is { } upAxis && upAxis.Axis != front.Axis
+                ? BlendTypedBillboardKind.DocumentLocked : BlendTypedBillboardKind.None;
+        }
+        if (!rigid)
+            return aim == SceneBillboardAim.CameraPlane
+                ? BlendTypedBillboardKind.PlaneMinimumArc : BlendTypedBillboardKind.PositionMinimumArc;
+        if (billboard.Up is not { } declaredUp || AxisOf(declaredUp) is not { } up || up.Axis == front.Axis)
+            return BlendTypedBillboardKind.None;
+        return (aim, billboard.Roll) switch
+        {
+            (SceneBillboardAim.CameraPlane, SceneBillboardRoll.NodeUp) => BlendTypedBillboardKind.PlaneNodeUp,
+            (SceneBillboardAim.CameraPosition, SceneBillboardRoll.NodeUp) => BlendTypedBillboardKind.PositionNodeUp,
+            (SceneBillboardAim.CameraPlane, SceneBillboardRoll.Camera) => BlendTypedBillboardKind.PlaneCamera,
+            (SceneBillboardAim.CameraPosition, SceneBillboardRoll.CameraSwung) => BlendTypedBillboardKind.PositionCameraSwung,
+            (SceneBillboardAim.CameraPlane, SceneBillboardRoll.FixedUp) => BlendTypedBillboardKind.PlaneFixedUp,
+            (SceneBillboardAim.CameraPosition, SceneBillboardRoll.FixedUp) => BlendTypedBillboardKind.PositionFixedUp,
+            _ => BlendTypedBillboardKind.None
+        };
+    }
 
     /// <summary>Whether a node is camera-facing: a typed billboard, or a legacy presentation billboard other than none.</summary>
     /// <param name="node">The validated source node.</param>
@@ -29,28 +64,34 @@ internal static class BlendBillboardConstraints
     /// <summary>Whether the importer may build a facing constraint for a node's presentation child.</summary>
     /// <param name="node">The validated source node.</param>
     /// <param name="world">The node's document-space rest world (row-vector convention, no output root).</param>
-    /// <returns>True for a legacy billboard, or a typed billboard whose <see cref="Typed"/> kind is not none (an
+    /// <returns>True for a legacy billboard or supported <see cref="ExtendedKind"/>, or a typed fallback whose <see cref="Typed"/> kind is not none (an
     /// <see cref="BlendBillboardConstraintKind.Undetermined"/> kind counts, conservatively); false for a node that is not
     /// camera-facing.</returns>
     internal static bool EmitsConstraint(SceneNode node, Matrix4x4 world) =>
         node.Billboard is { } billboard
-            ? Typed(billboard, world) != BlendBillboardConstraintKind.None
+            ? ExtendedKind(billboard) != BlendTypedBillboardKind.None || Typed(billboard, world) != BlendBillboardConstraintKind.None
             : node.Presentation is { Billboard: not SceneBillboardMode.None };
 
     /// <summary>Whether the node's facing constraint discards the rotation its presentation child inherits: the legacy
     /// camera plane (<c>COPY_ROTATION</c> REPLACE), the legacy axial billboard (a <c>COPY_ROTATION</c> REPLACE reset to the
-    /// root before its locked track), and the typed <c>COPY_ROTATION</c> and <c>TRACK_TO</c> kinds, which rebuild the
-    /// orientation from the target and keep only per-axis scale magnitudes.</summary>
+    /// root before its locked track), or typed camera, fixed-up and document-lock frame replacements. A positive
+    /// unfaced-distance threshold prevents an unconditional replacement claim.</summary>
     /// <param name="node">The validated source node.</param>
     /// <param name="world">The node's document-space rest world (row-vector convention, no output root).</param>
-    /// <returns>False for a damped or locked track (they turn the inherited orientation), for an undetermined kind and for a
-    /// node with no constraint.</returns>
-    internal static bool ReplacesRotation(SceneNode node, Matrix4x4 world) =>
-        node.Billboard is { } billboard
-            ? Typed(billboard, world) is BlendBillboardConstraintKind.CopyRotation or BlendBillboardConstraintKind.TrackTo
-            : node.Presentation is { Billboard: not SceneBillboardMode.None };
+    /// <returns>False for inherited node-up, node-lock, minimum-arc, near-camera preservation and undetermined rules.</returns>
+    internal static bool ReplacesRotation(SceneNode node, Matrix4x4 world)
+    {
+        if (node.Billboard is not { } billboard)
+            return node.Presentation is { Billboard: not SceneBillboardMode.None };
+        var kind = ExtendedKind(billboard);
+        if (kind == BlendTypedBillboardKind.None)
+            return Typed(billboard, world) is BlendBillboardConstraintKind.CopyRotation or BlendBillboardConstraintKind.TrackTo;
+        return !(billboard.UnfacedDistanceSquared > 0) && kind is
+            BlendTypedBillboardKind.DocumentLocked or BlendTypedBillboardKind.PlaneCamera or
+            BlendTypedBillboardKind.PositionCameraSwung or BlendTypedBillboardKind.PlaneFixedUp or BlendTypedBillboardKind.PositionFixedUp;
+    }
 
-    /// <summary>The constraint the importer builds for a typed billboard.</summary>
+    /// <summary>The preserved version-two-through-five typed construction, also used as the version-six fallback.</summary>
     /// <param name="billboard">The exact source billboard.</param>
     /// <param name="world">The node's document-space rest world (row-vector convention, no output root).</param>
     /// <returns>The kind; <see cref="BlendBillboardConstraintKind.None"/> exactly where the importer adds no constraint, and
@@ -82,9 +123,11 @@ internal static class BlendBillboardConstraints
     /// <summary>Whether the importer may build a locked track whose lock axis is an owner (node) axis.</summary>
     /// <param name="billboard">The exact source billboard.</param>
     /// <param name="world">The node's document-space rest world (row-vector convention, no output root).</param>
-    /// <returns>True when <see cref="Typed"/> is <see cref="BlendBillboardConstraintKind.LockedTrack"/> or
+    /// <returns>True for an explicit node-frame lock, or when the preserved <see cref="Typed"/> fallback is <see cref="BlendBillboardConstraintKind.LockedTrack"/> or
     /// <see cref="BlendBillboardConstraintKind.Undetermined"/> (a singular world, conservatively).</returns>
     internal static bool MayLockTrack(SceneBillboard billboard, Matrix4x4 world) =>
+        ExtendedKind(billboard) == BlendTypedBillboardKind.NodeLocked ||
+        ExtendedKind(billboard) == BlendTypedBillboardKind.None &&
         Typed(billboard, world) is BlendBillboardConstraintKind.LockedTrack or BlendBillboardConstraintKind.Undetermined;
 
     /// <summary>The axis index and sign when a direction lies on one coordinate axis after normalization (the other two

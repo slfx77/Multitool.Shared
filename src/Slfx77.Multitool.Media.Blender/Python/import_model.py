@@ -38,7 +38,7 @@ The C# records in ``Slfx77.Multitool.Media.Blender/Package`` are the
 authority; the names below are their camelCase JSON names, nulls omitted.
 
 Top level: ``packageVersion`` (2 static; 3 bind projection; 4 native numeric animation;
-5 retained extended facing with required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
+5 retained extended facing; 6 native typed facing; both with required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
 ``sourceIdentity``, ``units{metersPerUnit, provenance, evidence,
 declared}``, ``basis{up, forward, right, handedness, normalizedByReader,
 provenance, evidence, declared}``, ``root{matrix[16], scale,
@@ -4311,11 +4311,228 @@ def _constraint(obj, kind, name, target, **settings):
     return row
 
 
+def _typed_facing_kind(billboard):
+    """Version-six construction, matching BlendBillboardConstraints.ExtendedKind; provenance is not a behavior switch."""
+    aim, rigid = billboard.get("aim"), billboard.get("rigid")
+    front = _axis(billboard.get("front"))
+    if aim not in BILLBOARD_AIMS or rigid is None or front is None:
+        return "None"
+    if billboard.get("reflection") is not None and _axis(billboard["reflection"]) is None:
+        return "None"
+    up = _axis(billboard.get("up"))
+    if billboard.get("lockedAxis") is not None:
+        frame = billboard.get("lockedAxisFrame")
+        locked = _axis(billboard["lockedAxis"])
+        if frame == "Node":
+            return "NodeLocked" if locked is not None and locked[0] != front[0] else "None"
+        return "DocumentLocked" if frame == "Document" and up is not None and up[0] != front[0] else "None"
+    prefix = "Plane" if aim == "CameraPlane" else "Position"
+    if not rigid:
+        return prefix + "MinimumArc"
+    if up is None or up[0] == front[0]:
+        return "None"
+    roll = billboard.get("roll")
+    if roll in ("NodeUp", "FixedUp"):
+        return prefix + roll
+    if (prefix, roll) in (("Plane", "Camera"), ("Position", "CameraSwung")):
+        return prefix + roll
+    return "None"
+
+
+def _facing_helper(ctx, record, suffix, parent):
+    """Create a source-owned, unanimated helper with an identity local basis and parent inverse."""
+    obj = bpy.data.objects.new(_clip_name(record.object.name + suffix), None)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.parent = parent
+    obj.matrix_parent_inverse = Matrix.Identity(4)
+    obj.rotation_mode = "QUATERNION"
+    obj.empty_display_size = _display_size(ctx)
+    _set_prop(obj, "mt_billboard_helper_node_index", record.index)
+    record.owned.append(obj)
+    return obj
+
+
+def _facing_insert(ctx, record, suffix):
+    """Insert a local correction between facing and its existing children, preserving each child's stored local matrix."""
+    parent = record.presentation
+    children = list(parent.children)
+    helper = _facing_helper(ctx, record, suffix, parent)
+    for child in children:
+        inverse = child.matrix_parent_inverse.copy()
+        child.parent = helper
+        child.matrix_parent_inverse = inverse
+    if record.attach == parent:
+        record.attach = helper
+    return helper
+
+
+def _facing_transform_variable(driver, name, obj, transform, space="WORLD_SPACE", quaternion=False):
+    """Add a built-in transform driver variable; no executable text blocks or custom driver functions are installed."""
+    variable = driver.variables.new()
+    variable.name, variable.type = name, "TRANSFORMS"
+    target = variable.targets[0]
+    target.id, target.transform_type, target.transform_space = obj, transform, space
+    if quaternion:
+        target.rotation_mode = "QUATERNION"
+
+
+def _facing_gate_driver(owner, path, index, expression, target, origin, root, arc=None):
+    """Drive a binary facing/plane gate from distance and a camera-local minimum-arc quaternion."""
+    curve = owner.driver_add(path) if index is None else owner.driver_add(path, index)
+    driver = curve.driver
+    driver.type = "SCRIPTED"
+    variable = driver.variables.new()
+    variable.name, variable.type = "d", "LOC_DIFF"
+    for item, obj in zip(variable.targets, (target, origin)):
+        item.id, item.transform_space = obj, "WORLD_SPACE"
+    _facing_transform_variable(driver, "k", root, "SCALE_X")
+    if arc is not None:
+        _facing_transform_variable(driver, "qx", arc, "ROT_X", "LOCAL_SPACE", True)
+        _facing_transform_variable(driver, "qy", arc, "ROT_Y", "LOCAL_SPACE", True)
+    driver.expression = expression
+
+
+def _facing_lever(ctx):
+    """Use a power-of-two offset large enough to retain camera axes near the scene's rest anchors, in meters."""
+    if hasattr(ctx, "billboard_lever"):
+        return ctx.billboard_lever
+    scale = _root_scale(ctx.manifest)
+    extent = 1.0
+    for record in ctx.nodes:
+        offset = Vector(_vec((record.entry.get("billboard") or {}).get("anchor"), 3, (0, 0, 0)))
+        extent = max(extent, 4.0 * scale * (record.world.translation + offset).length)
+    ctx.billboard_lever = 2.0 ** math.ceil(math.log2(extent))
+    return ctx.billboard_lever
+
+
+def _typed_facing_constraints(ctx, record, billboard, kind):
+    """Build native constraints and simple expression drivers for explicit axis-aligned typed facing.
+
+    The action remains on the controller. Camera and distance helpers read an independent pre-facing anchor, never
+    the constrained output, so nested facing and arbitrary seeks do not accumulate rotations or introduce cycles.
+    Optional thresholds are literal source declarations, not engine-specific constants. Singular directions and
+    floating-point threshold neighborhoods remain reported limitations; this is not an engine arithmetic certificate.
+    """
+    obj, target = record.presentation, _billboard_target(ctx)
+    obj.rotation_mode = "QUATERNION"
+    front, up = _axis(billboard["front"]), _axis(billboard.get("up"))
+    origin = _facing_helper(ctx, record, ".mt_facing_origin", record.object)
+    if record.anchor is not None:
+        c = origin.constraints.new("COPY_LOCATION")
+        c.target, c.space_object = record.anchor, ctx.root
+        c.owner_space = c.target_space = "CUSTOM"
+        c.use_offset = True
+    lever = _facing_lever(ctx)
+    camera = _facing_helper(ctx, record, ".mt_camera_frame", target)
+    _constraint(camera, "COPY_LOCATION", "mt_anchor_position", origin, owner_space="WORLD", target_space="WORLD")
+    plane = _facing_helper(ctx, record, ".mt_camera_front", camera)
+    plane.location.z = lever
+    camera_up = _facing_helper(ctx, record, ".mt_camera_up", camera)
+    camera_up.location.y = lever
+    _set_prop(obj, "mt_billboard_lever_meters", lever)
+    radius = billboard.get("unfacedDistanceSquared")
+    cosine = billboard.get("planeFallbackCosine") if billboard.get("aim") == "CameraPosition" else None
+    near = "d*d < %.17g*k*k" % float(radius) if radius is not None and radius > 0 else "False"
+    arc = None
+    cone = "False"
+    if cosine is not None:
+        arc = _facing_helper(ctx, record, ".mt_camera_arc", target)
+        _constraint(arc, "DAMPED_TRACK", "mt_camera_angle", origin, track_axis="TRACK_NEGATIVE_Z")
+        cone = "qx*qx+qy*qy <= %.17g" % ((1.0 - float(cosine)) * .5)
+    expressions = {"live": "0.0 if (%s) else 1.0" % near,
+                   "face": "0.0 if ((%s) or (%s)) else 1.0" % (near, cone),
+                   "plane": "0.0 if (%s) else (1.0 if (%s) else 0.0)" % (near, cone)}
+    rows = []
+
+    def gated(kind_name, aim, gate="live", **settings):
+        """Append a stock constraint and its optional declared binary gate to the saved description."""
+        row = _constraint(obj, kind_name, "mt_billboard_%02d" % len(rows), aim, **settings)
+        rows.append(row)
+        if near != "False" or gate != "live" and cosine is not None:
+            _facing_gate_driver(obj.constraints[-1], "influence", None, expressions[gate], target, origin, ctx.root, arc)
+        row["gate"] = gate
+
+    def aim_stack(aim, gate):
+        """Build the rule against one aim, after any rule-specific reference-frame construction."""
+        if kind == "NodeLocked":
+            locked = _axis(billboard["lockedAxis"])
+            gated("LOCKED_TRACK", aim, gate, lock_axis="LOCK_" + locked[0], track_axis=_track_axis(front))
+        elif kind == "DocumentLocked":
+            gated("LOCKED_TRACK", aim, gate, lock_axis="LOCK_" + up[0], track_axis=_track_axis(front))
+        elif kind.endswith("NodeUp") or kind.endswith("FixedUp"):
+            gated("LOCKED_TRACK", aim, gate, lock_axis="LOCK_" + up[0], track_axis=_track_axis(front))
+            gated("DAMPED_TRACK", aim, gate, track_axis=_track_axis(front))
+        else:
+            gated("DAMPED_TRACK", aim, gate, track_axis=_track_axis(front))
+
+    if kind in ("PlaneCamera", "PositionCameraSwung"):
+        gated("DAMPED_TRACK", plane, track_axis=_track_axis(front))
+        gated("LOCKED_TRACK", camera_up, lock_axis="LOCK_" + front[0], track_axis=_track_axis(up))
+        if kind == "PositionCameraSwung":
+            gated("DAMPED_TRACK", target, "face", track_axis=_track_axis(front))
+    else:
+        if kind == "DocumentLocked" or kind.endswith("FixedUp"):
+            reference = Vector(billboard["lockedAxis"] if kind == "DocumentLocked" else billboard["up"]).normalized()
+            document = _facing_helper(ctx, record, ".mt_document_frame", ctx.root)
+            _constraint(document, "COPY_LOCATION", "mt_anchor_position", origin, owner_space="WORLD", target_space="WORLD")
+            document_up = _facing_helper(ctx, record, ".mt_document_up", document)
+            document_up.location = reference * (lever / _root_scale(ctx.manifest))
+            gated("DAMPED_TRACK", document_up, track_axis=_track_axis(up))
+        if billboard["aim"] == "CameraPlane":
+            aim_stack(plane, "live")
+        else:
+            aim_stack(target, "face")
+            if cosine is not None:
+                aim_stack(plane, "plane")
+
+    if kind == "NodeLocked":
+        # Locked Track completes a proper frame; restore the original determinant on the unused local axis.
+        helper = _facing_insert(ctx, record, ".mt_lock_handedness")
+        locked = _axis(billboard["lockedAxis"])
+        axis = next(i for i, name in enumerate("XYZ") if name not in (front[0], locked[0]))
+        curve = helper.driver_add("scale", axis)
+        driver = curve.driver
+        driver.type = "SCRIPTED"
+        for name, transform in zip(("sx", "sy", "sz"), ("SCALE_X", "SCALE_Y", "SCALE_Z")):
+            _facing_transform_variable(driver, name, record.object, transform)
+        driver.expression = "-1.0 if sx*sy*sz < 0.0 else 1.0"
+        if near != "False":
+            # Outside the ball Locked Track erases handedness; inside it the original reflected basis already survives.
+            variable = driver.variables.new()
+            variable.name, variable.type = "d", "LOC_DIFF"
+            for item, source in zip(variable.targets, (target, origin)):
+                item.id, item.transform_space = source, "WORLD_SPACE"
+            _facing_transform_variable(driver, "k", ctx.root, "SCALE_X")
+            driver.expression = "1.0 if (%s) else (-1.0 if sx*sy*sz < 0.0 else 1.0)" % near
+    if billboard.get("reflection") is not None:
+        helper = _facing_insert(ctx, record, ".mt_reflection")
+        axis = "XYZ".index(_axis(billboard["reflection"])[0])
+        helper.scale[axis] = -1.0
+        if near != "False":
+            _facing_gate_driver(helper, "scale", axis, "1.0 if (%s) else -1.0" % near, target, origin, ctx.root)
+    if near != "False":
+        if record.anchor is not None:
+            _facing_gate_driver(obj.constraints["mt_billboard_anchor"], "influence", None, expressions["live"],
+                                target, origin, ctx.root)
+        pivot = _vec(billboard.get("pivot"), 3, (0, 0, 0))
+        if record.pivot is not None:
+            for index, value in enumerate(pivot):
+                if value != 0:
+                    _facing_gate_driver(record.pivot, "location", index, "%.17g if (%s) else 0.0" % (value, near),
+                                        target, origin, ctx.root)
+    _set_prop(obj, "mt_billboard_typed_kind", kind)
+    return rows, "native typed %s; stock constraints and simple drivers; source thresholds retained" % kind
+
+
 def _typed_billboard_constraints(ctx, record, billboard):
     """Constraints on the presentation child for a SceneBillboard; ([rows], note) with no rows when unresolved.
 
     BlendBillboardConstraints.Typed restates which constraint this builds, for admission and the fidelity rows.
     """
+    if ctx is not None and getattr(ctx, "manifest", {}).get("packageVersion") == 6:
+        kind = _typed_facing_kind(billboard)
+        if kind != "None":
+            return _typed_facing_constraints(ctx, record, billboard, kind)
     obj = record.presentation
     if (billboard.get("lockedAxisFrame") is not None or billboard.get("reflection") is not None or
             billboard.get("planeFallbackCosine") is not None or billboard.get("unfacedDistanceSquared") is not None or
@@ -5758,27 +5975,27 @@ def _evaluation_version(manifest):
     """Resolve the established evaluation layout without letting an older importer ignore new facing semantics."""
     version = manifest.get("packageVersion")
     evaluation = manifest.get("evaluationVersion")
-    if version == 5 and not isinstance(version, bool):
+    if version in (5, 6) and not isinstance(version, bool):
         if isinstance(evaluation, bool) or not isinstance(evaluation, int) or evaluation not in (2, 3, 4):
-            raise PackageError("Package version 5 requires evaluationVersion 2, 3 or 4.")
+            raise PackageError("Package version 5 or 6 requires evaluationVersion 2, 3 or 4.")
         return evaluation
     if evaluation is not None:
-        raise PackageError("evaluationVersion requires package version 5.")
+        raise PackageError("evaluationVersion requires package version 5 or 6.")
     return version
 
 
 def _check_manifest(manifest):
     """Gate static/bind-projection/numeric-animation protocols before any scene data is touched."""
     version = manifest.get("packageVersion")
-    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5):
-        raise PackageError("Package version 2, 3, 4 or 5 is required; the package declares %r." % version)
+    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6):
+        raise PackageError("Package version 2, 3, 4, 5 or 6 is required; the package declares %r." % version)
     extended = manifest.get("reflectedFaces") is not None or any(
         billboard.get("lockedAxisFrame") is not None or billboard.get("reflection") is not None or
         billboard.get("planeFallbackCosine") is not None or billboard.get("unfacedDistanceSquared") is not None or
         str(billboard.get("roll") or "").lower() in ("nodeup", "cameraswung")
         for node in manifest.get("nodes") or [] for billboard in [node.get("billboard") or {}])
-    if extended and version != 5:
-        raise PackageError("Extended facing declarations require package version 5.")
+    if extended and version not in (5, 6):
+        raise PackageError("Extended facing declarations require package version 5 or 6.")
     version = _evaluation_version(manifest)
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])
     if projected != (version == BIND_PROJECTION_PACKAGE_VERSION):

@@ -924,9 +924,11 @@ internal static class BlendAdmission
                     F($"Sky {presentation.IsSky}{(presentation.Flipbook is { } frame ? ", flipbook '" + Clip(frame.GroupIdentity) + "' frame " + frame.FrameIndex.ToString(System.Globalization.CultureInfo.InvariantCulture) + " of " + frame.FrameCount.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")} kept as mt_presentation; offsets stay world-space under the scaled root.")));
             if (node.Billboard is { } billboard)
             {
-                if (BlendBillboardConstraints.RequiresFacingLowering(billboard))
+                if (BlendBillboardConstraints.ExtendedKind(billboard) is var typedKind && typedKind != BlendTypedBillboardKind.None)
+                    AddTypedBillboardRows(rows, target, billboard, typedKind);
+                else if (BlendBillboardConstraints.RequiresFacingLowering(billboard))
                     rows.Add(Row(target, "billboard", ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardUnresolved,
-                        F($"The declared axis frame, reflection, distance fallback or roll requires extended facing construction. No legacy facing constraint is substituted; the declaration remains in mt_billboard. {UnfacedCard}"),
+                        F($"The declared axis frame, reflection, distance fallback or roll has no supported extended construction for these directions and rules. No legacy facing constraint is substituted; the declaration remains in mt_billboard. {UnfacedCard}"),
                         BlendFidelityBounds.BillboardOrientation()));
                 else if (billboard.Aim is not { } aim)
                     rows.Add(Row(target, "billboard", ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardUnresolved,
@@ -957,11 +959,51 @@ internal static class BlendAdmission
             if (nativeAnimation && BlendBillboardConstraints.EmitsConstraint(node, worlds[index]))
                 rows.Add(Row(target, "presentation/animation-order", ModelFidelityOutcome.Metadata, BlendReasonCodes.BillboardAnimationOrder,
                     "The node's controller object keeps its exact transform and every action; the camera-facing constraint is on its presentation child '.mt_facing', which Blender evaluates after the animated local transforms of the node and its ancestors and before the node's children and primitives. " +
-                    (node.Billboard is null
-                        ? "For a legacy presentation billboard the source engine's order is not established (no engine evidence applies), so the order is reported as metadata; facing fidelity is stated by the billboard row and by each clip's camera-facing rows."
-                        : "For a NIF source, that the engine uses the same order (interpolated local transform, world transform, billboard facing, descendants) is [inferred] from NiBillboardNode's symbol names, not read from code (RE-25 Q1); for any other source the engine order is not established. The order is reported as metadata; facing fidelity is stated by the billboard row and by each clip's camera-facing rows.")));
+                    BillboardSchedule(node.Billboard)));
         }
     }
+
+    /// <summary>Records implemented ideal facing separately from uncertified source, numerical and degenerate behavior.</summary>
+    /// <param name="rows">The ordered report being built.</param><param name="target">The exact source node.</param>
+    /// <param name="billboard">The retained declaration and evidence.</param><param name="kind">The implemented stock-constraint route.</param>
+    private static void AddTypedBillboardRows(List<ModelFidelityRow> rows, SceneElementRef target,
+        SceneBillboard billboard, BlendTypedBillboardKind kind)
+    {
+        var construction = kind switch
+        {
+            BlendTypedBillboardKind.NodeLocked => "LOCKED_TRACK about the declared node axis, with live determinant-sign compensation",
+            BlendTypedBillboardKind.DocumentLocked => "DAMPED_TRACK toward the document-axis helper followed by LOCKED_TRACK toward the aim target",
+            BlendTypedBillboardKind.PlaneNodeUp or BlendTypedBillboardKind.PositionNodeUp =>
+                "LOCKED_TRACK followed by DAMPED_TRACK toward the aim target, using inherited node-up",
+            BlendTypedBillboardKind.PlaneCamera => "DAMPED_TRACK and LOCKED_TRACK toward two camera-frame helpers, without COPY_ROTATION",
+            BlendTypedBillboardKind.PositionCameraSwung =>
+                "a camera-frame DAMPED_TRACK/LOCKED_TRACK pair followed by DAMPED_TRACK toward the camera position",
+            BlendTypedBillboardKind.PlaneFixedUp or BlendTypedBillboardKind.PositionFixedUp =>
+                "document-up helper constraints followed by the declared facing direction",
+            BlendTypedBillboardKind.PlaneMinimumArc or BlendTypedBillboardKind.PositionMinimumArc =>
+                "DAMPED_TRACK from the inherited front toward the aim target",
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+        var switching = billboard.PlaneFallbackCosine is not null || billboard.UnfacedDistanceSquared is not null
+            ? " Declared cone and distance thresholds select constraint stacks with simple 0/1 influence drivers; no runtime Python callback or source-format constant is substituted."
+            : "";
+        var reflection = billboard.Reflection is null ? "" : " A separate local mirror follows facing and precedes pivot placement.";
+        rows.Add(Row(target, "billboard", ModelFidelityOutcome.Converted, BlendReasonCodes.BillboardConstraint,
+            F($"Typed {kind}: {construction}.{switching}{reflection} The controller retains source transforms and actions; facing evaluates after its sampled world transform and before descendants. This constructs the ideal declared rule; separate evaluation rows retain its limits.")));
+        rows.Add(Row(target, "billboard/evaluation", ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardEvaluationLimits,
+            F($"The stock constraints implement the declared ideal rule, but Blender Float32 arithmetic, nearly parallel axes, antipodal directions, zero or sheared bases, threshold-edge branch selection and source-specific degeneracies do not have a certified tighter bound here. Camera and source arithmetic premises are not inferred. Facing provenance: {billboard.FacingProvenance}; facing evidence excerpt (complete value retained in mt_billboard): {Clip(billboard.FacingEvidence ?? "(none)")}. PlaneFallbackEdge: {(billboard.PlaneFallbackEdge is { } edge ? edge.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : "undeclared")} radians is retained as reader evidence, not promoted to a Blender error certificate. The stated 180-degree orientation bound is the conservative worst case, not a rendered measurement."),
+            BlendFidelityBounds.BillboardOrientation()));
+    }
+
+    /// <summary>Describes the source's declared scheduling evidence without inventing an engine-specific inference.</summary>
+    /// <param name="billboard">The source rule, or null for a legacy presentation.</param>
+    /// <returns>The schedule category and bounded evidence excerpt, or an explicit absence of an established source order.</returns>
+    private static string BillboardSchedule(SceneBillboard? billboard) => billboard is null
+        ? "For a legacy presentation billboard the source engine's order is not established; facing fidelity remains separate from the Blender construction order."
+        : F($"Source schedule provenance: {billboard.ScheduleProvenance}; source schedule evidence excerpt (complete value retained in mt_billboard): {Clip(billboard.ScheduleEvidence ?? "(none)")}. ") +
+            (billboard.ScheduleProvenance is SceneValueProvenance.Authored or SceneValueProvenance.ReverseEngineered
+                ? "The adapter declares sampled local transforms, world composition, facing, then descendants; its evidence is retained independently from numerical validation."
+                : "The matching source order is not established by this declaration; no source-engine update schedule is inferred.");
 
     /// <summary>One clip's Degraded row for a constrained camera-facing node whose inherited basis the clip changes.</summary>
     /// <param name="target">The clip.</param>
@@ -980,19 +1022,22 @@ internal static class BlendAdmission
             : effect.RotatedNode == effect.Node ? "rotates the node itself" : F($"rotates its ancestor node {effect.RotatedNode}");
         if (effect.ScaledAncestor >= 0)
             reach += (reach.Length == 0 ? "" : " and ") + F($"scales its ancestor node {effect.ScaledAncestor} non-uniformly");
-        var consequence = BlendBillboardConstraints.ReplacesRotation(node, world)
+        var typedKind = node.Billboard is { } source ? BlendBillboardConstraints.ExtendedKind(source) : BlendTypedBillboardKind.None;
+        var consequence = typedKind != BlendTypedBillboardKind.None
+            ? F($"Its version-six {typedKind} stock-constraint stack evaluates the sampled basis before descendant placement. Camera-frame, fixed-up and document-lock branches rebuild the frame; node-up, node-lock and minimum-arc branches retain their declared dependence on that basis. Any declared unfaced-distance branch retains the original basis. Near-singular or sheared bases and source-specific numerical behavior remain uncertified.")
+            : BlendBillboardConstraints.ReplacesRotation(node, world)
             ? "Its presentation child's facing constraint (a legacy billboard's COPY_ROTATION, or a typed COPY_ROTATION or TRACK_TO) replaces the inherited rotation and keeps only per-axis scale magnitudes, so in Blender that animation moves and scales the card but never turns it, and any skew from an ancestor's non-uniform scale is discarded; the track itself is overridden by the facing."
             : node.Billboard is { } billboard && BlendBillboardConstraints.MayLockTrack(billboard, world)
                 ? "Its locked axis is mapped into the node frame at the rest pose (a LOCKED_TRACK about a node axis), so the animation turns the lock axis with the node: a node-local reading of an axis the source declares in document coordinates, whose frame is not established."
                 : "Its presentation child's DAMPED_TRACK applies on top of the inherited orientation, so the animation still turns the card about its tracked axis.";
         return Row(target, F($"animation/camera-facing/{effect.Node}"), ModelFidelityOutcome.Degraded, BlendReasonCodes.BillboardAnimatedBasis,
-            F($"Camera-facing node {effect.Node} ('{Clip(node.Name)}'): the clip {reach}. {consequence} Whether the source composes a pre-facing rotation or scale with its facing is not established (RE-25 Q2 for NIF sources; not studied for other sources), so the card's orientation can differ from the source by up to 180 degrees, the hypothesis-free bound; the node's position still follows the animation exactly."),
+            F($"Camera-facing node {effect.Node} ('{Clip(node.Name)}'): the clip {reach}. {consequence} {BillboardSchedule(node.Billboard)} Until the relevant basis and numerical behavior have a tighter certificate, orientation can differ by up to 180 degrees, the conservative worst-case bound; the controller retains its exact translation curve."),
             BlendFidelityBounds.BillboardOrientation());
     }
 
     /// <summary>The shared sentence of every Degraded billboard row, matching its <see cref="BlendFidelityBounds.BillboardOrientation"/> bound.</summary>
     private const string UnfacedCard =
-        "The card does not reproduce the source facing, so its orientation can be up to 180 degrees from a camera-facing card (the hypothesis-free worst case, stated as the bound); this is not visually lossless until the facing function is read (RE-25) and mapped.";
+        "The card does not reproduce the declared facing, so its orientation can be up to 180 degrees from a camera-facing card (the conservative worst case, stated as the bound); it is not visually lossless while the facing rule is missing or unsupported.";
 
     private static ModelFidelityRow TransformRow(SceneElementRef target, SceneNode node, bool nativeAnimation)
     {

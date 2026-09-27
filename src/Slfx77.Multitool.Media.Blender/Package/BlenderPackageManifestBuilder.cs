@@ -104,13 +104,16 @@ internal static class BlenderPackageManifestBuilder
             ? BlenderPackageManifest.BindProjectionPackageVersion : BlenderPackageManifest.CurrentPackageVersion;
         var extendedFacing = document.ReflectedFaces is not null || document.Nodes.Any(static node =>
             node.Billboard is { } billboard && BlendBillboardConstraints.RequiresFacingLowering(billboard));
-        var version = extendedFacing ? BlenderPackageManifest.FacingDeclarationPackageVersion : evaluationVersion;
+        var typedFacing = document.Nodes.Any(static node => node.Billboard is { } billboard &&
+            BlendBillboardConstraints.ExtendedKind(billboard) != BlendTypedBillboardKind.None);
+        var version = typedFacing ? BlenderPackageManifest.TypedFacingPackageVersion
+            : extendedFacing ? BlenderPackageManifest.FacingDeclarationPackageVersion : evaluationVersion;
         var manifest = new BlenderPackageManifest(version, document.Name, document.SourceFormat,
             document.SourceIdentity, units, basis, root, layerSelection, document.DefaultSceneIndex, scenes.AsReadOnly(), nodes,
             meshes, materials, imageRows, samplers.AsReadOnly(), skins.AsReadOnly(), layerSets.AsReadOnly(), nativeStates.AsReadOnly(),
             document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson, animations.Count == 0 ? null : animations)
         {
-            EvaluationVersion = extendedFacing ? evaluationVersion : null,
+            EvaluationVersion = typedFacing || extendedFacing ? evaluationVersion : null,
             ReflectedFaces = document.ReflectedFaces is { } reflected
                 ? new BlenderPackageReflectedFacesManifest(Name(reflected.Rule), Name(reflected.Provenance), reflected.Evidence) : null
         };

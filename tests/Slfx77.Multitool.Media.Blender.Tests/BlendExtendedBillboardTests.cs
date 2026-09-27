@@ -7,10 +7,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Blender.Tests;
 
-/// <summary>Checks explicit extended-facing limitations and exact package carriers without claiming Blender runtime parity.</summary>
+/// <summary>Checks typed-facing construction selection and exact package carriers without claiming Blender runtime parity.</summary>
 public sealed class BlendExtendedBillboardTests
 {
-    /// <summary>Every extended behavior is reported as unfaced instead of silently reusing an incompatible legacy constraint.</summary>
+    /// <summary>Supported extended rules acquire their typed construction, with numerical limits reported separately.</summary>
     /// <param name="kind">The independent extended rule supplied by the adapter.</param>
     [Theory]
     [InlineData(0)]
@@ -21,20 +21,24 @@ public sealed class BlendExtendedBillboardTests
     [InlineData(5)]
     [InlineData(6)]
     [InlineData(7)]
-    public void ExtendedRulesDoNotAcquireLegacyConstraints(int kind)
+    public void ExtendedRulesAcquireTypedConstraintsWithExplicitLimits(int kind)
     {
         var source = Extended(kind);
         var document = Document([source]);
         var plan = Plan(document);
         var row = Assert.Single(plan.Fidelity.Rows, candidate => candidate.FeatureId == "billboard");
         Assert.Equal(BlendBillboardConstraintKind.None, BlendBillboardConstraints.Typed(source, Matrix4x4.Identity));
-        Assert.False(BlendBillboardConstraints.EmitsConstraint(document.Nodes[0], Matrix4x4.Identity));
-        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
-        Assert.Equal(BlendReasonCodes.BillboardUnresolved, row.ReasonCode);
-        Assert.Contains("No legacy facing constraint", row.Description, StringComparison.Ordinal);
-        Assert.Equal("degrees", row.Bounds!.Unit);
-        Assert.Equal(180, row.Bounds.MaximumError);
-        Assert.Equal(180, row.Bounds.ObservedError);
+        Assert.NotEqual(BlendTypedBillboardKind.None, BlendBillboardConstraints.ExtendedKind(source));
+        Assert.True(BlendBillboardConstraints.EmitsConstraint(document.Nodes[0], Matrix4x4.Identity));
+        Assert.Equal(ModelFidelityOutcome.Converted, row.Outcome);
+        Assert.Equal(BlendReasonCodes.BillboardConstraint, row.ReasonCode);
+        Assert.Null(row.Bounds);
+        var limits = Assert.Single(plan.Fidelity.Rows, candidate => candidate.FeatureId == "billboard/evaluation");
+        Assert.Equal(ModelFidelityOutcome.Degraded, limits.Outcome);
+        Assert.Equal(BlendReasonCodes.BillboardEvaluationLimits, limits.ReasonCode);
+        Assert.Equal("degrees", limits.Bounds!.Unit);
+        Assert.Equal(180, limits.Bounds.MaximumError);
+        Assert.Equal(180, limits.Bounds.ObservedError);
         Assert.DoesNotContain(plan.Fidelity.Rows, candidate => candidate.FeatureId == "presentation/animation-order");
     }
 
@@ -56,7 +60,7 @@ public sealed class BlendExtendedBillboardTests
 
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, document);
-        Assert.Equal(5, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(6, package.Root.GetProperty("packageVersion").GetInt32());
         Assert.Equal(2, package.Root.GetProperty("evaluationVersion").GetInt32());
         var nodes = package.Root.GetProperty("nodes");
         Assert.Equal(3, nodes.GetArrayLength());
@@ -88,7 +92,7 @@ public sealed class BlendExtendedBillboardTests
         AssertLegacyFieldsAbsent(nodes[2].GetProperty("billboard"));
     }
 
-    /// <summary>An unchanged source declaration emits its existing constraint and omits all undeclared new package fields.</summary>
+    /// <summary>A newly written supported typed declaration selects the new construction version without inventing source fields.</summary>
     [Fact]
     public async Task ExistingBillboardPackageDoesNotInventNewDeclarations()
     {
@@ -99,8 +103,8 @@ public sealed class BlendExtendedBillboardTests
             BlendBillboardConstraints.Typed(document.Nodes[0].Billboard!, Matrix4x4.Identity));
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, document);
-        Assert.Equal(2, package.Root.GetProperty("packageVersion").GetInt32());
-        Assert.False(package.Root.TryGetProperty("evaluationVersion", out _));
+        Assert.Equal(6, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(2, package.Root.GetProperty("evaluationVersion").GetInt32());
         Assert.False(package.Root.TryGetProperty("reflectedFaces", out _));
         AssertLegacyFieldsAbsent(package.Root.GetProperty("nodes")[0].GetProperty("billboard"));
     }

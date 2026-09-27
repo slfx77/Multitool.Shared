@@ -79,6 +79,34 @@ public sealed class BlendBindProjectionTests
         Assert.Equal(0.2f, document.Meshes[0].Primitives[0].SkinInfluences!.Weights[1]);
     }
 
+    /// <summary>The projection measures the lanes the package writes (<see cref="BlendSkinLaneLowering"/>): an admitted signed
+    /// lane (joints 0 and 1 carry 0.5 and 0.5 + 2^-12, joint 2 carries -2^-12, summing to exactly one) is written as zero
+    /// with the positive lanes rescaled, so it no longer rejects the projection (measuring the source lanes returned no
+    /// projection, their negative weight being unmeasurable), and the error equals that of a document carrying the written
+    /// lanes outright. Control: the same lane at -2^-13, whose vertex misses one by 2^-13, is not admitted, stays in the
+    /// package as stored, and still rejects the projection.</summary>
+    [Fact]
+    public void MeasuresTheWrittenLanesOfAnAdmittedSignedLane()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var near = Matrix4x4.Identity;
+        near.M11 = 1.000001f;
+        Matrix4x4[] binds = [near, Matrix4x4.Identity, Matrix4x4.Identity];
+        const float extra = 0.000244140625f;
+        var document = Fixture(binds, Lanes(-extra));
+        var written = BlendSkinLaneLowering.Create(document, token).Emitted(0, 0)!;
+        Assert.Equal(0f, written.Weights[2]);
+        Assert.All(written.Weights, static weight => Assert.True(weight >= 0));
+        var actual = Assert.IsType<BlendBindProjection>(BlendBindProjectionAnalysis.TryCreate(document, 0, 1, token));
+        var reference = Assert.IsType<BlendBindProjection>(BlendBindProjectionAnalysis.TryCreate(Fixture(binds, written), 0, 1, token));
+        Assert.Equal(reference.MaximumErrorMeters, actual.MaximumErrorMeters);
+        Assert.True(actual.MaximumErrorMeters > 0);
+        Assert.Null(BlendBindProjectionAnalysis.TryCreate(Fixture(binds, Lanes(-extra / 2)), 0, 1, token));
+
+        static SceneSkinInfluences Lanes(float signed) => new(3, [0, 1, 2, 0, 1, 2, 0, 1, 2],
+            [0.5f, 0.500244140625f, signed, 0.5f, 0.500244140625f, signed, 0.5f, 0.500244140625f, signed]);
+    }
+
     /// <summary>Exact, reflected, significantly scaled, singular and projective inverse binds do not use this approximation path.</summary>
     [Fact]
     public void RejectsOutsideNearRigidDomain()

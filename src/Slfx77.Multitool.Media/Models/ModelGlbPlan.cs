@@ -51,4 +51,9 @@ internal sealed class ModelGlbPlan : ModelWritePlan
     internal IReadOnlyList<string> Limitations { get; }
     /// <summary>Whether every metadata-only prerequisite is supported; pixel failures remain possible.</summary>
     internal bool IsSupported => Limitations.Count == 0;
+    /// <summary>The measured displacement of each drawn primitive's signed-lane lowering
+    /// (<see cref="ModelGltfSignedLanes.Measure"/>), keyed by original mesh and primitive index; measured once at admission
+    /// so geometry application reports the same bound as planning.</summary>
+    internal IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> SignedLanes { get; init; } =
+        new Dictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence>();
 }

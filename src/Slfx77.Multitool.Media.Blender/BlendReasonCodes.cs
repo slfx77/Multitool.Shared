@@ -304,6 +304,14 @@ internal static class BlendReasonCodes
     /// <summary>Animated Float32 weight sums within tolerance of one are divided out by Blender's armature normalization.</summary>
     public const string WeightsArmatureNormalized = "weights-armature-normalized";
 
+    /// <summary>A signed lane on an otherwise unused joint, admitted only where the lanes sum to one within the Float32
+    /// tolerance, is written as zero with the positive lanes rescaled; the skinned displacement is measured.</summary>
+    public const string WeightsSignedEngineLane = "skin-weights-signed-engine-lane";
+
+    /// <summary>Welded copies of a source point whose lanes differ only by one engine residual (at most 3 x 2^-13) moved
+    /// between two joints take the point's first copy's lanes; the skinned displacement is measured.</summary>
+    public const string WeightsWeldedLaneChoice = "skin-weights-welded-lane-choice";
+
     /// <summary>Absolute morph positions become shape-key coordinates unchanged.</summary>
     public const string MorphAbsolute = "morph-absolute";
 

@@ -164,6 +164,9 @@ public sealed class ModelGltfGeometryTests
     }
 
     /// <summary>Unsupported influences cannot become fabricated positive weights or silently merged or dropped slots.</summary>
+    /// <remarks>The negative case puts its negative weight on the joint that also carries the positive one, which would have
+    /// to be clamped. A negative weight on a joint no positive lane uses is a signed lane, lowered explicitly and measured
+    /// (<c>ModelGltfSignedLaneTests</c>).</remarks>
     /// <param name="kind">The unsupported source condition.</param>
     [Theory]
     [InlineData("negative")]
@@ -179,7 +182,7 @@ public sealed class ModelGltfGeometryTests
             "underflow" => [float.Epsilon, float.MaxValue],
             _ => [0.5f, 0.5f]
         };
-        var joints = kind == "duplicate" ? new[] { 0, 0 } : [0, 1];
+        var joints = kind is "duplicate" or "negative" ? new[] { 0, 0 } : [0, 1];
         var skin = new SceneSkinInfluences(2, Enumerable.Range(0, 3).SelectMany(_ => joints),
             Enumerable.Range(0, 3).SelectMany(_ => pair));
         var source = new ScenePrimitive("unsupported", Vertices(), [0, 1, 2], skinInfluences: skin);

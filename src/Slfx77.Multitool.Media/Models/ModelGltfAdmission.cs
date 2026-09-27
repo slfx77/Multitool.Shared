@@ -29,10 +29,11 @@ internal static class ModelGltfAdmission
         if (!layers.IsSupported) limitations.Add(layers.Limitation!);
         if (!draw.IsSupported) limitations.Add(draw.Limitation!);
         var affineNodes = ModelGltfAffineLowering.Plan(source, limitations, cancellationToken);
+        var signedLanes = ModelGltfSignedLanes.Measure(source, draw, cancellationToken);
         var rows = new ModelFidelityReport(Rows(source, coordinates, layers, draw, materials, images,
-            affineNodes, options, limitations, cancellationToken), cancellationToken);
+            affineNodes, signedLanes, options, limitations, cancellationToken), cancellationToken);
         return new(source, environment, options, coordinates, layers, draw, materials, images, affineNodes, rows,
-            limitations, cancellationToken);
+            limitations, cancellationToken) { SignedLanes = signedLanes };
     }
 
     /// <summary>Streams feature rows so the report stops oversized sources before an unbounded intermediate row list exists.</summary>
@@ -43,6 +44,7 @@ internal static class ModelGltfAdmission
     /// <param name="materials">Receives used material metadata plans.</param>
     /// <param name="images">Receives sampled image and recognized recipe-input metadata plans.</param>
     /// <param name="affineNodes">Measured static matrix factorization recipes.</param>
+    /// <param name="signedLanes">The measured displacement of each drawn primitive's signed-lane lowering.</param>
     /// <param name="options">Output scaling used by the pending static position budget.</param>
     /// <param name="limitations">Receives unsupported source behaviors.</param>
     /// <param name="token">Cancels feature traversal.</param>
@@ -50,6 +52,7 @@ internal static class ModelGltfAdmission
     private static IEnumerable<ModelFidelityRow> Rows(ModelDocument source, ModelGltfCoordinateResult coordinates,
         ModelGltfLayerPlan layers, ModelGltfDrawPlan draw, Dictionary<int, ModelGltfMaterialPlan> materials,
         Dictionary<int, ModelGltfImagePlan> images, IReadOnlyDictionary<int, ModelGltfAffineNode> affineNodes,
+        IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> signedLanes,
         ModelConvertOptions options, List<string> limitations, CancellationToken token)
     {
         foreach (var row in coordinates.Fidelity) yield return row;
@@ -65,7 +68,8 @@ internal static class ModelGltfAdmission
                 var target = new SceneElementRef(SceneElementKind.Primitive, meshIndex, primitiveIndex);
                 var reverse = ModelGltfWinding.RequiresReversal(source, mesh.Primitives[primitiveIndex]);
                 var primitive = ModelGltfPrimitives.PlanDetailed(mesh.Primitives[primitiveIndex], target,
-                    coordinates.IsSupported ? coordinates.RequestedFactor : 1, reverse, token);
+                    coordinates.IsSupported ? coordinates.RequestedFactor : 1, reverse,
+                    signedLanes.GetValueOrDefault((meshIndex, primitiveIndex)), token);
                 if (!primitive.IsSupported) limitations.Add(primitive.Limitation!);
                 foreach (var row in primitive.Fidelity) yield return ModelGltfWinding.Classify(row, reverse);
             }

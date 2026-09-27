@@ -9,7 +9,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// the rigid part on the bone and an axis-aligned scale on a helper empty. The residual is measured on the
 /// document's own skinned vertices: at rest each vertex must return to itself through inverse bind and bind
 /// pose, and the decomposition's failure to do so is the position error, computed in double from the typed
-/// matrices. It is a rest-pose measurement, not a bound on posed error.</remarks>
+/// matrices. It is a rest-pose measurement, not a bound on posed error. The weights are the lanes the package writes
+/// (<see cref="BlendSkinLaneLowering"/>), the document's own except where a skin/laneLowering row reports a change.</remarks>
 internal static class BlendBindAnalysis
 {
     /// <summary>Only an exactly orthonormal stored linear part is admitted without an affine remainder.</summary>
@@ -23,6 +24,20 @@ internal static class BlendBindAnalysis
     public static BlendBindAnalysisResult Analyze(ModelDocument document, int skinIndex, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
+        return Analyze(document, skinIndex, BlendSkinLaneLowering.Create(document, cancellationToken), cancellationToken);
+    }
+
+    /// <summary>Analyzes one inverse-bind skin, weighting the residual with the lanes of an already computed lowering.</summary>
+    /// <param name="document">The validated document.</param>
+    /// <param name="skinIndex">The skin to analyze.</param>
+    /// <param name="lanes">The document's lane lowering (<see cref="BlendSkinLaneLowering.Create"/>).</param>
+    /// <param name="cancellationToken">Cancels vertex traversal.</param>
+    /// <returns>The rigid, singular and residual findings.</returns>
+    internal static BlendBindAnalysisResult Analyze(ModelDocument document, int skinIndex, BlendSkinLaneLowering lanes,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(lanes);
         var skin = document.Skins[skinIndex];
         var count = skin.InverseBindMatrices.Count;
         var rigid = true;
@@ -50,9 +65,11 @@ internal static class BlendBindAnalysis
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (node.SkinIndex != skinIndex || node.MeshIndex is not { } meshIndex) continue;
-            foreach (var primitive in document.Meshes[meshIndex].Primitives)
+            var primitives = document.Meshes[meshIndex].Primitives;
+            for (var primitiveIndex = 0; primitiveIndex < primitives.Count; primitiveIndex++)
             {
-                if (primitive.SkinInfluences is not { } influences) continue;
+                var primitive = primitives[primitiveIndex];
+                if ((lanes.Emitted(meshIndex, primitiveIndex) ?? primitive.SkinInfluences) is not { } influences) continue;
                 residual = Math.Max(residual, PrimitiveResidual(primitive, influences, inverseBinds, differences, cancellationToken));
             }
         }

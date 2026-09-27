@@ -7,7 +7,12 @@ namespace Slfx77.Multitool.Media.Blender;
 
 /// <summary>Measures an explicit near-rigid bind projection against every default-pose vertex using the selected skin.</summary>
 /// <remarks>Unsupported domains and exceeded work budgets return null, leaving the existing bind policy authoritative.
-/// No animation, billboard, normal or arbitrary deformation bound is inferred from this static position measurement.</remarks>
+/// No animation, billboard, normal or arbitrary deformation bound is inferred from this static position measurement.
+/// The lanes measured are the lanes the package writes (<see cref="BlendSkinLaneLowering"/>), so the projection is judged
+/// on the weights Blender deforms with: an admitted signed lane, written as zero with its vertex's positive lanes rescaled,
+/// is measured as written, and its own displacement from the source lanes is the skin/laneLowering row's. A vertex the
+/// lowering does not admit keeps its source lanes here as in the package, and a negative lane still rejects the
+/// projection.</remarks>
 internal static class BlendBindProjectionAnalysis
 {
     private const int MaximumEntries = 65536;
@@ -26,6 +31,25 @@ internal static class BlendBindProjectionAnalysis
     internal static BlendBindProjection? TryCreate(ModelDocument document, int skinIndex, double outputScale, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(document);
+        token.ThrowIfCancellationRequested();
+        return TryCreate(document, skinIndex, outputScale, BlendSkinLaneLowering.Create(document, token), token);
+    }
+
+    /// <summary>Projects near-rigid binds, measuring the lanes of an already computed lowering.</summary>
+    /// <param name="document">The immutable source document; no geometry or source transforms are changed.</param>
+    /// <param name="skinIndex">The skin palette to project, including every mesh node that uses it.</param>
+    /// <param name="outputScale">The finite positive conversion scale passed to the packed Blender root.</param>
+    /// <param name="lanes">The document's lane lowering (<see cref="BlendSkinLaneLowering.Create"/>), whose written lanes are
+    /// measured.</param>
+    /// <param name="token">Cancels hierarchy, matrix and vertex traversal, including pre-canceled calls.</param>
+    /// <returns>Owned projected rests and exact joint worlds, or null for unsupported, unmeasured or over-budget inputs.</returns>
+    /// <exception cref="ArgumentNullException">The document or the lowering is null.</exception>
+    /// <exception cref="OperationCanceledException">The caller canceled the analysis.</exception>
+    internal static BlendBindProjection? TryCreate(ModelDocument document, int skinIndex, double outputScale,
+        BlendSkinLaneLowering lanes, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(lanes);
         token.ThrowIfCancellationRequested();
         if (!double.IsFinite(outputScale) || outputScale <= 0 || (uint)skinIndex >= (uint)document.Skins.Count ||
             document.Nodes.Count > MaximumEntries) return null;
@@ -72,9 +96,11 @@ internal static class BlendBindProjectionAnalysis
         {
             token.ThrowIfCancellationRequested();
             if (node.SkinIndex != skinIndex || node.MeshIndex is not { } meshIndex) continue;
-            foreach (var primitive in document.Meshes[meshIndex].Primitives)
+            var primitives = document.Meshes[meshIndex].Primitives;
+            for (var primitiveIndex = 0; primitiveIndex < primitives.Count; primitiveIndex++)
             {
-                var influences = primitive.SkinInfluences!;
+                var primitive = primitives[primitiveIndex];
+                var influences = lanes.Emitted(meshIndex, primitiveIndex) ?? primitive.SkinInfluences!;
                 for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
                 {
                     if ((vertex & 255) == 0) token.ThrowIfCancellationRequested();
@@ -153,7 +179,8 @@ internal static class BlendBindProjectionAnalysis
         return visited == count ? worlds : null;
     }
 
-    /// <summary>Measures source lane weights against Blender's merged float32 groups and normalized armature weighting.</summary>
+    /// <summary>Measures the written lane weights, applied as stored, against Blender's merged float32 groups of the same
+    /// lanes and its normalized armature weighting.</summary>
     private static double VertexError(Vector3 position, int vertex, SceneSkinInfluences influences,
         double[][] sourceMaps, double[][] targetMaps, double[] root, double[] sums, int[] touched, CancellationToken token)
     {

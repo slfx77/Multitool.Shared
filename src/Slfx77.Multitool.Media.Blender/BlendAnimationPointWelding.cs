@@ -11,19 +11,23 @@ internal static class BlendAnimationPointWelding
 
     /// <summary>Requires position, morph-position and complete ordered influence correspondence at each shared point.</summary>
     /// <param name="primitive">A structurally validated primitive with explicit skin influences.</param>
+    /// <param name="influences">The lanes compared at each shared point: the lanes the package writes
+    /// (<see cref="BlendSkinLaneLowering"/>), or the source lanes of a primitive the admission refuses.</param>
     /// <param name="token">Cancels sorting and group traversal without publishing a partial qualification.</param>
     /// <remarks>Distinct point identities are never merged by position. Sparse and unused source point IDs do not
-    /// determine allocation size. Normal, UV, color and tangent seams remain per corner; source arrays are unchanged.</remarks>
+    /// determine allocation size. Normal, UV, color and tangent seams remain per corner; source arrays are unchanged.
+    /// The only welded copies whose written lanes differ from their source lanes are the ones the lowering chose and
+    /// measured; every other disagreement refuses exactly as before.</remarks>
     /// <exception cref="NotSupportedException">Scratch exceeds its bound or one source point would acquire competing deformation.</exception>
     /// <exception cref="OperationCanceledException">Qualification was canceled.</exception>
-    internal static void Validate(ScenePrimitive primitive, CancellationToken token)
+    internal static void Validate(ScenePrimitive primitive, SceneSkinInfluences influences, CancellationToken token)
     {
+        ArgumentNullException.ThrowIfNull(influences);
         token.ThrowIfCancellationRequested();
         if (primitive.PointIndices is not { } points) return;
         var count = primitive.Vertices.Count;
         if (count > MaximumVertices)
             throw new NotSupportedException("Animated Blender point correspondence exceeds its bounded vertex domain.");
-        var influences = primitive.SkinInfluences!;
         var ordered = Order(points.Values, token);
         var representative = -1;
         var point = -1;

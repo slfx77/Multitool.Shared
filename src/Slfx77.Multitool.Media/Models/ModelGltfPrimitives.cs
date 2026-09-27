@@ -40,13 +40,26 @@ internal static class ModelGltfPrimitives
     /// <param name="cancellationToken">Cancellation during every source scan and any output construction.</param>
     /// <returns>Combined geometry and color evidence using the same source identities.</returns>
     internal static ModelGltfPrimitivePlan PlanDetailed(ScenePrimitive source, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, bool reverseWinding, CancellationToken cancellationToken)
+        double outputMetersPerUnit, bool reverseWinding, CancellationToken cancellationToken) =>
+        PlanDetailed(source, primitiveTarget, outputMetersPerUnit, reverseWinding, null, cancellationToken);
+
+    /// <summary>Composes color and geometry conversion with the primitive's measured signed-lane displacement.</summary>
+    /// <param name="source">The retained immutable source primitive.</param>
+    /// <param name="primitiveTarget">Its original indexed identity.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
+    /// <param name="reverseWinding">Whether missing normals must follow reversed output triangles.</param>
+    /// <param name="signedLanes">The document-level measurement of this primitive's signed-lane lowering
+    /// (<see cref="ModelGltfSignedLanes.Measure"/>), or null when none was made.</param>
+    /// <param name="cancellationToken">Cancellation during every source scan.</param>
+    /// <returns>Combined geometry and color evidence using the same source identities.</returns>
+    internal static ModelGltfPrimitivePlan PlanDetailed(ScenePrimitive source, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes, CancellationToken cancellationToken)
     {
         ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
         var colors = ModelGltfVertexColors.Plan(source, primitiveTarget.Index!.Value,
             primitiveTarget.PrimitiveIndex!.Value, cancellationToken);
         var geometry = ModelGltfGeometry.PlanDetailed(source, primitiveTarget, outputMetersPerUnit,
-            colors.StorageFidelity, reverseWinding, cancellationToken);
+            colors.StorageFidelity, reverseWinding, signedLanes, cancellationToken);
         var limitation = geometry.Limitation;
         if (!colors.IsSupported)
         {
@@ -81,7 +94,19 @@ internal static class ModelGltfPrimitives
     /// <param name="cancellationToken">Cancellation during every source scan and any output construction.</param>
     /// <returns>Combined geometry and color evidence using the same source identities.</returns>
     internal static ModelGltfPrimitiveResult Apply(ScenePrimitive source, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, bool reverseWinding, CancellationToken cancellationToken)
+        double outputMetersPerUnit, bool reverseWinding, CancellationToken cancellationToken) =>
+        Apply(source, primitiveTarget, outputMetersPerUnit, reverseWinding, null, cancellationToken);
+
+    /// <summary>Composes color and geometry conversion with the primitive's measured signed-lane displacement.</summary>
+    /// <param name="source">The retained immutable source primitive.</param>
+    /// <param name="primitiveTarget">Its original indexed identity.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
+    /// <param name="reverseWinding">Whether missing normals must follow reversed output triangles.</param>
+    /// <param name="signedLanes">The document-level measurement of this primitive's signed-lane lowering, or null.</param>
+    /// <param name="cancellationToken">Cancellation during every source scan and any output construction.</param>
+    /// <returns>Combined geometry and color evidence using the same source identities.</returns>
+    internal static ModelGltfPrimitiveResult Apply(ScenePrimitive source, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, bool reverseWinding, SceneSkinLaneEvidence? signedLanes, CancellationToken cancellationToken)
     {
         ValidateInputs(source, primitiveTarget, outputMetersPerUnit, cancellationToken);
         var colors = ModelGltfVertexColors.Apply(source, primitiveTarget.Index!.Value,
@@ -89,7 +114,7 @@ internal static class ModelGltfPrimitives
         if (!colors.IsSupported)
             throw new NotSupportedException($"Primary vertex-color conversion is unavailable ({colors.LimitationCode}).");
         var geometry = ModelGltfGeometry.Apply(source, primitiveTarget, outputMetersPerUnit,
-            colors.StorageFidelity, reverseWinding, cancellationToken);
+            colors.StorageFidelity, reverseWinding, signedLanes, cancellationToken);
         var fidelity = Combine(geometry.Fidelity, colors.Fidelity, cancellationToken);
         if (colors.Colors is null) return new(geometry.Primitive, fidelity);
         var lowered = geometry.Primitive;

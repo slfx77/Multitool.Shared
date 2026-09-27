@@ -6,8 +6,8 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <param name="PrimitiveIndex">The original primitive index within the mesh.</param>
 /// <param name="VertexCount">How many of the primitive's vertices have a weight sum other than exactly one.</param>
 /// <param name="MaximumSumDeviation">The largest |s - 1| over those vertices, s being the sequential double sum of the
-/// vertex's stored Float32 weights.</param>
+/// vertex's written Float32 weights (the lanes the package writes, <see cref="BlendSkinLaneLowering"/>).</param>
 /// <param name="MaximumRelativePositionError">The largest |1 - 1/s|: the relative change Blender's armature
-/// normalization makes to a deformed armature-space position that the source computes from the stored weights.</param>
+/// normalization makes to a deformed armature-space position that those written weights give when applied as written.</param>
 internal sealed record BlendAnimationWeightNormalization(int MeshIndex, int PrimitiveIndex, int VertexCount,
     double MaximumSumDeviation, double MaximumRelativePositionError);

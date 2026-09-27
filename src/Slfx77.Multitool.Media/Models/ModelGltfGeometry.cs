@@ -56,10 +56,28 @@ internal static class ModelGltfGeometry
     /// <exception cref="ArgumentException">The target or scale is invalid.</exception>
     /// <exception cref="InvalidDataException">Input shape or evidence count is invalid.</exception>
     internal static ModelGltfGeometryPlan PlanDetailed(ScenePrimitive primitive, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, bool reverseWinding, CancellationToken cancellationToken)
+        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, bool reverseWinding, CancellationToken cancellationToken) =>
+        PlanDetailed(primitive, primitiveTarget, outputMetersPerUnit, primaryColorStorage, reverseWinding, null, cancellationToken);
+
+    /// <summary>Measures geometry with the document-level displacement evidence of this primitive's signed skin lanes.</summary>
+    /// <param name="primitive">The immutable, structurally validated source primitive used for color admission.</param>
+    /// <param name="primitiveTarget">The exact original mesh and primitive indices.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier.</param>
+    /// <param name="primaryColorStorage">Optional storage row already computed from this exact immutable source.</param>
+    /// <param name="reverseWinding">Whether missing directions follow the reversed output triangle winding.</param>
+    /// <param name="signedLanes">The measured displacement of the signed-lane lowering
+    /// (<see cref="ModelGltfSignedLanes.Measure"/>), or null when it was not measured; only read when the primitive carries
+    /// a signed lane.</param>
+    /// <param name="cancellationToken">Cancels input scans without creating output geometry buffers.</param>
+    /// <returns>The same fidelity as Plan plus the explicit unsupported reason that Apply would reject.</returns>
+    /// <exception cref="ArgumentException">The target or scale is invalid.</exception>
+    /// <exception cref="InvalidDataException">Input shape or evidence count is invalid.</exception>
+    internal static ModelGltfGeometryPlan PlanDetailed(ScenePrimitive primitive, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, bool reverseWinding, SceneSkinLaneEvidence? signedLanes,
+        CancellationToken cancellationToken)
     {
         var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, false, primaryColorStorage, reverseWinding,
-            cancellationToken, out _, out var limitation);
+            signedLanes, cancellationToken, out _, out var limitation);
         return new(rows, limitation);
     }
 
@@ -85,10 +103,25 @@ internal static class ModelGltfGeometry
     /// <returns>Geometry and the same measured evidence produced by Plan.</returns>
     /// <exception cref="InvalidDataException">Safe strict geometry cannot be produced from the retained source geometry.</exception>
     internal static ModelGltfGeometryResult Apply(ScenePrimitive primitive, SceneElementRef primitiveTarget,
-        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, bool reverseWinding, CancellationToken cancellationToken)
+        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, bool reverseWinding, CancellationToken cancellationToken) =>
+        Apply(primitive, primitiveTarget, outputMetersPerUnit, primaryColorStorage, reverseWinding, null, cancellationToken);
+
+    /// <summary>Creates derived geometry with the document-level displacement evidence of this primitive's signed skin lanes.</summary>
+    /// <param name="primitive">The structurally validated source retained by the composite caller.</param>
+    /// <param name="primitiveTarget">The exact mesh and primitive indices in the original document.</param>
+    /// <param name="outputMetersPerUnit">The positive finite output position multiplier, including requested scale.</param>
+    /// <param name="primaryColorStorage">Optional storage row from color application to this same source.</param>
+    /// <param name="reverseWinding">Whether missing directions follow the reversed output triangle winding.</param>
+    /// <param name="signedLanes">The measured displacement of the signed-lane lowering, or null when it was not measured.</param>
+    /// <param name="cancellationToken">Cancels scans and derived buffer construction.</param>
+    /// <returns>Geometry and the same measured evidence produced by Plan.</returns>
+    /// <exception cref="InvalidDataException">Safe strict geometry cannot be produced from the retained source geometry.</exception>
+    internal static ModelGltfGeometryResult Apply(ScenePrimitive primitive, SceneElementRef primitiveTarget,
+        double outputMetersPerUnit, ModelFidelityRow? primaryColorStorage, bool reverseWinding, SceneSkinLaneEvidence? signedLanes,
+        CancellationToken cancellationToken)
     {
         var rows = Evaluate(primitive, primitiveTarget, outputMetersPerUnit, true, primaryColorStorage, reverseWinding,
-            cancellationToken, out var lowered, out _);
+            signedLanes, cancellationToken, out var lowered, out _);
         return new ModelGltfGeometryResult(lowered!, rows);
     }
 
@@ -99,13 +132,14 @@ internal static class ModelGltfGeometry
     /// <param name="apply">Whether derived geometry storage is permitted.</param>
     /// <param name="primaryColorStorage">Already computed primary color evidence, or null for independent admission.</param>
     /// <param name="reverseWinding">Whether reconstructed normals must follow reversed output triangles.</param>
+    /// <param name="signedLanes">The measured displacement of the signed-lane lowering, or null.</param>
     /// <param name="token">Cancellation for every bounded scan.</param>
     /// <param name="lowered">The derived primitive only when application succeeds.</param>
     /// <param name="unsupported">Receives the explicit executable limitation independently of fidelity reason codes.</param>
     /// <returns>A read-only, bounded row collection.</returns>
     private static ReadOnlyCollection<ModelFidelityRow> Evaluate(ScenePrimitive source, SceneElementRef target,
-        double scale, bool apply, ModelFidelityRow? primaryColorStorage, bool reverseWinding, CancellationToken token,
-        out ScenePrimitive? lowered, out string? unsupported)
+        double scale, bool apply, ModelFidelityRow? primaryColorStorage, bool reverseWinding, SceneSkinLaneEvidence? signedLanes,
+        CancellationToken token, out ScenePrimitive? lowered, out string? unsupported)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
@@ -126,7 +160,7 @@ internal static class ModelGltfGeometry
         lowered = null;
         var vertices = NormalizeNormals(source, target, rows, apply, reverseWinding, token, ref unsupported, out var normalsChanged);
         var tangents = NormalizeTangents(source, target, rows, apply, token, ref unsupported, out var tangentsChanged);
-        var influences = NormalizeWeights(source, target, rows, apply, token, ref unsupported);
+        var influences = NormalizeWeights(source, target, scale, signedLanes, rows, apply, token, ref unsupported);
         var morphs = LowerMorphs(source, target, scale, rows, apply, normalsChanged, tangentsChanged, token, ref unsupported);
         for (var index = 0; index < source.Indices.Count; index++)
         {
@@ -344,16 +378,22 @@ internal static class ModelGltfGeometry
         return referenced;
     }
 
-    /// <summary>Normalizes nonnegative sums without pruning slots or merging duplicate positive contributions.</summary>
+    /// <summary>Normalizes nonnegative sums, and explicitly lowers signed lanes, without pruning slots or merging duplicate
+    /// positive contributions.</summary>
     /// <param name="source">The source primitive.</param>
     /// <param name="target">Its exact identity.</param>
+    /// <param name="scale">The output meters per source position unit.</param>
+    /// <param name="signedLanes">The measured displacement of the signed-lane lowering, or null.</param>
     /// <param name="rows">Bounded evidence output.</param>
     /// <param name="apply">Whether a normalized weight buffer may be allocated.</param>
     /// <param name="token">Cancels every vertex and influence scan.</param>
     /// <param name="unsupported">Receives a reason when preserving all slots cannot produce strict weights.</param>
     /// <returns>The original immutable weights, or normalized weights when application was requested.</returns>
-    private static SceneSkinInfluences? NormalizeWeights(ScenePrimitive source, SceneElementRef target,
-        List<ModelFidelityRow> rows, bool apply, CancellationToken token, ref string? unsupported)
+    /// <remarks>A signed lane (<see cref="ModelGltfSignedLanes"/>) keeps its slot and joint with weight 0 and its vertex's
+    /// positive lanes are divided by their sum; the original-sum row measures the signed sum like any other, and a separate
+    /// row bounds the skinned displacement.</remarks>
+    private static SceneSkinInfluences? NormalizeWeights(ScenePrimitive source, SceneElementRef target, double scale,
+        SceneSkinLaneEvidence? signedLanes, List<ModelFidelityRow> rows, bool apply, CancellationToken token, ref string? unsupported)
     {
         if (source.SkinInfluences is not { } skin) return null;
         var stride = skin.InfluencesPerVertex;
@@ -363,52 +403,114 @@ internal static class ModelGltfGeometry
         float[]? weights = null;
         var changed = false;
         var invalid = false;
-        double maximumSumError = 0;
+        double maximumSumError = 0, maximumDropped = 0, maximumMoved = 0;
+        var signedCount = 0;
         var positiveJoints = new HashSet<int>();
         for (var vertex = 0; vertex < source.Vertices.Count; vertex++)
         {
             token.ThrowIfCancellationRequested();
-            positiveJoints.Clear();
             var offset = vertex * stride;
-            double sum = 0;
-            var validVertex = true;
-            for (var slot = 0; slot < stride; slot++)
-            {
-                if ((slot & 1023) == 0) token.ThrowIfCancellationRequested();
-                var weight = skin.Weights[offset + slot];
-                var joint = skin.JointIndices[offset + slot];
-                validVertex &= float.IsFinite(weight) && weight >= 0 && joint >= 0 &&
-                    (weight <= 0 || positiveJoints.Add(joint));
-                sum += weight;
-            }
-            if (!validVertex || !double.IsFinite(sum) || sum <= 0) { invalid = true; continue; }
+            var (validVertex, signed, sum, positiveSum, dropped) = ModelGltfSignedLanes.Classify(skin, vertex, positiveJoints);
+            if (!validVertex) { invalid = true; continue; }
             maximumSumError = Math.Max(maximumSumError, Math.Abs(sum - 1));
-            if (sum == 1) continue;
+            if (!signed && sum == 1) continue;
             changed = true;
+            if (signed)
+            {
+                signedCount++;
+                maximumDropped = Math.Max(maximumDropped, dropped);
+            }
             if (apply) weights ??= skin.Weights.ToArray();
+            double gained = 0, lost = 0;
             for (var slot = 0; slot < stride; slot++)
             {
                 if ((slot & 1023) == 0) token.ThrowIfCancellationRequested();
                 var weight = skin.Weights[offset + slot];
-                var normalized = (float)(weight / sum);
+                var normalized = signed ? ModelGltfSignedLanes.Lowered(weight, positiveSum) : (float)(weight / sum);
                 // Losing a positive influence to float32 underflow violates slot fidelity even if the sum remains valid.
                 if (weight > 0 && normalized == 0) invalid = true;
                 if (weights is not null) weights[offset + slot] = normalized;
+                // The weight a signed vertex's lowering moves between joints. Per slot equals per joint here: a signed lane
+                // never shares a joint with a positive lane (Classify), so no joint both gains and loses.
+                var difference = (double)normalized - weight;
+                if (difference > 0) gained += difference;
+                else lost -= difference;
             }
+            if (signed) maximumMoved = Math.Max(maximumMoved, Math.Max(gained, lost));
         }
         if (invalid)
         {
-            unsupported ??= "Weights contain signed, zero-sum, duplicate-positive, or unrepresentable contributions; no influences are fabricated or removed.";
+            unsupported ??= "Weights contain signed lanes on a joint that also carries a positive lane, zero-sum, duplicate-positive, or unrepresentable contributions; no influences are fabricated or removed.";
             rows.Add(new(target, "geometry/skin-weights", ModelFidelityOutcome.Degraded, "geometry.skin-weights-unsupported",
-                "Negative, nonfinite, zero-sum, duplicate-positive joint slots, invalid joints, or positive-weight underflow cannot be lowered while preserving every contribution. Application is unsupported."));
+                "A negative weight on a joint that also carries a positive lane, nonfinite, zero-sum or duplicate-positive joint slots, invalid joints, or positive-weight underflow cannot be lowered while preserving every contribution. Application is unsupported."));
         }
         else
+        {
             rows.Add(new(target, "geometry/skin-weights", !changed ? ModelFidelityOutcome.Exact :
                     maximumSumError <= MaximumWeightSumError ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded,
                 changed ? "geometry.skin-weights-normalized" : "geometry.skin-weights-preserved",
-                "Every influence slot and joint index is preserved in its original order, including more than four slots. The measured error is the original per-vertex sum's distance from one, before normalization.",
+                "Every influence slot and joint index is preserved in its original order, including more than four slots. The measured error is the original per-vertex sum's distance from one, before normalization; a signed lane counts in that sum." +
+                (signedCount == 0 ? "" : " A signed lane is written as weight 0 in its own slot and the vertex's positive lanes are divided by their sum; geometry/skin-weights-signed-lane bounds the skinned displacement."),
                 new("original skin weight sum", "weight", MaximumWeightSumError, maximumSumError)));
+            if (signedCount != 0)
+                rows.Add(SignedLaneRow(target, source, signedCount, maximumDropped, maximumMoved, scale, signedLanes));
+        }
         return weights is null ? skin : new SceneSkinInfluences(stride, skin.JointIndices, weights);
+    }
+
+    /// <summary>Bounds the skinned displacement of the signed-lane lowering, measured over the document's poses.</summary>
+    /// <param name="target">The primitive's exact identity.</param>
+    /// <param name="source">The source primitive.</param>
+    /// <param name="signedCount">The vertices carrying a signed lane.</param>
+    /// <param name="maximumDropped">The largest total signed weight dropped from one vertex.</param>
+    /// <param name="maximumMoved">The largest skin weight the lowering moves between joints on one vertex: the larger of the
+    /// summed increases and the summed decreases from the source lanes to the written lanes, both applied as stored.</param>
+    /// <param name="scale">The output meters per source position unit.</param>
+    /// <param name="evidence">The measurement, or null when none was made.</param>
+    /// <returns>Approximated within the bound, Degraded above it or when nothing was measured.</returns>
+    /// <remarks>When the document has clips, the bound is the displacement measured over their poses against the
+    /// half-millimeter position bound. When it has none, the rest pose is the only pose measured, where the displacement
+    /// r (p_z - p) of a dropped weight r is near zero by construction whatever r is, while a viewer can pose the skin
+    /// anywhere; the bound is then the moved weight against the GLB's weight bound of one eight-bit step (the design's
+    /// "|r| (weight)" rule), and the rest-pose distance is stated and must itself be within the position bound. At any pose
+    /// a vertex moves by at most the moved weight times the largest distance between the positions its joints' matrices
+    /// give it, plus its source sum's deviation from one (the original-sum row) times its distance from the origin.</remarks>
+    private static ModelFidelityRow SignedLaneRow(SceneElementRef target, ScenePrimitive source, int signedCount,
+        double maximumDropped, double maximumMoved, double scale, SceneSkinLaneEvidence? evidence)
+    {
+        var text = FormattableString.Invariant(
+            $"{signedCount} of {source.Vertices.Count} vertices carry a negative (signed) lane on a joint none of their positive lanes uses. glTF stores no negative weight, so the lane is written as weight 0 in its own slot and the vertex's positive lanes are divided by their binary64 sum (then Float32); the largest dropped weight is {maximumDropped:R}, and the largest skin weight moved between joints on one vertex is {maximumMoved:R}. ");
+        if (evidence is not { IsMeasured: true } measured)
+            return new(target, "geometry/skin-weights-signed-lane", ModelFidelityOutcome.Degraded, "geometry.skin-weights-signed-lane",
+                text + FormattableString.Invariant(
+                    $"The skinned displacement could not be measured ({evidence?.Failure ?? "no measurement was supplied for this primitive"}), so no bound is claimed; the lanes are still written as described."),
+                new("skinned vertex displacement", "meters", MaximumPositionMeters));
+        var meters = measured.MaximumDistance!.Value * scale;
+        var extent = (measured.RestExtent ?? 0) * scale;
+        var within = meters <= MaximumPositionMeters;
+        if (measured.PoseCount == 1)
+        {
+            var weightWithin = maximumMoved <= MaximumWeightSumError;
+            return new(target, "geometry/skin-weights-signed-lane",
+                weightWithin && within ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded,
+                "geometry.skin-weights-signed-lane",
+                text + FormattableString.Invariant(
+                    $"The document has no clip, so the rest pose is the only pose measured, and there the displacement of a moved weight is near zero by construction whatever the weight, while a viewer can pose the skin anywhere. The bound is therefore the moved weight itself, against the GLB's weight bound of {MaximumWeightSumError:R}: at any pose an affected vertex moves by at most that weight times the largest distance between the positions its joints' matrices give it") +
+                (extent > 0 ? FormattableString.Invariant($" ({maximumMoved * extent:R} m where they separate by the primitive's skinned rest extent of {extent:R} m)") : "") +
+                FormattableString.Invariant(
+                    $". At the rest pose, measured against the source's own lanes (signed lanes applied as stored) through ScenePoseEvaluator joint matrices, the displacement is {meters:R} m, ") +
+                (within ? "within the position bound." : "above the position bound (the bind is not the rest pose), so the row is Degraded.") +
+                (weightWithin ? "" : " The moved weight exceeds the weight bound, so the row is Degraded.") +
+                (weightWithin && within ? "" : " The lanes are still written as described."),
+                new("skin weight moved between joints", "weight", MaximumWeightSumError, maximumMoved));
+        }
+        return new(target, "geometry/skin-weights-signed-lane", within ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded,
+            "geometry.skin-weights-signed-lane",
+            text + FormattableString.Invariant(
+                $"Measured against the source's own lanes (signed lanes applied as stored) through ScenePoseEvaluator joint matrices at {measured.PoseCount} poses (the rest pose, and every channel key time and 1/{ModelGltfSignedLanes.SamplesPerSecond} s over each clip's window; a sampled bound): the largest displacement is {meters:R} m") +
+            (extent > 0 ? FormattableString.Invariant($", {meters / extent:R} of the primitive's skinned rest extent of {extent:R} m") : "") +
+            (within ? ", within the position bound." : ", above the position bound; the lanes are still written as described."),
+            new("skinned vertex displacement", "meters", MaximumPositionMeters, meters));
     }
 
     /// <summary>Converts absolute target positions while measuring reconstructed output positions and preserving direction deltas.</summary>

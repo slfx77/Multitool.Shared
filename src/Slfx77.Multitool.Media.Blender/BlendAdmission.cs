@@ -45,8 +45,10 @@ internal static class BlendAdmission
         var packing = AddImageRows(document, rows, cancellationToken);
         AddSamplerRows(document, rows, cancellationToken);
         var materials = AddMaterialRows(document, options, rows, cancellationToken);
-        AddMeshRows(document, options.Scale, rows, cancellationToken);
-        var bindProjections = AddSkinRows(document, options, rootScale, nativeAnimation, rows, cancellationToken);
+        var lanes = BlendSkinLaneLowering.Create(document, cancellationToken);
+        var laneEvidence = BlendSkinLaneDisplacement.Measure(document, lanes, nativeAnimation, cancellationToken);
+        AddMeshRows(document, options.Scale, rootScale, lanes, laneEvidence, rows, cancellationToken);
+        var bindProjections = AddSkinRows(document, options, rootScale, nativeAnimation, lanes, rows, cancellationToken);
         AddAnimatedWeightRows(document, nativeAnimation, rows, cancellationToken);
         AddNodeRows(document, nativeAnimation, rows, cancellationToken);
         AddAnimationRows(document, rows, cancellationToken);
@@ -541,7 +543,9 @@ internal static class BlendAdmission
             F($"Image {texture.ImageIndex}, sampler {texture.SamplerIndex}, UV set {texture.EffectiveTextureCoordinateSet}{(texture.Transform is null ? "" : " with a Mapping node")} into {input}.")));
     }
 
-    private static void AddMeshRows(ModelDocument document, double outputScale, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    private static void AddMeshRows(ModelDocument document, double outputScale, double rootScale, BlendSkinLaneLowering lanes,
+        IReadOnlyDictionary<(int Mesh, int Primitive), SceneSkinLaneEvidence> laneEvidence, List<ModelFidelityRow> rows,
+        CancellationToken cancellationToken)
     {
         for (var meshIndex = 0; meshIndex < document.Meshes.Count; meshIndex++)
         {
@@ -599,7 +603,11 @@ internal static class BlendAdmission
                 {
                     rows.Add(Row(target, "skin/vertexGroups", ModelFidelityOutcome.Exact, BlendReasonCodes.SkinVertexGroups,
                         F($"{influences.InfluencesPerVertex} influence lanes per vertex as vertex-group weights.")));
-                    rows.Add(WeightSumRow(target, primitive, influences, cancellationToken));
+                    var lowered = lanes.Primitive(meshIndex, primitiveIndex);
+                    rows.Add(WeightSumRow(target, primitive, lowered?.Emitted ?? influences, cancellationToken));
+                    if (lowered is { IsLowered: true })
+                        rows.Add(LaneLoweringRow(target, primitive, lowered, laneEvidence.GetValueOrDefault((meshIndex, primitiveIndex)),
+                            outputScale, rootScale));
                 }
                 for (var targetIndex = 0; targetIndex < primitive.MorphTargets.Count; targetIndex++)
                 {
@@ -634,6 +642,8 @@ internal static class BlendAdmission
             _ => (ModelFidelityOutcome.Degraded, BlendReasonCodes.AttributeUnrepresentable, "no Blender attribute type; the stream stays in the package only")
         };
 
+    /// <summary>Measures the weight sums of the lanes the package writes (<see cref="BlendSkinLaneLowering"/>), which are
+    /// the document's lanes except where the lane-lowering row says otherwise.</summary>
     private static ModelFidelityRow WeightSumRow(SceneElementRef target, ScenePrimitive primitive,
         SceneSkinInfluences influences, CancellationToken cancellationToken)
     {
@@ -656,6 +666,82 @@ internal static class BlendAdmission
         return Row(target, "skin/weightSum", ModelFidelityOutcome.Degraded, BlendReasonCodes.WeightsUnnormalized,
             F($"Weight sums deviate from one by up to {deviation:R}, above the weight bound; the source weights are stored as authored."),
             BlendFidelityBounds.Weight(deviation));
+    }
+
+    /// <summary>Reports the explicit lane lowering of one primitive and its measured skinned displacement.</summary>
+    /// <param name="target">The primitive.</param>
+    /// <param name="primitive">Its source.</param>
+    /// <param name="lowered">What the lowering changed.</param>
+    /// <param name="evidence">The displacement measurement, or null when none was made.</param>
+    /// <param name="outputScale">The output scale, which scales the position allowance.</param>
+    /// <param name="rootScale">Source meters per unit times the output scale.</param>
+    /// <returns>Approximated within the bound, Degraded above it or when nothing could be measured.</returns>
+    /// <remarks>
+    /// <para>With a written clip, the bound is the displacement in output meters, measured at the poses Blender shows
+    /// (<see cref="BlendSkinLaneDisplacement"/>); the allowance is the writer's position bound (half a millimeter at the
+    /// output scale), and a larger displacement is stated as Degraded, never refused. The text also states the distance as
+    /// a fraction of the primitive's skinned rest extent, the scale at which it would be seen.</para>
+    /// <para>Without one (a static document, or a document written without native animation), the rest pose is the only
+    /// pose measured, and there the displacement r (p_z - p) of a dropped weight r is near zero by construction whatever r
+    /// is, while the armature the package carries can be posed anywhere in Blender. A rest-pose distance therefore bounds
+    /// nothing, and the bound is the pose-independent one the lanes themselves give: the skin weight moved between joints
+    /// (<see cref="BlendSkinPrimitiveLanes.MaximumMovedWeight"/>) against the writer's weight bound of one eight-bit step
+    /// (<see cref="BlendFidelityBounds.WeightMaximum"/>). The rest-pose distance is still stated, and the row is Degraded
+    /// when it exceeds the position bound (a bind that differs from the rest pose).</para>
+    /// </remarks>
+    private static ModelFidelityRow LaneLoweringRow(SceneElementRef target, ScenePrimitive primitive, BlendSkinPrimitiveLanes lowered,
+        SceneSkinLaneEvidence? evidence, double outputScale, double rootScale)
+    {
+        var allowance = BlendFidelityBounds.PositionMaximumMeters * outputScale;
+        var reason = lowered.SignedVertices.Count != 0 ? BlendReasonCodes.WeightsSignedEngineLane : BlendReasonCodes.WeightsWeldedLaneChoice;
+        var text = new System.Text.StringBuilder();
+        var count = primitive.Vertices.Count;
+        if (lowered.SignedVertices.Count != 0)
+            text.Append(F($"{lowered.SignedVertices.Count} of {count} vertices carry a negative (signed) lane on a joint none of their positive lanes uses, and their lanes, the signed lane included, sum to one within the unchanged Float32 tolerance of 2^-17 per positive lane. Blender stores no negative vertex-group weight, so each such lane is written as weight 0 and the vertex's positive lanes are rescaled by the reciprocal of their binary64 sum (then Float32), so the written lanes sum to one within Float32 rounding; the largest dropped weight is {lowered.MaximumDroppedWeight:R}. "));
+        if (lowered.WeldedVertices.Count != 0)
+            text.Append(F($"{lowered.WeldedVertices.Count} welded copies of a shared source point, whose lanes differ from the point's first copy only by a weight of at most {lowered.MaximumTransfer:R} moved between two joints (at most {BlendSkinLaneLowering.MaximumWeldTransfer:R}, 3 x 2^-13, the largest engine residual measured on a seam), take the first copy's written lanes, because a welded Blender vertex holds one set of vertex-group weights. "));
+        text.Append(F($"The largest skin weight moved between joints on one vertex, from its source lanes applied as stored to its written lanes divided by their sum, is {lowered.MaximumMovedWeight:R}. "));
+        if (evidence is not { IsMeasured: true } measure)
+        {
+            text.Append(F($"The displacement could not be measured ({(evidence?.Failure is { } failure ? Clip(failure) : "no skinned node places the primitive")}), so no bound is claimed; the lanes are still written as described."));
+            return Row(target, "skin/laneLowering", ModelFidelityOutcome.Degraded, reason, text.ToString(),
+                new ModelFidelityBounds("skinned vertex displacement", "m", allowance));
+        }
+        var extent = measure.RestExtent is { } rest ? rest * rootScale : 0;
+        var displacement = measure.MaximumDistance!.Value * rootScale;
+        if (measure.PoseCount == 1)
+        {
+            var moved = lowered.MaximumMovedWeight;
+            var restWithin = displacement <= allowance;
+            var restOutcome = moved <= BlendFidelityBounds.WeightMaximum && restWithin
+                ? ModelFidelityOutcome.Approximated
+                : ModelFidelityOutcome.Degraded;
+            text.Append(F($"No clip is written, so the rest pose is the only pose measured, and there the displacement of a moved weight is near zero by construction whatever the weight; the armature can still be posed in Blender. The bound is therefore the moved weight itself, against the writer's weight bound of one eight-bit step ({BlendFidelityBounds.WeightMaximum:R}): at any pose an affected vertex moves by at most that weight times the largest distance between the positions its joints' matrices give it"));
+            text.Append(extent > 0
+                ? F($" ({moved * extent:R} m where they separate by the primitive's skinned rest extent of {extent:R} m). ")
+                : ". ");
+            text.Append(F($"At the rest pose, measured against the source's own lanes (signed lanes applied as stored) through ScenePoseEvaluator joint matrices with Blender's division by the written weight sum, the displacement is {displacement:R} m, "));
+            text.Append(restWithin
+                ? F($"within the writer's position bound of {allowance:R} m. ")
+                : F($"above the writer's position bound of {allowance:R} m (the bind is not the rest pose), so the row is Degraded. "));
+            if (moved > BlendFidelityBounds.WeightMaximum)
+                text.Append("The moved weight exceeds the weight bound, so the row is Degraded. ");
+            text.Append(restOutcome == ModelFidelityOutcome.Approximated
+                ? "The lanes are written as described."
+                : "The lanes are still written as described.");
+            return Row(target, "skin/laneLowering", restOutcome, reason, text.ToString(),
+                new ModelFidelityBounds("skin weight moved between joints", "1", BlendFidelityBounds.WeightMaximum, moved));
+        }
+        var outcome = displacement <= allowance ? ModelFidelityOutcome.Approximated : ModelFidelityOutcome.Degraded;
+        text.Append(F($"Measured against the source's own lanes (signed lanes applied as stored) through ScenePoseEvaluator joint matrices at {measure.PoseCount} poses (the rest pose, and every 1/{BlendAnimationAdmission.FramesPerSecond} s frame and channel key time of each written clip), with Blender's division by the written weight sum: the largest displacement is {displacement:R} m"));
+        text.Append(extent > 0
+            ? F($", {displacement / extent:R} of the primitive's skinned rest extent of {extent:R} m. ")
+            : ". ");
+        text.Append(outcome == ModelFidelityOutcome.Approximated
+            ? F($"It is within the writer's position bound of {allowance:R} m.")
+            : F($"It exceeds the writer's position bound of {allowance:R} m; the lanes are still written as described."));
+        return Row(target, "skin/laneLowering", outcome, reason, text.ToString(),
+            new ModelFidelityBounds("skinned vertex displacement", "m", allowance, displacement));
     }
 
     private static ModelFidelityRow MorphPositionRow(SceneElementRef target, ScenePrimitive primitive, SceneMorphTarget morph,
@@ -698,11 +784,13 @@ internal static class BlendAdmission
     /// <param name="options">Output scale used by the positional budget.</param>
     /// <param name="rootScale">Source meters per unit multiplied by output scale, used by legacy diagnostics.</param>
     /// <param name="nativeAnimation">Selects full affine animated helpers instead of static rest preparation.</param>
+    /// <param name="lanes">The lanes the package writes (<see cref="BlendSkinLaneLowering"/>), which the bind measurements
+    /// read, so they describe the lanes Blender deforms with.</param>
     /// <param name="rows">The feature rows receiving one bind classification per skin.</param>
     /// <param name="cancellationToken">Cancels hierarchy, joint and influenced-vertex analysis.</param>
     /// <returns>Skin-ordered projection decisions; null retains the existing rigid, singular or affine-helper path.</returns>
     private static ReadOnlyCollection<BlendBindProjection?> AddSkinRows(ModelDocument document, ModelConvertOptions options, double rootScale,
-        bool nativeAnimation, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
+        bool nativeAnimation, BlendSkinLaneLowering lanes, List<ModelFidelityRow> rows, CancellationToken cancellationToken)
     {
         var projections = new BlendBindProjection?[document.Skins.Count];
         for (var index = 0; index < document.Skins.Count; index++)
@@ -722,7 +810,7 @@ internal static class BlendAdmission
                     F($"Joint-local identity skin '{Clip(skin.Name)}' with {skin.JointNodeIndices.Count} joints{(skin.InverseBindMatrices.Count == 0 ? " and no inverse binds" : " and identity inverse binds")}: the static package retains joint-derived rests and identity-bind helpers. mt_bind = jointLocalIdentity.")));
                 continue;
             }
-            if (BlendBindProjectionAnalysis.TryCreate(document, index, options.Scale, cancellationToken) is { } projection)
+            if (BlendBindProjectionAnalysis.TryCreate(document, index, options.Scale, lanes, cancellationToken) is { } projection)
             {
                 projections[index] = projection;
                 rows.Add(Row(target, "bind", ModelFidelityOutcome.Approximated, BlendReasonCodes.BindProjected,
@@ -730,7 +818,7 @@ internal static class BlendAdmission
                     BlendFidelityBounds.Position(options.Scale, projection.MaximumErrorMeters)));
                 continue;
             }
-            var analysis = BlendBindAnalysis.Analyze(document, index, cancellationToken);
+            var analysis = BlendBindAnalysis.Analyze(document, index, lanes, cancellationToken);
             if (analysis.Singular)
             {
                 rows.Add(Row(target, "bind", ModelFidelityOutcome.Degraded, BlendReasonCodes.BindSingular,
@@ -755,9 +843,11 @@ internal static class BlendAdmission
     /// <param name="nativeAnimation">Whether native animated armatures are built; static skins keep the weight-sum row only.</param>
     /// <param name="rows">Receives one approximation row per affected primitive.</param>
     /// <param name="cancellationToken">Cancels the weight scan.</param>
-    /// <remarks>Blender divides each deformation by the vertex's weight sum s while the source applies the stored weights,
-    /// so the evaluated armature-space position is the source position divided by s: a relative change of |1 - 1/s| that
-    /// does not depend on the pose. The stored weights are written unchanged.</remarks>
+    /// <remarks>The sums are those of the lanes the package writes (<see cref="BlendSkinLaneLowering"/>). Blender divides
+    /// each deformation by the vertex's written weight sum s, while those lanes applied as written do not divide, so the
+    /// evaluated armature-space position is theirs divided by s: a relative change of |1 - 1/s| that does not depend on
+    /// the pose. The written lanes are the document's own except where a skin/laneLowering row reports the source-to-written
+    /// change and measures it.</remarks>
     private static void AddAnimatedWeightRows(ModelDocument document, bool nativeAnimation, List<ModelFidelityRow> rows,
         CancellationToken cancellationToken)
     {
@@ -767,7 +857,7 @@ internal static class BlendAdmission
             cancellationToken.ThrowIfCancellationRequested();
             rows.Add(Row(new SceneElementRef(SceneElementKind.Primitive, normalization.MeshIndex, normalization.PrimitiveIndex),
                 "skin/weightNormalization", ModelFidelityOutcome.Approximated, BlendReasonCodes.WeightsArmatureNormalized,
-                F($"The stored Float32 weights of {normalization.VertexCount} vertices sum within {normalization.MaximumSumDeviation:R} of one, inside the admitted Float32 storage tolerance of 64 ulps of 1.0 per positive lane (never more than 2^-12). Blender's armature modifier divides each vertex's deformation by its weight sum s, while the source applies the weights as stored, so each deformed armature-space position (measured from the conversion root's origin) differs from the source by the relative factor |1 - 1/s|, at most {normalization.MaximumRelativePositionError:R} here, in every pose. The weights are written unchanged; native Float32 evaluation is separate."),
+                F($"The written Float32 weights of {normalization.VertexCount} vertices sum within {normalization.MaximumSumDeviation:R} of one, inside the admitted Float32 storage tolerance of 64 ulps of 1.0 per positive lane (never more than 2^-12). Blender's armature modifier divides each vertex's deformation by its written weight sum s, while those lanes applied as written do not divide, so each deformed armature-space position (measured from the conversion root's origin) differs from theirs by the relative factor |1 - 1/s|, at most {normalization.MaximumRelativePositionError:R} here, in every pose. The written lanes are the document's own, except where this primitive's skin/laneLowering row reports the change from the source lanes and its measured displacement; native Float32 evaluation is separate."),
                 new ModelFidelityBounds("skinned armature-space position change relative to its distance from the conversion root", "ratio",
                     BlendAnimationSkinAdmission.MaximumRelativePositionError, normalization.MaximumRelativePositionError)));
         }

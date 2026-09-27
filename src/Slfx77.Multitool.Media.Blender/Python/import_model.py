@@ -3221,7 +3221,15 @@ def _write_weights(ctx, obj, geometry, influences, joint_count):
     """N influence lanes per vertex as vertex-group weights; duplicate joints in one vertex are summed.
 
     Zero sums add no membership. Blender stores weights in [0, 1]; the count
-    of sums it had to clamp is returned so the object can record it.
+    of sums it had to clamp is returned so the object can record it. The writer
+    lowers an admitted signed lane (BlendSkinLaneLowering: a negative weight on a
+    joint none of the vertex's positive lanes uses, whose lanes sum to one within
+    the unchanged tolerance, is written as 0 and the vertex's positive lanes are
+    rescaled, reported with a measured row), so this clamp never meets such a
+    lane. It still meets the negative lanes the writer does not admit: a negative
+    weight on a joint that also carries a positive lane, or a signed vertex whose
+    lanes miss one. An animated package refuses those primitives, but a static
+    package writes their lanes as stored, and the clamp records them here.
     """
     lanes = _optional_int(influences.get("influencesPerVertex"), 0)
     if lanes < 1:
@@ -4404,7 +4412,11 @@ def _animation_skin_weights(package, primitive, joint_count):
 
     Blender divides each vertex's deformation by its weight sum s; the writer admits |s - 1| up to 2^-17 (64 Float32
     ulps of 1.0) per positive lane, counting at most 32 lanes, and reports the relative change |1 - 1/s|. The sum is
-    the sequential float64 sum of the stored float32 lanes, exactly as BlendAnimationSkinAdmission computes it.
+    the sequential float64 sum of the stored float32 lanes, exactly as BlendAnimationSkinAdmission computes it over the
+    lanes the writer packages (BlendSkinLaneLowering). Those are the source lanes except where the writer lowered them
+    explicitly: a signed lane admitted because the source lanes, signed lane included, sum to one within the same
+    tolerance is written as 0 with the positive lanes rescaled, and a welded copy may carry its point's first copy's
+    lanes. This check applies the unchanged tolerance to the packaged lanes; it never widens it for a lowered vertex.
     """
     tolerance_per_lane = 2.0 ** -17
     maximum_tolerance_lanes = 32

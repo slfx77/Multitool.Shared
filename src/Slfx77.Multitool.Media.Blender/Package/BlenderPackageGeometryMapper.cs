@@ -6,7 +6,10 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>Maps meshes and primitives to manifest rows and plans one stream entry per buffer, in a fixed order.</summary>
 /// <remarks>The color stream holds the legacy vertex colors, or the normalized samples of the attribute a primitive names
-/// as its primary color (which is also written unchanged as its own attribute stream).
+/// as its primary color (which is also written unchanged as its own attribute stream). The skin streams hold the lanes
+/// <see cref="BlendSkinLaneLowering"/> computes, the same lanes admission and the fidelity rows describe: the document's
+/// own lanes, except an admitted signed lane (written as zero with its vertex's positive lanes rescaled) and a welded copy
+/// that takes its point's first copy's lanes.
 /// Stream order per primitive: position, normal, color, uv0…uvN, tangent, indices, faces.sizes, faces.corners,
 /// points, skin.joints, skin.weights, every morph target (deltas or positions, normals, tangents), every attribute.
 /// Parallel buffer lengths are re-checked here so a malformed document fails before any package byte exists.</remarks>
@@ -22,6 +25,7 @@ internal static class BlenderPackageGeometryMapper
         out int primitiveCount, CancellationToken cancellationToken)
     {
         var meshes = new List<BlenderPackageMeshManifest>(document.Meshes.Count);
+        var lanes = BlendSkinLaneLowering.Create(document, cancellationToken);
         primitiveCount = 0;
         for (var meshIndex = 0; meshIndex < document.Meshes.Count; meshIndex++)
         {
@@ -31,7 +35,8 @@ internal static class BlenderPackageGeometryMapper
             for (var primitiveIndex = 0; primitiveIndex < mesh.Primitives.Count; primitiveIndex++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                primitives.Add(MapPrimitive(mesh.Primitives[primitiveIndex], meshIndex, primitiveIndex, entries));
+                primitives.Add(MapPrimitive(mesh.Primitives[primitiveIndex], lanes.Emitted(meshIndex, primitiveIndex), meshIndex,
+                    primitiveIndex, entries));
                 primitiveCount++;
             }
             meshes.Add(new BlenderPackageMeshManifest(mesh.Name, mesh.MorphWeights?.ToArray(), primitives.AsReadOnly(), mesh.ExtrasJson));
@@ -41,13 +46,14 @@ internal static class BlenderPackageGeometryMapper
 
     /// <summary>Maps one primitive and plans its streams.</summary>
     /// <param name="primitive">The immutable primitive.</param>
+    /// <param name="influences">The lanes to write for it (<see cref="BlendSkinLaneLowering.Emitted"/>), or null without influences.</param>
     /// <param name="meshIndex">The document mesh index.</param>
     /// <param name="primitiveIndex">The primitive index within the mesh.</param>
     /// <param name="entries">The ordered stream plan to append to.</param>
     /// <returns>The primitive manifest referencing every planned stream.</returns>
     /// <exception cref="InvalidDataException">A parallel buffer does not match the vertex domain or the triangle list is incomplete.</exception>
-    private static BlenderPackagePrimitiveManifest MapPrimitive(ScenePrimitive primitive, int meshIndex, int primitiveIndex,
-        List<BlenderPackageEntry> entries)
+    private static BlenderPackagePrimitiveManifest MapPrimitive(ScenePrimitive primitive, SceneSkinInfluences? influences,
+        int meshIndex, int primitiveIndex, List<BlenderPackageEntry> entries)
     {
         var label = "mesh " + Invariant(meshIndex) + " primitive " + Invariant(primitiveIndex);
         var vertices = primitive.Vertices;
@@ -114,8 +120,8 @@ internal static class BlenderPackageGeometryMapper
             points = new BlenderPackagePointsManifest(pointIndices.PointCount, pointStream);
         }
 
-        BlenderPackageInfluencesManifest? influences = null;
-        if (primitive.SkinInfluences is { } skin)
+        BlenderPackageInfluencesManifest? influenceManifest = null;
+        if (influences is { } skin)
         {
             if (skin.InfluencesPerVertex <= 0) Fail("The " + label + " declares a nonpositive influence stride.");
             var expected = checked(vertexCount * skin.InfluencesPerVertex);
@@ -127,7 +133,7 @@ internal static class BlenderPackageGeometryMapper
                 (stream, token) => BlenderPackageStreams.WriteInt32Async(stream, joints, token));
             var weightStream = AddPacked(entries, StreamPath(meshIndex, primitiveIndex, "skin.weights"), Float32Name, skin.InfluencesPerVertex, vertexCount,
                 (stream, token) => BlenderPackageStreams.WriteSingleAsync(stream, weights, token));
-            influences = new BlenderPackageInfluencesManifest(skin.InfluencesPerVertex, jointStream, weightStream);
+            influenceManifest = new BlenderPackageInfluencesManifest(skin.InfluencesPerVertex, jointStream, weightStream);
         }
 
         var morphs = new List<BlenderPackageMorphManifest>(primitive.MorphTargets.Count);
@@ -195,7 +201,7 @@ internal static class BlenderPackageGeometryMapper
             Name(primaryColor is null ? primitive.ColorEncoding : BlendPrimaryColor.Encoding(primaryColor)),
             Name(primaryColor?.ColorSpace ?? SceneColorSpace.Unknown), Name(primaryColor?.ColorSpaceProvenance ?? SceneValueProvenance.Unknown),
             primitive.PrimaryColorAttributeIndex, position, normal, color, uv.AsReadOnly(), tangent,
-            indexStream, faces, points, influences, morphs.AsReadOnly(), attributes.AsReadOnly(), primitive.ExtrasJson);
+            indexStream, faces, points, influenceManifest, morphs.AsReadOnly(), attributes.AsReadOnly(), primitive.ExtrasJson);
     }
 
     /// <summary>Plans one tightly packed four-byte-component stream and returns its manifest.</summary>

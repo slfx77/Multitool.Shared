@@ -165,6 +165,75 @@ keep the existing refusal text. Each affected primitive gets a `skin/weightNorma
 (maximum 2^-12 / (1 - 2^-12)), independent of the pose. The importer applies the same tolerance to the same sequential
 float64 sum. Weights are written unchanged.
 
+## Signed engine lanes and welded seam copies (gate 1b one-off (c), unbuilt)
+
+This supersedes, for one case, the statements above that animated skin weights are written unchanged and that a
+negative weight refuses. It is written but not yet built or run.
+
+Console FNV skins store three binary16 weights and a fourth half the X360 engine never reads: its skinning shaders
+derive the fourth weight as 1 - ((w0 + w1) + w2) on the stored slot-3 bone. The BMT reader now types those engine lanes
+on X360 reads (PS3 keeps the stored lanes until its shaders are examined), so a document can carry a negative fourth
+lane of up to 3.662e-4 on a joint the vertex does not otherwise use. `SceneSkinInfluences` documents signed weights as
+valid; neither a Blender vertex group nor a glTF weight can hold one.
+
+- **Admission (Blender, unchanged tolerance).** A vertex is admitted exactly as before, except that a negative weight on a
+  joint none of its positive lanes uses is a signed lane rather than a refusal. It counts in the vertex's sum like any
+  other lane, so the lane is admitted only where the source lanes, signed lane included, already sum to one within the
+  unchanged 2^-17 per positive lane. A vertex such as (0.6, 0.5, -1e-4) keeps the "must sum exactly" refusal, and a
+  negative weight on a joint that also has a positive lane keeps the clamping refusal.
+- **Lowering at the emission site.** `BlendSkinLaneLowering` computes, once per document and deterministically, the
+  lanes the package writes: an admitted signed lane is written as weight 0 on its own joint and each positive lane w as
+  `(float)(w / P)` (P the binary64 positive sum). The mapper writes these lanes; `BlendAnimationSkinAdmission`, the
+  welding validation, the `skin/weightSum` row and the normalization row all read the same written lanes, and the
+  importer applies its unchanged tolerance to them. It applies in the static path too, so the importer's clamp no
+  longer meets an admitted signed lane. It still meets the negative lanes the lowering does not admit (a negative weight
+  on a joint that also has a positive lane, or a signed vertex whose lanes miss one): an animated package refuses such a
+  primitive, but a static package writes its lanes as stored and the importer clamps and records them, as before.
+- **Welded copies.** Where two partitions share a point, they store identical w0..w2 on identical joints but can name
+  different bones for the derived lane (merged into a stored lane in one partition, not in the other). A copy whose
+  per-joint weights differ from its point's first copy only by one weight of at most 3 x 2^-13 moved between two joints
+  takes the first copy's written lanes. 3 x 2^-13 is the engine residual's measured quantum: every one of the 1,509 X360
+  seam points whose copies place r on different bones, and every negative residual in the X360 corpus, has |r| at most
+  3 x 2^-13. (A first draft used 1/255, which nothing but the engine form supported; the Blender path writes Float32, so
+  it has no eight-bit weight step.) Every other difference keeps the existing welding refusal, including a larger
+  transfer, a zero-weight lane on another joint and reordered lanes.
+- **Measured displacement.** Core's `SceneSkinLaneDisplacement` measures |p(source lanes) - p(written lanes)| through
+  `ScenePoseEvaluator` joint matrices, run on a pose proxy (same hierarchy, local transforms, skins and clips; primitives
+  replaced so the legacy validation, which rejects signed weights, reader units and bases, accepts it). Blender measures
+  at the rest pose and every 1/32 s frame and channel key time of each written clip, dividing by the written sum; the
+  `skin/laneLowering` row (`skin-weights-signed-engine-lane`, or `skin-weights-welded-lane-choice` when only copies
+  changed) is Approximated within the writer's 0.5 mm position bound and Degraded above it or when nothing could be
+  measured, never refused. The row also states the distance as a fraction of the primitive's skinned rest extent.
+- **No clip: the moved weight is the bound.** When no clip is written (a static document, a mesh converted without the
+  KF files that pose it, or a package without native animation), the rest pose is the only pose measured, and there
+  r (p_z - p) is near zero by construction whatever r is, while the armature can be posed in Blender. A rest-pose
+  distance would claim about 0 m for any signed lane, an authored -0.1 included. So the row's bound is then the skin
+  weight moved between joints (per vertex, the larger of the summed increases and decreases from the source lanes applied
+  as stored to the written lanes divided by their sum) against the writer's weight bound of 1/255, the design's
+  "|r| (weight)" rule. At any pose a vertex moves by at most that weight times the largest distance between the
+  positions its joints' matrices give it; the text states that figure at the primitive's rest extent. The rest-pose
+  distance is still stated, and a rest-pose distance above 0.5 mm (a bind that is not the rest pose) makes the row
+  Degraded. The engine residual (at most 3 x 2^-13) is Approximated; an authored -0.1 lane is Degraded.
+- **Bind measurements read the written lanes.** The static near-rigid bind projection (`BlendBindProjectionAnalysis`)
+  and the helper decomposition's rest residual (`BlendBindAnalysis`) measure the lanes the package writes, so an admitted
+  signed lane no longer makes the projection unmeasurable, and the projection error is that of the lanes Blender deforms
+  with; the lowering's own displacement stays in the `skin/laneLowering` row.
+- **GLB, its own rules.** `ModelGltfGeometry` keeps every slot: a signed lane becomes weight 0 in its own slot and the
+  positive lanes are divided by their sum. The original-sum row measures the signed sum, and a new
+  `geometry/skin-weights-signed-lane` row (`geometry.skin-weights-signed-lane`) bounds the displacement, measured once at
+  admission (`ModelGltfSignedLanes`, stored on the plan for application) at the rest pose and every key time and 1/64 s
+  of each clip, with the written weights applied as stored. glTF has no welding. A document without a clip takes the
+  same moved-weight bound as Blender's, against the GLB's weight bound of 1/255.
+
+Tests: `SceneSkinLaneDisplacementTests` (Core, an analytic rig: |r| x lever exactly, x100 with the lever, the division as
+the destination's, the legacy evaluator refusing the document outright); `BlendSkinSignedLaneTests` (the flag's
+vertex-44 halves admitted, written lowered, the row exact at 3 x 2^-13 m and x100 Degraded; the stored reading, a
+signed lane whose sum misses one, and a negative lane on a used joint still refuse; the positive-residual vector exact;
+seam copies chosen at 2^-12 and at the 3 x 2^-13 threshold, and refused 2^-16 above it and at 0.01; a static document
+bound by the moved weight, Approximated for the engine residual and Degraded for an authored -0.1 lane);
+`BlendBindProjectionTests.MeasuresTheWrittenLanesOfAnAdmittedSignedLane`; `ModelGltfSignedLaneTests` (lowered lanes, the
+supplied bound, scale and lever controls, admission measuring the clip, static documents bound by the moved weight).
+
 ## Erased cubic handle ordinates (gate 1b gap, unbuilt)
 
 This supersedes the statement that every native channel refuses a collapsed handle ordinate. It is written but not yet

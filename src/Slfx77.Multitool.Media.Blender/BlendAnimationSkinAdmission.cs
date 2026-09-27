@@ -7,8 +7,12 @@ namespace Slfx77.Multitool.Media.Blender;
 /// <remarks>Blender's armature modifier divides each vertex's deformation by the vertex's total bone weight s, while the
 /// source applies its stored weights as they are, so a vertex whose weights do not sum to one moves in Blender to its
 /// source armature-space position divided by s. Admission therefore accepts only sums within a Float32 storage
-/// tolerance of one and reports the resulting relative position change |1 - 1/s|; it never rewrites source weights.
-/// The division is measured by the explicit <c>BlendSkinWeightNormalizationIntegrationTests</c>.</remarks>
+/// tolerance of one and reports the resulting relative position change |1 - 1/s|; it never renormalizes source weights
+/// to hide a deviation. The division is measured by the explicit <c>BlendSkinWeightNormalizationIntegrationTests</c>.
+/// Admission reads the lanes the package writes (<see cref="BlendSkinLaneLowering"/>): the document's lanes, except that
+/// an admitted signed lane (its vertex's lanes, signed lane included, sum to one within the same unchanged tolerance) is
+/// written as zero with the positive lanes rescaled, and a welded copy may take its point's first copy's lanes; both
+/// changes are measured and reported by their own fidelity row.</remarks>
 internal sealed class BlendAnimationSkinAdmission
 {
     /// <summary>The weight-sum allowance per positive lane: 64 units in the last place of 1.0 in Float32, 2^-17.</summary>
@@ -52,9 +56,21 @@ internal sealed class BlendAnimationSkinAdmission
     /// <param name="document">The structurally validated scene.</param>
     /// <param name="token">Cancels node, joint and vertex traversal.</param>
     /// <returns>A reusable document qualification, including the first unsupported bind behavior and every admitted
-    /// primitive whose weight sums Blender's normalization changes.</returns>
+    /// primitive whose written weight sums Blender's normalization changes.</returns>
     internal static BlendAnimationSkinAdmission Create(ModelDocument document, CancellationToken token)
     {
+        if (document.Skins.Count == 0 || document.Animations.Count == 0) return new(null, []);
+        return Create(document, BlendSkinLaneLowering.Create(document, token), token);
+    }
+
+    /// <summary>Scans bindings and the written influence lanes of an already computed lowering.</summary>
+    /// <param name="document">The structurally validated scene.</param>
+    /// <param name="lanes">The document's lane lowering (<see cref="BlendSkinLaneLowering.Create"/>).</param>
+    /// <param name="token">Cancels node, joint and vertex traversal.</param>
+    /// <returns>The same qualification as <see cref="Create(ModelDocument, CancellationToken)"/>.</returns>
+    internal static BlendAnimationSkinAdmission Create(ModelDocument document, BlendSkinLaneLowering lanes, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(lanes);
         var ancestors = new HashSet<int>();
         if (document.Skins.Count == 0 || document.Animations.Count == 0) return new(null, []);
         var parents = new int[document.Nodes.Count];
@@ -93,11 +109,16 @@ internal sealed class BlendAnimationSkinAdmission
                     return Refused("Animated Blender skinned primitives require explicit normalized influence lanes.");
                 if (influences.InfluencesPerVertex > 65_536 || influences.Weights.Count > 32L * 1024 * 1024)
                     return Refused("Animated Blender influence streams exceed the bounded numeric domain.");
-                BlendAnimationPointWelding.Validate(primitive, token);
-                if (ScanWeights(primitive, influences, token) is not { } scan)
-                    return Refused("Animated Blender weights cannot require clamping or repeated positive joint contributions.");
-                if (scan.Refused)
-                    return Refused("Animated Blender weights must sum exactly to one; source weights are never silently normalized.");
+                var lowered = lanes.Primitive(mesh, primitiveIndex) ?? BlendSkinLaneLowering.Lower(primitive, influences, token);
+                if (lowered.Refusal is { } refusal)
+                {
+                    // A refused primitive is written nowhere; its source lanes keep the welding check they always had.
+                    BlendAnimationPointWelding.Validate(primitive, influences, token);
+                    return Refused(refusal);
+                }
+                BlendAnimationPointWelding.Validate(primitive, lowered.Emitted, token);
+                var scan = ScanWeights(primitive, lowered.Emitted, token);
+                if (scan.Refused) return Refused(BlendSkinLaneLowering.SumRefusal);
                 if (scan.Count != 0)
                     normalizations.Add(new(mesh, primitiveIndex, scan.Count, scan.Deviation, scan.Relative));
             }
@@ -105,30 +126,27 @@ internal sealed class BlendAnimationSkinAdmission
         return new(null, normalizations.AsReadOnly());
     }
 
-    /// <summary>Checks one primitive's lanes and measures its weight sums against the Float32 tolerance.</summary>
+    /// <summary>Measures one primitive's written weight sums against the Float32 tolerance.</summary>
     /// <param name="primitive">The skinned primitive supplying the vertex domain.</param>
-    /// <param name="influences">Its complete vertex-major joint and weight lanes.</param>
+    /// <param name="influences">The lanes the package writes, already admitted lane by lane by the lowering.</param>
     /// <param name="token">Cancels vertex and lane traversal.</param>
-    /// <returns>Null for a clamped or repeated positive lane; otherwise whether a sum is outside tolerance, and the count,
-    /// largest |s - 1| and largest |1 - 1/s| of the admitted sums that are not exactly one.</returns>
-    private static (bool Refused, int Count, double Deviation, double Relative)? ScanWeights(ScenePrimitive primitive,
+    /// <returns>Whether a sum is outside tolerance (a defensive check: the lowering admits only sums inside it and writes
+    /// lowered lanes within Float32 rounding of one), and the count, largest |s - 1| and largest |1 - 1/s| of the sums
+    /// that are not exactly one.</returns>
+    private static (bool Refused, int Count, double Deviation, double Relative) ScanWeights(ScenePrimitive primitive,
         SceneSkinInfluences influences, CancellationToken token)
     {
-        var joints = new HashSet<int>();
         var count = 0;
         double deviationMaximum = 0, relativeMaximum = 0;
         for (var vertex = 0; vertex < primitive.Vertices.Count; vertex++)
         {
             token.ThrowIfCancellationRequested();
-            joints.Clear();
             double sum = 0;
             var positive = 0;
             for (var lane = 0; lane < influences.InfluencesPerVertex; lane++)
             {
                 if ((lane & 1023) == 0) token.ThrowIfCancellationRequested();
-                var offset = vertex * influences.InfluencesPerVertex + lane;
-                var weight = influences.Weights[offset];
-                if (weight < 0 || weight > 1 || weight > 0 && !joints.Add(influences.JointIndices[offset])) return null;
+                var weight = influences.Weights[vertex * influences.InfluencesPerVertex + lane];
                 sum += weight;
                 if (weight > 0) positive++;
             }

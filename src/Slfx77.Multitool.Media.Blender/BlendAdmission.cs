@@ -945,8 +945,29 @@ internal static class BlendAdmission
                         rows.Add(GamebryoRow(target, curve, cancellationToken));
                     else if (BlendAnimationGamebryoSquadCurves.IsSquad(curve))
                         rows.Add(GamebryoSquadRow(target, curve, cancellationToken));
+                    if (curve.State != SceneAnimationChannelState.NotDriven &&
+                        NativeOrdinateRow(target, curve, cancellationToken) is { } ordinates)
+                        rows.Add(ordinates);
                 }
         }
+    }
+
+    /// <summary>Reports cubic derivatives written as zero because Blender's Float32 handle ordinate rounds onto the key.</summary>
+    /// <param name="target">The original animation identity.</param>
+    /// <param name="curve">An admitted driven channel.</param>
+    /// <param name="token">Cancels the same lowering admission validated and the package mapper writes.</param>
+    /// <returns>An Approximated row bounded in units of each key's Float32 spacing, or null when no ordinate was erased.</returns>
+    /// <remarks>The row carries its count only in the text; a consumer that needs the count derives it from the package
+    /// streams (zero derivatives on active cubic spans), independently of this report.</remarks>
+    private static ModelFidelityRow? NativeOrdinateRow(SceneElementRef target, BlendAnimationCurve curve, CancellationToken token)
+    {
+        var evidence = BlendAnimationCurves.LowerNative(curve, token).Ordinates;
+        if (evidence.Count == 0) return null;
+        return Row(target, F($"animation/{curve.SourceDomain}/{curve.SourceTrack}/{curve.ComponentOffset}/native-ordinates"),
+            ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationNativeOrdinates,
+            F($"Blender stores each cubic handle ordinate in Float32. On {evidence.Count} handle(s) the source displacement (derivative times one third of the key interval; largest {evidence.MaximumDisplacement:R} at the key at {evidence.WorstSeconds:R} s) is at most half the Float32 spacing of its key plus a binary64 tie allowance of 2^-29 of it (largest ratio {evidence.MaximumSpacingRatio:R}), so the stored ordinate equals the key whatever derivative is supplied. The package writes those derivatives as zero instead of refusing; the saved Blender curve is numerically identical. By the Bernstein convex hull the curve moves by at most that displacement, and by at most 3/8 of the larger adjacent key spacing plus the same tie allowance. Other handles keep their native Float32 rounding; engine and Blender evaluation arithmetic are separate."),
+            new ModelFidelityBounds("erased native Bezier ordinate", "Float32 key spacing",
+                BlendAnimationNativeOrdinates.MaximumSpacingRatio, evidence.MaximumSpacingRatio));
     }
 
     /// <summary>Reports retiming and prior conversion together while retaining independent output-key placement evidence.</summary>

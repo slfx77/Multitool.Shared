@@ -4405,9 +4405,16 @@ def _animation_coordinates(channel, component):
     if (np.any(rounded_right[active, 0] <= points[active, 0]) or np.any(rounded_right[active, 0] >= points[after, 0])
             or np.any(rounded_left[after, 0] <= points[active, 0]) or np.any(rounded_left[after, 0] >= points[after, 0])):
         raise PackageError("Cubic animation handle times collapse at Float32 precision.")
-    if (np.any((left[:, 1] != scalar) & (rounded_left[:, 1] == points[:, 1]))
-            or np.any((right[:, 1] != scalar) & (rounded_right[:, 1] == points[:, 1]))):
-        raise PackageError("A nonzero cubic animation handle disappears at Float32 precision.")
+    # The writer (BlendAnimationNativeOrdinates) writes a zero derivative, with a native-ordinates fidelity row, wherever
+    # the Float32 handle ordinate rounds onto its key; a package still carrying such a derivative broke that contract and
+    # is refused rather than silently approximated. The predicate is the C# validator's own (derivative != 0 and the
+    # Float32 handle equals the key), so both sides refuse the identical set. That equality rests on ANIMATION_FPS being a
+    # power of two: frames = seconds * 32 and delta * (derivative / 32) then round exactly as C#'s
+    # derivative * ((t1 - t0) / 3) does, bit for bit. A frame rate that is not a power of two would desynchronize them.
+    if (np.any((values[after, 0, component] != 0) & (rounded_left[after, 1] == points[after, 1]))
+            or np.any((values[active, 2, component] != 0) & (rounded_right[active, 1] == points[active, 1]))):
+        raise PackageError("A nonzero cubic derivative whose Float32 handle rounds onto its key was not zeroed and "
+                           "reported by the writer.")
     return points, rounded_left, rounded_right
 
 

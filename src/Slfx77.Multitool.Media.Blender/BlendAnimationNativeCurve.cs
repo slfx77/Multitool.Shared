@@ -42,7 +42,13 @@ internal static class BlendAnimationNativeCurve
         }
     }
 
-    /// <summary>Refuses a collapsed native handle instead of silently flattening a short or small source segment.</summary>
+    /// <summary>Refuses a collapsed native handle; the writer bridges and zeroes erased handles before validation, so a
+    /// collapse reaching this check is a broken writer contract.</summary>
+    /// <remarks>An internal assertion of the writer contract: <see cref="BlendAnimationCubicBridges"/> makes every span whose
+    /// handle time collapses LINEAR, and <see cref="BlendAnimationNativeOrdinates"/> writes a zero derivative, reported by a
+    /// <c>native-ordinates</c> row, wherever the Float32 handle ordinate would round onto its key. Both run inside
+    /// <see cref="BlendAnimationCurves.LowerNative"/> before validation, so reaching either collapse clause here means the
+    /// writer broke that contract; nonfinite and shape-key-domain handle values remain ordinary refusals.</remarks>
     private static void RequireHandle(float frame, float value, float derivative, double seconds, float neighbor, bool morph)
     {
         var x = (float)(frame + seconds * BlendAnimationAdmission.FramesPerSecond);

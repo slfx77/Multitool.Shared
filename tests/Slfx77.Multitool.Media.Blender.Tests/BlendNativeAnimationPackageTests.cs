@@ -314,11 +314,14 @@ public sealed class BlendNativeAnimationPackageTests
 
     /// <summary>
     ///     Adjacent large Float32 key times cannot hold a cubic handle, so that span packages LINEAR inside the cubic buffer
-    ///     (<see cref="BlendAnimationCubicBridges"/>) with both keys exact. Control: a handle whose time survives but whose
-    ///     nonzero value displacement vanishes in Float32 (value 1e7, tangent 0.1 over a third of a second) still refuses.
+    ///     (<see cref="BlendAnimationCubicBridges"/>) with both keys exact. A handle whose time survives but whose nonzero
+    ///     value displacement vanishes in Float32 (value 1e7, tangent 0.1 over a third of a second: 0.0333 of the key's
+    ///     spacing of 1) is written with a zero derivative and one Approximated <c>native-ordinates</c> row
+    ///     (<see cref="BlendAnimationNativeOrdinates"/>) instead of refusing. Control: tangent 3.1 (1.033 spacings) survives
+    ///     Float32 rounding, so its derivative is packaged unchanged and no row is added.
     /// </summary>
     [Fact]
-    public async Task CollapsedNativeCubicHandleTimeBridgesLinearButAnErasedValueRefuses()
+    public async Task CollapsedNativeCubicHandleTimeBridgesLinearButAnErasedValueIsZeroedAndReported()
     {
         float[] times = [16384, MathF.BitIncrement(16384)];
         var track = new SceneTransformTrack(0, SceneTransformProperty.Translation, times,
@@ -332,9 +335,20 @@ public sealed class BlendNativeAnimationPackageTests
         }
         Assert.Equal(times, track.Times);
 
-        var erased = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1],
-            [0, 0, 0, 1e7f, 0, 0, .1f, 0, 0, 0, 0, 0, 1e7f, 0, 0, 0, 0, 0], SceneInterpolation.CubicSpline);
-        await RequireRefusalBeforeOutput(Document([new("erased handle value", [], transformTracks: [erased])]), "nonzero displacement");
+        float[] authored = [0, 0, 0, 1e7f, 0, 0, .1f, 0, 0, 0, 0, 0, 1e7f, 0, 0, 0, 0, 0];
+        var erased = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], authored, SceneInterpolation.CubicSpline);
+        var zeroed = (float[])authored.Clone();
+        zeroed[6] = 0;
+        var row = await PackageDerivatives(Document([new("erased handle value", [], transformTracks: [erased])]), zeroed);
+        Assert.NotNull(row);
+        Assert.Equal("animation/transform-tracks/0/0/native-ordinates", row.FeatureId);
+        BlendFidelityRows.Expect(row, ModelFidelityOutcome.Approximated, BlendReasonCodes.AnimationNativeOrdinates);
+        Assert.InRange(row.Bounds!.ObservedError!.Value, .0333333, .0333334);
+        Assert.Equal(.1f, erased.Values[6]);
+
+        float[] surviving = [0, 0, 0, 1e7f, 0, 0, 3.1f, 0, 0, 0, 0, 0, 1e7f, 0, 0, 0, 0, 0];
+        var kept = new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], surviving, SceneInterpolation.CubicSpline);
+        Assert.Null(await PackageDerivatives(Document([new("surviving handle value", [], transformTracks: [kept])]), surviving));
     }
 
     /// <summary>In-range morph key values do not permit a cubic control outside Blender's complete shape-key domain.</summary>
@@ -388,6 +402,20 @@ public sealed class BlendNativeAnimationPackageTests
         Assert.Equal(values.Length, stream.GetProperty("count").GetInt32());
         Assert.Equal(values.Length * 4L, stream.GetProperty("byteLength").GetInt64());
         return values;
+    }
+
+    /// <summary>Plans and packages one clip, checks its single channel's value stream bit for bit and returns its
+    /// <c>native-ordinates</c> row, or null when the plan has none.</summary>
+    /// <param name="source">A document with one single-channel clip.</param>
+    /// <param name="expected">The exact value stream the package must hold.</param>
+    private static async Task<ModelFidelityRow?> PackageDerivatives(ModelDocument source, float[] expected)
+    {
+        using var tree = new BlendTestTree();
+        var plan = await BlendTestWriter.PlanAsync(tree, source);
+        using var package = await BlendTestPackage.WriteAsync(plan, Path.Combine(tree.OutputDirectory, "ordinates.zip"));
+        var channel = Assert.Single(package.Root.GetProperty("animations")[0].GetProperty("channels").EnumerateArray());
+        Assert.Equal(expected.Select(BitConverter.SingleToUInt32Bits), Stream(package, channel, "values").Select(BitConverter.SingleToUInt32Bits));
+        return BlendFidelityRows.Matching(plan, BlendFidelityRows.Animation(), "native-ordinates").SingleOrDefault();
     }
 
     /// <summary>Creates two duplicate-named rigid placements retaining distinct rest factors over one complete shared morph mesh.</summary>

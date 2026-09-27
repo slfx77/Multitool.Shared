@@ -13,7 +13,7 @@ namespace Slfx77.Multitool.Media.Blender;
 /// span holds at most a few representable frames, all at the discontinuity the source itself carries, where the clock
 /// lowering already lets a sample fall on either side. The test is the same Float32 handle arithmetic
 /// <see cref="BlendAnimationNativeCurve"/> refuses on, applied only to the time coordinate: a span whose handle keeps
-/// its time but loses a nonzero value displacement still refuses there.
+/// its time but loses a nonzero value displacement is zeroed and reported by <see cref="BlendAnimationNativeOrdinates"/>.
 /// </remarks>
 internal static class BlendAnimationCubicBridges
 {

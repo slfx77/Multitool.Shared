@@ -29,8 +29,11 @@ copied for every primitive. It does not dispatch game events or implement engine
 priority/root-motion arbitration.
 
 Seconds map to native frames at 32 FPS, a power-of-two Float32 time conversion.
-Cubic derivatives become free Bezier handles with Blender's Float32 rounding.
-Admission rejects unqualified collapsed/nonfinite handles, invalid Unicode metadata, excess
+Cubic derivatives become free Bezier handles with Blender's Float32 rounding. A cubic span too
+narrow for a Float32 handle time is written LINEAR inside the cubic buffer, and a derivative whose
+Float32 handle ordinate rounds onto its own key is written as zero and reported (see "Erased cubic
+handle ordinates" below) instead of refusing the document.
+Admission rejects nonfinite handles, invalid Unicode metadata, excess
 payloads and shape-key controls/defaults outside the native [-10, 10] domain.
 Budgets cover 1,048,576 emitted keys, 128 MiB of reserved numeric/native curve
 storage, 4 MiB of source metadata and 32,767 seconds per clip. These are payload
@@ -95,6 +98,76 @@ keep the existing refusal text. Each affected primitive gets a `skin/weightNorma
 (maximum 2^-12 / (1 - 2^-12)), independent of the pose. The importer applies the same tolerance to the same sequential
 float64 sum. Weights are written unchanged.
 
+## Erased cubic handle ordinates (gate 1b gap, unbuilt)
+
+This supersedes the statement that every native channel refuses a collapsed handle ordinate. It is written but not yet
+built or run.
+
+Blender stores each FREE handle as a Float32 (frame, value) pair. For a cubic span of Δ seconds the ordinate of a key's
+handle is the key plus derivative × Δ/3. When that displacement is at most half the Float32 spacing of the key in its
+direction, Blender's own Float32 rounding stores the key itself whatever derivative is supplied, so no writer can store
+anything closer to the exact handle. The writer used to refuse the whole document there ("A source cubic handle cannot
+retain its nonzero displacement in native Float32 coordinates"); the slice-10 gate refused 11 samples (9 documents) on it.
+
+- `BlendAnimationNativeOrdinates.Flatten` runs inside `BlendAnimationCurves.LowerNative`, after
+  `BlendAnimationCubicBridges`, once after either the clocked or the source branch. Admission and the package mapper both
+  lower through it, so admission validates exactly the buffers the package writes. The selection is the validator's own
+  arithmetic on active CUBICSPLINE spans: derivative != 0 and (float)(value + derivative × seconds) == value, with
+  seconds = ±((double)t[k+1] - t[k]) / 3. Those derivatives are written as +0. Source buffers are never mutated
+  (copy-on-write), and a curve without an erased ordinate keeps its value buffer by reference, so packages without one
+  are byte-identical to before.
+- The saved Blender curve is numerically identical to the one Blender would store from the nonzero derivative (a signed
+  zero may differ); only the package derivative and the former refusal change.
+- Each affected curve gets one `animation/{domain}/{track}/{component}/native-ordinates` row (`animation-native-ordinates`,
+  Approximated). Its bound is the removed Bezier control displacement in units of its key's Float32 spacing in the
+  displacement's direction: declared maximum 0.5 + 2^-29, observed as an outward interval bound. The 2^-29 is the
+  binary64 tie allowance: the validator rounds the sum to binary64 (whose spacing near the key is 2^-29 of the Float32
+  spacing) before Float32, so a displacement up to 2^-30 of the spacing above one half can round to the exact Float32
+  midpoint and tie to an even key (value 1.0 is erased at 0.5 + 8.9e-10). By the Bernstein convex hull the curve moves
+  by at most 3/8 of the larger adjacent key spacing, plus the same tie allowance. The zeroed count appears only in the
+  row text; a gate that needs it counts zero derivatives on active cubic spans in the package stream against an
+  independent replica rather than parsing the text.
+- A zeroed ordinate above that maximum throws. That cannot happen under IEEE round-to-nearest and guards a future
+  predicate change. `BlendAnimationNativeCurve`'s collapse clauses stay as internal assertions of the writer contract.
+- The importer keeps refusing a package that still carries such a derivative ("was not zeroed and reported by the
+  writer"). Its predicate is now the C# one (derivative != 0 and the Float32 handle equals its key) instead of its
+  former binary64 inequality, which was laxer when the displacement was under half a binary64 ULP of the key. The two
+  agree bit for bit only because 32 FPS is a power of two (seconds × 32 and derivative / 32 are exact scalings); a frame
+  rate that is not a power of two would desynchronize them.
+- Clocked matrix curves keep their earlier rule (next section): the same predicate, charged to the 1e-6 matrix budget
+  before bridging and reported inside their `clock-retiming` row, so this pass finds nothing further there and adds no
+  `native-ordinates` row. Unclocked matrix curves and every other channel are flattened here without a budget; each
+  removal is bounded by the row above.
+- **Remaining refusal path (owner decision).** Because of that rule, an erased ordinate can still refuse the whole
+  document: when its charge (half a Float32 spacing of its key, so at most about 2^-24 = 6e-8 in the matrix's units of
+  max(1, key magnitude)) pushes a clocked matrix curve's shared source, clock and tangent aggregate over 1e-6, which
+  needs a curve already within about 6e-8 of that budget, `BlendAnimationMatrixNativePrecision.Apply` throws
+  ("Native matrix tangent conversion exceeds the aggregate source and clock component-error allowance"), where the same
+  ordinate on an unclocked matrix or any other channel is zeroed and reported. The rule predates this change and is
+  encoded by `BlendMatrixNativePrecisionTests` (`ExhaustedAggregateBudgetRefusesBeforeMutation`,
+  `LargeCollapsedDisplacementMustSatisfyTheDeclaredDomain`). Closing it means applying the generic zero-and-report rule
+  to clocked matrix curves and no longer charging the budget; it is a follow-up for the owner to rule on, not part of
+  this change.
+- The GLB writer is unchanged: CUBICSPLINE tangents are stored directly and have no erased-ordinate rule.
+
+The design measured the refused gate documents without this change (not re-run here): 440 erased ordinates on 303 spans.
+274 are one-ULP Gamebryo counter-warp steps whose handles sit at 0.3395 of the key spacing, 158 are B-spline derivatives
+that are exactly zero in exact rational arithmetic (binary64 noise, so zeroing makes them exact), and 8 are genuine small
+slopes. The worst curve change was 5.84e-9 (0.098 of a key spacing), below Blender's own Float32 evaluation error on the
+same stored spans.
+
+Tests: `BlendNativeOrdinateTests` (the one-ULP span with a doubled-derivative control; a 4,096-derivative sweep over five
+keys, two spans and both handle sides whose zeroed set equals the unchanged validator's refused set; five tie-window
+vectors above 0.5 + 2^-52 with a one-ULP-farther control; symmetric B-spline noise whose expected set is a test-local
+restatement of the validator over production's own source lowering, with an asymmetric control; borrowed source
+buffers; inactive LINEAR spans, with an all-cubic control; the row; the pillbox span retimed by a frequency-1 Clamp
+clock on the clip and on the track, the branch every refused gate sample takes, with a doubled-derivative control; an
+unclocked Granny 2 matrix whose one erased ordinate is zeroed and reported, with a surviving control; and the same
+matrix clocked, whose ordinate is zeroed and charged once in its `clock-retiming` row with no `native-ordinates` row);
+`BlendNativeAnimationPackageTests.CollapsedNativeCubicHandleTimeBridgesLinearButAnErasedValueIsZeroedAndReported`
+(value 1e7, tangent 0.1, with a tangent-3.1 control); and two importer tests in `Python/test_numeric_animation.py` over
+the same sweep and tie vectors, pinning the same erased count (9,876).
+
 ## Matrix clocks and native key retention — f94ecde
 
 Core `SceneMatrixComponentConversion.LowerWindow` converts the reached signed
@@ -111,7 +184,9 @@ conversion additionally shares one **1e-6 local-component allowance normalized
 by max(1, lowered source key magnitude)** among source conversion, clock error
 and bounded collapsed native Y-handle conversion. A tangent erased by native
 ordinate rounding may become zero only after its complete-span Bernstein control
-displacement is charged. Other components and curvature remain unchanged; exhausted
+displacement is charged. This budget charge is the matrix-clock exception; every other
+channel zeroes erased ordinates under the generic rule in "Erased cubic handle ordinates"
+above. Other components and curvature remain unchanged; exhausted
 budgets and collapsed native X coordinates still refuse. Native runtime arithmetic,
 remaining storage rounding and world-transform amplification are separate limits.
 

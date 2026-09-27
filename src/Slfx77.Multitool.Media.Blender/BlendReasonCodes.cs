@@ -23,6 +23,8 @@ internal static class BlendReasonCodes
     public const string AnimationClockCurves = "animation-clock-curves";
     /// <summary>A clocked clip without an authored duration plays over its clocks' own declared window.</summary>
     public const string AnimationClockWindow = "animation-clock-window";
+    /// <summary>Cubic derivatives whose Float32 handle ordinate rounds onto its key are written as zero and bounded.</summary>
+    public const string AnimationNativeOrdinates = "animation-native-ordinates";
 
     /// <summary>Source-signed Gamebryo interpolation uses certified native component curves.</summary>
     public const string AnimationGamebryoQuaternion = "animation-gamebryo-quaternion";

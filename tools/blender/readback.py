@@ -20,9 +20,11 @@ applies; this script never rounds. Nothing is written back to the .blend.
 
 Animation: every action with its slots, layers and strips (layer and strip settings as every scalar RNA property the
 running Blender exposes, so a version that adds or drops one changes the dump instead of failing it; Blender 5.1's
-``ActionLayer`` has no ``influence``), each F-curve's keys, and ``animation_data`` for every object, material node tree,
-shape-key block and node group that has one (active action and slot, NLA tracks and strips, drivers with their
-variables). With ``--include-values`` an F-curve also carries its handles, per-key interpolation and handle types,
+``ActionLayer`` has no ``influence``), each F-curve's keys, and ``animation_data`` for every ID that has one: objects,
+materials and their node trees, meshes, armatures, cameras, lights, worlds and their node trees, scenes, shape-key
+blocks, node groups, textures, curves, lattices, metaballs and speakers (the active action and slot, every scalar
+AnimData setting, NLA tracks and strips, drivers with their variables and validity). Each shape-key block also records
+``value_path``, its own ``path_from_id("value")``, so a caller never re-derives Blender's name escaping. With ``--include-values`` an F-curve also carries its handles, per-key interpolation and handle types,
 and ``evaluated``: ``FCurve.evaluate`` at every key, at one, two and three quarters of every key interval and one frame
 beyond each end, each frame rounded to Float32 first so the recorded frame is the one Blender evaluated.
 
@@ -267,6 +269,7 @@ def _dump_shape_keys(mesh, include_values):
             "slider_max": float(block.slider_max),
             "vertex_group": block.vertex_group,
             "interpolation": block.interpolation,
+            "value_path": block.path_from_id("value"),
             "coordinates": _bulk(block.data, "co", "f", 3, include_values),
         })
     return {
@@ -586,11 +589,12 @@ def _dump_driver(fcurve):
     variables = []
     for variable in driver.variables:
         targets = list(variable.targets)[:1] if variable.type == "SINGLE_PROP" else list(variable.targets)
-        variables.append({"name": variable.name, "type": variable.type,
+        variables.append({"name": variable.name, "type": variable.type, "is_name_valid": variable.is_name_valid,
                           "targets": [{"id": target.id.name if target.id is not None else None,
                                        "id_type": target.id_type, "data_path": target.data_path} for target in targets]})
     return {"data_path": fcurve.data_path, "array_index": fcurve.array_index, "type": driver.type,
-            "expression": driver.expression, "variables": sorted(variables, key=lambda item: item["name"])}
+            "expression": driver.expression, "is_valid": driver.is_valid,
+            "variables": sorted(variables, key=lambda item: item["name"])}
 
 
 def _dump_animation_owner(kind, owner_name, id_block, user=None):
@@ -605,7 +609,7 @@ def _dump_animation_owner(kind, owner_name, id_block, user=None):
                            "action_slot": strip.action_slot.identifier if strip.action_slot is not None else None,
                            "settings": _rna_scalars(strip)})
         tracks.append({"name": track.name, "mute": track.mute, "is_solo": track.is_solo, "strips": strips})
-    return {"kind": kind, "owner": owner_name, "user": user,
+    return {"kind": kind, "owner": owner_name, "user": user, "settings": _rna_scalars(data),
             "action": data.action.name if data.action is not None else None,
             "action_slot": data.action_slot.identifier if data.action_slot is not None else None,
             "nla_tracks": tracks,
@@ -613,17 +617,26 @@ def _dump_animation_owner(kind, owner_name, id_block, user=None):
                               key=lambda item: (item["data_path"], item["array_index"]))}
 
 
+_ANIMATABLE_COLLECTIONS = (("objects", "OBJECT"), ("materials", "MATERIAL"), ("meshes", "MESH"),
+                           ("armatures", "ARMATURE"), ("cameras", "CAMERA"), ("lights", "LIGHT"), ("worlds", "WORLD"),
+                           ("scenes", "SCENE"), ("node_groups", "NODETREE"), ("textures", "TEXTURE"),
+                           ("curves", "CURVE"), ("lattices", "LATTICE"), ("metaballs", "META"), ("speakers", "SPEAKER"))
+
+
 def _dump_animation_data(bpy):
     owners = []
-    for obj in sorted(bpy.data.objects, key=lambda item: item.name):
-        owners.append(_dump_animation_owner("OBJECT", obj.name, obj))
-    for material in sorted(bpy.data.materials, key=lambda item: item.name):
-        if material.node_tree is not None:
-            owners.append(_dump_animation_owner("NODETREE", material.name, material.node_tree))
+    for collection, kind in _ANIMATABLE_COLLECTIONS:
+        items = getattr(bpy.data, collection, None)
+        if items is None:
+            continue
+        for item in sorted(items, key=lambda value: value.name):
+            if hasattr(item, "animation_data"):
+                owners.append(_dump_animation_owner(kind, item.name, item))
+            tree = getattr(item, "node_tree", None) if kind in ("MATERIAL", "WORLD") else None
+            if tree is not None:
+                owners.append(_dump_animation_owner("NODETREE", item.name, tree, kind))
     for key in sorted(bpy.data.shape_keys, key=lambda item: item.name):
         owners.append(_dump_animation_owner("KEY", key.name, key, key.user.name if key.user is not None else None))
-    for tree in sorted(bpy.data.node_groups, key=lambda item: item.name):
-        owners.append(_dump_animation_owner("NODETREE", tree.name, tree))
     return [owner for owner in owners if owner is not None]
 
 

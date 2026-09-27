@@ -32,7 +32,16 @@ The original property WIP is preserved in **c3ffc93**; it is no longer uncommitt
 See the [coordination briefing](../INTER-SESSION.md) for source-scoped Shared/BMT
 receipts, remaining billboard/clock work and pending owner decisions.
 
-**AWE adoption — 0c6adb7, pin f5db6e9:** the main checkout consumes takeover
+**Current AWE implementation — 716063e, main checkout ab40592, pin f5db6e9:** registered Grn/Gr2
+inspection/conversion now shares one retained sibling stream and catalog, with
+bounded selected-canvas reads and existing Shared staging for known-length
+nonseekable sources. Full companion SHA-256 identity is unchanged. Nine new
+regression cases are implemented but unrun. `GrannyCompanionStreamAweBuild01`
+stopped at the unchanged 4 GiB admission gate before compilation; portable checks
+and Windows compilation remain pending. This extends the preview-helper streaming
+above to the registered reader path. See AWE `docs/streamed-model-textures.md`.
+
+**Previous verified AWE adoption — 0c6adb7, pin f5db6e9:** the main checkout consumes takeover
 **9c2e84f** plus three narrow diagnostic/cancellation repairs at exact Shared
 **f5db6e9d75b6d3c8c3f5187ef424847e47c8998f**. Portable Release passes (37 recorded
 warnings, zero errors); **256 focused model/export/CLI/Granny/PCM-file cases pass**.
@@ -49,8 +58,9 @@ existing contracts; display-space recipes are produced by the shared writer.
 No new AWE reader, corpus, rendering or release parity is inferred from this pin.
 
 **Ownership:** Foundation owns AWE adoption and current-state documentation;
-Bethesda retains billboard phase 2 and its BMT application pass. D1, clock Part B
-tau, signed-lane allowance and PREMUL remain pending owner decisions. Independent
+Bethesda retains billboard phase 2, its BMT pass, and implementation of the newer
+September 27 owner rulings: clock Part B tau 2^-11 s, signed-lane allowance 2^-11
+of rest extent, and route-dependent PREMUL. D1 remains provisional. Independent
 GLB/Blender outputs, reported loss bounds, no clip dropping, display-space
 approximation, derived playback windows, near-unit weights and no feature flags
 remain requirements. All six milestones and TB1–TB6 remain active.

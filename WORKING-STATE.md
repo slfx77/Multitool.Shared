@@ -27,7 +27,26 @@ and acceptance requirements remain active.
 
 ## Execution status
 
-**Current AWE checkpoint:** **0c6adb7** pins Shared runtime
+**Current AWE implementation — 716063e, main checkout ab40592:** registered Grn/Gr2 readers now retain one
+sibling OMT stream, reuse its catalog and read selected leaves instead of retaining
+the entire container. The unchanged v1 provenance keeps a full streaming SHA-256
+scan. Known-length nonseekable inputs reuse Shared temporary-file staging;
+unknown-length forward-only inputs keep the bounded compatibility fallback.
+Files: `GrannyModelSourceTextures`, `GrannySiblingTextureSource`, both readers and
+companion tests. Nine new cases cover a virtual 129 MiB sibling, incoming stream
+origin, exact pixels/payload/hash/occurrence, cached metadata, staging retirement,
+failure/cancellation and duplicate/fallback rules. They are **implemented, unrun**.
+Shared pin remains **f5db6e9**; no Shared runtime or Bethesda claim is touched.
+
+**Validation pending:** `GrannyCompanionStreamAweBuild01` at **716063e / f5db6e9**
+ended with build-admission timeout before compilation (about 2.4 GiB free,
+unchanged 4 GiB gate). No compiler or test outcome is inferred. All handles are
+terminal. Next: portable Release, focused Granny/reader/job cases, then Windows
+GUI compilation after memory admission is available. Do not repeat admission
+attempts until capacity changes; no new copies, worktrees or backup generations.
+The preceding verified source below remains the last completed build/test result.
+
+**Previous verified AWE checkpoint:** **0c6adb7** pins Shared runtime
 **f5db6e9d75b6d3c8c3f5187ef424847e47c8998f**, including takeover **9c2e84f** and
 three narrow diagnostic/cancellation repairs. Initial AWE **b19149d / 9c2e84f**
 passed portable Release (51 warnings) and **227 focused cases**. Four diagnostics
@@ -53,9 +72,11 @@ No BMT pin changes or edits to Bethesda's phase-2 billboard scope.
 custom normals/readback, skins, billboards phase 1 and display-space blending.
 Takeover evidence is in the Bethesda mailbox section. The September 26
 [WIP handoff](docs/blender-property-animation-wip-20260926.md) is historical.
-AWE verification at the new pin is pending; preceding results below retain their
-original source scope. Owner decisions D1, clock Part B tau, signed-lane allowance
-and PREMUL are pending with Bethesda. All six milestones and TB1–TB6 remain active.
+AWE adoption checks at that pin passed as recorded above; preceding results below
+retain their original source scope. The newer September 27 owner rulings assign
+Bethesda clock Part B (tau 2^-11 s), signed-lane allowance (2^-11 of rest extent)
+and route-dependent PREMUL implementation. D1 remains provisional. All six
+milestones and TB1–TB6 remain active.
 
 **Previous verified Shared matrix-clock source — f94ecde:** signed source windows and
 mixed-segment retiming now preserve all matrix policies through composed clocks.

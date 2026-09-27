@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; resumed September 27 | Shared runtime **f5db6e9** includes takeover **9c2e84f** plus narrow diagnostic/cancellation fixes. AWE **0c6adb7**, main **c094698**, pins **f5db6e9**; portable/Windows Release and **256 focused cases** pass. Removed unused application PCM waveform parsing at **6d3f5fe**; production uses Shared. Shared cleanup build and **116 affected cases** pass. All handles terminal, files released. Bethesda retains billboard phase 2 and pending owner decisions. |
+| `foundation` | Shared foundation and AWE migration; resumed September 27 | Current AWE **716063e** implements registered Granny sibling streaming; pin remains **f5db6e9**. Nine new cases are unrun: portable build admission timed out before compilation at the default 4 GiB gate (~2.4 GiB free). No live handles. Last verified AWE **0c6adb7 / f5db6e9**: portable/Windows Release and 256 focused cases pass; Shared cleanup: 116 cases pass. Bethesda retains billboard phase 2 and its September 27 owner-ruling implementations. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,18 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **AWE registered companion implementation — 716063e, files released:**
+  Grn/Gr2 readers own one sibling OMT stream, reuse its metadata catalog, and read
+  only selected canvas ranges after the unchanged full-companion SHA-256 scan.
+  Known-length nonseekable sources use existing Shared temporary-file staging;
+  unknown-length forward-only sources retain the bounded compatibility fallback.
+  Nine new cases cover large/positioned input, exact pixels/payload/provenance,
+  catalog reuse, staging retirement, cancellation and ambiguous/fallback names.
+  They are **unrun**. `GrannyCompanionStreamAweBuild01` ended at memory admission
+  before compilation: ~2.4 GiB free, unchanged 4 GiB gate. No test/GUI claim for
+  this source. All handles terminal; next are focused checks when capacity changes.
+  Exact pin remains **f5db6e9**; no Shared runtime or billboard file was touched.
 
 - **Takeover integrated and AWE adopted:** the preserved property WIP is committed
   at **c3ffc93**, completed at **d645136 / add3684**, and included through
@@ -49,8 +61,11 @@ and locally checked. Never move another session's branch or submodule underneath
 - **Ownership:** all Foundation files and handles are released/terminal.
   Bethesda retains phase-2 billboard types, writer/importer/package and GLB row;
   account for the three narrow **f5db6e9** edits when integrating. BMT pins and
-  worktrees are untouched. D1, clock Part B tau, signed-lane allowance and PREMUL
-  remain owner decisions. Independent writers, reported loss bounds, no clip
+  worktrees are untouched. The newer September 27 owner rulings in Bethesda's
+  section supersede the earlier pending status: Bethesda retains clock Part B
+  (tau 2^-11 s), scale-relative signed-lane allowance (2^-11 of rest extent), and
+  route-dependent PREMUL implementation. Foundation acknowledges these claims;
+  D1 remains provisional. Independent writers, reported loss bounds, no clip
   dropping, display-space approximation, retained rules A/B and no feature flags
   carry forward. All six milestones and TB1–TB6 remain unfinished. Foundation next
   continues AWE's remaining native/domain and input-ownership checklist.

@@ -158,7 +158,7 @@ internal static class ScenePipelineProbePng16Inputs
         return result;
     }
 
-    /// <summary>Creates all legal high-precision color layouts with adjacent low-byte values and explicit straight alpha.</summary>
+    /// <summary>Creates all legal high-precision color layouts and transparency keys with adjacent low-byte values and straight alpha.</summary>
     /// <returns>Encoded inputs and independently expanded expected RGBA samples before transfer conversion.</returns>
     internal static IEnumerable<(string Id, SceneImage Image, ushort[] Rgba)> DecodeCases()
     {
@@ -170,6 +170,11 @@ internal static class ScenePipelineProbePng16Inputs
             [32768, 32768, 32768, 0, 32769, 32769, 32769, 32769]);
         yield return ("rgba16", Image("rgba16", 2, 1, 6, [32768, 16384, 65535, 0, 32769, 16385, 65534, 32769]),
             [32768, 16384, 65535, 0, 32769, 16385, 65534, 32769]);
+        yield return ("gray16-trns", Image("gray16-trns", 2, 1, 0, [32768, 32769], transparency: [0x80, 0x00]),
+            [32768, 32768, 32768, 0, 32769, 32769, 32769, 65535]);
+        yield return ("rgb16-trns", Image("rgb16-trns", 2, 1, 2, [32768, 16384, 65535, 32769, 16385, 65534],
+                transparency: [0x80, 0x00, 0x40, 0x00, 0xff, 0xff]),
+            [32768, 16384, 65535, 0, 32769, 16385, 65534, 65535]);
     }
 
     /// <summary>Creates four pixels whose low alpha does not erase color and whose color/data filtered averages differ.</summary>
@@ -246,9 +251,10 @@ internal static class ScenePipelineProbePng16Inputs
     /// <summary>Builds one explicitly named source image using the probe's independent PNG framing.</summary>
     /// <param name="name">Stable image name.</param><param name="width">Source width.</param><param name="height">Source height.</param>
     /// <param name="color">PNG color type.</param><param name="samples">Exact source-order sixteen-bit samples.</param>
+    /// <param name="transparency">Optional independently specified big-endian transparent sample or RGB key.</param>
     /// <returns>The immutable encoded source image.</returns>
-    internal static SceneImage Image(string name, int width, int height, int color, ushort[] samples) =>
-        new(name, Png(width, height, color, samples));
+    internal static SceneImage Image(string name, int width, int height, int color, ushort[] samples, byte[]? transparency = null) =>
+        new(name, Png(width, height, color, samples, transparency: transparency));
 
     /// <summary>Retains frozen positions and uses either constant coordinates or derivatives that select the terminal level.</summary>
     /// <param name="source">Known frameable source triangle.</param><param name="mips">Selects large derivatives.</param>
@@ -281,8 +287,9 @@ internal static class ScenePipelineProbePng16Inputs
     /// <summary>Encodes source samples directly as PNG bytes or big-endian words without a production encoder or color conversion.</summary>
     /// <param name="width">Declared width.</param><param name="height">Declared height.</param><param name="color">Legal byte/word color type.</param>
     /// <param name="samples">Exact unfiltered channel values.</param><param name="depth">Eight or sixteen source bits per channel.</param>
+    /// <param name="transparency">Optional exact tRNS payload placed before the compressed image data.</param>
     /// <returns>Complete checksummed PNG bytes.</returns>
-    private static byte[] Png(int width, int height, int color, ushort[] samples, int depth = 16)
+    private static byte[] Png(int width, int height, int color, ushort[] samples, int depth = 16, byte[]? transparency = null)
     {
         if (depth is not (8 or 16)) throw new ArgumentOutOfRangeException(nameof(depth));
         var channels = color switch { 0 => 1, 2 => 3, 4 => 2, 6 => 4, _ => throw new ArgumentOutOfRangeException(nameof(color)) };
@@ -308,6 +315,7 @@ internal static class ScenePipelineProbePng16Inputs
         header[8] = (byte)depth;
         header[9] = (byte)color;
         Chunk(output, "IHDR", header);
+        if (transparency is not null) Chunk(output, "tRNS", transparency);
         Chunk(output, "IDAT", compressed.ToArray());
         Chunk(output, "IEND", []);
         return output.ToArray();

@@ -21,6 +21,7 @@
     <!-- Admit PNG bytes through the exact hand-written validator without Windows imaging or a GPU. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngAdmission.cs" Link="Scenes/ScenePngAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngIdatStream.cs" Link="Scenes/ScenePngIdatStream.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneGray16Pixels.cs" Link="Scenes/SceneGray16Pixels.cs" />
     <!-- Exercise the exact determinant-sign arithmetic without a device or scene document. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRigidOrientation.cs" Link="Scenes/SceneRigidOrientation.cs" />
     <!-- Pin when cleanup may touch native pointer capture, without a panel, pointer or dispatcher. -->

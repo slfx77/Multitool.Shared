@@ -1,7 +1,8 @@
 # Native sixteen-bit PNG textures
 
 Native scene preparation preserves all source channel bits for PNG grayscale,
-RGB, grayscale-alpha and RGBA at depth 16. Windows reconstructs straight RGBA16;
+RGB, grayscale-alpha and RGBA at depth 16. Windows reconstructs straight RGBA16,
+or native Gray16 followed by exact expansion for grayscale without alpha.
 Shared normalizes its little-endian samples into linear RGBA float32. Color roles
 decode the sRGB transfer function before filtering; data and alpha stay linear.
 Original encoded images are unchanged. Ordinary eight-bit chains keep their
@@ -29,8 +30,9 @@ both interpretations. Native checks compare independent sample and pixel oracles
 
 Each float level occupies 16 bytes per pixel. Both requested interpretations and
 all retained lower levels count toward the existing pixel budget before Windows
-decoding. Conversion temporarily holds one integer RGBA buffer (eight bytes per
-pixel for depth 16) beside the retained output. Encoded data, Windows decoder
+decoding. Conversion temporarily holds an integer RGBA buffer (eight bytes per
+pixel for depth 16) beside the retained output; grayscale expansion also borrows
+the two-byte-per-pixel Windows Gray16 result until expansion completes. Encoded data, Windows decoder
 working memory and aligned GPU/upload allocations remain separately accounted.
 Cancellation never abandons an in-flight Windows operation or its stream.
 
@@ -38,8 +40,17 @@ Cancellation never abandons an in-flight Windows operation or its stream.
 
 Implementation checkpoint: `b51227c`, followed by compilation and probe corrections.
 The first focused run passes 48 Media cases and 37 PNG/authored-mip admission cases.
-The first Gallery build exposed an ambiguous `Feature` enum reference; it is being
-corrected before native execution. Native output and AWE adoption are not yet accepted.
+The first two Gallery builds exposed enum qualification and public-wrapper API
+errors in the format query. The next two builds pass; native output and AWE
+adoption are not yet accepted.
+
+`Png16Native02` at `36175e5` establishes a Windows conversion limitation on this
+installation: grayscale source words 32768 and 32769 both emerge as 32769 when
+requesting RGBA16. RGB16, grayscale-alpha16 and RGBA16 preserve the expected
+samples, including nonzero RGB at zero alpha. The grayscale path now requests
+native Gray16 and duplicates exact words, applying the original PNG `tRNS` marker
+before float conversion. This correction still awaits its native rerun. The
+earlier failed runs and their complete decoded-value evidence remain retained.
 
 The dedicated `--native-scene-png16-probe` checks actual Windows decoding for the
 four legal layouts, transparent RGB, low-byte differences, color/data ownership,

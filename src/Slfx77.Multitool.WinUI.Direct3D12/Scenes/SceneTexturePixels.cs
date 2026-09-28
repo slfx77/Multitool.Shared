@@ -261,14 +261,18 @@ internal sealed class SceneTexturePixels
         cancellationToken.ThrowIfCancellationRequested();
         if (decoder.PixelWidth != expectedWidth || decoder.PixelHeight != expectedHeight)
             throw new InvalidDataException($"Scene image {imageIndex} disagrees with its admitted PNG header.");
-        var pixels = await decoder.GetPixelDataAsync(encoded[24] == 16 ? BitmapPixelFormat.Rgba16 : BitmapPixelFormat.Rgba8, BitmapAlphaMode.Straight,
+        // Windows' Gray16-to-Rgba16 conversion merges some adjacent ushort samples. Preserve its
+        // native grayscale words and expand them ourselves, including the exact PNG tRNS marker.
+        var gray16 = encoded[24] == 16 && encoded[25] == 0;
+        var format = gray16 ? BitmapPixelFormat.Gray16 : encoded[24] == 16 ? BitmapPixelFormat.Rgba16 : BitmapPixelFormat.Rgba8;
+        var pixels = await decoder.GetPixelDataAsync(format, gray16 ? BitmapAlphaMode.Ignore : BitmapAlphaMode.Straight,
             new BitmapTransform(), ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage)
             .AsTask().ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         var rgba = pixels.DetachPixelData();
-        if (rgba.LongLength != bytes)
+        if (rgba.LongLength != (gray16 ? bytes / 4 : bytes))
             throw new InvalidDataException($"Scene image {imageIndex} has unexpected decoded dimensions.");
-        return rgba;
+        return gray16 ? SceneGray16Pixels.Expand(rgba, encoded, cancellationToken) : rgba;
     }
 
     /// <summary>Retains a selected image and accumulates only explicitly requested mip interpretations.</summary>

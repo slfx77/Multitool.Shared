@@ -86,7 +86,7 @@ public sealed class ExportStatusTextTests
     /// <param name="culture">The current window's display culture.</param>
     /// <param name="pseudo">Whether the window selected pseudo-localization.</param>
     /// <returns>An application catalog independent of Shared's common resources.</returns>
-    private static IStringCatalog ApplicationCatalog(CultureInfo culture, bool pseudo) => new StringCatalog(
+    private static StringCatalog ApplicationCatalog(CultureInfo culture, bool pseudo) => new(
         new Dictionary<string, IReadOnlyDictionary<string, string>>
         {
             ["en-US"] = new Dictionary<string, string> { ["Application.Export"] = "Application export {0:0.0}: {1}" },

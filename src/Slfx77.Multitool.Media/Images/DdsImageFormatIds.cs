@@ -68,6 +68,10 @@ public static class DdsImageFormatIds
     public const string Bgra8Srgb = "dds.dxgi.b8g8r8a8-unorm-srgb";
     /// <summary>DXGI 93: B8G8R8X8_UNORM_SRGB, with no alpha channel.</summary>
     public const string Bgrx8Srgb = "dds.dxgi.b8g8r8x8-unorm-srgb";
+    /// <summary>DXGI 98: BC7_UNORM.</summary>
+    public const string Bc7Unorm = "dds.dxgi.bc7-unorm";
+    /// <summary>DXGI 99: BC7_UNORM_SRGB.</summary>
+    public const string Bc7Srgb = "dds.dxgi.bc7-unorm-srgb";
     /// <summary>DXGI 115: B4G4R4A4_UNORM.</summary>
     public const string Bgra4444Unorm = "dds.dxgi.b4g4r4a4-unorm";
 }

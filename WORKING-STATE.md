@@ -9,7 +9,18 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current increment: explicit multi-frame image inspection (Milestone 3).**
+**Current increment: Shared BC7 DDS and AWE image adoption (Milestone 3).**
+Active paths are Shared `Images/Bc7Decoder.cs`, DDS metadata/stream decoding,
+central dependency versions and scoped tests/notices; AWE `DdsFile.cs` plus
+Archive, loose-image and thumbnail metadata probes and consumer tests. Typed
+DXGI 98/99 use the existing Bethesda codec version (BCnEncoder.Net 2.2.0) through
+bounded block reads. BC6 and typeless BC7 remain unsupported; native GLB texture
+admission is separate. Source implementation is underway; no build/test acceptance
+yet. Lower-mip damage must not prevent opening a valid top image. Current exact
+pins remain as recorded below until focused adoption checks. Running AWE PID 40592
+still blocks its normal Windows output; no desktop interaction or forced shutdown.
+
+**Previous increment: explicit multi-frame image inspection (Milestone 3).**
 Shared **69850e5** passes Release and **76/76** frame/thumbnail cases. Its existing
 decoder now reads seekable inputs directly, avoiding ImageSharp's whole-input
 staging. Bounded frame discovery/selection covers GIF/APNG/WebP and uniform classic

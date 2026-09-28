@@ -4,7 +4,8 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Describes one admitted two-dimensional DDS level zero without owning image payloads.</summary>
-/// <remarks>Only level zero's encoded extent is validated. A declared mip count neither verifies nor retains lower levels.
+/// <remarks>Header-only inspection describes the expected extent without validating payload presence.
+/// Full inspection validates level zero only. A declared mip count neither verifies nor retains lower levels.
 /// Alpha channel presence, actual BC1 selector use and declared alpha interpretation are distinct from material blending.</remarks>
 public sealed class DdsImageInfo
 {
@@ -36,11 +37,11 @@ public sealed class DdsImageInfo
     public string FormatId => Layout.FormatId;
     /// <summary>Stored bits per texel, including unused packed bits; block formats report their nominal four or eight bits.</summary>
     public int BitsPerPixel => Layout.BitsPerPixel;
-    /// <summary>R, RG, RGB, RGBA, L, LA or A; BC1 reports RGBA only when a visible texel uses transparency.</summary>
+    /// <summary>R, RG, RGB, RGBA, L, LA or A; BC1 reports possible alpha for header-only inspection, or measured visible alpha for full inspection.</summary>
     public string StoredChannels { get; }
-    /// <summary>Whether an alpha field exists, or a visible BC1 texel selects the transparent code.</summary>
+    /// <summary>Whether alpha is stored or possible; full BC1 inspection instead reports visible transparent selector use.</summary>
     public bool HasAlphaChannel => StoredChannels.Contains('A');
-    /// <summary>BC1, BC2, BC3, BC4, BC5 or none; this describes storage without assigning game-specific interpretation.</summary>
+    /// <summary>BC1, BC2, BC3, BC4, BC5, BC7 or none; this describes storage without assigning game-specific interpretation.</summary>
     public string Compression => Layout.Compression;
     /// <summary>Explicit sRGB format metadata, otherwise unknown; legacy color space is never inferred.</summary>
     public SceneColorSpace ColorSpace => Layout.ColorSpace;

@@ -8,7 +8,7 @@ namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Inspects authored DDS mip storage and decodes bounded images through shared block and packed-pixel implementations.</summary>
 /// <remarks>Supports one two-dimensional image. Cubes, volumes, arrays, typeless/signed/floating-point formats,
-/// BC6/BC7 and ambiguous numeric FourCC variants remain explicitly unsupported. sRGB samples are not linearized.
+/// BC6 and ambiguous numeric FourCC variants remain explicitly unsupported. sRGB samples are not linearized.
 /// Header layout and flag tolerances follow Microsoft's DDS_HEADER, DDS_PIXELFORMAT, DDS_HEADER_DXT10 and
 /// DDS programming guide. No application rendering rules, normal reconstruction or imported decoder code are included.</remarks>
 public static class DdsImageDecoder
@@ -40,6 +40,28 @@ public static class DdsImageDecoder
             (int)level.EncodedOffset, (int)level.EncodedLength, (int)level.RowPitch, header.Layout, channels, header.AlphaMode);
     }
 
+    /// <summary>Reads metadata from header bytes without requiring or validating any image payload.</summary>
+    /// <param name="content">Borrowed legacy header and, when declared, its complete DX10 extension.</param>
+    /// <param name="cancellationToken">Cancels before parsing and before returning metadata.</param>
+    /// <returns>Declared level-zero layout and expected extent; BC1 conservatively includes possible alpha.</returns>
+    /// <exception cref="InvalidDataException">The header is malformed or its level-zero extent exceeds metadata limits.</exception>
+    /// <exception cref="NotSupportedException">The surface or format requires an explicit adapter.</exception>
+    /// <exception cref="OperationCanceledException">Inspection was canceled.</exception>
+    /// <remarks>This method does not establish that image bytes exist. Use Inspect, Decode or InspectMipChain
+    /// when payload admission is required. EncodedLength and RowPitch must fit the image metadata's integer fields.</remarks>
+    public static DdsImageInfo InspectHeader(ReadOnlySpan<byte> content, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var header = ReadHeader(content, null);
+        var level = header.Levels[0];
+        if (level.EncodedLength > int.MaxValue || level.RowPitch > int.MaxValue)
+            throw new InvalidDataException("The DDS level-zero extent exceeds supported metadata limits.");
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(header.Width, header.Height, header.DeclaredMipCount, header.HasMipCountFlag,
+            (int)level.EncodedOffset, (int)level.EncodedLength, (int)level.RowPitch, header.Layout,
+            header.Compression == "BC1" ? "RGBA" : header.Layout.Channels, header.AlphaMode);
+    }
+
     /// <summary>Reads at most 148 header bytes and validates every declared mip extent without buffering image payloads.</summary>
     /// <param name="input">Borrowed readable, seekable source positioned at the DDS magic; its position is restored.</param>
     /// <param name="cancellationToken">Cancels before and after source reads, per level and before publication.</param>
@@ -60,15 +82,7 @@ public static class DdsImageDecoder
         try
         {
             var available = input.Length - start;
-            Span<byte> bytes = stackalloc byte[148];
-            ReadExactly(input, bytes[..128], cancellationToken);
-            var headerLength = 128;
-            if ((Read(bytes, 80) & FourCcFlag) != 0 && Read(bytes, 84) == 0x30315844)
-            {
-                ReadExactly(input, bytes[128..], cancellationToken);
-                headerLength = 148;
-            }
-            var header = ReadHeader(bytes[..headerLength], available);
+            var header = ReadStreamHeader(input, available, cancellationToken);
             var count = (int)Math.Max(1u, header.DeclaredMipCount);
             var first = header.Levels[0];
             if (count > 1 && header.Layout.BlockBytes == 0 &&
@@ -126,43 +140,100 @@ public static class DdsImageDecoder
         {
             var chain = InspectMipChain(input, cancellationToken);
             ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(level, chain.Levels.Count);
-            RequireRgba8(chain.Layout, chain.AlphaMode);
-            var selected = chain.Levels[level];
-            var pixels = (long)selected.Width * selected.Height;
-            if (pixels > Array.MaxLength / 4 || pixels > maximumDecodedBytes / 4)
-                throw new InvalidDataException("The selected DDS level exceeds its decoded-pixel budget or managed array limit.");
-            cancellationToken.ThrowIfCancellationRequested();
-            var rgba = new byte[(int)(pixels * 4)];
-            var encoded = new byte[(int)Math.Min(selected.RowPitch, 16 * 1024)];
-            var blockBytes = chain.Layout.BlockBytes;
-            var rowStep = blockBytes == 0 ? 1 : 4;
-            for (var y = 0; y < selected.Height; y += rowStep)
-            {
-                var tileHeight = Math.Min(rowStep, selected.Height - y);
-                for (var x = 0; x < selected.Width;)
-                {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    var tileWidth = Math.Min(4096, selected.Width - x);
-                    var encodedLength = blockBytes == 0 ? tileWidth * (chain.BitsPerPixel / 8) :
-                        (tileWidth + 3) / 4 * blockBytes;
-                    var columnOffset = blockBytes == 0 ? (long)x * (chain.BitsPerPixel / 8) : (long)(x / 4) * blockBytes;
-                    input.Position = start + selected.EncodedOffset + (long)(y / rowStep) * selected.RowPitch + columnOffset;
-                    ReadExactly(input, encoded.AsSpan(0, encodedLength), cancellationToken);
-                    var tile = DecodePixels(encoded.AsSpan(0, encodedLength), tileWidth, tileHeight,
-                        encodedLength, chain.Layout, 64 * 1024, cancellationToken);
-                    for (var row = 0; row < tileHeight; row++)
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
-                        tile.Pixels.Span.Slice(row * tileWidth * 4, tileWidth * 4)
-                            .CopyTo(rgba.AsSpan(((y + row) * selected.Width + x) * 4));
-                    }
-                    x += tileWidth;
-                }
-            }
-            cancellationToken.ThrowIfCancellationRequested();
-            return new(selected.Width, selected.Height, rgba);
+            return DecodeSelected(input, start, chain, chain.Levels[level], maximumDecodedBytes, cancellationToken);
         }
         finally { input.Position = start; }
+    }
+
+    /// <summary>Decodes level zero with bounded reads without requiring complete lower mip payloads.</summary>
+    /// <param name="input">Borrowed readable, seekable source at DDS magic; it stays open and its position is restored.</param>
+    /// <param name="maximumDecodedBytes">Positive inclusive RGBA8 output budget, defaulting to 512 MiB.</param>
+    /// <param name="cancellationToken">Cancels header reads, tile work and publication.</param>
+    /// <returns>Owned raw RGBA8 samples without color-space conversion or alpha rewriting.</returns>
+    /// <exception cref="ArgumentNullException">The borrowed stream is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The decoded byte budget is not positive.</exception>
+    /// <exception cref="InvalidDataException">The header or top payload is malformed or the decoded image exceeds its budget.</exception>
+    /// <exception cref="NotSupportedException">Stream access, surface, format, component precision or alpha interpretation is unsupported.</exception>
+    /// <exception cref="OperationCanceledException">Decoding was canceled without returning a partial image.</exception>
+    /// <exception cref="IOException">The source reports a read, length or positioning failure.</exception>
+    /// <remarks>Uses the same 16 KiB encoded and 64 KiB decoded tile limits as DecodeLevel. It validates declared
+    /// header fields, but does not require lower payloads to exist and never reads them.</remarks>
+    public static DecodedImage Decode(Stream input, long maximumDecodedBytes = 512L * 1024 * 1024,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumDecodedBytes);
+        var start = RequireStream(input, cancellationToken);
+        try
+        {
+            var header = ReadStreamHeader(input, input.Length - start, cancellationToken);
+            return DecodeSelected(input, start, header, header.Levels[0], maximumDecodedBytes, cancellationToken);
+        }
+        finally { input.Position = start; }
+    }
+
+    /// <summary>Reads only the declared header extension and admits the top extent against the source length.</summary>
+    /// <param name="input">Borrowed stream currently at DDS magic, advanced past the header.</param>
+    /// <param name="available">Source extent relative to DDS magic, including the header.</param>
+    /// <param name="cancellationToken">Cancels every bounded read.</param>
+    /// <returns>Parsed top-level layout without reading pixel data or lower levels.</returns>
+    private static DdsMipChainInfo ReadStreamHeader(Stream input, long available, CancellationToken cancellationToken)
+    {
+        Span<byte> bytes = stackalloc byte[148];
+        ReadExactly(input, bytes[..128], cancellationToken);
+        var headerLength = 128;
+        if ((Read(bytes, 80) & FourCcFlag) != 0 && Read(bytes, 84) == 0x30315844)
+        {
+            ReadExactly(input, bytes[128..], cancellationToken);
+            headerLength = 148;
+        }
+        return ReadHeader(bytes[..headerLength], available);
+    }
+
+    /// <summary>Decodes an already admitted extent using bounded tiles shared by top-only and selected-mip operations.</summary>
+    /// <param name="input">Borrowed unchanged source, repositioned per tile; the caller restores its position.</param>
+    /// <param name="start">Absolute position of the source's DDS magic.</param>
+    /// <param name="chain">Admitted layout and source alpha interpretation.</param>
+    /// <param name="selected">The single validated extent to decode.</param>
+    /// <param name="maximumDecodedBytes">Positive inclusive output allocation budget.</param>
+    /// <param name="cancellationToken">Cancels allocation admission, reads, tile work and publication.</param>
+    /// <returns>Owned RGBA8 pixels without borrowing source storage.</returns>
+    private static DecodedImage DecodeSelected(Stream input, long start, DdsMipChainInfo chain,
+        DdsMipLevelInfo selected, long maximumDecodedBytes, CancellationToken cancellationToken)
+    {
+        RequireRgba8(chain.Layout, chain.AlphaMode);
+        var pixels = (long)selected.Width * selected.Height;
+        if (pixels > Array.MaxLength / 4 || pixels > maximumDecodedBytes / 4)
+            throw new InvalidDataException("The selected DDS level exceeds its decoded-pixel budget or managed array limit.");
+        cancellationToken.ThrowIfCancellationRequested();
+        var rgba = new byte[(int)(pixels * 4)];
+        var encoded = new byte[(int)Math.Min(selected.RowPitch, 16 * 1024)];
+        var blockBytes = chain.Layout.BlockBytes;
+        var rowStep = blockBytes == 0 ? 1 : 4;
+        for (var y = 0; y < selected.Height; y += rowStep)
+        {
+            var tileHeight = Math.Min(rowStep, selected.Height - y);
+            for (var x = 0; x < selected.Width;)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var tileWidth = Math.Min(4096, selected.Width - x);
+                var encodedLength = blockBytes == 0 ? tileWidth * (chain.BitsPerPixel / 8) :
+                    (tileWidth + 3) / 4 * blockBytes;
+                var columnOffset = blockBytes == 0 ? (long)x * (chain.BitsPerPixel / 8) : (long)(x / 4) * blockBytes;
+                input.Position = start + selected.EncodedOffset + (long)(y / rowStep) * selected.RowPitch + columnOffset;
+                ReadExactly(input, encoded.AsSpan(0, encodedLength), cancellationToken);
+                var tile = DecodePixels(encoded.AsSpan(0, encodedLength), tileWidth, tileHeight,
+                    encodedLength, chain.Layout, 64 * 1024, cancellationToken);
+                for (var row = 0; row < tileHeight; row++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    tile.Pixels.Span.Slice(row * tileWidth * 4, tileWidth * 4)
+                        .CopyTo(rgba.AsSpan(((y + row) * selected.Width + x) * 4));
+                }
+                x += tileWidth;
+            }
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(selected.Width, selected.Height, rgba);
     }
 
     /// <summary>Checks borrowed stream access and returns an initial position inside its available extent.</summary>
@@ -211,11 +282,11 @@ public static class DdsImageDecoder
 
     /// <summary>Reads the container header and validates level zero without reading or classifying pixel content.</summary>
     /// <param name="content">At least the legacy header and any declared DX10 header.</param>
-    /// <param name="available">Source bytes remaining from the DDS start, including its header.</param>
+    /// <param name="available">Source bytes remaining from DDS magic, including its header; null inspects declarations only.</param>
     /// <returns>A private header description containing only level zero; chain inspection admits lower levels separately.</returns>
     /// <exception cref="InvalidDataException">Header fields or level-zero storage are malformed or truncated.</exception>
     /// <exception cref="NotSupportedException">The surface or storage interpretation requires an explicit adapter.</exception>
-    private static DdsMipChainInfo ReadHeader(ReadOnlySpan<byte> content, long available)
+    private static DdsMipChainInfo ReadHeader(ReadOnlySpan<byte> content, long? available)
     {
         if (content.Length < 128 || !content[..4].SequenceEqual("DDS "u8) || Read(content, 4) != 124 || Read(content, 76) != 32)
             throw new InvalidDataException("DDS magic, header length or pixel-format length is invalid.");
@@ -269,7 +340,7 @@ public static class DdsImageDecoder
         if (pitch < tightPitch || pitch > long.MaxValue / rows)
             throw new InvalidDataException("DDS pitch is smaller than its pixel row or exceeds supported limits.");
         var length = pitch * rows;
-        if (offset > available || length > available - offset)
+        if (available is { } extent && (offset > extent || length > extent - offset))
             throw new InvalidDataException("The DDS level-zero payload is truncated or exceeds supported limits.");
         return new(mipCount, (flags & 0x20000) != 0, layout, alphaMode,
             [new DdsMipLevelInfo(0, width, height, pitch, offset, length)]);
@@ -318,6 +389,7 @@ public static class DdsImageDecoder
             "BC3" => S3tcDecoder.Decode(pixels, width, height, S3tcFormat.Bc3, maximumDecodedBytes, cancellationToken),
             "BC4" => Bc4Bc5Decoder.Decode(pixels, width, height, Bc4Bc5Format.Bc4Unorm, maximumDecodedBytes, cancellationToken),
             "BC5" => Bc4Bc5Decoder.Decode(pixels, width, height, Bc4Bc5Format.Bc5Unorm, maximumDecodedBytes, cancellationToken),
+            "BC7" => Bc7Decoder.Decode(pixels, width, height, maximumDecodedBytes, cancellationToken),
             _ => DecodePacked(pixels, width, height, rowPitch, layout, maximumDecodedBytes, cancellationToken)
         };
 
@@ -429,6 +501,8 @@ public static class DdsImageDecoder
         88 => Packed(DdsImageFormatIds.Bgrx8Unorm, 32, "RGB", 0xFF0000, 0xFF00, 0xFF),
         91 => Packed(DdsImageFormatIds.Bgra8Srgb, 32, "RGBA", 0xFF0000, 0xFF00, 0xFF, 0xFF000000, true),
         93 => Packed(DdsImageFormatIds.Bgrx8Srgb, 32, "RGB", 0xFF0000, 0xFF00, 0xFF, srgb: true),
+        98 => Block(DdsImageFormatIds.Bc7Unorm, "BC7", 16, "RGBA"),
+        99 => Block(DdsImageFormatIds.Bc7Srgb, "BC7", 16, "RGBA", true),
         115 => Packed(DdsImageFormatIds.Bgra4444Unorm, 16, "RGBA", 0xF00, 0xF0, 0xF, 0xF000),
         _ => throw new NotSupportedException("This DDS DXGI format is not an implemented unsigned two-dimensional image layout.")
     };

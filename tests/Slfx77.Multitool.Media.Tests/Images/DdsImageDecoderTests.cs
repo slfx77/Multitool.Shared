@@ -204,7 +204,7 @@ public sealed class DdsImageDecoderTests
         else Assert.Equal(new byte[] { 1, 2, 3, 4 }, DdsImageDecoder.Decode(bytes, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());
     }
 
-    /// <summary>Typeless, signed, floating-point, BC6/BC7 and unknown DXGI storage never fall through to UNORM decoding.</summary>
+    /// <summary>Typeless, signed, floating-point, BC6 and unknown DXGI storage never fall through to UNORM decoding.</summary>
     [Theory]
     [InlineData(27u)]
     [InlineData(31u)]
@@ -216,7 +216,7 @@ public sealed class DdsImageDecoderTests
     [InlineData(82u)]
     [InlineData(84u)]
     [InlineData(95u)]
-    [InlineData(98u)]
+    [InlineData(97u)]
     [InlineData(999u)]
     public void UnsupportedDxgiLayoutsAreNotReinterpreted(uint format)
     {

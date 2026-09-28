@@ -7,7 +7,7 @@ namespace Slfx77.Multitool.Media.Images;
 /// <param name="FormatId">The exact source layout identity.</param>
 /// <param name="BitsPerPixel">Stored bits per sample, including block-compression ratios and unused packed bits.</param>
 /// <param name="Channels">The original channel organization before BC1 selector classification.</param>
-/// <param name="Compression">BC1 through BC5, or none for packed storage.</param>
+/// <param name="Compression">BC1 through BC5, BC7, or none for packed storage.</param>
 /// <param name="BlockBytes">Eight or sixteen for block compression, otherwise zero.</param>
 /// <param name="RedMask">The packed red or luminance mask.</param>
 /// <param name="GreenMask">The packed green mask.</param>

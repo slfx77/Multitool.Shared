@@ -116,13 +116,13 @@ public sealed class SceneMaterialDrawStateTests
             Vector3.Zero, Vector3.UnitZ, 1, Vector3.One);
         evaluator.EvaluateClip(pose, 0, 0, token);
         presentation.Update(pose, null, token);
-        order.Update(parameters, presentation);
+        order.Update(parameters, presentation, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([1], order.Indices.ToArray());
         Assert.False(SceneSelectionGeometry.TryGetBounds(pose, 1, presentation, out _, token));
         Assert.True(SceneSelectionGeometry.TryGetBounds(pose, 2, presentation, out _, token));
         evaluator.EvaluateClip(pose, 0, 1, token);
         presentation.Update(pose, null, token);
-        order.Update(parameters, presentation);
+        order.Update(parameters, presentation, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([0, 1], order.Indices.ToArray());
         Assert.True(SceneSelectionGeometry.TryGetBounds(pose, 1, presentation, out _, token));
     }

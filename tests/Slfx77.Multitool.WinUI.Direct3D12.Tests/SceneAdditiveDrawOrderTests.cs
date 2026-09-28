@@ -24,7 +24,7 @@ public sealed class SceneAdditiveDrawOrderTests
         var (_, pose) = Rest(document);
         var order = new SceneDrawOrder(pose);
 
-        order.Update(Parameters(Camera(0, Vector3.UnitZ)));
+        order.Update(Parameters(Camera(0, Vector3.UnitZ)), cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal([2, 3, 5, 1, 0, 4], order.Indices.ToArray());
     }
@@ -38,11 +38,11 @@ public sealed class SceneAdditiveDrawOrderTests
         var version = pose.Version;
         var order = new SceneDrawOrder(pose);
 
-        order.Update(Parameters(Camera(0, Vector3.UnitZ)));
+        order.Update(Parameters(Camera(0, Vector3.UnitZ)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([1, 0], order.Indices.ToArray());
-        order.Update(Parameters(Camera(10, -Vector3.UnitZ)));
+        order.Update(Parameters(Camera(10, -Vector3.UnitZ)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([0, 1], order.Indices.ToArray());
-        order.Update(Parameters(Camera(0, Vector3.UnitZ)));
+        order.Update(Parameters(Camera(0, Vector3.UnitZ)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([1, 0], order.Indices.ToArray());
         Assert.Equal(version, pose.Version);
         Assert.Equal(sourcePositions, pose.GetWorldPositions(0).ToArray());
@@ -56,11 +56,11 @@ public sealed class SceneAdditiveDrawOrderTests
             (4, SceneAlphaMode.Additive, null), (8, SceneAlphaMode.Additive, null), (4, SceneAlphaMode.Additive, null)));
         var order = new SceneDrawOrder(pose);
 
-        order.Update(Parameters(Camera(0, Vector3.UnitZ)));
+        order.Update(Parameters(Camera(0, Vector3.UnitZ)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([1, 0, 2], order.Indices.ToArray());
-        order.Update(Parameters(Camera(10, -Vector3.UnitZ)));
+        order.Update(Parameters(Camera(10, -Vector3.UnitZ)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([0, 2, 1], order.Indices.ToArray());
-        order.Update(Parameters(Camera(0, Vector3.UnitZ)));
+        order.Update(Parameters(Camera(0, Vector3.UnitZ)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([1, 0, 2], order.Indices.ToArray());
     }
 
@@ -82,7 +82,7 @@ public sealed class SceneAdditiveDrawOrderTests
         presentation.Update(pose, camera, token);
         var order = new SceneDrawOrder(pose, presentation);
 
-        order.Update(Parameters(camera), presentation);
+        order.Update(Parameters(camera), presentation, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal([1, 2, 5, 3, 0, 4], order.Indices.ToArray());
     }
@@ -103,15 +103,15 @@ public sealed class SceneAdditiveDrawOrderTests
         var order = new SceneDrawOrder(pose, presentation);
 
         presentation.Update(pose, camera, token);
-        order.Update(parameters, presentation);
+        order.Update(parameters, presentation, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([2, 0], order.Indices.ToArray());
         evaluator.EvaluateClip(pose, 0, 0.75f, token);
         presentation.Update(pose, camera, token);
-        order.Update(parameters, presentation);
+        order.Update(parameters, presentation, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([2, 1], order.Indices.ToArray());
         evaluator.EvaluateClip(pose, 0, 0, token);
         presentation.Update(pose, camera, token);
-        order.Update(parameters, presentation);
+        order.Update(parameters, presentation, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([2, 0], order.Indices.ToArray());
     }
 

@@ -40,7 +40,7 @@ internal static class SceneFrustumProbeInputs
     /// <summary>Shares one unlit white triangle across all supplied original placement identities.</summary>
     /// <param name="identity">Independent document identity.</param><param name="nodes">Literal placement definitions.</param>
     /// <returns>A complete normalized scene with no texture or external input dependencies.</returns>
-    private static ModelDocument Document(string identity, IReadOnlyList<SceneNode> nodes)
+    private static ModelDocument Document(string identity, List<SceneNode> nodes)
     {
         var primitive = new ScenePrimitive("triangle",
             new[] { new Vector3(-0.9f, -0.9f, 0), new Vector3(0.9f, -0.9f, 0), new Vector3(0, 0.9f, 0) }

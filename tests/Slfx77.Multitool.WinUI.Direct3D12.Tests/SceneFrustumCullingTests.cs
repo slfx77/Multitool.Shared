@@ -94,7 +94,7 @@ public sealed class SceneFrustumCullingTests
         Assert.True(enormousBounds.MayIntersect(new(-float.MaxValue), new(float.MaxValue)));
     }
 
-    /// <summary>Changing a pose version invalidates referenced bounds, while camera-only updates reuse the same pose correctly.</summary>
+    /// <summary>Pose changes invalidate bounds, camera changes reuse the current pose, and canceled updates retain the prior draw order.</summary>
     [Fact]
     public void AnimatedPoseAndCameraChangesInvalidateOnlyTheirOwnInputs()
     {
@@ -104,19 +104,23 @@ public sealed class SceneFrustumCullingTests
         var pose = evaluator.CreateWorkspace(0, token);
         var order = new SceneDrawOrder(pose);
         evaluator.EvaluateClip(pose, 0, 0, token);
-        order.Update(Parameters(Camera(0)));
+        order.Update(Parameters(Camera(0)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([0], order.Indices.ToArray());
         evaluator.EvaluateClip(pose, 0, 1, token);
-        order.Update(Parameters(Camera(0)));
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+        Assert.Throws<OperationCanceledException>(() => order.Update(Parameters(Camera(0)), cancellationToken: canceled.Token));
+        Assert.Equal([0], order.Indices.ToArray());
+        order.Update(Parameters(Camera(0)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Empty(order.Indices.ToArray());
         var version = pose.Version;
-        order.Update(Parameters(Camera(100)));
+        order.Update(Parameters(Camera(100)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([0], order.Indices.ToArray());
-        order.Update(Parameters(Camera(0)));
+        order.Update(Parameters(Camera(0)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Empty(order.Indices.ToArray());
         Assert.Equal(version, pose.Version);
         evaluator.EvaluateClip(pose, 0, 0, token);
-        order.Update(Parameters(Camera(0)));
+        order.Update(Parameters(Camera(0)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([0], order.Indices.ToArray());
     }
 
@@ -133,13 +137,13 @@ public sealed class SceneFrustumCullingTests
         Assert.Equal(inside.Version, outside.Version);
         var order = new SceneDrawOrder(inside);
         var parameters = Parameters(Camera(0));
-        order.Update(parameters);
+        order.Update(parameters, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([0], order.Indices.ToArray());
         order.SetPose(outside);
-        order.Update(parameters);
+        order.Update(parameters, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Empty(order.Indices.ToArray());
         order.SetPose(inside);
-        order.Update(parameters);
+        order.Update(parameters, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([0], order.Indices.ToArray());
     }
 
@@ -155,7 +159,7 @@ public sealed class SceneFrustumCullingTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneDrawOrder(pose, maximumBytes: -1));
         var order = new SceneDrawOrder(pose, maximumBytes: 38);
         evaluator.EvaluateRest(pose, token);
-        order.Update(Parameters(Camera(0)));
+        order.Update(Parameters(Camera(0)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([0], order.Indices.ToArray());
     }
 
@@ -173,7 +177,7 @@ public sealed class SceneFrustumCullingTests
         var pose = evaluator.CreateWorkspace(0, token);
         evaluator.EvaluateRest(pose, token);
         var order = new SceneDrawOrder(pose);
-        order.Update(Parameters(Camera(0)));
+        order.Update(Parameters(Camera(0)), cancellationToken: TestContext.Current.CancellationToken);
         Assert.Empty(order.Indices.ToArray());
     }
 
@@ -202,7 +206,7 @@ public sealed class SceneFrustumCullingTests
         var camera = Camera(0);
         presentation.Update(pose, camera, token);
         var order = new SceneDrawOrder(pose, presentation);
-        order.Update(Parameters(camera), presentation);
+        order.Update(Parameters(camera), presentation, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal([0, 1, 2], order.Indices.ToArray().Select(index => pose.Instances[index].NodeIndex).ToArray());
     }
 

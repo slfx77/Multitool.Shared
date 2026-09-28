@@ -49,7 +49,7 @@ public sealed class ScenePresentationRenderingTests
         var presentation = new ScenePresentationWorkspace(document, 0, token);
         presentation.Update(pose, camera, token);
         var order = new SceneDrawOrder(pose, presentation);
-        order.Update(new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero), presentation);
+        order.Update(new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero), presentation, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(ExpectedDrawOrder, order.Indices.ToArray());
     }
 
@@ -105,7 +105,7 @@ public sealed class ScenePresentationRenderingTests
         {
             evaluator.EvaluateClip(pose, 0, time, token);
             presentation.Update(pose, camera, token);
-            order.Update(parameters, presentation);
+            order.Update(parameters, presentation, cancellationToken: TestContext.Current.CancellationToken);
             Assert.Equal(2, order.Indices.Length);
             Assert.Equal(0, order.Indices[0]);
             Assert.Equal(time == 0.75f ? 2 : 1, order.Indices[1]);

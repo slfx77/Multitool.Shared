@@ -25,7 +25,7 @@ public sealed class SceneFacingSkinRenderingTests
         var presentation = new ScenePresentationWorkspace(document, 0, token);
         presentation.Update(pose, camera, token);
         var order = new SceneDrawOrder(pose, presentation);
-        order.Update(new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero), presentation);
+        order.Update(new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero), presentation, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal(ExpectedDrawOrder, order.Indices.ToArray());
     }
 

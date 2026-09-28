@@ -86,7 +86,7 @@ public sealed class SceneDrawOrderTests
     private static int[] Order(ModelDocument document, SceneRenderParameters camera)
     {
         var order = new SceneDrawOrder(Posed(document));
-        order.Update(camera);
+        order.Update(camera, cancellationToken: TestContext.Current.CancellationToken);
         return order.Indices.ToArray();
     }
 
@@ -182,7 +182,7 @@ public sealed class SceneDrawOrderTests
         var order = new SceneDrawOrder(evaluator.CreateWorkspace(0, token));
 
         Assert.Contains("published scene pose",
-            Assert.Throws<InvalidOperationException>(() => order.Update(Camera())).Message,
+            Assert.Throws<InvalidOperationException>(() => order.Update(Camera(), cancellationToken: TestContext.Current.CancellationToken)).Message,
             StringComparison.Ordinal);
     }
 
@@ -201,7 +201,7 @@ public sealed class SceneDrawOrderTests
 
         var order = new SceneDrawOrder(first);
         order.SetPose(second);
-        order.Update(Camera());
+        order.Update(Camera(), cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal([0, 1], order.Indices.ToArray());
     }
@@ -233,7 +233,7 @@ public sealed class SceneDrawOrderTests
         var order = new SceneDrawOrder(workspace);
 
         order.SetPose(workspace);
-        order.Update(Camera());
+        order.Update(Camera(), cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal([0], order.Indices.ToArray());
     }

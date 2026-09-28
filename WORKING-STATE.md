@@ -9,23 +9,35 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current AWE main `f082b3a`, verified runtime `8865a1c`, exact Shared pin `2efa1a6`.**
-Gen4 selected/all exports and destination browsing now use existing shared action
-owners in `Gen4Tab.Export.cs` and `Gen4Tab.xaml.cs`. The complete picker/job lifetime
-is tracked; its source lease starts before picking, and replacement sources cannot
-reopen admission while old work runs. Teardown drains actions before presenters.
+**Current canonical AWE `743a807`, built runtime `e639aee`, exact Shared pin `2efa1a6`.**
+Levels and Scenes now adopt existing Shared action owners for complete export and
+independent destination browsing. Changed runtime files: `LevelsTab.Export.cs`,
+`LevelsTab.xaml.cs`, `ScenesTab.Export.cs`, `ScenesTab.xaml.cs`. Source leases span
+picking through final callbacks; admission remains closed until complete cleanup.
+Shutdown cancels work, drains commands before presenters, and reliably settles
+its published task on cleanup failures.
 
-Both Gen4 Windows Release builds pass with zero warnings/errors. Actual export at
-`fdbd029` preserves the relative path, skips the empty grid and matches all 512×512
-RGBA pixels. The discovered unopened format-caption bug is fixed at `8865a1c` using
-Shared `BindChoice`; actual follow-up shows "PNG image" before opening the menu.
-Normal interactive launch paints correctly without maximizing. PIDs 42100 and
-61948 are closed. Receipts `Gen4Owners*`; AWE `docs/shared-scene-grid-export.md`.
-Pending-picker replacement/shutdown and live-language interaction remain open.
-All source committed; no claims, builds, tests or AWE processes remain active.
-Next coding target is remaining export admission duplication in Levels; broader
-portraits, renderer retirement and full migration acceptance remain as listed below.
-Other consumer pins and peer source are unchanged; no backups or publication.
+The combined locked Windows Release passes with zero warnings/errors. Receipt:
+`MapOwnersAweGuiBuild01`; AWE `docs/level-export-workflow.md` and
+`docs/shared-scene-grid-export.md`. This batch has no new GUI interaction or
+portable test claim; portable processing/CLI/XAML are unchanged. Pending-picker
+replacement/shutdown, cancellation and actual Levels/Scenes export interaction
+remain open. Canonical runtime/docs committed; source claims released and build
+terminal. No AWE process was launched.
+
+**Completion boundary:** most shared UI is integrated, but AWE is not migration
+complete. Remaining groups are common workflow extraction (next: Models export
+admission), native/browser capture retirement and remaining fidelity coverage,
+broader actor portraits, then complete application interaction, compatibility,
+quality and publish/platform acceptance. NMT follows AWE's applicable
+implementation/integration gates. No percentage or finish date is established by
+counting smaller UI changes.
+
+Gen4 and Scripts ordinary native exports passed at their previous checkpoints;
+Gen4's unopened format caption is repaired. Their pending-picker replacement and
+shutdown interaction, concurrent voice exports and broader acceptance stay open.
+Shared runtime, other consumer pins and peer source are unchanged; no backups,
+new checkouts, payload copies or publication.
 
 **Scripts export ownership integrated — AWE runtime `90e1d29`, unchanged Shared pin `2efa1a6`.**
 `ScriptsTab.Export.cs`, `ScriptsTab.DialogueExport.cs`, `ScriptsTab.xaml.cs` and

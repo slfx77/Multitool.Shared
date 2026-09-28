@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | AWE main **f082b3a**, verified runtime **8865a1c**, exact Shared pin **2efa1a6**. Scripts/Gen4 shared action ownership, exact native exports and Gen4 unopened format caption verified. All claims released; no running build/test/AWE process. Remaining AWE work precedes NMT. |
+| `foundation` | Shared foundation and AWE migration | Canonical AWE **743a807**, built runtime **e639aee**, exact Shared pin **2efa1a6**. Levels/Scenes complete-action ownership committed; locked Windows Release passes with zero warnings/errors. New interaction checks remain open. Claims released, build terminal, no app launched. Next: Models export admission; AWE remains before NMT. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Levels/Scenes shared ownership built — AWE canonical `743a807`, runtime `e639aee`, Shared pin `2efa1a6`:** the four export/code-behind files now use existing shared action owners for full picker/job/status/source cleanup and independent destination browsing. Original source/options/output rules remain; shutdown drains actions before presenters and reliably settles cleanup failures. One combined locked Windows Release passes with zero warnings/errors (`MapOwnersAweGuiBuild01`). No new GUI interaction or portable test run; pending-picker replacement/shutdown, cancellation and actual exports remain acceptance work. Source/docs committed, claims released, build terminal, no application launched. Next: Models export admission, with native/browser retirement, wider portraits and full AWE acceptance still open before NMT. Shared runtime, other consumer pins and peer files unchanged; no backups or publication.
 
 - **Gen4 ownership and caption verified — AWE main `f082b3a`, runtime `8865a1c`, Shared pin `2efa1a6`:** complete picker/job/source ownership now uses existing shared action owners; replacement cannot admit overlapping exports, and shutdown drains callbacks before presenters. Two locked Windows Release builds pass with zero warnings/errors. Actual Gen4 export at `fdbd029` matches every 512×512 pixel, preserves relative paths and skips the empty grid. The check exposed a blank unopened format caption; `8865a1c` adopts existing `BindChoice`, and actual follow-up displays PNG image before opening the menu. Normal interactive launch paints without maximizing; PIDs42100/61948 closed. Receipts `Gen4Owners*`; AWE `docs/shared-scene-grid-export.md`. All claims released, no running checks/processes. Next: remaining Levels export admission duplication, then the tracked AWE work. Pending-picker/source races, wider portraits and full migration/quality/release gates remain open. No Shared runtime or other-consumer pin edits, backups or publication.
 

@@ -9,19 +9,20 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current AWE main `f082b3a`, verified runtime `8865a1c`, exact Shared pin `2efa1a6`.**
-Scripts and Gen4 adopt Shared's existing complete-action owner, removing local
-busy state and fixing Gen4's untracked picker/export shutdown path. Windows
-Release builds pass with zero warnings/errors. Actual Scripts exports retain exact
-text/relative paths; Gen4 retains exact grid pixels and empty-grid exclusion.
-Its unopened format caption is repaired and observed in the rebuilt consumer.
-GLB property/visibility import, native seeking/rest and Blender readback also pass
-their scoped checks. [Current files, receipts and limits](../WORKING-STATE.md).
+**Current canonical AWE `743a807`, built runtime `e639aee`, exact Shared pin `2efa1a6`.**
+Levels/Scenes now use existing Shared action owners for complete picker, job,
+status and source retirement. Independent destination actions drain too; original
+source/options and output policy remain. Combined locked Windows Release passes
+with zero warnings/errors (`MapOwnersAweGuiBuild01`). No new runtime interaction
+is claimed; picker replacement/shutdown and export interaction remain open.
+[Active files and completion boundary](../WORKING-STATE.md).
 
-No source claims or running processes remain. Remaining export adoption, broader
-portraits, retained browser retirement and complete application/quality/release
-acceptance stay open. Pending-picker/concurrent-voice acceptance is not implied by
-successful ordinary export. Historical entries below retain their original source.
+All claims are released and the build is terminal. Scripts/Gen4 ownership and
+ordinary native exports are verified at earlier checkpoints. Remaining workflow
+extraction (next: Models export admission), native/browser capture retirement,
+wider portraits and full application/quality/release acceptance stay open. AWE
+remains active before NMT. Historical entries below retain their original source
+and limitations; successful ordinary exports do not establish race acceptance.
 
 **Files verified-idle portraits — AWE runtime `e5656f3`, main `b35f909`, unchanged Shared pin `ac42ed0`.**
 Files now reuses Models’ exact Negatron membership and measured LCP idle evidence

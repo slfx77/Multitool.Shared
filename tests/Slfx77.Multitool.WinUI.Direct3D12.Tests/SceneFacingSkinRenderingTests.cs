@@ -4,12 +4,14 @@ using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
+using SceneDrawOrder = Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneDrawOrder;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 
 /// <summary>Checks camera-dependent directions and transparent ordering without substituting for native GPU evidence.</summary>
 public sealed class SceneFacingSkinRenderingTests
 {
+    private static readonly int[] ExpectedDrawOrder = [1, 0];
     /// <summary>Facing moves a mixed-joint surface in front of an ordinary transparent surface.</summary>
     [Fact]
     public void TransparentOrderUsesPresentedSkinPositions()
@@ -24,7 +26,7 @@ public sealed class SceneFacingSkinRenderingTests
         presentation.Update(pose, camera, token);
         var order = new SceneDrawOrder(pose, presentation);
         order.Update(new SceneRenderParameters(camera, Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero), presentation);
-        Assert.Equal(new[] { 1, 0 }, order.Indices.ToArray());
+        Assert.Equal(ExpectedDrawOrder, order.Indices.ToArray());
     }
 
     /// <summary>Camera-only updates own their directions and retain both fixed sample pairs without mutating borrowed normals.</summary>

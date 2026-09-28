@@ -53,9 +53,11 @@ public sealed class BlendReflectedFaceIntegrationTests
             start.ArgumentList.Add(argument);
         var limits = new MediaProcessOptions(maximumStandardOutputBytes: 64 * 1024, diagnosticName: "Blender reflected-face readback")
         {
-            ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 2L << 30)
+            // Rendering includes GPU-driver shader compilation; retain a bounded 3 GiB job plus the 2 GiB reserve.
+            ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 3L << 30)
         };
         var result = await MediaProcessRunner.RunAsync(start, limits, token);
+        TestContext.Current.TestOutputHelper?.WriteLine($"Readback memory: {JsonSerializer.Serialize(result.MemoryUsage)}");
         Assert.True(result.ExitCode == 0,
             $"Readback exited {result.ExitCode}: {result.StandardError}\n{Encoding.UTF8.GetString(result.StandardOutput.Span)}");
         Assert.InRange(new FileInfo(receiptPath).Length, 1, 128 * 1024);

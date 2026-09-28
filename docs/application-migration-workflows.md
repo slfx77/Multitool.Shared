@@ -9,15 +9,28 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Editable export destination — AWE `854bb96`, Shared pin `81fd7f9`:** Scenes uses
+the actual shared native output-folder control, introduced in `294f34d` / AWE
+`a1ae2fc`. Typed absolute paths use the existing operation without a picker;
+Browse remains optional. The actual GUI passed relative-path rejection, exact
+two-image scene-grid publication/default skipping, retained pane state and live
+pseudo-localization. It exposed a raw status key, repaired in the current pin.
+Thirteen focused caption/operation cases pass; test-only cleanup `0211138` passes
+four affected cases. Final Windows Release passes with 26 existing warnings and
+zero errors; the caption repair is built/tested but not visually relaunched.
+PID29484 closed normally after the sole announced launch. See AWE
+`docs/shared-scene-grid-export.md` and `OutputFolderAweGui*` / `ExportStatusCore*`
+receipts. Other workflows/consumers and broader migration gates remain open.
+
 **Retained ASE textures — AWE runtime `f46be31`, verified `24efa31`, Shared pin
 `1fac23d`:** AWE uses Shared's bounded temporary snapshots for exact loose-image
 hashes and forward-only OMT access. Whole non-PNG input arrays are removed; PNG
 bytes, admission limits and source precedence remain. Locked builds and 28 Shared /
 89 AWE focused cases pass, plus 11 affected cases after test cleanup. Windows
 Release has zero warnings/errors; actual archive/native ASE textured preview
-passes. PID31420 remains open. See [implementation and remaining scope](retained-ase-texture-streaming.md).
-Scene-grid GUI publication remains open: its earlier process closed before the
-destination selection. Other consumers and all broader acceptance gates remain.
+passes. PID31420 later closed normally. See [implementation and remaining scope](retained-ase-texture-streaming.md).
+Scene-grid GUI publication is now checked through the newer editable-destination
+workflow above. Other consumers and all broader acceptance gates remain.
 
 **Previous authored scene-grid exports — AWE `0502ac3` (main `9e6c6be`), unchanged Shared
 pin `069452b`:** Scenes and `scene --grid` use one registered operation. Shared
@@ -25,7 +38,7 @@ publishes PNGs and owns the existing browser job; AWE supplies parsing/colors.
 Relative paths, default skips, tile-map overwrite order and partial outputs remain.
 Portable Release/49 focused cases pass, plus nine after cleanup; Windows Release
 passes with zero warnings/errors. Actual startup and the new native selector pass;
-GUI batch publication awaits the separate Windows folder picker. See AWE
+GUI batch publication then awaited the separate Windows folder picker. See AWE
 `docs/shared-scene-grid-export.md` and `SceneGridAwe*` receipts. No other consumer
 or Shared runtime changed; broader migration acceptance remains open.
 

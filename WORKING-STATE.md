@@ -9,7 +9,35 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Latest implementation: retained ASE texture inputs.** Shared runtime/pin
+**Latest implementation: editable export destinations and shared status captions.**
+Shared `294f34d` supplies the native `Operations/OutputFolderControl`, used by AWE
+Scenes `a1ae2fc`; valid absolute paths need no stock-picker interaction. Browse
+remains optional. Actual GUI validation confirms inline relative-path rejection,
+two exact 4×4 scene-grid PNGs in their relative folders, default-grid skipping,
+retained destination/format/preview and live pseudo-localization. System-default
+language was restored and PID29484 closed normally after the one announced launch.
+
+The check exposed a raw export-status resource key. Shared runtime `81fd7f9`
+repairs catalog routing; AWE runtime `854bb96` pins it exactly, main checkpoint
+`cec52f9`. Shared test cleanup
+`0211138` changes no runtime code. Core's 13 focused cases pass, then four affected
+cases pass after cleanup. Final Core build has 46 existing warnings; final locked
+Windows Release has 26 existing warnings, zero errors and no changed-file
+diagnostics. Final caption repair is compiled/tested, not relaunched. Receipts:
+`OutputFolderAweGui01/02`, `ExportStatusCore*`. The first GUI receipt includes
+seven payload hashes, interaction and exact pixel readback; its raw-caption
+failure remains recorded. See AWE `docs/shared-scene-grid-export.md`.
+
+Changed files: Shared `OutputFolderControl`, common resources, `ExportStatusText`,
+`RecoverableExportStatus`, `TypedExportJobPresenter` and focused caption tests;
+AWE's three Scenes pane files and exact submodule pin. All implementation is in
+the canonical repos. No active source claim or running build/test; no AWE process
+remains. Other consumers and peer dirty paths remain untouched. Continue AWE's
+workflow checklist; optional picker integration elsewhere, final visual caption
+confirmation, broader lifecycle/private-corpus/callable/platform/release gates
+remain open. No additional GUI launch, backups, checkouts, payload copies or push.
+
+**Previous implementation: retained ASE texture inputs.** Shared runtime/pin
 `1fac23d`; AWE main checkout `8d3385e`, runtime `f46be31`, verified `24efa31`. Core
 `IO/SeekableInputSnapshot` now owns bounded temporary copying and exact hashes.
 AWE `AseModelSourceTextures`, `AseSourceTextureInput` and `LooseImageFile` remove
@@ -21,15 +49,16 @@ Shared locked Release/28 cases and AWE locked portable Release/89 cases pass;
 the final test-only cleanup passes its 11 affected cases. Final build warnings:
 Shared 46, AWE portable 14, none in changed files. Windows Release has zero
 warnings/errors. Actual AWE opens nine archive records and renders green
-companion-textured `ase/bennywalk.ASE` in the native viewport. PID31420 stays open
+companion-textured `ase/bennywalk.ASE` in the native viewport. PID31420 was left open
 in Assets, paused at zero with zero export checks and one existing appearance
 warning. Seven payload hashes and recovered capture failure are recorded in
 `SeekableSnapshotAweGui01`; other receipts are `SeekableSnapshot*`.
 
-No active source claim; all builds/tests are terminal. The earlier scene-grid
-process PID15620 closed before destination selection, and its export folder is
-empty. That GUI publication check remains open. BMT/peer paths and other consumer
-pins remain untouched. Next: continue AWE's remaining workflow checklist, with
+PID31420 closed normally before the newer destination-control check above.
+The earlier scene-grid process PID15620 closed before destination selection,
+and its historical export folder remains empty. The newer check now completes
+synthetic GUI publication. BMT/peer paths and other consumer pins remain untouched.
+Continue AWE's remaining workflow checklist, with
 private-corpus parity, broader lifecycle/GUI, callable and release gates explicit.
 See [implementation, limits and evidence](docs/retained-ase-texture-streaming.md).
 
@@ -46,8 +75,9 @@ Locked portable Release and 49 focused cases pass, plus nine affected cases afte
 cleanup; final portable build retains 14 existing warnings, none in changed files.
 Locked Windows Release has zero warnings/errors. Actual AWE starts, opens three
 synthetic scenes and selects the new native export format. GUI batch publication
-awaits the owner's folder-picker handoff: PickerHost is visible but cannot be
-targeted by the desktop tool. PID15620 is open; all build/test handles are terminal.
+at that checkpoint awaited the owner's folder-picker handoff: PickerHost was
+visible but could not be targeted by the desktop tool. PID15620 later closed;
+the editable-destination check above completes that synthetic publication gate.
 Receipts: `SceneGridAwe*`. Full GUI/localization, private corpus, callable reviews
 and the broader program remain open. See AWE `docs/shared-scene-grid-export.md`.
 

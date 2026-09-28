@@ -202,7 +202,7 @@ internal static class SceneRasterInspectionInputs
             [new SceneNode("skin", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
              new SceneNode("facing joint", edgeOn) { Billboard = facing }, new SceneNode("ordinary joint", Matrix4x4.Identity),
              new SceneNode("skeleton", Matrix4x4.Identity, [1, 2])],
-            [new SceneMesh("skin", [primitive])], [Material(SceneAlphaMode.Opaque)], [image], [sampler],
+            [new SceneMesh("skin", [primitive])], [new SceneMaterial("lit skin", Vector4.One, new SceneTextureBinding(0, 0), unlit: false)], [image], [sampler],
             skins: [new SceneSkin("palette", [1, 2], [Matrix4x4.Identity, Matrix4x4.Identity])]);
     }
 

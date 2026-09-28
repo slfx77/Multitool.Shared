@@ -78,7 +78,7 @@ public sealed class SceneFacingSkinRenderingTests
              new SceneNode("faced joint", new Matrix4x4(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1)) { Billboard = facing },
              new SceneNode("ordinary joint", Matrix4x4.Identity), new SceneNode("skeleton", Matrix4x4.Identity, [2, 3])],
             [new SceneMesh("skin", [skin]), new SceneMesh("rigid", [rigid])],
-            [new SceneMaterial("blend", Vector4.One, alphaMode: SceneAlphaMode.Blend)],
+            [new SceneMaterial("blend", Vector4.One, alphaMode: SceneAlphaMode.Blend, unlit: false)],
             skins: [new SceneSkin("palette", [2, 3], [Matrix4x4.Identity, Matrix4x4.Identity])]);
     }
 

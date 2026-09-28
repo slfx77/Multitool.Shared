@@ -9,7 +9,15 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Scene/grid catalog tables — AWE `f699fee` (main `8145729`), unchanged Shared
+**Streamed loose model textures — AWE `69c114a` (main `a4f6a9d`), Shared
+pin `069452b`:** the consumer removes its complete non-PNG source copy while
+retaining PNG byte/fingerprint compatibility, all frames and alpha rules. Shared
+owns normalization and bounded exact copying. Focused cases pass 60 Shared / 81
+AWE; locked Windows Release and actual archive/native-preview startup pass.
+Other consumers remain pinned. Retained-source ASE buffering and full acceptance
+remain open. [Implementation and evidence](streamed-texture-normalization.md).
+
+**Previous scene/grid catalog tables — AWE `f699fee` (main `8145729`), unchanged Shared
 pin `33f64e8`:** Scenes and Gen4 now use the existing shared native table for one
 filter/sort projection, resizing and copying. Application duplicate projections
 are removed; original occurrences, preview focus and complete export order remain.

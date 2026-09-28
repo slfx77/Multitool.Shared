@@ -9,7 +9,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint: native scene/grid catalog tables.** AWE main checkout
+**Current checkpoint: streamed loose model textures.** Canonical Shared `069452b`
+is adopted by AWE runtime `69c114a`, main checkout `a4f6a9d`. Non-PNG inputs
+decode directly from borrowed streams; exact PNG bytes, complete animation and
+alpha behavior remain. Fingerprint cancellation is checked during bounded reads;
+non-PNG observed-read keys use a distinct existing schema. Shared/AWE focused
+cases pass 60/81 with no skips. Locked portable builds have 105/37 warnings and
+zero errors, none in changed files. Windows Release has zero warnings/errors;
+actual five-record archive startup and native own.grn rendering pass. Seven
+payload hashes and interaction evidence are retained; PID55280 closed normally,
+PID18560 remains open. AWE's source is committed and clean. See
+[component scope and remaining buffering](docs/streamed-texture-normalization.md).
+
+**Active Shared follow-up for Bethesda cut 1c:** SA4 integer-pair widening is
+committed as `585dd1f`; three actual Blender 5.1 cases pass, including native
+INT32_2D readback. C# admission checks are pending. SA6 explicit mesh-scoped point
+domain identity is being implemented in `ScenePointIndices`, source validation,
+`ModelInfoDocument` and focused tests; equal counts alone must not merge domains.
+SA1 palette metadata is accepted and queued; SA2 cycling remains conditional.
+SA3 keeps truthful GLB omission rows with a narrowly scoped source-only gate
+boundary. BMT owns its reader integration and pin. No source claims are held in
+BMT. Broader AWE and all six-milestone/TB1-TB6 acceptance remains open.
+
+**Previous checkpoint: native scene/grid catalog tables.** AWE main checkout
 `8145729` records implementation `675eae1` and tooltip corrections `4c723f1` /
 tested runtime `f699fee`. Changed files:
 `ScenesTab.xaml`, `ScenesTab.xaml.cs`, `ScenesTab.Table.cs`,

@@ -1,5 +1,14 @@
 # Shared GUI and processing foundation
 
+**Stream normalization — Shared `069452b`, AWE runtime `69c114a` / main
+`a4f6a9d`:** implementation owns borrowed stream conversion and bounded exact
+copying; the loose model-texture adapter removes its redundant encoded-input
+buffer. Integration preserves PNG identity, complete animation, alpha rules and
+observed-read cache separation. Scoped acceptance passes 60 Shared / 81 AWE
+cases, locked Windows Release and actual startup/native preview. Remaining ASE
+buffering, broader format fidelity and full acceptance stay separate and open.
+[Details](streamed-texture-normalization.md).
+
 **Catalog-table consumer integration — AWE `f699fee` / main `8145729`, Shared
 pin `33f64e8` unchanged:** existing `FileTableBehavior` now supplies Scenes and
 Gen4's single visible projection and native table behavior. Original row identity,

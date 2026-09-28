@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared **56c5f3a**: reflected-face runtime **f946409**, per-instance native graph preserving normals. Release and 76 selected portable tests pass. Standalone Blender probes pass; full-export/Python checks await memory above 4 GiB. All handles terminal. AWE main **5579066**, exact verified pin **c7bb6e9**, unchanged. BMT checkpoints preserved. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared checkpoint **d621afb**: DrawnWinding full Blender export/render passes; AuthoredFront still held by memory admission. 108 importer methods covered. Active: authored DDS mip decoding and native selector in canonical Shared, AWE texture adapter on main. No builds active during edits. AWE verified pin **c7bb6e9** unchanged pending adoption. BMT checkpoints preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,22 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Current work — DDS mips:** implementing bounded authored-level inspection /
+  decoding and the shared native mip selector; AWE Textures adopts these through
+  its existing source lease and latest-only preview job. Top-level pixel rules,
+  checked selection, thumbnails and full-resolution exports remain compatible.
+  Active files and pending acceptance are in WORKING-STATE. No builds during edits.
+- **Reflection result correction — d621afb:** full DrawnWinding export, save,
+  reopen and EEVEE rendering pass (36 geometry / 64 pixel observations). Existing
+  typed-facing integration passes again (195 observations). All 108 Python
+  methods are covered after repairing the bind-projection test loader. Actual
+  AuthoredFront rendering remains unverified: readback lacked 5 GiB, then run 05
+  timed out at its raised 5.5 GiB admission floor. The successful renderer used
+  2.22 GiB peak job memory; its cap is 3 GiB plus a 2 GiB reserve. Default build
+  admission remains 4 GiB. Earlier failures and exact source scopes remain in
+  the reflection document. AWE pin/adoption, general lighting, AuthoredFront
+  skins and engine/corpus parity remain outstanding. No release or push.
 
 - **Reflected-face implementation committed — 56c5f3a:** runtime **f946409**
   adds version-seven per-instance AuthoredFront/DrawnWinding construction. The

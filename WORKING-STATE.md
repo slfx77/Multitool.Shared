@@ -11,34 +11,37 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Current **56c5f3a**; reflected-face runtime **f946409**, maintained integration **9801ea6** with quote correction **56c5f3a** | Per-instance Blender culling implemented. Release and 76 selected portable cases pass. Actual complete-export checks and Python checks await sufficient memory. Prior typed/native evidence remains scoped to its recorded source. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Checkpoint **d621afb**; reflected-face runtime **f946409** | DrawnWinding complete export/render passes; AuthoredFront held by memory admission. DDS mip decoding and native selector are being implemented for AWE. Prior typed/native evidence remains source-scoped. |
 | `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **5579066**, tested adoption **76d1dc2**, exact Shared **c7bb6e9660c2c54d2bd7eb0859ab018959314ad3** | Portable Release, 227 selected model/CLI/Granny cases and Windows GUI Release pass. GUI compiled, not launched. |
 
-Current component: Blender reflected-face culling, committed in canonical Shared
-at runtime **f946409**, test **9801ea6**, corrected test **56c5f3a**. Component
-files: `Media.Blender/BlendReflectedFaceAdmission`, `BlendAdmission`,
-`BlendReasonCodes`, `Package/BlenderPackageManifest*`, `Python/import_model.py`,
-and focused Blender/importer tests. Version 7 distinguishes per-instance
+Current component: authored DDS mip selection in AWE Textures. Active files:
+Shared `Media/Images/DdsImageDecoder`, `DdsMipChainInfo`, `DdsMipLevelInfo`,
+`WinUI/Images/ImagePreviewControl`, `ImageMipOption`, common image strings,
+and focused DDS tests. AWE adapters extend `DdsFile` and texture preview
+preparation/selection. Existing top-level interpretation and export resolution
+remain compatible. New mip support is not yet built or accepted.
+
+The preceding Blender reflected-face runtime is **f946409**, with maintained
+test repairs through **d621afb**. Version 7 distinguishes per-instance
 AuthoredFront/DrawnWinding construction; older packages retain their behavior.
-The shared Geometry Nodes graph captures evaluated corner normals, reverses
-faces selected by each evaluated object determinant, and restores those normals.
-It retains source meshes, material graphs, UV ownership and descendant transforms.
-See [implementation and current evidence](docs/blender-reflected-face-culling.md).
+Release and **76 selected portable C# cases pass**. Complete DrawnWinding
+export/save/reopen/render passes at **0df522e** (36 geometry and 64 pixel
+observations); the existing ten-rule typed-facing test passes again at
+**9e37850** (195 observations). All **108 importer methods** are covered by
+run 02 plus the eight repaired bind-projection cases in run 03.
 
-At **56c5f3a**, Release succeeds (seven existing warnings, none in changed files)
-and **76 selected portable C# cases pass**. Standalone Blender 5.1.1 probes
-establish EEVEE object-handedness behavior and **16 saved/reopened observations**
-with exact custom/flat normals, UVs, positions and reseeks. Actual complete-export
-integration has **not passed**: the required process starts encountered available
-memory below the default 4 GiB floor. The separate Python run timed out waiting
-for admission and did not execute. All handles are terminal; no limits were
-lowered and no other applications were stopped. AWE remains at its verified
-**c7bb6e9** pin. Next: run the saved complete-export tests and Python suite when
-memory permits, fix any actual failures, then adopt and verify AWE.
+AuthoredFront's complete rendered check remains pending. Run 04 refused its
+readback start below 5 GiB; run 05 timed out waiting for a 5.5 GiB per-run
+admission floor. Earlier driver/test-harness failures are retained. The render
+child cap is now 3 GiB plus a 2 GiB reserve; the successful DrawnWinding run
+measured a 2.22 GiB peak job footprint. Default build admission remains 4 GiB.
+See [implementation and evidence](docs/blender-reflected-face-culling.md).
 
-Missing-material defaults, AuthoredFront skins and general reflected lighting /
-normal-map fidelity remain explicit gaps. No source edits occurred during checks.
-Peer dirty paths and all paused Bethesda worktrees/pins are preserved.
+AWE still has its verified **c7bb6e9** pin; adoption of these changes awaits
+consumer checks. Missing-material defaults, AuthoredFront skins, reflected
+lighting/normal-map fidelity and broader engine/corpus parity remain gaps.
+All build/test handles are terminal while source editing proceeds. Peer dirty
+paths and paused Bethesda worktrees/pins are preserved.
 
 Version 6 packages construct typed facing with stock Blender constraints and
 simple expression drivers. Source actions stay on controllers; descendants
@@ -75,9 +78,9 @@ The 28 C# routing cases and 90 importer test methods pass; importer tests mock B
 surfaces and do not establish rendered texel/filtering fidelity. PREMUL fidelity rows
 remain Degraded with a 1/255 allowance and unknown observed error.
 
-All checks are terminal and AWE is clean; the current component still awaits the
-acceptance steps listed above. Default
-4 GiB admission, isolated compilation and one node remain; no override was used.
+All checks are terminal while the DDS component is edited in canonical Shared
+and AWE main. Default 4 GiB admission, isolated compilation and one node remain;
+only the documented Blender run raised its admission floor.
 Original Bethesda worktrees, its application checkout/pin and peer dirty paths are
 preserved. No backup generations, payload copies, new worktrees or public pushes.
 
@@ -103,10 +106,14 @@ Receipts are under canonical Shared `TestOutput/archive-waveform-20260914/`.
 
 | Receipt | Scope and result |
 | --- | --- |
+| `ReflectedFacesBlenderIntegration04` | **0df522e**: complete DrawnWinding case passes; AuthoredFront readback refused below 5 GiB. Measured peak job memory 2,382,577,664 bytes. |
+| `ReflectedFacesBlenderIntegration03` | **9e37850**: existing typed-facing integration passes (195 observations); new reflection cases exposed a test-only JSON logging error repaired in 0df522e. |
+| `ReflectedFacesBlenderIntegration05` | **d621afb**: 5.5 GiB per-run admission timed out; no tests executed. Default floor unchanged. |
+| `ReflectedFacesPythonTests02/03` | 108 methods covered: run 02 passed 107 but exposed an omitted AST test-loader helper; d621afb repairs it and run 03 passes all eight affected cases. |
 | `ReflectedFacesBlenderBuild02/Tests01` | **56c5f3a**: Release succeeds with seven unchanged-file warnings; all **76** selected portable tests pass. Build01 at 9801ea6 exposed the embedded-test quoting error, fixed in 56c5f3a. |
 | `ReflectedFacesBlenderIntegration01` | **56c5f3a**: three explicit cases did **not pass**; the required Blender process starts were refused below 4 GiB. No new complete-export geometry or pixel acceptance is claimed. |
 | `ReflectedFacesPythonTests01` | **56c5f3a**: admission timed out; Python tests did not execute. |
-| `ReflectedFaceProbe01` / `ReflectedFaceProbe02/Attempt02` | Standalone Blender 5.1.1 EEVEE renders establish native handedness; the normal-preserving graph passes 16 saved/reopened observations. Source/runtime correspondence remains the job of the pending maintained integration tests. |
+| `ReflectedFaceProbe01` / `ReflectedFaceProbe02/Attempt02` | Standalone Blender 5.1.1 EEVEE renders establish native handedness; the normal-preserving graph passes 16 saved/reopened observations. DrawnWinding runtime correspondence now passes Integration04; AuthoredFront remains pending. |
 | `TypedFacingAweBuild01/Tests01/Gui01` | Tested **76d1dc2**, exact Shared **c7bb6e9**: portable Release (37 existing warnings), all **227** selected cases and Windows GUI Release (zero warnings/errors) pass. GUI compiled, not launched; main **5579066** adds the adoption record. |
 | `TypedFacingBlenderBuild04/Integration04` | **c7bb6e9**: Release passes with two existing warnings. Real Blender 5.1.1 saves/reopens all ten constructions; 13 placements × 15 camera/time requests = **195** matrix/geometry observations, exact determinant signs and repeatability, no playback callbacks. |
 | `TypedFacingCoreBuild01/Tests01` | **c7bb6e9**: Core Release (45 existing warnings), all **42** focused presentation cases pass; exact unfaced original/inherited correction retained. |

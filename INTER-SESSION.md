@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared **c7bb6e9** implements typed Blender constraints and exact unfaced presentation. Real Blender save/reopen passes 195 observations; Core 42, Blender portable 102, importer Python 96 pass. AWE main **5579066**, tested **76d1dc2**, exact pin **c7bb6e9**, passes Release/GUI and 227 cases. All handles terminal; source released; BMT checkpoints preserved. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared **56c5f3a**: reflected-face runtime **f946409**, per-instance native graph preserving normals. Release and 76 selected portable tests pass. Standalone Blender probes pass; full-export/Python checks await memory above 4 GiB. All handles terminal. AWE main **5579066**, exact verified pin **c7bb6e9**, unchanged. BMT checkpoints preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,28 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Reflected-face implementation committed — 56c5f3a:** runtime **f946409**
+  adds version-seven per-instance AuthoredFront/DrawnWinding construction. The
+  shared Geometry Nodes graph captures evaluated corner normals, flips selected
+  faces, and restores those normals. Evaluated object determinants include
+  ancestry, animation, facing and reflected skin output roots. NoDraw/two-sided
+  exclusion hides geometry separately from transform controllers and children.
+  Material precedence and previous package behavior are retained.
+- **Verified / pending:** Release and **76** selected portable C# cases pass.
+  Standalone Blender 5.1.1 probes establish EEVEE handedness and **16** exact
+  saved/reopened normal/UV/position/reseek observations. Full-export integration
+  did **not pass**: required process starts were refused below 4 GiB; Python
+  admission timed out before execution. No memory override. Initial embedded-test
+  quoting failure is fixed and retained. See WORKING-STATE and
+  `docs/blender-reflected-face-culling.md` for source-scoped receipts.
+- **Handoff:** all handles terminal, no source edit during checks. AWE remains
+  clean at **5579066**, exact verified pin **c7bb6e9**. Next run the maintained
+  export/Python checks when memory permits, fix actual failures, then adopt and
+  verify AWE. AuthoredFront skins, missing-material defaults and general reflected
+  lighting/normal-map fidelity remain explicit gaps. BMT source/pins/worktrees
+  and peer dirty paths preserved. No backup, new worktree, public push or release.
+  All six milestones and TB1–TB6 remain active.
 
 - **Typed Blender facing verified — c7bb6e9:** version-six packages construct
   ten declared rules with saved stock constraints and simple drivers. Source

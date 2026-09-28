@@ -55,6 +55,15 @@ Standalone checks are under `TestOutput/archive-waveform-20260914/`:
   with automatic scripts disabled. The first attempt's socket-name failure is
   preserved; the installed node's input is `Custom Normal`.
 
-These probes qualify the construction, not complete writer or consumer adoption.
-Full writer integration and consumer results are pending in WORKING-STATE.
-The default 4 GiB build admission remains unchanged; probe processes are terminal.
+Runtime is committed at **f946409**. The maintained full-export test is in
+**9801ea6**, with its embedded Python string quoting corrected in **56c5f3a**.
+At 56c5f3a, `ReflectedFacesBlenderBuild02` succeeds with seven existing warnings
+and `ReflectedFacesBlenderTests01` passes **76** selected cases, no skips.
+
+`ReflectedFacesBlenderIntegration01` did not pass: memory was below the default
+4 GiB floor at required Blender process starts. `ReflectedFacesPythonTests01`
+timed out waiting for admission, before Python execution. These are pending
+acceptance checks, not successful parity evidence. The probe results above do
+not substitute for complete writer or consumer adoption. AWE retains its
+verified c7bb6e9 pin. All handles are terminal; limits are unchanged. Next run
+these pending checks, then adopt the verified runtime and check AWE.

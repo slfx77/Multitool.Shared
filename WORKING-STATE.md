@@ -11,26 +11,34 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime **c7bb6e9**; typed Blender construction **805d4c7**, determinant repair **3098102** | Ten typed Blender facing constructions implemented. Real Blender 5.1.1 save/reopen passes 195 placement observations; Core 42, portable Blender 102 and importer Python 96 cases pass. Native integration from f9b94be retained. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Current **56c5f3a**; reflected-face runtime **f946409**, maintained integration **9801ea6** with quote correction **56c5f3a** | Per-instance Blender culling implemented. Release and 76 selected portable cases pass. Actual complete-export checks and Python checks await sufficient memory. Prior typed/native evidence remains scoped to its recorded source. |
 | `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **5579066**, tested adoption **76d1dc2**, exact Shared **c7bb6e9660c2c54d2bd7eb0859ab018959314ad3** | Portable Release, 227 selected model/CLI/Granny cases and Windows GUI Release pass. GUI compiled, not launched. |
 
-Current component in progress: Blender reflected-face culling in canonical Shared.
-Active files: `Media.Blender/BlendReflectedFaceAdmission`, `BlendAdmission`,
+Current component: Blender reflected-face culling, committed in canonical Shared
+at runtime **f946409**, test **9801ea6**, corrected test **56c5f3a**. Component
+files: `Media.Blender/BlendReflectedFaceAdmission`, `BlendAdmission`,
 `BlendReasonCodes`, `Package/BlenderPackageManifest*`, `Python/import_model.py`,
 and focused Blender/importer tests. Version 7 distinguishes per-instance
 AuthoredFront/DrawnWinding construction; older packages retain their behavior.
-The native Geometry Nodes correction reads each evaluated object determinant,
-captures evaluated corner normals, reverses faces, and restores those normals.
-No common material graphs, source meshes or playback handlers are copied.
+The shared Geometry Nodes graph captures evaluated corner normals, reverses
+faces selected by each evaluated object determinant, and restores those normals.
+It retains source meshes, material graphs, UV ownership and descendant transforms.
+See [implementation and current evidence](docs/blender-reflected-face-culling.md).
 
-Standalone Blender 5.1.1 EEVEE renders confirm object-handedness compensation.
-The normal-preserving graph passes 16 saved/reopened observations with exact
-custom/flat normals, UV ownership, positions and reseeks; simple drivers work
-with automatic scripts disabled. The initial socket-name error and corrected
-receipt remain under `ReflectedFaceProbe02`. Full writer integration, focused
-regression checks and AWE adoption are pending; c7bb6e9 remains the verified
-consumer runtime. Missing-material defaults, AuthoredFront skins and general
-reflected lighting/normal-map fidelity remain explicit gaps.
+At **56c5f3a**, Release succeeds (seven existing warnings, none in changed files)
+and **76 selected portable C# cases pass**. Standalone Blender 5.1.1 probes
+establish EEVEE object-handedness behavior and **16 saved/reopened observations**
+with exact custom/flat normals, UVs, positions and reseeks. Actual complete-export
+integration has **not passed**: the required process starts encountered available
+memory below the default 4 GiB floor. The separate Python run timed out waiting
+for admission and did not execute. All handles are terminal; no limits were
+lowered and no other applications were stopped. AWE remains at its verified
+**c7bb6e9** pin. Next: run the saved complete-export tests and Python suite when
+memory permits, fix any actual failures, then adopt and verify AWE.
+
+Missing-material defaults, AuthoredFront skins and general reflected lighting /
+normal-map fidelity remain explicit gaps. No source edits occurred during checks.
+Peer dirty paths and all paused Bethesda worktrees/pins are preserved.
 
 Version 6 packages construct typed facing with stock Blender constraints and
 simple expression drivers. Source actions stay on controllers; descendants
@@ -47,7 +55,7 @@ correction exactly. Existing transform assertions were not relaxed. Native
 presentation, culling and picking from the preceding component remain in place;
 see [native evidence](docs/native-typed-billboard-presentation.md).
 
-Next: Blender reflected-face culling, source-specific reader/engine parity,
+Remaining beyond this component: source-specific reader/engine parity,
 camera-affected skinning and remaining AWE native/workflow gates. Oblique
 front/up/reflection directions, sheared/singular sampled bases and uncertified
 threshold neighborhoods remain explicit limitations. No full migration, rendered
@@ -67,7 +75,8 @@ The 28 C# routing cases and 90 importer test methods pass; importer tests mock B
 surfaces and do not establish rendered texel/filtering fidelity. PREMUL fidelity rows
 remain Degraded with a 1/255 allowance and unknown observed error.
 
-All Shared/AWE checks are terminal. Runtime source is released and AWE is clean. Default
+All checks are terminal and AWE is clean; the current component still awaits the
+acceptance steps listed above. Default
 4 GiB admission, isolated compilation and one node remain; no override was used.
 Original Bethesda worktrees, its application checkout/pin and peer dirty paths are
 preserved. No backup generations, payload copies, new worktrees or public pushes.
@@ -94,6 +103,10 @@ Receipts are under canonical Shared `TestOutput/archive-waveform-20260914/`.
 
 | Receipt | Scope and result |
 | --- | --- |
+| `ReflectedFacesBlenderBuild02/Tests01` | **56c5f3a**: Release succeeds with seven unchanged-file warnings; all **76** selected portable tests pass. Build01 at 9801ea6 exposed the embedded-test quoting error, fixed in 56c5f3a. |
+| `ReflectedFacesBlenderIntegration01` | **56c5f3a**: three explicit cases did **not pass**; the required Blender process starts were refused below 4 GiB. No new complete-export geometry or pixel acceptance is claimed. |
+| `ReflectedFacesPythonTests01` | **56c5f3a**: admission timed out; Python tests did not execute. |
+| `ReflectedFaceProbe01` / `ReflectedFaceProbe02/Attempt02` | Standalone Blender 5.1.1 EEVEE renders establish native handedness; the normal-preserving graph passes 16 saved/reopened observations. Source/runtime correspondence remains the job of the pending maintained integration tests. |
 | `TypedFacingAweBuild01/Tests01/Gui01` | Tested **76d1dc2**, exact Shared **c7bb6e9**: portable Release (37 existing warnings), all **227** selected cases and Windows GUI Release (zero warnings/errors) pass. GUI compiled, not launched; main **5579066** adds the adoption record. |
 | `TypedFacingBlenderBuild04/Integration04` | **c7bb6e9**: Release passes with two existing warnings. Real Blender 5.1.1 saves/reopens all ten constructions; 13 placements × 15 camera/time requests = **195** matrix/geometry observations, exact determinant signs and repeatability, no playback callbacks. |
 | `TypedFacingCoreBuild01/Tests01` | **c7bb6e9**: Core Release (45 existing warnings), all **42** focused presentation cases pass; exact unfaced original/inherited correction retained. |

@@ -198,9 +198,10 @@ internal static class SceneRasterInspectionInputs
         var edgeOn = new Matrix4x4(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1);
         var facing = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
             null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null);
-        return new ModelDocument("native-raster-inspection-probe", "facing-joint-skin", [new SceneDefinition("skin", [0, 1, 2])],
+        return new ModelDocument("native-raster-inspection-probe", "facing-joint-skin", [new SceneDefinition("skin", [0, 3])],
             [new SceneNode("skin", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
-             new SceneNode("facing joint", edgeOn) { Billboard = facing }, new SceneNode("ordinary joint", Matrix4x4.Identity)],
+             new SceneNode("facing joint", edgeOn) { Billboard = facing }, new SceneNode("ordinary joint", Matrix4x4.Identity),
+             new SceneNode("skeleton", Matrix4x4.Identity, [1, 2])],
             [new SceneMesh("skin", [primitive])], [Material(SceneAlphaMode.Opaque)], [image], [sampler],
             skins: [new SceneSkin("palette", [1, 2], [Matrix4x4.Identity, Matrix4x4.Identity])]);
     }

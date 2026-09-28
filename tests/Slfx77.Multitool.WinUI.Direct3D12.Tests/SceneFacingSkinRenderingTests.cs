@@ -72,11 +72,11 @@ public sealed class SceneFacingSkinRenderingTests
         var rigid = new ScenePrimitive("rigid", vertices, [0, 1, 2], 0);
         var facing = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
             null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null);
-        return new ModelDocument("fixture", "facing skin", [new SceneDefinition("scene", [0, 1, 2, 3])],
+        return new ModelDocument("fixture", "facing skin", [new SceneDefinition("scene", [0, 1, 4])],
             [new SceneNode("mesh", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
              new SceneNode("rigid", Matrix4x4.CreateTranslation(0, 0, -0.2f), meshIndex: 1),
              new SceneNode("faced joint", new Matrix4x4(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1)) { Billboard = facing },
-             new SceneNode("ordinary joint", Matrix4x4.Identity)],
+             new SceneNode("ordinary joint", Matrix4x4.Identity), new SceneNode("skeleton", Matrix4x4.Identity, [2, 3])],
             [new SceneMesh("skin", [skin]), new SceneMesh("rigid", [rigid])],
             [new SceneMaterial("blend", Vector4.One, alphaMode: SceneAlphaMode.Blend)],
             skins: [new SceneSkin("palette", [2, 3], [Matrix4x4.Identity, Matrix4x4.Identity])]);

@@ -9,6 +9,13 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Compressed DDS native preparation — Shared 0a5dd2d / AWE c291db0:** the existing
+GLB importer now normalizes all authored BC1–BC5 UNORM / typed BC7 mip levels
+through shared decoders. Actual Models/thumbnail entry points and retained original
+exports pass consumer checks. Shared Release/72 and AWE locked portable Release/54
+cases pass, no skips; normal GUI output remains locked. Fresh rendered/window
+acceptance and private model fixtures remain open. See [component record](dds-scene-import.md).
+
 **AWE BC7 DDS — db8983c / Shared 7a236d0:** actual Archive/Files, loose textures,
 thumbnails and PNG preparation adopt the shared typed98/99 block decoder.
 Packed-mask compatibility and source ownership remain. Shared locked Release/162

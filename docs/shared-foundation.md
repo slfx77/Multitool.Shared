@@ -1,5 +1,12 @@
 # Shared GUI and processing foundation
 
+**Compressed DDS native preparation — Shared 0a5dd2d / AWE c291db0:** the existing
+GLB importer now normalizes all authored BC1–BC5 UNORM / typed BC7 mip levels
+through shared decoders. Actual Models/thumbnail entry points and retained original
+exports pass consumer checks. Shared Release/72 and AWE locked portable Release/54
+cases pass, no skips; normal GUI output remains locked. Fresh rendered/window
+acceptance and private model fixtures remain open. See [component record](dds-scene-import.md).
+
 **BC7 implementation — Shared 7a236d0 / AWE db8983c:** the canonical portable
 DDS decoder owns typed98/99 block conversion, bounded selected-mip/top reads and
 cancellation. AWE's actual image adapters adopt it, preserving legacy behavior.

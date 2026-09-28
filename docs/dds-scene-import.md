@@ -24,7 +24,23 @@ publication. Native renderer/shader implementation and capability policy are
 unchanged; this fills the image preparation gap, not a new GPU format uploader.
 
 AWE Models already enters the Shared GLB importer through ModelPreviewBuilder.
-Actual consumer preparation/admission and existing export checks accompany its
-exact pin adoption. Execution evidence is pending; GUI output remains locked by
-the running AWE instance. Native GPU and actual window interaction are separate
+Actual consumer preparation/admission and original-byte export checks accompany its
+exact pin adoption. Prepared AWE GLB exports retain the original compressed bytes,
+even after the source file changes. GUI output remains locked by the running AWE instance. Native GPU and actual window interaction are separate
 gates, and no new rendered-output claim is made from portable tests alone.
+
+Shared source `0a5dd2d` passes Release and **72/72** focused import/DDS/mip cases
+without skips. The build reports 104 existing warnings, none in changed files.
+Receipts: `DdsSceneSharedBuild01` and `DdsSceneSharedTests01` under
+`TestOutput/archive-waveform-20260914/`. This extends the established
+[MSFT_texture_dds binding](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Vendor/MSFT_texture_dds),
+retaining its explicit image index rather than treating duplicate names or the
+ordinary PNG source as the selected DDS identity.
+
+AWE source `c291db0` pins exact Shared `0a5dd2d`; its locked portable Release and
+**54/54** selected Models/thumbnail/export cases pass, no skips. The build retains
+36 existing warnings with no changed-file diagnostic. `DdsSceneAweBuild01` and
+`DdsSceneAweTests01` use the same receipt directory. Source changes are committed;
+all handles are terminal. Fresh Windows GUI/payload, actual rendered output,
+private compressed-DDS model fixtures, Linux/macOS and current callable review
+hashes remain outstanding. No desktop interaction, duplicate payload or publication.

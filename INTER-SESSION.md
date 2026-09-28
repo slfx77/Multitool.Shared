@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime/pin **7a236d0**; AWE main checkout **382e99b**, tested runtime **db8983c**. Typed BC7 DDS uses bounded Shared decoding through actual Archive/loose/thumbnail/PNG paths. Locked Shared Release/162 and AWE portable Release/114 cases pass. GUI output remains locked by running AWE PID 40592; no new payload/interaction claim. All handles terminal, BMT preserved; full migration active. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime/pin **0a5dd2d**; AWE main checkout **45bd444**, tested source **c291db0**. Native scene import now preserves authored compressed DDS mip pixels through shared decoders. Shared Release/72 and AWE locked portable Release/54 cases pass. GUI output still locked by AWE PID 40592; fresh payload/rendered interaction remains open. All handles terminal, BMT preserved; full migration active. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,22 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Compressed DDS native preparation — Shared 0a5dd2d / AWE c291db0, main
+  checkout 45bd444:** the existing GLB importer prepares all authored BC1–BC5
+  UNORM / typed BC7 mip pixels through shared decoders. Material/UV/sampler and
+  independent PNG fallback identities remain. AWE Models/thumbnail routes already
+  use the importer; no parallel application decoder or GPU shader change.
+- **Executed:** Shared Release/72 and AWE locked portable Release/54 selected cases
+  pass, no skips. Actual consumer preparation, native admission and original-byte
+  registered export after source replacement pass. 104/36 existing build warnings,
+  none in changed files. Receipts use DdsSceneShared*/DdsSceneAwe*; see
+  docs/dds-scene-import.md and AWE docs/shared-dds-scene-adoption.md.
+- **Remaining:** running AWE PID 40592 still locks normal Windows output; no
+  redundant GUI build, forced closure, alternate payload or desktop interaction.
+  Fresh payload/rendered behavior, private model fixtures, Linux/macOS and current
+  callable reviews remain open. All handles terminal and source edits committed.
+  Peer work/BMT preserved; no backups or publication. Full six-milestone goal active.
 
 - **BC7 DDS — Shared 7a236d0 / AWE runtime db8983c, main checkout 382e99b:**
   canonical Media uses the existing Bethesda codec version through bounded block

@@ -10,13 +10,34 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Current increment: compressed DDS in native scene import (Milestones 3/4).**
-Active Shared files: `Images/DdsSceneImageDecoder.cs`, `Models/Import/GlbImageReader.cs`,
-importer documentation and focused GLB tests. The existing shared DDS block decoders
-now prepare all authored compressed mip levels for normalized native scenes,
-retaining exact material/sampler bindings. AWE's actual GLB Models path already
-calls this importer; consumer tests and pin adoption are underway. Canonical RGBA8
-keeps its established path; no GPU shader, fallback policy or game interpretation
-is changed. Current build/test evidence remains the previous increment below.
+Shared **0a5dd2d** adds `DdsSceneImageDecoder` to the existing GLB image reader.
+BC1–BC5 UNORM and typed BC7 use the shared tile decoders for every authored mip.
+Partial chains, raw samples, independent PNG fallback identity, sampler/UV/material
+bindings and source metadata remain. Canonical RGBA8 retains its existing path;
+unsupported formats/alpha interpretations remain explicit. No GPU shader or game
+rendering policy changed.
+
+AWE tested source **c291db0** pins exact Shared
+**0a5dd2df76e24785d57a9be0c0247df243d5bca8**. Its existing Models and thumbnail
+routes already call the importer. Actual application tests enter those routes,
+check exact mip pixels/native admission and export the retained original GLB
+through the registered operation after replacing the source file. No duplicate
+application decoder was added.
+
+**Executed:** Shared Release / **72/72** selected import/DDS/mip cases; AWE locked
+portable Release / **54/54** consumer cases. No skips. Existing warnings are 104
+Shared / 36 AWE; none in changed files. Receipts use `DdsSceneSharedBuild01/Tests01`
+and `DdsSceneAweBuild01/Tests01` under `TestOutput/archive-waveform-20260914/`.
+See [component scope and evidence](docs/dds-scene-import.md) and AWE's
+`docs/shared-dds-scene-adoption.md`. All source changes are committed and every
+build/test handle is terminal.
+
+**Remaining:** running AWE PID 40592 still locks normal Windows output. No repeat
+failed GUI build, forced closure, alternative payload or desktop interaction.
+Fresh Windows payload, actual GPU/window behavior, private compressed-DDS model
+fixtures, Linux/macOS and current callable review hashes remain open. BMT and
+peer dirty paths remain preserved; no backups or publication. All six milestones
+and TB1–TB6 remain active, with AWE first.
 
 **Previous increment: Shared BC7 DDS and AWE image adoption (Milestone 3).**
 Shared **7a236d0** (implementation **3f95d5a**) uses the existing Bethesda codec
@@ -432,7 +453,10 @@ inferred from these checks. No desktop interaction is running.
 
 ## Next acceptance and remaining scope
 
-AWE `93e61f6 / 9598265` passes portable/Windows GUI Release and 343 focused image, texture, model and CLI cases. Continue actual AWE native/GUI acceptance and remaining workflow implementation. Existing AWE
+The current tested source/pin and pending Windows build are recorded above.
+The earlier `93e61f6 / 9598265` Windows/343-case checkpoint is historical evidence,
+not a verification of the current payload. Continue actual AWE native/GUI
+acceptance and remaining workflow implementation. Existing AWE
 operations already delegate packaging and result formatting to Shared; no version
 assumptions or retired blend reason-code dependencies required an application repair.
 Typed billboard native scheduling, rigid rendering and reflected-culling integration

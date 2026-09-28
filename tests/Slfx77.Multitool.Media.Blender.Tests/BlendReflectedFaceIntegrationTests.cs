@@ -161,7 +161,7 @@ public sealed class BlendReflectedFaceIntegrationTests
         }
     }
 
-    private const string ReadbackScript = """
+    private const string ReadbackScript = """"
         import bpy
         import json
         import math
@@ -309,5 +309,5 @@ public sealed class BlendReflectedFaceIntegrationTests
         assert len(payload.encode("utf-8")) <= 131072, "Readback exceeded its bounded receipt"
         with open(receipt_path, "w", encoding="utf-8") as stream:
             stream.write(payload)
-        """;
+        """";
 }

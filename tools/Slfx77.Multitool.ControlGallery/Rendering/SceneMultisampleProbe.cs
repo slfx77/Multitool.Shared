@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Media.Images;
+using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Slfx77.Multitool.WinUI.Rendering;

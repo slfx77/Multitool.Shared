@@ -65,6 +65,105 @@ public sealed class ThumbnailGroupTests
         Assert.Same(leaves, group.Items);
     }
 
+    /// <summary>Binding and refresh publish authoritative mixed state without writing rules or enabling hidden checks.</summary>
+    [Fact]
+    public void BoundChecksRefreshWithoutWritingOrChangingAvailability()
+    {
+        var leaves = LeavesThatMustNotBeEnumerated();
+        var group = new ThumbnailGroup(leaves) { IsExpanded = true };
+        bool? state = null;
+        var writes = new List<bool>();
+        var values = new List<bool?>();
+        group.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(group.IsChecked)) values.Add(group.IsChecked);
+        };
+
+        group.BindExportGroupCheck(() => state, writes.Add);
+        Assert.False(group.CanCheck);
+        state = true;
+        group.RefreshExportCheck();
+        state = false;
+        group.RefreshExportCheck();
+        group.CanCheck = true;
+        state = null;
+        group.RefreshExportCheck();
+        group.CanCheck = false;
+        group.RefreshExportCheck();
+
+        Assert.Collection(values, value => Assert.Null(value), value => Assert.True(value),
+            value => Assert.False(value), value => Assert.Null(value), value => Assert.Null(value));
+        Assert.Empty(writes);
+        Assert.Null(group.IsChecked);
+        Assert.False(group.CanCheck);
+        Assert.Equal(Visibility.Collapsed, group.CheckVisibility);
+        Assert.True(group.IsExpanded);
+        Assert.Same(leaves, group.Items);
+    }
+
+    /// <summary>Mixed clicks check the group once, and ignored or rejected writes never shadow the owner's state.</summary>
+    [Fact]
+    public void BoundUserChecksRetainAuthoritativeState()
+    {
+        var group = new ThumbnailGroup(Array.Empty<ThumbnailTile>()) { CanCheck = true };
+        bool? state = null;
+        var accept = true;
+        var writes = new List<bool>();
+        group.BindExportGroupCheck(() => state, value =>
+        {
+            writes.Add(value);
+            if (accept) state = value;
+        });
+
+        group.IsChecked = group.IsChecked != true;
+        Assert.True(group.IsChecked);
+        group.IsChecked = true;
+        group.IsChecked = null;
+        Assert.True(group.IsChecked);
+        group.IsChecked = false;
+        Assert.False(group.IsChecked);
+        accept = false;
+        group.IsChecked = true;
+
+        Assert.Collection(writes, value => Assert.True(value), value => Assert.False(value), value => Assert.True(value));
+        Assert.False(group.IsChecked);
+    }
+
+    /// <summary>Replacing and clearing bindings release both old callbacks while keeping availability application-owned.</summary>
+    [Fact]
+    public void ReplacedAndClearedCallbacksCannotReceiveLaterChecks()
+    {
+        var group = new ThumbnailGroup(Array.Empty<ThumbnailTile>()) { CanCheck = true };
+        var firstRetired = false;
+        group.BindExportGroupCheck(
+            () => firstRetired ? throw new InvalidOperationException("Retired read callback.") : null,
+            _ => throw new InvalidOperationException("Retired write callback."));
+        firstRetired = true;
+        bool? state = true;
+        var secondRetired = false;
+        group.BindExportGroupCheck(
+            () => secondRetired ? throw new InvalidOperationException("Cleared read callback.") : state,
+            value =>
+            {
+                if (secondRetired) throw new InvalidOperationException("Cleared write callback.");
+                state = value;
+            });
+        group.IsChecked = false;
+        Assert.False(state);
+
+        group.ClearExportCheck();
+        secondRetired = true;
+        group.RefreshExportCheck();
+        Assert.False(group.IsChecked);
+        Assert.True(group.CanCheck);
+        group.IsChecked = true;
+        group.IsChecked = null;
+
+        Assert.Null(group.IsChecked);
+        Assert.False(state);
+        Assert.True(group.CanCheck);
+    }
+
     /// <summary>Returns a lazy projection that fails if aggregate selection accidentally takes ownership of leaf enumeration.</summary>
     /// <returns>A retained but deliberately non-enumerable leaf projection.</returns>
     private static IEnumerable<ThumbnailTile> LeavesThatMustNotBeEnumerated()

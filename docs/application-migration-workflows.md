@@ -9,6 +9,14 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE Recovery table — main 77d3220 / runtime ff65939 / Shared be912d0:** the
+independent recovery pane adopts the same native table for sortable metadata,
+numeric offsets/lengths, resizing and cell copy. Original occurrence identity,
+failed sources, search/selection and complete original-order Export All remain.
+The extra filter projection is removed; portable processing and CLI are unchanged.
+Windows Release passes with zero warnings/errors, compiled not launched. See
+AWE `docs/shared-recovery-results-table.md` for the remaining interaction gates.
+
 **AWE Scripts table — main ef83bf7 / runtime fdd85bc / Shared be912d0:** the
 central item browser now uses Shared native sorting, filtering, resizing and
 cell-copy behavior. Source-specific columns retain numeric indices/counts, exact
@@ -18,7 +26,7 @@ navigation and original export order remain intact. Shared Release/35 table case
 AWE Release/46 selected cases and the six-case analyzer-cleanup recheck pass.
 Windows Release passes with zero warnings/errors, compiled not launched. See
 AWE `docs/shared-script-item-table.md`; actual interaction and current callable
-reviews remain open. Recovery results are the next same-control adoption.
+reviews remain open. Recovery adoption follows at the checkpoint above.
 
 **AWE finite PCM loops — runtime 0745764 / Shared d45e72f:** `WaveLoopRenderer`
 is now a thin adapter to the existing shared WAVE exporter. Its actual splicing,

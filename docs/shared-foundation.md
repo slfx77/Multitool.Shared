@@ -10,7 +10,11 @@ fdd85bc adopts the same implementation in Scripts, with 46 selected cases and
 the six-case classification cleanup recheck passing. Actual Windows Release has
 zero warnings/errors; native interaction remains outstanding. Changed table
 fingerprints in earlier complexity artifacts are historical and require refresh.
-See [current work](../WORKING-STATE.md) and AWE `docs/shared-script-item-table.md`.
+Recovery also adopts this exact implementation at AWE ff65939 / main 77d3220,
+removing its extra filter projection while retaining independent scan/export
+ownership. Its Windows Release build passes with zero warnings/errors; actual
+interaction remains open. See [current work](../WORKING-STATE.md) and AWE's
+`docs/shared-script-item-table.md` / `docs/shared-recovery-results-table.md`.
 
 **Shared finite PCM loops — runtime ccd30fa / verified d45e72f:** the existing
 `WaveExporter` now owns AWE's byte-preserving loop splicing and bounded copy,

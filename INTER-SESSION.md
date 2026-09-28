@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime **ccd30fa**, verified/pinned **d45e72f**; AWE main **1138860**, GUI/portable-tested **0745764**. Shared finite PCM loops adopted; application splice/header/copy implementation removed. 22 Shared / 51 AWE cases pass, including the 50-loop corpus checks; GUI Release zero warnings/errors. Compiled, not launched. All handles terminal; BMT preserved; broader migration remains active. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime/pin **be912d0**; AWE main **77d3220**, GUI-tested runtime **ff65939**. Scripts and Recovery adopt shared native tables; original identities, selection and exports retained. Shared 35 / AWE 46 cases pass, six-case analyzer-cleanup recheck passes; both GUI builds zero warnings/errors. Compiled, not launched. All handles terminal; BMT preserved; complete migration remains active. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -20,7 +20,29 @@ the exact files and agreeing who owns them. Do not edit the same shared files
 concurrently. Preserve existing application pins until their adoption is deliberate
 and locally checked. Never move another session's branch or submodule underneath it.
 
-## Foundation update — September 27, 2026
+## Foundation update — September 28, 2026
+
+- **Native Scripts table — Shared be912d0 / AWE fdd85bc:** shared source replacement,
+  guarded projection publication and completion notification now support retained
+  native selection. Scripts removes its second item-filter projection and adopts
+  actual shared sort/resize/copy behavior with source-specific numeric/text cells.
+  Original indices, duplicate rows, dialogue, reference navigation and export order
+  remain. Shared Release/35 cases and AWE Release/46 selected cases pass; the
+  classification-only analyzer cleanup passes its six affected cases. Windows
+  Release has zero warnings/errors, six actual payload hashes retained.
+- **Recovery adoption — AWE ff65939 / main 77d3220:** seven native metadata columns
+  use the same exact Shared pin. Offsets/lengths sort numerically; failed sources,
+  original occurrence identity, selected details and original-order complete
+  Export All remain. The extra filter projection is removed. No portable/CLI/test
+  source changed, so those suites were not repeated. Windows Release passes with
+  zero warnings/errors and six hashes; see RecoveryTableAweGui01.
+- **Remaining:** both GUIs were compiled, not launched. Sorting/resizing/copy,
+  scrolling/virtualization, localization, selection/dialogue retention and source/
+  pane/window retirement need actual interaction evidence. Earlier callable hashes
+  need refresh; complete application/release gates remain. Source edits committed,
+  all handles terminal; BMT source/pins/worktrees and peer dirty paths preserved.
+  No backups, payload copies or publication. See WORKING-STATE and AWE's two
+  shared-*-table component documents; all six milestones/TB1–TB6 remain active.
 
 - **Finite PCM loop extraction — Shared ccd30fa / verified d45e72f:** the existing
   WAVE exporter now owns exact source-frame splicing, shared RIFF headers, checked

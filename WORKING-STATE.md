@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated September 27, 2026. The six-milestone completion program, original
+Updated September 28, 2026. The six-milestone completion program, original
 requirement identifiers and TB1–TB6 remain active and incomplete. AWE is the
 active Foundation consumer; migrate AWE → Neversoft → Bethesda → Oregon Trail.
 Bethesda's session is paused; the owner authorized Foundation to take its pending
@@ -9,12 +9,22 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**In progress: AWE Recovery results table adoption (Milestones 2/5).** Reuse the
-same shared native table for sortable offsets/lengths and complete metadata,
-retaining failure rows, original occurrence identity, selected details and the
-complete original-order Export All source. Current files: `RecoveryTab.xaml`,
-its code-behind/table composition, `RecoveryAssetRow.cs` and the existing catalog.
-No framework or BMT edits are needed for this consumer increment. Build pending.
+**Completed increment: AWE Recovery results table (Milestones 2/5).** Main
+**77d3220** records runtime **ff65939**, exact Shared **be912d0**. Recovery adopts
+the same shared native table for seven sortable metadata columns, numeric nullable
+offsets/lengths and cell copying. Failure rows, original occurrence identity,
+selected details and the complete original-order Export All source remain intact.
+Files: `RecoveryTab.xaml`, code-behind/table composition, `RecoveryAssetRow.cs`
+and three keys in the existing catalog. The old extra filter projection is removed.
+No portable processing, CLI or test source changed; no portable suites repeated.
+
+**Executed:** `RecoveryTableAweGui01` passes Windows Release at ff65939 with **zero
+warnings/errors** and six payload hashes. The GUI was compiled, not launched;
+actual resizing/copy, horizontal scrolling/virtualization, localization, selection,
+rescan and shutdown interaction remain open. See AWE
+`docs/shared-recovery-results-table.md`. All handles are terminal and source edits
+are committed. Continue remaining AWE work across all six milestones/TB1–TB6;
+neither these table components nor prior increments complete the application.
 
 **Completed increment: native Scripts table adoption (Milestone 5).** Shared
 **be912d0** extends existing `SortedTableView`, `FileTableBehavior` and `TableState`

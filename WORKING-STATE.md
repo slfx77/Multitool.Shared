@@ -9,7 +9,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint: AWE Granny CLI preparation consolidation.** Tested runtime
+**Active checkpoint: GLB reflected-face lowering in canonical Shared.** Initial
+`3a37235`, repaired public index-copy API `0d52add`. Fixed-sign DrawnWinding
+placements now use shared index variants, preserving hierarchy, morphs, complete
+skins and animations. Source primitives and placement-specific fidelity both
+account for winding conversion. All emitted ancestry and scale curves participate;
+unproved changes, singular transforms, camera-facing behavior and AuthoredFront
+skin semantics remain explicit. Lit reflected shading retains a separate bound.
+
+Locked portable Release and **45/45 focused published-writer checks** pass at
+`0d52add`; eleven new test-allocation findings are being removed before adoption.
+The initial accessibility failure is retained in its receipt. Current files:
+Core `ScenePrimitive.cs`; Media `ModelGltfReflectedFaces.cs`,
+`ModelGltfReflectionParity.cs`, `ModelGltfAdmission.cs`, `ModelGltfLowering.cs`,
+`ModelGltfCarriers.cs`; focused reflection and extended-billboard tests. No build
+handle is live. AWE remains at `4794821` / Shared pin `8b0ff66`, GUI PID41000 open;
+its pin adoption is the next consumer step. BMT source and pin stay peer-owned.
+See [component behavior and limits](docs/glb-reflected-face-lowering.md).
+
+**Previous checkpoint: AWE Granny CLI preparation consolidation.** Tested runtime
 `b39d65a`, recorded by main-checkout commit `4794821`, retains exact Shared pin
 `8b0ff66`. Initial extraction is `e54296d`, fixture correction `c615c03`, and
 export repair `4afb2d2`. The CLI invokes registered

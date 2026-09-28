@@ -11,6 +11,11 @@ namespace Slfx77.Multitool.Media.Tests.Models;
 /// <summary>Checks reflection visibility through published GLB indices, identities, animation and retained vertex channels.</summary>
 public sealed class ModelGltfReflectedFaceTests : IDisposable
 {
+    private static readonly int[] OriginalIndices = [0, 1, 2];
+    private static readonly int[] ReversedIndices = [0, 2, 1];
+    private static readonly int[] JointNodeIndices = [1, 2, 3, 4, 5];
+    private static readonly int[] InfluenceIndices = [0, 1, 2, 3, 4];
+    private static readonly float[] InfluenceWeights = [.125f, .125f, .25f, .25f, .25f];
     private readonly string _directory = Directory.CreateTempSubdirectory("mt-glb-reflection-").FullName;
 
     /// <summary>Oppositely transformed placements retain their identities and exchange only the required triangle corners.</summary>
@@ -23,8 +28,8 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
         var source = Document([Placement(1), Placement(-1), Placement(-1)], clockwise: clockwise);
         var original = source.Meshes[0].Primitives[0];
         var (graph, fidelity) = await Write(source);
-        Assert.Equal(clockwise ? [0, 2, 1] : [0, 1, 2], Indices(graph, 0));
-        Assert.Equal(clockwise ? [0, 1, 2] : [0, 2, 1], Indices(graph, 1));
+        Assert.Equal(clockwise ? ReversedIndices : OriginalIndices, Indices(graph, 0));
+        Assert.Equal(clockwise ? OriginalIndices : ReversedIndices, Indices(graph, 1));
         Assert.NotSame(graph.LogicalNodes[0].Mesh, graph.LogicalNodes[1].Mesh);
         Assert.Same(graph.LogicalNodes[1].Mesh, graph.LogicalNodes[2].Mesh);
         for (var node = 0; node < 3; node++)
@@ -39,7 +44,7 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
         Assert.Single(source.Meshes);
         Assert.Equal(ModelFidelityOutcome.Converted, Assert.Single(fidelity.Rows,
             row => row.Target == new SceneElementRef(SceneElementKind.Primitive, 0, 0) && row.FeatureId == "geometry/triangles").Outcome);
-        Assert.Equal(new[] { 0, 1, 2 }, original.Indices);
+        Assert.Equal(OriginalIndices, original.Indices);
         Assert.All(source.Nodes, node => Assert.Equal(0, node.MeshIndex));
     }
 
@@ -58,7 +63,7 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
         var (graph, fidelity) = await Write(source);
         var negative = reflectedAncestor != reflectedCoordinates;
         Assert.Equal(negative, graph.LogicalNodes[1].WorldMatrix.GetDeterminant() < 0);
-        Assert.Equal(negative ? [0, 2, 1] : [0, 1, 2], Indices(graph, 1));
+        Assert.Equal(negative ? ReversedIndices : OriginalIndices, Indices(graph, 1));
         Assert.Same(graph.LogicalNodes[0], graph.LogicalNodes[1].VisualParent);
         Assert.Equal(ModelFidelityOutcome.Converted, Visibility(fidelity, 1).Outcome);
     }
@@ -70,7 +75,7 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
         var source = Document([Placement(-1), new SceneNode("hidden", Matrix4x4.CreateScale(-1, 1, 1), meshIndex: 0)
             { Role = SceneNodeRole.NoDraw }], doubleSided: true);
         var (graph, fidelity) = await Write(source);
-        Assert.Equal(new[] { 0, 1, 2 }, Indices(graph, 0));
+        Assert.Equal(OriginalIndices, Indices(graph, 0));
         Assert.True(graph.LogicalNodes[0].Mesh!.Primitives[0].Material!.DoubleSided);
         Assert.Null(graph.LogicalNodes[1].Mesh);
         Assert.Equal(ModelFidelityOutcome.Metadata, Visibility(fidelity, 0).Outcome);
@@ -89,7 +94,7 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
         var source = skinned ? Skinned(SceneReflectedFaceRule.AuthoredFront)
             : Document([Placement(-1)], rule: SceneReflectedFaceRule.AuthoredFront);
         var (graph, fidelity) = await Write(source);
-        Assert.Equal(new[] { 0, 1, 2 }, Indices(graph, 0));
+        Assert.Equal(OriginalIndices, Indices(graph, 0));
         var row = Visibility(fidelity, 0);
         Assert.Equal(skinned ? ModelFidelityOutcome.Degraded : ModelFidelityOutcome.Converted, row.Outcome);
         if (!skinned) Assert.Equal("reflected-face-authored-front", row.ReasonCode);
@@ -102,7 +107,7 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
     {
         var source = Skinned(SceneReflectedFaceRule.DrawnWinding);
         var (graph, fidelity) = await Write(source);
-        Assert.Equal(new[] { 0, 2, 1 }, Indices(graph, 0));
+        Assert.Equal(ReversedIndices, Indices(graph, 0));
         var primitive = graph.LogicalNodes[0].Mesh!.Primitives[0];
         Assert.Equal(new Vector4(0, 1, 2, 3), primitive.GetVertexAccessor("JOINTS_0").AsVector4Array()[0]);
         Assert.Equal(new Vector4(4, 0, 0, 0), primitive.GetVertexAccessor("JOINTS_1").AsVector4Array()[0]);
@@ -111,14 +116,14 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
         var original = source.Meshes[0].Primitives[0];
         Assert.Equal(original.MorphTargets[0].PositionDeltas, primitive.GetMorphTargetAccessors(0)["POSITION"].AsVector3Array());
         var skin = Assert.Single(graph.LogicalSkins);
-        Assert.Equal(new[] { 1, 2, 3, 4, 5 }, skin.Joints.Select(node => node.LogicalIndex));
+        Assert.Equal(JointNodeIndices, skin.Joints.Select(node => node.LogicalIndex));
         Assert.Equal(source.Skins[0].InverseBindMatrices, skin.InverseBindMatrices);
         Assert.Same(skin, graph.LogicalNodes[0].Skin);
         var channel = Assert.Single(Assert.Single(graph.LogicalAnimations).Channels);
         Assert.Same(graph.LogicalNodes[0], channel.TargetNode);
         Assert.Equal(ModelFidelityOutcome.Converted, Visibility(fidelity, 0).Outcome);
         Assert.Equal(5, original.SkinInfluences!.InfluencesPerVertex);
-        Assert.Equal(new[] { 0, 1, 2 }, original.Indices);
+        Assert.Equal(OriginalIndices, original.Indices);
     }
 
     /// <summary>Translation and rotation animation preserve reflection parity without losing their original target or key channels.</summary>
@@ -129,7 +134,7 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
         [new(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 2, 3, 4]),
          new(0, SceneTransformProperty.Rotation, [0, 1], [0, 0, 0, 1, 0, 0, 1, 0])]);
         var (graph, fidelity) = await Write(Document([Placement(-1)], animations: [clip]));
-        Assert.Equal(new[] { 0, 2, 1 }, Indices(graph, 0));
+        Assert.Equal(ReversedIndices, Indices(graph, 0));
         var animation = Assert.Single(graph.LogicalAnimations);
         Assert.Equal("move", animation.Name);
         Assert.Equal(2, animation.Channels.Count);
@@ -143,8 +148,41 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
     {
         var track = new SceneTransformTrack(0, SceneTransformProperty.Scale, [0, 1], [-1, 1, 1, -2, 1, 1]);
         var (graph, fidelity) = await Write(Document([Placement(-1)], animations: [new("scale", [], transformTracks: [track])]));
-        Assert.Equal(new[] { 0, 2, 1 }, Indices(graph, 0));
+        Assert.Equal(ReversedIndices, Indices(graph, 0));
         Assert.Single(Assert.Single(graph.LogicalAnimations).Channels);
+        Assert.Equal(ModelFidelityOutcome.Converted, Visibility(fidelity, 0).Outcome);
+    }
+
+    /// <summary>Unequal cubic intervals retain strictly negative control hulls, matching negative rest scale throughout the clip.</summary>
+    [Fact]
+    public async Task StableNegativeCubicScaleAnimationConverts()
+    {
+        float[] times = [0, 2, 5];
+        float[] values = [0, 0, 0, -1, 1, 1, -.75f, 0, 0,
+            -.25f, 0, 0, -2, 1, 1, .25f, 0, 0,
+            .25f, 0, 0, -.5f, 1, 1, 0, 0, 0];
+        var track = new SceneTransformTrack(0, SceneTransformProperty.Scale, times, values, SceneInterpolation.CubicSpline);
+        var source = Document([Placement(-1)], animations: [new("cubic scale", [], transformTracks: [track], durationSeconds: 5)]);
+        var (graph, fidelity) = await Write(source);
+        Assert.Equal(ReversedIndices, Indices(graph, 0));
+        var sampler = Assert.Single(Assert.Single(graph.LogicalAnimations).Channels).GetScaleSampler();
+        Assert.Equal(AnimationInterpolationMode.CUBICSPLINE, sampler.InterpolationMode);
+        var keys = sampler.GetCubicKeys().ToArray();
+        Assert.Equal(times, keys.Select(key => key.Key));
+        for (var segment = 0; segment < keys.Length - 1; segment++)
+        {
+            var start = keys[segment];
+            var end = keys[segment + 1];
+            var duration = end.Key - start.Key;
+            Assert.True(start.Value.Value.X < 0 && end.Value.Value.X < 0);
+            Assert.True(start.Value.Value.X + duration * start.Value.TangentOut.X / 3 < 0);
+            Assert.True(end.Value.Value.X - duration * end.Value.TangentIn.X / 3 < 0);
+            var middle = .5f * (start.Value.Value.X + end.Value.Value.X) +
+                .125f * duration * (start.Value.TangentOut.X - end.Value.TangentIn.X);
+            Assert.Equal(segment == 0 ? -1.625f : -1.25f, middle);
+        }
+        Assert.Equal(-1, source.Nodes[0].LocalTrs!.Value.Scale.X);
+        Assert.Equal(values, source.Animations[0].TransformTracks[0].Values);
         Assert.Equal(ModelFidelityOutcome.Converted, Visibility(fidelity, 0).Outcome);
     }
 
@@ -211,7 +249,7 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
         cancellation.Cancel();
         Assert.ThrowsAny<OperationCanceledException>(() => ModelGlbWriter.ResolvePlan(plan, environment, cancellation.Token));
         Assert.Empty(Directory.EnumerateFileSystemEntries(_directory));
-        Assert.Equal(new[] { 0, 1, 2 }, source.Meshes[0].Primitives[0].Indices);
+        Assert.Equal(OriginalIndices, source.Meshes[0].Primitives[0].Indices);
     }
 
     /// <summary>Resolves the complete writer plan, publishes it and compares fidelity with the independently requested resolution.</summary>
@@ -264,21 +302,21 @@ public sealed class ModelGltfReflectedFaceTests : IDisposable
         [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
          new(Vector3.UnitX, Vector3.UnitY, Vector4.One, Vector2.UnitX),
          new(Vector3.UnitY, Vector3.UnitX, Vector4.One, Vector2.UnitY)],
-        [0, 1, 2], materialIndex: 0, morphTargets: morphs, skinInfluences: influences,
+        OriginalIndices, materialIndex: 0, morphTargets: morphs, skinInfluences: influences,
         normalMode: flat ? SceneNormalMode.Flat : SceneNormalMode.Vertex);
 
     /// <summary>Builds a reflected placement with five nonzero influences, a complete palette and one animated morph.</summary>
     private static ModelDocument Skinned(SceneReflectedFaceRule rule)
     {
-        var influences = new SceneSkinInfluences(5, Enumerable.Range(0, 3).SelectMany(_ => new[] { 0, 1, 2, 3, 4 }),
-            Enumerable.Range(0, 3).SelectMany(_ => new[] { .125f, .125f, .25f, .25f, .25f }));
+        var influences = new SceneSkinInfluences(5, Enumerable.Range(0, 3).SelectMany(_ => InfluenceIndices),
+            Enumerable.Range(0, 3).SelectMany(_ => InfluenceWeights));
         var morph = new SceneMorphTarget("pose", [Vector3.UnitZ, Vector3.Zero, Vector3.UnitX]);
         SceneNode[] nodes = [new("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, new(-1, 1, 1)), meshIndex: 0, skinIndex: 0),
             new("root joint", Matrix4x4.Identity, [2, 3, 4, 5]),
             new("joint", Matrix4x4.Identity), new("joint", Matrix4x4.Identity),
             new("joint", Matrix4x4.Identity), new("joint", Matrix4x4.Identity)];
         return Document(nodes, roots: [0, 1], rule: rule, primitive: Triangle(influences: influences, morphs: [morph]),
-            skins: [new("palette", [1, 2, 3, 4, 5], Enumerable.Repeat(Matrix4x4.Identity, 5), 1)],
+            skins: [new("palette", JointNodeIndices, Enumerable.Repeat(Matrix4x4.Identity, 5), 1)],
             animations: [new("morph", [new(0, 1, [0, 1], [0, 1])])]);
     }
 

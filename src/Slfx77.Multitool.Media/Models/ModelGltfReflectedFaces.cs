@@ -89,6 +89,11 @@ internal static class ModelGltfReflectedFaces
     }
 
     /// <summary>Classifies one drawn instance against its effective output culling and proven mesh-node sign.</summary>
+    /// <param name="node">The original placement index.</param><param name="primitive">The original primitive ordinal.</param>
+    /// <param name="geometry">The prepared primitive.</param><param name="material">The effective material, or unknown source behavior.</param>
+    /// <param name="rule">The explicit source reflection policy.</param><param name="skinned">Whether this placement binds a skin.</param>
+    /// <param name="parity">The fixed output sign, or zero when unproved.</param><param name="facing">Whether source facing affects this placement.</param>
+    /// <returns>Converted, inapplicable, or explicitly bounded unsupported visibility evidence.</returns>
     private static ModelFidelityRow Visibility(int node, int primitive, ScenePrimitive geometry, SceneMaterial? material,
         SceneReflectedFaceRule rule, bool skinned, int parity, bool facing)
     {
@@ -116,6 +121,10 @@ internal static class ModelGltfReflectedFaces
     }
 
     /// <summary>Separates stored normal preservation from unqualified reflected lighting or inferred flat normals.</summary>
+    /// <param name="node">The original placement index.</param><param name="primitive">The original primitive ordinal.</param>
+    /// <param name="geometry">The prepared normal policy.</param><param name="material">The effective lighting and culling policy.</param>
+    /// <param name="reversed">Whether this placement actually reverses indices.</param><param name="unresolved">Whether its visibility remains unlowered.</param>
+    /// <returns>Normal retention or a conservative unqualified direction bound, separate from visibility.</returns>
     private static ModelFidelityRow Normals(int node, int primitive, ScenePrimitive geometry, SceneMaterial? material,
         bool reversed, bool unresolved)
     {
@@ -133,6 +142,8 @@ internal static class ModelGltfReflectedFaces
     }
 
     /// <summary>Marks facing descendants once so static GLB placement is not mistaken for source camera-dependent culling.</summary>
+    /// <param name="source">The structurally validated original hierarchy and facing declarations.</param>
+    /// <param name="token">Cancels node and edge traversal.</param><returns>Whether each original node inherits source facing.</returns>
     private static bool[] FacingDescendants(ModelDocument source, CancellationToken token)
     {
         var result = new bool[source.Nodes.Count];
@@ -154,6 +165,8 @@ internal static class ModelGltfReflectedFaces
     }
 
     /// <summary>Creates one additional index buffer per affected mesh, sharing all vertex and deformation payloads.</summary>
+    /// <param name="mesh">The prepared reusable mesh.</param><param name="materials">The effective output material domain.</param>
+    /// <param name="token">Cancels primitive and triangle traversal.</param><returns>A variant reversing only known single-sided primitives.</returns>
     private static SceneMesh Reverse(SceneMesh mesh, IReadOnlyList<SceneMaterial> materials, CancellationToken token)
     {
         var primitives = new ScenePrimitive[mesh.Primitives.Count];
@@ -168,6 +181,8 @@ internal static class ModelGltfReflectedFaces
     }
 
     /// <summary>Retains node identity, hierarchy, animation targets, skin and instance morph defaults while selecting a mesh variant.</summary>
+    /// <param name="node">The prepared node whose transform and children remain unchanged.</param>
+    /// <param name="mesh">The replacement output mesh index.</param><returns>The equivalent placement with its new mesh binding.</returns>
     private static SceneNode Rebind(SceneNode node, int mesh) => node.LocalTrs is { } trs
         ? new(node.Name, trs, node.Children, mesh, node.ExtrasJson, node.SkinIndex, node.Presentation, node.MorphWeights)
             { Billboard = node.Billboard, Role = node.Role, RestPoseProvenance = node.RestPoseProvenance }
@@ -175,6 +190,10 @@ internal static class ModelGltfReflectedFaces
             { Billboard = node.Billboard, Role = node.Role, RestPoseProvenance = node.RestPoseProvenance };
 
     /// <summary>Creates a unique original-node and original-primitive feature key, independent of labels and output mesh variants.</summary>
+    /// <param name="node">The original node index.</param><param name="primitive">The original primitive ordinal.</param>
+    /// <param name="suffix">The visibility or normals feature.</param><param name="outcome">Resolved classification, or null while pending.</param>
+    /// <param name="reason">The invariant handling code.</param><param name="description">Concrete behavior and limits.</param>
+    /// <param name="bounds">Optional conservative numerical evidence.</param><returns>The original-indexed fidelity row.</returns>
     private static ModelFidelityRow Row(int node, int primitive, string suffix, ModelFidelityOutcome? outcome,
         string reason, string description, ModelFidelityBounds? bounds = null) =>
         new(new(SceneElementKind.Node, node), "reflectedFaces/primitive/" + primitive.ToString(CultureInfo.InvariantCulture) + "/" + suffix,

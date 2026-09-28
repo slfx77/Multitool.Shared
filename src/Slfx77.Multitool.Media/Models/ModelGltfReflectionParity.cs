@@ -97,6 +97,8 @@ internal static class ModelGltfReflectionParity
     }
 
     /// <summary>Requires finite nonzero operands with the same sign; zero never proves a culling orientation.</summary>
+    /// <param name="value">A key or Bezier hull value.</param><param name="rest">The corresponding rest scale component.</param>
+    /// <returns>Whether both values lie strictly in the same finite signed half-space.</returns>
     private static bool SameSide(double value, double rest) =>
         double.IsFinite(value) && double.IsFinite(rest) && (value > 0 && rest > 0 || value < 0 && rest < 0);
 

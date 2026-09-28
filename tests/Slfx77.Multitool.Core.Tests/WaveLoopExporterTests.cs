@@ -187,7 +187,10 @@ public sealed class WaveLoopExporterTests
         };
         using var output = new WaveLoopOutputTestStream();
         var operation = WaveExporter.WriteLoopAsync(plan, source, output, cancellation.Token);
-        await source.ReadBlocked.Task.WaitAsync(TestContext.Current.CancellationToken);
+        var reached = await Task.WhenAny(source.ReadBlocked.Task, operation)
+            .WaitAsync(TestContext.Current.CancellationToken);
+        if (ReferenceEquals(reached, operation)) await operation;
+        Assert.Same(source.ReadBlocked.Task, reached);
         Assert.Equal(3, source.Position);
         await cancellation.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => operation);

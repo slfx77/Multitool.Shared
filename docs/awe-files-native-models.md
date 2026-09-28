@@ -3,6 +3,58 @@
 This is an application adoption increment within Milestones 3/4. It does not
 complete Files, all model readers or the six-milestone program.
 
+## Native Files model thumbnails
+
+AWE `84817aa` adopts canonical Shared `8b0ff66`. Initial application work
+`4e83aa6` / `b88c63a` adds Files artwork for admitted OMT, ASE, Granny and GLB
+models through the existing Shared native thumbnail producer and the application's
+512 MiB persistent cache. This reuses model preparation and native capability
+admission; unsupported scenes retain explicit diagnostics. The generic artwork
+frames the full model isometrically, sampling an authored layered timeline at
+zero, otherwise the first available clip at zero or the rest pose. It does not
+invent an actor identity, face anchor or idle animation.
+
+Cache identity includes the exact catalog occurrence, observed primary and
+companion bytes, reader options, appearance recipes, selected scene and native
+capture state. The portable preparation operation observes the same streams used
+by the readers. Shared `a85fb25` and AWE `e3fde73` repair persistence for compressed
+archives: bounded forward-only observations hash consumed bytes and logical
+offsets using the captured extent, without copying the payload or querying an
+unsupported stream position. Existing seekable transcript encoding is unchanged.
+Read failures and invalid observed lengths prevent reuse; unread tails are not
+represented as verified content. Shared `8b0ff66` contains the subsequent analyzer
+cleanup, adopted by AWE `84817aa`.
+
+Capture retains a source lease until retirement. Files drains thumbnail work
+before disposing the native producer and releasing its browser lease. Preview
+focus remains independent of export checks, and the existing List/Thumbnail modes
+retain their owners. Current metadata includes pose and source diagnostics,
+including when pixels come from the cache.
+
+Portable Release and **52 Shared / 66 AWE** focused cases pass; the final analyzer
+cleanup also passes its **16 changed Shared cases**. Shared's two newly introduced
+analyzer warnings were fixed, leaving 104 existing warnings in its portable build.
+The AWE portable build recorded 38 warnings, including the Shared warning fixed
+by that cleanup, with none in changed AWE files. Earlier receipts remain tied to
+their tested commits.
+
+`FilesModelThumbnailAweGui01` passed locked Windows Release with zero warnings and
+errors. Actual ASE/Granny artwork, distinct duplicate geometry, independent export
+checks and List/Thumbnail continuity passed. Disk inspection then exposed the
+forward-only persistence defect repaired above; that GUI run does not establish
+cache acceptance. Final `FilesModelThumbnailAweGui02` locked Windows Release
+passes with 23 existing warnings and no errors. Its actual gallery renders the
+six ASE/Granny models and creates six separate 96x96 cache files. After normal
+closure and reopening, those files remain byte-identical and no alternate cache
+entries are created. This checks persistence, not GPU-work or latency metrics.
+The same payload renders a loose GLB quad and a companion-textured OMT shape.
+The first one-sided OMT fixture faces away from the default isometric camera;
+collision-only content retains its explicit diagnostic fallback.
+PID27256 is open on the cabinet gallery for review; the preceding three GUI
+processes closed normally. Initial capture recovery is recorded as a tool issue.
+Build/test/interaction receipts and cache file hashes are under
+`TestOutput/archive-waveform-20260914/FilesModelThumbnail*`.
+
 ## ASE and Granny companion integration
 
 AWE runtime `ddc3400067d05ca8c166ef83476e1ab78ef30f51` adopts canonical Shared
@@ -178,7 +230,7 @@ The fixture adds approximately 21 KiB, not a payload backup.
 
 ## Remaining boundaries
 
-Files model thumbnails, a Files-specific Granny clip chooser, animated GLB
+A Files-specific Granny clip chooser, animated GLB
 and live-language/mid-decode replacement GUI evidence, other consumers,
 private-game visual parity, wider renderer fidelity, current callable reviews and
 platform/release acceptance remain outstanding. Existing Models/Levels paths are

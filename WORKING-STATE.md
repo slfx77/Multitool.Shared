@@ -9,30 +9,41 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint: ASE/Granny companions in AWE Files.** Shared `7a2ec82` adds
-an explicit decoded Preview read purpose without weakening conversion-unit gates.
-AWE runtime `ddc3400` in its main checkout adopts that pin. Its existing ArchiveModelPreview operation
-now borrows authored-path metadata over exact original catalog occurrences and
-uses the maintained ASE/Granny readers and appearance builders. No folder/archive
-extraction or renderer copy is introduced. Active files: `ArchiveModelAssetSource`,
-`ArchiveModelPreviewRequest/Operation`, `AseModelSourceAppearance/Textures`, the
-small `IAseTextureLibrary` seam, existing reader purpose/image preparation helpers,
-`ArchiveTab` wiring, type hints, resources and focused tests. Input/companion limits,
-duplicates, explicit clip choices and source ownership remain enforced. Granny
-Files previews retain bind-pose defaults; its Models animation chooser is unchanged.
-Locked portable Release and **180/180** focused cases pass (14 existing warnings;
-none in changed files). Locked Windows Release passes with **zero warnings/errors**.
-Actual archive ASE/Granny 1/2 rendering, ASE seeking, exact duplicate triangle picks,
-source navigation and independent export checks pass. PID58268 remains open on the
-second duplicate with the first checked and Properties collapsed. The previous
-PID56976 closed normally. Receipts use `FilesCompanionAweBuild01`–`04`, `Tests01`–`03`
-and `Gui01` under `TestOutput/archive-waveform-20260914`; initial repaired failures
-remain recorded. All handles are terminal. Source edits are committed in canonical
-checkouts; no backups, payload copies or publication. Other consumer pins and peer
-paths are preserved. Next: Files model thumbnails and the existing AWE checklist.
-A Files Granny clip chooser, private-game visual parity, broader lifecycle/GUI,
-callable reviews and full six-milestone/TB1–TB6 acceptance remain open. See
-[component scope and evidence](docs/awe-files-native-models.md).
+**Current checkpoint: native model thumbnails in AWE Files.** AWE main checkout
+`b69375a` records tested runtime `84817aa` at exact canonical Shared pin `8b0ff66`.
+The Files gallery now reuses Shared's native thumbnail producer and 512 MiB cache
+for admitted OMT, ASE, Granny and self-contained GLB models. Generic artwork uses
+full-model isometric framing and the authored timeline/first clip at zero or rest.
+It does not invent an actor face anchor or idle animation.
+
+Changed runtime paths are AWE `ArchiveModelThumbnailSource`,
+`ArchiveModelThumbnailOperation/Identity`, `ArchiveThumbnailProducer`,
+`ArchiveThumbnailStringCatalog`, `ArchiveGalleryItem`, `ArchiveTab`,
+`ModelPortraitCapture` and the existing preparation/operation seams; canonical
+Shared changes `Media/IO/SourceReadFingerprint` and `SourceReadObservationStream`.
+Same-read primary/companion identities now support forward-only archive cursors
+without payload copying. Existing seekable fingerprint bytes remain unchanged.
+Source retirement drains worker/capture ownership before releasing browser leases.
+
+Locked portable Release and **52 Shared / 66 AWE** cases pass; final analyzer
+cleanup passes its **16 affected Shared cases**. Final locked Windows Release
+passes with 23 existing warnings and no errors. Actual ASE/Granny artwork produces
+six separate 96x96 disk entries; restarting retains byte-identical files without
+new alternate keys. GLB and companion-textured OMT artwork also render. The
+one-sided OMT fixture's default camera faces its back; collision-only content
+has an explicit fallback. Earlier check/mode continuity evidence remains tied to
+its original payload. Initial compiler/analyzer/fixture failures and the repaired
+forward-only persistence gap remain in `FilesModelThumbnail*` receipts under
+`TestOutput/archive-waveform-20260914`. No GPU-work or latency claim is inferred.
+
+AWE PID27256 is open on the cabinet gallery; preceding GUI processes closed
+normally. All build/test handles are terminal. Runtime work is committed in the
+canonical checkouts; no runtime file claim remains held. Peer dirty paths, BMT
+application/pin ownership and other consumer pins remain preserved. No backups,
+new fixtures, payload copies or publication. Next: the existing AWE checklist,
+including Files Granny clip selection. Private-game fidelity, wider GUI/lifecycle,
+current callable reviews and full six-milestone/TB1–TB6 acceptance remain open.
+See [component scope and evidence](docs/awe-files-native-models.md).
 
 **Shared follow-ups from Bethesda's September 28 reader integration:** the peer
 reports BMT `d572fb94` at Shared pin `0152179` passes 1,287 targeted tests,
@@ -52,7 +63,7 @@ Foundation owns the remaining Shared work:
   shared contract/export results; the current diagnostic is reader-side only.
 
 These are queued implementation items, not completed work. AWE remains the active
-consumer, with Files model thumbnails next. Bethesda retains its application and
+consumer; the Files thumbnail checkpoint above does not complete its migration. Bethesda retains its application and
 pin ownership and has released all Shared claims. The three unmerged historical
 Shared branches/worktrees named in the mailbox remain preserved pending review.
 

@@ -9,8 +9,18 @@ properties expansion; actual Windows build/layout/keyboard/picking checks pass.
 AWE `ddc3400` / Shared `7a2ec82` also integrates ASE/Granny source-local
 companions without folder extraction: 180 focused cases, locked Windows Release,
 actual native rendering/ASE seeking, distinct duplicate picks and independent
-export checks pass. Model thumbnails, private-game parity, narrow layouts/DPI,
-long localized warnings and remaining acceptance stay open.
+export checks pass. AWE `84817aa` / Shared `8b0ff66` adds Files native model
+thumbnails using the same Shared producer and 512 MiB application cache. Shared
+now fingerprints bounded forward-only decoder reads as well as seekable sources,
+retaining exact source/companion occurrence identity without payload copying.
+Shared 52 / AWE 66 focused cases and the final 16-case Shared cleanup check pass.
+Initial Windows artwork/check/mode interaction passed but exposed archive
+persistence. Final locked Windows Release, actual ASE/Granny artwork, six
+persisted cache entries and restart continuity pass after the repair. GLB and
+companion-textured OMT artwork also render; the component record retains the
+one-sided OMT default-view limitation.
+Private-game parity, narrow layouts/DPI, long localized warnings and remaining
+acceptance stay open.
 [Component and receipts](awe-files-native-models.md).
 
 **Compressed DDS native preparation — Shared 0a5dd2d / AWE c291db0:** the existing

@@ -22,8 +22,17 @@ picking checks pass. AWE `ddc3400` / Shared `7a2ec82` adds ASE/Granny companion-
 Files preparation, retaining exact archive identities and source ownership. All
 180 focused cases and locked Windows Release pass; actual archive rendering,
 ASE seeking, duplicate triangle picks, source navigation and independent export
-checks pass. Files model thumbnails/Granny clip selection, narrow layouts/DPI,
-long localized warnings, private games and remaining migration/release evidence stay open.
+checks pass. AWE `84817aa` / Shared `8b0ff66` adds Files native model thumbnails
+through the existing producer and 512 MiB application cache, including exact
+forward-only source/companion fingerprints. Generic full-model isometric artwork
+uses the authored timeline/first clip at zero or rest pose. Shared 52 / AWE 66
+focused cases and the final 16-case Shared cleanup check pass. The initial Windows
+run passed ASE/Granny artwork, duplicate geometry and check/mode continuity but
+exposed archive persistence. Final locked Windows Release and actual rendering,
+six persisted model entries and restart continuity pass after the repair. GLB
+and companion-textured OMT artwork also render; one-sided default-view behavior
+is recorded in the component evidence. Files Granny clip selection, narrow layouts/DPI, long localized warnings,
+private games and remaining migration/release evidence stay open.
 [Component record](awe-files-native-models.md).
 
 **Native audio artwork — AWE a23bf59 / Shared d2596c5:** Audio and Files use

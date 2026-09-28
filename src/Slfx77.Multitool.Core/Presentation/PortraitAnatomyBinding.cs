@@ -14,8 +14,8 @@ public sealed class PortraitAnatomyBinding
     private readonly int _headNodeIndex;
     private readonly int _leftEyeNodeIndex;
     private readonly int _rightEyeNodeIndex;
-    private readonly int _upperLipNodeIndex;
-    private readonly int _lowerLipNodeIndex;
+    private readonly int _firstMouthNodeIndex;
+    private readonly int _secondMouthNodeIndex;
 
     /// <summary>Retains the exact immutable document and copies a bounded distinct set of explicit region nodes.</summary>
     /// <param name="document">The borrowed immutable document owning every supplied node index.</param>
@@ -61,9 +61,37 @@ public sealed class PortraitAnatomyBinding
         _headNodeIndex = headNodeIndex;
         _leftEyeNodeIndex = leftEyeNodeIndex;
         _rightEyeNodeIndex = rightEyeNodeIndex;
-        _upperLipNodeIndex = upperLipNodeIndex;
-        _lowerLipNodeIndex = lowerLipNodeIndex;
+        _firstMouthNodeIndex = upperLipNodeIndex;
+        _secondMouthNodeIndex = lowerLipNodeIndex;
         RegionNodeIndices = region.AsReadOnly();
+    }
+
+    /// <summary>Binds paired mouth corners whose midpoint supplies the mouth center for portrait anatomy.</summary>
+    /// <param name="document">The borrowed immutable document owning every supplied node index.</param>
+    /// <param name="headNodeIndex">Head anchor used to verify that the facial normal points outward.</param>
+    /// <param name="leftEyeNodeIndex">Left eye landmark, defining the positive eye-to-eye direction.</param>
+    /// <param name="rightEyeNodeIndex">Right eye landmark, defining the negative eye-to-eye direction.</param>
+    /// <param name="leftMouthCornerNodeIndex">Left mouth corner contributing half of the paired mouth midpoint.</param>
+    /// <param name="rightMouthCornerNodeIndex">Right mouth corner contributing half of the paired mouth midpoint.</param>
+    /// <param name="regionNodeIndices">Explicit joint and rigid mesh nodes, without inferred descendants. Supply one
+    /// through the document's node count entries; duplicates are retained only once, in first occurrence order.</param>
+    /// <returns>A binding using the existing pose, anatomical frame and bounded region measurement.</returns>
+    /// <exception cref="ArgumentNullException">The document or region collection is null.</exception>
+    /// <exception cref="ArgumentException">The region collection is empty.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A node index is outside the document, or the region input contains
+    /// more entries than the document's node count.</exception>
+    /// <remarks>The mouth center is the arithmetic midpoint of both posed corners. Their connecting line does not
+    /// define the up axis: up runs from this midpoint to the eye midpoint. The exact document is borrowed for the
+    /// binding's lifetime and the region identities are copied with the same ownership rules as the lip constructor.</remarks>
+    public static PortraitAnatomyBinding FromMouthCorners(ModelDocument document, int headNodeIndex,
+        int leftEyeNodeIndex, int rightEyeNodeIndex, int leftMouthCornerNodeIndex, int rightMouthCornerNodeIndex,
+        IReadOnlyCollection<int> regionNodeIndices)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        RequireNode(leftMouthCornerNodeIndex, document.Nodes.Count, nameof(leftMouthCornerNodeIndex));
+        RequireNode(rightMouthCornerNodeIndex, document.Nodes.Count, nameof(rightMouthCornerNodeIndex));
+        return new PortraitAnatomyBinding(document, headNodeIndex, leftEyeNodeIndex, rightEyeNodeIndex,
+            leftMouthCornerNodeIndex, rightMouthCornerNodeIndex, regionNodeIndices);
     }
 
     /// <summary>Gets the owned distinct region identities; no descendants or additional landmark nodes are inferred.</summary>
@@ -80,7 +108,7 @@ public sealed class PortraitAnatomyBinding
     /// outward from the head anchor, or no indexed geometry belongs to the supplied region nodes.</exception>
     /// <exception cref="OperationCanceledException">The supplied cancellation token is canceled.</exception>
     /// <exception cref="ArithmeticException">The oriented region corners cannot be represented in finite coordinates.</exception>
-    /// <remarks>The center is the mean of the eye and lip midpoints, never the region's bounds center. The result retains
+    /// <remarks>The center is the mean of the eye and paired mouth-landmark midpoints, never the region's bounds center. The result retains
     /// no pose workspace or borrowed numeric memory and remains valid after subsequent pose evaluations.</remarks>
     public (PortraitRegion Region, Vector3 Facing, Vector3 Up) MeasureFrame(ScenePoseWorkspace pose,
         CancellationToken cancellationToken = default)
@@ -94,10 +122,10 @@ public sealed class PortraitAnatomyBinding
         var left = world[_leftEyeNodeIndex].Translation;
         var right = world[_rightEyeNodeIndex].Translation;
         var eyes = left * 0.5f + right * 0.5f;
-        var lips = world[_upperLipNodeIndex].Translation * 0.5f +
-                   world[_lowerLipNodeIndex].Translation * 0.5f;
-        var anchor = eyes * 0.5f + lips * 0.5f;
-        var up = Unit(eyes - lips);
+        var mouth = world[_firstMouthNodeIndex].Translation * 0.5f +
+                    world[_secondMouthNodeIndex].Translation * 0.5f;
+        var anchor = eyes * 0.5f + mouth * 0.5f;
+        var up = Unit(eyes - mouth);
         var facing = Unit(Vector3.Cross(Unit(left - right), up));
         var headToFace = Unit(anchor - world[_headNodeIndex].Translation);
         if (Vector3.Dot(facing, headToFace) <= 0)
@@ -108,7 +136,7 @@ public sealed class PortraitAnatomyBinding
     /// <summary>Rejects any explicit identity outside its retained document before it can index a pose buffer.</summary>
     /// <param name="nodeIndex">The supplied landmark or region node identity.</param>
     /// <param name="nodeCount">The exact retained document's node count.</param>
-    /// <param name="parameterName">The constructor argument identifying this input.</param>
+    /// <param name="parameterName">The constructor or factory argument identifying this input.</param>
     /// <exception cref="ArgumentOutOfRangeException">The index is negative or at least the document's node count.</exception>
     private static void RequireNode(int nodeIndex, int nodeCount, string parameterName)
     {

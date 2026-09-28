@@ -11,6 +11,117 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks exact posed landmarks, document identity and bounded ownership independently of format metadata.</summary>
 public sealed class PortraitAnatomyBindingTests
 {
+    /// <summary>Horizontal mouth corners use their paired midpoint in rest and animated poses without changing eye-derived facing.</summary>
+    [Fact]
+    public void MouthCornersUseTheirMidpointAndTheExactPublishedPose()
+    {
+        var landmarks = Landmarks();
+        landmarks[3] = new Vector3(2, 0, 1);
+        landmarks[4] = new Vector3(-4, 0, 1);
+        var source = Source(landmarks);
+        var evaluator = new ScenePoseEvaluator(source);
+        var pose = evaluator.CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
+        evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
+        int[] region = [6, 6];
+        var binding = PortraitAnatomyBinding.FromMouthCorners(source, 1, 2, 3, 4, 5, region);
+        region[0] = region[1] = 7;
+
+        var rest = binding.MeasureFrame(pose, TestContext.Current.CancellationToken);
+
+        Assert.Equal(new Vector3(-.5f, 1, 1), rest.Region.FaceAnchor);
+        Assert.Equal(Vector3.UnitZ, rest.Facing);
+        Near(Vector3.Normalize(new Vector3(1, 2, 0)), rest.Up);
+        Assert.Equal([6], binding.RegionNodeIndices);
+        Assert.Equal(1, pose.Version);
+        evaluator.EvaluateClip(pose, 0, 1, cancellationToken: TestContext.Current.CancellationToken);
+        var animated = binding.MeasureFrame(pose, TestContext.Current.CancellationToken);
+        Near(new Vector3(5, 4, -1.5f), animated.Region.FaceAnchor);
+        Near(Vector3.UnitX, animated.Facing);
+        Near(Vector3.Normalize(new Vector3(0, 2, -1)), animated.Up);
+        evaluator.EvaluateRest(pose, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(new Vector3(-.5f, 1, 1), rest.Region.FaceAnchor);
+        Near(new Vector3(5, 4, -1.5f), animated.Region.FaceAnchor);
+    }
+
+    /// <summary>The mouth-corner factory preserves exact source identity, published-pose requirements and cancellation ownership.</summary>
+    [Fact]
+    public void MouthCornerBindingRetainsPoseAdmissionAndCancellation()
+    {
+        var source = Source();
+        var binding = PortraitAnatomyBinding.FromMouthCorners(source, 1, 2, 3, 4, 5, [6]);
+        var pose = new ScenePoseEvaluator(source).CreateWorkspace(0, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Throws<ArgumentNullException>(() => binding.MeasureFrame(null!, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidOperationException>(() => binding.MeasureFrame(pose, TestContext.Current.CancellationToken));
+        Assert.False(pose.HasPose);
+        var wrongSource = Assert.Throws<ArgumentException>(() => binding.MeasureFrame(RestPose(Source()),
+            TestContext.Current.CancellationToken));
+        Assert.Equal("pose", wrongSource.ParamName);
+        pose = RestPose(source);
+        var world = pose.WorldMatrices.ToArray();
+        var local = pose.LocalMatrices.ToArray();
+        var positions = pose.GetWorldPositions(0).ToArray();
+        var version = pose.Version;
+        using var canceled = new CancellationTokenSource();
+        canceled.Cancel();
+
+        var error = Assert.Throws<OperationCanceledException>(() => binding.MeasureFrame(pose, canceled.Token));
+
+        Assert.Equal(canceled.Token, error.CancellationToken);
+        Assert.Equal(version, pose.Version);
+        Assert.Equal(world, pose.WorldMatrices.ToArray());
+        Assert.Equal(local, pose.LocalMatrices.ToArray());
+        Assert.Equal(positions, pose.GetWorldPositions(0).ToArray());
+    }
+
+    /// <summary>Factory index failures identify the public mouth-corner names rather than the delegated lip constructor names.</summary>
+    /// <param name="slot">Head, left eye, right eye, left mouth corner or right mouth corner argument position.</param>
+    /// <param name="invalidIndex">A negative index or the first index outside the fixture.</param>
+    [Theory]
+    [InlineData(0, -1)]
+    [InlineData(0, 8)]
+    [InlineData(1, -1)]
+    [InlineData(1, 8)]
+    [InlineData(2, -1)]
+    [InlineData(2, 8)]
+    [InlineData(3, -1)]
+    [InlineData(3, 8)]
+    [InlineData(4, -1)]
+    [InlineData(4, 8)]
+    public void MouthCornerFactoryRejectsInvalidLandmarksWithPublicParameterNames(int slot, int invalidIndex)
+    {
+        var source = Source();
+        int[] indices = [1, 2, 3, 4, 5];
+        string[] names = ["headNodeIndex", "leftEyeNodeIndex", "rightEyeNodeIndex", "leftMouthCornerNodeIndex", "rightMouthCornerNodeIndex"];
+        indices[slot] = invalidIndex;
+
+        var error = Assert.Throws<ArgumentOutOfRangeException>(() => PortraitAnatomyBinding.FromMouthCorners(source,
+            indices[0], indices[1], indices[2], indices[3], indices[4], [6]));
+
+        Assert.Equal(names[slot], error.ParamName);
+    }
+
+    /// <summary>Factory creation keeps existing document and region admission, and degenerate paired midpoints remain invalid.</summary>
+    [Fact]
+    public void MouthCornerFactoryRetainsRegionAndAnatomyRejections()
+    {
+        var source = Source();
+        var missingSource = Assert.Throws<ArgumentNullException>(() => PortraitAnatomyBinding.FromMouthCorners(
+            null!, 1, 2, 3, 4, 5, [6]));
+        Assert.Equal("document", missingSource.ParamName);
+        var missingRegion = Assert.Throws<ArgumentNullException>(() => PortraitAnatomyBinding.FromMouthCorners(
+            source, 1, 2, 3, 4, 5, null!));
+        Assert.Equal("regionNodeIndices", missingRegion.ParamName);
+        Assert.Throws<ArgumentException>(() => PortraitAnatomyBinding.FromMouthCorners(source, 1, 2, 3, 4, 5, []));
+        Assert.Throws<ArgumentOutOfRangeException>(() => PortraitAnatomyBinding.FromMouthCorners(source, 1, 2, 3, 4, 5,
+            Enumerable.Repeat(6, source.Nodes.Count + 1).ToArray()));
+        var landmarks = Landmarks();
+        landmarks[3] = new Vector3(2, 2, 1);
+        landmarks[4] = new Vector3(-2, 2, 1);
+        var degenerate = Source(landmarks);
+        var binding = PortraitAnatomyBinding.FromMouthCorners(degenerate, 1, 2, 3, 4, 5, [6]);
+        Assert.Throws<InvalidDataException>(() => binding.MeasureFrame(RestPose(degenerate), TestContext.Current.CancellationToken));
+    }
+
     /// <summary>Explicit landmark indices determine the center and axes while only requested indexed geometry frames them.</summary>
     [Fact]
     public void ExactLandmarksAndExplicitRegionIgnoreLabelsDescendantsAndUnindexedVertices()

@@ -9,16 +9,20 @@ using Slfx77.Multitool.Core.Media;
 
 namespace Slfx77.Multitool.Media.Images;
 
-/// <summary>Identifies and decodes an ordinary image's first frame under an explicit caller pixel policy.</summary>
+/// <summary>Identifies and decodes ordinary image pixels under explicit first-frame or indexed-frame policies.</summary>
 /// <remarks>
 /// Calls borrow one readable, seekable stream and restore its incoming position without closing it.
 /// The owner must serialize access and keep its bytes unchanged through each call. Encoded input is not
-/// copied in full. ImageSharp uses one worker, skips metadata, decodes at most one frame and retains no
+/// copied in full. ImageSharp uses one worker, skips metadata and retains no
 /// allocator pool. Identification uses a 128 MiB allocation-group ceiling; decoding raises that ceiling
 /// when needed to hold the admitted RGBA frame, rounded up to whole MiB. These are allocation-group
 /// limits, not a total process-memory guarantee. The caller's pixel policy bounds each decoded frame
 /// and the independent returned RGBA array. No resizing occurs. Calls are synchronous and should run
-/// on the existing media worker rather than a UI thread.
+/// on the existing media worker rather than a UI thread. Fits and Decode retain their tolerant single-frame
+/// behavior. Indexed selection separately preflights bounded GIF, PNG/APNG, WebP and uniform classic TIFF
+/// prefixes, then delegates pixel decoding and compositing to pinned ImageSharp 3.1.12. Its pixel budget
+/// includes retained prefix frames, one scratch canvas and the copied result; codec working memory and
+/// metadata remain additional allocations subject to the separate allocation-group ceiling.
 /// </remarks>
 public static class ImageFrameDecoder
 {
@@ -78,24 +82,101 @@ public static class ImageFrameDecoder
             cancellationToken.ThrowIfCancellationRequested();
             if (image.Width != info.Width || image.Height != info.Height)
                 throw new InvalidDataException("Decoded image dimensions differ from the admitted header.");
-            var pixels = new byte[checked(image.Width * image.Height * 4)];
-            image.ProcessPixelRows(accessor =>
-            {
-                for (var y = 0; y < accessor.Height; y++)
-                {
-                    var row = MemoryMarshal.AsBytes(accessor.GetRowSpan(y));
-                    var destination = pixels.AsSpan(y * image.Width * 4, row.Length);
-                    for (var offset = 0; offset < row.Length; offset += 65536)
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
-                        var count = Math.Min(65536, row.Length - offset);
-                        row.Slice(offset, count).CopyTo(destination.Slice(offset, count));
-                    }
-                }
-            });
-            cancellationToken.ThrowIfCancellationRequested();
-            return new DecodedImage(image.Width, image.Height, pixels);
+            return CopyFramePixels(image.Frames.RootFrame, cancellationToken);
         });
+    }
+
+    /// <summary>Discovers a selectable image-frame prefix without decoding pixels or retaining the input.</summary>
+    /// <param name="input">Borrowed readable, seekable image at its first byte; the incoming position is restored.</param>
+    /// <param name="policy">Positive per-canvas, frame-count and aggregate decoded-pixel limits.</param>
+    /// <param name="cancellationToken">Cancels fixed metadata reads, skips and return of an obsolete census.</param>
+    /// <returns>A complete or explicitly limited structural census; compressed pixels are not validated.</returns>
+    /// <exception cref="ArgumentNullException">The input or policy is null.</exception>
+    /// <exception cref="NotSupportedException">The stream cannot read or seek.</exception>
+    /// <exception cref="InvalidDataException">The inspected container headers are malformed.</exception>
+    /// <exception cref="EndOfStreamException">An inspected container header or payload extent is truncated.</exception>
+    /// <exception cref="OperationCanceledException">The request was canceled.</exception>
+    /// <exception cref="AggregateException">Both inspection and cursor restoration fail.</exception>
+    public static ImageFrameInspection InspectFrames(Stream input, ImageFramePolicy policy,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        ValidateInput(input, policy.MaximumPixels, policy.MaximumEdge, cancellationToken);
+        return WithRestoredPosition(input, () =>
+        {
+            using var borrowed = new ImageFramePrefixStream(input, input.Position, null, cancellationToken);
+            return ImageFrameCensus.Read(borrowed, policy, null, IdentificationOptions, cancellationToken).Inspection;
+        });
+    }
+
+    /// <summary>Decodes one indexed frame by replaying only its bounded, admitted prefix.</summary>
+    /// <param name="input">Borrowed readable, seekable image at its first byte; the incoming position is restored.</param>
+    /// <param name="frameIndex">Zero-based selected frame within the admitted prefix.</param>
+    /// <param name="policy">Limits for one canvas and the prefix, scratch canvas and returned RGBA storage.</param>
+    /// <param name="cancellationToken">Cancels preflight, decoder reads, pixel copying and publication.</param>
+    /// <returns>Independent straight-alpha RGBA pixels with format-defined frame compositing already applied.</returns>
+    /// <exception cref="ArgumentNullException">The input or policy is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The index is negative, exceeds the frame policy or does not exist.</exception>
+    /// <exception cref="NotSupportedException">The selected prefix exceeds policy or has unsupported geometry.</exception>
+    /// <exception cref="InvalidDataException">Preflight and decoded frame geometry or counts disagree.</exception>
+    /// <exception cref="ImageFormatException">The selected frame or one of its predecessors cannot decode.</exception>
+    /// <exception cref="OperationCanceledException">The request was canceled.</exception>
+    /// <exception cref="AggregateException">Both decoding and cursor restoration fail.</exception>
+    /// <remarks>No decoder or encoded copy survives the call. The owner serializes callers and keeps the
+    /// borrowed bytes unchanged throughout. TIFF directory traversal is cut at the selected page using a
+    /// borrowed read view that masks its next-directory pointer; the original bytes are never modified.</remarks>
+    public static DecodedImage DecodeFrame(Stream input, int frameIndex, ImageFramePolicy policy,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        ArgumentOutOfRangeException.ThrowIfNegative(frameIndex);
+        if (frameIndex >= policy.MaximumFrames) throw new ArgumentOutOfRangeException(nameof(frameIndex));
+        ValidateInput(input, policy.MaximumPixels, policy.MaximumEdge, cancellationToken);
+        return WithRestoredPosition(input, () =>
+        {
+            var origin = input.Position;
+            ImageFrameCensus census;
+            using (var borrowed = new ImageFramePrefixStream(input, origin, null, cancellationToken))
+                census = ImageFrameCensus.Read(borrowed, policy, frameIndex + 1, IdentificationOptions, cancellationToken);
+            var info = census.Inspection;
+            if (info.FrameCount <= frameIndex)
+            {
+                if (!info.IsComplete) throw new NotSupportedException(info.Diagnostic);
+                throw new ArgumentOutOfRangeException(nameof(frameIndex), "The requested image frame does not exist.");
+            }
+            using var selected = new ImageFramePrefixStream(input, origin, census.TiffNextPointerOffset, cancellationToken);
+            using var image = Image.LoadAsync<Rgba32>(CreateOptions(AllocationLimitMegabytes(info.Width, info.Height),
+                census.DecoderFrameLimit), selected, cancellationToken).GetAwaiter().GetResult();
+            cancellationToken.ThrowIfCancellationRequested();
+            if (image.Width != info.Width || image.Height != info.Height || image.Frames.Count != frameIndex + 1)
+                throw new InvalidDataException("Decoded image frames differ from the admitted prefix.");
+            return CopyFramePixels(image.Frames[frameIndex], cancellationToken);
+        });
+    }
+
+    /// <summary>Copies a decoded frame to independently owned RGBA with bounded cancellation intervals.</summary>
+    /// <param name="frame">Borrowed decoded pixels, retained by the enclosing ImageSharp image.</param>
+    /// <param name="cancellationToken">Cancels pixel-copy segments and result publication.</param>
+    /// <returns>Owned pixels that remain usable after both the image and encoded source close.</returns>
+    private static DecodedImage CopyFramePixels(ImageFrame<Rgba32> frame, CancellationToken cancellationToken)
+    {
+        var pixels = new byte[checked(frame.Width * frame.Height * 4)];
+        frame.ProcessPixelRows(accessor =>
+        {
+            for (var y = 0; y < accessor.Height; y++)
+            {
+                var row = MemoryMarshal.AsBytes(accessor.GetRowSpan(y));
+                var destination = pixels.AsSpan(y * frame.Width * 4, row.Length);
+                for (var offset = 0; offset < row.Length; offset += 65536)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var count = Math.Min(65536, row.Length - offset);
+                    row.Slice(offset, count).CopyTo(destination.Slice(offset, count));
+                }
+            }
+        });
+        cancellationToken.ThrowIfCancellationRequested();
+        return new DecodedImage(frame.Width, frame.Height, pixels);
     }
 
     /// <summary>Applies the same dimension policy to metadata supplied by application-specific image readers.</summary>
@@ -178,10 +259,11 @@ public static class ImageFrameDecoder
         return limit == 128 ? IdentificationOptions : CreateOptions(limit);
     }
 
-    /// <summary>Creates private, single-frame decoder settings without mutating the application's ImageSharp defaults.</summary>
+    /// <summary>Creates private decoder settings without mutating the application's ImageSharp defaults.</summary>
     /// <param name="allocationLimitMegabytes">The positive, admitted allocation-group ceiling in whole MiB.</param>
-    /// <returns>One-worker, metadata-free options with the supplied allocation-group ceiling and no retained pool.</returns>
-    private static DecoderOptions CreateOptions(int allocationLimitMegabytes)
+    /// <param name="maximumFrames">The explicit decoder iteration limit; existing first-frame calls use one.</param>
+    /// <returns>One-worker, metadata-free options with bounded iterations, allocation groups and no retained pool.</returns>
+    private static DecoderOptions CreateOptions(int allocationLimitMegabytes, uint maximumFrames = 1)
     {
         var configuration = Configuration.Default.Clone();
         configuration.MaxDegreeOfParallelism = 1;
@@ -190,6 +272,6 @@ public static class ImageFrameDecoder
             AllocationLimitMegabytes = allocationLimitMegabytes,
             MaximumPoolSizeMegabytes = 0
         });
-        return new DecoderOptions { Configuration = configuration, MaxFrames = 1, SkipMetadata = true };
+        return new DecoderOptions { Configuration = configuration, MaxFrames = maximumFrames, SkipMetadata = true };
     }
 }

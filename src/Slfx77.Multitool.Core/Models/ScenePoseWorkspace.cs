@@ -99,13 +99,13 @@ public sealed class ScenePoseWorkspace
 
     /// <summary>Returns local visibility before ancestor, scene-selection or flipbook rules.</summary>
     /// <param name="nodeIndex">The exact document node index.</param>
-    /// <returns>Sampled binary visibility, or true when no property drives the node.</returns>
+    /// <returns>Sampled binary visibility, or the authored local rest value when no property bank is needed.</returns>
     /// <exception cref="InvalidOperationException">No complete pose has been published.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The node index is outside the document.</exception>
     public bool IsNodeVisible(int nodeIndex)
     {
         if ((uint)nodeIndex >= (uint)Document.Nodes.Count) throw new ArgumentOutOfRangeException(nameof(nodeIndex));
-        return RequirePublished().Properties?.IsVisible(nodeIndex) ?? true;
+        return RequirePublished().Properties?.IsVisible(nodeIndex) ?? Document.Nodes[nodeIndex].Visible;
     }
 
     /// <summary>Returns a borrowed, complete morph vector for the exact document node.</summary>

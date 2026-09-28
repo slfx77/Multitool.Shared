@@ -9,6 +9,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Scripts export ownership integrated — AWE runtime `90e1d29`, unchanged Shared pin `2efa1a6`.**
+`ScriptsTab.Export.cs`, `ScriptsTab.DialogueExport.cs`, `ScriptsTab.xaml.cs` and
+`ScriptsTab.Audio.cs` now use existing `ExclusiveWorkflowOperation` owners for
+file/TSV exports, voice exports and independent destination browsing. Local busy
+flags and export completion markers are removed. Captured selections and source
+revisions remain stable; shutdown cancels first, drains callbacks before disposing
+presenters and keeps the pane cancellation source until all consumers retire.
+
+Locked Windows Release passes with zero warnings or errors. Actual Scripts exports
+two fixture tables with exact UTF-8 bytes and nested output paths, restores command
+availability, and closes normally; PID 46528 is absent. Receipts `ScriptsOwners*`;
+AWE `docs/scripts-export-workflow.md`. Pending-picker shutdown/source replacement
+and concurrent voice-export interaction remain open. No new portable tests: this
+wiring is excluded from the portable application target. All claims released;
+checks terminal, no running AWE. Shared runtime and other consumer pins unchanged.
+
+**Active next work:** canonical AWE `Gen4Tab.Export.cs` and `Gen4Tab.xaml.cs` adopt
+the same shared owner to close an untracked picker/export shutdown gap. AWE main
+is `2c76547`, verified runtime `90e1d29`; Shared pin remains `2efa1a6`.
+
 **Verified GLB property animation — AWE `1f1cdaf`, exact Shared pin `2efa1a6`.**
 Material color/alpha/emission/specular, UV-transform and visibility import are
 preserved through AWE's metadata/matrix adapters. Hidden rest survives composition,
@@ -22,14 +42,6 @@ Normal closure releases all graphics leases with no window-owner failures.
 PID 54592 is closed. This is synthetic application evidence, not new engine pixel
 parity. Historical failed fixtures, the repaired Core bug and admission timeouts
 remain in receipts. [Scope and evidence](docs/node-rest-visibility.md).
-
-**Active coding: Scripts export ownership extraction in canonical AWE.**
-`ScriptsTab.Export.cs`, `ScriptsTab.DialogueExport.cs`, `ScriptsTab.xaml.cs` and
-`ScriptsTab.Audio.cs` are being changed to reuse `ExclusiveWorkflowOperation`,
-already used by Game Setup and Recovery. File/TSV admission stays separate from
-voice export; source leases, captured requests and existing job presenters remain.
-Next: focused consumer build/checks and review of shutdown ordering. Shared runtime
-and all other consumer pins are unchanged. No routine backup or publication.
 
 **AWE completion boundary:** most visible shared controls are adopted. Ordinary
 ASE/OMT Models, Levels and Files already use shared normalized/native paths; the

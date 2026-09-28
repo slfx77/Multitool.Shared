@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | Verified AWE **1f1cdaf**, exact Shared pin **2efa1a6**. GLB property/visibility import passes scoped tests, Blender 5.1 readback and actual AWE seek/rest/shutdown. PID54592 closed. Active canonical AWE Scripts export-admission extraction; no Shared runtime claim. |
+| `foundation` | Shared foundation and AWE migration | AWE main **2c76547**, verified runtime **90e1d29**, exact Shared pin **2efa1a6**. Scripts shared command ownership passes Windows Release and exact two-table GUI export. Active canonical AWE Gen4 export-ownership extraction in `Gen4Tab.Export.cs` and `Gen4Tab.xaml.cs`; no Shared runtime claim. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Scripts shared ownership verified — AWE runtime `90e1d29`, main `2c76547`, Shared pin `2efa1a6`:** file/TSV, voice and destination browsing adopt independent existing shared action owners. Shutdown retains cancellation until callbacks, jobs and source users drain. Windows Release passes with zero warnings/errors. Actual Scripts GUI exports two tables with exact UTF-8 bytes and nested relative paths; controls recover and PID46528 closes normally. Picker replacement/shutdown and concurrent voice interaction remain open. Receipts `ScriptsOwners*`; AWE `docs/scripts-export-workflow.md`. Active next work is the same extraction in `Gen4Tab.Export.cs` and `Gen4Tab.xaml.cs`, where complete picker/export commands currently escape pending-work shutdown tracking. No Shared runtime or other consumer pin change; peer files preserved.
 
 - **GLB property animation verified — Shared `2efa1a6`, AWE `1f1cdaf`:** scoped Media 130 C# / 74 Python, Core nine, Native 116, Blender 42 plus actual Blender 5.1 readback, and AWE 62 cases pass. Locked Windows Release has zero warnings/errors. Actual AWE shows expected color/UV changes, the hidden interval, and authored appearance after Rest pose. Normal closure leaves zero graphics leases and no window-owner failures; PID54592 is gone. Synthetic visual observations do not establish game-engine or numeric pixel parity. Historical admission failures, fixture repairs and the fixed Core hidden-rest fallback remain recorded in `PropertyImport*`; see `docs/node-rest-visibility.md`. Active next work: canonical AWE `ScriptsTab.Export.cs`, `ScriptsTab.DialogueExport.cs`, `ScriptsTab.xaml.cs`, `ScriptsTab.Audio.cs` adopt the existing `ExclusiveWorkflowOperation` with independent file/TSV and voice admission. No Shared runtime, other consumer pin or peer-file changes. All six milestones/TB1–TB6 remain incomplete; no backups or publication.
 

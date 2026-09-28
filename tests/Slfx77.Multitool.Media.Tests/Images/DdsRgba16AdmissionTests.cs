@@ -30,7 +30,7 @@ public sealed class DdsRgba16AdmissionTests
         Assert.False(stream.Disposed);
     }
 
-    /// <summary>RGBA8 APIs and the separate model-writer pixel recipe fail before consuming or narrowing RGBA16 data.</summary>
+    /// <summary>RGBA8 APIs reject narrowing while the model writer admits separate precision-preserving PNG preparation.</summary>
     [Fact]
     public void NarrowConsumersRequireAnExplicitPrecisionPath()
     {
@@ -47,9 +47,9 @@ public sealed class DdsRgba16AdmissionTests
         var image = new SceneImage("wide", new SceneImageSource("DDS",
             new SceneTextureDescriptor(4, 4, bitsPerPixel: 64), new SceneImagePayload("DDS", bytes)));
         var plan = ModelGltfImages.Plan(image, 0, token);
-        Assert.False(plan.IsSupported);
+        Assert.True(plan.IsSupported);
         Assert.False(plan.CanPreparePixels);
-        Assert.Contains("higher-precision", plan.Description, StringComparison.Ordinal);
+        Assert.Equal("image.dds-higher-precision", plan.PixelLimitationCode);
     }
 
     /// <summary>Similar-width integer, signed, floating-point and typeless layouts are not aliases for UNORM.</summary>

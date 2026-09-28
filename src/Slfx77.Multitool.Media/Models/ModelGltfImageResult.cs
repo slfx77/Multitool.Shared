@@ -23,6 +23,6 @@ internal sealed class ModelGltfImageResult
     internal SceneImage Image { get; }
     /// <summary>Resolved rows associated with the original document's image index.</summary>
     internal IReadOnlyList<ModelFidelityRow> Fidelity { get; }
-    /// <summary>Already produced independent RGBA8, retained only on explicit request; PNG-copy recipes do not decode to populate this field.</summary>
+    /// <summary>Already produced independent RGBA8, retained only on explicit request; PNG-copy and DDS16 recipes do not produce narrowed pixels for this field.</summary>
     internal DecodedImage? PreparedPixels { get; }
 }

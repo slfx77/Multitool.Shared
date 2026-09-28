@@ -88,7 +88,7 @@ internal sealed class ModelGltfImageWorkspace
             if (_plan.Draw.ImageMap[original] != _preparedSourceImages || _outputImages.Count != _preparedSourceImages)
                 throw new InvalidDataException("The selected image map is not in the recorded compact output order.");
             var encodedBound = image.Recipe == "png-copy" ? image.Content.Length : image.MaximumPngBytes;
-            var retainPixels = _needsPixels[original] && image.Recipe != "png-copy" && !_pixels.ContainsKey(original);
+            var retainPixels = _needsPixels[original] && image.CanPreparePixels && image.Recipe != "png-copy" && !_pixels.ContainsKey(original);
             var futurePixels = retainPixels ? checked((long)image.Width * image.Height * 4) : 0;
             var required = Math.Max(image.RequiredWorkingBytes,
                 checked(EncodedReservationMultiplier * encodedBound + futurePixels));
@@ -104,7 +104,7 @@ internal sealed class ModelGltfImageWorkspace
     /// <summary>Returns cached private RGBA8 preparation for one original planned image without guessing an opaque replacement.</summary>
     /// <param name="originalIndex">The original document image identity, never an output image index.</param>
     /// <param name="cancellationToken">Cancels admission and any first-use decoding.</param>
-    /// <returns>Borrowed cached prepared pixels, or null only for an explicit pixel-preparation limitation such as sixteen-bit PNG.</returns>
+    /// <returns>Borrowed cached prepared pixels, or null only for an explicit pixel-preparation limitation such as sixteen-bit PNG/DDS.</returns>
     /// <exception cref="InvalidDataException">The original image lacks a matching plan or exceeds aggregate admission.</exception>
     /// <exception cref="NotSupportedException">The complete source-image recipe is unsupported.</exception>
     internal DecodedImage? GetPixels(int originalIndex, CancellationToken cancellationToken = default)

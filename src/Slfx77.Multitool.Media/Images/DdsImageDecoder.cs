@@ -171,6 +171,142 @@ public static class DdsImageDecoder
         finally { input.Position = start; }
     }
 
+    /// <summary>Copies level-zero DXGI R16G16B16A16_UNORM samples into owned tight RGBA16 storage.</summary>
+    /// <param name="content">Borrowed DDS bytes containing level zero; declared lower payloads need not be present.</param>
+    /// <param name="maximumDecodedBytes">Positive inclusive output allocation budget, defaulting to 512 MiB.</param>
+    /// <param name="cancellationToken">Cancels admission, allocation, each copy of at most 16 KiB and publication.</param>
+    /// <returns>Owned top-left-origin RGBA16 little-endian samples with every stored channel bit retained.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The decoded byte budget is not positive.</exception>
+    /// <exception cref="InvalidDataException">The top extent is malformed or exceeds the decoded budget or array limit.</exception>
+    /// <exception cref="NotSupportedException">The layout is not DXGI R16G16B16A16_UNORM, or alpha is premultiplied or custom.</exception>
+    /// <exception cref="OperationCanceledException">Decoding was canceled without returning a partial image.</exception>
+    /// <remarks>Row padding is skipped. Unknown, straight and opaque alpha declarations retain the exact stored alpha;
+    /// hidden RGB is preserved without association, color conversion or normalization through floating-point values.</remarks>
+    public static Rgba16Image DecodeRgba16(ReadOnlySpan<byte> content, long maximumDecodedBytes = 512L * 1024 * 1024,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumDecodedBytes);
+        var header = ReadHeader(content, content.Length);
+        var selected = header.Levels[0];
+        var rgba = AllocateRgba16(header, selected, maximumDecodedBytes, cancellationToken);
+        var rowBytes = selected.Width * 8;
+        for (var y = 0; y < selected.Height; y++)
+        {
+            var source = content.Slice((int)(selected.EncodedOffset + y * selected.RowPitch), rowBytes);
+            var destination = rgba.AsSpan(y * rowBytes, rowBytes);
+            while (!source.IsEmpty)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var count = Math.Min(source.Length, 16 * 1024);
+                source[..count].CopyTo(destination);
+                source = source[count..];
+                destination = destination[count..];
+            }
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(selected.Width, selected.Height, rgba);
+    }
+
+    /// <summary>Reads level-zero DXGI R16G16B16A16_UNORM samples without requiring declared lower payloads.</summary>
+    /// <param name="input">Borrowed readable, seekable stream at DDS magic; it remains open and its position is restored.</param>
+    /// <param name="maximumDecodedBytes">Positive inclusive RGBA16 output allocation budget, defaulting to 512 MiB.</param>
+    /// <param name="cancellationToken">Cancels header and sample reads, allocation admission and publication.</param>
+    /// <returns>Owned tight RGBA16 little-endian samples, including unchanged stored alpha and hidden RGB.</returns>
+    /// <exception cref="ArgumentNullException">The borrowed stream is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The decoded byte budget is not positive.</exception>
+    /// <exception cref="InvalidDataException">The top extent is malformed or exceeds the decoded budget or array limit.</exception>
+    /// <exception cref="NotSupportedException">Stream access, surface, format or alpha interpretation is unsupported.</exception>
+    /// <exception cref="OperationCanceledException">Decoding was canceled; the source stays open with its cursor restored.</exception>
+    /// <exception cref="IOException">The source reports a read, length or positioning failure.</exception>
+    /// <remarks>Each read is at most 16 KiB, directly into the owned output. Padding and lower levels are sought over;
+    /// no encoded payload buffer, channel conversion or floating-point normalization is used.</remarks>
+    public static Rgba16Image DecodeRgba16(Stream input, long maximumDecodedBytes = 512L * 1024 * 1024,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumDecodedBytes);
+        var start = RequireStream(input, cancellationToken);
+        try
+        {
+            var header = ReadStreamHeader(input, input.Length - start, cancellationToken);
+            return DecodeRgba16Selected(input, start, header, header.Levels[0], maximumDecodedBytes, cancellationToken);
+        }
+        finally { input.Position = start; }
+    }
+
+    /// <summary>Reads one authored DXGI R16G16B16A16_UNORM level while skipping every unrelated payload.</summary>
+    /// <param name="input">Borrowed readable, seekable stream at DDS magic; it remains open and its position is restored.</param>
+    /// <param name="level">Zero-based index in the completely admitted authored chain.</param>
+    /// <param name="maximumDecodedBytes">Positive inclusive selected-level RGBA16 output budget, defaulting to 512 MiB.</param>
+    /// <param name="cancellationToken">Cancels extent admission, reads of at most 16 KiB, allocation and publication.</param>
+    /// <returns>Owned tight RGBA16 little-endian samples without synthesizing missing levels or rewriting stored channels.</returns>
+    /// <exception cref="ArgumentNullException">The borrowed source is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The level is negative or absent, or the decoded budget is not positive.</exception>
+    /// <exception cref="InvalidDataException">A declared extent is malformed or the selected output exceeds its budget or array limit.</exception>
+    /// <exception cref="NotSupportedException">Stream access, layout, lower-row alignment or alpha interpretation is unsupported.</exception>
+    /// <exception cref="OperationCanceledException">Decoding was canceled; the source stays open with its cursor restored.</exception>
+    /// <exception cref="IOException">The source reports a read, length or positioning failure.</exception>
+    /// <remarks>All declared levels must exist, but only the selected level is read. An authored chain may stop before
+    /// the smallest possible level. Packed multi-level rows must be tight because the header cannot establish tail alignment.</remarks>
+    public static Rgba16Image DecodeRgba16Level(Stream input, int level, long maximumDecodedBytes = 512L * 1024 * 1024,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(level);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumDecodedBytes);
+        var start = RequireStream(input, cancellationToken);
+        try
+        {
+            var chain = InspectMipChain(input, cancellationToken);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(level, chain.Levels.Count);
+            return DecodeRgba16Selected(input, start, chain, chain.Levels[level], maximumDecodedBytes, cancellationToken);
+        }
+        finally { input.Position = start; }
+    }
+
+    /// <summary>Reads only tight sample rows of one admitted wide level directly into independently owned storage.</summary>
+    /// <param name="input">Borrowed unchanged source; the enclosing operation restores its position.</param>
+    /// <param name="start">Absolute position of the DDS magic.</param>
+    /// <param name="chain">Validated storage and alpha declarations.</param>
+    /// <param name="selected">The admitted level whose samples are copied.</param>
+    /// <param name="maximumDecodedBytes">Positive inclusive output allocation budget.</param>
+    /// <param name="cancellationToken">Cancels allocation, bounded reads and publication.</param>
+    /// <returns>Owned RGBA16 little-endian pixels with row padding removed.</returns>
+    private static Rgba16Image DecodeRgba16Selected(Stream input, long start, DdsMipChainInfo chain,
+        DdsMipLevelInfo selected, long maximumDecodedBytes, CancellationToken cancellationToken)
+    {
+        var rgba = AllocateRgba16(chain, selected, maximumDecodedBytes, cancellationToken);
+        var rowBytes = selected.Width * 8;
+        for (var y = 0; y < selected.Height; y++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            input.Position = start + selected.EncodedOffset + y * selected.RowPitch;
+            ReadExactly(input, rgba.AsSpan(y * rowBytes, rowBytes), cancellationToken);
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(selected.Width, selected.Height, rgba);
+    }
+
+    /// <summary>Admits exact UNORM channel interpretation and the entire output size before allocating sample storage.</summary>
+    /// <param name="chain">The validated storage and alpha descriptors.</param>
+    /// <param name="selected">Positive admitted image dimensions.</param>
+    /// <param name="maximumDecodedBytes">Positive inclusive allocation budget.</param>
+    /// <param name="cancellationToken">Cancels immediately before allocation.</param>
+    /// <returns>New tight eight-byte-per-pixel storage without any source ownership.</returns>
+    /// <exception cref="NotSupportedException">The format or alpha meaning cannot be represented by this raw UNORM path.</exception>
+    /// <exception cref="InvalidDataException">The output exceeds its budget or managed array limit.</exception>
+    private static byte[] AllocateRgba16(DdsMipChainInfo chain, DdsMipLevelInfo selected,
+        long maximumDecodedBytes, CancellationToken cancellationToken)
+    {
+        if (chain.FormatId != DdsImageFormatIds.Rgba16Unorm ||
+            chain.AlphaMode is SceneAlphaMeaning.Premultiplied or SceneAlphaMeaning.Auxiliary)
+            throw new NotSupportedException("RGBA16 decoding requires DXGI R16G16B16A16_UNORM with unknown, straight or opaque alpha.");
+        var pixels = (long)selected.Width * selected.Height;
+        if (pixels > Array.MaxLength / 8 || pixels > maximumDecodedBytes / 8)
+            throw new InvalidDataException("The selected DDS level exceeds its decoded-pixel budget or managed array limit.");
+        cancellationToken.ThrowIfCancellationRequested();
+        return new byte[(int)(pixels * 8)];
+    }
+
     /// <summary>Reads only the declared header extension and admits the top extent against the source length.</summary>
     /// <param name="input">Borrowed stream currently at DDS magic, advanced past the header.</param>
     /// <param name="available">Source extent relative to DDS magic, including the header.</param>

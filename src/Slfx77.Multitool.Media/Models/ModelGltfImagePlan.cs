@@ -43,7 +43,7 @@ internal sealed class ModelGltfImagePlan
     internal int SourceImageIndex { get; }
     /// <summary>The selected original, standard or derived payload; null selects the legacy PNG bytes.</summary>
     internal SceneImagePayload? Payload { get; }
-    /// <summary>png-copy, dds-to-png or tga-to-png for supported plans.</summary>
+    /// <summary>png-copy, dds-to-png, dds16-to-png or tga-to-png for supported plans.</summary>
     internal string Recipe { get; }
     /// <summary>The validated level-zero width.</summary>
     internal int Width { get; }
@@ -53,7 +53,7 @@ internal sealed class ModelGltfImagePlan
     internal long RequiredWorkingBytes { get; }
     /// <summary>Separate conservative decoding and later encoding admission; a PNG copy requires only RequiredWorkingBytes.</summary>
     internal long RequiredPixelWorkingBytes { get; }
-    /// <summary>The conservative encoded-output bound, covering both a preserved PNG and a later RGBA8 re-encoding.</summary>
+    /// <summary>The conservative encoded-output bound, covering preserved PNG or sample-precision-matched PNG encoding.</summary>
     internal long MaximumPngBytes { get; }
     /// <summary>The single explicitly admitted unsigned-RG normal reconstruction rule, if any.</summary>
     internal SceneNormalZReconstruction? Normal { get; }

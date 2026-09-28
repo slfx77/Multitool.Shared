@@ -47,7 +47,7 @@ internal static class ModelGltfImages
     /// <summary>Applies one admitted recipe and resolves its fidelity rows without mutating encoded source images.</summary>
     /// <param name="plan">The exact plan retaining its immutable source payload.</param>
     /// <param name="maximumWorkingBytes">Inclusive working-byte admission for source retention and conservative simultaneous allocations.</param>
-    /// <param name="retainPreparedPixels">Retains already decoded DDS/TGA pixels for another admitted consumer; never forces PNG-copy decoding.</param>
+    /// <param name="retainPreparedPixels">Retains already decoded RGBA8 DDS/TGA pixels for another admitted consumer; never narrows DDS16 or forces PNG-copy decoding.</param>
     /// <param name="cancellationToken">Cancels decoding, normalization and PNG encoding.</param>
     /// <returns>A PNG-only image with no native source object, unused mips or display rules.</returns>
     /// <exception cref="NotSupportedException">The plan describes unsupported source semantics.</exception>
@@ -66,24 +66,41 @@ internal static class ModelGltfImages
             return new(preserved, plan.Fidelity);
         }
 
-        var prepared = PreparePixels(plan, maximumWorkingBytes, cancellationToken);
-        var png = PngExporter.Encode(prepared.Image, cancellationToken);
+        var wide = plan.Recipe == "dds16-to-png";
+        byte[] png;
+        ModelFidelityRow[] rows;
+        DecodedImage? retainedPixels = null;
+        if (wide)
+        {
+            var decoded = DdsImageDecoder.DecodeRgba16(plan.Content,
+                checked((long)plan.Width * plan.Height * 8), cancellationToken);
+            png = PngExporter.Encode(decoded, cancellationToken);
+            rows = plan.Fidelity.ToArray();
+        }
+        else
+        {
+            var prepared = PreparePixels(plan, maximumWorkingBytes, cancellationToken);
+            png = PngExporter.Encode(prepared.Image, cancellationToken);
+            rows = prepared.Fidelity.ToArray();
+            if (retainPreparedPixels) retainedPixels = prepared.Image;
+        }
         if (png.LongLength > plan.MaximumPngBytes)
             throw new InvalidDataException("The PNG encoder exceeded its admitted encoded-output bound.");
-        var rows = prepared.Fidelity.ToArray();
         ReplaceRow(rows, "pixels", Row(plan.SourceImageIndex, "pixels", ModelFidelityOutcome.Converted,
-            "image.level-zero-png", "Selected level-zero samples are encoded as PNG; shared integer component expansion is retained without color-space conversion."));
+            "image.level-zero-png", wide
+                ? "Selected level-zero unsigned sixteen-bit RGBA samples are encoded as PNG16 exactly, including transparent RGB, without color-space conversion or alpha rewriting."
+                : "Selected level-zero samples are encoded as PNG; shared integer component expansion is retained without color-space conversion."));
         var output = new SceneImage(plan.Source.Name, png);
         cancellationToken.ThrowIfCancellationRequested();
-        return new(output, rows, retainPreparedPixels ? prepared.Image : null);
+        return new(output, rows, retainedPixels);
     }
 
     /// <summary>Decodes admitted PNG/DDS/TGA pixels once for optional material-dependent processing before PNG encoding.</summary>
-    /// <param name="plan">The admitted image plan; PNG samples above eight bits require a separate precision-preserving path.</param>
+    /// <param name="plan">The admitted image plan; PNG or DDS samples above eight bits require precision-preserving encoded preparation.</param>
     /// <param name="maximumWorkingBytes">The inclusive byte budget for the complete preparation, including later encoding.</param>
     /// <param name="cancellationToken">Cancels admission, decoding and declared normal reconstruction.</param>
     /// <returns>Owned RGBA8 pixels and resolved preparation rows without another source owner or encoded output.</returns>
-    /// <exception cref="NotSupportedException">The recipe is unsupported or requires preserving PNG channel precision.</exception>
+    /// <exception cref="NotSupportedException">The recipe is unsupported or requires preserving PNG/DDS channel precision.</exception>
     /// <exception cref="InvalidDataException">The budget is insufficient or decoding contradicts the admitted metadata.</exception>
     internal static ModelGltfPixelResult PreparePixels(ModelGltfImagePlan plan, long maximumWorkingBytes,
         CancellationToken cancellationToken = default)
@@ -180,7 +197,12 @@ internal static class ModelGltfImages
             if (dds.AlphaMode is SceneAlphaMeaning.Premultiplied or SceneAlphaMeaning.Auxiliary)
                 throw new NotSupportedException("DDS alpha interpretation requires explicit material-dependent lowering.");
             var layout = dds.Layout;
-            if (layout.BitsPerPixel > 32 || BitOperations.PopCount(layout.RedMask) > 8 || BitOperations.PopCount(layout.GreenMask) > 8 ||
+            if (dds.FormatId == DdsImageFormatIds.Rgba16Unorm)
+            {
+                recipe = "dds16-to-png";
+                pixelLimitationCode = "image.dds-higher-precision";
+            }
+            else if (layout.BitsPerPixel > 32 || BitOperations.PopCount(layout.RedMask) > 8 || BitOperations.PopCount(layout.GreenMask) > 8 ||
                 BitOperations.PopCount(layout.BlueMask) > 8 || BitOperations.PopCount(layout.AlphaMask) > 8)
                 throw new NotSupportedException("DDS components wider than eight bits require higher-precision PNG preparation.");
             dimensions = (dds.Width, dds.Height);
@@ -229,7 +251,7 @@ internal static class ModelGltfImages
                 "The typed unsigned-RG rule selects the Z hemisphere; output quantization must be measured during preparation.",
                 new ModelFidelityBounds("normalized-z-quantization", "normalized-channel", NormalZError)));
         var retained = RetainedBytes(image);
-        var rgbaBytes = checked((long)dimensions.Width * dimensions.Height * 4);
+        var rgbaBytes = checked((long)dimensions.Width * dimensions.Height * (recipe == "dds16-to-png" ? 8 : 4));
         var maximumPng = checked(rgbaBytes + dimensions.Height + rgbaBytes / 128 + 1024 * 1024);
         if (recipe == "png-copy") maximumPng = Math.Max(bytes.Length, maximumPng);
         if (rgbaBytes > Array.MaxLength)
@@ -410,8 +432,8 @@ internal static class ModelGltfImages
         cancellationToken.ThrowIfCancellationRequested();
         if (!plan.IsSupported) throw new NotSupportedException(plan.Description);
         if (preparingPixels && !plan.CanPreparePixels)
-            throw new NotSupportedException(plan.PixelLimitationCode == "image.png-higher-precision"
-                ? "Sixteen-bit PNG channel rewriting requires an explicit higher-precision path."
+            throw new NotSupportedException(plan.PixelLimitationCode is "image.png-higher-precision" or "image.dds-higher-precision"
+                ? "Sixteen-bit image channel rewriting requires an explicit higher-precision path."
                 : "Prepared RGBA pixels exceed the managed array limit.");
         if ((preparingPixels ? plan.RequiredPixelWorkingBytes : plan.RequiredWorkingBytes) > maximumWorkingBytes)
             throw new InvalidDataException("Image preparation exceeds the working-byte budget before pixel allocation.");

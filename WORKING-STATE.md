@@ -34,6 +34,28 @@ A Files Granny clip chooser, private-game visual parity, broader lifecycle/GUI,
 callable reviews and full six-milestone/TB1–TB6 acceptance remain open. See
 [component scope and evidence](docs/awe-files-native-models.md).
 
+**Shared follow-ups from Bethesda's September 28 reader integration:** the peer
+reports BMT `d572fb94` at Shared pin `0152179` passes 1,287 targeted tests,
+billboard engine vectors and cone/ball cells, gates 1a/1b, Blender readback
+220/220 and Cycles/EEVEE checks. Receipts are in BMT
+`TestOutput/billboards-reader-20260928/`. This supplies reader/corpus evidence for
+that checkpoint; it is not a fresh Foundation run or complete Shared acceptance.
+Foundation owns the remaining Shared work:
+
+- Lower DrawnWinding in GLB; 74/220 corpus exports currently report
+  `reflected-face-unlowered`. Preserve honest degradation until implemented.
+- Narrow the degraded normals report for lit single-sided primitives when
+  reflection cannot occur.
+- Reduce repeated billboard evidence storage (reported about 23 KB per node)
+  without losing provenance or silently exceeding the 4 MiB GLB metadata budget.
+- Represent or report negative/zero rest world scale beneath billboards in the
+  shared contract/export results; the current diagnostic is reader-side only.
+
+These are queued implementation items, not completed work. AWE remains the active
+consumer, with Files model thumbnails next. Bethesda retains its application and
+pin ownership and has released all Shared claims. The three unmerged historical
+Shared branches/worktrees named in the mailbox remain preserved pending review.
+
 **Previous checkpoint: compact native preview layout.** Shared `47aac1f` (initial `db89d21`) changes
 `NativeSceneDiagnosticControls.cs` and the shared English catalog: warnings retain
 a visible summary and move complete selectable text into a native Details flyout.

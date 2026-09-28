@@ -12,8 +12,9 @@ namespace Slfx77.Multitool.Media.Images;
 /// <summary>Identifies and decodes ordinary image pixels under explicit first-frame or indexed-frame policies.</summary>
 /// <remarks>
 /// Calls borrow one readable, seekable stream and restore its incoming position without closing it.
-/// The owner must serialize access and keep its bytes unchanged through each call. Encoded input is not
-/// copied in full. ImageSharp uses one worker, skips metadata and retains no
+/// The owner must serialize access and keep its bytes unchanged through each call. Calls read seekable
+/// input directly through a cancellable borrowed view, avoiding ImageSharp's asynchronous input staging.
+/// ImageSharp uses one worker, skips metadata and retains no
 /// allocator pool. Identification uses a 128 MiB allocation-group ceiling; decoding raises that ceiling
 /// when needed to hold the admitted RGBA frame, rounded up to whole MiB. These are allocation-group
 /// limits, not a total process-memory guarantee. The caller's pixel policy bounds each decoded frame
@@ -23,6 +24,8 @@ namespace Slfx77.Multitool.Media.Images;
 /// prefixes, then delegates pixel decoding and compositing to pinned ImageSharp 3.1.12. Its pixel budget
 /// includes retained prefix frames, one scratch canvas and the copied result; codec working memory and
 /// metadata remain additional allocations subject to the separate allocation-group ceiling.
+/// Cancellation is checked at source reads, metadata steps and pixel-copy segments; synchronous codec
+/// computation between source reads cannot be interrupted through the public ImageSharp API.
 /// </remarks>
 public static class ImageFrameDecoder
 {
@@ -46,7 +49,8 @@ public static class ImageFrameDecoder
         ValidateInput(input, maximumPixels, maximumEdge, cancellationToken);
         return WithRestoredPosition(input, () =>
         {
-            var info = Image.IdentifyAsync(IdentificationOptions, input, cancellationToken).GetAwaiter().GetResult();
+            using var borrowed = new ImageFramePrefixStream(input, input.Position, null, cancellationToken);
+            var info = Image.Identify(IdentificationOptions, borrowed);
             cancellationToken.ThrowIfCancellationRequested();
             return FitsDimensions(info.Width, info.Height, maximumPixels, maximumEdge);
         });
@@ -71,14 +75,14 @@ public static class ImageFrameDecoder
         ValidateInput(input, maximumPixels, maximumEdge, cancellationToken);
         return WithRestoredPosition(input, () =>
         {
-            var start = input.Position;
-            var info = Image.IdentifyAsync(IdentificationOptions, input, cancellationToken).GetAwaiter().GetResult();
+            using var borrowed = new ImageFramePrefixStream(input, input.Position, null, cancellationToken);
+            var info = Image.Identify(IdentificationOptions, borrowed);
             cancellationToken.ThrowIfCancellationRequested();
             if (!FitsDimensions(info.Width, info.Height, maximumPixels, maximumEdge))
                 throw new NotSupportedException("The image dimensions exceed the image decoding policy.");
 
-            input.Position = start;
-            using var image = Image.LoadAsync<Rgba32>(DecodeOptions(info.Width, info.Height), input, cancellationToken).GetAwaiter().GetResult();
+            borrowed.Position = 0;
+            using var image = Image.Load<Rgba32>(DecodeOptions(info.Width, info.Height), borrowed);
             cancellationToken.ThrowIfCancellationRequested();
             if (image.Width != info.Width || image.Height != info.Height)
                 throw new InvalidDataException("Decoded image dimensions differ from the admitted header.");
@@ -130,7 +134,7 @@ public static class ImageFrameDecoder
     {
         ArgumentNullException.ThrowIfNull(policy);
         ArgumentOutOfRangeException.ThrowIfNegative(frameIndex);
-        if (frameIndex >= policy.MaximumFrames) throw new ArgumentOutOfRangeException(nameof(frameIndex));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(frameIndex, policy.MaximumFrames);
         ValidateInput(input, policy.MaximumPixels, policy.MaximumEdge, cancellationToken);
         return WithRestoredPosition(input, () =>
         {
@@ -145,8 +149,10 @@ public static class ImageFrameDecoder
                 throw new ArgumentOutOfRangeException(nameof(frameIndex), "The requested image frame does not exist.");
             }
             using var selected = new ImageFramePrefixStream(input, origin, census.TiffNextPointerOffset, cancellationToken);
-            using var image = Image.LoadAsync<Rgba32>(CreateOptions(AllocationLimitMegabytes(info.Width, info.Height),
-                census.DecoderFrameLimit), selected, cancellationToken).GetAwaiter().GetResult();
+            // ImageSharp's asynchronous decoder stages custom streams even when they can seek.
+            // This synchronous worker API instead reads the cancellable borrowed view directly.
+            using var image = Image.Load<Rgba32>(CreateOptions(AllocationLimitMegabytes(info.Width, info.Height),
+                census.DecoderFrameLimit), selected);
             cancellationToken.ThrowIfCancellationRequested();
             if (image.Width != info.Width || image.Height != info.Height || image.Frames.Count != frameIndex + 1)
                 throw new InvalidDataException("Decoded image frames differ from the admitted prefix.");

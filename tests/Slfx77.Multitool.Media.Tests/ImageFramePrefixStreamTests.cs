@@ -48,7 +48,9 @@ public sealed class ImageFramePrefixStreamTests
         Assert.Equal(2, await view.ReadAsync(result.AsMemory(), TestContext.Current.CancellationToken));
         Assert.Equal(new byte[] { 0, 6, 0, 0 }, result);
         Assert.Equal(0, view.Seek(-6, SeekOrigin.Current));
+#pragma warning disable CA1835 // Exercise the array overload itself; the preceding assertion covers Memory<byte>.
         Assert.Equal(4, await view.ReadAsync(result, 0, 4, TestContext.Current.CancellationToken));
+#pragma warning restore CA1835
         Assert.Equal(new byte[] { 1, 0, 0, 0 }, result);
         Assert.Throws<ArgumentOutOfRangeException>(() => view.Seek(-1, SeekOrigin.Begin));
         Assert.Throws<ArgumentOutOfRangeException>(() => view.Position = 7);
@@ -80,7 +82,7 @@ public sealed class ImageFramePrefixStreamTests
         await lifetime.CancelAsync();
         Assert.ThrowsAny<OperationCanceledException>(() => view.ReadByte());
         await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
-            await view.ReadAsync(new byte[3].AsMemory(), TestContext.Current.CancellationToken));
+            Assert.Equal(0, await view.ReadAsync(new byte[3].AsMemory(), TestContext.Current.CancellationToken)));
         Assert.Equal(1, input.Position);
         Assert.Equal(0, view.Position);
     }

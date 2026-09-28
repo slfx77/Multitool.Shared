@@ -19,7 +19,6 @@ public sealed class ImageFrameSelectionTests
     [InlineData("png")]
     [InlineData("png-default")]
     [InlineData("webp")]
-    [InlineData("webp-metadata")]
     public void AnimationFramesAreDistinctAndOwned(string format)
     {
         var encoded = Animation(format);
@@ -48,6 +47,52 @@ public sealed class ImageFrameSelectionTests
         byte[] redBlue = [255, 0, 0, 255, 0, 0, 255, 255];
         Assert.Equal(redRed, first.Pixels.ToArray());
         Assert.Equal(redBlue, second.Pixels.ToArray());
+    }
+
+    /// <summary>The pinned WebP metadata traversal limitation is explicit while preceding ordinary frames remain inspectable.</summary>
+    [Fact]
+    public void WebpMetadataLayoutRetainsSafeEarlierPrefix()
+    {
+        using var input = new MemoryStream(Animation("webp-metadata"), writable: false);
+        var policy = new ImageFramePolicy(2, 2, 4, 48);
+        var token = TestContext.Current.CancellationToken;
+        var info = ImageFrameDecoder.InspectFrames(input, policy, token);
+        Assert.Equal(1, info.FrameCount);
+        Assert.Equal(ImageFrameInspectionStatus.UnsupportedLayout, info.Status);
+        Assert.Contains("ImageSharp 3.1.12", info.Diagnostic);
+        var first = ImageFrameDecoder.DecodeFrame(input, 0, policy, token);
+        byte[] expected = [255, 0, 0, 255, 255, 0, 0, 255];
+        Assert.Equal(expected, first.Pixels.ToArray());
+        Assert.Throws<NotSupportedException>(() => ImageFrameDecoder.DecodeFrame(input, 1, policy, token));
+        Assert.Equal(0, input.Position);
+    }
+
+    /// <summary>Metadata and selected decoding read only buffered image prefixes rather than copying a large unused encoded tail.</summary>
+    /// <param name="operation">The public metadata or image operation to exercise.</param>
+    [Theory]
+    [InlineData("fits")]
+    [InlineData("decode")]
+    [InlineData("frame")]
+    [InlineData("inspect-static")]
+    public void SeekableInputIsNotCopiedInFull(string operation)
+    {
+        using var image = new Image<Rgba32>(1, 1, new Rgba32(255, 0, 0, 255));
+        using var encoded = new MemoryStream();
+        if (operation == "inspect-static") image.SaveAsBmp(encoded); else image.SaveAsPng(encoded);
+        using var input = new ImageFrameReadCountStream(encoded.ToArray(), 1024 * 1024);
+        var token = TestContext.Current.CancellationToken;
+        var policy = new ImageFramePolicy(1, 1, 2, 16);
+        switch (operation)
+        {
+            case "fits": Assert.True(ImageFrameDecoder.Fits(input, 1, 1, token)); break;
+            case "decode": _ = ImageFrameDecoder.Decode(input, 1, 1, token); break;
+            case "frame": _ = ImageFrameDecoder.DecodeFrame(input, 0, policy, token); break;
+            case "inspect-static": Assert.Equal(1, ImageFrameDecoder.InspectFrames(input, policy, token).FrameCount); break;
+            default: throw new ArgumentOutOfRangeException(nameof(operation));
+        }
+        Assert.InRange(input.BytesRead, 1, input.Length / 2);
+        Assert.Equal(0, input.Position);
+        Assert.True(input.CanRead);
     }
 
     /// <summary>Uniform classic TIFF pages honor byte order and a nonzero encoded origin without reading an invalid later directory.</summary>
@@ -214,7 +259,7 @@ public sealed class ImageFrameSelectionTests
         return format == "webp-metadata" ? AddWebpMetadata(bytes) : bytes;
     }
 
-    /// <summary>Inserts a legal empty XMP chunk between actual WebP frames to distinguish frames from decoder loop iterations.</summary>
+    /// <summary>Inserts a nonempty XMP packet between actual WebP frames to distinguish frames from decoder loop iterations.</summary>
     private static byte[] AddWebpMetadata(byte[] source)
     {
         var position = 12;
@@ -224,10 +269,15 @@ public sealed class ImageFrameSelectionTests
             var end = checked(position + 8 + length + (length & 1));
             if (source.AsSpan(position, 4).SequenceEqual("ANMF"u8))
             {
-                var result = new byte[source.Length + 8];
+                ReadOnlySpan<byte> packet = "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"/></x:xmpmeta>"u8;
+                var chunkLength = 8 + packet.Length + (packet.Length & 1);
+                var result = new byte[source.Length + chunkLength];
                 source.AsSpan(0, end).CopyTo(result);
                 "XMP "u8.CopyTo(result.AsSpan(end));
-                source.AsSpan(end).CopyTo(result.AsSpan(end + 8));
+                BinaryPrimitives.WriteUInt32LittleEndian(result.AsSpan(end + 4), (uint)packet.Length);
+                packet.CopyTo(result.AsSpan(end + 8));
+                source.AsSpan(end).CopyTo(result.AsSpan(end + chunkLength));
+                result[20] |= 4; // VP8X advertises the added XMP payload.
                 BinaryPrimitives.WriteUInt32LittleEndian(result.AsSpan(4), (uint)result.Length - 8);
                 return result;
             }

@@ -18,8 +18,13 @@ mips, first-frame fallback, zoom/channels, selection and original exports remain
 Active files: Shared `Media/Images/ImageFrameDecoder.cs` and supporting frame
 policy/census/tests, `WinUI/Images/ImagePreviewControl` / `ImageFrameOption`, and
 the common string catalog; AWE Archive preview request/result/input/operation,
-`ArchiveTab.cs`, focused tests and its catalog. No build has run yet. Desktop
-interaction remains stopped following the owner's Escape input.
+`ArchiveTab.cs`, focused tests and its catalog. Initial Shared f55c551 builds and
+passes 71/72 selected cases. The failed WebP metadata fixture exposed a pinned
+codec boundary, now being reported explicitly. The same check identified whole-
+input staging in ImageSharp's async calls; direct borrowed-stream decoding replaces
+it while preserving first-frame policy. Final Shared and AWE checks are pending.
+Desktop interaction remains stopped following the owner's Escape input. See
+[component scope](docs/image-frame-selection.md).
 
 **Completed increment: AWE Recovery results table (Milestones 2/5).** Main
 **77d3220** records runtime **ff65939**, exact Shared **be912d0**. Recovery adopts

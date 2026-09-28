@@ -34,7 +34,7 @@ internal sealed class ImageFrameCensus
 
     /// <summary>Gets the discovered prefix and its explicit completeness state.</summary>
     internal ImageFrameInspection Inspection => new(_width, _height, _count, _status, _diagnostic);
-    /// <summary>Gets the decoder's iteration limit, including WebP metadata chunks within the prefix.</summary>
+    /// <summary>Gets the decoder-specific iteration limit for the structurally admitted prefix.</summary>
     internal uint DecoderFrameLimit { get; private set; }
     /// <summary>Gets the relative next-IFD field to mask for a selected TIFF prefix, otherwise null.</summary>
     internal long? TiffNextPointerOffset { get; private set; }
@@ -65,13 +65,13 @@ internal sealed class ImageFrameCensus
             scan.ReadTiff();
         else
         {
-            var format = Image.DetectFormatAsync(identificationOptions, input, token).GetAwaiter().GetResult();
+            var format = Image.DetectFormat(identificationOptions, input);
             input.Position = scan._origin;
             if (format.Name is not ("JPEG" or "BMP" or "PBM" or "QOI" or "TGA"))
                 scan.Unsupported("This image format has no bounded frame-layout adapter.");
             else
             {
-                var info = Image.IdentifyAsync(identificationOptions, input, token).GetAwaiter().GetResult();
+                var info = Image.Identify(identificationOptions, input);
                 _ = scan.AddFrame(info.Width, info.Height, 1);
             }
         }
@@ -205,7 +205,7 @@ internal sealed class ImageFrameCensus
         }
     }
 
-    /// <summary>Counts WebP animation iterations, retaining metadata-chunk counts used by the pinned decoder.</summary>
+    /// <summary>Counts WebP frames while rejecting metadata layouts the pinned animation decoder cannot traverse safely.</summary>
     private void ReadWebp()
     {
         Span<byte> header = stackalloc byte[12];
@@ -255,7 +255,14 @@ internal sealed class ImageFrameCensus
                     { Unsupported("WebP compressed-frame dimensions differ from its animation rectangle."); return; }
                     if (!AddFrame(width, height, iterations)) return;
                 }
-                else if (!type.SequenceEqual("EXIF"u8) && !type.SequenceEqual("XMP "u8))
+                else if (type.SequenceEqual("EXIF"u8) || type.SequenceEqual("XMP "u8))
+                {
+                    // ImageSharp 3.1.12 ParseOptionalChunks skips and then rereads metadata when
+                    // SkipMetadata is set, and consumes following chunks without reading their type.
+                    Unsupported("ImageSharp 3.1.12 cannot safely traverse WebP animation metadata; only the preceding frame prefix is admitted.");
+                    return;
+                }
+                else
                 { Unsupported("This WebP animation contains chunks unsupported by bounded decoder iteration mapping."); return; }
             }
             else if (type.SequenceEqual("VP8 "u8) || type.SequenceEqual("VP8L"u8))

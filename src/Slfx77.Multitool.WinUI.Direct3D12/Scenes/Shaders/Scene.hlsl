@@ -394,63 +394,65 @@ float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage)
 
     coverage = surface.a;
     surface.a = 1.0f;
-    if (Flags.z != 0.0f) return surface;
+    if (Flags.z == 0.0f)
+    {
 
-    float direct = 0.0f;
-    float3 normal = 0.0f;
-    if (Flags.w != 1.0f)
-    {
-        normal = UnitNormalOrZero(input.Normal);
-        if (any(normal != 0.0f))
+        float direct = 0.0f;
+        float3 normal = 0.0f;
+        if (Flags.w != 1.0f)
         {
-            // Surface derivatives already face the viewer, including reflected placements.
-            if (!frontFace && Flags.w != 2.0f) normal = -normal;
-            if (Maps.x != 0.0f) normal = ApplyNormalMap(tangent, bitangent, normal, frontFace, mapped);
-            direct = LightDirectionAndIntensity.w * max(dot(normal, LightDirectionAndIntensity.xyz), 0.0f);
+            normal = UnitNormalOrZero(input.Normal);
+            if (any(normal != 0.0f))
+            {
+                // Surface derivatives already face the viewer, including reflected placements.
+                if (!frontFace && Flags.w != 2.0f) normal = -normal;
+                if (Maps.x != 0.0f) normal = ApplyNormalMap(tangent, bitangent, normal, frontFace, mapped);
+                direct = LightDirectionAndIntensity.w * max(dot(normal, LightDirectionAndIntensity.xyz), 0.0f);
+            }
         }
-    }
-    // Occlusion attenuates ambient illumination, never the direct light or alpha.
-    float ambientScale = Maps.z != 0.0f ? lerp(1.0f, occlusion, Maps.w) : 1.0f;
-    if (Pbr.x != 0.0f)
-    {
-        float3 view = UnitNormalOrZero(View.xyz - View.w * input.WorldPosition);
-        // Color factors may exceed one. Clamp physical F0 before applying the independent strength.
-        // KHR_materials_ior uses zero as infinite IOR. Retain the exact original
-        // 0.04 constant for the default 1.5 material and the existing color/strength order.
-        float ior = max(Pbr.x, 1.0f); // Keep even the unused sentinel calculation finite.
-        // Large-IOR division may use a subnormal reciprocal that the GPU flushes
-        // to zero. This equivalent form tends to one instead; near unity retain
-        // the small numerator so its precision is not lost to subtraction.
-        float iorRatio = ior <= 2.0f ? (ior - 1.0f) / (ior + 1.0f) : 1.0f - 2.0f / (ior + 1.0f);
-        float reflectance = Pbr.x < 0.0f ? 1.0f : Pbr.x == 1.5f ? 0.04f : iorRatio * iorRatio;
-        float3 dielectricF0 = saturate(reflectance * specularColor) * specularStrength;
-        float3 directPbr = MetallicRoughnessLight(surface.rgb, normal, view, metallic, roughness, specularStrength, dielectricF0, transmission);
-        // The explicit ambient control supplies diffuse irradiance. No environment/specular IBL is synthesized.
-        float diffuseEnergy = (1.0f - metallic) * (1.0f - max(dielectricF0.r, max(dielectricF0.g, dielectricF0.b)));
-        float3 transmitted = 0.0f;
-        [branch] if (transmission > 0.0f && metallic < 1.0f)
+        // Occlusion attenuates ambient illumination, never the direct light or alpha.
+        float ambientScale = Maps.z != 0.0f ? lerp(1.0f, occlusion, Maps.w) : 1.0f;
+        if (Pbr.x != 0.0f)
         {
-            uint width, height, levels;
-            OpaqueScene.GetDimensions(0, width, height, levels);
-            // A thin sheet has no macroscopic ray displacement. Screen-space roughness uses a bounded
-            // mip approximation of the transmission lobe; no volume or arbitrary refraction is invented.
-            float iorRoughness = Pbr.x < 0.0f ? 1.0f : saturate(2.0f * (ior - 1.0f));
-            float lod = roughness * iorRoughness * (levels - 1);
-            float4 behind = OpaqueScene.SampleLevel(OpaqueSampler,
-                input.Position.xy / float2(width, height), lod);
-            float grazing = pow(1.0f - saturate(dot(normal, view)), 5.0f);
-            float3 fresnel = lerp(dielectricF0, specularStrength.xxx, grazing);
-            float3 throughput = (1.0f - fresnel) * ((1.0f - metallic) * transmission);
-            transmitted = behind.rgb * surface.rgb * throughput;
-            // Retain transparent capture backing. Coverage of the physical sheet is supplied separately
-            // to blending, so fractional authored alpha does not apply backing alpha a second time.
-            surface.a = 1.0f - (1.0f - behind.a) * min(throughput.r, min(throughput.g, throughput.b));
+            float3 view = UnitNormalOrZero(View.xyz - View.w * input.WorldPosition);
+            // Color factors may exceed one. Clamp physical F0 before applying the independent strength.
+            // KHR_materials_ior uses zero as infinite IOR. Retain the exact original
+            // 0.04 constant for the default 1.5 material and the existing color/strength order.
+            float ior = max(Pbr.x, 1.0f); // Keep even the unused sentinel calculation finite.
+            // Large-IOR division may use a subnormal reciprocal that the GPU flushes
+            // to zero. This equivalent form tends to one instead; near unity retain
+            // the small numerator so its precision is not lost to subtraction.
+            float iorRatio = ior <= 2.0f ? (ior - 1.0f) / (ior + 1.0f) : 1.0f - 2.0f / (ior + 1.0f);
+            float reflectance = Pbr.x < 0.0f ? 1.0f : Pbr.x == 1.5f ? 0.04f : iorRatio * iorRatio;
+            float3 dielectricF0 = saturate(reflectance * specularColor) * specularStrength;
+            float3 directPbr = MetallicRoughnessLight(surface.rgb, normal, view, metallic, roughness, specularStrength, dielectricF0, transmission);
+            // The explicit ambient control supplies diffuse irradiance. No environment/specular IBL is synthesized.
+            float diffuseEnergy = (1.0f - metallic) * (1.0f - max(dielectricF0.r, max(dielectricF0.g, dielectricF0.b)));
+            float3 transmitted = 0.0f;
+            [branch] if (transmission > 0.0f && metallic < 1.0f)
+            {
+                uint width, height, levels;
+                OpaqueScene.GetDimensions(0, width, height, levels);
+                // A thin sheet has no macroscopic ray displacement. Screen-space roughness uses a bounded
+                // mip approximation of the transmission lobe; no volume or arbitrary refraction is invented.
+                float iorRoughness = Pbr.x < 0.0f ? 1.0f : saturate(2.0f * (ior - 1.0f));
+                float lod = roughness * iorRoughness * (levels - 1);
+                float4 behind = OpaqueScene.SampleLevel(OpaqueSampler,
+                    input.Position.xy / float2(width, height), lod);
+                float grazing = pow(1.0f - saturate(dot(normal, view)), 5.0f);
+                float3 fresnel = lerp(dielectricF0, specularStrength.xxx, grazing);
+                float3 throughput = (1.0f - fresnel) * ((1.0f - metallic) * transmission);
+                transmitted = behind.rgb * surface.rgb * throughput;
+                // Retain transparent capture backing. Coverage of the physical sheet is supplied separately
+                // to blending, so fractional authored alpha does not apply backing alpha a second time.
+                surface.a = 1.0f - (1.0f - behind.a) * min(throughput.r, min(throughput.g, throughput.b));
+            }
+            transmitted += DirectTransmissionLight(surface.rgb, normal, view, roughness, metallic,
+                transmission, specularStrength, dielectricF0);
+            surface.rgb = directPbr + surface.rgb * AmbientColor.rgb * (ambientScale * diffuseEnergy * (1.0f - transmission)) + transmitted + emission;
         }
-        transmitted += DirectTransmissionLight(surface.rgb, normal, view, roughness, metallic,
-            transmission, specularStrength, dielectricF0);
-        surface.rgb = directPbr + surface.rgb * AmbientColor.rgb * (ambientScale * diffuseEnergy * (1.0f - transmission)) + transmitted + emission;
+        else surface.rgb = surface.rgb * (AmbientColor.rgb * ambientScale + direct) + emission;
     }
-    else surface.rgb = surface.rgb * (AmbientColor.rgb * ambientScale + direct) + emission;
     return surface;
 }
 

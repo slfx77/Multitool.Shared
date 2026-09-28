@@ -31,8 +31,15 @@ run passed ASE/Granny artwork, duplicate geometry and check/mode continuity but
 exposed archive persistence. Final locked Windows Release and actual rendering,
 six persisted model entries and restart continuity pass after the repair. GLB
 and companion-textured OMT artwork also render; one-sided default-view behavior
-is recorded in the component evidence. Files Granny clip selection, narrow layouts/DPI, long localized warnings,
-private games and remaining migration/release evidence stay open.
+is recorded in the component evidence. AWE `3083cb4` / `5d4bc82` adds explicit Files
+Granny animation-source selection through the same operation and native transport;
+59 focused cases pass. Actual Gui01 checks distinguish malformed/valid duplicate
+clips, recover from the malformed choice and seek both own and external animation.
+`60a9403` compacts the controls into the preview toolbar and fixes two new analyzer
+warnings; final locked Windows Release has zero warnings/errors. Compact layout,
+accessible help and Tab/Up/Enter exact-clip selection pass. Data/Assets navigation
+retains that choice and returns stopped at zero. Narrow layouts/DPI, long
+localized warnings, private games and remaining migration/release evidence stay open.
 [Component record](awe-files-native-models.md).
 
 **Native audio artwork — AWE a23bf59 / Shared d2596c5:** Audio and Files use

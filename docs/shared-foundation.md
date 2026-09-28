@@ -18,7 +18,12 @@ Initial Windows artwork/check/mode interaction passed but exposed archive
 persistence. Final locked Windows Release, actual ASE/Granny artwork, six
 persisted cache entries and restart continuity pass after the repair. GLB and
 companion-textured OMT artwork also render; the component record retains the
-one-sided OMT default-view limitation.
+one-sided OMT default-view limitation. AWE `3083cb4` / `5d4bc82` adds Files Granny
+animation-source selection without a new Shared player or source owner; 59 focused
+cases and Gui01 own/external clip, duplicate identity, failure recovery and seek
+checks pass. AWE `60a9403` compacts the contextual toolbar; final locked Windows
+Release has zero warnings/errors, and actual layout, accessible help, keyboard
+selection and stopped navigation-return checks pass.
 Private-game parity, narrow layouts/DPI, long localized warnings and remaining
 acceptance stay open.
 [Component and receipts](awe-files-native-models.md).

@@ -3,6 +3,69 @@
 This is an application adoption increment within Milestones 3/4. It does not
 complete Files, all model readers or the six-milestone program.
 
+## Explicit Files Granny animation sources
+
+AWE `3083cb4` adds the Files animation-source adapter; `5d4bc82` moves metadata
+search to the existing Shared latest-only worker and corrects ValueTask disposal.
+The exact Shared runtime pin remains `8b0ff66`; no shared renderer or playback
+implementation is copied or changed.
+
+After the reader identifies `awt.grn` or `awt.gr2`, native controls offer bind
+pose, this file's animations, or another explicitly selected source record. An
+AutoSuggestBox searches original authored paths and displays occurrence indices
+so identical names remain selectable. Search is metadata-only, generation-aware,
+bounded to fifty displayed candidates, and cancels or rejects stale query/source
+results. Filename matches are candidates, not a claim that their contents contain
+valid compatible clips. A typed pathname alone never opens a new source.
+
+`ArchiveModelAnimationOptions` maps the chosen original reference through the
+existing borrowed `ArchiveModelAssetSource` projection. Immutable reader options
+carry its exact occurrence and a source-root-relative `./` path, avoiding basename
+fallback to a neighboring file. The existing Granny readers and portable preview
+operation validate bytes and compose the model. No payload is read during search
+or option capture, and the metadata projection never takes ownership of the
+browser source.
+
+The GUI passes those options through normal leased, cancellable preparation and
+the existing Shared native presenter and animation transport. Same-model option
+changes retain the camera; a different focused record or source generation resets
+the choice. Existing preview retirement closes transient selectors and drains the
+search job. Live localization binds retained controls and unopened options.
+Checked original exports and cached model thumbnails do not inherit the focused
+preview's animation choice.
+
+`FilesAnimationAweBuild01` and `FilesAnimationAweTests01`, tied to `3083cb4`,
+pass portable Release and **59/59** focused cases with no skips. Sixteen new cases
+cover prepared-format admission, immutable options, exact root/duplicate identity,
+original-order candidate filtering, loose-source mapping, source ownership,
+metadata limits, unsafe/foreign/unreadable records and cancellation. Existing
+preview, Granny and thumbnail cases remain in that focused run. The actual reader
+checks retain Granny 1 matrix animation and distinguish a valid Granny 2 root
+occurrence from malformed duplicate and neighboring records.
+
+The portable build records 15 warnings: 14 in unchanged tests and one new CA2012
+warning corrected in `5d4bc82`. `FilesAnimationAweGui01` at `5d4bc82` passes with
+two new S108 warnings. AWE `60a9403` documents the canceled-owner catches and puts
+source controls beside Preview; routine guidance moves to a live-bound accessible
+tooltip, while errors/refinement remain inline. `FilesAnimationAweGui02` passes
+locked Windows Release with **zero warnings and errors**.
+
+Actual Gui01 checks the own one-second matrix clip and visible seeking, separates
+root `idle.gr2 [2]` and `[4]` from `models/idle.gr2 [3]`, rejects malformed record 2,
+and recovers through valid record 4 without changing the model or export checks.
+The external `root-placement` clip lasts two seconds and visibly differs at zero,
+one and two seconds; native slider values are normalized 0..1000. Gui02 checks the
+compact header, accessible help and stable choice IDs, plus Tab/Up/Enter selection
+of exact record 4. Data/Assets navigation retains that choice and returns stopped
+at zero without automatic replay. Earlier findings are preserved in Gui01.
+
+The 2,628-byte cabinet and manifest identify original occurrences, authored poses
+and payload hashes. Each launch records seven actual build hashes. All receipts
+are under `TestOutput/archive-waveform-20260914`. PID43936 is open for review;
+PID55000 closed normally before the final rebuild. These synthetic interaction
+checks do not establish private-game fidelity, numeric rendered-pose/camera parity,
+in-flight replacement, live localization, narrow layout/DPI or release acceptance.
+
 ## Native Files model thumbnails
 
 AWE `84817aa` adopts canonical Shared `8b0ff66`. Initial application work
@@ -50,8 +113,9 @@ entries are created. This checks persistence, not GPU-work or latency metrics.
 The same payload renders a loose GLB quad and a companion-textured OMT shape.
 The first one-sided OMT fixture faces away from the default isometric camera;
 collision-only content retains its explicit diagnostic fallback.
-PID27256 is open on the cabinet gallery for review; the preceding three GUI
-processes closed normally. Initial capture recovery is recorded as a tool issue.
+PID27256 subsequently closed normally before the animation-source build above;
+the preceding three GUI processes also closed normally. Initial capture recovery
+is recorded as a tool issue.
 Build/test/interaction receipts and cache file hashes are under
 `TestOutput/archive-waveform-20260914/FilesModelThumbnail*`.
 
@@ -230,8 +294,8 @@ The fixture adds approximately 21 KiB, not a payload backup.
 
 ## Remaining boundaries
 
-A Files-specific Granny clip chooser, animated GLB
-and live-language/mid-decode replacement GUI evidence, other consumers,
+A Files-specific Granny source chooser is implemented above; its GUI acceptance
+is in progress. Animated GLB and live-language/mid-decode replacement GUI evidence, other consumers,
 private-game visual parity, wider renderer fidelity, current callable reviews and
 platform/release acceptance remain outstanding. Existing Models/Levels paths are
 preserved. AWE's original archive exports and the GLB/Blender exporters are unchanged.

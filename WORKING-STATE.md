@@ -9,41 +9,41 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint: native model thumbnails in AWE Files.** AWE main checkout
-`b69375a` records tested runtime `84817aa` at exact canonical Shared pin `8b0ff66`.
-The Files gallery now reuses Shared's native thumbnail producer and 512 MiB cache
-for admitted OMT, ASE, Granny and self-contained GLB models. Generic artwork uses
-full-model isometric framing and the authored timeline/first clip at zero or rest.
-It does not invent an actor face anchor or idle animation.
+**Current checkpoint: explicit Granny animation sources in AWE Files.** Runtime
+`60a9403`, recorded by main-checkout documentation commit `976838d`, uses unchanged
+exact canonical Shared pin `8b0ff66`. Initial `3083cb4`
+adds bind/own/external source choices; `5d4bc82` adopts Shared latest-only metadata
+search and corrects ValueTask cleanup. Search preserves original archive occurrence
+identity, including duplicate root paths, and does not open candidate bytes.
+Existing Granny readers, portable preparation, native presenter, camera and clip
+transport remain the owners. No renderer/player/framework copy was introduced.
 
-Changed runtime paths are AWE `ArchiveModelThumbnailSource`,
-`ArchiveModelThumbnailOperation/Identity`, `ArchiveThumbnailProducer`,
-`ArchiveThumbnailStringCatalog`, `ArchiveGalleryItem`, `ArchiveTab`,
-`ModelPortraitCapture` and the existing preparation/operation seams; canonical
-Shared changes `Media/IO/SourceReadFingerprint` and `SourceReadObservationStream`.
-Same-read primary/companion identities now support forward-only archive cursors
-without payload copying. Existing seekable fingerprint bytes remain unchanged.
-Source retirement drains worker/capture ownership before releasing browser leases.
+Current runtime files: AWE `ArchiveModelAnimationOptions`,
+`ArchiveModelAnimationOptionsTests`, `ArchiveAnimationCandidate`,
+`ArchiveTab.Animations.cs`, `ArchiveTab.cs`, `ArchiveTab.Models.cs` and the English
+catalog. Source choices are contextual beside Preview; guidance is accessible help
+and a tooltip. Choices reset on source/focus replacement; same-model changes retain
+the camera. Preview options do not alter original export checks or thumbnail recipes.
 
-Locked portable Release and **52 Shared / 66 AWE** cases pass; final analyzer
-cleanup passes its **16 affected Shared cases**. Final locked Windows Release
-passes with 23 existing warnings and no errors. Actual ASE/Granny artwork produces
-six separate 96x96 disk entries; restarting retains byte-identical files without
-new alternate keys. GLB and companion-textured OMT artwork also render. The
-one-sided OMT fixture's default camera faces its back; collision-only content
-has an explicit fallback. Earlier check/mode continuity evidence remains tied to
-its original payload. Initial compiler/analyzer/fixture failures and the repaired
-forward-only persistence gap remain in `FilesModelThumbnail*` receipts under
-`TestOutput/archive-waveform-20260914`. No GPU-work or latency claim is inferred.
+Portable Release and **59/59 focused cases** pass at `3083cb4`; final Windows
+Release at `60a9403` has **zero warnings/errors**. Gui01 verifies own matrix clips,
+exact duplicate selection, malformed-clip failure/recovery and visibly distinct
+external poses with correct timestamps. Gui02 verifies compact layout, accessible
+help, stable IDs and Tab/Up/Enter selection. Data/Assets navigation retains the
+chosen source and returns stopped at zero. Initial repaired analyzer findings are
+preserved. Receipts: `TestOutput/archive-waveform-20260914/FilesAnimationAwe*`;
+launches record seven actual payload hashes. The synthetic cabinet totals 2,628
+bytes and has an occurrence/pose/hash manifest. Earlier Files thumbnails and
+forward-only persistent-cache acceptance remain in the component record.
 
-AWE PID27256 is open on the cabinet gallery; preceding GUI processes closed
-normally. All build/test handles are terminal. Runtime work is committed in the
-canonical checkouts; no runtime file claim remains held. Peer dirty paths, BMT
-application/pin ownership and other consumer pins remain preserved. No backups,
-new fixtures, payload copies or publication. Next: the existing AWE checklist,
-including Files Granny clip selection. Private-game fidelity, wider GUI/lifecycle,
-current callable reviews and full six-milestone/TB1–TB6 acceptance remain open.
-See [component scope and evidence](docs/awe-files-native-models.md).
+AWE PID43936 is open for review; PID55000 and the prior gallery process closed
+normally. All build/test handles are terminal. Runtime changes are committed in
+the canonical application checkout; Shared runtime was unchanged this increment.
+Peer dirty paths, BMT ownership and other consumer pins remain preserved. No backups,
+new checkouts, payload copies or publication. Next: continue the AWE checklist;
+private-game fidelity, numeric pose/camera parity, in-flight replacement, live
+localization, narrow layouts/DPI, current callable reviews and full six-milestone/
+TB1–TB6 acceptance remain open. See [component evidence](docs/awe-files-native-models.md).
 
 **Shared follow-ups from Bethesda's September 28 reader integration:** the peer
 reports BMT `d572fb94` at Shared pin `0152179` passes 1,287 targeted tests,

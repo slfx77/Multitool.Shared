@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | AWE main **bbe4621**, runtime **1d941ed**, exact Shared pin **ac42ed0**. Deferred shared waveform adoption and Files portrait framing integrated. Portable/Windows Release pass; 130 focused tests pass (seven explicit corpus cases not run); actual PCM playback/cache/lifetime 17/17 checks pass. All checks terminal, no active claims; full migration/acceptance remains open. |
+| `foundation` | Shared foundation and AWE migration | AWE main **b35f909**, runtime **e5656f3**, exact Shared pin **ac42ed0**. Files verified idle portraits integrated. 123 focused/corpus cases and final 43 affected cases pass; portable/Windows Release pass. All checks terminal, no active claims; full migration/acceptance remains open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,10 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Files verified idle portraits integrated — AWE runtime `e5656f3` / main `b35f909`, exact Shared pin unchanged `ac42ed0`:** source-relative adapters reuse the existing Negatron membership and measured LCP executable/NPC rules. Evidence, model, clip and textures share bounded same-read identity. Explicit selections win; ambiguous/unavailable clips retain rest and the existing notice. Recipe v3 invalidates older default-pose artwork.
+- **Evidence:** 123 focused cases pass, including actual corpus Files-versus-Models idle vertices and duplicate-clip fallback; final diagnostic cleanup passes 43 affected cases, no skips. Locked portable Release retains 14 warnings; Windows Release zero warnings/errors, no changed-file diagnostics. Receipts `FilesIdleAwe*`. GUI built, not launched; actual Files portrait pixels, other profiles and full migration/quality/release gates remain open.
+- **Ownership/next:** all source committed in canonical AWE; no Shared runtime or pin change, active claims, running checks or AWE process. Peer dirty files and other consumers preserved. Continue AWE before NMT; native transmission remains a real imported-GLB fallback gap. All six milestones/TB1–TB6 stay active; no backups, new checkouts, payload copies or publication.
 
 - **AWE deferred waveform and Files portraits complete — runtime `1d941ed` / main `bbe4621`, exact Shared pin `ac42ed0`:** Audio, Scripts and Files use Shared’s existing deferred selected-track analysis/cache configuration; eager application PCM preparation and hard-coded persistence are removed. Files uses verified Models anatomy/framing with recipe-v2 invalidation, retaining source-default pose. Obsolete factory removed, golden prepared-byte/sample tests retained.
 - **Evidence:** locked portable Release passes (14 existing warnings); Windows Release zero warnings/errors. 130 focused cases pass; seven explicit corpus portrait cases not run. Actual Audio PCM passes all 17 cold/warm-cache, clock, navigation/source/window-retirement checks, 64,000 frames; PID45576 exits zero. Receipts `DeferredPcmPortraitAwe*`; AWE component docs retain limits. Scripts/Files native waveform interaction, other PCM formats and visual Files portraits remain open.

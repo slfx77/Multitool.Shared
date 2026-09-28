@@ -9,6 +9,24 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Files verified-idle portraits — AWE runtime `e5656f3`, main `b35f909`, unchanged Shared pin `ac42ed0`.**
+Files now reuses Models’ exact Negatron membership and measured LCP idle evidence
+through retained source-relative reads. Executable/scene evidence, model, clip and
+consumed textures share a fingerprint; recipe v3 retains role/revision and fallback
+identity. Explicit selections win. Duplicate or unavailable automatic clips retain
+rest with the existing localized notice; unrelated installations cannot supply
+evidence. Matching policy is shared by physical and catalog adapters.
+
+The 123-case focused run passes with no skips, including actual corpus idle-vertex
+parity and ambiguous-clip fallback. Diagnostic cleanup passes 43 affected cases.
+Final portable Release: 14 existing warnings; Windows Release: zero warnings/errors.
+No changed-file diagnostics. Receipts `FilesIdleAwe*`; AWE
+`docs/granny-portrait-bindings.md`. No launch: actual Files portrait pixels, other
+actor profiles, broader lifecycle and release gates remain open. All claims released
+and checks terminal. Other consumers/peer files unchanged; no backups or publication.
+AWE remains active before NMT. Native transmission still blocks a class of imported
+GLB previews and must be implemented/validated before that browser fallback retires.
+
 **AWE shared waveform adoption and Files portraits — runtime `1d941ed`, main `bbe4621`, Shared pin `ac42ed0`.**
 Audio, Scripts and Files remove eager PCM preparation and hard-coded waveform
 cache overrides, using Shared’s existing deferred selected-track analysis. Files

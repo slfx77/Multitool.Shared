@@ -9,7 +9,35 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint: shared orientation proof and bounded billboard evidence.**
+**Current checkpoint: explicit billboard source-scale retention and admission.**
+Canonical Shared runtime `853b6f1`, test-only correction/exact AWE pin `33f64e8`;
+AWE tested runtime `ea371ac`, main checkout `3c99644`. Core retains each reader's
+signed pre-facing REST WORLD scalar independently of matrices and supplies one
+animation-ancestry analysis and fidelity classifier. GLB and Blender preserve the
+fact and report unsupported behavior without dropping clips. Native admission
+rejects declared nonpositive or unsampled animated source scales before replacing
+a working preview. Older adapters with absent declarations keep prior behavior.
+
+Locked builds and **64 Core / 47 Media / 87 Blender / 82 AWE** focused cases pass,
+no skips. Core/Media ran at `853b6f1`; Blender/AWE at `33f64e8` (test-only change).
+Existing warning counts are 43/82/6/37; no changed-file diagnostics remain.
+Windows Release has zero warnings/errors. Actual archive startup/native own.grn
+rendering passes with five records, zero export checks and two explicit preview
+warnings. PID43552 closed normally; PID32520 is open in Assets. Seven payload
+hashes and the recovered monitor-capture error are recorded with the interaction.
+
+Changed files: Core source-scale declaration/analysis/export fidelity, billboard
+evaluator/workspace; Media admission/carriers/evidence pool; Blender admission and
+package metadata; focused tests. All source changes are committed canonically;
+build/test handles are terminal and claims released. BMT source/pin, other
+consumers and peer dirty paths remain untouched. BMT must populate SourceScale
+from each occurrence's original scalar ancestry. Negative/zero engine behavior,
+sampled scale data, private/rendered parity and callable/platform/release gates
+remain open. Next: resume AWE's remaining component migration. Receipts:
+`TestOutput/archive-waveform-20260914/BillboardSourceScale*`; see
+[behavior, schema and adoption](docs/billboard-source-scale.md).
+
+**Previous checkpoint: shared orientation proof and bounded billboard evidence.**
 Canonical Shared runtime/pin `a1103ec` (initial `3c30a2f`, corrections `ea3cc9b`
 and `a1103ec`); AWE tested runtime `71040de`, main checkout `133a784`.
 Core `SceneTransformOrientation.cs` now owns the existing determinant/scale-hull

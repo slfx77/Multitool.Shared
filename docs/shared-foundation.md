@@ -1,6 +1,16 @@
 # Shared GUI and processing foundation
 
-**Reflection/evidence follow-up — Shared `a1103ec`, AWE `71040de` / main
+**Source-scale component — Shared `33f64e8`, AWE `ea371ac` / main `3c99644`:**
+Implementation retains reader-declared signed billboard rest-world scales with
+one shared animation-ancestry analysis and exporter fidelity classifier. Both
+writers preserve metadata/clips; native admission rejects declared unsupported
+cases. AWE integrates the exact pin. Scoped acceptance passes 64 Core/47 Media/
+87 Blender/82 AWE cases, Windows Release and actual archive/native-preview startup.
+BMT reader adoption, nonpositive engine behavior, sampled-scale data and full
+rendered/platform/release acceptance remain separate and open.
+[Contract and evidence](billboard-source-scale.md).
+
+**Previous reflection/evidence follow-up — Shared `a1103ec`, AWE `71040de` / main
 `133a784`:** implementation shares Core's transform-orientation proof between
 exporters, narrows Blender normal qualifications and deduplicates exact GLB
 billboard evidence. Integration uses AWE's exact pin. Scoped acceptance passes

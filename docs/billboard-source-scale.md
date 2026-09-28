@@ -47,3 +47,39 @@ The GLB typed billboard declaration adds `sourceScale`:
 Long repeated scalar evidence joins the existing ordinal evidence pool across facing, schedule and scalar fields. In that case, `sourceScale.evidenceRef` replaces inline `sourceScale.evidence` and indexes the same `multitoolBillboard.evidence` table. The carrier uses `schemaVersion: 2` only when references occur. Resolve inline `sourceScale.evidence` when present, otherwise the table entry selected by `sourceScale.evidenceRef`; neither field means no evidence was supplied. Exact text, node identities and the existing four-MiB metadata budget remain unchanged. See [the evidence schema](reflection-and-billboard-evidence.md).
 
 The Blender package adds the same `sourceScale` object through `BlenderPackageBillboardSourceScaleManifest`, with inline evidence. This is additive metadata and does not change the package version or claim new facing behavior. The existing importer retains the complete billboard dictionary in `mt_billboard`; no importer construction change is required for retention.
+
+## Adoption and validation
+
+September 28, 2026. Runtime implementation is Shared `853b6f169b534ca0d34cc5b378447d82fe8c7d26`.
+Shared `33f64e8793067b4c566f9a2bd5fc41568a2f973f` changes only a Blender test assertion;
+AWE runtime `ea371acd245936bdf525f19265f5675a92bbc14d` pins that exact commit.
+
+| Focused checks | Tested Shared commit | Passed / skipped |
+|---|---|---|
+| Core declarations, admission, evaluator and animation | `853b6f1` | 64 / 0 |
+| Media GLB metadata, evidence, carriers and reflection | `853b6f1` | 47 / 0 |
+| Blender metadata, retained clips, reflection and admission | `33f64e8` | 87 / 0 |
+| AWE export and Granny CLI compatibility | `33f64e8`, consumer `ea371ac` | 82 / 0 |
+
+Locked Release builds pass with zero errors: Core 43 warnings, Media 82,
+Blender 6 after the test-only correction, and AWE portable 37. Counts reflect
+the dependencies rebuilt in each run; they are not warning-remediation claims.
+Receipts are `TestOutput/archive-waveform-20260914/BillboardSourceScale*`.
+Shared receipts preserve the unrelated dirty peer documentation/license paths;
+these checks are not a clean release or publish claim.
+
+AWE Windows Release passes with zero warnings/errors. The rebuilt application
+opens the five-record archive and renders native `models/own.grn`, retaining zero
+export checks and the preview's two explicit warnings. PID43552 closed normally;
+PID32520 remains open in Assets. Seven payload hashes and the interaction receipt
+are under `BillboardSourceScaleAweGui01`. An initial monitor-capture error recovered
+after selecting the current window again. This is a startup/preview smoke check,
+not negative/zero billboard engine parity. Only this documentation changed while
+the Windows build ran; its source and exact submodule pin stayed committed.
+
+BMT adapter integration remains pending. Its reader must supply each occurrence's
+pre-facing rest-world scalar from the original source ancestry; no BMT source or
+pin changes are included here. Native guards apply only when the declaration is
+present. Sampled signed source-scale data and negative/zero engine-facing behavior
+remain unimplemented, and these synthetic/consumer checks do not establish their
+engine parity.

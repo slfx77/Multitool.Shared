@@ -9,7 +9,17 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Reflection/evidence follow-up — Shared `a1103ec` / AWE `71040de`
+**Source-scale follow-up — Shared `33f64e8` / AWE `ea371ac` (main `3c99644`):**
+Core preserves occurrence-specific signed billboard rest-world scales, with common
+export fidelity and native admission. GLB/Blender retain metadata and clips;
+negative/zero behavior and missing sampled-scale separation stay explicit. Locked
+builds and 64 Core/47 Media/87 Blender/82 AWE cases pass. Windows Release has zero
+warnings/errors; actual archive/native-preview startup passes. PID32520 is open.
+BMT's reader must adopt the optional field; its source/pin remain untouched.
+Engine behavior, richer AWE migration and full acceptance remain open.
+[Scope, schema and evidence](billboard-source-scale.md).
+
+**Previous reflection/evidence follow-up — Shared `a1103ec` / AWE `71040de`
 (main `133a784`):** Core now supplies the common all-time transform proof. Blender
 removes reflection-only normal losses for proven positive rigid instances; GLB
 deduplicates long billboard evidence through a documented version-two table.

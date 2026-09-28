@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | GLB runtime **3b7bfa0**; AWE main **10505c8**, tested **150c111**, exact pin **3b7bfa0**. Shared 120 / AWE 106 cases pass; portable Release and AWE GUI Release pass (zero GUI warnings/errors). Earlier facing-joint evidence retained. All handles terminal; next is streaming raw-GLB batch export. BMT preserved. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Streamed GLB runtime **d30f97b**; AWE main **6bc79f3**, tested **f357737**, exact pin **d30f97b**. Shared 38 / AWE 76 cases and Release builds pass; AWE GUI Release zero warnings/errors. Prior GLB/facing/DDS evidence retained. All handles terminal; next native candidate is two-sided AuthoredFront skin admission. BMT preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,24 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Streamed raw-GLB exports complete — Shared d30f97b / AWE f357737:**
+  GltfExporter now exposes borrowed-stream publication through existing Core
+  StagedStreamExport, with fixed 64 KiB reads, exact length/EOF checking, cancellation
+  and atomic output. AWE deferred raw sources retain one opened input, reuse the
+  original header validation and preserve exact bytes/zero triangle count. Same
+  source/destination replacement works; prepared/native encoders remain separate.
+- **Executed checks:** Shared Release and all 38 selected cases pass; AWE Release
+  and all 76 selected cases pass, including thirteen new raw-copy cases and the
+  existing partial-failure job cases. Windows GUI Release has zero warnings/errors,
+  actual payload hashes retained; compiled, not launched. AWE main 6bc79f3 records
+  tested f357737 with exact Shared d30f97b. See docs/bounded-glb-preparation.md.
+- **Next native component:** BMT's no-culling two-sided pipeline confirms Shared's
+  AuthoredFront skin rejection is broader than its single-sided visibility rule.
+  Qualify two-sided admission, draw winding, raster/inspection and lit normals;
+  retain unsupported cases explicitly. BMT's post-skin billboard bounds pivot is
+  not equivalent to Shared typed authored pivots. Source/pins/worktrees preserved;
+  all build/test handles terminal, no active source edits, backups or publication.
 
 - **Bounded GLB preparation complete — Shared 3b7bfa0 / AWE 150c111:**
   Shared borrows source memory during import and returns independently owned

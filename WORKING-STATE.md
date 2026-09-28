@@ -11,44 +11,53 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime **3b7bfa0902ec5c27095f30e1a9bdefd8a6b8a96e** | GLB import borrows its input without a redundant whole-file copy. Release and all 120 selected cases pass. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **10505c8**, source **9fcce69**, tested adoption **150c111**, exact Shared **3b7bfa0** | Early native GLB bounds and cancellable reads in Models, thumbnails and native capture. Portable Release, all 106 selected cases and GUI Release (zero warnings/errors) pass. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime **d30f97b0e5bc92ed33bc4eef86f7fa91fd926678** | Borrowed-stream GLB publication reuses Core's bounded staging. Release and all 38 selected cases pass. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **6bc79f3**, tested adoption **f357737**, exact Shared **d30f97b** | Deferred raw-GLB exports stream through Shared. Portable Release, all 76 selected cases and Windows GUI Release (zero warnings/errors) pass. |
 
-Active files: Shared `Media/Models/GltfExporter.cs` and focused stream-publication
-tests; AWE `ModelExportOperation.cs`, the existing GLB header helper/builder and
-raw export tests. Deferred raw-GLB export is being switched to Shared's existing
-bounded staged stream implementation. No new build result is claimed yet.
+Current component: streamed deferred raw-GLB export (Milestone 3). Changed source
+is committed: Shared `Media/Models/GltfExporter.cs` adds the stream API over the
+existing Core `StagedStreamExport`; AWE `ModelExportOperation.cs` retains one open
+input through publication, and `GlbSourceRead.cs` owns the header check shared with
+`ModelPreviewBuilder.cs`. This removes an input-sized byte array from deferred raw
+exports. Prepared scene encoders and native preview requests remain independent.
+All framework edits are in canonical Shared; AWE consumes the exact submodule
+commit. No source edits are active; all associated build/test handles are terminal.
 
-Last completed component: bounded GLB preparation (Milestone 3). Canonical Shared owns
-`Media/Models/Import/SceneGlbImporter.cs` and the existing borrowed-memory stream;
-AWE owns the thin `GlbSourceRead.cs` policy adapter, reused by
-`ModelPreviewBuilder.cs` and `CLI/CaptureCommand.cs`. Implementation is committed
-in the canonical Shared repository and the normal AWE checkout. Raw export keeps
-its independent size policy and exact original bytes. Other consumers retain
-previous pins. Source and submodule changes are committed; all build/test handles
-are terminal. Its component handoff is recorded; the raw-export increment above
-is now in progress.
+Shared Release at d30f97b passes with 106 existing warnings, none in changed files;
+all 38 selected stream/export/fingerprint cases pass. Borrowed offset/nonseekable
+inputs, at-most-64-KiB reads, truncation, excess bytes, cancellation, failure cleanup
+and overwrite policy pass. AWE Release at f357737 passes with 37 existing warnings,
+none in changed files; all 76 selected raw-export, model operation/job, preparation
+and capture-command cases pass. Its thirteen new cases include same-file output,
+retired handles, malformed-header rejection before directory creation and a 16 MiB
+copy generated and checked with fixed buffers. Windows GUI Release has zero
+warnings/errors; actual payload hashes retained. Compiled, not launched for this component.
+See [scope and receipts](docs/bounded-glb-preparation.md#streamed-deferred-raw-exports).
 
-Shared Release at 3b7bfa0 has 106 existing warnings and no changed-file warning.
-All 120 import/admission/bounded-read cases pass. Adding 8,388,604 source bytes
-in the allocation fixture adds 8,388,640 allocated bytes: SharpGLTF still owns one
-BIN buffer, but Shared no longer adds a complete source clone. Slice and non-array
-memory, owner release, images, metadata and animated/morphed geometry pass.
-AWE Release at 150c111 has 37 existing warnings and no changed-file warning;
-all 106 selected preparation/thumbnail/export/capture-command cases pass.
-Oversized previews fail before payload allocation; exact same-read fingerprints,
-retained exports, explicit unsupported-feature fallback and source-handle release
-pass. Windows GUI Release has zero warnings/errors; payload hashes are retained,
-and the GUI was compiled, not launched, for this component. See
-[scope and receipts](docs/bounded-glb-preparation.md).
+Next native candidate: remove the overbroad AuthoredFront skin rejection only for
+qualified two-sided draws. Relevant Shared guards are `NativeSceneMaterialAdmission`
+and `SceneWindingPolicy`; the declaration concerns single-sided visibility, while
+BMT `ReferencePipelineFactory12` uses no culling for two-sided materials. Verify
+both winding and actual raster/inspection behavior. Establish lit normal semantics
+or retain explicit admission limits; an unlit fixture alone cannot qualify lit
+skins. Single-sided skin culling, mesh-facing skins and sky joints remain gaps.
+BMT's post-skin billboard pattern uses a posed-bounds pivot and detected front;
+it is not interchangeable with Shared's typed authored-pivot contract.
 
-Next implementation: stream AWE's deferred raw-GLB batch export through the
-existing Shared exporter instead of preparing an entire source buffer. Preserve
-atomic output, same-source/destination behavior, per-item failures and original
-bytes. Continue the remaining AWE workflows. OMT concave polygon admission is not a missing feature: the source format
-requires convex polygons and the current ordered-fan restriction is intentional.
-Paused BMT source, worktrees and pins remain preserved. No backups, clones or public
-pushes. Full application migration and release acceptance remain incomplete.
+Preceding GLB preparation increment: Shared **3b7bfa0**, AWE **150c111**.
+Native preview/thumbnail/capture reads enforce the existing 256 MiB input bound
+before allocation, and Shared no longer clones the complete input before import.
+Release and 120 Shared / 106 AWE cases passed; GUI Release had zero warnings/errors,
+compiled, not launched. The allocation fixture added 8,388,640 allocated bytes for
+8,388,604 extra source bytes, consistent with the retained vendor BIN allocation.
+Compatibility capture and explicitly retained raw previews still hold their source
+buffers; no blanket elimination of all materialization is claimed.
+
+Paused BMT source, worktrees and pins remain preserved. Other consumers retain
+previous pins. No backups, clones or public pushes. Full application migration,
+quality coverage and release acceptance remain incomplete. OMT concave admission
+is not a missing feature: the format requires convex polygons and the existing
+ordered-fan restriction is intentional.
 
 Previous component: facing-joint skinning, Shared runtime **f389e25**, verified
 **397bfca**, AWE **a4e34c0**. Core 82, Media 56, native 51 and AWE 161 cases passed.

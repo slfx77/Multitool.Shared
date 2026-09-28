@@ -9,6 +9,14 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE streamed raw export — Shared d30f97b / adoption f357737:** deferred raw-GLB
+exports use the existing Shared staged stream publisher with a fixed 64 KiB copy
+buffer. Same-path replacement, header-only validation, exact bytes, zero triangle
+count and per-item failures remain intact. Shared Release/38 cases and AWE
+Release/76 cases pass. Windows GUI Release passes with zero warnings/errors;
+compiled, not launched for this component. See
+[scope and evidence](bounded-glb-preparation.md#streamed-deferred-raw-exports).
+
 **AWE GLB preparation increment — Shared 3b7bfa0 / adoption 150c111:** native
 previews, thumbnails and native capture check their existing input budget before
 file allocation and share cancellable bounded reads. Shared no longer clones the

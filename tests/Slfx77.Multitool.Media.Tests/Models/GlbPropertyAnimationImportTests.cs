@@ -318,7 +318,7 @@ public sealed class GlbPropertyAnimationImportTests
     }
 
     /// <summary>Unsupported or invalid pointer paths cannot silently disappear from an otherwise drawable animated input.</summary>
-    /// <param name="pointer">The deliberately unsupported or invalid target identity.</param>
+    /// <param name="targetPath">The deliberately unsupported or invalid target identity.</param>
     [Theory]
     [InlineData("/materials/0/pbrMetallicRoughness/metallicFactor")]
     [InlineData("/materials/99/pbrMetallicRoughness/baseColorFactor")]
@@ -327,12 +327,12 @@ public sealed class GlbPropertyAnimationImportTests
     [InlineData("materials/0/pbrMetallicRoughness/baseColorFactor")]
     [InlineData("/materials/0/pbrMetallicRoughness/baseColorFactor/0")]
     [InlineData("/nodes/0/translation")]
-    public async Task InvalidPointerTargetsAreRejected(string pointer)
+    public async Task InvalidPointerTargetsAreRejected(string targetPath)
     {
         var encoded = await Encode(Document([Material()], [new("alpha", [], propertyTracks:
             [Track(ScenePropertyKind.MaterialAlpha, new(1, [0, 2], [.25f, .75f]))])]));
         var changed = GlbImportFixture.Edit(encoded, json => PointerChannel(json, ColorPointer)["target"]!["extensions"]!
-            ["KHR_animation_pointer"]!["pointer"] = pointer);
+            ["KHR_animation_pointer"]!["pointer"] = targetPath);
         AssertRejected(changed);
     }
 

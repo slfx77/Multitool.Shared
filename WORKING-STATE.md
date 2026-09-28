@@ -9,7 +9,28 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint: native GLB previews in AWE Files (Milestones 3/4).**
+**Current checkpoint: companion-aware OMT shapes in AWE Files.** Canonical AWE
+main checkout `fc92c26`, tested runtime `1511ba7`, changes `ArchiveTab.cs`, `ArchiveTab.Models.cs`,
+`ArchiveModelPreviewRequest/Operation.cs`, `AweOperations.cs`, `OmtAssetSource.cs`
+and `OmSceneSource.cs`, with focused operation/source tests and English resources.
+The operation reuses Models' existing appearance builder over exact catalog
+streams; it does not extract a shape without its material/canvas companions.
+`ModelsTab.xaml.cs` also has the separate source-detail catalog selection repair.
+Locked portable Release and **56/56** focused cases pass. Windows Release passes
+with **zero warnings/errors**. Actual OMT rendering, distinct same-name/same-ID
+rasterized picks, localized source properties and independent export checks pass.
+PID29616 is open on the second shape with the first checked for export. The old
+PID62504 closed normally. All source edits are committed; all build/test handles
+are terminal. Shared runtime/pin remains `d2596c5`; peer changes are preserved.
+
+Files OMT implementation and this scoped consumer check are complete. Responsive
+warning/viewport layout, ASE/Granny companions, model thumbnails, private-game
+parity and broader lifecycle/GUI/platform acceptance remain open. Models' separate
+catalog repair compiled but was not exercised by the Files check. Continue the
+existing AWE checklist; this does not complete the six-milestone/TB1–TB6 program.
+See [exact files, receipts and scope](docs/awe-files-native-models.md).
+
+**Previous checkpoint: native GLB previews in AWE Files (Milestones 3/4).**
 AWE main checkout `8fa75ee`, tested runtime `f168087` (implementation `5627cc4`),
 uses unchanged exact Shared pin `d2596c5`. Files now executes the existing bounded
 GLB importer and Shared native scene/camera/inspection controls. Original archive
@@ -24,8 +45,8 @@ GLB; earlier windows closed normally. All source edits are committed in the cano
 application checkout and all build/test handles are terminal.
 
 See [files, receipts and remaining boundaries](docs/awe-files-native-models.md).
-Next: continue AWE's existing component checklist, including companion-aware
-ASE/OMT Files previews and the separate Models source-detail catalog defect.
+The OMT companion work and Models source-detail catalog repair are now implemented
+in the current checkpoint above. Continue AWE's existing component checklist.
 Model thumbnails, animated/language/mid-decode GUI evidence, wider fidelity,
 private fixtures, callable reviews and all remaining six-milestone/TB1–TB6 gates
 stay open. Shared runtime and other application pins are unchanged. Peer changes

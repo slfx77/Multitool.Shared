@@ -9,14 +9,15 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Files native models — AWE f168087 / Shared d2596c5:** self-contained GLBs
-now use the existing Shared importer and native viewer inside Files, preserving
-original occurrence identity and source retirement. Portable Release/53 selected
-cases and final Windows Release (zero warnings/errors) pass. Actual loose/archive
-rendering, distinct same-name picks, localized source details, check independence,
-Contents switching and source refresh/reopen pass. AWE main checkout `8fa75ee` is
-current. Companion-aware ASE/OMT Files models, model thumbnails and remaining
-migration/release evidence remain open. [Component record](awe-files-native-models.md).
+**Files native models — AWE 1511ba7 / Shared d2596c5:** self-contained GLBs and
+OMT shape occurrences now use the existing Shared native viewer. OMT preparation
+reuses Models' appearance builder over source-bound shape/material/canvas streams.
+Portable Release/56 focused cases and Windows Release (zero warnings/errors) pass.
+Actual OMT rendering, distinct same-name/same-ID rasterized picks, localized source
+details and independent checks pass. Earlier GLB Contents/refresh evidence remains.
+ASE/Granny companions, model thumbnails, responsive warning/viewport layout,
+private games and remaining migration/release evidence stay open.
+[Component record](awe-files-native-models.md).
 
 **Native audio artwork — AWE a23bf59 / Shared d2596c5:** Audio and Files use
 the common native artwork reader, worker and cache. Shared's 44 focused checks

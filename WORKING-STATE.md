@@ -9,7 +9,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint: native audio artwork (Milestone 3 / TB2–TB3).** Canonical
+**Current checkpoint: native GLB previews in AWE Files (Milestones 3/4).**
+AWE main checkout `8fa75ee`, tested runtime `f168087` (implementation `5627cc4`),
+uses unchanged exact Shared pin `d2596c5`. Files now executes the existing bounded
+GLB importer and Shared native scene/camera/inspection controls. Original archive
+occurrences, source snapshots and checked exports remain distinct; no renderer copy.
+
+Portable Release and **53/53** selected preview cases pass, including 15 new model
+cases. Final Windows Release has zero warnings/errors. Actual loose/archive models,
+occurrence-specific triangle picks, localized source properties, export checks,
+Preview/Contents switching and source refresh/reopen pass. GUI sizing/catalog issues
+found in the first check are repaired. AWE PID62504 is open on the second archived
+GLB; earlier windows closed normally. All source edits are committed in the canonical
+application checkout and all build/test handles are terminal.
+
+See [files, receipts and remaining boundaries](docs/awe-files-native-models.md).
+Next: continue AWE's existing component checklist, including companion-aware
+ASE/OMT Files previews and the separate Models source-detail catalog defect.
+Model thumbnails, animated/language/mid-decode GUI evidence, wider fidelity,
+private fixtures, callable reviews and all remaining six-milestone/TB1–TB6 gates
+stay open. Shared runtime and other application pins are unchanged. Peer changes
+are preserved; no backup generations, extra checkouts or publication.
+
+**Previous checkpoint: native audio artwork (Milestone 3 / TB2–TB3).** Canonical
 Shared `d2596c5` supplies bounded Windows artwork through the existing media
 thumbnail path and common persistent cache. AWE main `63ad4d6`, tested runtime
 `a23bf59`, pins that exact commit. Audio and Files adopt it without separate image

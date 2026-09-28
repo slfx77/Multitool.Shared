@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | Shared runtime/pin **d2596c5**; AWE main **63ad4d6**, tested **a23bf59**. Native audio artwork integrated into Audio/Files; 44 native checks pass. Final Windows Release has zero warnings/errors; actual MP3/WAV artwork, note fallback, durations and independent check retention pass. PID 43120 open in Audio; all build/test handles terminal. Full migration remains active. |
+| `foundation` | Shared foundation and AWE migration | Shared runtime/pin **d2596c5** unchanged; AWE main checkout **8fa75ee**, tested runtime **f168087**. Files now previews self-contained GLB using Shared native rendering/inspection. Portable53/53 and final Windows Release (zero warnings/errors) pass; actual archive identity, source details, checks, Contents and refresh pass. PID62504 open on archived model; all build/test handles terminal. Full migration remains active. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,29 +22,10 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 28, 2026
 
-- **Audio artwork increment complete:** canonical Shared `d2596c5` adds bounded native artwork to the existing Windows-first thumbnail route/cache. AWE main `63ad4d6`, tested runtime `a23bf59`, adopts that exact pin in Audio and Files. No duplicate artwork reader or added runtime dependency.
-- **Evidence:** Shared final Release and 44 native assertions pass. AWE final Windows Release has zero warnings/errors. Actual Files MP3/WAV art, Audio WAV art, missing/malformed note fallbacks, durations and independent export-check retention through List/Thumbnail switching pass. Browsing does not select or play audio. PID 43120 remains open in Audio; old PID 44148 closed normally.
-- **Boundary:** initial cached-only artwork failure, repaired application compilation and ValueTask warnings remain recorded. `docs/native-audio-artwork.md`, WORKING-STATE and the consumer record identify exact files/payloads. Archive/live/recovered art, mid-extraction replacement, localization, private fixtures, current callable reviews and full migration/release remain open. All source edits are committed and handles terminal. These Shared claims are released; BMT/peer paths and other pins preserved, no backups or publication.
-
-- **Native frustum increment complete:** Shared runtime `0f3fd15` caches indexed
-  pose bounds and rejects ordinary draws wholly outside the exact camera volume.
-  Sky, billboards and camera-facing skins remain conservative; original indices,
-  transparency ordering and inspection are preserved. No application renderer copy.
-- **Integration:** AWE runtime `0841265`, main checkout `271c9db`, pins exact
-  `0f3fd157a566c1974dce8cdd491fb9ebe608b3bd`. Locked Windows Release passes with
-  23 existing warnings and no changed-runtime diagnostic. Actual Models rendering,
-  selection highlight and rasterized triangle identity pass. PID 44148 remains open.
-- **Verification:** final test source `e45907c` passes Release and 45/45 focused
-  cases without skips. GPU source `e0f2b95` passes 21 cases / 493 assertions and
-  mounted retirement: two submitted draws from 26 placements, byte-identical
-  independent reference, original occurrence24 pick. Test-only cancellation and
-  fixture-parameter cleanup compiles; runtime source is unchanged from `0f3fd15`.
-  Initial fixture allocation failure remains recorded; no frame-rate claim.
-- **Ownership and next boundary:** this Shared increment is released. No BMT files
-  or pin changed. `docs/native-frustum-culling.md`, WORKING-STATE and the consumer
-  ledger contain exact receipts. Private game level performance, camera-dependent
-  culling, wider renderer fidelity and all remaining six-milestone/TB1–TB6 work stay
-  open. All build/test handles terminal; peer paths preserved; no backups/publication.
+- **Files GLB increment complete:** AWE main checkout `8fa75ee`, runtime `f168087` (implementation `5627cc4`), uses unchanged exact Shared pin `d2596c5`. The canonical application now feeds original self-contained GLBs into the existing bounded importer and native viewer, with original source/occurrence identity, shared camera/inspection, and native retirement. No Shared runtime edits or other consumer pin changes.
+- **Evidence:** portable Release and 53/53 selected preview cases pass, including 15 new model cases and real compressed/uncompressed duplicate cabinet records. Final Windows Release has zero warnings/errors. Actual loose/archive rendering, occurrence-specific rasterized picks, localized source properties, independent export checks, Preview/Contents switching and source refresh/reopen pass. Initial cramped viewport/raw-key findings are fixed and retained in the receipts. PID62504 remains open on the second archived GLB; older windows closed normally.
+- **Boundary:** `docs/awe-files-native-models.md`, AWE `docs/shared-files-native-models.md` and WORKING-STATE identify source, files and exact payload evidence. ASE/OMT companion-aware Files models, model thumbnails, animated/language/mid-decode GUI evidence, private games, wider fidelity, callable reviews and release gates remain open. Existing Models source-node details need the same catalog selection repair separately. All edits are committed in the canonical application; all handles terminal. Peer Shared/BMT work remains untouched; no backups, new checkouts or publication. No Shared runtime claims are held for this increment.
+- **Earlier completed increments:** native audio artwork (`d2596c5`, AWE `a23bf59`, 44 native assertions) and native frustum culling (`0f3fd15`, AWE `0841265`, 493 GPU assertions) remain recorded in their component documents. Their wider acceptance gaps remain open; neither completed the program.
 
 Previous GUI checkpoint:
 

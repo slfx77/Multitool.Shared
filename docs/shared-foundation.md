@@ -1,5 +1,11 @@
 # Shared GUI and processing foundation
 
+**Files native GLB adoption — AWE f168087 / Shared d2596c5:** Files reuses the
+existing bounded importer, native scene controls and source lifetime. No new
+Shared runtime implementation is needed. Portable/53 cases, Windows Release and
+actual occurrence-aware rendering/inspection pass; companion-aware models and
+remaining acceptance stay open. [Component and receipts](awe-files-native-models.md).
+
 **Compressed DDS native preparation — Shared 0a5dd2d / AWE c291db0:** the existing
 GLB importer now normalizes all authored BC1–BC5 UNORM / typed BC7 mip levels
 through shared decoders. Actual Models/thumbnail entry points and retained original

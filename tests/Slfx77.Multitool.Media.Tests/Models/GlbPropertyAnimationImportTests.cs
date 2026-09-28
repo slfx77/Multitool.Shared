@@ -427,7 +427,7 @@ public sealed class GlbPropertyAnimationImportTests
     private static void AddExtension(JsonObject root, string name)
     {
         var used = (root["extensionsUsed"] ??= new JsonArray()).AsArray();
-        if (!used.Any(item => item!.GetValue<string>() == name)) used.Add(name);
+        if (!used.Any(item => item!.GetValue<string>() == name)) used.Add(JsonValue.Create(name));
     }
 
     /// <summary>Adds independently encoded matrix keys and basis metadata to an actual property-animation GLB.</summary>

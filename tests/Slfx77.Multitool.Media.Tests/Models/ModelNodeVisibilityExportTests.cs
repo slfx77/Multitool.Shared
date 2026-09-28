@@ -24,7 +24,8 @@ public sealed class ModelNodeVisibilityExportTests
         var plan = await Plan(writer, source);
         Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "node.visibility-extension");
         var graph = await Export(source);
-        Assert.Equal(2, graph.LogicalNodes.Count);
+        Assert.Equal(3, graph.LogicalNodes.Count); // Two source nodes plus the writer's root transform.
+        Assert.Same(graph.LogicalNodes[0], graph.LogicalNodes[1].VisualParent);
         Assert.True(graph.LogicalNodes[0].TryGetVisibility(out var visible));
         Assert.False(visible);
         Assert.False(graph.LogicalNodes[1].TryGetVisibility(out _));

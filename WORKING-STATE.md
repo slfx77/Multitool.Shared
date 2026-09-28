@@ -9,16 +9,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation: XnGine SA1 palette provenance.** Canonical Shared Core
-now has bounded palette contracts, document/image indices, composition remapping,
-texture inspection and exact dumps. GLB/Blender report typed palette omissions;
-Blender native palette-target compatibility is being integrated. Current files
-are `Core/Models/ScenePalette*`, `ModelDocument`, image/inspection/composition
-code, document reconstruction paths, writer admission/carriers, Blender package
-and importer, and focused `*Palette*Tests`. No consumer pin has moved. Next:
-commit the coherent change, then Core/Media/Blender focused checks and Python
-importer compatibility checks. Runtime acceptance remains pending. See
-[palette contract](docs/xngine-shared-contracts.md#palette-source-data-sa1).
+**Latest Shared implementation: XnGine SA1 palette provenance, `04ba005`.**
+Bounded palette contracts, document/image indices, composition remapping,
+texture inspection and exact dumps are committed in canonical main. Both writers
+report typed palette omissions explicitly. Blender revision 8 preserves original
+palette-native targets, with existing evaluation layouts retained. Changed files
+are `Core/Models/ScenePalette*`, `ModelDocument`, image/inspection/composition,
+document reconstruction, writer admission/carriers, Blender package/importer,
+and focused `*Palette*Tests`. All source claims are released and handles terminal.
+
+Locked builds and focused checks pass: Core 52 plus 21 affected after test cleanup,
+Media 19, Blender packages 36, Python helpers 4; no skips. Python uses narrow
+owner doubles, not native Blender readback. Three span-related source-generator
+diagnostics have an explicit write-only converter exception; other emitted
+diagnostics predate this work. Initial incomplete animation-fixture failure and
+all receipts remain. No application pin moved. Next acceptance: Bethesda's reader
+adoption and private palette corpus; AWE remains the active migration consumer
+at its verified texture checkpoint below. Native readback, callable reviews and
+the full program remain open. See
+[palette contract, compatibility and evidence](docs/xngine-shared-contracts.md#palette-source-data-sa1).
 
 **Current checkpoint: streamed loose model textures.** Canonical Shared `069452b`
 is adopted by AWE runtime `69c114a`, main checkout `a4f6a9d`. Non-PNG inputs
@@ -46,7 +55,7 @@ returned to 12.6 GiB free, the same default 4 GiB gate admitted the builds with 
 override. All handles are terminal; source claims released. Bethesda can adopt
 `cbdbf3d` and perform its reader/consumer gates. AWE stays at verified `069452b`;
 these Shared checks do not establish consumer adoption or rendered corpus parity.
-SA1 palette metadata is now being implemented above; SA2 cycling remains conditional.
+SA1 palette metadata is implemented and checked above; SA2 cycling remains conditional.
 SA3 keeps truthful GLB omission rows with a narrowly scoped source-only gate
 boundary. BMT owns its reader integration and pin. No source claims are held in
 BMT. [Contracts, gate boundary and evidence](docs/xngine-shared-contracts.md).

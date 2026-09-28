@@ -19,9 +19,9 @@ Shared does not interpret the rules, modify alpha, infer encoding from length,
 or implement palette cycling. Readers must supply those interpretations.
 
 Limits are 65,536 entries, 64 auxiliary tables, 64 MiB combined original/table
-bytes and one MiB UTF-16 metadata characters per palette. Document limits are
+bytes and 1,048,576 UTF-16 metadata code units per palette. Document limits are
 4,096 palette occurrences, 256 MiB retained data (including expanded entries
-and transparency indices), and 16 Mi UTF-16 metadata characters. Lazy input
+and transparency indices), and 16,777,216 UTF-16 metadata code units. Lazy input
 enumeration stops and disposes at its first excess item. Text is preserved
 exactly; source location extents must agree with retained content when known.
 
@@ -55,9 +55,30 @@ there is no palette datablock reconstruction. Documents without palette native
 targets retain their previous package revisions, even when they declare palettes
 and therefore report typed palette losses. Older importers reject revision 8.
 
-Implementation and focused tests are in progress. Consumer adoption and private
-palette-corpus validation are outstanding; the verified SA4/SA6 checkpoint below
-remains the available adoption point until the new checks finish.
+Implementation is committed in canonical Shared, runtime `870778f`, with test
+cleanup at `d6b0d3d` and the final verified checkpoint `04ba005`. Locked Release
+builds pass. Focused evidence under `TestOutput/archive-waveform-20260914`:
+
+| Check | Source | Receipt | Result |
+| --- | --- | --- | --- |
+| Core palette, composition, image and dump cases | `870778f` | `PaletteCoreBuild01`, `PaletteCoreTests01` | 52 passed |
+| Final affected palette/dump cases | `04ba005` | `PaletteCoreBuild02`, `PaletteCoreTests02` | 21 passed |
+| GLB planning, actual writing, carriers and document preparation | `d6b0d3d` | `PaletteSharedBuild01`, `PaletteSharedTests01` | 19 passed |
+| Blender packages, previous evaluation layouts and native animation | `04ba005` | `PaletteBlenderBuild02`, `PaletteBlenderTests02` | 36 passed |
+| Production Python helper compatibility | `870778f` | `PaletteImporter01` | 4 passed |
+
+All selected cases ran without skips. The Python checks use narrow Blender owner
+doubles; they are not a native Blender import/readback claim. Final measured
+warning counts are Core 38, Media 108 and Blender 9, including the three explicit
+serializer exceptions above; other emitted diagnostics predate this work.
+The first Blender run preserves one failed new animation fixture, corrected to
+declare its authored base TRS; production validation was not weakened. All
+handles are terminal and the default 4 GiB admission gate was retained.
+
+`04ba005` is available for deliberate consumer adoption. No application pin moved:
+AWE remains at `a4f6a9d` with Shared `069452b`, and Bethesda owns its reader/pin.
+Adapter integration, native Blender readback, private palette-corpus validation,
+current callable reviews and full release/platform acceptance remain open.
 
 ## Integer attribute pairs (SA4)
 

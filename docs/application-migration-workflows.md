@@ -9,6 +9,13 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE BC7 DDS — db8983c / Shared 7a236d0:** actual Archive/Files, loose textures,
+thumbnails and PNG preparation adopt the shared typed98/99 block decoder.
+Packed-mask compatibility and source ownership remain. Shared locked Release/162
+and AWE locked portable Release/114 cases pass, no skips. Running AWE still locks
+the Windows output; fresh GUI and interaction evidence remain open. Native GLB
+admission and private BC7 fixtures are separate. See [component record](dds-bc7-adoption.md).
+
 **AWE image-frame selection — 9d9e8b9 / Shared 69850e5:** Archive/Files adopts
 the shared native selector and bounded stored-frame decoder. One existing job and
 retained input handle both frame and mip choices, preserving first-frame fallback,

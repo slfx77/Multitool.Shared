@@ -26,5 +26,18 @@ the existing chain diagnostic. No GUI control or independent decoder is added.
 Native GLB texture admission is separate; this increment does not claim a new GPU
 texture path. Private BC7 game-corpus and actual GUI interaction evidence remain
 open. Focused synthetic cases use independently authored blocks and explicit
-pixel expectations, not encoder/decoder round trips. Build and test receipts will
-be recorded here after execution.
+pixel expectations, not encoder/decoder round trips. Shared source `7a236d0` passes a locked Release build and **162/162** focused
+DDS cases, no skips. `Bc7SharedRestore01`, `Bc7GalleryRestore01`,
+`Bc7SharedBuild01` and `Bc7SharedTests01` are recorded under
+`TestOutput/archive-waveform-20260914/`. Seven dependency locks changed only for
+BCnEncoder.Net 2.2.0 and CommunityToolkit.HighPerformance 8.4.0. The build reports
+104 existing warnings with none in changed source. Both upstream licenses and
+the BC7 notice are present in the built Media consumer's output. AWE `db8983c` pins that exact source; its locked portable Release and **114/114**
+selected consumer cases pass, no skips, with 36 existing warnings and none in
+changed files. AWE's output also contains the upstream licenses and notice.
+Receipts: `Bc7AweRestore01`, `Bc7AweBuild01`, `Bc7AweTests01` in the same location.
+
+No GUI retry was attempted while the earlier Windows output remains locked by
+running AWE PID 40592. Fresh Windows payload/interaction, private BC7 corpus and
+Linux/macOS evidence remain open. Current callable review hashes need refresh;
+no broad quality or release completion is claimed.

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime/pin **69850e5**; AWE main checkout **8b6bc9f**, tested runtime **9d9e8b9**. Archive/Files adopts bounded image-frame selection through the existing retained input/job; whole-input decoder staging removed. Shared 76 / AWE 117 cases pass. GUI build awaits closing running AWE PID 40592, which locks its output DLLs; no new GUI payload/interaction acceptance. All build/test handles terminal; BMT preserved; full migration remains active. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime/pin **7a236d0**; AWE main checkout **382e99b**, tested runtime **db8983c**. Typed BC7 DDS uses bounded Shared decoding through actual Archive/loose/thumbnail/PNG paths. Locked Shared Release/162 and AWE portable Release/114 cases pass. GUI output remains locked by running AWE PID 40592; no new payload/interaction claim. All handles terminal, BMT preserved; full migration active. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,22 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **BC7 DDS — Shared 7a236d0 / AWE runtime db8983c, main checkout 382e99b:**
+  canonical Media uses the existing Bethesda codec version through bounded block
+  reads. Typed98/99 preserve raw samples/sRGB metadata; reserved blocks follow
+  Direct3D zero output. Actual Archive, loose-image, thumbnail and PNG paths adopt
+  Shared. Legacy packed arithmetic, original exports and stream behavior remain.
+- **Executed:** locked Shared Release/162 and AWE portable Release/114 cases pass,
+  no skips. Exact locks and upstream MIT notices are committed and present in the
+  built consumer outputs. No changed-file warnings; 104 Shared/36 AWE existing
+  warnings remain. Receipts use Bc7Shared*/Bc7Awe*; component record is
+  docs/dds-bc7-adoption.md and AWE docs/shared-bc7-dds-adoption.md.
+- **Next:** normal Windows output still locked by AWE PID 40592. No repeat failed
+  build, forced closure, alternate payload or desktop interaction. Fresh GUI,
+  private BC7 corpus, Linux/macOS and current callable reviews remain. Native GLB
+  compressed texture admission is separate. All handles terminal, source edits
+  committed, peer dirty files and BMT preserved; no backups or publication.
 
 - **Image-frame inspection — Shared 69850e5 / AWE runtime 9d9e8b9, main checkout
   8b6bc9f:** portable bounded discovery/replay and the existing native image control

@@ -10,15 +10,34 @@ consumer integration and release acceptance remain separate states.
 ## Current source and active work
 
 **Current increment: Shared BC7 DDS and AWE image adoption (Milestone 3).**
-Active paths are Shared `Images/Bc7Decoder.cs`, DDS metadata/stream decoding,
-central dependency versions and scoped tests/notices; AWE `DdsFile.cs` plus
-Archive, loose-image and thumbnail metadata probes and consumer tests. Typed
-DXGI 98/99 use the existing Bethesda codec version (BCnEncoder.Net 2.2.0) through
-bounded block reads. BC6 and typeless BC7 remain unsupported; native GLB texture
-admission is separate. Source implementation is underway; no build/test acceptance
-yet. Lower-mip damage must not prevent opening a valid top image. Current exact
-pins remain as recorded below until focused adoption checks. Running AWE PID 40592
-still blocks its normal Windows output; no desktop interaction or forced shutdown.
+Shared **7a236d0** (implementation **3f95d5a**) uses the existing Bethesda codec
+version, BCnEncoder.Net 2.2.0, through bounded block reads. Typed DXGI 98/99 retain
+raw samples and sRGB metadata; reserved no-mode blocks follow Direct3D zero output.
+Header-only inspection and top-only stream decoding preserve valid top images
+when lower mip data is damaged. Existing packed/mip behavior remains. BC6,
+typeless BC7 and native GLB texture admission remain separate.
+
+AWE tested source **db8983c** (implementation **44a3c10**) pins exact Shared
+**7a236d0734e47e464bcf8e8604c721721d4a1862**. Its actual DDS adapter, Archive,
+loose-image and thumbnail probes use Shared; PNG preparation shares the pixels.
+Legacy mask arithmetic, metadata, source bytes and stream advancement remain.
+All implementation and lock edits are committed in the canonical main checkouts.
+
+**Executed:** locked Shared Release / **162/162** DDS cases and locked AWE portable
+Release / **114/114** consumer cases pass, no skips. Shared has 104 existing
+warnings and AWE 36, none in changed source. Upstream MIT licenses and scoped
+notices are present in both built consumers. The seven Shared and two AWE locks
+add only the exact codec and Toolkit dependency versions. Receipt prefix: `Bc7`,
+under `TestOutput/archive-waveform-20260914/`. See [component record](docs/dds-bc7-adoption.md)
+and AWE `docs/shared-bc7-dds-adoption.md`.
+
+**Remaining:** running AWE PID 40592 still locks the normal Windows output.
+No repeated failed GUI build, forced closure, alternate payload or desktop
+interaction. Retry after the owner closes it; fresh GUI payload and actual image/
+mip/export interaction stay open. Private BC7 corpus, Linux/macOS and current
+callable review hashes remain gaps. All build/test handles are terminal. BMT,
+peer dirty files and other application pins are preserved; no backups, payload
+copies or publication. All six milestones/TB1–TB6 remain active.
 
 **Previous increment: explicit multi-frame image inspection (Milestone 3).**
 Shared **69850e5** passes Release and **76/76** frame/thumbnail cases. Its existing

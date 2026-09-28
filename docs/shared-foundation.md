@@ -1,5 +1,13 @@
 # Shared GUI and processing foundation
 
+**BC7 implementation — Shared 7a236d0 / AWE db8983c:** the canonical portable
+DDS decoder owns typed98/99 block conversion, bounded selected-mip/top reads and
+cancellation. AWE's actual image adapters adopt it, preserving legacy behavior.
+Shared locked Release/162 and AWE locked portable Release/114 cases pass with no
+skips; GUI output remains locked and interaction evidence is pending. This is a
+Milestone 3 component; native compressed texture admission, other consumers and
+release gates remain. See [scope and receipts](dds-bc7-adoption.md).
+
 **Image-frame implementation — Shared 69850e5 / AWE 9d9e8b9:** bounded explicit
 frame discovery and replay extend the existing decoder; its first-frame and new
 indexed APIs now avoid whole-source staging. Shared owns the native selector,

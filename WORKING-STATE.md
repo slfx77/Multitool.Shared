@@ -9,6 +9,15 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**In progress: retained ASE texture input buffering.** Foundation owns canonical
+Core `IO/SeekableInputSnapshot` and focused tests, plus AWE `AseModelSourceTextures`,
+`AseSourceTextureInput`, `LooseImageFile` and new streaming tests. The shared helper
+copies through a bounded buffer into a delete-on-close, read-only seekable snapshot.
+Loose images keep exact complete-input hashes; forward-only OMT gains bounded-memory
+random access. Existing byte/pixel limits, PNG preservation and source ownership
+remain required. No other application is being edited. GUI grid export still awaits
+the owner's open PickerHost dialog; no duplicate desktop action was attempted.
+
 **Latest AWE implementation: authored scene-grid export.** Main checkout `9e6c6be`
 records runtime `47d6047` / final `0502ac3`, unchanged Shared pin `069452b`.
 Scenes and `scene --grid` now execute `map.scene.export-png`; the duplicated CLI

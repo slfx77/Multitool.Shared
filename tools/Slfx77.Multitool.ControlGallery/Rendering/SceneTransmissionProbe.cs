@@ -129,8 +129,9 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
         var textures = await SceneTexturePixels.PrepareAsync(samples.Pose, Megabyte, Megabyte, token);
         var appearance = SceneTransmissionProbeInputs.Appearance();
         var renderer = new SceneRenderer(samples, textures,
-            new SceneRenderBudget(32UL * Megabyte, 4UL * Megabyte, Megabyte, TransmissionBytes: transmissionBytes),
-            appearance.CreateParameters(appearance.CreateFrame(SceneTransmissionProbeInputs.Width / (float)SceneTransmissionProbeInputs.Height)));
+            new SceneRenderBudget(32UL * Megabyte, 4UL * Megabyte, 4UL * Megabyte, TransmissionBytes: transmissionBytes),
+            appearance.CreateParameters(appearance.CreateFrame(SceneTransmissionProbeInputs.Width / (float)SceneTransmissionProbeInputs.Height)),
+            sampleCount: 4);
         _cleanup.Add(renderer, document.Name + " renderer");
         renderer.Initialize(lease);
         return renderer;
@@ -158,7 +159,7 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
             new(SceneTransmissionProbeInputs.Width, SceneTransmissionProbeInputs.Height, SceneTransmissionProbeInputs.Appearance())
             {
                 Preparation = new NativeScenePreparationOptions(Megabyte, Megabyte, Megabyte),
-                Limits = new NativeSceneLimits(32UL * Megabyte, 4UL * Megabyte, Megabyte, transmissionBytes: transmissionBytes),
+                Limits = new NativeSceneLimits(32UL * Megabyte, 4UL * Megabyte, 4UL * Megabyte, transmissionBytes: transmissionBytes),
                 MaximumTargetBytes = Megabyte, MaximumReadbackBytes = Megabyte, IgnoreOutputAlpha = true
             };
         Task<NativeSceneInput> Acquire(CancellationToken cancellationToken)
@@ -412,7 +413,7 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
                 {
                     BackgroundAlpha = alpha,
                     Preparation = new NativeScenePreparationOptions(Megabyte, Megabyte, Megabyte),
-                    Limits = new NativeSceneLimits(4UL * Megabyte, 4UL * Megabyte, Megabyte, transmissionBytes: 4UL * Megabyte),
+                    Limits = new NativeSceneLimits(4UL * Megabyte, 4UL * Megabyte, 4UL * Megabyte, transmissionBytes: 4UL * Megabyte),
                     MaximumTargetBytes = Megabyte, MaximumReadbackBytes = Megabyte
                 };
                 var capture = await _offscreen!.CaptureAsync(cancellationToken =>

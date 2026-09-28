@@ -49,6 +49,7 @@ internal sealed class ScenePipelineResources : IDisposable
     private static readonly Format[] InspectionTargetFormats = [Format.R32G32B32A32_UInt];
 
     private readonly Direct3D12Device _device;
+    private readonly uint _sampleCount;
     private readonly RetiredResourceDisposal _resources = new();
     private readonly ID3D12PipelineState?[] _pipelines = new ID3D12PipelineState?[PipelineCount];
     private readonly ID3D12PipelineState?[] _inspectionPipelines = new ID3D12PipelineState?[InspectionPipelineCount];
@@ -63,11 +64,15 @@ internal sealed class ScenePipelineResources : IDisposable
 
     /// <summary>Publishes managed ownership and registers every future native release before allocating native resources.</summary>
     /// <param name="device">Borrowed native device whose owner thread and lifetime enclose this component.</param>
+    /// <param name="sampleCount">One or four visible color/depth samples; inspection and mip generation remain single-sampled.</param>
     /// <exception cref="ArgumentNullException">The device is null.</exception>
-    internal ScenePipelineResources(Direct3D12Device device)
+    /// <exception cref="ArgumentOutOfRangeException">The sample count is neither one nor four.</exception>
+    internal ScenePipelineResources(Direct3D12Device device, uint sampleCount = 1)
     {
         ArgumentNullException.ThrowIfNull(device);
+        if (sampleCount is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(sampleCount));
         _device = device;
+        _sampleCount = sampleCount;
         for (var index = 0; index < PipelineCount; index++)
         {
             var slot = index;
@@ -130,7 +135,8 @@ internal sealed class ScenePipelineResources : IDisposable
             throw new InvalidOperationException("The native scene input ABI does not match its HLSL layout.");
         var source = SceneShaderCompiler.ReadSource();
         var vertexShader = SceneShaderCompiler.Compile(source, "VSMain", "vs_5_1");
-        var pixelShader = SceneShaderCompiler.Compile(source, "PSMain", "ps_5_1");
+        var pixelSource = "#define SCENE_SAMPLE_COUNT " + (_sampleCount == 4 ? "4\n" : "1\n") + source;
+        var pixelShader = SceneShaderCompiler.Compile(pixelSource, "PSMain", "ps_5_1");
         InitializeRootSignature();
         for (var alpha = 0; alpha < 4; alpha++)
         {
@@ -146,7 +152,7 @@ internal sealed class ScenePipelineResources : IDisposable
                                 sided != 0, winding != 0, sky != 0, wireframe != 0);
                             _pipelines[index] = _device.Device.CreateGraphicsPipelineState(
                                 CreateDescription((SceneAlphaMode)alpha, sided != 0, winding != 0,
-                                    vertexShader, pixelShader, sky != 0, wireframe != 0));
+                                    vertexShader, pixelShader, sky != 0, wireframe != 0, _sampleCount));
                         }
                     }
                 }
@@ -266,7 +272,7 @@ internal sealed class ScenePipelineResources : IDisposable
         }
     }
 
-    /// <summary>Creates one explicit PSO description with full-float inputs, sRGB output and single-sample depth.</summary>
+    /// <summary>Creates one explicit PSO description with full-float inputs and matching color/depth sample counts.</summary>
     /// <param name="alphaMode">Controls blending and depth writes; shader constants must select the same alpha mode.</param>
     /// <param name="doubleSided">Disables back-face culling for a double-sided source material.</param>
     /// <param name="flipWinding">Reverses the initial counterclockwise screen front convention.</param>
@@ -274,9 +280,10 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <param name="pixelShader">Owned managed pixel bytecode retained through this synchronous native creation.</param>
     /// <param name="sky">Disables depth testing/writing, retaining BMT's authored-sky depth clipping policy.</param>
     /// <param name="wireframe">Uses the cached triangle-edge rasterizer without replacing material shaders.</param>
+    /// <param name="sampleCount">One for inspection/downsampling, or the selected visible color/depth sample count.</param>
     /// <returns>The complete fixed-function descriptor for one bounded variant.</returns>
     private GraphicsPipelineStateDescription CreateDescription(SceneAlphaMode alphaMode, bool doubleSided,
-        bool flipWinding, byte[] vertexShader, byte[] pixelShader, bool sky, bool wireframe = false)
+        bool flipWinding, byte[] vertexShader, byte[] pixelShader, bool sky, bool wireframe = false, uint sampleCount = 1)
     {
         return new GraphicsPipelineStateDescription
         {
@@ -292,9 +299,9 @@ internal sealed class ScenePipelineResources : IDisposable
                 CullMode = ScenePipelineVariants.ShouldCullBackFaces(doubleSided, wireframe) ? CullMode.Back : CullMode.None,
                 FrontCounterClockwise = !flipWinding,
                 DepthClipEnable = true,
-                MultisampleEnable = false,
-                // Matches Bethesda's single-sample native edge rasterizer; no overlay pass is added.
-                AntialiasedLineEnable = wireframe
+                MultisampleEnable = sampleCount > 1,
+                // Single-sample lines retain Bethesda's alpha-AA policy; multisampled lines use raster coverage.
+                AntialiasedLineEnable = wireframe && sampleCount == 1
             },
             DepthStencilState = new DepthStencilDescription
             {
@@ -307,7 +314,7 @@ internal sealed class ScenePipelineResources : IDisposable
             PrimitiveTopologyType = PrimitiveTopologyType.Triangle,
             RenderTargetFormats = TargetFormats,
             DepthStencilFormat = Format.D32_Float,
-            SampleDescription = new SampleDescription(1, 0),
+            SampleDescription = new SampleDescription(sampleCount, 0),
             SampleMask = uint.MaxValue
         };
     }
@@ -327,15 +334,16 @@ internal sealed class ScenePipelineResources : IDisposable
     /// <summary>Applies Bethesda's final, depth-independent line policy using the existing root-constant layout.</summary>
     /// <param name="vertexShader">Compiled position-only selection vertex entry.</param>
     /// <param name="pixelShader">Compiled constant-color selection pixel entry.</param>
-    /// <returns>A single-sample line pipeline using the scene's sRGB output and depth attachment formats.</returns>
+    /// <returns>A line pipeline matching the visible scene's sample count, sRGB output and depth attachment formats.</returns>
     private GraphicsPipelineStateDescription CreateSelectionDescription(byte[] vertexShader, byte[] pixelShader)
     {
-        var description = CreateDescription(SceneAlphaMode.Blend, true, false, vertexShader, pixelShader, true);
+        var description = CreateDescription(SceneAlphaMode.Blend, true, false, vertexShader, pixelShader, true,
+            sampleCount: _sampleCount);
         var blend = CreateBlendDescription(SceneAlphaMode.Blend);
         blend.RenderTarget[0].DestinationBlendAlpha = Blend.Zero;
         description.BlendState = blend;
         var rasterizer = description.RasterizerState;
-        rasterizer.AntialiasedLineEnable = true;
+        rasterizer.AntialiasedLineEnable = _sampleCount == 1;
         description.RasterizerState = rasterizer;
         description.InputLayout = new InputLayoutDescription(
             new InputElementDescription("POSITION", 0, Format.R32G32B32_Float, 0, 0));

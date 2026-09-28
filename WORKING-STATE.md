@@ -9,6 +9,14 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**In progress: native multisampling and cutout edges.** Canonical Shared changes
+cover frame targets, sample capability admission, pipelines/shaders, renderer
+resolve points, native playback/capture, explicit color budgets and thumbnail
+invalidation. A focused ControlGallery GPU probe checks actual pixels and resource
+retirement. Implementation is written; compilation, GPU evidence and AWE pin
+adoption are pending. AWE remains at the verified `1c963ee / b42af50` checkpoint.
+Other consumers and the peer Bethesda changes remain untouched.
+
 ### AWE completion at a glance
 
 Most common UI, browser, image/media and export-job ownership is integrated.

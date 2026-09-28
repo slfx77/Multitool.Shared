@@ -40,7 +40,7 @@ internal sealed class ScenePlaybackRenderer : INativeViewportRenderer
         _sourceCancellation = sourceCancellation;
         _camera = appearance.CreateFrame(1);
         _renderer = new SceneRenderer(prepared.Samples, prepared.Pixels, limits.Budget,
-            appearance.CreateParameters(_camera));
+            appearance.CreateParameters(_camera), sampleCount: 4);
         _renderer.StateChanged += OnRendererStateChanged;
     }
 

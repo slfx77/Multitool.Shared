@@ -2,6 +2,13 @@
 // reference.frag.hlsl at 9f08c55d; see the renderer NOTICE.md for provenance.
 // Explicit glTF metallic-roughness uses GGX/Smith/Schlick alongside the retained Lambert profile.
 
+#ifndef SCENE_SAMPLE_COUNT
+#define SCENE_SAMPLE_COUNT 1
+#endif
+#if SCENE_SAMPLE_COUNT != 1 && SCENE_SAMPLE_COUNT != 4
+#error Native scene shaders support only one or four visible samples.
+#endif
+
 cbuffer SceneConstants : register(b0)
 {
     row_major float4x4 ViewProjection;
@@ -330,7 +337,7 @@ float4 SampleBaseSurface(PixelInput input)
 }
 
 // Keep opaque alpha independent of stored values and preserve the exact inclusive mask cutoff.
-// Visible shading calls this after its other derivative-dependent map reads; inspection needs only the base map.
+// Inspection always uses this hard cutoff, independent of the visible target's multisample policy.
 void ApplySurfaceAlpha(inout float4 surface)
 {
     if (Flags.x == 1.0f)
@@ -343,6 +350,34 @@ void ApplySurfaceAlpha(inout float4 surface)
         surface.a = 1.0f;
     }
 }
+
+#if SCENE_SAMPLE_COUNT > 1
+// The smoothstep interval starts at the authored cutoff and spans one alpha derivative width.
+// Computing the normalized interval directly avoids rounding cutoff+width back to cutoff.
+// Constant-alpha quads retain the inclusive hard test, with no division by a zero derivative.
+float MaskCoverageFraction(float alpha, float derivativeWidth)
+{
+    float result = alpha >= Flags.y ? 1.0f : 0.0f;
+    if (derivativeWidth > 0.0f && isfinite(derivativeWidth))
+    {
+        float position = saturate((alpha - Flags.y) / derivativeWidth);
+        result = position * position * (3.0f - 2.0f * position);
+    }
+    return result;
+}
+
+// Quantize to the nearest quarter coverage and rotate the selected sample bits across a 2x2 pixel pattern.
+// This deterministic mask is not a promise to reproduce hardware alpha-to-coverage on other backends.
+// Covered samples store ordinary material alpha; the cutout fraction never multiplies capture alpha.
+uint MaskSampleCoverage(float fraction, float2 position)
+{
+    uint count = (uint)floor(saturate(fraction) * 4.0f + 0.5f);
+    uint mask = (1u << count) - 1u;
+    uint2 pixel = (uint2)position;
+    uint rotation = (pixel.x & 1u) | ((pixel.y & 1u) << 1u);
+    return ((mask << rotation) | (mask >> (4u - rotation))) & 15u;
+}
+#endif
 
 // An integer target preserves exact original instance/triangle identities and native raster depth.
 // Blended/additive fragments with no alpha contribute nothing to the visible scene and are not selectable.
@@ -358,11 +393,15 @@ uint4 PSInspection(PixelInput input, uint triangleId : SV_PrimitiveID, bool fron
 
 // Base, emissive and specular-color RGB decode from sRGB; strength and other data use linear UNORM views.
 // Missing maps have bound fallback descriptors but do not activate their branches.
-float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage)
+float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage, out float maskCoverage)
 {
     // The flag is constant across the draw; derivatives precede all varying branches.
     [branch] if (Flags.w == 2.0f) input.Normal = FlatSurfaceNormal(input.WorldPosition);
     float4 surface = SampleBaseSurface(input);
+#if SCENE_SAMPLE_COUNT > 1
+    // Evaluate in every neighboring quad lane before any varying discard or lighting branch.
+    float alphaWidth = fwidth(surface.a);
+#endif
     // Sample outside the varying alpha/basis branches so implicit texture derivatives
     // remain defined for neighboring pixels, including masked edge fragments.
     float3 mapped = float3(0.0f, 0.0f, 1.0f);
@@ -390,7 +429,17 @@ float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage)
     [branch] if ((extraMaps & 4) != 0) emission *= EmissiveTexture.Sample(EmissiveSampler, input.EmissiveTexCoord).rgb;
     [branch] if ((extraMaps & 8) != 0) specularColor *= SpecularColorTexture.Sample(SpecularColorSampler, input.SpecularColorTexCoord).rgb;
     [branch] if ((extraMaps & 16) != 0) transmission *= TransmissionTexture.Sample(TransmissionSampler, input.TransmissionTexCoord).r;
+    maskCoverage = 1.0f;
+#if SCENE_SAMPLE_COUNT > 1
+    [branch] if (Flags.x == 1.0f)
+    {
+        maskCoverage = MaskCoverageFraction(surface.a, alphaWidth);
+        surface.a = 1.0f;
+    }
+    else ApplySurfaceAlpha(surface);
+#else
     ApplySurfaceAlpha(surface);
+#endif
 
     coverage = surface.a;
     surface.a = 1.0f;
@@ -462,13 +511,25 @@ struct SurfaceOutput
 {
     float4 Color : SV_TARGET0;
     float4 Coverage : SV_TARGET1;
+#if SCENE_SAMPLE_COUNT > 1
+    uint SampleCoverage : SV_Coverage;
+#endif
 };
 
-SurfaceOutput PSMain(PixelInput input, bool frontFace : SV_IsFrontFace)
+SurfaceOutput PSMain(PixelInput input, bool frontFace : SV_IsFrontFace
+#if SCENE_SAMPLE_COUNT > 1
+    , uint rasterCoverage : SV_Coverage
+#endif
+)
 {
     SurfaceOutput output;
     float coverage;
-    output.Color = ShadeSurface(input, frontFace, coverage);
+    float maskCoverage;
+    output.Color = ShadeSurface(input, frontFace, coverage, maskCoverage);
     output.Coverage = coverage.xxxx;
+#if SCENE_SAMPLE_COUNT > 1
+    // Preserve triangle-edge raster coverage and the existing Blend/Add/transmission alpha calculation.
+    output.SampleCoverage = rasterCoverage & MaskSampleCoverage(maskCoverage, input.Position.xy);
+#endif
     return output;
 }

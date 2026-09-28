@@ -199,7 +199,7 @@ public sealed class NativeSceneCapture : IAsyncDisposable
         // Image bindings belong to the prepared rest sample; construct before publishing another pose.
         var renderer = resources.Own(new SceneRenderer(prepared.Samples, prepared.Pixels, request.Limits.Budget,
             request.Appearance.CreateParameters(request.Appearance.CreateFrame(request.AspectRatio),
-                request.BackgroundAlpha)), 2);
+                request.BackgroundAlpha), sampleCount: 4), 2);
         var camera = SampleAndFrame(prepared, request, cancellationToken);
         renderer.SetParameters(request.Appearance.CreateParameters(camera, request.BackgroundAlpha));
         var target = resources.Own(new Direct3D12OffscreenTarget(device), 1);

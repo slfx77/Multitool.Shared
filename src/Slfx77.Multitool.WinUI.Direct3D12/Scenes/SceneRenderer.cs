@@ -25,6 +25,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private readonly SceneSampleWorkspace? _samples;
     private readonly SceneTexturePixels _pixels;
     private readonly SceneRenderBudget _budget;
+    private readonly uint _preferredSampleCount;
     private readonly SceneDrawOrder _order;
     private readonly bool _hasTransmission;
     private readonly ScenePresentationWorkspace? _presentation;
@@ -56,10 +57,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="pixels">Images prepared using the owner's currently published pose before rendering begins.</param>
     /// <param name="budget">Separate aligned native allocation limits.</param>
     /// <param name="parameters">Initial coherent camera and lighting sample.</param>
+    /// <param name="sampleCount">One or four preferred color/depth samples; unsupported devices retain one sample.</param>
     /// <exception cref="InvalidOperationException">The sample owner has no complete published sample.</exception>
     internal SceneRenderer(SceneSampleWorkspace samples, SceneTexturePixels pixels,
-        SceneRenderBudget budget, SceneRenderParameters parameters)
-        : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters)
+        SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1)
+        : this(RequireSample(samples).Pose, samples.Normals, pixels, budget, parameters, sampleCount)
     {
         _samples = samples;
     }
@@ -70,15 +72,18 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     /// <param name="pixels">Borrowed completed image preparation for this exact pose.</param>
     /// <param name="budget">Separate aligned native allocation limits.</param>
     /// <param name="parameters">Initial coherent camera and linear lighting sample.</param>
+    /// <param name="sampleCount">One or four preferred color/depth samples; unsupported devices retain one sample.</param>
     /// <exception cref="ArgumentNullException">A required prepared input is null.</exception>
     /// <exception cref="ArgumentException">Prepared inputs do not share the same exact source domain.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The requested sample count is neither one nor four.</exception>
     internal SceneRenderer(ScenePoseWorkspace pose, SceneNormalWorkspace normals, SceneTexturePixels pixels,
-        SceneRenderBudget budget, SceneRenderParameters parameters)
+        SceneRenderBudget budget, SceneRenderParameters parameters, uint sampleCount = 1)
     {
         ArgumentNullException.ThrowIfNull(pose);
         ArgumentNullException.ThrowIfNull(normals);
         ArgumentNullException.ThrowIfNull(pixels);
         ArgumentNullException.ThrowIfNull(parameters);
+        if (sampleCount is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(sampleCount));
         if (!ReferenceEquals(pixels.Pose, pose) || !ReferenceEquals(normals.Document, pose.Document) ||
             !ReferenceEquals(normals.Instances, pose.Instances))
             throw new ArgumentException("Scene rendering inputs must retain the exact same pose instance domain.");
@@ -87,6 +92,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _renderNormals = normals;
         _pixels = pixels;
         _budget = budget;
+        _preferredSampleCount = sampleCount;
         _parameters = parameters;
         var animatedVisibility = pose.Document.Animations.Any(static clip =>
             clip.PropertyTracks.Any(static track => track.Target.Kind == ScenePropertyKind.NodeVisibility));
@@ -128,6 +134,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     internal long PresentedFrames { get; private set; }
     /// <summary>Gets submitted scene draws from the last successful render, including offscreen capture.</summary>
     internal int LastDrawCount { get; private set; }
+    /// <summary>Gets the admitted visible color/depth sample count, or zero before device admission.</summary>
+    internal uint SampleCount { get; private set; }
 
     /// <summary>Changes camera and lighting together without recreating the scene or any native resource owner.</summary>
     /// <param name="parameters">Complete finite camera and lighting sample.</param>
@@ -190,6 +198,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _operating = true;
         try
         {
+            SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount);
             CaptureSample();
             VerifySamples();
             var selectionBytes = SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.ByteLength);
@@ -204,10 +213,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             _textures = new SceneTextureResources(device, _pixels);
             _resources.Add(_textures, "scene textures");
             _textures.Initialize(_budget.TextureBytes, default);
-            _pipeline = new ScenePipelineResources(device);
+            _pipeline = new ScenePipelineResources(device, SampleCount);
             _resources.Add(_pipeline, "scene pipelines");
             _pipeline.Initialize();
-            _targets = new SceneFrameTargets(device);
+            _targets = new SceneFrameTargets(device, SampleCount);
             _resources.Add(_targets, "scene frame targets");
             _initialized = true;
         }
@@ -401,7 +410,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 _selectionOverlay!.Prepare(_pose, _selectedNodeIndex, _presentation);
                 _selectionDirty = false;
             }
-            _targets!.Prepare(native, _budget.DepthBytes);
+            _targets!.Prepare(native, _budget.DepthBytes, _budget.MultisampleColorBytes);
             if (_hasTransmission)
             {
                 if (_opaqueSnapshot is null)
@@ -433,6 +442,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 cancellationToken.ThrowIfCancellationRequested();
                 if (_hasTransmission && !snapshotRecorded && _order.UsesOpaqueSnapshot(instance))
                 {
+                    _targets.ResolveTo(commands, native.CurrentTarget().Buffer);
                     _opaqueSnapshot!.Record(commands, native.CurrentTarget().Buffer, _textures, _pipeline);
                     commands.RSSetViewport(new Viewport(0, 0, native.PixelWidth, native.PixelHeight, 0, 1));
                     commands.RSSetScissorRect(checked((int)native.PixelWidth), checked((int)native.PixelHeight));
@@ -442,6 +452,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 Draw(commands, instance);
             }
             _selectionOverlay!.Draw(commands, _pipeline, _parameters.ViewProjection);
+            _targets.ResolveTo(commands, native.CurrentTarget().Buffer);
             if (readback is not null)
             {
                 readback.Record(commands, native.CurrentTarget().Buffer, ResourceStates.RenderTarget);

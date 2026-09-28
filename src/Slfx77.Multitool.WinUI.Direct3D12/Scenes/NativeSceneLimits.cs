@@ -14,10 +14,11 @@ public sealed class NativeSceneLimits
     /// <param name="inspectionBytes">Combined picking target, readback, descriptor and result allowance; zero disables allocation.</param>
     /// <param name="presentedNormalBytes">Total numeric CPU allowance for two camera-dependent normal workspaces; unused without facing joints.</param>
     /// <param name="transmissionBytes">Aligned opaque snapshot and mip-chain allowance, unused without transmission.</param>
+    /// <param name="multisampleColorBytes">Combined aligned multisample color and resolve allowance; zero refuses multisample allocation.</param>
     /// <exception cref="ArgumentOutOfRangeException">The presented-normal allowance is negative.</exception>
     public NativeSceneLimits(ulong geometryBytes, ulong textureBytes, ulong depthBytes,
         ulong inspectionBytes = 8UL * 1024 * 1024, long presentedNormalBytes = 512L * 1024 * 1024,
-        ulong transmissionBytes = 64UL * 1024 * 1024)
+        ulong transmissionBytes = 64UL * 1024 * 1024, ulong multisampleColorBytes = 320UL * 1024 * 1024)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(presentedNormalBytes);
         PresentedNormalBytes = presentedNormalBytes;
@@ -26,6 +27,7 @@ public sealed class NativeSceneLimits
         DepthBytes = depthBytes;
         InspectionBytes = inspectionBytes;
         TransmissionBytes = transmissionBytes;
+        MultisampleColorBytes = multisampleColorBytes;
     }
 
     /// <summary>Gets the aligned geometry payload allowance.</summary>
@@ -40,6 +42,9 @@ public sealed class NativeSceneLimits
     public long PresentedNormalBytes { get; }
     /// <summary>Gets the aligned opaque scene and roughness mip allowance; zero disables transmission allocation.</summary>
     public ulong TransmissionBytes { get; }
+    /// <summary>Gets the combined aligned multisample color and resolve allowance; depth is budgeted separately.</summary>
+    public ulong MultisampleColorBytes { get; }
     /// <summary>Gets the complete native renderer allocation profile.</summary>
-    internal SceneRenderBudget Budget => new(GeometryBytes, TextureBytes, DepthBytes, InspectionBytes, PresentedNormalBytes, TransmissionBytes: TransmissionBytes);
+    internal SceneRenderBudget Budget => new(GeometryBytes, TextureBytes, DepthBytes, InspectionBytes, PresentedNormalBytes,
+        TransmissionBytes: TransmissionBytes, MultisampleColorBytes: MultisampleColorBytes);
 }

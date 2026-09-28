@@ -4,21 +4,25 @@ using Vortice.DXGI;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Owns scene depth and a linear-blending sRGB view of the current borrowed native color target.</summary>
+/// <summary>Owns matching scene depth and optional multisample color targets with linear sRGB blending and resolve.</summary>
 /// <remarks>Register this owner before Prepare. It creates no second swap chain or presentation loop.
 /// The native owner retains the borrowed target through rendering and establishes GPU retirement
 /// before disposing these resources. Scene geometry and texture budgets remain separate.</remarks>
 /// <param name="device">Borrowed device on its owning UI thread.</param>
-internal sealed class SceneFrameTargets(Direct3D12Device device) : IDisposable
+/// <param name="sampleCount">One or four samples, already admitted for the color/depth formats by the device owner.</param>
+internal sealed class SceneFrameTargets(Direct3D12Device device, uint sampleCount = 1) : IDisposable
 {
     private readonly RetiredResourceDisposal _descriptors = new();
-    private RetiredResourceDisposal _depthCleanup = new();
+    private RetiredResourceDisposal _targetCleanup = new();
     private ID3D12DescriptorHeap? _renderTargets;
     private ID3D12DescriptorHeap? _depthTargets;
     private ID3D12Resource? _depth;
+    private ID3D12Resource? _color;
+    private ID3D12Resource? _resolved;
+    private ID3D12Resource? _borrowedColor;
     private bool _descriptorInitializationAttempted;
     private bool _descriptorsReady;
-    private bool _depthReady;
+    private bool _targetsReady;
     private bool _ready;
     private bool _stopping;
 
@@ -28,7 +32,12 @@ internal sealed class SceneFrameTargets(Direct3D12Device device) : IDisposable
     internal uint Height { get; private set; }
     /// <summary>Gets the adapter-reported depth allocation, including its native alignment.</summary>
     internal ulong DepthAllocationBytes { get; private set; }
-    /// <summary>Gets the current borrowed color-target descriptor with explicit sRGB conversion and linear blending.</summary>
+    /// <summary>Gets both aligned owned color allocations, or zero when rendering directly into the borrowed target.</summary>
+    internal ulong ColorAllocationBytes { get; private set; }
+    /// <summary>Gets the admitted sample count shared by the scene color and depth targets.</summary>
+    internal uint SampleCount { get; } = sampleCount is 1 or 4 ? sampleCount
+        : throw new ArgumentOutOfRangeException(nameof(sampleCount), "Scene targets support one or four samples.");
+    /// <summary>Gets the active color-target descriptor with explicit sRGB conversion and linear blending.</summary>
     internal CpuDescriptorHandle ColorTarget
     {
         get
@@ -47,14 +56,15 @@ internal sealed class SceneFrameTargets(Direct3D12Device device) : IDisposable
         }
     }
 
-    /// <summary>Prepares matching depth and the current color-buffer view between native recordings.</summary>
+    /// <summary>Prepares matching depth/color resources and the current color-buffer view between native recordings.</summary>
     /// <param name="surface">Borrowed live color target whose owner retains it through this device's queue retirement.</param>
     /// <param name="maximumDepthBytes">Maximum aligned depth-resource bytes; descriptor/driver overhead is separate.</param>
+    /// <param name="maximumColorBytes">Maximum combined aligned multisample and resolved color bytes; borrowed target bytes are separate.</param>
     /// <exception cref="ArgumentException">The surface belongs to a different graphics device.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The depth allocation exceeds its configured budget.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The depth or owned color allocations exceed their configured budgets.</exception>
     /// <exception cref="InvalidOperationException">Descriptor initialization failed or GPU update admission is unavailable.</exception>
     /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
-    internal void Prepare(IDirect3D12RenderTarget surface, ulong maximumDepthBytes)
+    internal void Prepare(IDirect3D12RenderTarget surface, ulong maximumDepthBytes, ulong maximumColorBytes = 320ul * 1024 * 1024)
     {
         device.VerifyAccess();
         ObjectDisposedException.ThrowIf(_stopping, this);
@@ -64,18 +74,53 @@ internal sealed class SceneFrameTargets(Direct3D12Device device) : IDisposable
             throw new ArgumentException("The scene surface belongs to a different device.", nameof(surface));
         device.PrepareResourceUpdates();
         if (!_descriptorsReady) InitializeDescriptors();
-        if (!_depthReady || surface.PixelWidth != Width || surface.PixelHeight != Height)
-            ResizeDepth(surface.PixelWidth, surface.PixelHeight, maximumDepthBytes);
-        else if (DepthAllocationBytes > maximumDepthBytes)
-            throw new ArgumentOutOfRangeException(nameof(maximumDepthBytes), "The current depth target exceeds the supplied budget.");
+        if (!_targetsReady || surface.PixelWidth != Width || surface.PixelHeight != Height)
+            ResizeTargets(surface.PixelWidth, surface.PixelHeight, maximumDepthBytes, maximumColorBytes);
+        else
+        {
+            if (DepthAllocationBytes > maximumDepthBytes)
+                throw new ArgumentOutOfRangeException(nameof(maximumDepthBytes), "The current depth target exceeds the supplied budget.");
+            if (ColorAllocationBytes > maximumColorBytes)
+                throw new ArgumentOutOfRangeException(nameof(maximumColorBytes), "The current color targets exceed the supplied budget.");
+        }
         var (buffer, _) = surface.CurrentTarget();
-        device.Device.CreateRenderTargetView(buffer, new RenderTargetViewDescription
+        device.Device.CreateRenderTargetView(_color ?? buffer, new RenderTargetViewDescription
         {
             Format = Format.B8G8R8A8_UNorm_SRgb,
-            ViewDimension = RenderTargetViewDimension.Texture2D,
+            ViewDimension = SampleCount > 1 ? RenderTargetViewDimension.Texture2DMultisampled : RenderTargetViewDimension.Texture2D,
             Texture2D = new Texture2DRenderTargetView { MipSlice = 0, PlaneSlice = 0 }
         }, _renderTargets!.GetCPUDescriptorHandleForHeapStart());
+        _borrowedColor = buffer;
         _ready = true;
+    }
+
+    /// <summary>Resolves linear scene coverage into the current borrowed target without changing its encoded color space.</summary>
+    /// <param name="commands">This device's active recorder; no new command list or submission is created.</param>
+    /// <param name="destination">The exact borrowed target from the last preparation, currently in RenderTarget state.</param>
+    /// <remarks>Single-sample rendering requires no commands. Multisample rendering resolves between typeless BGRA
+    /// resources with an sRGB interpretation, then copies the encoded bytes to the compatible borrowed target.
+    /// Color and destination return to RenderTarget; the resolve intermediate returns to ResolveDest. The caller
+    /// restores render-target bindings before any further draws. A failed recording must not be replayed.</remarks>
+    /// <exception cref="ArgumentException">The destination is not the prepared borrowed target.</exception>
+    /// <exception cref="InvalidOperationException">The targets or recorder are unavailable.</exception>
+    /// <exception cref="ObjectDisposedException">Retirement has begun.</exception>
+    internal void ResolveTo(ID3D12GraphicsCommandList commands, ID3D12Resource destination)
+    {
+        VerifyReady();
+        device.VerifyRecording(commands);
+        ArgumentNullException.ThrowIfNull(destination);
+        if (!ReferenceEquals(destination, _borrowedColor))
+            throw new ArgumentException("The resolve destination is not the prepared scene target.", nameof(destination));
+        if (SampleCount == 1) return;
+        commands.UnsetRenderTargets();
+        commands.ResourceBarrierTransition(_color!, ResourceStates.RenderTarget, ResourceStates.ResolveSource);
+        commands.ResolveSubresource(_resolved!, 0, _color!, 0, Format.B8G8R8A8_UNorm_SRgb);
+        commands.ResourceBarrierTransition(_color!, ResourceStates.ResolveSource, ResourceStates.RenderTarget);
+        commands.ResourceBarrierTransition(_resolved!, ResourceStates.ResolveDest, ResourceStates.CopySource);
+        commands.ResourceBarrierTransition(destination, ResourceStates.RenderTarget, ResourceStates.CopyDest);
+        commands.CopyTextureRegion(new TextureCopyLocation(destination, 0), 0, 0, 0, new TextureCopyLocation(_resolved!, 0));
+        commands.ResourceBarrierTransition(destination, ResourceStates.CopyDest, ResourceStates.RenderTarget);
+        commands.ResourceBarrierTransition(_resolved!, ResourceStates.CopySource, ResourceStates.ResolveDest);
     }
 
     /// <summary>Publishes both descriptor owners before the next fallible native operation.</summary>
@@ -94,42 +139,77 @@ internal sealed class SceneFrameTargets(Direct3D12Device device) : IDisposable
         _descriptorsReady = true;
     }
 
-    /// <summary>Replaces an already-drained depth target without temporarily exceeding the admitted allocation.</summary>
+    /// <summary>Admits every replacement allocation before releasing already-drained targets or allocating new ones.</summary>
     /// <param name="width">Positive physical width from the admitted surface.</param>
     /// <param name="height">Positive physical height from the admitted surface.</param>
     /// <param name="maximumDepthBytes">Complete aligned depth allocation limit.</param>
+    /// <param name="maximumColorBytes">Combined aligned multisample and resolved color allocation limit.</param>
     /// <exception cref="ArgumentOutOfRangeException">Dimensions are zero or the allocation exceeds its budget.</exception>
-    /// <exception cref="InvalidOperationException">The adapter rejects the depth description.</exception>
-    private void ResizeDepth(uint width, uint height, ulong maximumDepthBytes)
+    /// <exception cref="InvalidOperationException">The adapter rejects a target description.</exception>
+    private void ResizeTargets(uint width, uint height, ulong maximumDepthBytes, ulong maximumColorBytes)
     {
         ArgumentOutOfRangeException.ThrowIfZero(width);
         ArgumentOutOfRangeException.ThrowIfZero(height);
-        var description = ResourceDescription.Texture2D(Format.D32_Float, width, height,
-            1, 1, 1, 0, ResourceFlags.AllowDepthStencil);
-        var allocation = device.Device.GetResourceAllocationInfo(0, description).SizeInBytes;
-        if (allocation == 0 || allocation == ulong.MaxValue)
-            throw new InvalidOperationException("The adapter rejected the scene depth allocation.");
-        if (allocation > maximumDepthBytes)
+        var depthDescription = ResourceDescription.Texture2D(Format.D32_Float, width, height,
+            1, 1, SampleCount, 0, ResourceFlags.AllowDepthStencil);
+        var depthAllocation = AllocationBytes(depthDescription);
+        if (depthAllocation > maximumDepthBytes)
             throw new ArgumentOutOfRangeException(nameof(maximumDepthBytes), "The scene depth target exceeds its allocation budget.");
+        var colorDescription = ResourceDescription.Texture2D(Format.B8G8R8A8_Typeless, width, height,
+            1, 1, SampleCount, 0, ResourceFlags.AllowRenderTarget);
+        var resolveDescription = ResourceDescription.Texture2D(Format.B8G8R8A8_Typeless, width, height, 1, 1);
+        var colorAllocation = SampleCount > 1 ? AllocationBytes(colorDescription) : 0;
+        var resolveAllocation = SampleCount > 1 ? AllocationBytes(resolveDescription) : 0;
+        var totalColorAllocation = checked(colorAllocation + resolveAllocation);
+        if (totalColorAllocation > maximumColorBytes)
+            throw new ArgumentOutOfRangeException(nameof(maximumColorBytes), "The scene color targets exceed their combined allocation budget.");
         _ready = false;
-        _depthReady = false;
-        _depthCleanup.Dispose();
+        _targetsReady = false;
+        _targetCleanup.Dispose();
         _depth = null;
+        _color = null;
+        _resolved = null;
+        _borrowedColor = null;
         DepthAllocationBytes = 0;
-        _depthCleanup = new RetiredResourceDisposal();
+        ColorAllocationBytes = 0;
+        _targetCleanup = new RetiredResourceDisposal();
         _depth = device.Device.CreateCommittedResource<ID3D12Resource>(
-            HeapProperties.DefaultHeapProperties, HeapFlags.None, description, ResourceStates.DepthWrite,
+            HeapProperties.DefaultHeapProperties, HeapFlags.None, depthDescription, ResourceStates.DepthWrite,
             new ClearValue(Format.D32_Float, 1f, 0));
-        _depthCleanup.Add(_depth, "scene depth resource");
-        DepthAllocationBytes = allocation;
+        _targetCleanup.Add(_depth, "scene depth resource");
+        DepthAllocationBytes = depthAllocation;
+        if (SampleCount > 1)
+        {
+            _color = device.Device.CreateCommittedResource<ID3D12Resource>(
+                HeapProperties.DefaultHeapProperties, HeapFlags.None, colorDescription, ResourceStates.RenderTarget);
+            _targetCleanup.Add(_color, "scene multisample color resource");
+            ColorAllocationBytes = colorAllocation;
+            _resolved = device.Device.CreateCommittedResource<ID3D12Resource>(
+                HeapProperties.DefaultHeapProperties, HeapFlags.None, resolveDescription, ResourceStates.ResolveDest);
+            _targetCleanup.Add(_resolved, "scene resolved color resource");
+            ColorAllocationBytes = totalColorAllocation;
+        }
         device.Device.CreateDepthStencilView(_depth, new DepthStencilViewDescription
         {
-            Format = Format.D32_Float, ViewDimension = DepthStencilViewDimension.Texture2D,
+            Format = Format.D32_Float,
+            ViewDimension = SampleCount > 1 ? DepthStencilViewDimension.Texture2DMultisampled : DepthStencilViewDimension.Texture2D,
             Texture2D = new Texture2DDepthStencilView { MipSlice = 0 }
         }, _depthTargets!.GetCPUDescriptorHandleForHeapStart());
         Width = width;
         Height = height;
-        _depthReady = true;
+        _targetsReady = true;
+    }
+
+    /// <summary>Gets the complete adapter-aligned allocation while rejecting unsupported resource descriptions.</summary>
+    /// <param name="description">A prospective target; this method allocates no native resource.</param>
+    /// <returns>Positive aligned bytes required for one committed resource.</returns>
+    /// <exception cref="InvalidOperationException">The adapter rejects the description.</exception>
+    private ulong AllocationBytes(ResourceDescription description)
+    {
+        var allocation = device.Device.GetResourceAllocationInfo(0, description).SizeInBytes;
+        if (allocation == 0 || allocation == ulong.MaxValue)
+            throw new InvalidOperationException("The adapter rejected a scene target allocation.");
+        return allocation;
     }
 
     /// <summary>Rejects stale descriptors outside the owner thread or before successful target preparation.</summary>
@@ -149,10 +229,14 @@ internal sealed class SceneFrameTargets(Direct3D12Device device) : IDisposable
         device.VerifyAccess();
         _stopping = true;
         _ready = false;
-        _depthReady = false;
-        _depthCleanup.Dispose();
+        _targetsReady = false;
+        _targetCleanup.Dispose();
         _depth = null;
+        _color = null;
+        _resolved = null;
+        _borrowedColor = null;
         _descriptors.Dispose();
         DepthAllocationBytes = 0;
+        ColorAllocationBytes = 0;
     }
 }

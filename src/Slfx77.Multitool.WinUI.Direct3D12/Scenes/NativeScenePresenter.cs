@@ -215,7 +215,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         var sceneDocument = admitted.Document;
         var adopted = await _view.ReplaceAsync(token => AcquireAsync(sceneDocument, admitted.SceneIndex, snapshot, token),
             new NativeScenePreparationOptions(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024),
-            appearance, new NativeSceneLimits(256UL * 1024 * 1024, 512UL * 1024 * 1024, 128UL * 1024 * 1024),
+            appearance, new NativeSceneLimits(256UL * 1024 * 1024, 512UL * 1024 * 1024, 256UL * 1024 * 1024),
             cancellationToken);
         RequireCurrent(operation, cancellationToken);
         if (!adopted)

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using SharpGLTF.Schema2;
+using Slfx77.Multitool.Core.IO;
 using Slfx77.Multitool.Core.Models;
 
 namespace Slfx77.Multitool.Media.Models.Import;
@@ -8,7 +9,8 @@ namespace Slfx77.Multitool.Media.Models.Import;
 public static class SceneGlbImporter
 {
     /// <summary>Copies admitted source data into the existing normalized scene contracts.</summary>
-    /// <param name="bytes">The complete self-contained GLB; the caller may release it after this call.</param>
+    /// <param name="bytes">The complete self-contained GLB. Keep these bytes unchanged and their memory owner alive
+    /// for this synchronous call; the caller may change or release them after it returns.</param>
     /// <param name="name">The caller's document label, independent of source index identity.</param>
     /// <param name="sourceIdentity">Optional exact source identity, never inferred from node names.</param>
     /// <param name="limits">Optional bounded import limits; null selects the documented defaults.</param>
@@ -17,7 +19,8 @@ public static class SceneGlbImporter
     /// <exception cref="InvalidDataException">Input is malformed or exceeds its admitted budget.</exception>
     /// <exception cref="NotSupportedException">An authored feature cannot be represented faithfully.</exception>
     /// <exception cref="OperationCanceledException">Import was canceled before a document was returned.</exception>
-    /// <remarks>PNG payloads are retained; embedded JPEG pixels are encoded once as PNG. External files and
+    /// <remarks>The input is borrowed without a whole-file copy; the returned scene retains no input memory or stream.
+    /// PNG payloads are retained; embedded JPEG pixels are encoded once as PNG. External files and
     /// network resources are never read. Unknown extensions and unsupported topology are explicit failures.
     /// SharpGLTF's synchronous schema validation is bounded by the admitted source/accessor sizes and is
     /// followed by cancellation checks; it does not expose an interruptible validation callback.</remarks>
@@ -42,21 +45,21 @@ public static class SceneGlbImporter
         }
     }
 
-    /// <summary>Owns temporary parser memory and returns only fully validated immutable content.</summary>
+    /// <summary>Borrows the source during parsing and returns only fully validated, independently owned content.</summary>
     private static ModelDocument ReadCore(ReadOnlyMemory<byte> source, string name, string? identity,
         SceneGlbImportLimits limits, CancellationToken cancellationToken)
     {
-        var bytes = source.ToArray();
         cancellationToken.ThrowIfCancellationRequested();
-        using var json = JsonDocument.Parse(GlbSourceAdmission.JsonChunk(bytes, limits), new JsonDocumentOptions { MaxDepth = 64 });
+        var jsonBytes = GlbSourceAdmission.JsonChunk(source, limits);
+        using var json = JsonDocument.Parse(jsonBytes, new JsonDocumentOptions { MaxDepth = 64 });
         GlbSourceAdmission.Validate(json.RootElement, limits, cancellationToken);
         var context = ReadContext.Create(static _ => throw new NotSupportedException("External GLB resource access is disabled."));
         context.Validation = SharpGLTF.Validation.ValidationMode.Strict;
-        using var stream = new MemoryStream(bytes, writable: false);
+        using var stream = new BorrowedMemoryReadStream(source);
         var model = context.ReadBinarySchema2(stream);
         cancellationToken.ThrowIfCancellationRequested();
         var budget = new GlbImportBudget(limits.MaximumDecodedBytes);
-        budget.Add(checked(4L * GlbSourceAdmission.JsonChunk(bytes, limits).Length));
+        budget.Add(checked(4L * jsonBytes.Length));
         var read = new GlbImportContext(model, json.RootElement, limits, budget, cancellationToken);
         var images = GlbImageReader.Read(read);
         var samplers = GlbMaterialReader.ReadSamplers(read);

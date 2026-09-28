@@ -11,10 +11,19 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Facing-joint runtime **f389e25**, verified **397bfca** | Shared positions, normals, rendering and inspection implemented. Core 82, Media 56, native 51 cases and real GPU checks pass. Remaining skin/culling and engine gates stay explicit. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **b5b55ba**, tested **a4e34c0**, exact Shared **397bfcaf786593e220966c94aee683396adee7b8** | Portable Release, all 161 selected cases and Windows GUI Release (zero warnings/errors) pass. Contract adoption complete for this increment; game-source visual parity and prior DDS GUI interaction remain pending. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Last verified runtime **397bfca**; documentation **84adb0b** | Removing redundant GLB input copying; focused ownership/allocation checks pending. Prior facing-joint evidence below remains valid. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Last tested **a4e34c0**, main **b5b55ba**, exact Shared **397bfcaf786593e220966c94aee683396adee7b8** | Adding early GLB source bounds and cancellable reads for Models, thumbnails and native capture. New validation pending; previous GUI Release passed. |
 
-Current component: native skinning with camera-facing joints. Canonical Shared
+Active files: Shared `Media/Models/Import/SceneGlbImporter.cs` and focused import
+ownership tests; AWE `GlbSourceRead.cs`, `ModelPreviewBuilder.cs`,
+`CLI/CaptureCommand.cs` and focused GLB input-budget tests. This Milestone 3
+increment removes an unnecessary full-input copy and checks the existing native
+GLB limit before reading the file. Raw export retains its independent size policy.
+Implementation is in progress; no new build result is claimed yet. OMT concave
+polygon admission was examined and rejected as a work item: the source format
+specifies convex polygons, and the current ordered-fan restriction is intentional.
+
+Last completed component: native skinning with camera-facing joints. Canonical Shared
 extends the existing presentation workspace with bounded, transactional position
 banks and retains the original pose. Presented palettes feed normals/tangents,
 GPU staging, transparent ordering, picking, selection and plan-map bounds. Camera
@@ -40,10 +49,11 @@ native-admission/preparation/thumbnail/export/CLI cases and Windows GUI Release
 (zero warnings/errors). Its GUI payload hashes are retained; compiled, not launched
 for this component. Broader application migration remains incomplete.
 
-Next implementation: continue the remaining AWE native/game-reader workflows;
+Next acceptance: focused Shared import ownership and AWE GLB source/export checks,
+then the actual consumer build. Continue the remaining AWE workflows afterward;
 mesh-level facing, sky-joint presentation and AuthoredFront skin culling remain
 explicit shared gaps. Native DDS interaction and the earlier AuthoredFront Blender
-render acceptance remain pending. No source edits are currently active; paused BMT
+render acceptance remain pending. Paused BMT
 source, worktrees and pins remain preserved. No backups, clones or public pushes.
 
 Preceding component: authored DDS mip selection in AWE Textures is implemented

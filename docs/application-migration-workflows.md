@@ -15,8 +15,11 @@ reuses Models' appearance builder over source-bound shape/material/canvas stream
 Portable Release/56 focused cases and Windows Release (zero warnings/errors) pass.
 Actual OMT rendering, distinct same-name/same-ID rasterized picks, localized source
 details and independent checks pass. Earlier GLB Contents/refresh evidence remains.
-ASE/Granny companions, model thumbnails, responsive warning/viewport layout,
-private games and remaining migration/release evidence stay open.
+Follow-up AWE `902fc7c` / Shared `47aac1f` compacts warnings into a native Details
+flyout and adds session-retained Files properties expansion. Locked Windows
+Release and actual wrapping, keyboard, navigation, source expansion and retained
+picking checks pass. ASE/Granny companions, model thumbnails, narrow layouts/DPI,
+long localized warnings, private games and remaining migration/release evidence stay open.
 [Component record](awe-files-native-models.md).
 
 **Native audio artwork — AWE a23bf59 / Shared d2596c5:** Audio and Files use

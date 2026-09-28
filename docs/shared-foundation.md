@@ -4,8 +4,10 @@
 bounded GLB importer, Models' OMT appearance builder and Shared native controls.
 OMT companion reads retain exact catalog ownership; duplicate IDs stay distinct.
 Portable/56 cases, Windows Release and actual OMT rendering/inspection pass.
-ASE/Granny companions, responsive warning/viewport layout and remaining acceptance
-stay open. [Component and receipts](awe-files-native-models.md).
+Shared `47aac1f` / AWE `902fc7c` adds compact native warning details and retained
+properties expansion; actual Windows build/layout/keyboard/picking checks pass.
+ASE/Granny companions, narrow layouts/DPI, long localized warnings and remaining
+acceptance stay open. [Component and receipts](awe-files-native-models.md).
 
 **Compressed DDS native preparation — Shared 0a5dd2d / AWE c291db0:** the existing
 GLB importer now normalizes all authored BC1–BC5 UNORM / typed BC7 mip levels

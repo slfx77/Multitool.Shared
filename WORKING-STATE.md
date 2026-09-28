@@ -9,7 +9,27 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint: companion-aware OMT shapes in AWE Files.** Canonical AWE
+**Current checkpoint: compact native preview layout.** Shared `47aac1f` (initial `db89d21`) changes
+`NativeSceneDiagnosticControls.cs` and the shared English catalog: warnings retain
+a visible summary and move complete selectable text into a native Details flyout.
+Source retirement and pane departure dismiss the flyout. AWE `902fc7c` adopts that
+exact pin and wraps its retained Files properties in a stock WinUI Expander, with
+separate session-only Data/Assets expansion choices. `ArchiveTab.cs` and
+`ArchiveTab.Models.cs` contain the wiring; source/preview owners are unchanged.
+Final locked Windows Release passes with 23 existing warnings and no errors.
+Actual Data/Assets defaults and navigation retention, complete warning wrapping,
+Enter/Escape flyout interaction, rasterized OMT picking, automatic source-property
+expansion and collapse retaining the selected scene pass. The initial centered
+properties/clipped warning findings are repaired; their receipt is retained.
+AWE PID56976 remains open in Assets on the second shape with properties collapsed.
+Receipts: `CompactSceneAweGui01/02` under `TestOutput/archive-waveform-20260914`.
+All handles are terminal. Source changes are committed in canonical checkouts;
+other application pins and peer changes are preserved. Narrow layouts/DPI, long
+localized warnings and source retirement during an open flyout remain acceptance
+gaps. No portable suite repeat for this UI-only change. Next: the existing AWE
+ASE/Granny companion and model-thumbnail work; see the component record below.
+
+**Previous checkpoint: companion-aware OMT shapes in AWE Files.** Canonical AWE
 main checkout `fc92c26`, tested runtime `1511ba7`, changes `ArchiveTab.cs`, `ArchiveTab.Models.cs`,
 `ArchiveModelPreviewRequest/Operation.cs`, `AweOperations.cs`, `OmtAssetSource.cs`
 and `OmSceneSource.cs`, with focused operation/source tests and English resources.
@@ -19,12 +39,13 @@ streams; it does not extract a shape without its material/canvas companions.
 Locked portable Release and **56/56** focused cases pass. Windows Release passes
 with **zero warnings/errors**. Actual OMT rendering, distinct same-name/same-ID
 rasterized picks, localized source properties and independent export checks pass.
-PID29616 is open on the second shape with the first checked for export. The old
+PID29616 was left on the second shape with the first checked for export and has
+since closed normally for the compact layout build above. The old
 PID62504 closed normally. All source edits are committed; all build/test handles
 are terminal. Shared runtime/pin remains `d2596c5`; peer changes are preserved.
 
-Files OMT implementation and this scoped consumer check are complete. Responsive
-warning/viewport layout, ASE/Granny companions, model thumbnails, private-game
+Files OMT implementation and this scoped consumer check are complete. The compact
+warning/viewport work above closes the observed layout defect. ASE/Granny companions, model thumbnails, private-game
 parity and broader lifecycle/GUI/platform acceptance remain open. Models' separate
 catalog repair compiled but was not exercised by the Files check. Continue the
 existing AWE checklist; this does not complete the six-milestone/TB1–TB6 program.

@@ -3,6 +3,44 @@
 This is an application adoption increment within Milestones 3/4. It does not
 complete Files, all model readers or the six-milestone program.
 
+## Compact native presentation checkpoint
+
+AWE `902fc7cb8799096e0d03215651407c878f898a58` adopts Shared
+`47aac1fbde7f2a704e8092337f21980e098d4630`. Native warnings retain their severity,
+summary and count in the InfoBar; the native **Details** button opens the complete
+selectable, scrollable text in a flyout instead of reserving viewport height.
+The flyout closes when its pane leaves view, its source is replaced or canceled,
+or its control is disposed. Live language changes update the retained controls
+without rebuilding or resampling the scene.
+
+Files properties use a retained native Expander. Assets starts collapsed and Data
+starts expanded, with separate choices retained for the current application
+session. Explicit **Open source** expands the relevant properties. Toggling the
+panel preserves the source, selection, camera and playback owners.
+
+`CompactSceneAweGui02` locked Windows Release passes with 23 existing warnings
+and no errors. Actual GUI checks confirm that Data starts expanded and fills the
+available height, while Assets starts collapsed. Complete warning text wraps
+without clipping. Mouse and Enter open Details; Escape dismisses it. The stock
+flyout consumes the first outside click for light-dismiss; the next click
+navigates to Data, where no warning remains. Returning to Assets preserves its
+collapsed properties and the same OMT occurrence.
+
+Rasterized picking selects `records/00000001`; **Open source** expands its
+properties. Collapsing the header retains the exact pick identity and highlight
+while restoring viewport space. The header was clicked by coordinates because
+the UIA Expander target landed inside its content. PID56976 remains open in
+Assets with properties collapsed and the second shape picked. These changes are
+UI-only, so portable tests were not rerun.
+
+Receipts are `CompactSceneAweGui01` and `CompactSceneAweGui02` under
+`TestOutput/archive-waveform-20260914`. Initial centered Data properties and
+clipped flyout text remain recorded in the interaction evidence; the final
+stretch and flyout-width fixes pass the checks above. Narrow-window/DPI, long
+localized text and source-retirement dismissal still need dedicated GUI checks.
+Earlier rendering and inspection evidence below remains tied to its original
+checkpoints.
+
 ## OMT companion integration
 
 AWE `1511ba7` adds Files preview of exact OMT shape occurrences using the existing
@@ -28,15 +66,16 @@ invocation rejected an invalid wildcard filter before running tests; corrected
 explicit class filters pass. Windows Release passes with zero warnings/errors.
 Actual Files rendering and rasterized picking pass for both same-name/same-ID
 shapes, with distinct original record identities and retained export checks.
-Source navigation shows localized OMT properties. PID29616 remains open on the
-second shape; the first is checked for export. The first triangle is one-sided
-and is visible from the Back named view. The existing derived-appearance warning
-plus metadata/inspection leaves a cramped viewport; responsive layout improvement
-remains open. Models' separate catalog fix compiled but was not exercised here.
+Source navigation shows localized OMT properties. That check left PID29616 on
+the second shape with the first checked for export; it subsequently closed
+normally. The first triangle is one-sided and is visible from the Back named
+view. The warning and metadata produced a cramped viewport at this checkpoint;
+the compact presentation above repairs that observed layout. Models' separate
+catalog fix compiled but was not exercised here.
 Receipts: `ArchiveOmtModelAweBuild01`, `ArchiveOmtModelAweTests01/02` under the same
 `TestOutput/archive-waveform-20260914` root; `ArchiveOmtModelAweGui01` contains the
 Windows build, seven-assembly payload hashes and actual interaction record. The
-synthetic fixture is 876 bytes. Shared runtime/pin remains `d2596c5`.
+synthetic fixture is 876 bytes. Shared runtime/pin at this checkpoint was `d2596c5`.
 
 ## GLB implementation checkpoint
 

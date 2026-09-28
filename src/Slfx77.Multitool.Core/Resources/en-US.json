@@ -500,5 +500,9 @@
   "ModelConversion.Format": "Output format",
   "ModelConversion.Scale": "Output scale",
   "ModelConversion.ScaleHelp": "Multiplier applied after source coordinates are converted to meters.",
-  "ModelConversion.Overwrite": "Replace existing outputs"
+  "ModelConversion.Overwrite": "Replace existing outputs",
+  "OutputFolder.Label": "Output folder",
+  "OutputFolder.Placeholder": "Choose or enter an output folder",
+  "OutputFolder.Browse": "Choose output folder",
+  "OutputFolder.AbsolutePathRequired": "Enter an absolute output folder path."
 }

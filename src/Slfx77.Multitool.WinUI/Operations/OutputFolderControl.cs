@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: 0BSD
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.WinUI.Localization;
+
+namespace Slfx77.Multitool.WinUI.Operations;
+
+/// <summary>Retains an editable output folder and a native browse command for application-owned exports.</summary>
+/// <remarks>The existing window owns localization, picking and job lifetimes. Language changes update
+/// captions in place without replacing controls, changing the entered path or moving keyboard focus.
+/// This control never opens a picker, accesses a directory or creates output.</remarks>
+[WinRT.GeneratedWinRTExposedType]
+public sealed partial class OutputFolderControl : UserControl
+{
+    private readonly TextBox _path = new() { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly Button _browse = new()
+    {
+        Content = new SymbolIcon(Symbol.Folder), MinWidth = 0, Width = 36, Height = 32,
+        Padding = new Thickness(8), VerticalAlignment = VerticalAlignment.Bottom
+    };
+    private readonly TextBlock _validation = new()
+    {
+        MinWidth = 0, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed
+    };
+    private bool _initialized;
+
+    /// <summary>Creates retained native inputs using the application's inherited styles.</summary>
+    public OutputFolderControl()
+    {
+        MinWidth = 0;
+        HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        var row = new Grid { ColumnSpacing = 8, MinWidth = 0 };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.Children.Add(_path);
+        Grid.SetColumn(_browse, 1);
+        row.Children.Add(_browse);
+        var panel = new StackPanel { Spacing = 4, MinWidth = 0 };
+        panel.Children.Add(row);
+        panel.Children.Add(_validation);
+        Content = panel;
+        AutomationProperties.SetLiveSetting(_validation, AutomationLiveSetting.Polite);
+        _path.TextChanged += OnPathChanged;
+        _browse.Click += OnBrowseClick;
+    }
+
+    /// <summary>The exact retained folder text, independent of localized captions and validation.</summary>
+    /// <remarks>Assigning a path only updates the native input; it does not create or inspect a directory.</remarks>
+    public string Path
+    {
+        get => _path.Text;
+        set => _path.Text = value ?? string.Empty;
+    }
+
+    /// <summary>Forwards the native browse command; the application owns asynchronous picking and late-result checks.</summary>
+    public event RoutedEventHandler? BrowseRequested;
+
+    /// <summary>Borrows the owning window's display controller and binds common captions once.</summary>
+    /// <param name="localization">The existing window-owned localization controller.</param>
+    /// <param name="automationPrefix">The stable prefix for the path, browse and validation controls.</param>
+    /// <exception cref="ArgumentNullException">The localization controller is null.</exception>
+    /// <exception cref="ArgumentException">The automation prefix is blank.</exception>
+    /// <exception cref="InvalidOperationException">This control has already been initialized.</exception>
+    public void Initialize(LocalizationController localization, string automationPrefix)
+    {
+        ArgumentNullException.ThrowIfNull(localization);
+        ArgumentException.ThrowIfNullOrWhiteSpace(automationPrefix);
+        if (_initialized) throw new InvalidOperationException("The output folder control is already initialized.");
+        Bind(_path, TextBox.HeaderProperty, "OutputFolder.Label", localization);
+        Bind(_path, TextBox.PlaceholderTextProperty, "OutputFolder.Placeholder", localization);
+        Bind(_path, AutomationProperties.NameProperty, "OutputFolder.Label", localization);
+        Bind(_browse, AutomationProperties.NameProperty, "OutputFolder.Browse", localization);
+        Bind(_browse, ToolTipService.ToolTipProperty, "OutputFolder.Browse", localization);
+        Bind(_validation, TextBlock.TextProperty, "OutputFolder.AbsolutePathRequired", localization);
+        AutomationProperties.SetAutomationId(_path, automationPrefix + ".Path");
+        AutomationProperties.SetAutomationId(_browse, automationPrefix + ".Browse");
+        AutomationProperties.SetAutomationId(_validation, automationPrefix + ".Validation");
+        _initialized = true;
+    }
+
+    /// <summary>Captures an absolute destination without accessing or creating a directory.</summary>
+    /// <param name="path">The normalized absolute path, or null for blank or invalid input.</param>
+    /// <returns>True for a valid absolute path or blank input, allowing the caller's existing picker fallback.
+    /// False for relative or invalid input, with an inline localized validation message.</returns>
+    /// <exception cref="InvalidOperationException">The control has not been initialized.</exception>
+    public bool TryCapturePath(out string? path)
+    {
+        if (!_initialized) throw new InvalidOperationException("Initialize the output folder control before capture.");
+        path = null;
+        var candidate = _path.Text.Trim();
+        if (candidate.Length == 0)
+        {
+            _validation.Visibility = Visibility.Collapsed;
+            return true;
+        }
+        try
+        {
+            if (System.IO.Path.IsPathFullyQualified(candidate))
+            {
+                var fullPath = System.IO.Path.GetFullPath(candidate);
+                var rootLength = System.IO.Path.GetPathRoot(fullPath)?.Length ?? 0;
+                var components = fullPath[rootLength..].Split(
+                    [System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar],
+                    StringSplitOptions.RemoveEmptyEntries);
+                var invalidCharacters = System.IO.Path.GetInvalidFileNameChars();
+                if (components.All(component => component.IndexOfAny(invalidCharacters) < 0))
+                {
+                    path = fullPath;
+                    _validation.Visibility = Visibility.Collapsed;
+                    return true;
+                }
+            }
+        }
+        catch (Exception error) when (error is ArgumentException or NotSupportedException or System.IO.PathTooLongException)
+        {
+            // Invalid user input is presented inline; the caller retains operational failure handling.
+        }
+        _validation.Visibility = Visibility.Visible;
+        return false;
+    }
+
+    /// <summary>Clears the preceding validation result as soon as the retained input is edited.</summary>
+    private void OnPathChanged(object sender, TextChangedEventArgs args) => _validation.Visibility = Visibility.Collapsed;
+
+    /// <summary>Forwards one native click without taking ownership of picker or job behavior.</summary>
+    private void OnBrowseClick(object sender, RoutedEventArgs args) => BrowseRequested?.Invoke(this, args);
+
+    /// <summary>Renders shared resources through the existing window's language owner.</summary>
+    private static void Bind(DependencyObject target, DependencyProperty property, string key, LocalizationController localization) =>
+        localization.Bind(target, property,
+            catalog => SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString(key));
+}

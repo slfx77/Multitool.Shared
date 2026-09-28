@@ -9,6 +9,16 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Reflection/evidence follow-up — Shared `a1103ec` / AWE `71040de`
+(main `133a784`):** Core now supplies the common all-time transform proof. Blender
+removes reflection-only normal losses for proven positive rigid instances; GLB
+deduplicates long billboard evidence through a documented version-two table.
+Locked builds and 46 Media/12 Core/91 Blender/82 AWE cases pass. Windows Release
+has zero warnings/errors; actual archive/native-preview startup passes. PID43552
+is open. Other consumers and BMT's pin remain untouched. Negative/zero billboard
+scale reporting and broader fidelity/release gates remain open.
+[Scope, schema and evidence](reflection-and-billboard-evidence.md).
+
 **GLB reflected faces — Shared `6d0b57a` / AWE `d105ecc` (main `3c24aa5`):**
 The existing writer now lowers declared fixed-sign DrawnWinding per placement,
 preserving complete vertex/deformation payloads and original identities. Dynamic

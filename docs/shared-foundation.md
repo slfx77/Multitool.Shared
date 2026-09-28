@@ -1,5 +1,14 @@
 # Shared GUI and processing foundation
 
+**Reflection/evidence follow-up — Shared `a1103ec`, AWE `71040de` / main
+`133a784`:** implementation shares Core's transform-orientation proof between
+exporters, narrows Blender normal qualifications and deduplicates exact GLB
+billboard evidence. Integration uses AWE's exact pin. Scoped acceptance passes
+46 Media/12 Core/91 Blender/82 AWE cases, Windows Release and actual startup.
+The synthetic carrier uses 92.2% less storage. BMT corpus adoption, rendered parity,
+negative/zero billboard scales and full release gates remain separate and open.
+[Implementation and schema](reflection-and-billboard-evidence.md).
+
 **GLB reflection component — Shared `6d0b57a`, AWE `d105ecc` / main `3c24aa5`:**
 Implementation now lowers declared invariant DrawnWinding per placement, sharing
 reversed-index variants and retaining all hierarchy, morph and skin channels.

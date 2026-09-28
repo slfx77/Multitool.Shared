@@ -49,7 +49,9 @@ Lit geometry requiring reversal retains a separate normal/lighting qualification
 flat normals are inferred from changed faces, and general reflected lighting and
 normal-map behavior is not yet qualified. The direction difference is bounded
 conservatively by 180 degrees. Unlit, two-sided and unchanged positive cases do
-not acquire that loss. The Blender qualification policy is unchanged by this work.
+not acquire that loss. The Blender qualification policy was unchanged by this
+initial increment; the [orientation/evidence follow-up](reflection-and-billboard-evidence.md)
+narrows reflection-only normal losses for proven positive rigid instances.
 
 Animation sign switching, camera-facing GLB behavior, deformation-level
 `AuthoredFront`, rendered lighting evidence and BMT corpus adoption remain open.

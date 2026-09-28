@@ -9,7 +9,35 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint: GLB reflected-face lowering and AWE adoption.** Canonical
+**Current checkpoint: shared orientation proof and bounded billboard evidence.**
+Canonical Shared runtime/pin `a1103ec` (initial `3c30a2f`, corrections `ea3cc9b`
+and `a1103ec`); AWE tested runtime `71040de`, main checkout `133a784`.
+Core `SceneTransformOrientation.cs` now owns the existing determinant/scale-hull
+proof used by both exporters. Blender qualifies reflection-only normal losses
+only for proven positive rigid instances; skin/morph, facing and unsupported
+curve/source-conversion cases retain explicit limits. GLB carriers intern repeated
+long billboard evidence with explicit version-two references and exact source
+strings; one-off inline fields and the four-MiB budget remain.
+
+Locked Release and focused cases pass: **46 Media, 12 Core, 91 Blender and
+82 AWE**, no skips. No changed-file diagnostics remain; existing warnings are
+104/20/1/37 respectively. Windows Release has zero warnings/errors. Actual AWE
+startup, the five-record archive and native own.grn preview pass with zero export
+checks; PID11596 closed normally and PID43552 is open in Assets. Seven payload
+hashes are recorded. The synthetic 200-node carrier falls from 896,730 to 70,120
+UTF-8 bytes. Initial constructor and reflection-disabled JSON failures remain
+recorded alongside their repairs.
+
+Changed source: Core orientation helper; Media parity wrapper, billboard evidence
+table and carriers; Blender admission and normal qualification; focused tests.
+All changes are committed in canonical Shared and adopted through AWE's exact
+submodule pin. Every build/test handle is terminal; claims are released. BMT
+source/pin, other consumers and peer dirty paths remain untouched. Next: negative/
+zero billboard-scale reporting and continued AWE migration. Rendered reflection,
+BMT corpus adoption, current callable reviews and platform/release gates remain
+open. See [behavior, schema and receipts](docs/reflection-and-billboard-evidence.md).
+
+**Previous checkpoint: GLB reflected-face lowering and AWE adoption.** Canonical
 Shared runtime/pin `6d0b57a`, initial `3a37235`, repaired public index-copy API
 `0d52add`. AWE tested runtime `d105ecc`, main checkout `3c24aa5`. Fixed-sign DrawnWinding
 placements now use shared index variants, preserving hierarchy, morphs, complete

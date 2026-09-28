@@ -52,3 +52,46 @@ The writer emits either inline text or its reference, never both. Reference-awar
 The existing four-MiB carrier budget still applies, with conservative escaping reservations and a final serialized UTF-8 size check. Deduplication reduces repeated text; it does not remove the budget or truncate unique evidence. Billboard animation and rendering losses remain independently reported.
 
 This GLB extras change does **not** change the Blender package schema or its version.
+
+## Implementation and focused evidence
+
+Canonical Shared runtime `a1103ec` contains the implementation (`3c30a2f`),
+constructor/parameter correction (`ea3cc9b`) and reflection-free JSON array
+construction (`a1103ec`). Locked Release builds pass for Media, Core and Blender.
+Their 104, 20 and one existing warnings respectively remain; no changed-file
+diagnostics remain. Initial failures are retained in the receipts.
+
+- **46/46 Media cases:** the published GLB writer, exact Unicode/whitespace,
+  cross-field ordinal deduplication, deterministic references, unchanged inline
+  fields, cancellation, atomic oversized-input refusal, typed carriers, reflected
+  placement conversion and affine lowering.
+- **12/12 Core cases:** ancestors and conversion roots, independent clips,
+  interpolation hulls, interior scale crossings, unsupported curve layouts,
+  camera-facing ancestry and cancellation.
+- **91/91 Blender cases:** normal qualification, unchanged reflected-face
+  behavior, typed/extended billboards and existing admission regressions.
+
+The actual published-writer fixture has 200 placements sharing a 4,123-code-unit
+evidence string. Its billboard carrier is **70,120 UTF-8 bytes**, compared with
+**896,730 bytes** when reconstructed with the original inline representation
+(92.2% less). Original conservative per-occurrence reservation exceeds four MiB;
+the reference representation fits the unchanged budget. This is a synthetic
+storage measurement, not a private BMT corpus or rendered-fidelity result.
+
+Receipts: `TestOutput/archive-waveform-20260914/BillboardEvidenceShared*`,
+`ReflectionQualificationCore*` and `ReflectionQualificationBlender*`.
+
+AWE runtime `71040de` adopts this exact Shared pin through its submodule. Locked
+portable Release and **82/82 selected export/CLI cases** pass with no skips and
+37 existing upstream/test warnings. AWE has no parser of the changed billboard
+carrier. BMT source/pin and all other applications remain unchanged; their
+adoption, corpus results and rendered reflection parity are separate gates.
+Negative/zero rest-world-scale reporting under billboards remains queued.
+
+Locked AWE Windows Release also passes with zero warnings/errors. The rebuilt
+app starts, opens the five-record archive and displays native `own.grn` with zero
+export checks. Old PID11596 closed normally; PID43552 remains open in Assets.
+`ReflectionEvidenceAweGui01` includes seven payload hashes and the interaction
+record. This startup check does not qualify reflected rendering. All build/test
+handles are terminal; source changes are committed in canonical Shared, with
+only the exact pin changed inside AWE's Shared submodule.

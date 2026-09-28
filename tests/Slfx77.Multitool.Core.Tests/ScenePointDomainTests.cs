@@ -10,6 +10,8 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks explicit mesh-scoped source-point domains without inferring sharing from equal primitive counts.</summary>
 public sealed class ScenePointDomainTests
 {
+    private static readonly int[] ExpectedPointIndices = [1, 3, 5];
+
     /// <summary>Material or attribute splits share one declared source count, including unused and sparse points.</summary>
     /// <param name="pointCount">The original domain extent, independent of its few referenced vertices.</param>
     [Theory]
@@ -117,7 +119,7 @@ public sealed class ScenePointDomainTests
                 var points = meshes[mesh].GetProperty("primitives")[primitive].GetProperty("pointIndices");
                 Assert.Equal("points", points.GetProperty("sourceDomainId").GetString());
                 Assert.Equal(mesh == 0 ? 7 : 9, points.GetProperty("pointCount").GetInt32());
-                Assert.Equal(new[] { 1, 3, 5 }, ModelDumpJsonTestHelper.Integers(points.GetProperty("values")));
+                Assert.Equal(ExpectedPointIndices, ModelDumpJsonTestHelper.Integers(points.GetProperty("values")));
             }
         }
     }

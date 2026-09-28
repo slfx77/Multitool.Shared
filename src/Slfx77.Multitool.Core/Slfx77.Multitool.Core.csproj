@@ -9,6 +9,10 @@
     <EmbeddedResource Include="Resources/en-US.json" />
   </ItemGroup>
   <ItemGroup>
+    <None Update="Concurrency/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Concurrency/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Concurrency/%(Filename)%(Extension)" />
     <None Update="Models/NOTICE.md" Pack="true"
           PackagePath="notices/Slfx77.Multitool.Core/Models/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"

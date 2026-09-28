@@ -9,6 +9,15 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+Active implementation: extracting AWE's `LatestOnlyJob` into Shared Core/Concurrency,
+with optional bounded preparation and asynchronous shutdown drainage. AWE Textures
+will use a single preparation slot and wait for preview work during retirement;
+all other users keep their existing overlapping/context-bound behavior. Root owns
+the shared scheduler/tests, AWE imports and Textures lifecycle. In parallel, the
+Models camera-recomposition repair owns `ModelsTab.xaml.cs` (no import changes).
+Starting source: Shared 51cadef / AWE db436ab, pin b0bb283. No builds are running;
+focused scheduler and consumer compilation checks follow the implementation.
+
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
 | `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime **b0bb283a423742e778ccc11375d6ac80a49e0701** | Native two-sided skin admission and shading/picking qualification pass; prior bounded GLB work retained. |

@@ -21,17 +21,20 @@ payload hashes and interaction evidence are retained; PID55280 closed normally,
 PID18560 remains open. AWE's source is committed and clean. See
 [component scope and remaining buffering](docs/streamed-texture-normalization.md).
 
-**Active Shared follow-up for Bethesda cut 1c:** SA4 integer-pair widening is
+**Verified Shared follow-up for Bethesda cut 1c:** SA4 integer-pair widening is
 committed as `585dd1f`; three actual Blender 5.1 cases pass, including native
 INT32_2D readback. SA6 explicit mesh-scoped point-domain identity is committed as
-`c674b2a` in `ScenePointIndices`, source validation, `ModelInfoDocument` and 11
-focused cases; equal counts alone do not merge domains. C# compilation and
-execution remain pending: `PointDomainCoreBuild01` timed out at build admission
-before starting a compiler while Windows reported 0.67 GiB free. No override or
-repeated build was attempted. All handles are terminal; source claims released.
-Resume with locked Core build and the point-domain/source-geometry/inspection/
-dump cases, then Blender build and integer-pair/admission checks. Consumer pins
-must not be moved to these additions until those checks pass.
+`c674b2a`, with test-only analyzer cleanup at verified commit `cbdbf3d`.
+Shared Core build and 60 point-domain/source-geometry/inspection/dump cases pass;
+the 11 affected cases pass again after cleanup. Blender build and 25 integer-pair/
+geometry-admission cases pass. Final builds have 43 Core / one Blender existing
+warnings, zero errors and no changed-file diagnostics. Receipts: `PointDomainCore`
+Build02/03 and Tests01/02; `IntegerPairCSharp` Build01/Tests01.
+The earlier `PointDomainCoreBuild01` admission timeout is retained. After memory
+returned to 12.6 GiB free, the same default 4 GiB gate admitted the builds with no
+override. All handles are terminal; source claims released. Bethesda can adopt
+`cbdbf3d` and perform its reader/consumer gates. AWE stays at verified `069452b`;
+these Shared checks do not establish consumer adoption or rendered corpus parity.
 SA1 palette metadata is accepted and queued; SA2 cycling remains conditional.
 SA3 keeps truthful GLB omission rows with a narrowly scoped source-only gate
 boundary. BMT owns its reader integration and pin. No source claims are held in

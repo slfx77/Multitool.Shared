@@ -14,8 +14,11 @@ Existing unsupported tuple layouts stay unsupported. No package version changes.
 
 `IntegerPairBlender01` runs the actual importer helpers in Blender 5.1.1: three
 tests pass, including real RNA write/read of both components at signed/unsigned
-16-bit boundaries, padded input and corner remapping. C# admission evidence is
-pending after the memory-admission timeout described below. AWE remains on its verified texture pin until
+16-bit boundaries, padded input and corner remapping. At `cbdbf3d`, locked Blender
+Release and 25 focused integer-pair/geometry-admission cases pass without skips;
+one existing unrelated test warning remains, no changed-file diagnostics.
+Receipts: `IntegerPairCSharpBuild01` and `IntegerPairCSharpTests01`.
+AWE remains on its verified texture pin until
 deliberate adoption; BMT can adopt after its own gates.
 
 ## Explicit source point domains (SA6)
@@ -40,11 +43,17 @@ use the new optional argument. Do not infer an ID from `PointCount` or positions
 
 Eleven new focused cases cover shared/sparse domains, independent equal-size
 domains, mesh scope, contradictory declarations and composition/dump retention.
-They have not run yet. `PointDomainCoreBuild01` timed out at the default 4 GiB
-admission gate before compilation; Windows reported 0.67 GiB free. This is a
-resource-blocked check, not a compiler result or a passing test. No override or
-repeat attempt was made. Resume with Core build/tests, then Blender build and
-the C# attribute admission cases before consumer adoption. All handles are terminal.
+Locked Core Release and 60 point-domain/source-geometry/inspection/dump cases
+pass at `83a0630`. Test-only analyzer cleanup `cbdbf3d` passes a final locked build
+and all 11 affected cases. Final Core build retains 43 existing warnings, no
+errors or changed-file diagnostics. Receipts: `PointDomainCoreBuild02/03` and
+`PointDomainCoreTests01/02`. All handles are terminal.
+
+Historical `PointDomainCoreBuild01` timed out at the default 4 GiB admission gate
+before compilation, with 0.67 GiB free. It was retried after free memory returned
+to 12.6 GiB. No override was used. The failed receipt is retained; it is not a
+compiler result or a passing test. Shared `cbdbf3d` is ready for deliberate
+consumer adoption and adapter gates, not a claim those consumer checks passed.
 
 ## GLB source-only omissions and gate G2 (SA3)
 

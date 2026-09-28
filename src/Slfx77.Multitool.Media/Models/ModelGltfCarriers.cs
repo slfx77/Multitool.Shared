@@ -36,9 +36,8 @@ internal static class ModelGltfCarriers
                 ModelFidelityOutcome.Metadata, "carriers.source-provenance-retained",
                 "The reader-supplied relative path and original-payload SHA-256 are retained without filesystem lookup or inferred provenance.") };
         if (source.ReflectedFaces is { } reflected)
-            rows.Add(new(new(SceneElementKind.Document), "reflectedFaces", ModelFidelityOutcome.Degraded,
-                "reflected-face-unlowered", FormattableString.Invariant($"The declared {reflected.Rule} rule ({reflected.Provenance}) is retained in multitoolReflectedFaces. The writer has not lowered reflection-culling semantics for animated, skinned and static instances; GLB uses its native rule. Single-sided visibility may differ completely. The stated error is the worst-case fraction, not a rendered measurement."),
-                new ModelFidelityBounds("reflected single-sided visibility mismatch", "fraction", 0, 1)));
+            rows.Add(new(new(SceneElementKind.Document), "reflectedFaces", ModelFidelityOutcome.Metadata,
+                "reflected-face-declaration-retained", FormattableString.Invariant($"The declared {reflected.Rule} rule ({reflected.Provenance}) and exact evidence are retained in multitoolReflectedFaces. Per-placement visibility and shading rows separately report actual lowering and remaining limits.")));
         return rows.AsReadOnly();
     }
 

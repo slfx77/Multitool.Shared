@@ -44,11 +44,13 @@ public sealed class ScenePrimitive
     /// <param name="source">The immutable primitive whose geometry and attributes are retained.</param>
     /// <param name="morphTargets">An already owned immutable target-list snapshot.</param>
     /// <param name="materialIndex">The exact material in the containing document, or no material.</param>
-    private ScenePrimitive(ScenePrimitive source, IReadOnlyList<SceneMorphTarget> morphTargets, int? materialIndex)
+    /// <param name="indices">An already owned replacement triangle domain, or null to retain the source indices.</param>
+    private ScenePrimitive(ScenePrimitive source, IReadOnlyList<SceneMorphTarget> morphTargets, int? materialIndex,
+        IReadOnlyList<int>? indices = null)
     {
         Name = source.Name;
         Vertices = source.Vertices;
-        Indices = source.Indices;
+        Indices = indices ?? source.Indices;
         MaterialIndex = materialIndex;
         ColorEncoding = source.ColorEncoding;
         NormalMode = source.NormalMode;
@@ -80,6 +82,12 @@ public sealed class ScenePrimitive
         if (materialIndex < 0) throw new ArgumentOutOfRangeException(nameof(materialIndex));
         return new(this, MorphTargets, materialIndex);
     }
+
+    /// <summary>Copies replacement triangle indices while sharing every immutable vertex and attribute buffer.</summary>
+    /// <param name="indices">The replacement corner order; document validation checks complete triples and vertex references.</param>
+    /// <returns>A new primitive retaining geometry attributes, morphs, complete influences and source metadata.</returns>
+    internal ScenePrimitive WithTriangleIndices(IEnumerable<int> indices) =>
+        new(this, MorphTargets, MaterialIndex, SceneCollections.Copy(indices));
 
     /// <summary>The source primitive label.</summary>
     public string Name { get; }

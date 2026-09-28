@@ -52,6 +52,7 @@ internal static class ModelGltfLowering
                 derived = affine;
             }
             derived = ModelGltfCoordinates.Apply(derived, plan.Coordinates, token);
+            derived = ModelGltfReflectedFaces.Apply(source, derived, plan.Draw, fidelity, token);
             SceneValidation.Validate(derived, token);
             return new(derived, fidelity.Complete(token), ModelGltfPropertyChannels.Lower(plan, token),
                 ModelGltfVisibilityChannels.Lower(plan, token));

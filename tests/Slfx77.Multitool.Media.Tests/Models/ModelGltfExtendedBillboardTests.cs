@@ -34,15 +34,9 @@ public sealed class ModelGltfExtendedBillboardTests : IDisposable
         var environment = await writer.PreflightAsync(options.WriterOptions, TestContext.Current.CancellationToken);
         var plan = writer.Plan(source, environment, options, TestContext.Current.CancellationToken);
         var reflectionRow = Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "reflectedFaces");
-        Assert.Equal(ModelFidelityOutcome.Degraded, reflectionRow.Outcome);
-        Assert.Equal("reflected-face-unlowered", reflectionRow.ReasonCode);
-        Assert.Contains("has not lowered", reflectionRow.Description, StringComparison.Ordinal);
-        Assert.Contains("not a rendered measurement", reflectionRow.Description, StringComparison.Ordinal);
-        Assert.Equal("reflected single-sided visibility mismatch", reflectionRow.Bounds!.Domain);
-        Assert.Equal("fraction", reflectionRow.Bounds.Unit);
-        Assert.Equal(0, reflectionRow.Bounds.MaximumError);
-        Assert.Equal(1, reflectionRow.Bounds.ObservedError);
-        Assert.False(reflectionRow.Bounds.IsWithinLimit);
+        Assert.Equal(ModelFidelityOutcome.Metadata, reflectionRow.Outcome);
+        Assert.Equal("reflected-face-declaration-retained", reflectionRow.ReasonCode);
+        Assert.Null(reflectionRow.Bounds);
         var output = Path.Combine(_directory, "extended.glb");
         var result = await writer.WriteAsync(new(plan, output), TestContext.Current.CancellationToken);
         Assert.Equal(ModelItemOutcome.Converted, result.Outcome);
@@ -75,8 +69,17 @@ public sealed class ModelGltfExtendedBillboardTests : IDisposable
         Assert.Equal(culling, faces["evidence"]!.GetValue<string>());
         var writtenRows = extras["multitoolFidelity"]!["rows"]!.AsArray();
         var reflected = Assert.Single(writtenRows, row => row!["featureId"]!.GetValue<string>() == "reflectedFaces")!;
-        Assert.Equal("Degraded", reflected["outcome"]!.GetValue<string>());
-        Assert.Equal("reflected-face-unlowered", reflected["reasonCode"]!.GetValue<string>());
+        Assert.Equal("Metadata", reflected["outcome"]!.GetValue<string>());
+        Assert.Equal("reflected-face-declaration-retained", reflected["reasonCode"]!.GetValue<string>());
+        var visibility = result.Fidelity.Rows.Where(row => row.FeatureId.EndsWith("/visibility", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(2, visibility.Length);
+        Assert.All(visibility, row =>
+        {
+            Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
+            Assert.Equal("reflected-face-unlowered", row.ReasonCode);
+            Assert.Equal(1, row.Bounds!.ObservedError);
+            Assert.Contains("not a rendered measurement", row.Description, StringComparison.Ordinal);
+        });
         var staticRows = result.Fidelity.Rows.Where(row => row.FeatureId == "presentation/static").ToArray();
         Assert.Equal(2, staticRows.Length);
         Assert.All(staticRows, row => Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome));

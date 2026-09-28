@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | Shared runtime/pin **0a5dd2d**; AWE main checkout **1b3df22**, final tested source **e49de8a**. Textures adopts bounded shared frame selection; actual frame changes, zoom/channel and navigation retention pass. APNG metadata repair passes 19 affected cases; initial frame integration passes 60. Final Windows Release/startup pass, zero warnings/errors; AWE PID 5432 left open. All build/test handles terminal; full migration remains active. |
+| `foundation` | Shared foundation and AWE migration | Shared runtime/pin **0f3fd15**; AWE main **271c9db**, tested **0841265**. Native frustum culling integrated; 45 focused cases and 21 native GPU cases pass. GPU submits 2/26 draws with identical reference pixels and original pick identity. Locked Windows Release and actual AWE Models rendering/picking pass; PID 44148 open. All build/test handles terminal; full migration remains active. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,24 +22,25 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 28, 2026
 
-- **Textures frame selection integrated:** AWE `da84538` uses the existing Shared
-  frame decoder and native selector through one latest-only job and source lease.
-  Frame/mip choices retain viewport/channels and first-frame/full-resolution exports.
-  Bounded discovery preserves usable first frames and never reports a limited prefix
-  as the total. Actual red/blue frame changes, details, 100% zoom/Red-channel retention
-  and navigation retention pass; static gallery artwork stays on frame one.
-- **Metadata repair and final checkpoint:** the GUI exposed valid APNG metadata
-  misclassification. `7366156` restricts the existing header probe to frame one while
-  retaining format metadata. AWE main `1b3df22` records tested source `e49de8a`, exact
-  Shared `0a5dd2d`. Initial portable Release/60 cases and affected metadata Release/19
-  cases pass, no skips; both GUI builds have zero warnings/errors. Final startup
-  passes; PID 5432 is left open with no source loaded. No additional picker replay
-  of the repaired metadata label is claimed. All build/test handles are terminal.
-- **Evidence and boundary:** `TextureFramesAwe*` and `TextureFramesMetadataAwe*`
-  receipts under `TestOutput/archive-waveform-20260914`; AWE
-  `docs/shared-image-frame-selection.md` and WORKING-STATE contain scope and gaps.
-  No Shared runtime, BMT source or consumer pin change. Peer paths are preserved.
-  All six milestones/TB1–TB6 remain incomplete; no backups or publication.
+- **Native frustum increment complete:** Shared runtime `0f3fd15` caches indexed
+  pose bounds and rejects ordinary draws wholly outside the exact camera volume.
+  Sky, billboards and camera-facing skins remain conservative; original indices,
+  transparency ordering and inspection are preserved. No application renderer copy.
+- **Integration:** AWE runtime `0841265`, main checkout `271c9db`, pins exact
+  `0f3fd157a566c1974dce8cdd491fb9ebe608b3bd`. Locked Windows Release passes with
+  23 existing warnings and no changed-runtime diagnostic. Actual Models rendering,
+  selection highlight and rasterized triangle identity pass. PID 44148 remains open.
+- **Verification:** final test source `e45907c` passes Release and 45/45 focused
+  cases without skips. GPU source `e0f2b95` passes 21 cases / 493 assertions and
+  mounted retirement: two submitted draws from 26 placements, byte-identical
+  independent reference, original occurrence24 pick. Test-only cancellation and
+  fixture-parameter cleanup compiles; runtime source is unchanged from `0f3fd15`.
+  Initial fixture allocation failure remains recorded; no frame-rate claim.
+- **Ownership and next boundary:** this Shared increment is released. No BMT files
+  or pin changed. `docs/native-frustum-culling.md`, WORKING-STATE and the consumer
+  ledger contain exact receipts. Private game level performance, camera-dependent
+  culling, wider renderer fidelity and all remaining six-milestone/TB1–TB6 work stay
+  open. All build/test handles terminal; peer paths preserved; no backups/publication.
 
 Previous GUI checkpoint:
 

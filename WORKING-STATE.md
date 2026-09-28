@@ -9,7 +9,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active increment: Textures frame selection (Milestone 3).** AWE runtime
+**Current checkpoint: native frustum culling (Milestones 4/6).** Shared runtime
+`0f3fd15` skips ordinary draws wholly outside the actual camera clip volume using
+cached indexed pose bounds. Sky, billboards and camera-facing skins remain
+conservative. Source identities, picking and transparent order remain intact.
+AWE main checkout `271c9db` records tested runtime `0841265`, exact Shared `0f3fd15`;
+its actual Models viewer renders and picks correctly and is open as PID 44148.
+All runtime changes are committed in canonical Shared, adopted through the pin.
+
+Final focused Release build / **45/45** cases pass, no skips (`e45907c`). The
+actual GPU run (`e0f2b95`) passes **21 cases / 493 assertions**, submitting **2 of
+26** draws with byte-identical output to the independent visible-only reference.
+Final gallery compilation passes; AWE locked Windows Release passes with 23
+existing warnings and no changed-runtime diagnostic. New test warnings were fixed.
+The initial GPU fixture allocation failure remains recorded. All build/test
+handles are terminal. See [scope and exact receipts](docs/native-frustum-culling.md).
+Private level performance, camera-dependent culling, full migration and release
+acceptance remain open. BMT/peer paths are untouched; no backups or publication.
+
+**Previous increment: Textures frame selection (Milestone 3).** AWE runtime
 `da84538` extends its existing `TexturePreviewPreparation` adapter to Shared's
 bounded frame discovery/decoding and wires the retained `ImagePreviewControl`.
 Frames and mips use one latest-only preparation job, source-generation checks,

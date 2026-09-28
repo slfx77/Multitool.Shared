@@ -9,6 +9,13 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Native frustum adoption — AWE 0841265 / Shared 0f3fd15:** existing Models/Levels
+consume shared cached-pose culling without an application renderer copy. Locked
+Windows Release and actual Models rendering/picking pass. Shared's 26-placement
+GPU fixture submits two draws with identical reference pixels and original pick
+identity; 45 focused portable cases pass. Private level performance and wider
+acceptance remain open. See [scope and evidence](native-frustum-culling.md).
+
 **Textures frame adoption â€” AWE da84538 / Shared 0a5dd2d:** the dedicated texture
 browser uses Shared's bounded frame decoder and selector through its existing
 latest-only job and source lease. Frame/mip changes retain zoom/channels and

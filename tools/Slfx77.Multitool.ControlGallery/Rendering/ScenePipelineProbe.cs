@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml.Controls;
@@ -29,6 +30,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private readonly bool _derivativeOnly;
     private readonly bool _flatNormalsOnly;
     private readonly bool _textureTransformsOnly;
+    private readonly bool _png16Only;
     private readonly Direct3D12Graphics _graphics;
     private readonly RetiredResourceDisposal _cleanup = new();
     private readonly CancellationTokenSource _cancellation = new();
@@ -63,10 +65,11 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     /// <param name="flatNormalsOnly">Runs analytic face-normal cases through actual posed native geometry.</param>
     /// <param name="textureTransformsOnly">Runs independent per-occurrence UV transforms against baked native controls.</param>
     /// <param name="iorOnly">Runs the bounded dielectric-index profile through the existing analytic material capture.</param>
+    /// <param name="png16Only">Runs actual sixteen-bit Windows decoding and precision-sensitive native texture sampling.</param>
     internal ScenePipelineProbe(NativeViewportProbeTrace trace, string output, bool additiveOnly = false,
         bool textureCoordinatesOnly = false, bool mipmapsOnly = false, bool specularOnly = false,
         bool authoredMipmapsOnly = false, bool emissiveOnly = false, bool derivativeOnly = false,
-        bool flatNormalsOnly = false, bool textureTransformsOnly = false, bool iorOnly = false)
+        bool flatNormalsOnly = false, bool textureTransformsOnly = false, bool iorOnly = false, bool png16Only = false)
     {
         _trace = trace;
         _output = output;
@@ -80,6 +83,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         _derivativeOnly = derivativeOnly;
         _flatNormalsOnly = flatNormalsOnly;
         _textureTransformsOnly = textureTransformsOnly;
+        _png16Only = png16Only;
         _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
         _cleanup.Add(_graphics, "graphics owner", 3);
     }
@@ -97,6 +101,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         ["derivativeOnly"] = _derivativeOnly,
         ["flatNormalsOnly"] = _flatNormalsOnly,
         ["textureTransformsOnly"] = _textureTransformsOnly,
+        ["png16Only"] = _png16Only,
         ["leases"] = _graphics.LeaseCount, ["frames"] = _frames, ["captures"] = _captures.Count,
         ["addonCaptures"] = _addonCaptures.Count, ["materialCaptures"] = _materialCaptures.Count,
         ["pipelines"] = _usedPipelines.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
@@ -193,6 +198,26 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             return;
         }
         _inputs = new ScenePipelineProbeInputs();
+        if (_png16Only)
+        {
+            var definition = _inputs.Cases.Single(item => item!["id"]!.GetValue<string>() == "srgb128-roundtrip")!.AsObject();
+            var primitive = _inputs.Document.Meshes[0].Primitives[_inputs.FirstDraw(definition)];
+            var decoded = await ScenePipelineProbePng16Inputs.VerifyPreparationAsync(primitive, token);
+            Require(_graphics.Device is null && _graphics.LeaseCount == 0,
+                "Windows precision, straight alpha, both mip interpretations and budgets validated before GPU acquisition");
+            WriteJson("png16-preparation.json", new JsonObject { ["checks"] = decoded });
+            _left = CreateSurface(left, "png16-left", out var png16Lease);
+            _lease = png16Lease;
+            _right = CreateSurface(right, "png16-right", out _);
+            await CapturePng16Async(primitive, token);
+            WriteJson("material-captures.json", new JsonObject { ["captures"] = _materialCaptures.DeepClone() });
+            var png16Device = _graphics.Device!;
+            Require(png16Device.Device.DeviceRemovedReason.Success &&
+                png16Device.LastCompletedFence >= png16Device.LastSignaledFence &&
+                png16Device.CompletedFenceValue != ulong.MaxValue, "healthy device after sixteen-bit texture readbacks");
+            _trace.Write("suite-passed", State);
+            return;
+        }
         if (_emissiveOnly)
         {
             _left = CreateSurface(left, "emissive-left", out var emissiveLease);
@@ -1004,6 +1029,37 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         });
     }
 
+    /// <summary>Distinguishes adjacent sixteen-bit alpha samples and validates actual generated/authored float mip sampling.</summary>
+    /// <param name="primitive">The frozen frameable source triangle.</param>
+    /// <param name="token">The existing probe lifetime through rendering and final fixture publication.</param>
+    private async Task CapturePng16Async(ScenePrimitive primitive, CancellationToken token)
+    {
+        foreach (var item in ScenePipelineProbePng16Inputs.CaptureCases(primitive))
+        {
+            var capture = await CaptureMaterialAsync(item.Id, item.Material, false, item.Parameters, null, token,
+                item.Image, item.ExpectedRgb, item.Primitive, item.PixelBytes, item.Samplers, item.Variants, item.Levels);
+            Require(capture["gpuImages"]!.AsArray().All(image =>
+                image!["format"]!.GetValue<string>() == "R32G32B32A32_Float"), item.Id + " retained float32 GPU storage");
+        }
+        var lower = _materialCaptures.Single(item => item!["caseId"]!.GetValue<string>() == "png16-alpha-32768")!;
+        var higher = _materialCaptures.Single(item => item!["caseId"]!.GetValue<string>() == "png16-alpha-32769")!;
+        Require(lower["pixelSha256"]!.GetValue<string>() != higher["pixelSha256"]!.GetValue<string>(),
+            "adjacent source alpha low bytes straddle one shader cutoff after actual float GPU upload");
+        Require(_materialCaptures.Count == 7, "seven precise PNG captures completed with independent pixel expectations");
+        var document = ScenePipelineProbePng16Inputs.MixedDocument(primitive, ScenePipelineProbePng16Inputs.AuthoredImage(), true);
+        var fixture = GltfExporter.Save(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token),
+            _output, "png16-native", cancellationToken: token);
+        using var stream = File.OpenRead(fixture);
+        WriteJson("png16-captures.json", new JsonObject
+        {
+            ["captures"] = _materialCaptures.DeepClone(),
+            ["alphaCutoff"] = 32768.5f / 65535f,
+            ["sourceAlphaWords"] = new JsonArray(32768, 32769),
+            ["fixture"] = new JsonObject { ["path"] = fixture, ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(stream)),
+                ["length"] = stream.Length, ["authoredLowerLevels"] = 1, ["sourceBitDepth"] = 16 }
+        });
+    }
+
     /// <summary>Proves that native resources sample authored lower levels rather than regenerated base averages.</summary>
     /// <param name="token">The owned probe lifetime retained through submitted copies and fixture export.</param>
     private async Task CaptureAuthoredMipmapsAsync(CancellationToken token)
@@ -1113,7 +1169,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         var capture = SaveReadback(identifier, readback, expected, includePixelHash: true, inspectPixels: inspect);
         capture["coordinateSetCount"] = primitive.AdditionalTextureCoordinates.Count + 1;
         capture["decodedImageBytes"] = pixels.PixelBytes;
-        if (expectedMipLevels > 1)
+        if (expectedMipLevels > 1 || pixels.Images[0].IsLinearFloat)
         {
             capture["samplers"] = new JsonArray(document.Samplers.Select(value => (JsonNode)new JsonObject
             {
@@ -1141,11 +1197,17 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         foreach (var level in pixels.GetMipLevels(0, linear))
         {
             var rgba = level.Pixels.Span;
-            result.Add(new JsonObject
+            var value = new JsonObject
             {
                 ["size"] = new JsonArray(level.Width, level.Height),
-                ["firstRgba"] = new JsonArray((int)rgba[0], (int)rgba[1], (int)rgba[2], (int)rgba[3])
-            });
+                ["bytesPerPixel"] = level.BytesPerPixel, ["isLinearFloat"] = level.IsLinearFloat
+            };
+            if (level.IsLinearFloat)
+                value["firstLinearRgba"] = new JsonArray(BinaryPrimitives.ReadSingleLittleEndian(rgba),
+                    BinaryPrimitives.ReadSingleLittleEndian(rgba[4..]), BinaryPrimitives.ReadSingleLittleEndian(rgba[8..]),
+                    BinaryPrimitives.ReadSingleLittleEndian(rgba[12..]));
+            else value["firstRgba"] = new JsonArray((int)rgba[0], (int)rgba[1], (int)rgba[2], (int)rgba[3]);
+            result.Add(value);
         }
         return result;
     }
@@ -1157,6 +1219,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
     private unsafe JsonObject VerifyMipResource(string identifier, SceneTextureResource resource, int width, int height, int levels)
     {
         var description = resource.Resource.Description;
+        var bytesPerPixel = description.Format == Vortice.DXGI.Format.R32G32B32A32_Float ? 16 : 4;
         Require(description.Width == (ulong)width && description.Height == (uint)height && description.MipLevels == levels,
             identifier + " actual native resource dimensions and mip count");
         var footprints = new JsonArray();
@@ -1169,7 +1232,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             var mipWidth = Math.Max(1, width >> level);
             var mipHeight = Math.Max(1, height >> level);
             Require(footprint.Footprint.Width == mipWidth && footprint.Footprint.Height == mipHeight &&
-                rows == mipHeight && rowBytes == (ulong)mipWidth * 4 && footprint.Footprint.RowPitch >= rowBytes,
+                rows == mipHeight && rowBytes == (ulong)mipWidth * (uint)bytesPerPixel && footprint.Footprint.RowPitch >= rowBytes,
                 identifier + " native mip " + level + " footprint");
             footprints.Add(new JsonObject
             {
@@ -1178,7 +1241,7 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             });
         }
         return new JsonObject { ["resource"] = resource.Resource.NativePointer.ToInt64(), ["imageIndex"] = resource.ImageIndex,
-            ["levels"] = levels, ["footprints"] = footprints };
+            ["levels"] = levels, ["format"] = description.Format.ToString(), ["bytesPerPixel"] = bytesPerPixel, ["footprints"] = footprints };
     }
 
     /// <summary>Checks independent RGB expectations at the center and separated interior points under a constant orthographic view.</summary>

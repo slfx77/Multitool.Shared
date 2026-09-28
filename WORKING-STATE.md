@@ -9,6 +9,17 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**In progress: native sixteen-bit PNG textures (September 28).** Canonical Shared
+adds bounded linear float32 image/mip preparation, Windows RGBA16 decoding,
+independent color/data GPU resources and format-capability admission. The existing
+RGBA8 path is retained. Active files are `LinearRgbaImage`, `LinearRgbaMipChain`,
+`ScenePngAdmission`, `SceneTexture*`, their focused tests and the gallery's
+`--native-scene-png16-probe`. The probe checks low source bits, straight alpha,
+both mip interpretations and actual GPU cutoff/sampling. Source is not yet built
+or accepted; AWE remains clean at `9221cc0`, pin `b8178f5`. Next: focused checks,
+then exact-pin AWE integration. Other application pins and peer files stay owned
+by their current sessions. All six milestones and TB1-TB6 remain open.
+
 **Latest integrated source: AWE `1af373b`, exact Shared pin `b8178f5`.**
 The existing source inspector now shows authored camera lenses and scoped metadata.
 Capture applies the same GPU material admission to direct and assembled legacy

@@ -18,6 +18,7 @@ internal sealed class ScenePipelineProbeWindow : Window, IAsyncDisposable
     private readonly TextBlock _state = new() { TextWrapping = TextWrapping.Wrap, MaxHeight = 210 };
     private readonly WindowLifetime _lifetime;
     private readonly bool _autoRun;
+    private readonly bool _png16Only;
     private bool _finished;
     private bool _closing;
     private int _failures;
@@ -34,16 +35,19 @@ internal sealed class ScenePipelineProbeWindow : Window, IAsyncDisposable
     /// <param name="flatNormalsOnly">Selects posed face-normal lighting and unchanged source-identity checks.</param>
     /// <param name="textureTransformsOnly">Selects independently transformed material maps and normal-map basis comparisons.</param>
     /// <param name="iorOnly">Selects independent dielectric-index and oblique Fresnel pixel expectations.</param>
+    /// <param name="png16Only">Selects actual high-precision Windows decoding, mixed-role mips and alpha-cutoff readbacks.</param>
     /// <param name="autoRun">Runs on mount and closes through the normal lifetime after recording the result.</param>
     internal ScenePipelineProbeWindow(string tracePath, bool additiveOnly = false, bool textureCoordinatesOnly = false,
         bool mipmapsOnly = false, bool specularOnly = false, bool authoredMipmapsOnly = false, bool emissiveOnly = false,
-        bool derivativeOnly = false, bool autoRun = false, bool flatNormalsOnly = false, bool textureTransformsOnly = false, bool iorOnly = false)
+        bool derivativeOnly = false, bool autoRun = false, bool flatNormalsOnly = false, bool textureTransformsOnly = false, bool iorOnly = false,
+        bool png16Only = false)
     {
         _autoRun = autoRun;
+        _png16Only = png16Only;
         _trace = new NativeViewportProbeTrace(tracePath);
         _probe = new ScenePipelineProbe(_trace, Path.GetDirectoryName(Path.GetFullPath(tracePath))!,
             additiveOnly, textureCoordinatesOnly, mipmapsOnly, specularOnly, authoredMipmapsOnly, emissiveOnly, derivativeOnly,
-            flatNormalsOnly, textureTransformsOnly, iorOnly);
+            flatNormalsOnly, textureTransformsOnly, iorOnly, png16Only);
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         AddCommand(commands, "Run pipeline checks", "Run", RunAsync);
         AddCommand(commands, "Read state", "Read", ReadAsync);
@@ -121,7 +125,9 @@ internal sealed class ScenePipelineProbeWindow : Window, IAsyncDisposable
         state["failures"] = _failures;
         state["traceFailures"] = _trace.FailureCount;
         state["mounted"] = _root.XamlRoot is not null;
-        state["pixelValidation"] = "external frozen oracle pending";
+        state["pixelValidation"] = _png16Only
+            ? (_finished ? "independent decoded-sample and GPU pixel oracles passed" : "independent decoded-sample and GPU pixel oracles pending")
+            : "external frozen oracle pending";
         _state.Text = state.ToJsonString();
         _trace.Write("state", state);
     }

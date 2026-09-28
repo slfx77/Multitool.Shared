@@ -10,7 +10,7 @@ internal static class SceneAuthoredMipAdmission
     /// <param name="baseWidth">Admitted level-zero width.</param>
     /// <param name="baseHeight">Admitted level-zero height.</param>
     /// <param name="maximumEncodedBytes">Positive aggregate allowance for base and lower encoded PNG copies.</param>
-    /// <param name="remainingPixelBytes">Remaining RGBA8 allowance after accounting for the base image.</param>
+    /// <param name="remainingPixelBytes">Remaining integer RGBA decode allowance after accounting for the base image.</param>
     /// <param name="cancellationToken">Cancellation checked during preflight, copying and bounded PNG admission.</param>
     /// <returns>Owned admitted lower levels in their original order; color and data views may share their decoded bytes.</returns>
     /// <exception cref="InvalidDataException">Dimensions, encoded payload or the complete retained chain exceed admission.</exception>
@@ -36,6 +36,8 @@ internal static class SceneAuthoredMipAdmission
             if (level.Width != width || level.Height != height)
                 throw new InvalidDataException("Authored mip dimensions must halve each preceding axis.");
             encodedBytes = checked(encodedBytes + level.ByteLength);
+            // Minimum integer storage rejects impossible budgets before copying. PNG admission below
+            // charges each actual RGBA8/RGBA16 size before any native decoder runs.
             pixelBytes = checked(pixelBytes + (long)level.Width * level.Height * 4);
         }
         if (encodedBytes > maximumEncodedBytes || pixelBytes > remainingPixelBytes)

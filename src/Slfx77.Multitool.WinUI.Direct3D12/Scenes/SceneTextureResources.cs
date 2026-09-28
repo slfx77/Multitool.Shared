@@ -12,7 +12,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// requires retiring this owner; partially transitioned textures are never retried. Upload staging remains allocated
 /// until disposal, which requires the containing session's GPU retirement proof. This owner creates no queue or submission.</remarks>
 /// <param name="device">Borrowed shared device whose lifetime encloses all resources.</param>
-/// <param name="pixels">Privately prepared RGBA8 pixels and exact selected pose/image identity.</param>
+/// <param name="pixels">Privately prepared typed texture pixels and exact selected pose/image identity.</param>
 internal sealed unsafe class SceneTextureResources(Direct3D12Device device, SceneTexturePixels pixels) : IDisposable
 {
     /// <summary>Conservative D3D12 shader-visible CBV/SRV/UAV descriptor cap, including the private fallback.</summary>
@@ -53,6 +53,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     /// <param name="cancellationToken">Cancellation checked during source preflight, allocation and row copies.</param>
     /// <exception cref="ArgumentOutOfRangeException">The complete allocation graph exceeds the supplied budget.</exception>
     /// <exception cref="InvalidOperationException">Initialization was attempted, a descriptor cap is exceeded, or a native footprint is invalid.</exception>
+    /// <exception cref="NotSupportedException">The adapter cannot sample the required float32 texture format.</exception>
     /// <exception cref="OverflowException">A native or mapped byte domain is exceeded.</exception>
     /// <exception cref="OperationCanceledException">Preparation is canceled; all partial native resources remain owned.</exception>
     internal void Initialize(ulong maximumAllocationBytes, CancellationToken cancellationToken)
@@ -62,6 +63,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         if (_initializationAttempted) throw new InvalidOperationException("Scene texture graph initialization is one-shot.");
         _initializationAttempted = true;
         cancellationToken.ThrowIfCancellationRequested();
+        if (pixels.Images.Values.Any(static image => image.IsLinearFloat)) ValidateFloatTextureSupport();
         device.PrepareResourceUpdates();
         var samplers = ReferencedSamplers(cancellationToken);
         var textureCount = checked(pixels.Images.Count + 1);
@@ -89,7 +91,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
             throw new InvalidOperationException("The scene exceeds the shader-visible texture or sampler descriptor cap.");
         var plans = new List<SceneTexturePlan>(textureCount)
         {
-            new(Preflight(-1, [new DecodedImage(1, 1, new byte[] { 255, 255, 255, 255 })]), null)
+            new(Preflight(-1, [new SceneTextureLevel(new DecodedImage(1, 1, new byte[] { 255, 255, 255, 255 }))]), null)
         };
         ulong total = plans[0].Primary.AllocationBytes;
         var resourceCount = 1;
@@ -98,8 +100,10 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
             cancellationToken.ThrowIfCancellationRequested();
             var colorLevels = pixels.GetMipLevels(imageIndex, linear: false);
             var dataLevels = pixels.GetMipLevels(imageIndex, linear: true);
-            var primary = Preflight(imageIndex, colorLevels.Count > 1 ? colorLevels : dataLevels);
-            SceneTextureAllocation? data = colorLevels.Count > 1 && dataLevels.Count > 1 && !ReferenceEquals(colorLevels, dataLevels)
+            var distinctBase = !ReferenceEquals(colorLevels[0], dataLevels[0]);
+            var primary = Preflight(imageIndex, distinctBase || colorLevels.Count > 1 ? colorLevels : dataLevels);
+            SceneTextureAllocation? data = distinctBase ||
+                (colorLevels.Count > 1 && dataLevels.Count > 1 && !ReferenceEquals(colorLevels, dataLevels))
                 ? Preflight(imageIndex, dataLevels) : null;
             plans.Add(new SceneTexturePlan(primary, data));
             total = checked(total + primary.AllocationBytes + (data?.AllocationBytes ?? 0));
@@ -147,6 +151,17 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         InitializeOpaqueDescriptors();
         cancellationToken.ThrowIfCancellationRequested();
         _initialized = true;
+    }
+
+    /// <summary>Requires filtered float32 texture and mip support before allocating a high-precision resource graph.</summary>
+    /// <exception cref="NotSupportedException">The format query fails or a required sampling capability is absent.</exception>
+    private void ValidateFloatTextureSupport()
+    {
+        var support = new FeatureDataFormatSupport { Format = Format.R32G32B32A32_Float };
+        var result = device.Device.CheckFeatureSupport(Feature.FormatSupport, &support, (uint)sizeof(FeatureDataFormatSupport));
+        const FormatSupport1 required = FormatSupport1.Texture2D | FormatSupport1.ShaderSample | FormatSupport1.Mip;
+        if (result.Failure || (support.Support1 & required) != required)
+            throw new NotSupportedException("The graphics adapter cannot sample RGBA float32 scene textures and mip levels.");
     }
 
     /// <summary>Records the complete initial upload exactly once; completed later frames require no upload commands.</summary>
@@ -399,7 +414,8 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     {
         device.Device.CreateShaderResourceView(resource, new ShaderResourceViewDescription
         {
-            Format = linear ? Format.R8G8B8A8_UNorm : Format.R8G8B8A8_UNorm_SRgb,
+            Format = resource.Description.Format == Format.R32G32B32A32_Float
+                ? Format.R32G32B32A32_Float : linear ? Format.R8G8B8A8_UNorm : Format.R8G8B8A8_UNorm_SRgb,
             ViewDimension = ShaderResourceViewDimension.Texture2D,
             Shader4ComponentMapping = DefaultShaderComponentMapping,
             Texture2D = new Texture2DShaderResourceView
@@ -412,15 +428,15 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
 
     /// <summary>Queries every mip footprint and both aligned allocations before creating any resource.</summary>
     /// <param name="imageIndex">The original image identity or private fallback sentinel.</param>
-    /// <param name="levels">Privately prepared complete RGBA8 levels, including their original dimensions.</param>
+    /// <param name="levels">Privately prepared complete levels with one common storage format, including their original dimensions.</param>
     /// <returns>Checked source levels, all padded row placements and total allocation cost.</returns>
     /// <exception cref="InvalidOperationException">Native dimensions, placements or allocation information are incompatible.</exception>
     /// <exception cref="OverflowException">A native or mapped byte domain is exceeded.</exception>
-    private SceneTextureAllocation Preflight(int imageIndex, IReadOnlyList<DecodedImage> levels)
+    private SceneTextureAllocation Preflight(int imageIndex, IReadOnlyList<SceneTextureLevel> levels)
     {
         var first = levels[0];
         var count = checked((ushort)levels.Count);
-        var description = ResourceDescription.Texture2D(Format.R8G8B8A8_Typeless,
+        var description = ResourceDescription.Texture2D(first.IsLinearFloat ? Format.R32G32B32A32_Float : Format.R8G8B8A8_Typeless,
             checked((uint)first.Width), checked((uint)first.Height), 1, count);
         var footprints = new PlacedSubresourceFootPrint[count];
         var rows = new uint[count];
@@ -434,15 +450,15 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         {
             var level = levels[mip];
             var footprint = footprints[mip];
-            var expectedRowBytes = checked(level.Width * 4);
+            var expectedRowBytes = checked(level.Width * level.BytesPerPixel);
             var lastByte = checked(footprint.Offset + (rows[mip] == 0 ? 0 : (ulong)(rows[mip] - 1) * footprint.Footprint.RowPitch) + rowBytes[mip]);
-            if (level.Width != Math.Max(first.Width >> mip, 1) || level.Height != Math.Max(first.Height >> mip, 1) ||
+            if (level.IsLinearFloat != first.IsLinearFloat || level.Width != Math.Max(first.Width >> mip, 1) || level.Height != Math.Max(first.Height >> mip, 1) ||
                 rows[mip] != (uint)level.Height || rowBytes[mip] != (ulong)expectedRowBytes ||
                 footprint.Footprint.Width != (uint)level.Width || footprint.Footprint.Height != (uint)level.Height ||
                 footprint.Footprint.Depth != 1 || footprint.Footprint.RowPitch < rowBytes[mip] ||
                 footprint.Footprint.RowPitch % 256 != 0 || footprint.Offset % 512 != 0 ||
                 footprint.Footprint.Format != description.Format || footprint.Offset < previousEnd || lastByte > totalBytes)
-                throw new InvalidOperationException("A native mip footprint differs from its admitted RGBA8 source.");
+                throw new InvalidOperationException("A native mip footprint differs from its admitted typed pixel source.");
             mips[mip] = new SceneTextureMipAllocation(footprint, rows[mip], expectedRowBytes);
             previousEnd = lastByte;
         }

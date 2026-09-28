@@ -16,13 +16,13 @@ internal static class ScenePngAdmission
     private const uint Trns = 0x74524E53;
     private static readonly uint[] CrcTable = CreateCrcTable();
 
-    /// <summary>Admits one complete PNG default image under the existing native dimension, precision and pixel budget policy.</summary>
+    /// <summary>Admits one complete PNG default image under the native dimension and precision-preserving pixel budget policy.</summary>
     /// <param name="encoded">The caller's bounded immutable encoded copy, borrowed without another full copy.</param>
-    /// <param name="remainingPixelBytes">Nonnegative remaining retained RGBA8 payload allowance.</param>
+    /// <param name="remainingPixelBytes">Nonnegative remaining decoded RGBA payload allowance: eight bytes per pixel for 16-bit samples, four otherwise.</param>
     /// <param name="cancellationToken">Cancellation checked during chunk CRCs and bounded inflation reads.</param>
-    /// <returns>Dimensions and exact retained RGBA8 byte count; no partial admission escapes.</returns>
+    /// <returns>Dimensions and exact precision-preserving decoded RGBA byte count; no partial admission escapes.</returns>
     /// <exception cref="InvalidDataException">Framing, checksums, source layout or filtered-stream completeness is invalid.</exception>
-    /// <exception cref="NotSupportedException">An authored 16-bit image or unknown critical chunk needs another native capability.</exception>
+    /// <exception cref="NotSupportedException">An unknown critical chunk needs another native capability.</exception>
     /// <exception cref="OperationCanceledException">Admission was canceled.</exception>
     internal static (uint Width, uint Height, long Bytes) Validate(ReadOnlyMemory<byte> encoded,
         long remainingPixelBytes, CancellationToken cancellationToken)
@@ -53,7 +53,7 @@ internal static class ScenePngAdmission
 
     /// <summary>Checks the leading image profile and budget before allocating inflater or decoded image storage.</summary>
     /// <param name="encoded">Bounded original encoded bytes.</param>
-    /// <param name="remainingPixelBytes">Remaining retained RGBA8 payload allowance.</param>
+    /// <param name="remainingPixelBytes">Remaining decoded RGBA8 or RGBA16 payload allowance, selected by source precision.</param>
     /// <returns>Checked dimensions, source scanline layout and retained pixel byte count.</returns>
     private static (int Width, int Height, int Depth, int Color, int Interlace, long Bytes) ReadHeader(
         ReadOnlySpan<byte> encoded, long remainingPixelBytes)
@@ -67,12 +67,16 @@ internal static class ScenePngAdmission
             throw new InvalidDataException("The scene PNG exceeds the native texture dimension domain.");
         var depth = encoded[24];
         var color = encoded[25];
-        if (depth == 16)
-            throw new NotSupportedException("Authored 16-bit PNG channels require a higher-precision native texture path.");
-        var legalDepth = color switch { 0 or 3 => depth is 1 or 2 or 4 or 8, 2 or 4 or 6 => depth == 8, _ => false };
+        var legalDepth = color switch
+        {
+            0 => depth is 1 or 2 or 4 or 8 or 16,
+            3 => depth is 1 or 2 or 4 or 8,
+            2 or 4 or 6 => depth is 8 or 16,
+            _ => false,
+        };
         if (!legalDepth || encoded[26] != 0 || encoded[27] != 0 || encoded[28] > 1)
             throw new InvalidDataException("The PNG header has an invalid color, bit depth, compression, filter or interlace method.");
-        var bytes = checked((long)width * height * 4);
+        var bytes = checked((long)width * height * (depth == 16 ? 8 : 4));
         if (bytes > remainingPixelBytes || bytes > int.MaxValue)
             throw new InvalidDataException("The scene PNG exceeds the retained pixel budget.");
         return ((int)width, (int)height, depth, color, encoded[28], bytes);

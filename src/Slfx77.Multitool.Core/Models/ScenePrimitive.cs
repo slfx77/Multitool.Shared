@@ -86,7 +86,8 @@ public sealed class ScenePrimitive
     /// <summary>Copies replacement triangle indices while sharing every immutable vertex and attribute buffer.</summary>
     /// <param name="indices">The replacement corner order; document validation checks complete triples and vertex references.</param>
     /// <returns>A new primitive retaining geometry attributes, morphs, complete influences and source metadata.</returns>
-    internal ScenePrimitive WithTriangleIndices(IEnumerable<int> indices) =>
+    /// <exception cref="ArgumentNullException">The replacement index sequence is null.</exception>
+    public ScenePrimitive WithTriangleIndices(IEnumerable<int> indices) =>
         new(this, MorphTargets, MaterialIndex, SceneCollections.Copy(indices));
 
     /// <summary>The source primitive label.</summary>

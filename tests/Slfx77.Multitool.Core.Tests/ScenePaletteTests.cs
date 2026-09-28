@@ -39,7 +39,8 @@ public sealed class ScenePaletteTests
         Assert.Equal(expectedHash, palette.OriginalSha256);
         Assert.Equal(new ScenePaletteEntry(11, 22, 33, 255), palette.Entries[0]);
         Assert.Equal(palette.Entries[0], palette.Entries[1]);
-        Assert.Equal(new[] { 2, 0 }, palette.TransparentIndices);
+        int[] expectedTransparentIndices = [2, 0];
+        Assert.Equal(expectedTransparentIndices, palette.TransparentIndices);
         Assert.Equal((byte)128, palette.Entries[2].A);
         Assert.Same(first, palette.AuxiliaryTables[0]);
         Assert.Same(second, palette.AuxiliaryTables[1]);

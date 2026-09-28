@@ -46,7 +46,8 @@ public sealed class ScenePaletteDumpTests
         Assert.Equal("utf16le", expansion.GetProperty("evidence").GetProperty("encoding").GetString());
         Assert.Equal(new byte[] { 0x20, 0, 0x41, 0, 0, 0xD8, 0x42, 0, 0x20, 0 },
             expansion.GetProperty("evidence").GetProperty("codeUnits").GetBytesFromBase64());
-        Assert.Equal(new[] { 1, 0 }, ModelDumpJsonTestHelper.Integers(actual.GetProperty("transparentIndices")));
+        int[] expectedTransparentIndices = [1, 0];
+        Assert.Equal(expectedTransparentIndices, ModelDumpJsonTestHelper.Integers(actual.GetProperty("transparentIndices")));
         var transparency = actual.GetProperty("transparencyRule");
         Assert.Equal("source.transparent.indices", transparency.GetProperty("id").GetString());
         Assert.Equal("Authored", transparency.GetProperty("provenance").GetString());

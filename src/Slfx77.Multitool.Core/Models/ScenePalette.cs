@@ -108,7 +108,9 @@ public sealed class ScenePalette
     /// <summary>The lowercase SHA-256 of retained original bytes, or null when original content is absent.</summary>
     public string? OriginalSha256 { get; }
     /// <summary>Borrows original bytes without copying; absence and empty content both expose an empty span.</summary>
+#pragma warning disable SYSLIB1225 // The registered write-only ModelDumpPaletteJsonConverter writes this span explicitly.
     public ReadOnlySpan<byte> OriginalContent => _original;
+#pragma warning restore SYSLIB1225
     /// <summary>Aggregate raw/table bytes plus four bytes per expanded entry and transparent index.</summary>
     internal long RetainedByteLength { get; }
     /// <summary>Aggregate retained UTF-16 metadata characters, including rule, table and source-location text.</summary>

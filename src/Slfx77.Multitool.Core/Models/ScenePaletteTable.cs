@@ -19,6 +19,7 @@ public sealed class ScenePaletteTable
     /// <param name="interpretation">Optional rule and evidence for the table's meaning; never executed by Shared.</param>
     /// <exception cref="ArgumentException">A name or declaration is blank, or the source extent conflicts.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A byte or text budget is exceeded.</exception>
+#pragma warning disable SYSLIB1225 // Model dumps use the registered write-only converter, never generated constructor binding.
     public ScenePaletteTable(string name, string encoding, string container, ReadOnlySpan<byte> content,
         SceneSourceLocation? location = null, ScenePaletteRule? interpretation = null)
     {
@@ -39,6 +40,7 @@ public sealed class ScenePaletteTable
         _content = content.ToArray();
         Sha256 = Convert.ToHexStringLower(SHA256.HashData(_content));
     }
+#pragma warning restore SYSLIB1225
 
     /// <summary>The original table name; duplicate names do not merge table occurrences.</summary>
     public string Name { get; }
@@ -55,7 +57,9 @@ public sealed class ScenePaletteTable
     /// <summary>The lowercase SHA-256 of the owned bytes.</summary>
     public string Sha256 { get; }
     /// <summary>Borrows exact source bytes without allocating another copy.</summary>
+#pragma warning disable SYSLIB1225 // ModelDumpPaletteTableJsonConverter writes the exact span through bounded output.
     public ReadOnlySpan<byte> Content => _content;
+#pragma warning restore SYSLIB1225
     /// <summary>Retained text charged to the containing palette's aggregate budget.</summary>
     internal long RetainedTextCharacters { get; }
 

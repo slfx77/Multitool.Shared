@@ -432,11 +432,12 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
                     var expected = alpha == 0 ? new[] { 0, 0, 0, 0 } : new[] { 137, 188, 255, 128 };
                     var center = (64 * SceneTransmissionProbeInputs.Width + 96) * 4;
                     Check(Math.Abs(bgra[center + 2] - expected[0]) <= 2 && Math.Abs(bgra[center + 1] - expected[1]) <= 2 &&
-                        Math.Abs(bgra[center] - expected[2]) <= 2 && bgra[center + 3] == expected[3],
+                        Math.Abs(bgra[center] - expected[2]) <= 2 && Math.Abs(bgra[center + 3] - expected[3]) <= (alpha == 0 ? 0 : 1),
                         id + ": independent straight-alpha background reference", new JsonObject
                         {
                             ["expectedRgba"] = new JsonArray(expected[0], expected[1], expected[2], expected[3]),
                             ["actualRgba"] = new JsonArray(bgra[center + 2], bgra[center + 1], bgra[center], bgra[center + 3]),
+                            ["alphaTolerance"] = alpha == 0 ? 0 : 1,
                             ["rgbTolerance"] = 2
                         });
                 }

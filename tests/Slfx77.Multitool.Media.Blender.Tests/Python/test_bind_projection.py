@@ -20,7 +20,7 @@ def _load_functions():
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
     wanted = {"Package", "PackageError", "_read_bind_projection", "_skin_joint_plan", "_row_major_array",
               "_to_matrix", "_from_matrix", "_is_rigid", "_rigid_part", "_measure_bind_projection",
-              "_verify_bind_projections", "_check_manifest", "_evaluation_version", "_summary"}
+              "_verify_bind_projections", "_check_manifest", "_evaluation_version", "_reflection_rule", "_summary"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and (node.name in wanted or node.name.startswith("_projection_"))]
     if not wanted.issubset({node.name for node in selected}):

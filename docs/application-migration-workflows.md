@@ -9,6 +9,17 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**GLB reflected faces — Shared `6d0b57a` / AWE `d105ecc` (main `3c24aa5`):**
+The existing writer now lowers declared fixed-sign DrawnWinding per placement,
+preserving complete vertex/deformation payloads and original identities. Dynamic
+signs, singular transforms, facing and skinned AuthoredFront retain explicit losses;
+lit reflected shading has its own qualification. Shared 45 cases and the final
+22-case affected run pass. AWE locked portable Release/82 cases and Windows
+Release (zero warnings/errors) pass; actual archive/native-preview startup passes.
+PID11596 is open, all handles terminal. No BMT source/pin changes or publication.
+See [implementation, evidence and remaining limits](glb-reflected-face-lowering.md).
+This is scoped Shared implementation plus AWE integration, not full scene parity.
+
 **Granny CLI preparation — AWE b39d65a / Shared 8b0ff66:** CLI model and
 animation preparation now uses registered operations over the same loader as
 interactive preparation. Existing options, source identity, preflight, output

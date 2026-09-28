@@ -1,5 +1,17 @@
 # Shared GUI and processing foundation
 
+**GLB reflection component — Shared `6d0b57a`, AWE `d105ecc` / main `3c24aa5`:**
+Implementation now lowers declared invariant DrawnWinding per placement, sharing
+reversed-index variants and retaining all hierarchy, morph and skin channels.
+Consumer integration uses AWE's exact submodule pin and existing shared exporter.
+Scoped acceptance: Shared 45 checks plus the final affected 22-case run, AWE
+portable Release/82 cases, Windows Release with zero warnings/errors, and actual
+archive/native-preview startup pass. Dynamic signs, singular/camera-facing cases,
+AuthoredFront skin deformation, rendered reflection/lighting evidence and BMT
+corpus adoption remain open. These are separate implementation/integration/
+acceptance states within the existing scene and quality milestones, not a new
+program. [Component details](glb-reflected-face-lowering.md).
+
 **Files native model adoption — AWE 1511ba7 / Shared d2596c5:** Files reuses the
 bounded GLB importer, Models' OMT appearance builder and Shared native controls.
 OMT companion reads retain exact catalog ownership; duplicate IDs stay distinct.

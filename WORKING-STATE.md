@@ -9,22 +9,32 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active checkpoint: GLB reflected-face lowering in canonical Shared.** Initial
-`3a37235`, repaired public index-copy API `0d52add`. Fixed-sign DrawnWinding
+**Current checkpoint: GLB reflected-face lowering and AWE adoption.** Canonical
+Shared runtime/pin `6d0b57a`, initial `3a37235`, repaired public index-copy API
+`0d52add`. AWE tested runtime `d105ecc`, main checkout `3c24aa5`. Fixed-sign DrawnWinding
 placements now use shared index variants, preserving hierarchy, morphs, complete
 skins and animations. Source primitives and placement-specific fidelity both
 account for winding conversion. All emitted ancestry and scale curves participate;
 unproved changes, singular transforms, camera-facing behavior and AuthoredFront
 skin semantics remain explicit. Lit reflected shading retains a separate bound.
 
-Locked portable Release and **45/45 focused published-writer checks** pass at
-`0d52add`; eleven new test-allocation findings are being removed before adoption.
-The initial accessibility failure is retained in its receipt. Current files:
+Locked Shared Release and **45/45 focused published-writer checks** pass at
+`0d52add`; the final **22/22 affected cases** pass at `6d0b57a`, including a new
+stable cubic case. Eleven new test-allocation findings are removed; 104 existing
+Shared warnings remain. AWE portable Release and **82/82 selected cases** pass,
+with 37 existing upstream/test warnings. Windows Release has zero warnings/errors;
+actual archive startup and native Granny preview pass with seven payload hashes.
+Receipts: `TestOutput/archive-waveform-20260914/GlbReflectionShared*` and
+`GlbReflectionAwe*`. Initial failure evidence remains retained. Changed files:
 Core `ScenePrimitive.cs`; Media `ModelGltfReflectedFaces.cs`,
 `ModelGltfReflectionParity.cs`, `ModelGltfAdmission.cs`, `ModelGltfLowering.cs`,
-`ModelGltfCarriers.cs`; focused reflection and extended-billboard tests. No build
-handle is live. AWE remains at `4794821` / Shared pin `8b0ff66`, GUI PID41000 open;
-its pin adoption is the next consumer step. BMT source and pin stay peer-owned.
+`ModelGltfCarriers.cs`; focused reflection and extended-billboard tests. Source
+changes are committed and released; every build/test handle is terminal. AWE
+PID41000 closed normally; rebuilt PID11596 stays open in Assets, no export checks.
+BMT source and pin stay peer-owned; its corpus count has not been rerun here.
+Next: queued Shared billboard/normal qualification and continued AWE migration.
+Dynamic reflection lowering, rendered lighting/corpus evidence, source-hashed
+callable reviews and full platform/release gates remain outstanding.
 See [component behavior and limits](docs/glb-reflected-face-lowering.md).
 
 **Previous checkpoint: AWE Granny CLI preparation consolidation.** Tested runtime
@@ -102,8 +112,10 @@ billboard engine vectors and cone/ball cells, gates 1a/1b, Blender readback
 that checkpoint; it is not a fresh Foundation run or complete Shared acceptance.
 Foundation owns the remaining Shared work:
 
-- Lower DrawnWinding in GLB; 74/220 corpus exports currently report
-  `reflected-face-unlowered`. Preserve honest degradation until implemented.
+- Fixed-sign DrawnWinding GLB lowering is implemented and adopted by AWE above;
+  sign changes, camera-facing behavior and skinned AuthoredFront remain explicit.
+  The prior BMT 74/220 `reflected-face-unlowered` count remains historical until
+  that consumer adopts and reruns its corpus.
 - Narrow the degraded normals report for lit single-sided primitives when
   reflection cannot occur.
 - Reduce repeated billboard evidence storage (reported about 23 KB per node)
@@ -111,7 +123,7 @@ Foundation owns the remaining Shared work:
 - Represent or report negative/zero rest world scale beneath billboards in the
   shared contract/export results; the current diagnostic is reader-side only.
 
-These are queued implementation items, not completed work. AWE remains the active
+Except for the scoped GLB lowering above, these remain queued implementation items. AWE remains the active
 consumer; the Files thumbnail checkpoint above does not complete its migration. Bethesda retains its application and
 pin ownership and has released all Shared claims. The three unmerged historical
 Shared branches/worktrees named in the mailbox remain preserved pending review.

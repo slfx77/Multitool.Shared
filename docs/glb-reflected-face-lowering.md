@@ -1,7 +1,7 @@
 # GLB reflected-face lowering
 
-September 28, 2026. Implementation: initial `3a37235`, public immutable index-copy
-API `0d52add`. This is one remaining scene-export component of the existing
+September 28, 2026. Implementation: `6d0b57a`, initial `3a37235`, public immutable
+index-copy API `0d52add`. This is one remaining scene-export component of the existing
 six-milestone program. It does not complete native rendering or any application
 migration.
 
@@ -67,8 +67,17 @@ and writer checks, not renderer or private-game visual parity.
 
 Receipts are under `TestOutput/archive-waveform-20260914/GlbReflectionShared*`.
 Build01 retains the repaired cross-assembly accessibility failure. Build02 passes
-with 104 prior warnings plus 11 new test-allocation findings being removed before
-consumer adoption. Consumer pins and BMT source are unchanged at this checkpoint.
+with 104 prior warnings plus 11 new test-allocation findings; those eleven are
+removed in Build03 at `6d0b57a`. Tests02 passes **22/22 affected cases**, including
+the new strictly negative cubic-scale admission case with unequal key intervals.
+
+AWE runtime `d105ecc` adopts exact Shared pin `6d0b57a`; main `3c24aa5` records
+acceptance. Locked portable Release and **82/82 selected export/CLI cases** pass.
+Its 37 existing upstream/test warnings remain. Locked Windows Release has zero
+warnings/errors, and actual startup, archive browsing and native Granny preview
+pass. The GUI launch records seven payload hashes. Prior PID41000 closed normally;
+rebuilt PID11596 is left open. This smoke check does not establish reflected
+rendering parity. BMT source/pin and all other consumers remain unchanged.
 
 Preparation scans nodes, edges and emitted scale keys once, then each retained
 placement/primitive. It allocates one additional index buffer per affected mesh

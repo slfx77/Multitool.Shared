@@ -9,7 +9,29 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current canonical AWE `0c8772b`, built runtime `8e2d434`, exact Shared pin `2efa1a6`.**
+**Current canonical AWE `fcd0ed0`, built runtime `092c29c`, exact Shared pin `2efa1a6`.**
+Files/Archive export and independent destination actions now use the existing
+Shared operation owner; its local picker-state enum is removed. Models source
+checks use a separate shared owner, draining before result controls retire.
+Captured-source export policy, selection cancellation and per-item output remain.
+Failures survive processing and cleanup; native playback stops before picker drains.
+
+Final locked Windows Release: zero warnings/errors. Actual GUI source inspection
+completes (exit zero, 45 summary entries) and restores commands. Files exports one
+checked ASE with all 442 bytes unchanged, retains selection/destination and restores
+commands. PID34296 closes normally and is absent. Receipts `RemainingOwners*`; AWE
+`docs/shared-files-and-model-check-ownership.md` retains the initial two analyzer
+findings, their fix and the startup capture recovery after maximizing.
+
+Source/docs are committed, claims released and checks terminal. No running AWE,
+Shared runtime change, other-consumer pin change, backup or publication. Pending
+picker/replacement/shutdown and long-job interaction remain explicit gaps. Next:
+preserve authored GLB cameras in Shared documents/import/composition/export before
+admitting these files to the existing native viewer; current camera rejection
+forces browser fallback. Wider portraits, other retained browser/capture paths and
+full AWE fidelity/quality/publish/platform gates remain. AWE continues before NMT.
+
+**Previous asset export checkpoint: AWE `0c8772b`, built runtime `8e2d434`, exact Shared pin `2efa1a6`.**
 Models, Audio and Textures now reuse Shared complete-action export owners. Changed
 runtime files are Models code-behind/checks and Audio/Textures export/code-behind/
 checks. Full picker, processing, result and lease lifetimes are retained; independent

@@ -9,6 +9,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Latest implementation: shared destinations throughout AWE exports.**
+Canonical Shared `ac42ed0` is adopted by AWE `ead4c9c`. `OutputFolderControl`
+owns typed capture and optional picker admission/lifetime checks. Scenes removes
+its local picker controller; Audio, Textures, Models, Levels, Scripts, Gen4 and
+Files adopt the shared control. Existing source, selection, job and output rules
+remain. Changed files are that Shared control, the eight AWE pane adapters/XAML
+and the exact submodule pin; portable/CLI code is unchanged.
+
+Locked Windows Release passes with 26 existing warnings, zero errors and no
+changed-file diagnostics. Actual AWE verifies Textures' invalid-path message,
+direct export with exact 64×64 pixel readback, retained destination/preview and
+live common-caption/status localization. Scripts' native field is also observed.
+Receipts: `ExportDestinationsAweGui01`. PID47928 closed normally after the sole
+launch; System-default language restored. All source claims are released and
+checks terminal. Optional picker races and other-pane exports remain interaction
+gaps; broader AWE, platform, corpus and quality gates stay open. See AWE
+`docs/shared-scene-grid-export.md`. Other consumer source/pins and peer dirty
+files remain untouched. No backups, new checkouts, payload copies or publication.
+
 **Latest implementation: asynchronous Textures retirement and shared Audio checks.**
 Canonical Shared `50e62f2` is adopted by AWE `5cb0625`. Textures removes synchronous
 thumbnail drains and transfers prepared input ownership through the existing

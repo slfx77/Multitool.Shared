@@ -9,6 +9,16 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Shared export destinations — AWE `ead4c9c`, Shared `ac42ed0`:** all eight
+asset export panes now instantiate `OutputFolderControl`, whose typed capture
+and optional picker handling replace Scenes' local controller. Source/job policy
+and portable/CLI operations are unchanged. Locked Windows Release passes (26
+existing warnings, zero errors, no changed-file diagnostics); actual Textures
+export, exact pixel readback, inline validation and live localization/retention
+pass. Scripts' field is also observed; other-pane exports and picker lifecycle
+interaction remain open. PID47928 closed normally. Receipts:
+`ExportDestinationsAweGui01`; AWE `docs/shared-scene-grid-export.md`.
+
 **Texture retirement / Audio group checks — AWE `5cb0625`, Shared `50e62f2`:**
 Textures adopts per-input shared loader ownership through `OwnedPreparation`,
 removing UI-thread thumbnail drains. Earlier retired and failed-adoption workers

@@ -13,15 +13,15 @@ namespace Slfx77.Multitool.WinUI.Playback;
 /// No companion-file search, network lookup, FFmpeg process or audible playback is performed here.</remarks>
 public static class NativeFileAudioArtwork
 {
-    /// <summary>The image-only Windows embedded/cached-artwork and aspect-preserving fitting recipe.</summary>
-    public const string RecipeId = "windows-audio-art-single-item-embedded-cached-rgba-fit-v1";
+    /// <summary>The image-only Windows artwork and aspect-preserving fitting recipe.</summary>
+    public const string RecipeId = "windows-audio-art-single-item-rgba-fit-v1";
     /// <summary>The recipe and reported Windows version used for persistent decoder identity.</summary>
     /// <remarks>Installed thumbnail-handler changes are not fingerprinted; clear the application cache after such changes.</remarks>
     public static string CacheIdentity { get; } = RecipeId + "|windows=" + Environment.OSVersion.Version;
     private const ulong MaximumEncodedBytes = 8UL * 1024 * 1024;
     private const int MaximumPixels = VideoPoster.MaximumDimension * VideoPoster.MaximumDimension;
     private static readonly VideoPosterCachePolicy CachePolicy = new("shared-native-audio-art-v1",
-        CacheIdentity, "image-only;embedded-or-cached;rgba8;aspect-fit;no-playback", RecipeId);
+        CacheIdentity, "image-only;native-extraction;rgba8;aspect-fit;no-playback", RecipeId);
 
     /// <summary>Reads optional artwork through the existing occurrence/content-keyed persistent thumbnail cache.</summary>
     /// <param name="input">Caller-retained immutable prepared file and its original source occurrence.</param>
@@ -55,8 +55,9 @@ public static class NativeFileAudioArtwork
     /// <exception cref="NotSupportedException">Native image dimensions exceed 2048 per edge or four million pixels.</exception>
     /// <exception cref="TimeoutException">Windows canceled the thumbnail request after its twenty-second deadline.</exception>
     /// <exception cref="OperationCanceledException">The caller cancels; the original token is retained.</exception>
-    /// <remarks>SingleItem preserves the artwork aspect ratio. ReturnOnlyIfCached permits embedded artwork,
-    /// while ResizeThumbnail requests the actual cell size without display-DPI multiplication. Admission still
+    /// <remarks>SingleItem preserves the artwork aspect ratio. Native extraction is allowed because cached-only
+    /// requests can miss embedded art in newly prepared files. ResizeThumbnail requests the actual cell size
+    /// without display-DPI multiplication. Admission still
     /// checks the returned encoded size and dimensions because native requested sizes are not allocation limits.
     /// Cancellation requests native cancellation and awaits its completion before disposing input guards.</remarks>
     public static async Task<DecodedImage?> ReadAsync(string borrowedImmutablePath, int cellPixels,
@@ -75,7 +76,7 @@ public static class NativeFileAudioArtwork
         {
             var file = await StorageFile.GetFileFromPathAsync(borrowedImmutablePath).AsTask(deadline.Token).ConfigureAwait(false);
             using var thumbnail = await file.GetThumbnailAsync(ThumbnailMode.SingleItem, (uint)cellPixels,
-                ThumbnailOptions.ReturnOnlyIfCached | ThumbnailOptions.ResizeThumbnail).AsTask(deadline.Token).ConfigureAwait(false);
+                ThumbnailOptions.ResizeThumbnail).AsTask(deadline.Token).ConfigureAwait(false);
             deadline.Token.ThrowIfCancellationRequested();
             if (thumbnail is null || thumbnail.Type != ThumbnailType.Image || thumbnail.Size == 0) return null;
             if (thumbnail.Size > MaximumEncodedBytes)

@@ -9,6 +9,17 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**In progress: native Scripts table adoption (Milestone 5).** Shared changes
+`Core/Presentation/SortedTableView.cs` and `WinUI/Tables/FileTableBehavior.cs` /
+`TableState.cs` to expose guarded projection publication and explicit borrowed
+source replacement. AWE's central Scripts list is adopting the actual Shared
+sorting, resizing and cell-copy behavior with schema-specific metadata columns.
+Game parsing, source indices, selected-row identity, dialogue and export order
+remain application-owned. Current edits cover the Scripts pane, its item-row
+adapters, portable `ScriptItemTableProjection` and localization. Focused tests
+are being added; no build or test has run for this increment yet. BMT and all
+peer dirty paths remain untouched.
+
 **Completed increment: shared finite PCM loop export (Milestone 3).** Shared
 runtime **ccd30fa**, verified/pinned **d45e72f**, owns AWE's exact byte splicing,
 common RIFF header, 64 KiB stream copy and source-position restoration through the

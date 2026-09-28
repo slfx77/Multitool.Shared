@@ -24,6 +24,7 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
     private List<object?> _items = [];
     private string _property = "";
     private bool _rebuildQueued;
+    private int _updating;
 
     /// <summary>Borrows a source and presentation-thread scheduler, observes its changes and constructs the initial projection.</summary>
     /// <param name="source">The borrowed source collection or native event source.</param>
@@ -68,6 +69,16 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
 
     /// <summary>Raised on the presentation thread for a projection reset, identity move, insertion or removal.</summary>
     public event NotifyCollectionChangedEventHandler? CollectionChanged;
+
+    /// <summary>Whether projection preparation or collection notifications are in progress on the presentation thread.</summary>
+    /// <remarks>A native selection change during this interval can be a consequence of filtering or sorting,
+    /// rather than a deliberate preview-selection change. The source and logical selection remain caller-owned.</remarks>
+    public bool IsUpdating => _updating != 0;
+
+    /// <summary>Raised after a successful notifying rebuild, once collection notifications finish and IsUpdating is false.</summary>
+    /// <remarks>Allows an owner to restore a retained logical selection when a filter reveals it again.
+    /// Construction, silent rebuilds, failed rebuilds and disposal do not raise this event.</remarks>
+    public event EventHandler? ProjectionChanged;
 
     /// <summary>Changes the invariant sort path and uses identity moves when an existing selection survives.</summary>
     /// <param name="property">The invariant public-property path or changed dependency property.</param>
@@ -216,6 +227,24 @@ public sealed class SortedTableView : IList, INotifyCollectionChanged, IDisposab
         {
             return;
         }
+
+        _updating++;
+        try
+        {
+            RebuildProjection(raiseChanged, preserveByMoves);
+        }
+        finally
+        {
+            _updating--;
+        }
+        if (raiseChanged && !_disposed && !IsUpdating) ProjectionChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Computes the complete projection and emits collection changes inside the owner's publication interval.</summary>
+    /// <param name="raiseChanged">Whether native consumers receive collection notifications.</param>
+    /// <param name="preserveByMoves">Whether a surviving selected reference uses moves instead of a reset.</param>
+    private void RebuildProjection(bool raiseChanged, bool preserveByMoves)
+    {
 
         RefreshItemSubscriptions();
         var groups = BuildSortGroups(_source.Cast<object?>().ToList());

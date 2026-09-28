@@ -37,6 +37,7 @@ internal sealed class TableState : IDisposable
     private IList? _sourceItems;
     private bool _started;
     private bool _syncQueued;
+    private bool _changingSource;
     private LocalizationController? _localization;
     private IStringCatalog _strings = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
 
@@ -46,6 +47,12 @@ internal sealed class TableState : IDisposable
     {
         _host = host;
     }
+
+    /// <summary>Identifies source replacement and synchronous or deferred projection notifications.</summary>
+    public bool IsUpdating => _changingSource || _sortedView?.IsUpdating == true;
+
+    /// <summary>The borrowed owner's callback after a successful projection publication; released on disable.</summary>
+    public Action? ProjectionChangedHandler { get; set; }
 
     /// <summary>Subscribes to mounting and starts immediately when the host is already loaded.</summary>
     public void Enable()
@@ -73,6 +80,7 @@ internal sealed class TableState : IDisposable
         }
 
         _enabled = false;
+        ProjectionChangedHandler = null;
         _host.Loaded -= Host_Loaded;
         _host.Unloaded -= Host_Unloaded;
         Stop();
@@ -89,15 +97,19 @@ internal sealed class TableState : IDisposable
 
         if (_sortedView != null)
         {
-            if (_listView != null && _sourceItems != null)
+            _changingSource = true;
+            try
             {
-                _listView.ItemsSource = _sourceItems;
+                if (_listView != null && _sourceItems != null)
+                    _listView.ItemsSource = _sourceItems;
             }
-
-            _sortedView.Dispose();
-            _sortedView = null;
-            _sourceItems = null;
+            finally
+            {
+                RetireProjection();
+                _changingSource = false;
+            }
         }
+        _sourceItems = null;
     }
 
     /// <summary>Releases owned subscriptions; borrowed source rows remain caller-owned.</summary>
@@ -139,10 +151,7 @@ internal sealed class TableState : IDisposable
         if (_localization is not null) _localization.Language.Changed += DisplayLanguage_Changed;
         UpdateHeaderIndicators();
 
-        if (_rowFilter != null)
-        {
-            EnsureSortedView()?.SetRowFilter(_rowFilter);
-        }
+        if (_sourceItems is not null || _rowFilter is not null) EnsureSortedView();
 
         EnsureSplitters();
         RegisterColumnCallbacks();
@@ -590,8 +599,70 @@ internal sealed class TableState : IDisposable
     public void SetRowFilter(Predicate<object?>? filter)
     {
         _rowFilter = filter;
-        var view = _sortedView ?? (filter != null ? EnsureSortedView() : null);
-        view?.SetRowFilter(filter);
+        if (_sortedView is not null) _sortedView.SetRowFilter(filter);
+        else if (filter is not null) EnsureSortedView();
+    }
+
+    /// <summary>Adopts a complete borrowed source under one guarded native ItemsSource replacement.</summary>
+    /// <param name="source">Original rows whose order remains independent of the displayed projection.</param>
+    public void SetSource(IList source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (_listView is null)
+        {
+            _sourceItems = source;
+            return;
+        }
+
+        var selected = _listView.SelectedItem;
+        var replacement = new SortedTableView(source,
+            action => _host.DispatcherQueue.TryEnqueue(() => action()), () => _listView?.SelectedItem);
+        try
+        {
+            if (_sortProperty is { } property) replacement.SetSort(property, _ascending, raiseChanged: false);
+            if (_rowFilter is not null) replacement.SetRowFilter(_rowFilter);
+        }
+        catch
+        {
+            replacement.Dispose();
+            throw;
+        }
+
+        _changingSource = true;
+        try
+        {
+            RetireProjection();
+            _sourceItems = source;
+            _sortedView = replacement;
+            replacement.ProjectionChanged += Projection_Changed;
+            _listView.ItemsSource = replacement;
+            if (selected is not null && replacement.Cast<object?>().Any(row => ReferenceEquals(row, selected)))
+                _listView.SelectedItem = selected;
+        }
+        finally
+        {
+            _changingSource = false;
+        }
+        UpdateHeaderIndicators();
+        RefreshSplitterText();
+        QueueColumnSync();
+        ProjectionChangedHandler?.Invoke();
+    }
+
+    /// <summary>Forwards completed publication after native selection events have left the guarded interval.</summary>
+    /// <param name="sender">The current shared projection.</param><param name="args">The completed update.</param>
+    private void Projection_Changed(object? sender, EventArgs args)
+    {
+        if (!_changingSource && ReferenceEquals(sender, _sortedView)) ProjectionChangedHandler?.Invoke();
+    }
+
+    /// <summary>Releases the old projection and suppresses its queued work without disposing borrowed rows.</summary>
+    private void RetireProjection()
+    {
+        if (_sortedView is null) return;
+        _sortedView.ProjectionChanged -= Projection_Changed;
+        _sortedView.Dispose();
+        _sortedView = null;
     }
 
     /// <summary>Sorts the shared projection and restores an existing selected object when it remains present.</summary>
@@ -644,18 +715,7 @@ internal sealed class TableState : IDisposable
             return null;
         }
 
-        var selectedItem = _listView.SelectedItem;
-        _sourceItems = source;
-        _sortedView = new SortedTableView(
-            source,
-            action => _host.DispatcherQueue.TryEnqueue(() => action()),
-            () => _listView?.SelectedItem);
-        _listView.ItemsSource = _sortedView;
-        if (selectedItem != null && _sortedView.Contains(selectedItem))
-        {
-            _listView.SelectedItem = selectedItem;
-        }
-
+        SetSource(source);
         return _sortedView;
     }
 

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -93,6 +94,39 @@ public sealed partial class FileTableBehavior : DependencyObject
     public static void SetRowFilter(Grid host, Predicate<object?>? filter)
     {
         if (Tables.TryGetValue(host, out var state)) state.SetRowFilter(filter);
+    }
+
+    /// <summary>Replaces the borrowed complete source while retaining the table's sort, filter and column widths.</summary>
+    /// <param name="host">An enabled table host whose native view is supplied before mounting.</param>
+    /// <param name="source">The original source rows; sorting never mutates their order.</param>
+    /// <remarks>Before mounting, the source is retained and adopted when the host starts. Once mounted,
+    /// replacement is synchronous. Only an identical surviving row reference can retain native selection.</remarks>
+    /// <exception cref="ArgumentNullException">The host or source is null.</exception>
+    /// <exception cref="InvalidOperationException">The table behavior is not enabled.</exception>
+    public static void SetSource(Grid host, IList source)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(source);
+        if (!Tables.TryGetValue(host, out var state))
+            throw new InvalidOperationException("Enable the table behavior before assigning its source.");
+        state.SetSource(source);
+    }
+
+    /// <summary>Distinguishes native selection notifications caused by a source swap or projection publication.</summary>
+    /// <param name="host">The enabled table host.</param><returns>True only during shared table updates.</returns>
+    public static bool GetIsUpdating(Grid host) => Tables.TryGetValue(host, out var state) && state.IsUpdating;
+
+    /// <summary>Assigns the owner's notification for restoring logical selection after shared projection changes.</summary>
+    /// <param name="host">An enabled table host.</param>
+    /// <param name="handler">The presentation-thread callback, or null to release it. It may restore selection but must not mutate the source.</param>
+    /// <remarks>The callback follows successful source, filter, sort and deferred row updates; it is released on disable.
+    /// It does not run for disposal, failed projection updates or an unmounted source awaiting initial adoption.</remarks>
+    /// <exception cref="InvalidOperationException">The table behavior is not enabled.</exception>
+    public static void SetProjectionChangedHandler(Grid host, Action? handler)
+    {
+        if (!Tables.TryGetValue(host, out var state))
+            throw new InvalidOperationException("Enable the table behavior before assigning a projection callback.");
+        state.ProjectionChangedHandler = handler;
     }
 
     /// <summary>Creates or retires one behavior owner after the attached enable flag changes.</summary>

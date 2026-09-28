@@ -54,6 +54,7 @@ internal static class BlendAdmission
         BlendReflectedFaceAdmission.AddRows(document, rows, rootMatrix, cancellationToken);
         rows.AddRange(SceneBillboardSourceScaleFidelity.CreateRows(document, cancellationToken));
         AddAnimationRows(document, rows, cancellationToken);
+        rows.AddRange(ScenePaletteFidelity.CreateOmissionRows(document, cancellationToken));
 
         if (rows.Count > ModelFidelityReport.MaximumRows)
             throw new InvalidDataException(FormattableString.Invariant(

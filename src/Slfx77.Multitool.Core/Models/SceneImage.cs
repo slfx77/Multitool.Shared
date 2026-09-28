@@ -39,6 +39,28 @@ public sealed class SceneImage
         Source = source;
     }
 
+    /// <summary>Rebinds source metadata while retaining the exact already owned image and mip payloads.</summary>
+    private SceneImage(SceneImage image, SceneImageSource source)
+    {
+        Name = image.Name;
+        _content = image._content;
+        ExtrasJson = image.ExtrasJson;
+        MipLevels = image.MipLevels;
+        Source = source;
+    }
+
+    /// <summary>Rebases source image and palette references without copying any encoded bytes.</summary>
+    /// <param name="imageOffset">The nonnegative offset of the original image domain.</param>
+    /// <param name="paletteOffset">The nonnegative offset of the original palette domain.</param>
+    /// <returns>This image when no references change, or an immutable clone sharing every payload.</returns>
+    internal SceneImage ReindexSource(int imageOffset, int paletteOffset)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(imageOffset);
+        ArgumentOutOfRangeException.ThrowIfNegative(paletteOffset);
+        var source = Source?.ReindexSource(imageOffset, paletteOffset);
+        return source is null || ReferenceEquals(source, Source) ? this : new SceneImage(this, source);
+    }
+
     /// <summary>The image label; it is not a deduplication key.</summary>
     public string Name { get; }
     /// <summary>The legacy PNG level-zero byte count, zero for a source image; source payloads expose their own counts.</summary>

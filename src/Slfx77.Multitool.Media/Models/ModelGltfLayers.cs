@@ -185,7 +185,7 @@ internal static class ModelGltfLayers
         var result = new ModelDocument(document.SourceFormat, document.Name, scenes, nodes, document.Meshes,
             document.Materials, document.Images, document.Samplers, document.Animations, document.DefaultSceneIndex,
             document.SourceIdentity, document.ExtrasJson, document.Skins, document.Diagnostics,
-            document.Units, document.SourceBasis, document.NativeStates, layerSets: null)
+            document.Units, document.SourceBasis, document.NativeStates, layerSets: null, palettes: document.Palettes)
             { SourceProvenance = document.SourceProvenance };
         cancellationToken.ThrowIfCancellationRequested();
         return result;

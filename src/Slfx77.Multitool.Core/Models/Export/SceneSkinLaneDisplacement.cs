@@ -369,7 +369,7 @@ public static class SceneSkinLaneDisplacement
         }
         return new ModelDocument(document.SourceFormat, document.Name, document.Scenes, nodes, meshes,
             properties ? document.Materials : null, properties ? document.Images : null, properties ? document.Samplers : null,
-            document.Animations, document.DefaultSceneIndex, skins: skins);
+            document.Animations, document.DefaultSceneIndex, skins: skins, palettes: document.Palettes);
     }
 
     /// <summary>The largest distance at the current pose, over the skinned nodes that place the primitive.</summary>

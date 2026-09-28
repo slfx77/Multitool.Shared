@@ -3,6 +3,54 @@
 September 28, 2026. These changes support Bethesda cut 1c; they do not migrate
 or verify the Bethesda reader, move its pin, or complete a consumer gate.
 
+## Palette source data (SA1)
+
+Core owns `ScenePalette`, ordered `ModelDocument.Palettes` and optional
+`SceneImageSource.PaletteIndex`. These are original color palettes, independent
+of skin joint palettes. Identity is the document ordinal; repeated labels and
+colors remain distinct. `SceneElementKind.Palette` is appended so existing enum
+values remain unchanged.
+
+Each palette retains encoding, container/location, optionally owned original
+bytes with SHA-256, ordered reader-expanded RGBA entries, expansion rule and
+provenance/evidence, declared transparent indices and their rule, and original
+auxiliary tables. Absent original bytes differ from retained empty bytes.
+Shared does not interpret the rules, modify alpha, infer encoding from length,
+or implement palette cycling. Readers must supply those interpretations.
+
+Limits are 65,536 entries, 64 auxiliary tables, 64 MiB combined original/table
+bytes and one MiB UTF-16 metadata characters per palette. Document limits are
+4,096 palette occurrences, 256 MiB retained data (including expanded entries
+and transparency indices), and 16 Mi UTF-16 metadata characters. Lazy input
+enumeration stops and disposes at its first excess item. Text is preserved
+exactly; source location extents must agree with retained content when known.
+
+Composition preserves palette domains by source document, remaps image/native
+palette references, and shares immutable payloads. Image derivation operands
+also remap into the composed image domain. Document-aware texture inspection
+resolves the exact palette ordinal to its label; standalone image inspection
+retains the ordinal without guessing. Model dumps retain exact palette values
+and bytes with bounded physical writes and cancellation.
+
+Both writers report typed palette omission as `Dropped`, reason
+`source.palette-provenance-omitted`, feature `source/palette`, at the original
+palette index. Image appearance has separate rows. A source-only gate allowance
+needs reader evidence that expanded pixels preserve the intended appearance;
+there is no inferred cycling support or visual error bound. Independent native
+metadata does not reconstruct the typed palette declaration.
+
+Blender packages containing palette-targeted native rows use revision **8** with
+required `evaluationVersion` 2, 3 or 4. Existing static, projected-bind, animation,
+typed-facing and reflected-face evaluation remains independent of that metadata.
+The importer attaches the complete original native rows to scene metadata;
+there is no palette datablock reconstruction. Documents without palette native
+targets retain their previous package revisions, even when they declare palettes
+and therefore report typed palette losses. Older importers reject revision 8.
+
+Implementation and focused tests are in progress. Consumer adoption and private
+palette-corpus validation are outstanding; the verified SA4/SA6 checkpoint below
+remains the available adoption point until the new checks finish.
+
 ## Integer attribute pairs (SA4)
 
 Shared `585dd1f` maps `Int16 x2` and `UInt16 x2` source attributes to Blender
@@ -80,6 +128,5 @@ claim that gate 1c passes. GLB and Blender remain independent outputs.
 
 ## Queued requirements
 
-SA1 palette provenance/inspection contracts remain Foundation-owned and queued.
 SA2 palette cycling remains conditional on the reader's measurements. SA5's
 per-clip morph classification remains satisfied by the existing implementation.

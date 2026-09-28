@@ -10,6 +10,7 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
     private readonly List<SceneMesh> _meshes = [];
     private readonly List<SceneMaterial> _materials = [];
     private readonly List<SceneImage> _images = [];
+    private readonly List<ScenePalette> _palettes = [];
     private readonly List<SceneSampler> _samplers = [];
     private readonly List<SceneSkin> _skins = [];
     private readonly List<SceneAnimation> _animations = [];
@@ -33,7 +34,8 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         _scenes[0] = new SceneDefinition(name, _selectedRoots);
         var document = new ModelDocument("multitool.composition", name, _scenes, _nodes, _meshes, _materials,
             _images, _samplers, _animations, sourceIdentity: identity, extrasJson: ModelCompositionMetadata.Create(_maps, token),
-            skins: _skins, diagnostics: _diagnostics, units: units, sourceBasis: basis, nativeStates: _native, layerSets: _layers)
+            skins: _skins, diagnostics: _diagnostics, units: units, sourceBasis: basis, nativeStates: _native,
+            layerSets: _layers, palettes: _palettes)
         { ReflectedFaces = admission.ReflectedFaces };
         SceneValidation.ValidateStructure(document, token);
         token.ThrowIfCancellationRequested();
@@ -47,14 +49,20 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         var shared = _resources.GetValueOrDefault(source);
         var map = new ModelCompositionMap(placement, _nodes.Count, shared?.MeshOffset ?? _meshes.Count,
             shared?.MaterialOffset ?? _materials.Count, shared?.ImageOffset ?? _images.Count,
-            shared?.SamplerOffset ?? _samplers.Count, _skins.Count, _animations.Count, _scenes.Count, _native.Count, _diagnostics.Count);
+            shared?.SamplerOffset ?? _samplers.Count, _skins.Count, _animations.Count, _scenes.Count, _native.Count,
+            _diagnostics.Count, shared?.PaletteOffset ?? _palettes.Count);
         if (shared is null)
         {
             foreach (var material in source.Materials)
                 _materials.Add(ModelCompositionResources.Material(material, map.ImageOffset, map.SamplerOffset, token));
             foreach (var mesh in source.Meshes)
                 _meshes.Add(ModelCompositionResources.Mesh(mesh, map.MaterialOffset, token));
-            _images.AddRange(source.Images);
+            foreach (var image in source.Images)
+            {
+                token.ThrowIfCancellationRequested();
+                _images.Add(image.ReindexSource(map.ImageOffset, map.PaletteOffset));
+            }
+            _palettes.AddRange(source.Palettes);
             _samplers.AddRange(source.Samplers);
             _resources.Add(source, map);
         }

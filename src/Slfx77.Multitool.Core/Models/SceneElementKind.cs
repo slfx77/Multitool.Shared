@@ -24,5 +24,7 @@ public enum SceneElementKind
     /// <summary>An entry in the document's animation clips.</summary>
     Animation,
     /// <summary>A morph target within one mesh primitive.</summary>
-    MorphTarget
+    MorphTarget,
+    /// <summary>An entry in the document's original color palettes, independent of skin joint palettes.</summary>
+    Palette
 }

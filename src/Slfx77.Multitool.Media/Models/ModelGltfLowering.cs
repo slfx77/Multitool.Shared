@@ -40,7 +40,7 @@ internal static class ModelGltfLowering
             var derived = new ModelDocument(source.SourceFormat, source.Name, Scenes(layered, token), nodes, meshes,
                 resources.Materials, resources.Images, resources.Samplers, Animations(source, plan.Coordinates.RoundedFactor!.Value, token),
                 layered.DefaultSceneIndex, source.SourceIdentity, skins: skins,
-                units: source.Units, sourceBasis: source.SourceBasis) { SourceProvenance = source.SourceProvenance };
+                units: source.Units, sourceBasis: source.SourceBasis, palettes: source.Palettes) { SourceProvenance = source.SourceProvenance };
             if (plan.AffineNodes.Count != 0)
             {
                 var affine = ModelGltfAffineLowering.Apply(derived, plan.AffineNodes, token);

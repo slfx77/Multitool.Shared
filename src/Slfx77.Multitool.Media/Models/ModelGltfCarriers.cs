@@ -305,6 +305,7 @@ internal static class ModelGltfCarriers
             SceneElementKind.Sampler => source.Samplers.Count,
             SceneElementKind.Skin => source.Skins.Count,
             SceneElementKind.Animation => source.Animations.Count,
+            SceneElementKind.Palette => source.Palettes.Count,
             _ => throw new ArgumentException("The fidelity target domain is unknown.", nameof(target))
         };
         if (target.Index is { } index && index >= count ||

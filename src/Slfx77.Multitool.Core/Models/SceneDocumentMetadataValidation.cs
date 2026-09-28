@@ -54,6 +54,7 @@ internal static class SceneDocumentMetadataValidation
             SceneElementKind.Sampler => document.Samplers.Count,
             SceneElementKind.Skin => document.Skins.Count,
             SceneElementKind.Animation => document.Animations.Count,
+            SceneElementKind.Palette => document.Palettes.Count,
             _ => throw new InvalidDataException("The native-state element domain is unknown.")
         };
         var index = target.Index!.Value;

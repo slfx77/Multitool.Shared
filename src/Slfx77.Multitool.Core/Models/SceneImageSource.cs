@@ -16,15 +16,17 @@ public sealed class SceneImageSource
     /// <param name="derivation">Optional provenance for this image's produced content.</param>
     /// <param name="origin">How the image was resolved or produced.</param>
     /// <param name="missingReason">Nonblank reason for absent original bytes; optional for a Derived image with produced bytes.</param>
+    /// <param name="paletteIndex">Optional exact palette index in the containing document, independent of its label.</param>
     /// <exception cref="ArgumentException">Ownership, presence, origin, display budgets or declared lossless dimensions conflict.</exception>
     public SceneImageSource(string container, SceneTextureDescriptor descriptor, SceneImagePayload? original,
         SceneSourceLocation? location = null, SceneStandardImagePayload? standardPayload = null,
         IEnumerable<SceneImageDisplayTransform>? displayTransforms = null, SceneImageDerivation? derivation = null,
-        SceneImageOrigin origin = SceneImageOrigin.Unknown, string? missingReason = null)
+        SceneImageOrigin origin = SceneImageOrigin.Unknown, string? missingReason = null, int? paletteIndex = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(container);
         ArgumentNullException.ThrowIfNull(descriptor);
         if (!Enum.IsDefined(origin)) throw new ArgumentOutOfRangeException(nameof(origin));
+        if (paletteIndex < 0) throw new ArgumentOutOfRangeException(nameof(paletteIndex));
         if (original is null)
         {
             if (origin != SceneImageOrigin.Derived || derivation?.Payload is null)
@@ -60,6 +62,40 @@ public sealed class SceneImageSource
         Derivation = derivation;
         Origin = origin;
         MissingReason = missingReason;
+        PaletteIndex = paletteIndex;
+    }
+
+    /// <summary>Rebinds source references while sharing every immutable descriptor, payload, location and display rule.</summary>
+    private SceneImageSource(SceneImageSource source, int? paletteIndex, SceneImageDerivation? derivation)
+    {
+        Container = source.Container;
+        Descriptor = source.Descriptor;
+        Original = source.Original;
+        Location = source.Location;
+        StandardPayload = source.StandardPayload;
+        DisplayTransforms = source.DisplayTransforms;
+        Derivation = derivation;
+        Origin = source.Origin;
+        MissingReason = source.MissingReason;
+        PaletteIndex = paletteIndex;
+    }
+
+    /// <summary>Rebases exact document references without copying original, standard or produced byte payloads.</summary>
+    /// <param name="imageOffset">The nonnegative offset of the original image domain.</param>
+    /// <param name="paletteOffset">The nonnegative offset of the original palette domain.</param>
+    /// <returns>This source when no references change; otherwise an immutable source sharing all encoded content.</returns>
+    internal SceneImageSource ReindexSource(int imageOffset, int paletteOffset)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(imageOffset);
+        ArgumentOutOfRangeException.ThrowIfNegative(paletteOffset);
+        var palette = PaletteIndex is { } index ? checked(index + paletteOffset) : (int?)null;
+        var derivation = Derivation;
+        if (imageOffset != 0 && derivation is { InputImageIndices.Count: > 0 })
+            derivation = new SceneImageDerivation(derivation.Recipe,
+                derivation.InputImageIndices.Select(input => checked(input + imageOffset)), derivation.DetailsJson,
+                derivation.Reason, derivation.Payload, derivation.Descriptor);
+        return palette == PaletteIndex && ReferenceEquals(derivation, Derivation)
+            ? this : new SceneImageSource(this, palette, derivation);
     }
 
     /// <summary>The original source container, independent of the standard payload's container.</summary>
@@ -80,6 +116,8 @@ public sealed class SceneImageSource
     public SceneImageOrigin Origin { get; }
     /// <summary>The unresolved-content reason, or null when bytes are present.</summary>
     public string? MissingReason { get; }
+    /// <summary>The exact document palette ordinal, or null when no palette binding is declared.</summary>
+    public int? PaletteIndex { get; }
 
     /// <summary>Rejects explicit dimensional or mip losses in a claimed lossless re-containerization.</summary>
     /// <remarks>Unknown metadata cannot prove equivalence. Reader evidence must cover content/layout correctness.</remarks>

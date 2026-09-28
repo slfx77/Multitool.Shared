@@ -16,6 +16,8 @@ internal static class SceneImageSourceValidation
             cancellationToken.ThrowIfCancellationRequested();
             if (image.Source is { } source)
             {
+                if (source.PaletteIndex is { } palette && (uint)palette >= (uint)document.Palettes.Count)
+                    throw new InvalidDataException("An image refers outside the model palette domain.");
                 if (requireLegacyInterpretation)
                     throw new InvalidDataException("Source images require explicit model-writer lowering before legacy scene interpretation.");
                 hasDerivations |= source.Derivation is not null;

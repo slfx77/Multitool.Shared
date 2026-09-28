@@ -38,7 +38,8 @@ The C# records in ``Slfx77.Multitool.Media.Blender/Package`` are the
 authority; the names below are their camelCase JSON names, nulls omitted.
 
 Top level: ``packageVersion`` (2 static; 3 bind projection; 4 native numeric animation;
-5 retained extended facing; 6 native typed facing; both with required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
+5 retained extended facing; 6 native typed facing; 7 reflected faces; 8 palette native targets;
+versions 5–8 have required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
 ``sourceIdentity``, ``units{metersPerUnit, provenance, evidence,
 declared}``, ``basis{up, forward, right, handedness, normalizedByReader,
 provenance, evidence, declared}``, ``root{matrix[16], scale,
@@ -1772,12 +1773,15 @@ def _culling(entry):
 
 
 def _reflection_rule(manifest):
-    """Activate explicit reflection lowering only at its version-seven construction boundary."""
-    if manifest.get("packageVersion") != 7:
+    """Retain version-seven reflection construction when palette metadata selects version eight."""
+    version = manifest.get("packageVersion")
+    if version not in (7, 8):
         return None
     declaration = manifest.get("reflectedFaces")
+    if version == 8 and declaration is None:
+        return None
     if not isinstance(declaration, dict) or declaration.get("rule") not in ("AuthoredFront", "DrawnWinding"):
-        raise PackageError("Package version 7 requires an explicit AuthoredFront or DrawnWinding rule.")
+        raise PackageError("Package version %d requires an explicit AuthoredFront or DrawnWinding rule." % version)
     return declaration["rule"]
 
 
@@ -4167,7 +4171,8 @@ def _create_node_object(ctx, index, entry, world):
     offset = _billboard_offset(entry)
     single = (len(primitives) == 1 and entry.get("skin") is None and _is_identity(residual) and offset is None
               and not ctx.visibility_enabled and not facing
-              and not (ctx.manifest.get("packageVersion") == 7 and _never_drawn(ctx, entry, primitives[0])))
+              and not (ctx.manifest.get("packageVersion") in (7, 8) and ctx.manifest.get("reflectedFaces") is not None
+                       and _never_drawn(ctx, entry, primitives[0])))
     data = ctx.geometry[(int(mesh_index), 0)].mesh if single else None
     obj = bpy.data.objects.new(name, data)
     if data is None:
@@ -4647,7 +4652,7 @@ def _typed_billboard_constraints(ctx, record, billboard):
 
     BlendBillboardConstraints.Typed restates which constraint this builds, for admission and the fidelity rows.
     """
-    if ctx is not None and getattr(ctx, "manifest", {}).get("packageVersion") in (6, 7):
+    if ctx is not None and getattr(ctx, "manifest", {}).get("packageVersion") in (6, 7, 8):
         kind = _typed_facing_kind(billboard)
         if kind != "None":
             return _typed_facing_constraints(ctx, record, billboard, kind)
@@ -4834,7 +4839,7 @@ def _nearest_membership(ctx, membership, node_index):
 
 
 ELEMENT_KINDS = ("Document", "Scene", "Node", "Mesh", "Primitive", "Material", "Image", "Sampler", "Skin",
-                 "Animation", "MorphTarget")
+                 "Animation", "MorphTarget", "Palette")
 
 
 def _native_owners(ctx, target):
@@ -4849,6 +4854,14 @@ def _native_owners(ctx, target):
 
     if kind == "Document":
         return [ctx.root]
+    if kind == "Palette":
+        if ctx.manifest.get("packageVersion") != 8:
+            raise PackageError("Palette native-state targets require package version 8.")
+        if (isinstance(target.get("index"), bool) or not isinstance(target.get("index"), int) or index < 0
+                or primitive is not None or target.get("morphTargetIndex") is not None):
+            raise PackageError("A palette native-state row requires its original nonnegative palette index.")
+        # Palette declarations are explicitly omitted by fidelity rows; preserve the complete native target as metadata.
+        return [bpy.context.scene]
     if kind in ("Scene", "Sampler", "Animation"):
         return [bpy.context.scene]
     if kind == "Node":
@@ -6093,27 +6106,31 @@ def _evaluation_version(manifest):
     """Resolve the established evaluation layout without letting an older importer ignore new facing semantics."""
     version = manifest.get("packageVersion")
     evaluation = manifest.get("evaluationVersion")
-    if version in (5, 6, 7) and not isinstance(version, bool):
+    if version in (5, 6, 7, 8) and not isinstance(version, bool):
         if isinstance(evaluation, bool) or not isinstance(evaluation, int) or evaluation not in (2, 3, 4):
-            raise PackageError("Package version 5, 6 or 7 requires evaluationVersion 2, 3 or 4.")
+            raise PackageError("Package version 5, 6, 7 or 8 requires evaluationVersion 2, 3 or 4.")
         return evaluation
     if evaluation is not None:
-        raise PackageError("evaluationVersion requires package version 5, 6 or 7.")
+        raise PackageError("evaluationVersion requires package version 5, 6, 7 or 8.")
     return version
 
 
 def _check_manifest(manifest):
     """Gate static/bind-projection/numeric-animation protocols before any scene data is touched."""
     version = manifest.get("packageVersion")
-    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7):
-        raise PackageError("Package version 2, 3, 4, 5, 6 or 7 is required; the package declares %r." % version)
+    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7, 8):
+        raise PackageError("Package version 2, 3, 4, 5, 6, 7 or 8 is required; the package declares %r." % version)
+    palette_native = any(str((row.get("target") or {}).get("kind") or "").replace("_", "").replace("-", "").lower()
+                         == "palette" for row in manifest.get("nativeStates") or [])
+    if palette_native != (version == 8):
+        raise PackageError("Palette native-state targets require package version 8, and version 8 requires a palette native-state target.")
     extended = manifest.get("reflectedFaces") is not None or any(
         billboard.get("lockedAxisFrame") is not None or billboard.get("reflection") is not None or
         billboard.get("planeFallbackCosine") is not None or billboard.get("unfacedDistanceSquared") is not None or
         str(billboard.get("roll") or "").lower() in ("nodeup", "cameraswung")
         for node in manifest.get("nodes") or [] for billboard in [node.get("billboard") or {}])
-    if extended and version not in (5, 6, 7):
-        raise PackageError("Extended facing declarations require package version 5, 6 or 7.")
+    if extended and version not in (5, 6, 7, 8):
+        raise PackageError("Extended facing declarations require package version 5, 6, 7 or 8.")
     _reflection_rule(manifest)
     version = _evaluation_version(manifest)
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])

@@ -11,6 +11,9 @@ internal sealed class ModelCompositionAdmission
     private long _diagnostics;
     private long _scopeCharacters;
     private long _copiedMetadataCharacters;
+    private long _palettes;
+    private long _paletteBytes;
+    private long _paletteCharacters;
 
     /// <summary>Enumerates a bounded placement sequence and caches exact forest roots for each source object.</summary>
     /// <param name="placements">The caller's borrowed producer, disposed on completion or failure.</param>
@@ -35,7 +38,24 @@ internal sealed class ModelCompositionAdmission
                  source.LayerSets.Count + source.NativeStates.Count + source.Diagnostics.Count);
             if (first)
             {
-                Rows((long)source.Meshes.Count + source.Materials.Count + source.Images.Count + source.Samplers.Count);
+                Rows((long)source.Meshes.Count + source.Materials.Count + source.Images.Count + source.Samplers.Count + source.Palettes.Count);
+                _palettes += source.Palettes.Count;
+                if (_palettes > ModelDocument.MaximumPalettes) Fail();
+                foreach (var palette in source.Palettes)
+                {
+                    token.ThrowIfCancellationRequested();
+                    _paletteBytes += palette.RetainedByteLength;
+                    _paletteCharacters += palette.RetainedTextCharacters;
+                    if (_paletteBytes > ModelDocument.MaximumPaletteDataBytes ||
+                        _paletteCharacters > ModelDocument.MaximumPaletteTextCharacters) Fail();
+                }
+                foreach (var image in source.Images)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (image.Source?.Derivation is not { } derivation) continue;
+                    References(derivation.InputImageIndices.Count);
+                    Metadata(derivation.DetailsJson);
+                }
                 foreach (var mesh in source.Meshes)
                 {
                     token.ThrowIfCancellationRequested();
@@ -153,5 +173,5 @@ internal sealed class ModelCompositionAdmission
     }
 
     /// <summary>Rejects excessive composition instead of truncating source content or returning partial output.</summary>
-    private static void Fail() => throw new NotSupportedException("The composition exceeds its bounded row, reference or native-state budget.");
+    private static void Fail() => throw new NotSupportedException("The composition exceeds its bounded row, reference, palette or native-state budget.");
 }

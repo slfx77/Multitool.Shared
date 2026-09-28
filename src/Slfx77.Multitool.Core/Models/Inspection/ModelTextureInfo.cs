@@ -12,8 +12,10 @@ public sealed class ModelTextureInfo
     /// <param name="missingReason">The reader's explicit unresolved-content reason.</param>
     /// <param name="container">The original container declaration or a recognized legacy container.</param>
     /// <param name="sha256">The original encoded content digest, never a replacement payload's digest.</param>
+    /// <param name="paletteIndex">The exact source palette ordinal, even when its label cannot be resolved.</param>
+    /// <param name="palette">The palette's label resolved from the containing document, or null without that context.</param>
     internal ModelTextureInfo(int index, string name, SceneTextureDescriptor? descriptor,
-        string? missingReason, string? container, string? sha256)
+        string? missingReason, string? container, string? sha256, int? paletteIndex = null, string? palette = null)
     {
         Index = index;
         Name = name;
@@ -30,6 +32,8 @@ public sealed class ModelTextureInfo
         ColorSpaceProvenance = descriptor?.ColorSpaceProvenance;
         ColorSpaceEvidence = descriptor?.ColorSpaceEvidence;
         Sha256 = sha256;
+        PaletteIndex = paletteIndex;
+        Palette = palette;
     }
 
     /// <summary>The image's exact document index; duplicate labels remain separate entries.</summary>
@@ -62,6 +66,8 @@ public sealed class ModelTextureInfo
     public string? ColorSpaceEvidence { get; }
     /// <summary>The lowercase original content SHA-256 digest, or null when no original payload exists.</summary>
     public string? Sha256 { get; }
-    /// <summary>The palette identity, currently unknown because the model has no typed image-palette contract.</summary>
+    /// <summary>The exact document palette ordinal; duplicate palette labels remain independent identities.</summary>
+    public int? PaletteIndex { get; }
+    /// <summary>The bound palette's original label, or null without a palette binding or containing document.</summary>
     public string? Palette { get; }
 }

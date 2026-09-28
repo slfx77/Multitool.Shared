@@ -122,7 +122,7 @@ internal static class ModelGltfAffineLowering
         return new ModelDocument(source.SourceFormat, source.Name, scenes, nodes, source.Meshes, source.Materials,
             source.Images, source.Samplers, source.Animations, source.DefaultSceneIndex, source.SourceIdentity,
             source.ExtrasJson, source.Skins, source.Diagnostics, source.Units, source.SourceBasis,
-            source.NativeStates, source.LayerSets) { SourceProvenance = source.SourceProvenance };
+            source.NativeStates, source.LayerSets, source.Palettes) { SourceProvenance = source.SourceProvenance };
     }
 
     /// <summary>Redirects ordered ancestry edges through existing helper parents without changing child identities.</summary>

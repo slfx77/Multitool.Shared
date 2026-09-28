@@ -19,6 +19,34 @@ public static class ModelTextureInspector
     /// Source metadata takes constant space apart from at most 31 copied mip declarations. Legacy hashing reads
     /// all encoded bytes once with constant auxiliary space; its synchronous hash checks cancellation on either side.</remarks>
     public static ModelTextureInfo Inspect(SceneImage image, int index, CancellationToken cancellationToken = default)
+        => Inspect(image, index, null, cancellationToken);
+
+    /// <summary>Inspects an exact document image and resolves its explicit palette ordinal to the original label.</summary>
+    /// <param name="index">The image ordinal in the supplied document.</param>
+    /// <param name="document">The borrowed document supplying independent image and palette domains.</param>
+    /// <param name="cancellationToken">Cancels before inspection and after encoded hashing.</param>
+    /// <returns>Payload-free texture metadata with an exact palette index and, when bound, its original label.</returns>
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The image index is outside the document.</exception>
+    /// <exception cref="InvalidDataException">The image's palette index is outside the document.</exception>
+    public static ModelTextureInfo Inspect(int index, ModelDocument document, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if ((uint)index >= (uint)document.Images.Count) throw new ArgumentOutOfRangeException(nameof(index));
+        cancellationToken.ThrowIfCancellationRequested();
+        var image = document.Images[index];
+        string? palette = null;
+        if (image.Source?.PaletteIndex is { } paletteIndex)
+        {
+            if ((uint)paletteIndex >= (uint)document.Palettes.Count)
+                throw new InvalidDataException("An image refers outside the model palette domain.");
+            palette = document.Palettes[paletteIndex].Name;
+        }
+        return Inspect(image, index, palette, cancellationToken);
+    }
+
+    /// <summary>Copies declarations with an already resolved optional label, retaining no document or payload reference.</summary>
+    private static ModelTextureInfo Inspect(SceneImage image, int index, string? palette, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(image);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -26,7 +54,7 @@ public static class ModelTextureInspector
         if (image.Source is { } source)
         {
             var result = new ModelTextureInfo(index, image.Name, source.Descriptor, source.MissingReason,
-                source.Container, source.Original?.Sha256);
+                source.Container, source.Original?.Sha256, source.PaletteIndex, palette);
             cancellationToken.ThrowIfCancellationRequested();
             return result;
         }

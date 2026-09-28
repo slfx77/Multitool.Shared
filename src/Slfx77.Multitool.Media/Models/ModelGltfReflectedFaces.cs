@@ -85,7 +85,7 @@ internal static class ModelGltfReflectedFaces
         return new ModelDocument(derived.SourceFormat, derived.Name, derived.Scenes, nodes, meshes,
             derived.Materials, derived.Images, derived.Samplers, derived.Animations, derived.DefaultSceneIndex,
             derived.SourceIdentity, derived.ExtrasJson, derived.Skins, derived.Diagnostics, derived.Units,
-            derived.SourceBasis, derived.NativeStates, derived.LayerSets) { SourceProvenance = derived.SourceProvenance };
+            derived.SourceBasis, derived.NativeStates, derived.LayerSets, derived.Palettes) { SourceProvenance = derived.SourceProvenance };
     }
 
     /// <summary>Classifies one drawn instance against its effective output culling and proven mesh-node sign.</summary>

@@ -106,7 +106,9 @@ internal static class BlenderPackageManifestBuilder
             node.Billboard is { } billboard && BlendBillboardConstraints.RequiresFacingLowering(billboard));
         var typedFacing = document.Nodes.Any(static node => node.Billboard is { } billboard &&
             BlendBillboardConstraints.ExtendedKind(billboard) != BlendTypedBillboardKind.None);
-        var version = document.ReflectedFaces is not null ? BlenderPackageManifest.ReflectedFacesPackageVersion
+        var paletteNativeStates = document.NativeStates.Any(static state => state.Target.Kind == SceneElementKind.Palette);
+        var version = paletteNativeStates ? BlenderPackageManifest.PaletteNativeStatePackageVersion
+            : document.ReflectedFaces is not null ? BlenderPackageManifest.ReflectedFacesPackageVersion
             : typedFacing ? BlenderPackageManifest.TypedFacingPackageVersion
             : extendedFacing ? BlenderPackageManifest.FacingDeclarationPackageVersion : evaluationVersion;
         var manifest = new BlenderPackageManifest(version, document.Name, document.SourceFormat,
@@ -114,7 +116,7 @@ internal static class BlenderPackageManifestBuilder
             meshes, materials, imageRows, samplers.AsReadOnly(), skins.AsReadOnly(), layerSets.AsReadOnly(), nativeStates.AsReadOnly(),
             document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson, animations.Count == 0 ? null : animations)
         {
-            EvaluationVersion = typedFacing || extendedFacing ? evaluationVersion : null,
+            EvaluationVersion = paletteNativeStates || typedFacing || extendedFacing ? evaluationVersion : null,
             ReflectedFaces = document.ReflectedFaces is { } reflected
                 ? new BlenderPackageReflectedFacesManifest(Name(reflected.Rule), Name(reflected.Provenance), reflected.Evidence) : null
         };
@@ -201,6 +203,7 @@ internal static class BlenderPackageManifestBuilder
                 SceneElementKind.Sampler => document.Samplers.Count,
                 SceneElementKind.Skin => document.Skins.Count,
                 SceneElementKind.Animation => document.Animations.Count,
+                SceneElementKind.Palette => document.Palettes.Count,
                 _ => throw new InvalidDataException("The element reference domain " + target.Kind + " is unknown.")
             };
             var index = target.Index ?? -1;

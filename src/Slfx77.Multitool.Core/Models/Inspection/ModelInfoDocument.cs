@@ -44,13 +44,22 @@ public sealed class ModelInfoDocument
         long textureCharacters = 0;
         for (var index = 0; index < textures.Length; index++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var image = document.Images[index];
+            var paletteCharacters = 0;
+            if (image.Source?.PaletteIndex is { } paletteIndex)
+            {
+                if ((uint)paletteIndex >= (uint)document.Palettes.Count)
+                    throw new InvalidDataException("An image refers outside the model palette domain.");
+                paletteCharacters = document.Palettes[paletteIndex].Name.Length;
+            }
             textureCharacters += (long)image.Name.Length + (image.Source?.Container.Length ?? 0) +
                 (image.Source?.MissingReason?.Length ?? 0) + (image.Source?.Descriptor.Compression?.Length ?? 0) +
-                (image.Source?.Descriptor.Layout?.Length ?? 0) + (image.Source?.Descriptor.ColorSpaceEvidence?.Length ?? 0);
+                (image.Source?.Descriptor.Layout?.Length ?? 0) + (image.Source?.Descriptor.ColorSpaceEvidence?.Length ?? 0) +
+                paletteCharacters;
             if (textureCharacters > MaximumTextureTextCharacters)
                 throw new InvalidDataException("The model exceeds the inspection texture-metadata text budget.");
-            textures[index] = ModelTextureInspector.Inspect(image, index, cancellationToken);
+            textures[index] = ModelTextureInspector.Inspect(index, document, cancellationToken);
         }
         Textures = Array.AsReadOnly(textures);
         MaterialPreparationRequirements = CollectMaterialPreparation(document, cancellationToken);

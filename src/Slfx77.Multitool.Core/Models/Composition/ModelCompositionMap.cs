@@ -10,7 +10,7 @@ public sealed class ModelCompositionMap
     /// <summary>Retains offsets assigned after bounded preparation; only the composer creates mappings.</summary>
     internal ModelCompositionMap(ModelScenePlacement placement, int nodeOffset, int meshOffset, int materialOffset,
         int imageOffset, int samplerOffset, int skinOffset, int animationOffset, int sceneOffset,
-        int nativeStateOffset, int diagnosticOffset)
+        int nativeStateOffset, int diagnosticOffset, int paletteOffset)
     {
         Placement = placement;
         NodeOffset = nodeOffset;
@@ -23,6 +23,7 @@ public sealed class ModelCompositionMap
         SceneOffset = sceneOffset;
         NativeStateOffset = nativeStateOffset;
         DiagnosticOffset = diagnosticOffset;
+        PaletteOffset = paletteOffset;
     }
 
     /// <summary>The source model, selection and exact placement identity.</summary>
@@ -35,6 +36,8 @@ public sealed class ModelCompositionMap
     public int MaterialOffset { get; }
     /// <summary>The first shared source image.</summary>
     public int ImageOffset { get; }
+    /// <summary>The first shared source palette; labels never combine distinct source domains.</summary>
+    public int PaletteOffset { get; }
     /// <summary>The first shared source sampler.</summary>
     public int SamplerOffset { get; }
     /// <summary>The first independently targeted skin.</summary>
@@ -102,6 +105,7 @@ public sealed class ModelCompositionMap
             SceneElementKind.Mesh or SceneElementKind.Primitive or SceneElementKind.MorphTarget => (MeshOffset, model.Meshes.Count),
             SceneElementKind.Material => (MaterialOffset, model.Materials.Count),
             SceneElementKind.Image => (ImageOffset, model.Images.Count),
+            SceneElementKind.Palette => (PaletteOffset, model.Palettes.Count),
             SceneElementKind.Sampler => (SamplerOffset, model.Samplers.Count),
             SceneElementKind.Skin => (SkinOffset, model.Skins.Count),
             SceneElementKind.Animation => (AnimationOffset, model.Animations.Count),

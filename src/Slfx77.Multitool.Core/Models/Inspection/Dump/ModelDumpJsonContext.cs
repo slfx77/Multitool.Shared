@@ -18,6 +18,8 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
         typeof(ModelDumpImageJsonConverter),
         typeof(ModelDumpImageMipJsonConverter),
         typeof(ModelDumpImagePayloadJsonConverter),
+        typeof(ModelDumpPaletteJsonConverter),
+        typeof(ModelDumpPaletteTableJsonConverter),
         typeof(ModelDumpAttributeJsonConverter),
         typeof(ModelDumpNativeStateJsonConverter),
         typeof(ModelDumpAssetReferenceJsonConverter),
@@ -40,6 +42,9 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
         typeof(ModelDumpListJsonConverter<SceneMesh>),
         typeof(ModelDumpListJsonConverter<SceneMaterial>),
         typeof(ModelDumpListJsonConverter<SceneImage>),
+        typeof(ModelDumpListJsonConverter<ScenePalette>),
+        typeof(ModelDumpListJsonConverter<ScenePaletteEntry>),
+        typeof(ModelDumpListJsonConverter<ScenePaletteTable>),
         typeof(ModelDumpListJsonConverter<SceneSampler>),
         typeof(ModelDumpListJsonConverter<SceneAnimation>),
         typeof(ModelDumpListJsonConverter<SceneAnimationEvent>),
@@ -88,6 +93,10 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(SceneMesh))]
 [JsonSerializable(typeof(SceneMaterial))]
 [JsonSerializable(typeof(SceneImage))]
+[JsonSerializable(typeof(ScenePalette))]
+[JsonSerializable(typeof(ScenePaletteEntry))]
+[JsonSerializable(typeof(ScenePaletteRule))]
+[JsonSerializable(typeof(ScenePaletteTable))]
 [JsonSerializable(typeof(SceneSampler))]
 [JsonSerializable(typeof(SceneAnimation))]
 [JsonSerializable(typeof(SceneAnimationSourcePolicy))]
@@ -133,6 +142,9 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(IReadOnlyList<SceneMesh>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneMaterial>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneImage>))]
+[JsonSerializable(typeof(IReadOnlyList<ScenePalette>))]
+[JsonSerializable(typeof(IReadOnlyList<ScenePaletteEntry>))]
+[JsonSerializable(typeof(IReadOnlyList<ScenePaletteTable>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneSampler>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneAnimation>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneAnimationEvent>))]

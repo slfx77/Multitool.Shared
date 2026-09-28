@@ -225,6 +225,7 @@ internal static class ModelGltfAdmission
                 }
             }
         }
+        foreach (var row in ScenePaletteFidelity.CreateOmissionRows(source, token)) yield return row;
         yield return new(new(SceneElementKind.Document), "source/opaque-metadata", ModelFidelityOutcome.Dropped,
             "source.opaque-payloads-omitted", "Arbitrary source extras and native payloads remain in the input document and are excluded from GLB. Only admitted typed presentation and bounded root provenance/fidelity metadata are emitted.");
     }

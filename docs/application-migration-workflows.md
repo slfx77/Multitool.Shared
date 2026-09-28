@@ -9,7 +9,22 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current AWE runtime `23fd510`, unchanged Shared pin `3c89849`:** Granny texture
+**Current AWE runtime `f34af8f` (documentation `1c963ee`), exact Shared pin `b42af50`:**
+NewsReporter uses the shared native portrait pipeline with explicit paired mouth
+landmarks and its measured 42-joint rig. AWE extends existing anatomy/idle
+adapters, preserving Biologist, explicit clips, retained-source evidence and
+cache invalidation. Shared 64 and AWE 171 affected cases pass with no skips,
+including private-corpus role/pose parity and source-change/missing/ambiguous
+evidence. Locked Windows Release has zero warnings/errors; portable Release
+retains 40 existing warnings, with no changed-file diagnostics. The exact Windows
+CLI captures the face-centered isometric Reporter idle with hair and headset;
+PID28208 exits zero and is absent. Interactive gallery acceptance, other actors,
+remaining native fidelity/browser retirement and lifecycle/quality/release gates
+stay open. Claims released and checks terminal; other consumer pins untouched.
+See AWE `docs/granny-portrait-bindings.md`, `docs/granny2-idle-evidence.md` and
+`PortraitMouthCore*` / `ReporterPortraitAwe*` / `ReporterNativePortraitCapture01`.
+
+**Previous AWE runtime `23fd510`, unchanged Shared pin `3c89849`:** Granny texture
 layout and joint-name metadata no longer require implicit JSON reflection. All
 71 affected inspection/dump cases pass with the actual portable application's
 reflection-disabled runtime configuration; the NewsReporter corpus dump exits

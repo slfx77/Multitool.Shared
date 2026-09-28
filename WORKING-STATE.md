@@ -27,7 +27,35 @@ Recent rendering/export work extends the common foundation AWE needs; it is part
 of the accepted migration. A usable GUI and passing focused tests do not close
 these remaining gates. The sequence remains AWE, NMT, BMT, then OTV.
 
-**Current source: AWE `23fd510`, unchanged Shared pin `3c89849`.**
+**Current source: AWE `1c963ee`, built runtime `f34af8f`, exact Shared pin `b42af50`.**
+Reporter portraits now use the existing native pipeline with measured eyes and
+paired mouth-side landmarks, its complete 42-joint hierarchy and indexed facial
+influences. Shared's additive `PortraitAnatomyBinding.FromMouthCorners` preserves
+the previous lip behavior. AWE reuses its existing Granny admission and engine-idle
+resolver for both Biologist and Reporter; game interpretation stays in adapters.
+Models and Files select the verified installation-local Reporter idle and retain
+explicit clip priority. Recipe changes invalidate older full-body cached artwork.
+
+Shared's 64 focused cases and AWE's 171 affected cases pass, no skips, including
+actual corpus executable/scene/animation checks, automatic versus explicit pose,
+Models versus Files geometry, source changes, missing/corrupt clips and ambiguous
+evidence. Locked portable Release passes with 40 existing warnings and no
+changed-file diagnostics; Windows Release has zero warnings/errors. The exact
+Windows payload natively captures the face-centered isometric idle portrait with
+hair and headset retained; PID28208 exits zero and is absent. No new interactive
+gallery acceptance is claimed. Receipts: `PortraitMouthCore*`, `ReporterPortraitAwe*`,
+`ReporterNativePortraitCapture01`; AWE `docs/granny-portrait-bindings.md`.
+
+Changed source: Shared `PortraitAnatomyBinding.cs`; AWE `Gr2PortraitBinding.cs`,
+`Gr2PortraitProfile.cs`, `Gr2ModelIdleBinding.cs`, `Gr2NpcIdleProfile.cs`, thumbnail
+recipes and focused tests. All owned source is committed in canonical checkouts,
+claims released and checks terminal. No application remains running, other
+consumer pin moved, backup created or public publication performed. Next:
+remaining AWE native fidelity/browser retirement and consolidated lifecycle
+interactions. Other actor coverage and full quality/platform/release gates remain
+open; this completes the measured Reporter increment, not AWE or TB4 as a whole.
+
+**Previous source: AWE `23fd510`, unchanged Shared pin `3c89849`.**
 Two Granny metadata paths now preserve texture-layout integers and authored joint
 names without implicit JSON reflection. The normal portable application disables
 reflection, while the ordinary test host permits it. Before repair, 19 of 21

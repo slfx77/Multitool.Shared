@@ -107,6 +107,8 @@ internal sealed class SceneTexturePixels
                 authored = SceneAuthoredMipAdmission.Prepare(image, expectedWidth, expectedHeight,
                     maximumEncodedImageBytes, maximumPixelBytes - pixelBytes - bytes, cancellationToken);
             var precise = encoded[24] == 16 || authored?.Any(static mip => mip.Encoded[24] == 16) == true;
+            if (precise && checked((long)expectedWidth * expectedHeight * 16) > Array.MaxLength)
+                throw new InvalidDataException($"Scene image {imageIndex} exceeds the managed float-pixel buffer limit.");
             var color = (mipUsage & SceneTextureMipUsage.ColorImage) != 0;
             var data = (mipUsage & SceneTextureMipUsage.DataImage) != 0;
             var colorMips = (mipUsage & SceneTextureMipUsage.Color) != 0;

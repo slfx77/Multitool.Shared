@@ -19,17 +19,27 @@ internal static class ScenePipelineProbePng16Inputs
         var evidence = new JsonArray();
         foreach (var item in DecodeCases())
         {
-            var pixels = await PrepareAsync(MixedDocument(source, item.Image, false), 64, token);
-            if (pixels.PixelBytes != 64 || pixels.Images.Count != 1)
-                throw new InvalidOperationException(item.Id + " did not retain exactly two independent float interpretations.");
-            evidence.Add(VerifyLevel(item.Id + "-color", pixels.GetMipLevels(0, false)[0], Expected(item.Rgba, color: true)));
-            evidence.Add(VerifyLevel(item.Id + "-data", pixels.GetMipLevels(0, true)[0], Expected(item.Rgba, color: false)));
-            var color = pixels.GetMipLevels(0, false)[0].Pixels.Span;
-            var data = pixels.GetMipLevels(0, true)[0].Pixels.Span;
-            if (BinaryPrimitives.ReadSingleLittleEndian(color) == BinaryPrimitives.ReadSingleLittleEndian(color[16..]) ||
-                BinaryPrimitives.ReadSingleLittleEndian(data) == BinaryPrimitives.ReadSingleLittleEndian(data[16..]))
-                throw new InvalidOperationException(item.Id + " collapsed adjacent low-byte source values.");
+            try
+            {
+                var pixels = await PrepareAsync(MixedDocument(source, item.Image, false), 64, token);
+                evidence.Add(VerifyLevel(item.Id + "-color", pixels.GetMipLevels(0, false)[0], Expected(item.Rgba, color: true), failImmediately: false));
+                evidence.Add(VerifyLevel(item.Id + "-data", pixels.GetMipLevels(0, true)[0], Expected(item.Rgba, color: false), failImmediately: false));
+                var color = pixels.GetMipLevels(0, false)[0].Pixels.Span;
+                var data = pixels.GetMipLevels(0, true)[0].Pixels.Span;
+                var distinct = BinaryPrimitives.ReadSingleLittleEndian(color) != BinaryPrimitives.ReadSingleLittleEndian(color[16..]) &&
+                    BinaryPrimitives.ReadSingleLittleEndian(data) != BinaryPrimitives.ReadSingleLittleEndian(data[16..]);
+                evidence.Add(new JsonObject { ["case"] = item.Id + "-ownership-and-precision",
+                    ["retainedBytes"] = pixels.PixelBytes, ["images"] = pixels.Images.Count, ["adjacentSamplesDistinct"] = distinct,
+                    ["passed"] = pixels.PixelBytes == 64 && pixels.Images.Count == 1 && distinct });
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                evidence.Add(new JsonObject { ["case"] = item.Id + "-decode-failure", ["passed"] = false,
+                    ["error"] = error.ToString() });
+            }
         }
+        if (evidence.Any(item => item!["passed"]?.GetValue<bool>() == false))
+            throw new InvalidOperationException("PNG16 layout checks failed; complete bounded decoded-layout evidence: " + evidence.ToJsonString());
         foreach (var authored in new[] { false, true })
         {
             var image = authored ? AuthoredImage() : Image("png16-generated", 2, 2, 6, GeneratedSamples());
@@ -118,27 +128,34 @@ internal static class ScenePipelineProbePng16Inputs
 
     /// <summary>Checks every actual float lane against an independent double oracle and records both domains.</summary>
     /// <param name="id">Stable evidence case name.</param><param name="level">Actual retained Windows-derived upload level.</param>
-    /// <param name="expected">Independent linear sample expectations.</param><returns>Bounded exact observed sample evidence.</returns>
-    private static JsonObject VerifyLevel(string id, SceneTextureLevel level, double[] expected)
+    /// <param name="expected">Independent linear sample expectations.</param>
+    /// <param name="failImmediately">Whether to throw after recording the complete level or allow the caller to aggregate layout failures.</param>
+    /// <returns>Bounded exact observed sample evidence, including all failed lanes.</returns>
+    private static JsonObject VerifyLevel(string id, SceneTextureLevel level, double[] expected, bool failImmediately = true)
     {
         if (!level.IsLinearFloat || level.BytesPerPixel != 16 || level.Pixels.Length != expected.Length * sizeof(float))
             throw new InvalidOperationException(id + " lost float32 sample storage.");
         var actual = new JsonArray();
         var wanted = new JsonArray();
+        var failedLanes = new JsonArray();
         var maximumError = 0.0;
         for (var lane = 0; lane < expected.Length; lane++)
         {
             var sample = BinaryPrimitives.ReadSingleLittleEndian(level.Pixels.Span[(lane * sizeof(float))..]);
             var error = Math.Abs(sample - expected[lane]);
-            if (!float.IsFinite(sample) || error > 0.0000002)
-                throw new InvalidOperationException(id + " failed independent sample oracle at lane " + lane + ".");
-            maximumError = Math.Max(maximumError, error);
-            actual.Add(sample);
+            if (!float.IsFinite(sample) || error > 0.0000002) failedLanes.Add(lane);
+            if (float.IsFinite(sample)) maximumError = Math.Max(maximumError, error);
+            actual.Add(float.IsFinite(sample) ? JsonValue.Create(sample)
+                : JsonValue.Create(sample.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             wanted.Add(expected[lane]);
         }
-        return new JsonObject { ["case"] = id, ["size"] = new JsonArray(level.Width, level.Height),
+        var result = new JsonObject { ["case"] = id, ["size"] = new JsonArray(level.Width, level.Height),
             ["actualLinearRgba"] = actual, ["expectedLinearRgba"] = wanted,
-            ["maximumAbsoluteError"] = maximumError, ["allowedAbsoluteError"] = 0.0000002 };
+            ["maximumAbsoluteError"] = maximumError, ["allowedAbsoluteError"] = 0.0000002,
+            ["failedLanes"] = failedLanes, ["passed"] = failedLanes.Count == 0 };
+        if (failImmediately && failedLanes.Count != 0)
+            throw new InvalidOperationException("PNG level failed independent sample oracle: " + result.ToJsonString());
+        return result;
     }
 
     /// <summary>Creates all legal high-precision color layouts with adjacent low-byte values and explicit straight alpha.</summary>
@@ -209,6 +226,12 @@ internal static class ScenePipelineProbePng16Inputs
             new Vector3(EncodedByte(Color(32768 / 65535.0) * (32768 / 65535.0)),
                 EncodedByte(Color(16384 / 65535.0) * (32768 / 65535.0)),
                 EncodedByte(Color(49152 / 65535.0) * (32768 / 65535.0))), PixelBytes: 32, Variants: 2, Levels: 1);
+        var ordinary = new SceneImage("png8-generated-mixed", Png(2, 2, 6,
+            [0, 0, 0, 0, 128, 128, 128, 64, 0, 0, 0, 128, 128, 128, 128, 255], depth: 8));
+        var encodedColorMip = EncodedByte(Color(128 / 255.0) / 2);
+        var ordinaryExpected = EncodedByte(Color(encodedColorMip / 255.0) * (64 / 255.0));
+        yield return new ScenePipelineMipCase("png8-generated-mixed", ordinary, MixedMaterial(), [Sampler(true)], Parameters(1),
+            Primitive(source, true), new Vector3(ordinaryExpected), PixelBytes: 24, Variants: 2, Levels: 2);
     }
 
     /// <summary>Computes the independently specified sRGB decoding curve in double precision.</summary>

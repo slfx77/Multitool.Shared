@@ -1038,14 +1038,16 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         {
             var capture = await CaptureMaterialAsync(item.Id, item.Material, false, item.Parameters, null, token,
                 item.Image, item.ExpectedRgb, item.Primitive, item.PixelBytes, item.Samplers, item.Variants, item.Levels);
+            var expectedFormat = item.Id.StartsWith("png8-", StringComparison.Ordinal)
+                ? "R8G8B8A8_Typeless" : "R32G32B32A32_Float";
             Require(capture["gpuImages"]!.AsArray().All(image =>
-                image!["format"]!.GetValue<string>() == "R32G32B32A32_Float"), item.Id + " retained float32 GPU storage");
+                image!["format"]!.GetValue<string>() == expectedFormat), item.Id + " retained its required GPU storage");
         }
         var lower = _materialCaptures.Single(item => item!["caseId"]!.GetValue<string>() == "png16-alpha-32768")!;
         var higher = _materialCaptures.Single(item => item!["caseId"]!.GetValue<string>() == "png16-alpha-32769")!;
         Require(lower["pixelSha256"]!.GetValue<string>() != higher["pixelSha256"]!.GetValue<string>(),
             "adjacent source alpha low bytes straddle one shader cutoff after actual float GPU upload");
-        Require(_materialCaptures.Count == 7, "seven precise PNG captures completed with independent pixel expectations");
+        Require(_materialCaptures.Count == 8, "seven precise PNG captures and one RGBA8 control completed with independent pixel expectations");
         // The ordinary glTF PNG path retains sixteen-bit samples; the separate DDS authored-mip exporter remains RGBA8-only.
         var fixtureImage = ScenePipelineProbePng16Inputs.Image("png16-generated", 2, 2, 6,
             ScenePipelineProbePng16Inputs.GeneratedSamples());

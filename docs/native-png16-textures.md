@@ -158,5 +158,15 @@ skips, including public GLB publication and independent PNG16 readback. Receipts
 AWE's GUI/CLI conversion already registers this writer through `ModelWorkflow`.
 Its ASE conversion reader retains exact DDS companion payloads in source-form
 images; these are separate from the compatibility Viewer/original export path.
-Actual consumer adoption of this increment is being checked with a real ASE/DDS16
-fixture. No new GUI/GPU evidence is claimed by the Shared tests.
+AWE `f918746` pins `09c87a2` and passes thirteen focused conversion/job/CLI cases.
+The new real ASE/DDS16 fixture reaches the registered GUI job and CLI, independently
+reads every emitted PNG16 sample through the bound material, checks unchanged
+source bytes and borrowed owners, and verifies the established JSON fields and
+failure exit for unsupported float DDS. Item outcome `Unsupported` and feature
+fidelity `Degraded` are distinct existing contracts; the first run corrected a
+new test that confused them. Production reporting is unchanged.
+Receipts: `Dds16WriterAweBuild01/02` and `Dds16WriterAweTests01/02`.
+The final portable build retains fourteen existing test warnings and zero errors;
+the first build also rebuilt SharpGLTF, reporting forty existing warnings.
+`Dds16WriterAweGuiBuild01` passes locked Windows Release with zero warnings/errors.
+No new GUI/GPU evidence is claimed.

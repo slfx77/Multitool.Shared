@@ -27,7 +27,27 @@ Recent rendering/export work extends the common foundation AWE needs; it is part
 of the accepted migration. A usable GUI and passing focused tests do not close
 these remaining gates. The sequence remains AWE, NMT, BMT, then OTV.
 
-**Current source: AWE `f15784a`, exact Shared pin `603b72a`.**
+**Current source: AWE `f918746`, exact Shared pin `09c87a2`.**
+Shared runtime `78597ef` implements precise DDS16 decoding and the registered
+model writer's DDS16-to-PNG16 path. Its locked Release build and 112 focused
+decoder/writer checks pass. AWE's canonical checkout contains the pin adoption
+and `AseRgba16DdsConversionTests.cs` / `AseRgba16DdsConversionFixture.cs`, which
+exercise the real ASE reader, GUI conversion job and CLI. The portable build and
+all thirteen focused cases pass; Windows Release passes with zero warnings/errors. A new test's
+unsupported-item versus degraded-feature assertion was corrected to the existing
+report contract; production behavior is unchanged.
+Higher-precision RGBA8 material rewriting remains unsupported, and this PNG-only
+writer still reports omitted lower mips as a loss. See
+[conversion scope](docs/native-png16-textures.md#direct-dds16-model-conversion).
+
+**Active implementation:** canonical Shared `GlbSourceAdmission.cs` and
+`GlbMeshQuantizationAdmission.cs`, with focused importer and AWE preparation tests.
+Admit `KHR_mesh_quantization` through existing float scene geometry while checking
+the attribute rules missing from the pinned schema validator. This replaces an
+existing GLB-import browser fallback; it is not a newly established game-reader
+blocker. Other consumers retain their pins.
+
+**Previous verified source: AWE `f15784a`, exact Shared pin `603b72a`.**
 The existing authored-mip DDS writer/importer now preserves RGBA16 samples,
 mixed-depth promotion, partial chains and transparent RGB. Original PNG fallbacks
 and ordinary RGBA8 output remain unchanged. The shared PNG exporter exposes a

@@ -9,13 +9,16 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current AWE runtime `f15784a`, exact Shared pin `603b72a`:** authored RGBA16 DDS
-levels survive shared export/import and actual Models/thumbnail preparation.
-Mixed-depth chains promote without narrowing; partial mips and transparent RGB
-remain exact. Locked portable builds and 234 Media / 22 AWE affected cases pass,
-no skips. The separate ModelWriter direct-DDS16 recipe remains unsupported.
-Locked Windows Release passes with zero warnings/errors; prior GPU/GUI evidence
-retains its source. No new GUI/GPU run is claimed.
+**Current AWE runtime `f918746`, exact Shared pin `09c87a2`:** direct DDS16-to-PNG16
+model conversion retains exact channel words through the actual registered ASE
+reader, GUI conversion job and CLI. Shared 112 and AWE thirteen focused cases pass;
+locked Windows Release passes with zero warnings/errors. The first AWE run corrected
+a new test's report terminology without changing production behavior. PNG-only
+lower-mip omission remains reported; higher-precision RGBA8 material rewriting
+remains unsupported. Previous authored DDS-level evidence at `f15784a / 603b72a`
+is retained in [the component record](native-png16-textures.md).
+No new GUI/GPU run is claimed. Active next work admits quantized GLBs through the
+existing strict importer, replacing that imported-content browser fallback.
 [Completion at a glance](../WORKING-STATE.md) separates remaining implementation
 from interaction and release gates. AWE continues before NMT.
 

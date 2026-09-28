@@ -1,5 +1,15 @@
 # Shared GUI and processing foundation
 
+**Image-frame implementation — Shared 69850e5 / AWE 9d9e8b9:** bounded explicit
+frame discovery and replay extend the existing decoder; its first-frame and new
+indexed APIs now avoid whole-source staging. Shared owns the native selector,
+labels and portable policy. AWE Archive/Files adopts it through the existing
+serialized frame/mip input and latest-only job, preserving exports and viewport.
+Shared Release/76 cases and AWE Release/117 cases pass. The Windows build
+awaits release of DLLs locked by running AWE; GUI payload/interaction and refreshed callable reviews remain open. See
+[scope, limits and receipts](image-frame-selection.md); this is a Milestone 3
+component increment, not complete application acceptance.
+
 **Stable native table publication — be912d0:** the existing portable sorted view
 exposes its updating boundary and a completion event. The existing WinUI table
 accepts borrowed replacement sources while preserving sorting, filtering and

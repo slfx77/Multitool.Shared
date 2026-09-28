@@ -9,22 +9,28 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**In progress: explicit multi-frame image inspection (Milestone 3).** Shared's
-existing first-frame decoder is gaining bounded frame discovery/selection, with
-explicit count and aggregate pixel-storage limits. The native image control now
-has a live-localized frame selector. AWE Archive/Files is adopting it through the
-existing retained input, serialized decode and latest-result publication; DDS
-mips, first-frame fallback, zoom/channels, selection and original exports remain.
-Active files: Shared `Media/Images/ImageFrameDecoder.cs` and supporting frame
-policy/census/tests, `WinUI/Images/ImagePreviewControl` / `ImageFrameOption`, and
-the common string catalog; AWE Archive preview request/result/input/operation,
-`ArchiveTab.cs`, focused tests and its catalog. Initial Shared f55c551 builds and
-passes 71/72 selected cases. The failed WebP metadata fixture exposed a pinned
-codec boundary, now being reported explicitly. The same check identified whole-
-input staging in ImageSharp's async calls; direct borrowed-stream decoding replaces
-it while preserving first-frame policy. Final Shared and AWE checks are pending.
-Desktop interaction remains stopped following the owner's Escape input. See
-[component scope](docs/image-frame-selection.md).
+**Current increment: explicit multi-frame image inspection (Milestone 3).**
+Shared **69850e5** passes Release and **76/76** frame/thumbnail cases. Its existing
+decoder now reads seekable inputs directly, avoiding ImageSharp's whole-input
+staging. Bounded frame discovery/selection covers GIF/APNG/WebP and uniform classic
+TIFF; unsupported layouts and count/pixel-storage limits remain explicit. The
+existing native image control owns a live-localized frame selector, without
+introducing autoplay or another preview owner.
+
+AWE main checkout **8b6bc9f** records runtime **9d9e8b9** with that exact Shared pin. Archive/Files
+uses its retained input, serialized frame/mip decode and latest-result publication.
+First-frame fallback, DDS mips, zoom/channels, checks and original exports remain.
+Its portable Release and all **117** selected consumer cases pass with no skips;
+`ImageFramesAweGui01` stops at output copy because running AWE PID 40592 locks
+six shared DLLs (MSB3021/MSB3027). The GUI build/payload remains unverified; a retry
+awaits closing that instance. Active source edits are committed. Shared's 106
+and AWE's 37 existing build warnings remain, with no changed-file diagnostic.
+Receipts use `ImageFramesSharedBuild02/Tests02` and `ImageFramesAweBuild01/Tests01`;
+initial repaired failures remain.
+Desktop interaction stays stopped after the owner's Escape input; GUI interaction
+is not claimed. See [component scope](docs/image-frame-selection.md) and AWE's
+`docs/shared-image-frame-selection.md`. BMT and peer dirty paths are preserved;
+no backups, payload copies or publication.
 
 **Completed increment: AWE Recovery results table (Milestones 2/5).** Main
 **77d3220** records runtime **ff65939**, exact Shared **be912d0**. Recovery adopts

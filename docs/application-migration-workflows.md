@@ -9,6 +9,16 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE image-frame selection — 9d9e8b9 / Shared 69850e5:** Archive/Files adopts
+the shared native selector and bounded stored-frame decoder. One existing job and
+retained input handle both frame and mip choices, preserving first-frame fallback,
+source-generation checks, viewport, checks and original exports. Shared Release
+and 76 focused cases plus AWE Release/117 cases pass. The Windows build awaits
+release of DLLs locked by running AWE. Actual keyboard,
+localization, failure restoration and source/window retirement interaction remain
+open. See [component record](image-frame-selection.md) and AWE's
+`docs/shared-image-frame-selection.md`.
+
 **AWE Recovery table — main 77d3220 / runtime ff65939 / Shared be912d0:** the
 independent recovery pane adopts the same native table for sortable metadata,
 numeric offsets/lengths, resizing and cell copy. Original occurrence identity,

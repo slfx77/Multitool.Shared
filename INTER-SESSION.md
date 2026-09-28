@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime/pin **be912d0**; AWE main **77d3220**, GUI-tested runtime **ff65939**. Scripts and Recovery adopt shared native tables; original identities, selection and exports retained. Shared 35 / AWE 46 cases pass, six-case analyzer-cleanup recheck passes; both GUI builds zero warnings/errors. Compiled, not launched. All handles terminal; BMT preserved; complete migration remains active. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime/pin **69850e5**; AWE main checkout **8b6bc9f**, tested runtime **9d9e8b9**. Archive/Files adopts bounded image-frame selection through the existing retained input/job; whole-input decoder staging removed. Shared 76 / AWE 117 cases pass. GUI build awaits closing running AWE PID 40592, which locks its output DLLs; no new GUI payload/interaction acceptance. All build/test handles terminal; BMT preserved; full migration remains active. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,25 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Image-frame inspection — Shared 69850e5 / AWE runtime 9d9e8b9, main checkout
+  8b6bc9f:** portable bounded discovery/replay and the existing native image control
+  now provide explicit GIF/APNG/WebP/TIFF frame/page selection. Original exports,
+  first-frame tolerance, DDS mips, zoom/channels and selection remain. AWE uses one
+  retained input and serialized latest-only frame/mip job with source retirement.
+- **Direct source reads:** replaced ImageSharp async whole-input staging with a
+  cancellable borrowed read view. TIFF next-directory masking bounds the selected
+  prefix without source mutation. Nonuniform TIFF, BigTIFF and inter-frame WebP
+  metadata remain explicit layout limits. Shared Release/76 and AWE Release/117
+  selected cases pass, no skips; initial repaired failures remain recorded.
+- **Next acceptance step:** ImageFramesAweGui01 stopped at output copy because
+  running AWE PID 40592 locks six Shared DLLs (MSB3021/MSB3027). The owner was asked
+  to close it; no forced shutdown, alternate payload or successful GUI claim.
+  Retry after release; actual frame interaction remains open. Current callable
+  fingerprints need refresh. See WORKING-STATE, docs/image-frame-selection.md and
+  AWE's component record. All handles terminal, source edits committed, BMT/peer
+  dirty files preserved; no backups, payload copies, pushes or releases. All six
+  milestones/TB1-TB6 remain active.
 
 - **Native Scripts table — Shared be912d0 / AWE fdd85bc:** shared source replacement,
   guarded projection publication and completion notification now support retained

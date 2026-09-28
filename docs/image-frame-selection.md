@@ -45,11 +45,25 @@ work before releasing prepared input and its original lease.
 
 ## Validation
 
-Validation is in progress. The initial Shared build passed; the first focused run
-passed 71/72 and exposed an invalid empty-XMP fixture plus the pinned decoder's
-metadata/staging behavior. The corrected fixture and explicit layout rejection
-remain separate from existing first-frame regressions. Final receipts and consumer
-commits will be recorded after their checks complete.
+Shared **69850e5** passes Release and all **76** focused frame/thumbnail cases,
+including encoded GIF/APNG/WebP, both TIFF byte orders, the explicit WebP metadata
+limit, cancellation, cursor restoration and four no-whole-source-copy checks. The
+build reports 106 existing warnings and no diagnostic in changed files. The narrow
+CA1835 suppression in the stream test intentionally exercises the array overload;
+the adjacent assertion exercises the recommended memory overload.
+
+Receipts are `ImageFramesSharedBuild02` and `ImageFramesSharedTests02` under
+`TestOutput/archive-waveform-20260914/`. Initial Build01/Test01 remain recorded:
+71/72 passed before the corrected nonempty XMP fixture, explicit pinned-codec
+boundary and direct-read repair. Existing first-frame regression expectations
+were not weakened. AWE's exact-pin adoption **9d9e8b9** (recorded at **8b6bc9f**) passes portable Release
+(37 existing warnings, none in changed files) and all **117** selected consumer
+cases without skips. Its `ImageFramesAweBuild01/Tests01` receipts include the new
+frame cases and existing mip/input-retirement/thumbnail/ordinary-image behavior.
+`ImageFramesAweGui01` stops at output copy with MSB3021/MSB3027: running AWE
+PID 40592 locks six shared DLLs. This is not a completed GUI build or an accepted
+payload; no new payload hashes are claimed. A retry awaits closing that instance.
+Source remains committed and the two portable passes remain valid.
 
 Native GUI interaction remains unverified; desktop interaction is stopped. Check
 keyboard selection, narrow layout, long translated labels, failed selection,

@@ -83,8 +83,8 @@ internal sealed class GlbQuantizationFixture
             for (var lane = 0; lane < components; lane++)
             {
                 var samples = Enumerable.Range(0, count).Select(vertex => values[vertex * components + lane]);
-                minimum.Add(samples.Min());
-                maximum.Add(samples.Max());
+                minimum.Add(JsonValue.Create(samples.Min()));
+                maximum.Add(JsonValue.Create(samples.Max()));
             }
             accessor["min"] = minimum;
             accessor["max"] = maximum;

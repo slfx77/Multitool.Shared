@@ -9,6 +9,9 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks quantized geometry against independently authored integer bytes and world-space expectations.</summary>
 public sealed class GlbQuantizationImportTests
 {
+    private static readonly int[] TriangleIndices = [0, 1, 2];
+    private static readonly int[] JointNodes = [1];
+
     /// <summary>Signed endpoints clamp to minus one while interior values retain the specified divisor and tangent handedness.</summary>
     /// <param name="componentType">The signed byte or short accessor component code.</param>
     /// <param name="maximum">The positive endpoint, also the normalization divisor.</param>
@@ -40,7 +43,7 @@ public sealed class GlbQuantizationImportTests
         Assert.Equal(new Vector4(1, 0, 0, -1), primitive.Tangents.Values[2]);
         Assert.Equal(new Vector2(-1, 1), primitive.Vertices[0].TexCoord);
         Assert.Equal(new Vector2(-1f / maximum, 1f / maximum), primitive.Vertices[1].TexCoord);
-        Assert.Equal(new[] { 0, 1, 2 }, primitive.Indices);
+        Assert.Equal(TriangleIndices, primitive.Indices);
     }
 
     /// <summary>Unnormalized integers remain numeric coordinates, with dequantization retained on the node rather than baked twice.</summary>
@@ -123,7 +126,7 @@ public sealed class GlbQuantizationImportTests
         Assert.Equal(Vector3.UnitZ, morph.TangentDeltas![0]);
         Assert.Equal(4, primitive.SkinInfluences!.InfluencesPerVertex);
         Assert.Equal(new float[] { 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 }, primitive.SkinInfluences.Weights);
-        Assert.Equal(new[] { 1 }, Assert.Single(document.Skins).JointNodeIndices);
+        Assert.Equal(JointNodes, Assert.Single(document.Skins).JointNodeIndices);
         Assert.Equal(Matrix4x4.CreateScale(2), document.Skins[0].InverseBindMatrices[0]);
         var evaluator = new ScenePoseEvaluator(document, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
@@ -163,8 +166,8 @@ public sealed class GlbQuantizationImportTests
         {
             case "missing-used": fixture.Root.Remove("extensionsUsed"); break;
             case "missing-required": fixture.Root.Remove("extensionsRequired"); break;
-            case "duplicate-used": fixture.Root["extensionsUsed"]!.AsArray().Add("KHR_mesh_quantization"); break;
-            case "duplicate-required": fixture.Root["extensionsRequired"]!.AsArray().Add("KHR_mesh_quantization"); break;
+            case "duplicate-used": fixture.Root["extensionsUsed"]!.AsArray().Add(JsonValue.Create("KHR_mesh_quantization")); break;
+            case "duplicate-required": fixture.Root["extensionsRequired"]!.AsArray().Add(JsonValue.Create("KHR_mesh_quantization")); break;
             case "payload": fixture.Primitive["extensions"] = new JsonObject { ["KHR_mesh_quantization"] = new JsonObject() }; break;
         }
         Assert.Throws<InvalidDataException>(() => Read(fixture));
@@ -218,7 +221,7 @@ public sealed class GlbQuantizationImportTests
         morph.Primitive["targets"] = new JsonArray(new JsonObject { ["TEXCOORD_0"] = morph.Integers(5122, 2, [1, 0, 1, 0, 1, 0]) });
         Assert.Throws<NotSupportedException>(() => Read(morph));
         var unknown = Triangle();
-        unknown.Root["extensionsUsed"]!.AsArray().Add("MULTITOOL_unsupported_quantized_feature");
+        unknown.Root["extensionsUsed"]!.AsArray().Add(JsonValue.Create("MULTITOOL_unsupported_quantized_feature"));
         var error = Assert.Throws<NotSupportedException>(() => Read(unknown));
         Assert.Contains("MULTITOOL_unsupported_quantized_feature", error.Message);
     }

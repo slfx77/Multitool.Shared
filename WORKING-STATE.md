@@ -9,7 +9,16 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current increment: Shared BC7 DDS and AWE image adoption (Milestone 3).**
+**Current increment: compressed DDS in native scene import (Milestones 3/4).**
+Active Shared files: `Images/DdsSceneImageDecoder.cs`, `Models/Import/GlbImageReader.cs`,
+importer documentation and focused GLB tests. The existing shared DDS block decoders
+now prepare all authored compressed mip levels for normalized native scenes,
+retaining exact material/sampler bindings. AWE's actual GLB Models path already
+calls this importer; consumer tests and pin adoption are underway. Canonical RGBA8
+keeps its established path; no GPU shader, fallback policy or game interpretation
+is changed. Current build/test evidence remains the previous increment below.
+
+**Previous increment: Shared BC7 DDS and AWE image adoption (Milestone 3).**
 Shared **7a236d0** (implementation **3f95d5a**) uses the existing Bethesda codec
 version, BCnEncoder.Net 2.2.0, through bounded block reads. Typed DXGI 98/99 retain
 raw samples and sRGB metadata; reserved no-mode blocks follow Direct3D zero output.

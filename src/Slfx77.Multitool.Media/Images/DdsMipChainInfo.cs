@@ -37,7 +37,7 @@ public sealed class DdsMipChainInfo
     public string FormatId => Layout.FormatId;
     /// <summary>Stored packed bits or the nominal four/eight bits per texel for compressed blocks.</summary>
     public int BitsPerPixel => Layout.BitsPerPixel;
-    /// <summary>BC1 through BC5, or none for packed samples.</summary>
+    /// <summary>BC1 through BC5, BC7, or none for packed samples.</summary>
     public string Compression => Layout.Compression;
     /// <summary>Explicit sRGB metadata, otherwise unknown; samples are not color-converted.</summary>
     public SceneColorSpace ColorSpace => Layout.ColorSpace;

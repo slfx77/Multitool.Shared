@@ -4,7 +4,7 @@ using SixLabors.ImageSharp;
 
 namespace Slfx77.Multitool.Media.Models.Import;
 
-/// <summary>Retains embedded PNG images and normalizes bounded JPEG or authored RGBA8 DDS pixels without external access.</summary>
+/// <summary>Retains embedded PNG images and normalizes bounded JPEG or admitted DDS mip pixels without external access.</summary>
 internal static class GlbImageReader
 {
     /// <summary>Copies admitted images into independently owned scene storage.</summary>
@@ -18,12 +18,12 @@ internal static class GlbImageReader
             var metadata = GlbJson.Metadata(GlbJson.At(context.Root, "images", image.LogicalIndex), image.LogicalIndex, context);
             if (content.IsDds)
             {
-                result.Add(RgbaDdsMipChain.Decode(content.Content, image.Name ?? "", metadata,
+                result.Add(DdsSceneImageDecoder.Decode(content.Content, image.Name ?? "", metadata,
                     context.Limits.MaximumImagePixels, context.Budget.Add, context.CancellationToken));
                 continue;
             }
             if (!content.IsPng && !content.IsJpg)
-                throw new NotSupportedException("Only embedded PNG, JPEG and canonical RGBA8 DDS glTF images are currently represented.");
+                throw new NotSupportedException("Only embedded PNG, JPEG and supported two-dimensional DDS glTF images are currently represented.");
             var info = Image.Identify(content.Content.Span);
             var pixels = checked((long)info.Width * info.Height);
             if (pixels <= 0 || pixels > context.Limits.MaximumImagePixels)

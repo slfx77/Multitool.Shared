@@ -20,7 +20,7 @@ public static class SceneGlbImporter
     /// <exception cref="NotSupportedException">An authored feature cannot be represented faithfully.</exception>
     /// <exception cref="OperationCanceledException">Import was canceled before a document was returned.</exception>
     /// <remarks>The input is borrowed without a whole-file copy; the returned scene retains no input memory or stream.
-    /// PNG payloads are retained; embedded JPEG pixels are encoded once as PNG. External files and
+    /// PNG payloads are retained; embedded JPEG and supported DDS mip pixels become owned PNGs. External files and
     /// network resources are never read. Unknown extensions and unsupported topology are explicit failures.
     /// SharpGLTF's synchronous schema validation is bounded by the admitted source/accessor sizes and is
     /// followed by cancellation checks; it does not expose an interruptible validation callback.</remarks>

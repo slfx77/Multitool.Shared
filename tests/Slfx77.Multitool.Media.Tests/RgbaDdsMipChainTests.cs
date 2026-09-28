@@ -11,6 +11,15 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks canonical DDS layout, explicit unsupported cases, ownership and bounded conversion admission.</summary>
 public sealed class RgbaDdsMipChainTests
 {
+    /// <summary>Ordinary eight-bit authored chains retain the complete existing legacy DDS representation byte for byte.</summary>
+    [Fact]
+    public void OrdinaryEightBitEncodingKeepsLegacyBytes()
+    {
+        var expected = Canonical();
+        var source = Decode(expected);
+        Assert.Equal(expected, RgbaDdsMipChain.Encode(source, static _ => { }, TestContext.Current.CancellationToken));
+    }
+
     /// <summary>Independently authored legacy and DX10 layouts retain exact pixels at both levels without borrowing input storage.</summary>
     /// <param name="dxgiFormat">Zero selects legacy masks; otherwise selects RGBA8 UNORM or SRGB DX10.</param>
     [Theory]
@@ -144,16 +153,19 @@ public sealed class RgbaDdsMipChainTests
         Assert.Equal(original, bytes);
     }
 
-    /// <summary>Sixteen-bit authored PNG samples cannot silently lose precision through an RGBA8 DDS alternative.</summary>
+    /// <summary>Sixteen-bit authored PNG samples select straight-alpha RGBA16 DDS rather than losing their low bits.</summary>
     [Fact]
     public void HigherPrecisionPngCannotBeDownconvertedSilently()
     {
         using var image = new Image<Rgba64>(2, 2);
+        image[0, 0] = new Rgba64(0x1200, 0x1201, 0x8001, 0);
         using var encoded = new MemoryStream();
         image.Save(encoded, new PngEncoder { BitDepth = PngBitDepth.Bit16, ColorType = PngColorType.RgbWithAlpha });
         var source = new SceneImage("precision", encoded.ToArray());
-        Assert.Throws<NotSupportedException>(() => RgbaDdsMipChain.Encode(source, static _ => { },
-            TestContext.Current.CancellationToken));
+        var dds = RgbaDdsMipChain.Encode(source, static _ => { }, TestContext.Current.CancellationToken);
+        Assert.Equal(11u, BinaryPrimitives.ReadUInt32LittleEndian(dds.AsSpan(128, 4)));
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(dds.AsSpan(144, 4)));
+        Assert.Equal(new byte[] { 0, 0x12, 1, 0x12, 1, 0x80, 0, 0 }, dds.AsSpan(148, 8).ToArray());
     }
 
     /// <summary>Decodes one admitted tiny fixture using an effectively unlimited test accounting callback.</summary>

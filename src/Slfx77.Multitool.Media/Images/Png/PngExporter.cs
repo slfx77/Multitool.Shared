@@ -11,7 +11,8 @@ namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Shares ImageSharp PNG encoding and the applications' image normalization helpers.</summary>
 /// <remarks>Normalized inputs remain borrowed until encoding completes. Encoding never mutates or
-/// disposes their pixel memory, and does not copy the complete RGBA buffer. File output writes to a
+/// disposes their pixel memory. RGBA8 encoding borrows the original buffer; RGBA16 encoding owns one
+/// complete Rgba64 image to interpret little-endian samples independently of machine byte order. File output writes to a
 /// sibling temporary file without allocating another complete PNG in this wrapper. ImageSharp 3.1.12
 /// still buffers compressed IDAT data internally, so total encoder memory is not bounded by row width.
 /// The explicit memory-returning APIs additionally retain a complete encoded PNG.</remarks>
@@ -78,6 +79,26 @@ public static class PngExporter
         return buffer.ToArray();
     }
 
+    /// <summary>Encodes borrowed sixteen-bit samples to a complete RGBA16 PNG without quantization or alpha premultiplication.</summary>
+    /// <param name="image">Stable little-endian RGBA16 pixels retained unchanged through this call.</param>
+    /// <param name="cancellationToken">Cancels sample copying, PNG encoding and result publication.</param>
+    /// <returns>Owned complete PNG bytes with exactly sixteen bits per channel, including transparent RGB.</returns>
+    /// <exception cref="ArgumentNullException">The image is null.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation prevents a completed result from being returned.</exception>
+    /// <remarks>Uses one encoder worker, one owned Rgba64 image and the complete encoded output buffer.
+    /// ImageSharp's compressed-IDAT workspace is an additional external allocation.</remarks>
+    public static byte[] Encode(Rgba16Image image, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        cancellationToken.ThrowIfCancellationRequested();
+        using var buffer = new MemoryStream();
+        WriteAsync(image, buffer, cancellationToken).GetAwaiter().GetResult();
+        cancellationToken.ThrowIfCancellationRequested();
+        var result = buffer.ToArray();
+        cancellationToken.ThrowIfCancellationRequested();
+        return result;
+    }
+
     /// <summary>Retains the existing array encoder, including its unused trailing-byte behavior.</summary>
     /// <param name="width">Positive pixel width.</param>
     /// <param name="height">Positive pixel height.</param>
@@ -106,6 +127,54 @@ public static class PngExporter
         // operation. It borrows the memory and is never passed to a pixel-processing API.
         using var wrapped = Image.WrapMemory<Rgba32>(MemoryMarshal.AsMemory(image.Pixels), image.Width, image.Height);
         await wrapped.SaveAsPngAsync(destination, cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Writes a sixteen-bit RGBA PNG while preserving source words, straight alpha and caller ownership.</summary>
+    /// <param name="image">Borrowed top-left-origin little-endian RGBA16 pixels, stable until completion.</param>
+    /// <param name="destination">Writable caller-owned stream; failures may leave partial encoded output.</param>
+    /// <param name="cancellationToken">Cancellation checked per row, per 1024 pixels and throughout encoder writes.</param>
+    /// <returns>Completion after all encoded bytes are written; the destination remains open.</returns>
+    /// <exception cref="ArgumentNullException">The image or destination is null.</exception>
+    /// <exception cref="ArgumentException">The destination is not writable.</exception>
+    /// <exception cref="IOException">The destination cannot accept encoded bytes.</exception>
+    /// <exception cref="OperationCanceledException">Copying or encoding is canceled.</exception>
+    /// <remarks>Call from a processing worker: copying is synchronous and the encoder is limited to one worker.
+    /// One complete Rgba64 image is retained in addition to ImageSharp's compressed-IDAT workspace.</remarks>
+    public static async Task WriteAsync(Rgba16Image image, Stream destination, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        ArgumentNullException.ThrowIfNull(destination);
+        if (!destination.CanWrite) throw new ArgumentException("The PNG destination must be writable.", nameof(destination));
+        cancellationToken.ThrowIfCancellationRequested();
+        var configuration = Configuration.Default.Clone();
+        configuration.MaxDegreeOfParallelism = 1;
+        using var pixels = new Image<Rgba64>(configuration, image.Width, image.Height);
+        pixels.ProcessPixelRows(accessor =>
+        {
+            for (var y = 0; y < accessor.Height; y++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var row = accessor.GetRowSpan(y);
+                var source = image.Pixels.Span.Slice(checked(y * image.Width * 8), checked(image.Width * 8));
+                for (var x = 0; x < row.Length; x++)
+                {
+                    if ((x & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                    var sample = source[(x * 8)..];
+                    row[x] = new Rgba64(BinaryPrimitives.ReadUInt16LittleEndian(sample),
+                        BinaryPrimitives.ReadUInt16LittleEndian(sample[2..]), BinaryPrimitives.ReadUInt16LittleEndian(sample[4..]),
+                        BinaryPrimitives.ReadUInt16LittleEndian(sample[6..]));
+                }
+            }
+        });
+        cancellationToken.ThrowIfCancellationRequested();
+        var encoder = new PngEncoder
+        {
+            ColorType = PngColorType.RgbWithAlpha,
+            BitDepth = PngBitDepth.Bit16,
+            TransparentColorMode = PngTransparentColorMode.Preserve
+        };
+        await pixels.SaveAsPngAsync(destination, encoder, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
     }
 

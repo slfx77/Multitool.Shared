@@ -24,6 +24,8 @@ public static class DdsImageFormatIds
     public const string LuminanceMasks = "dds.luminance-masks";
     /// <summary>Legacy alpha-only data interpreted through its validated mask.</summary>
     public const string AlphaMask = "dds.alpha-mask";
+    /// <summary>DXGI 11: R16G16B16A16_UNORM, retaining sixteen-bit unsigned normalized components.</summary>
+    public const string Rgba16Unorm = "dds.dxgi.r16g16b16a16-unorm";
     /// <summary>DXGI 28: R8G8B8A8_UNORM.</summary>
     public const string Rgba8Unorm = "dds.dxgi.r8g8b8a8-unorm";
     /// <summary>DXGI 29: R8G8B8A8_UNORM_SRGB.</summary>

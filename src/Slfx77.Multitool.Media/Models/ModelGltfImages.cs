@@ -180,7 +180,7 @@ internal static class ModelGltfImages
             if (dds.AlphaMode is SceneAlphaMeaning.Premultiplied or SceneAlphaMeaning.Auxiliary)
                 throw new NotSupportedException("DDS alpha interpretation requires explicit material-dependent lowering.");
             var layout = dds.Layout;
-            if (BitOperations.PopCount(layout.RedMask) > 8 || BitOperations.PopCount(layout.GreenMask) > 8 ||
+            if (layout.BitsPerPixel > 32 || BitOperations.PopCount(layout.RedMask) > 8 || BitOperations.PopCount(layout.GreenMask) > 8 ||
                 BitOperations.PopCount(layout.BlueMask) > 8 || BitOperations.PopCount(layout.AlphaMask) > 8)
                 throw new NotSupportedException("DDS components wider than eight bits require higher-precision PNG preparation.");
             dimensions = (dds.Width, dds.Height);

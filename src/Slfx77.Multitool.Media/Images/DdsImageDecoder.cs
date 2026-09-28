@@ -275,7 +275,7 @@ public static class DdsImageDecoder
     {
         if (alphaMode is SceneAlphaMeaning.Premultiplied or SceneAlphaMeaning.Auxiliary)
             throw new NotSupportedException("DDS premultiplied or custom alpha requires explicit interpretation before RGBA decoding.");
-        if (BitOperations.PopCount(layout.RedMask) > 8 || BitOperations.PopCount(layout.GreenMask) > 8 ||
+        if (layout.BitsPerPixel > 32 || BitOperations.PopCount(layout.RedMask) > 8 || BitOperations.PopCount(layout.GreenMask) > 8 ||
             BitOperations.PopCount(layout.BlueMask) > 8 || BitOperations.PopCount(layout.AlphaMask) > 8)
             throw new NotSupportedException("DDS components wider than eight bits require a higher-precision output contract.");
     }
@@ -479,6 +479,7 @@ public static class DdsImageDecoder
     /// <summary>Maps documented DXGI values without treating typeless, SNORM, floating-point or signed integer storage as UNORM.</summary>
     private static DdsPixelLayout DxgiLayout(uint format) => format switch
     {
+        11 => new(DdsImageFormatIds.Rgba16Unorm, 64, "RGBA", "none", 0),
         28 => Packed(DdsImageFormatIds.Rgba8Unorm, 32, "RGBA", 0xFF, 0xFF00, 0xFF0000, 0xFF000000),
         29 => Packed(DdsImageFormatIds.Rgba8Srgb, 32, "RGBA", 0xFF, 0xFF00, 0xFF0000, 0xFF000000, true),
         30 => Packed(DdsImageFormatIds.Rgba8Uint, 32, "RGBA", 0xFF, 0xFF00, 0xFF0000, 0xFF000000),

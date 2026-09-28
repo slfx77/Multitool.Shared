@@ -5,8 +5,8 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.Media.Images;
 
 /// <summary>Normalizes admitted DDS mip pixels for scene rendering through the shared block decoders.</summary>
-/// <remarks>Compressed BC1–BC5 UNORM and typed BC7 use bounded tile decoding. Canonical RGBA8 retains
-/// its existing exact-layout path. Material roles determine glTF color/data interpretation; stored samples
+/// <remarks>Compressed BC1–BC5 UNORM and typed BC7 use bounded tile decoding. Canonical RGBA8 and RGBA16
+/// use their exact-layout paths. Material roles determine glTF color/data interpretation; stored samples
 /// are not linearized, premultiplied, normal-reconstructed or filtered. Partial authored chains stay partial.</remarks>
 internal static class DdsSceneImageDecoder
 {
@@ -17,7 +17,7 @@ internal static class DdsSceneImageDecoder
     /// <param name="maximumPixels">Positive inclusive level-zero pixel limit.</param>
     /// <param name="reserveBytes">Aggregate allocation admission invoked before pixel decoding and PNG construction.</param>
     /// <param name="cancellationToken">Cancels inspection, bounded decoding, encoding and publication.</param>
-    /// <returns>Owned base and lower PNG levels in authored order, retaining exact decoded RGBA8 samples.</returns>
+    /// <returns>Owned base and lower PNG levels in authored order, retaining decoded samples at their admitted precision.</returns>
     /// <exception cref="ArgumentNullException">The allocation admission callback is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The pixel limit is not positive.</exception>
     /// <exception cref="InvalidDataException">Headers, dimensions, exact chain extent or allocation limits are invalid.</exception>

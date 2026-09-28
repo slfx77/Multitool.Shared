@@ -17,6 +17,21 @@ the application browser backend; NMT's complete viewer adoption remains next in
 the application sequence. Current consumer evidence is recorded in
 [the application workflow](application-migration-workflows.md).
 
+### Quantized GLB geometry
+
+The importer now admits `KHR_mesh_quantization` through its existing vector
+decoder. Signed/unsigned byte and short position/UV values retain their declared
+normalization; node, inverse-bind and texture transforms remain separate. Normal
+and tangent deltas keep their magnitudes. The admission helper enforces the
+[Khronos attribute tables](https://raw.githubusercontent.com/KhronosGroup/glTF/main/extensions/2.0/Khronos/KHR_mesh_quantization/README.md),
+required declarations and vertex alignment before the pinned schema reader runs.
+Malformed encodings fail explicitly; UV morphs remain outside the scene contract.
+This closes an imported-GLB browser fallback after consumer adoption, without
+adding a decoder, renderer or game-format capability. Integration checks are in
+progress; this is not current private-game parity evidence.
+
+### Existing precision and capture evidence
+
 Shared `efb7de1` / AWE `21a5200` also admit sixteen-bit PNG scene textures through
 precision-preserving float GPU resources. The actual AWE GUI renders and inspects
 the synthetic texture at normal window size; its native CLI captures the visible

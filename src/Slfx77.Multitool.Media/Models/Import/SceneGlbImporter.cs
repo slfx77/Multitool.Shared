@@ -22,6 +22,8 @@ public static class SceneGlbImporter
     /// <remarks>The input is borrowed without a whole-file copy; the returned scene retains no input memory or stream.
     /// PNG payloads are retained; embedded JPEG and supported DDS mip pixels become owned PNGs. External files and
     /// network resources are never read. Unknown extensions and unsupported topology are explicit failures.
+    /// Admitted KHR_mesh_quantization samples expand to their declared float values while node, skin and texture
+    /// transforms remain separate; morph directions retain their delta magnitudes rather than being normalized.
     /// SharpGLTF's synchronous schema validation is bounded by the admitted source/accessor sizes and is
     /// followed by cancellation checks; it does not expose an interruptible validation callback.</remarks>
     public static ModelDocument Read(ReadOnlyMemory<byte> bytes, string name, string? sourceIdentity = null,

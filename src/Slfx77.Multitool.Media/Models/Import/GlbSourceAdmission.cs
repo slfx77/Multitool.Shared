@@ -58,6 +58,7 @@ internal static class GlbSourceAdmission
             if (accessorBytes > limits.MaximumDecodedBytes)
                 throw new InvalidDataException("Declared GLB accessors exceed the decoded-payload limit.");
         }
+        GlbMeshQuantizationAdmission.Validate(root, cancellationToken);
         long bufferBytes = 0;
         foreach (var buffer in GlbJson.Array(root, "buffers"))
         {
@@ -106,6 +107,8 @@ internal static class GlbSourceAdmission
                 foreach (var extension in member.Value.EnumerateObject())
                 {
                     RequireExtension(extension.Name, path);
+                    if (extension.Name == GlbMeshQuantizationAdmission.ExtensionName)
+                        throw new InvalidDataException("KHR_mesh_quantization is declared in extension lists and has no extension object payload.");
                     if (extension.Name == "KHR_animation_pointer")
                     {
                         if (location != GlbSourceLocation.AnimationTarget)
@@ -184,7 +187,8 @@ internal static class GlbSourceAdmission
     {
         if (name is not ("KHR_materials_unlit" or "KHR_materials_specular" or "KHR_materials_emissive_strength" or
             "MSFT_texture_dds" or GlbTextureTransformReader.ExtensionName or GlbMaterialIorReader.ExtensionName or
-            GlbMaterialTransmissionReader.ExtensionName or "KHR_animation_pointer" or GlbNodeVisibilityReader.ExtensionName))
+            GlbMaterialTransmissionReader.ExtensionName or "KHR_animation_pointer" or GlbNodeVisibilityReader.ExtensionName or
+            GlbMeshQuantizationAdmission.ExtensionName))
             throw new NotSupportedException($"GLB extension '{name}' at {path} is not represented by this importer.");
     }
 

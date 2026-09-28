@@ -113,7 +113,7 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
                 if (CanPresent(revision))
                 {
                     if (statusText is null) BindStatus("Operation.Export.Preparing", request.Items.Count);
-                    else BindStatus(statusText.Preparing(request.Items.Count), revision);
+                    else BindStatus(statusText.Preparing(request.Items.Count), revision, statusText);
                 }
             }
             catch (Exception exception) { failures.Add(exception); }
@@ -245,7 +245,7 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
         if (!CanPresent(revision)) return;
         if (statusText is not null)
         {
-            BindStatus(statusText.Terminal(result, plannedCount), revision);
+            BindStatus(statusText.Terminal(result, plannedCount), revision, statusText);
             return;
         }
         // The terminal result also includes normal returns suppressed from progress after cancellation.
@@ -317,7 +317,7 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
             {
                 if (statusText is null)
                     BindStatus("Operation.Export.Progress", update.Summary.ConfirmedCount, update.Summary.PlannedCount);
-                else BindStatus(statusText.Progress(update.Summary), revision);
+                else BindStatus(statusText.Progress(update.Summary), revision, statusText);
             }
         }
         catch (Exception exception) { failures.Add(exception); }
@@ -334,14 +334,17 @@ public sealed class ExportJobPresenter<TInput, TResult> : IAsyncDisposable
     }
 
     /// <summary>Binds immutable workflow text only if its caption factory did not replace this admission.</summary>
-    /// <param name="text">The captured raw or application-resource message, resolved again for language changes.</param>
+    /// <param name="text">The captured raw or resource message, resolved again for language changes.</param>
     /// <param name="revision">The admission that invoked the caption factory.</param>
+    /// <param name="statusText">The originating caption policy, used only to capture its catalog choice.</param>
     /// <exception cref="ArgumentNullException">The caption factory returned null while its admission remains current.</exception>
-    private void BindStatus(DocumentText text, long revision)
+    private void BindStatus(DocumentText text, long revision, ExportStatusText<TInput, TResult> statusText)
     {
         if (!CanPresent(revision)) return;
         ArgumentNullException.ThrowIfNull(text);
-        _localization.Bind(_status, TextBlock.TextProperty, text.Resolve);
+        var render = statusText.CreateRenderer(text);
+        var language = _localization.Language;
+        _localization.Bind(_status, TextBlock.TextProperty, catalog => render(catalog, language.IsPseudoLocalized));
     }
 
     /// <summary>Retains only one originating identity and immutable count snapshot for native dispatch.</summary>

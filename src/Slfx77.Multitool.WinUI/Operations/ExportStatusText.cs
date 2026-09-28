@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 using Slfx77.Multitool.Core.Documents;
+using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Operations;
 
 namespace Slfx77.Multitool.WinUI.Operations;
@@ -39,4 +40,24 @@ public sealed class ExportStatusText<TInput, TResult>
 
     /// <summary>Gets the final caption factory, which can preserve application-specific per-item errors.</summary>
     public Func<OperationJobResult<TInput, TResult>, int, DocumentText> Terminal { get; }
+
+    /// <summary>Resolves these captions from Shared's resources using the existing window's culture and pseudo-localization state.</summary>
+    /// <remarks>False by default so application-owned captions retain their original catalog. The choice applies
+    /// to nested resource messages as well; raw input names and diagnostic text remain untranslated.</remarks>
+    public bool UseSharedCatalog { get; init; }
+
+    /// <summary>Captures only immutable text and its catalog choice for live display updates after admission.</summary>
+    /// <param name="text">The caption already produced for one preparing, progress or terminal state.</param>
+    /// <returns>A renderer that borrows each current display catalog without retaining the job's caption factories.</returns>
+    /// <exception cref="ArgumentNullException">The captured text or a later display catalog is null.</exception>
+    internal Func<IStringCatalog, bool, string> CreateRenderer(DocumentText text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var shared = UseSharedCatalog;
+        return (catalog, pseudoLocalize) =>
+        {
+            ArgumentNullException.ThrowIfNull(catalog);
+            return text.Resolve(shared ? SharedStrings.Create(catalog.Culture, pseudoLocalize) : catalog);
+        };
+    }
 }

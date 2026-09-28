@@ -20,6 +20,9 @@ public static class RecoverableExportStatus
         ArgumentNullException.ThrowIfNull(inputName);
         return new(count => DocumentText.Resource("Operation.Export.Preparing", count),
             progress => DocumentText.Resource("Operation.Export.Progress", progress.ConfirmedCount, progress.PlannedCount),
-            (result, count) => OperationAttemptText.Terminal(result, count, isWritten, inputName));
+            (result, count) => OperationAttemptText.Terminal(result, count, isWritten, inputName))
+        {
+            UseSharedCatalog = true
+        };
     }
 }

@@ -7,6 +7,10 @@
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Exercise the actual shared export caption factories and catalog routing without constructing native controls. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Operations/ExportStatusText.cs" Link="Operations/ExportStatusText.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Operations/ExportProgressSummary.cs" Link="Operations/ExportProgressSummary.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Operations/RecoverableExportStatus.cs" Link="Operations/RecoverableExportStatus.cs" />
     <!-- Pin the actual Gallery seek gate so predecessor restores cannot consume replacement-only cancellation probes. -->
     <Compile Include="../../tools/Slfx77.Multitool.ControlGallery/MediaTrackSelectionProbeDecoder.cs" Link="Playback/MediaTrackSelectionProbeDecoder.cs" />
     <!-- Exercise complete native audio catalog correspondence without invoking Windows or a decoder. -->

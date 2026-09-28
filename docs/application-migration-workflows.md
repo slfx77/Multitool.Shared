@@ -9,6 +9,14 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE GLB preparation increment — Shared 3b7bfa0 / adoption 150c111:** native
+previews, thumbnails and native capture check their existing input budget before
+file allocation and share cancellable bounded reads. Shared no longer clones the
+complete input before import. Raw exports and explicit feature fallback retain
+original bytes. Shared Release and 120 selected cases pass; AWE Release and 106
+selected cases pass. Windows GUI Release passes with zero warnings/errors;
+compiled, not launched for this component. See [scope and evidence](bounded-glb-preparation.md).
+
 **Current native facing-joint checkpoint — AWE b5b55ba (tested a4e34c0) / Shared 397bfca:**
 Shared owns bounded joint-presented skin positions, normals/tangents, native GPU
 staging, inspection, selection and bounds. Core 82, Media 56 and portable native 51

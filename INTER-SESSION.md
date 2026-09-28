@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Facing-joint runtime **f389e25**, verified **397bfca**; AWE main **b5b55ba**, tested **a4e34c0**, exact pin **397bfca**. Core 82 / Media 56 / native 51 / AWE 161 cases pass. GPU 16 raster + mounted lifecycle, 256 assertions; AWE GUI Release zero warnings/errors. Remaining skin/culling and game parity gaps explicit. All handles terminal; BMT preserved. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | GLB runtime **3b7bfa0**; AWE main **10505c8**, tested **150c111**, exact pin **3b7bfa0**. Shared 120 / AWE 106 cases pass; portable Release and AWE GUI Release pass (zero GUI warnings/errors). Earlier facing-joint evidence retained. All handles terminal; next is streaming raw-GLB batch export. BMT preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,26 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Bounded GLB preparation complete — Shared 3b7bfa0 / AWE 150c111:**
+  Shared borrows source memory during import and returns independently owned
+  scenes. It no longer clones the whole input before parsing. AWE's Models,
+  thumbnails and native capture enforce the existing 256 MiB import limit before
+  allocation and use cancellable 64 KiB source reads. Raw export size policy,
+  original bytes, explicit unsupported-feature fallback and fingerprints remain.
+- **Executed checks:** Shared Release and all 120 selected import/admission/read
+  cases pass; the 8 MiB larger BIN fixture adds 8,388,640 allocated bytes for
+  8,388,604 extra source bytes. AWE main 10505c8 records tested adoption 150c111,
+  pin 3b7bfa0: portable Release and all 106 selected cases pass, Windows GUI
+  Release has zero warnings/errors. Actual payload hashes retained; GUI compiled,
+  not launched for this component. See docs/bounded-glb-preparation.md.
+- **Next work / preserved boundaries:** stream deferred raw-GLB batch exports
+  through the existing Shared exporter with atomic publication and unchanged
+  bytes. OMT concave admission was ruled out: the format requires convex polygons.
+  Previous facing-joint and DDS work remains adopted; skin/culling, engine parity,
+  native DDS interaction and prior Blender render gaps stay explicit. No active
+  source edits or build/test handles. Canonical Shared edits only, immutable AWE
+  pin adoption, no new backups/pushes; paused BMT source/pins/worktrees preserved.
 
 - **Facing-joint skinning implemented — runtime f389e25 / verified 397bfca:**
   Foundation took the pending Shared component while Bethesda is paused. Existing

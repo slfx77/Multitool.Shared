@@ -11,50 +11,48 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Last verified runtime **397bfca**; documentation **84adb0b** | Removing redundant GLB input copying; focused ownership/allocation checks pending. Prior facing-joint evidence below remains valid. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Last tested **a4e34c0**, main **b5b55ba**, exact Shared **397bfcaf786593e220966c94aee683396adee7b8** | Adding early GLB source bounds and cancellable reads for Models, thumbnails and native capture. New validation pending; previous GUI Release passed. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime **3b7bfa0902ec5c27095f30e1a9bdefd8a6b8a96e** | GLB import borrows its input without a redundant whole-file copy. Release and all 120 selected cases pass. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **10505c8**, source **9fcce69**, tested adoption **150c111**, exact Shared **3b7bfa0** | Early native GLB bounds and cancellable reads in Models, thumbnails and native capture. Portable Release, all 106 selected cases and GUI Release (zero warnings/errors) pass. |
 
-Active files: Shared `Media/Models/Import/SceneGlbImporter.cs` and focused import
-ownership tests; AWE `GlbSourceRead.cs`, `ModelPreviewBuilder.cs`,
-`CLI/CaptureCommand.cs` and focused GLB input-budget tests. This Milestone 3
-increment removes an unnecessary full-input copy and checks the existing native
-GLB limit before reading the file. Raw export retains its independent size policy.
-Implementation is in progress; no new build result is claimed yet. OMT concave
-polygon admission was examined and rejected as a work item: the source format
-specifies convex polygons, and the current ordered-fan restriction is intentional.
+Current component: bounded GLB preparation (Milestone 3). Canonical Shared owns
+`Media/Models/Import/SceneGlbImporter.cs` and the existing borrowed-memory stream;
+AWE owns the thin `GlbSourceRead.cs` policy adapter, reused by
+`ModelPreviewBuilder.cs` and `CLI/CaptureCommand.cs`. Implementation is committed
+in the canonical Shared repository and the normal AWE checkout. Raw export keeps
+its independent size policy and exact original bytes. Other consumers retain
+previous pins. Source and submodule changes are committed; all build/test handles
+are terminal. No source edits are active; the component handoff is recorded.
 
-Last completed component: native skinning with camera-facing joints. Canonical Shared
-extends the existing presentation workspace with bounded, transactional position
-banks and retains the original pose. Presented palettes feed normals/tangents,
-GPU staging, transparent ordering, picking, selection and plan-map bounds. Camera
-changes restage geometry without advancing animation. Changed files are Core
-`ScenePresentationWorkspace`, new skin/deformation helpers and inspection bounds;
-Media `SceneNormalEvaluator`/state/workspace; native `SceneRenderer`, presentation
-normal buffers, draw order and limits; focused Core/Media/native tests and the
-existing GPU inspection fixture. AWE's preparation/admission gate now uses current
-pose capabilities. All source is committed and all build/test handles are terminal.
-Framework edits were made only in canonical Shared; AWE adopts the exact immutable
-submodule pin.
+Shared Release at 3b7bfa0 has 106 existing warnings and no changed-file warning.
+All 120 import/admission/bounded-read cases pass. Adding 8,388,604 source bytes
+in the allocation fixture adds 8,388,640 allocated bytes: SharpGLTF still owns one
+BIN buffer, but Shared no longer adds a complete source clone. Slice and non-array
+memory, owner release, images, metadata and animated/morphed geometry pass.
+AWE Release at 150c111 has 37 existing warnings and no changed-file warning;
+all 106 selected preparation/thumbnail/export/capture-command cases pass.
+Oversized previews fail before payload allocation; exact same-read fingerprints,
+retained exports, explicit unsupported-feature fallback and source-handle release
+pass. Windows GUI Release has zero warnings/errors; payload hashes are retained,
+and the GUI was compiled, not launched, for this component. See
+[scope and receipts](docs/bounded-glb-preparation.md).
 
-This increment admits selected camera-facing joints with a mesh outside the
-camera-presented subtree. Sky-joint translation, mesh-level post-skin facing,
-nonselected camera-dependent joint ancestry and AuthoredFront skin culling remain
-explicitly unsupported. No source-engine or AWE game-reader parity is claimed.
-Shared checks pass: Core 82, Media 56, native 51 selected cases, and the matching
-Windows GPU payload (16 raster cases + mounted ownership; 31 query batches,
-256 assertions, all resources retired, normal closure). See
-[scope and receipts](docs/native-facing-joint-skins.md). AWE a4e34c0 passes portable
-Release (37 existing warnings), all 161 selected
-native-admission/preparation/thumbnail/export/CLI cases and Windows GUI Release
-(zero warnings/errors). Its GUI payload hashes are retained; compiled, not launched
-for this component. Broader application migration remains incomplete.
+Next implementation: stream AWE's deferred raw-GLB batch export through the
+existing Shared exporter instead of preparing an entire source buffer. Preserve
+atomic output, same-source/destination behavior, per-item failures and original
+bytes. Continue the remaining AWE workflows. OMT concave polygon admission is not a missing feature: the source format
+requires convex polygons and the current ordered-fan restriction is intentional.
+Paused BMT source, worktrees and pins remain preserved. No backups, clones or public
+pushes. Full application migration and release acceptance remain incomplete.
 
-Next acceptance: focused Shared import ownership and AWE GLB source/export checks,
-then the actual consumer build. Continue the remaining AWE workflows afterward;
-mesh-level facing, sky-joint presentation and AuthoredFront skin culling remain
-explicit shared gaps. Native DDS interaction and the earlier AuthoredFront Blender
-render acceptance remain pending. Paused BMT
-source, worktrees and pins remain preserved. No backups, clones or public pushes.
+Previous component: facing-joint skinning, Shared runtime **f389e25**, verified
+**397bfca**, AWE **a4e34c0**. Core 82, Media 56, native 51 and AWE 161 cases passed.
+The actual GPU payload passed 16 raster cases plus mounted ownership, 31 query
+batches / 256 assertions, normal closure and complete retirement. AWE GUI Release
+had zero warnings/errors; compiled, not launched for that component. See
+[implementation and boundaries](docs/native-facing-joint-skins.md). Mesh-level
+post-skin facing, sky joints and AuthoredFront skin culling remain explicit gaps.
+Native DDS GUI interaction and the earlier AuthoredFront Blender render acceptance
+also remain pending.
 
 Preceding component: authored DDS mip selection in AWE Textures is implemented
 and adopted. Shared owns `Media/Images/DdsImageDecoder`, `DdsMipChainInfo`,

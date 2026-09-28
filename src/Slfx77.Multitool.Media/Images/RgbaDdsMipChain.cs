@@ -263,6 +263,7 @@ internal static class RgbaDdsMipChain
     private static void CopyPngPixels16(byte[] encoded, byte[] destination, int offset, int width, int height,
         CancellationToken cancellationToken)
     {
+        var transparent = ReadTransparency16(encoded, cancellationToken);
         var configuration = Configuration.Default.Clone();
         configuration.MaxDegreeOfParallelism = 1;
         configuration.MemoryAllocator = MemoryAllocator.Create(new MemoryAllocatorOptions
@@ -291,10 +292,54 @@ internal static class RgbaDdsMipChain
                     BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(x * 8, 2), pixel.R);
                     BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(x * 8 + 2, 2), pixel.G);
                     BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(x * 8 + 4, 2), pixel.B);
-                    BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(x * 8 + 6, 2), pixel.A);
+                    var alpha = transparent is { } marker
+                        ? pixel.R == marker.Red && pixel.G == marker.Green && pixel.B == marker.Blue ? (ushort)0 : ushort.MaxValue
+                        : pixel.A;
+                    BinaryPrimitives.WriteUInt16LittleEndian(target.Slice(x * 8 + 6, 2), alpha);
                 }
             }
         });
+    }
+
+    /// <summary>Reads original sixteen-bit grayscale or RGB transparency markers without relying on decoder marker interpretation.</summary>
+    /// <param name="source">The bounded PNG whose header and sample layout were already inspected.</param>
+    /// <param name="cancellationToken">Cancellation checked before each source-bounded chunk step.</param>
+    /// <returns>The exact big-endian marker expanded to RGB, or null when no applicable tRNS chunk is present.</returns>
+    /// <exception cref="InvalidDataException">Chunk bounds, marker size or duplicate transparency contradict the PNG layout.</exception>
+    /// <exception cref="OperationCanceledException">The scan was canceled.</exception>
+    /// <remarks>The PNG decoder still owns pixel reconstruction and CRC validation. This scan only recovers
+    /// the original marker; replacing alpha never changes hidden RGB values or applies a color transfer function.</remarks>
+    private static (ushort Red, ushort Green, ushort Blue)? ReadTransparency16(ReadOnlySpan<byte> source,
+        CancellationToken cancellationToken)
+    {
+        if (source[24] != 16 || source[25] is not (0 or 2)) return null;
+        (ushort Red, ushort Green, ushort Blue)? transparent = null;
+        var offset = 33;
+        while (offset < source.Length)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (source.Length - offset < 12)
+                throw new InvalidDataException("The authored PNG has a truncated chunk before image data.");
+            var length = BinaryPrimitives.ReadUInt32BigEndian(source[offset..]);
+            var end = checked((long)offset + length + 12);
+            if (end > source.Length)
+                throw new InvalidDataException("The authored PNG chunk exceeds its encoded extent.");
+            var type = source.Slice(offset + 4, 4);
+            if (type.SequenceEqual("IDAT"u8)) return transparent;
+            if (type.SequenceEqual("tRNS"u8))
+            {
+                var gray = source[25] == 0;
+                if (length != (gray ? 2u : 6u) || transparent.HasValue)
+                    throw new InvalidDataException("The authored PNG has an invalid sixteen-bit transparency marker.");
+                var red = BinaryPrimitives.ReadUInt16BigEndian(source.Slice(offset + 8, 2));
+                var green = gray ? red : BinaryPrimitives.ReadUInt16BigEndian(source.Slice(offset + 10, 2));
+                var blue = gray ? red : BinaryPrimitives.ReadUInt16BigEndian(source.Slice(offset + 12, 2));
+                transparent = (red, green, blue);
+            }
+            if (type.SequenceEqual("IEND"u8)) break;
+            offset = checked((int)end);
+        }
+        throw new InvalidDataException("The authored PNG has no image-data chunk.");
     }
 
     /// <summary>Writes legacy RGBA8 masks or a straight-alpha DX10 RGBA16 profile with exact pitch and authored count.</summary>

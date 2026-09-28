@@ -39,6 +39,16 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Disabled
         };
         _flyout.Content = _scroll;
+        // The content has its own root-bounded size; the stock presenter otherwise
+        // clips that measured content at its narrower default maximum width.
+        _flyout.FlyoutPresenterStyle = new Style(typeof(FlyoutPresenter))
+        {
+            Setters =
+            {
+                new Setter(FrameworkElement.MaxWidthProperty, double.PositiveInfinity),
+                new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch)
+            }
+        };
         _details.Click += OnDetailsClick;
         _panel.ActionButton = _details;
         Content = _panel;

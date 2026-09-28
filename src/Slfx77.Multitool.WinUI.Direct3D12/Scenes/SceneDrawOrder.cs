@@ -5,7 +5,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Orders original draw instances without changing their source indices or merging placements.</summary>
 /// <remarks>Hidden frame subtrees are omitted using the published pose clock. Sky draws come first
-/// in source order with a separate depth policy. World opaque and masked draws retain source order. Blended draws follow in decreasing
+/// in source order with a separate depth policy. World opaque and masked draws retain source order. Transmissive surfaces follow, then blended draws in decreasing
 /// camera depth of their referenced world-space bounds centers. Additive effects follow ordinary
 /// transparency in a separate depth-sorted pass, with source instance order as a
 /// deterministic tie-breaker. Intersecting transparent triangles require a richer rendering extension.</remarks>
@@ -48,13 +48,18 @@ internal sealed class SceneDrawOrder : IComparer<int>
             _passes[index] = primitive.MaterialIndex is { } material
                 ? pose.Document.Materials[material].AlphaMode switch
                 {
-                    SceneAlphaMode.Blend => (byte)1,
-                    SceneAlphaMode.Additive => (byte)2,
-                    _ => (byte)0
+                    SceneAlphaMode.Blend => (byte)2,
+                    SceneAlphaMode.Additive => (byte)3,
+                    _ => pose.Document.Materials[material].TransmissionFactor > 0 ? (byte)1 : (byte)0
                 } : (byte)0;
             _sky[index] = presentation?.IsSky(instance.NodeIndex) == true;
         }
     }
+
+    /// <summary>Gets whether a visible world draw belongs after the immutable opaque snapshot.</summary>
+    /// <param name="instanceIndex">Original instance index in this exact scene.</param>
+    /// <returns>True for world transmission, blended and additive draws; sky remains part of the background.</returns>
+    internal bool UsesOpaqueSnapshot(int instanceIndex) => !_sky[instanceIndex] && _passes[instanceIndex] != 0;
 
     /// <summary>Gets visible source draw indices for the current complete sample, valid until the next Update.</summary>
     internal ReadOnlySpan<int> Indices => _indices.AsSpan(0, _count);

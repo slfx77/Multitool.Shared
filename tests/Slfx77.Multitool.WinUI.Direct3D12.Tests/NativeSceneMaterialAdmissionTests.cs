@@ -126,31 +126,148 @@ public sealed class NativeSceneMaterialAdmissionTests
         Assert.Same(material, pose.Document.Materials[0]);
     }
 
-    /// <summary>Unsupported transmission is rejected only when its material enters the selected draw domain.</summary>
-    /// <param name="model">Either native lit profile.</param>
+    /// <summary>Lambert transmission remains unsupported only when its material enters the selected draw domain.</summary>
     /// <param name="mapped">Whether the unsupported declaration is a binding with a zero factor.</param>
     [Theory]
-    [InlineData(SceneLightingModel.Lambert, false)]
-    [InlineData(SceneLightingModel.Lambert, true)]
-    [InlineData(SceneLightingModel.MetallicRoughness, false)]
-    [InlineData(SceneLightingModel.MetallicRoughness, true)]
-    public void TransmissionRequiresImplementedNativeSupport(SceneLightingModel model, bool mapped)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LambertTransmissionRequiresExplicitLightingConversion(bool mapped)
     {
         var material = new SceneMaterial("transmission", Vector4.One, unlit: false)
         {
-            LightingModel = model, TransmissionFactor = mapped ? 0 : .5f,
+            LightingModel = SceneLightingModel.Lambert, TransmissionFactor = mapped ? 0 : .5f,
             TransmissionTexture = mapped ? new SceneTextureBinding(0, 0) : null
         };
         var document = Document(new SceneMaterial("selected", Vector4.One), material);
 
+        NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken);
         NativeSceneMaterialAdmission.Validate(Workspace(document), TestContext.Current.CancellationToken);
         var pose = Workspace(document, 1);
         var failure = Assert.Throws<NotSupportedException>(() =>
             NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken));
+        var documentFailure = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(document, 1, TestContext.Current.CancellationToken));
 
-        Assert.Contains(mapped ? "TransmissionTexture" : "TransmissionFactor", failure.Message, StringComparison.Ordinal);
+        Assert.Equal(documentFailure.Message, failure.Message);
+        Assert.Contains("surface transmission in the Lambert profile", failure.Message, StringComparison.Ordinal);
         Assert.Contains("material 1 ('transmission')", failure.Message, StringComparison.Ordinal);
         Assert.Same(material, pose.Document.Materials[1]);
+        Assert.False(pose.HasPose);
+    }
+
+    /// <summary>PBR transmission retains its independent scalar and optional map without sampling or changing the document.</summary>
+    /// <param name="factor">Zero, partial or complete thin-surface transmission.</param>
+    /// <param name="mapped">Whether a real image and sampler modulate transmission.</param>
+    [Theory]
+    [InlineData(0f, false)]
+    [InlineData(0f, true)]
+    [InlineData(0.5f, false)]
+    [InlineData(0.5f, true)]
+    [InlineData(1f, false)]
+    [InlineData(1f, true)]
+    public void MetallicRoughnessTransmissionIsAdmitted(float factor, bool mapped)
+    {
+        var material = new SceneMaterial("transmission", Vector4.One, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            TransmissionFactor = factor,
+            TransmissionTexture = mapped ? new SceneTextureBinding(0, 0) : null
+        };
+        var document = Document(material);
+        var pose = Workspace(document);
+
+        NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken);
+        NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken);
+
+        Assert.Same(material, pose.Document.Materials[0]);
+        Assert.Equal(factor, material.TransmissionFactor);
+        Assert.Equal(mapped, material.TransmissionTexture is not null);
+        Assert.False(pose.HasPose);
+    }
+
+    /// <summary>A zero factor cannot hide an invalid image, sampler or authored coordinate domain.</summary>
+    /// <param name="image">The supplied image index.</param>
+    /// <param name="sampler">The supplied sampler index.</param>
+    /// <param name="coordinates">The supplied coordinate-set index.</param>
+    [Theory]
+    [InlineData(1, 0, 0)]
+    [InlineData(0, 1, 0)]
+    [InlineData(0, 0, 1)]
+    public void InactiveTransmissionStillRequiresValidBindings(int image, int sampler, int coordinates)
+    {
+        var material = new SceneMaterial("invalid transmission", Vector4.One, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            TransmissionFactor = 0,
+            TransmissionTexture = new SceneTextureBinding(image, sampler) { TextureCoordinateSet = coordinates }
+        };
+        var document = Document(material);
+
+        Assert.Throws<InvalidDataException>(() =>
+            NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() => Workspace(document));
+    }
+
+    /// <summary>Unlit surfaces cannot silently consume or discard a transmission declaration.</summary>
+    /// <param name="mapped">Whether a zero-factor texture carries the lighting input instead of an active scalar.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void UnlitTransmissionRemainsRejected(bool mapped)
+    {
+        var document = Document(new SceneMaterial("unlit transmission", Vector4.One)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            TransmissionFactor = mapped ? 0 : 0.5f,
+            TransmissionTexture = mapped ? new SceneTextureBinding(0, 0) : null
+        });
+
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken));
+        Assert.Contains("unlit", failure.Message, StringComparison.Ordinal);
+        Assert.Throws<InvalidDataException>(() => Workspace(document));
+    }
+
+    /// <summary>Direct and inherited sky draws reject active transmission but retain a structurally valid inactive map.</summary>
+    /// <param name="inherited">Whether the sky declaration belongs to the mesh node's parent.</param>
+    /// <param name="factor">Inactive or active transmission on the sky draw.</param>
+    [Theory]
+    [InlineData(false, 0f)]
+    [InlineData(true, 0f)]
+    [InlineData(false, 0.5f)]
+    [InlineData(true, 0.5f)]
+    public void SkyCannotSampleAnUnavailablePriorScene(bool inherited, float factor)
+    {
+        var original = Document(new SceneMaterial("sky transmission", Vector4.One, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            TransmissionFactor = factor,
+            TransmissionTexture = new SceneTextureBinding(0, 0)
+        });
+        SceneNode[] nodes = inherited
+            ? [original.Nodes[0], new SceneNode("sky parent", Matrix4x4.Identity, [0],
+                presentation: new SceneNodePresentation(isSky: true))]
+            : [new SceneNode("sky mesh", Matrix4x4.Identity, meshIndex: 0,
+                presentation: new SceneNodePresentation(isSky: true))];
+        var document = new ModelDocument(original.SourceFormat, original.Name,
+            [new SceneDefinition("sky", [inherited ? 1 : 0])], nodes, original.Meshes,
+            original.Materials, original.Images, original.Samplers);
+        var pose = Workspace(document);
+
+        if (factor == 0)
+        {
+            NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken);
+            NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken);
+        }
+        else
+        {
+            var documentFailure = Assert.Throws<NotSupportedException>(() =>
+                NativeSceneMaterialAdmission.Validate(document, 0, TestContext.Current.CancellationToken));
+            var poseFailure = Assert.Throws<NotSupportedException>(() =>
+                NativeSceneMaterialAdmission.Validate(pose, TestContext.Current.CancellationToken));
+            Assert.Equal(documentFailure.Message, poseFailure.Message);
+            Assert.Contains("sky node 0", documentFailure.Message, StringComparison.Ordinal);
+        }
         Assert.False(pose.HasPose);
     }
 

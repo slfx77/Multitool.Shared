@@ -24,6 +24,8 @@ cbuffer SceneConstants : register(b0)
     float4 Emission;
     // Ordinary shading: linear specular green/blue. Inspection: X retains original instance+1 bits.
     float2 SpecularColorGB;
+    float TransmissionFactor;
+    float ConstantPadding;
 };
 
 Texture2D<float4> BaseTexture : register(t0);
@@ -40,6 +42,37 @@ Texture2D<float4> EmissiveTexture : register(t5);
 SamplerState EmissiveSampler : register(s5);
 Texture2D<float4> SpecularColorTexture : register(t6);
 SamplerState SpecularColorSampler : register(s6);
+Texture2D<float4> TransmissionTexture : register(t7);
+SamplerState TransmissionSampler : register(s7);
+Texture2D<float4> OpaqueScene : register(t8);
+SamplerState OpaqueSampler : register(s8);
+
+struct FullscreenPixel
+{
+    float4 Position : SV_POSITION;
+    float2 TexCoord : TEXCOORD0;
+};
+
+// One oversized triangle covers the target without a vertex allocation or diagonal seam.
+FullscreenPixel VSFullscreen(uint vertex : SV_VertexID)
+{
+    FullscreenPixel output;
+    output.TexCoord = float2((vertex << 1) & 2, vertex & 2);
+    output.Position = float4(output.TexCoord * float2(2.0f, -2.0f) + float2(-1.0f, 1.0f), 0.0f, 1.0f);
+    return output;
+}
+
+// The SRV exposes only the preceding level. Decode sRGB before averaging, then encode at the RTV.
+float4 PSDownsample(FullscreenPixel input) : SV_TARGET
+{
+    uint width, height;
+    OpaqueScene.GetDimensions(width, height);
+    float2 offset = 0.25f / float2(width, height);
+    return 0.25f * (OpaqueScene.SampleLevel(OpaqueSampler, input.TexCoord + float2(-offset.x, -offset.y), 0) +
+        OpaqueScene.SampleLevel(OpaqueSampler, input.TexCoord + float2(offset.x, -offset.y), 0) +
+        OpaqueScene.SampleLevel(OpaqueSampler, input.TexCoord + float2(-offset.x, offset.y), 0) +
+        OpaqueScene.SampleLevel(OpaqueSampler, input.TexCoord + float2(offset.x, offset.y), 0));
+}
 
 // Selection uses the scene's matrix/color constants, without material or texture sampling.
 float4 VSSelection(float3 position : POSITION0) : SV_POSITION
@@ -67,6 +100,7 @@ struct VertexInput
     float2 SpecularTexCoord : TEXCOORD4;
     float2 EmissiveTexCoord : TEXCOORD5;
     float2 SpecularColorTexCoord : TEXCOORD6;
+    float2 TransmissionTexCoord : TEXCOORD7;
 };
 
 struct PixelInput
@@ -83,7 +117,8 @@ struct PixelInput
     float2 SpecularTexCoord : TEXCOORD4;
     float2 EmissiveTexCoord : TEXCOORD5;
     float2 SpecularColorTexCoord : TEXCOORD6;
-    float3 WorldPosition : TEXCOORD7;
+    float2 TransmissionTexCoord : TEXCOORD7;
+    float3 WorldPosition : TEXCOORD8;
 };
 
 // Multiplies already-world-space vertices by the supplied row-major view/projection.
@@ -102,6 +137,7 @@ PixelInput VSMain(VertexInput input)
     output.SpecularTexCoord = input.SpecularTexCoord;
     output.EmissiveTexCoord = input.EmissiveTexCoord;
     output.SpecularColorTexCoord = input.SpecularColorTexCoord;
+    output.TransmissionTexCoord = input.TransmissionTexCoord;
     output.WorldPosition = input.Position;
     return output;
 }
@@ -222,7 +258,7 @@ float3 ApplyNormalMap(float3 tangent, float3 bitangent, float3 normal, bool fron
 // Direct glTF BRDF: separable Smith visibility and GGX distribution. A finite
 // alpha floor regularizes ideal mirrors for raster pixels; it does not change stored roughness.
 float3 MetallicRoughnessLight(float3 color, float3 normal, float3 view,
-    float metallic, float roughness, float specularStrength, float3 dielectricF0)
+    float metallic, float roughness, float specularStrength, float3 dielectricF0, float transmission)
 {
     const float pi = 3.14159265358979323846f;
     float nDotL = saturate(dot(normal, LightDirectionAndIntensity.xyz));
@@ -248,9 +284,39 @@ float3 MetallicRoughnessLight(float3 color, float3 normal, float3 view,
             // Color changes the dielectric normal-incidence reflectance; strength also scales grazing reflectance.
             float3 dielectricFresnel = lerp(dielectricF0, specularStrength.xxx, grazing);
             float diffuseWeight = 1.0f - max(dielectricFresnel.r, max(dielectricFresnel.g, dielectricFresnel.b));
-            float3 dielectric = diffuseWeight * color / pi + dielectricFresnel * microfacet;
+            float3 dielectric = (1.0f - transmission) * diffuseWeight * color / pi + dielectricFresnel * microfacet;
             float3 metal = (color + (1.0f - color) * grazing) * microfacet;
             result = lerp(dielectric, metal, metallic) * nDotL * LightDirectionAndIntensity.w;
+        }
+    }
+    return result;
+}
+
+// Thin-surface GGX transmission of the explicit directional light. Only light arriving on the
+// opposite side contributes; surface reflection above remains unchanged by transmission.
+float3 DirectTransmissionLight(float3 color, float3 normal, float3 view, float roughness,
+    float metallic, float transmission, float specularStrength, float3 dielectricF0)
+{
+    float nDotL = dot(normal, LightDirectionAndIntensity.xyz);
+    float nDotV = dot(normal, view);
+    float3 result = 0.0f;
+    if (nDotL < 0.0f && nDotV > 0.0f && transmission > 0.0f && metallic < 1.0f)
+    {
+        float3 halfVector = UnitNormalOrZero(view - 2.0f * nDotL * normal + LightDirectionAndIntensity.xyz);
+        float nDotH = saturate(dot(normal, halfVector));
+        float hDotL = dot(halfVector, LightDirectionAndIntensity.xyz);
+        float hDotV = dot(halfVector, view);
+        if (nDotH > 0.0f && hDotL < 0.0f && hDotV > 0.0f)
+        {
+            float alpha = max(roughness * roughness, 0.0001f);
+            float a2 = alpha * alpha;
+            float denominator = 1.0f - nDotH * nDotH + nDotH * nDotH * a2;
+            float distribution = a2 / (3.14159265358979323846f * denominator * denominator);
+            float visibilityL = -nDotL + sqrt(a2 + (1.0f - a2) * nDotL * nDotL);
+            float visibilityV = nDotV + sqrt(a2 + (1.0f - a2) * nDotV * nDotV);
+            float3 fresnel = lerp(dielectricF0, specularStrength.xxx, pow(1.0f - saturate(hDotV), 5.0f));
+            result = color * (1.0f - fresnel) * (distribution / (visibilityL * visibilityV)) *
+                (-nDotL * LightDirectionAndIntensity.w * transmission * (1.0f - metallic));
         }
     }
     return result;
@@ -292,7 +358,7 @@ uint4 PSInspection(PixelInput input, uint triangleId : SV_PrimitiveID, bool fron
 
 // Base, emissive and specular-color RGB decode from sRGB; strength and other data use linear UNORM views.
 // Missing maps have bound fallback descriptors but do not activate their branches.
-float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
+float4 ShadeSurface(PixelInput input, bool frontFace, out float coverage)
 {
     // The flag is constant across the draw; derivatives precede all varying branches.
     [branch] if (Flags.w == 2.0f) input.Normal = FlatSurfaceNormal(input.WorldPosition);
@@ -301,6 +367,7 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
     // remain defined for neighboring pixels, including masked edge fragments.
     float3 mapped = float3(0.0f, 0.0f, 1.0f);
     float occlusion = 1.0f;
+    float transmission = TransmissionFactor;
     float metallic = Pbr.y;
     float roughness = Pbr.z;
     float specularStrength = Pbr.w;
@@ -322,8 +389,11 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
     [branch] if ((extraMaps & 2) != 0) specularStrength *= SpecularTexture.Sample(SpecularSampler, input.SpecularTexCoord).a;
     [branch] if ((extraMaps & 4) != 0) emission *= EmissiveTexture.Sample(EmissiveSampler, input.EmissiveTexCoord).rgb;
     [branch] if ((extraMaps & 8) != 0) specularColor *= SpecularColorTexture.Sample(SpecularColorSampler, input.SpecularColorTexCoord).rgb;
+    [branch] if ((extraMaps & 16) != 0) transmission *= TransmissionTexture.Sample(TransmissionSampler, input.TransmissionTexCoord).r;
     ApplySurfaceAlpha(surface);
 
+    coverage = surface.a;
+    surface.a = 1.0f;
     if (Flags.z != 0.0f) return surface;
 
     float direct = 0.0f;
@@ -354,11 +424,49 @@ float4 PSMain(PixelInput input, bool frontFace : SV_IsFrontFace) : SV_TARGET
         float iorRatio = ior <= 2.0f ? (ior - 1.0f) / (ior + 1.0f) : 1.0f - 2.0f / (ior + 1.0f);
         float reflectance = Pbr.x < 0.0f ? 1.0f : Pbr.x == 1.5f ? 0.04f : iorRatio * iorRatio;
         float3 dielectricF0 = saturate(reflectance * specularColor) * specularStrength;
-        float3 directPbr = MetallicRoughnessLight(surface.rgb, normal, view, metallic, roughness, specularStrength, dielectricF0);
+        float3 directPbr = MetallicRoughnessLight(surface.rgb, normal, view, metallic, roughness, specularStrength, dielectricF0, transmission);
         // The explicit ambient control supplies diffuse irradiance. No environment/specular IBL is synthesized.
         float diffuseEnergy = (1.0f - metallic) * (1.0f - max(dielectricF0.r, max(dielectricF0.g, dielectricF0.b)));
-        surface.rgb = directPbr + surface.rgb * AmbientColor.rgb * (ambientScale * diffuseEnergy) + emission;
+        float3 transmitted = 0.0f;
+        [branch] if (transmission > 0.0f && metallic < 1.0f)
+        {
+            uint width, height, levels;
+            OpaqueScene.GetDimensions(0, width, height, levels);
+            // A thin sheet has no macroscopic ray displacement. Screen-space roughness uses a bounded
+            // mip approximation of the transmission lobe; no volume or arbitrary refraction is invented.
+            float iorRoughness = Pbr.x < 0.0f ? 1.0f : saturate(2.0f * (ior - 1.0f));
+            float lod = roughness * iorRoughness * (levels - 1);
+            float4 behind = OpaqueScene.SampleLevel(OpaqueSampler,
+                input.Position.xy / float2(width, height), lod);
+            float grazing = pow(1.0f - saturate(dot(normal, view)), 5.0f);
+            float3 fresnel = lerp(dielectricF0, specularStrength.xxx, grazing);
+            float3 throughput = (1.0f - fresnel) * ((1.0f - metallic) * transmission);
+            transmitted = behind.rgb * surface.rgb * throughput;
+            // Retain transparent capture backing. Coverage of the physical sheet is supplied separately
+            // to blending, so fractional authored alpha does not apply backing alpha a second time.
+            surface.a = 1.0f - (1.0f - behind.a) * min(throughput.r, min(throughput.g, throughput.b));
+        }
+        transmitted += DirectTransmissionLight(surface.rgb, normal, view, roughness, metallic,
+            transmission, specularStrength, dielectricF0);
+        surface.rgb = directPbr + surface.rgb * AmbientColor.rgb * (ambientScale * diffuseEnergy * (1.0f - transmission)) + transmitted + emission;
     }
     else surface.rgb = surface.rgb * (AmbientColor.rgb * ambientScale + direct) + emission;
     return surface;
+}
+
+// Dual-source blending keeps authored alpha-as-coverage distinct from the composited backing alpha.
+// Non-transmissive surfaces return alpha one, reproducing ordinary straight-alpha blending exactly.
+struct SurfaceOutput
+{
+    float4 Color : SV_TARGET0;
+    float4 Coverage : SV_TARGET1;
+};
+
+SurfaceOutput PSMain(PixelInput input, bool frontFace : SV_IsFrontFace)
+{
+    SurfaceOutput output;
+    float coverage;
+    output.Color = ShadeSurface(input, frontFace, coverage);
+    output.Coverage = coverage.xxxx;
+    return output;
 }

@@ -117,6 +117,8 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new Rendering.SceneAtomicProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--native-scene-pipeline-probe"
                 ? new Rendering.ScenePipelineProbeWindow(arguments[2])
+                : arguments.Length == 3 && arguments[1] == "--native-scene-transmission-probe"
+                ? new Rendering.SceneTransmissionProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--native-scene-additive-probe"
                 ? new Rendering.ScenePipelineProbeWindow(arguments[2], additiveOnly: true)
                 : arguments.Length == 3 && arguments[1] == "--native-scene-uv-probe"

@@ -17,7 +17,7 @@ public sealed class SceneTextureCoordinateSelectionTests
         {
             NormalTexture = Binding(1), OcclusionTexture = Binding(2),
             MetallicRoughnessTexture = Binding(3), SpecularTexture = Binding(4), EmissiveTexture = Binding(5),
-            SpecularColorTexture = Binding(6)
+            SpecularColorTexture = Binding(6), TransmissionTexture = Binding(8)
         };
         var selection = new SceneTextureCoordinateSelection(source, material);
         for (var index = 0; index < source.Vertices.Count; index++)
@@ -31,6 +31,7 @@ public sealed class SceneTextureCoordinateSelectionTests
             Assert.Equal(Coordinate(4, index), selected.Specular);
             Assert.Equal(Coordinate(5, index), selected.Emissive);
             Assert.Equal(Coordinate(6, index), selected.SpecularColor);
+            Assert.Equal(Coordinate(8, index), selected.Transmission);
 
             var packed = SceneGpuVertex.FromRigidBasis(vertex, Vector3.One, Vector3.UnitZ,
                 new Vector4(1, 0, 0, -1), Matrix4x4.CreateScale(2, 3, 4), selected);
@@ -41,6 +42,7 @@ public sealed class SceneTextureCoordinateSelectionTests
             Assert.Equal(selected.Specular, packed.SpecularTexCoord);
             Assert.Equal(selected.Emissive, packed.EmissiveTexCoord);
             Assert.Equal(selected.SpecularColor, packed.SpecularColorTexCoord);
+            Assert.Equal(selected.Transmission, packed.TransmissionTexCoord);
             Assert.Equal(new Vector3(2, 0, 0), packed.Tangent);
             Assert.Equal(new Vector3(0, -3, 0), packed.Bitangent);
         }
@@ -54,26 +56,43 @@ public sealed class SceneTextureCoordinateSelectionTests
         var selection = new SceneTextureCoordinateSelection(primitive, null);
         var primary = new Vector2(-3.25f, 9.5f);
         var selected = selection.Read(1, primary);
-        Assert.Equal(new SceneGpuTextureCoordinates(primary, primary, primary, primary, primary, primary, primary), selected);
+        Assert.Equal(new SceneGpuTextureCoordinates(primary, primary, primary, primary, primary, primary, primary, primary), selected);
     }
 
     /// <summary>Unvalidated direct callers cannot replace an absent authored coordinate domain with UV0.</summary>
     /// <param name="coordinateSet">A negative index or an index beyond all source domains.</param>
     [Theory]
     [InlineData(-1)]
-    [InlineData(8)]
+    [InlineData(9)]
     public void MissingSetsAreRejectedInsteadOfFallingBack(int coordinateSet)
     {
         var material = new SceneMaterial("invalid", Vector4.One, Binding(coordinateSet));
         Assert.Throws<InvalidDataException>(() => new SceneTextureCoordinateSelection(Primitive(), material));
     }
 
+    /// <summary>A zero transmission factor cannot bypass validation of its retained map's coordinate domain.</summary>
+    /// <param name="coordinateSet">A negative index or an index beyond the available authored domains.</param>
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(9)]
+    public void ZeroTransmissionFactorDoesNotBypassMapCoordinateValidation(int coordinateSet)
+    {
+        var material = new SceneMaterial("inactive transmission", Vector4.One, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            TransmissionFactor = 0,
+            TransmissionTexture = Binding(coordinateSet)
+        };
+
+        Assert.Throws<InvalidDataException>(() => new SceneTextureCoordinateSelection(Primitive(), material));
+    }
+
     /// <summary>Creates independently identifiable coordinate domains with a repeated position and distinct vertex identities.</summary>
-    /// <returns>Three original vertices and seven additional owned coordinate sets.</returns>
+    /// <returns>Three original vertices and eight additional owned coordinate sets.</returns>
     private static ScenePrimitive Primitive() => new("uv domains",
         Enumerable.Range(0, 3).Select(index => new SceneVertex(Vector3.Zero, Vector3.UnitZ,
             Vector4.One, Coordinate(0, index))), [0, 1, 2],
-        additionalTextureCoordinates: Enumerable.Range(1, 7).Select(set => new SceneTextureCoordinates(
+        additionalTextureCoordinates: Enumerable.Range(1, 8).Select(set => new SceneTextureCoordinates(
             Enumerable.Range(0, 3).Select(index => Coordinate(set, index)))));
 
     /// <summary>Returns a map binding whose source identity remains the same across independent UV selections.</summary>

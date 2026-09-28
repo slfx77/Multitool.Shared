@@ -28,6 +28,7 @@ public static class NativeSceneMaterialAdmission
         if ((uint)sceneIndex >= (uint)document.Scenes.Count)
             throw new ArgumentOutOfRangeException(nameof(sceneIndex));
         SceneValidation.ValidateStructure(document, cancellationToken);
+        ValidateSkyTransmission(document, sceneIndex, cancellationToken);
         var visited = new bool[document.Nodes.Count];
         var pending = new Stack<int>(document.Scenes[sceneIndex].RootNodeIndices);
         while (pending.TryPop(out var nodeIndex))
@@ -63,6 +64,7 @@ public static class NativeSceneMaterialAdmission
         ArgumentNullException.ThrowIfNull(pose);
         cancellationToken.ThrowIfCancellationRequested();
         var document = pose.Document;
+        ValidateSkyTransmission(document, pose.SceneIndex, cancellationToken);
         foreach (var instance in pose.Instances)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -72,6 +74,29 @@ public static class NativeSceneMaterialAdmission
             ValidateMaterial(document.Materials[materialIndex], materialIndex);
         }
         cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Rejects transmission on camera-centered backgrounds, which have no prior opaque scene to sample.</summary>
+    /// <param name="document">Exact validated source document.</param>
+    /// <param name="sceneIndex">Selected root domain, including inherited sky presentation.</param>
+    /// <param name="cancellationToken">Cancellation observed per visited node.</param>
+    private static void ValidateSkyTransmission(ModelDocument document, int sceneIndex, CancellationToken cancellationToken)
+    {
+        if (!document.Nodes.Any(static node => node.Presentation?.IsSky == true) ||
+            !document.Materials.Any(static material => material.TransmissionFactor > 0)) return;
+        var pending = new Stack<(int Node, bool Sky)>();
+        foreach (var root in document.Scenes[sceneIndex].RootNodeIndices) pending.Push((root, false));
+        while (pending.TryPop(out var item))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var node = document.Nodes[item.Node];
+            var sky = item.Sky || node.Presentation?.IsSky == true;
+            if (sky && node.MeshIndex is { } mesh)
+                foreach (var primitive in document.Meshes[mesh].Primitives)
+                    if (primitive.MaterialIndex is { } material && document.Materials[material].TransmissionFactor > 0)
+                        throw new NotSupportedException($"Native sky node {item.Node} requires an opaque scene before surface transmission.");
+            foreach (var child in node.Children) pending.Push((child, sky));
+        }
     }
 
     /// <summary>Rejects a single-sided authored-front guarantee when skin deformation can reverse individual triangles.</summary>
@@ -118,10 +143,10 @@ public static class NativeSceneMaterialAdmission
                 material.EmissiveStrength != 1f || material.SpecularColorFactor != System.Numerics.Vector3.One ||
                 material.IndexOfRefraction != 1.5f || material.TransmissionFactor != 0))
             return "lighting inputs that the unlit shader cannot consume";
-        if (material.TransmissionFactor != 0) return "surface transmission (TransmissionFactor)";
-        if (material.TransmissionTexture is not null) return "surface transmission texture mapping (TransmissionTexture)";
         if (material.LightingModel == SceneLightingModel.Lambert)
         {
+            if (material.TransmissionFactor != 0 || material.TransmissionTexture is not null)
+                return "surface transmission in the Lambert profile";
             if (material.MetallicRoughnessTexture is not null) return "metallic-roughness texture mapping in the Lambert profile";
             if (material.SpecularTexture is not null) return "specular texture mapping in the Lambert profile";
             if (material.SpecularColorTexture is not null) return "specular color texture mapping in the Lambert profile";

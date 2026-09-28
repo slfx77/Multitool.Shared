@@ -8,7 +8,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// <summary>Checks transformed per-map GPU staging while retaining vertex identity and authored tangent bases.</summary>
 public sealed class SceneTextureTransformSelectionTests
 {
-    /// <summary>Seven maps can share one image while independently transforming their selected source coordinates.</summary>
+    /// <summary>Eight maps can share one image while independently transforming their selected source coordinates.</summary>
     [Fact]
     public void MapsKeepIndependentTransformsAndAuthoredBasis()
     {
@@ -20,7 +20,11 @@ public sealed class SceneTextureTransformSelectionTests
                 Transform = new SceneTextureTransform(new(4, -3), new(-1, 2)) { TextureCoordinateOverride = 1 }
             },
             OcclusionTexture = Binding(3), MetallicRoughnessTexture = Binding(4),
-            SpecularTexture = Binding(5), EmissiveTexture = Binding(6), SpecularColorTexture = Binding(7)
+            SpecularTexture = Binding(5), EmissiveTexture = Binding(6), SpecularColorTexture = Binding(7),
+            TransmissionTexture = new SceneTextureBinding(0, 0)
+            {
+                Transform = new SceneTextureTransform(new(8, -8), new(2, -3)) { TextureCoordinateOverride = 1 }
+            }
         };
         var primary = primitive.Vertices[0].TexCoord;
         var selection = new SceneTextureCoordinateSelection(primitive, material);
@@ -32,6 +36,7 @@ public sealed class SceneTextureTransformSelectionTests
         Assert.Equal(new Vector2(5.25f, -4.25f), mapped.Specular);
         Assert.Equal(new Vector2(6.25f, -5.25f), mapped.Emissive);
         Assert.Equal(new Vector2(7.25f, -6.25f), mapped.SpecularColor);
+        Assert.Equal(new Vector2(12, -17), mapped.Transmission);
         Assert.Equal(new Vector2(.25f, .75f), primitive.Vertices[0].TexCoord);
         Assert.Equal(new Vector2(2, 3), primitive.AdditionalTextureCoordinates[0].Values[0]);
         var packed = SceneGpuVertex.FromRigidBasis(primitive.Vertices[0], Vector3.Zero, Vector3.UnitZ,
@@ -39,6 +44,7 @@ public sealed class SceneTextureTransformSelectionTests
         Assert.Equal(new Vector3(2, 0, 0), packed.Tangent);
         Assert.Equal(new Vector3(0, -3, 0), packed.Bitangent);
         Assert.Equal(mapped.Normal, packed.NormalTexCoord);
+        Assert.Equal(mapped.Transmission, packed.TransmissionTexCoord);
         Assert.Equal(mapped, selection.Read(0, primary));
     }
 
@@ -71,6 +77,23 @@ public sealed class SceneTextureTransformSelectionTests
         var binding = new SceneTextureBinding(0, 0)
         { Transform = SceneTextureTransform.Identity with { TextureCoordinateOverride = 2 } };
         Assert.Throws<InvalidDataException>(() => new SceneTextureCoordinateChannel(Primitive(), binding));
+    }
+
+    /// <summary>Inactive transmission still validates its effective override rather than accepting a valid UV0 fallback.</summary>
+    [Fact]
+    public void ZeroTransmissionFactorDoesNotBypassOverrideDomainValidation()
+    {
+        var material = new SceneMaterial("inactive transmission", Vector4.One, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            TransmissionFactor = 0,
+            TransmissionTexture = new SceneTextureBinding(0, 0)
+            {
+                Transform = SceneTextureTransform.Identity with { TextureCoordinateOverride = 2 }
+            }
+        };
+
+        Assert.Throws<InvalidDataException>(() => new SceneTextureCoordinateSelection(Primitive(), material));
     }
 
     /// <summary>Creates an independent translation using the same source image and sampler for every map.</summary>

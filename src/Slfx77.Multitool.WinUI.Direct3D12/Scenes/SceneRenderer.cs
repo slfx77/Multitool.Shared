@@ -26,6 +26,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private readonly SceneTexturePixels _pixels;
     private readonly SceneRenderBudget _budget;
     private readonly SceneDrawOrder _order;
+    private readonly bool _hasTransmission;
     private readonly ScenePresentationWorkspace? _presentation;
     private readonly RetiredResourceDisposal _resources = new();
     private readonly int _thread = Environment.CurrentManagedThreadId;
@@ -36,6 +37,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private SceneTextureResources? _textures;
     private ScenePipelineResources? _pipeline;
     private SceneFrameTargets? _targets;
+    private SceneOpaqueSnapshot? _opaqueSnapshot;
     private SceneSelectionOverlay? _selectionOverlay;
     private SceneInspectionTargets? _inspectionTargets;
     private int? _selectedNodeIndex;
@@ -102,6 +104,11 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             }
         }
         _order = new SceneDrawOrder(pose, _presentation, budget.DrawOrderBytes);
+        _hasTransmission = pose.Instances.Any(instance =>
+        {
+            var material = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].MaterialIndex;
+            return material is { } index && pose.Document.Materials[index].TransmissionFactor > 0;
+        });
     }
 
     /// <summary>Gets readiness only after all native owners initialize; a failed frame permanently faults this owner.</summary>
@@ -395,11 +402,21 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 _selectionDirty = false;
             }
             _targets!.Prepare(native, _budget.DepthBytes);
+            if (_hasTransmission)
+            {
+                if (_opaqueSnapshot is null)
+                {
+                    _opaqueSnapshot = new SceneOpaqueSnapshot(_device);
+                    _resources.Add(_opaqueSnapshot, "opaque scene transmission snapshot");
+                }
+                _opaqueSnapshot.Prepare(native.PixelWidth, native.PixelHeight, _budget.TransmissionBytes, _textures!);
+            }
             var device = _device;
             var commands = device.BeginFrame(native);
             _textures!.RecordUploads(commands);
             commands.SetGraphicsRootSignature(_pipeline!.RootSignature);
             _textures.Bind(commands);
+            commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OpaqueTextureRootParameter, _textures.GetOpaqueGpuDescriptor(0));
             commands.RSSetViewport(new Viewport(0, 0, native.PixelWidth, native.PixelHeight, 0, 1));
             commands.RSSetScissorRect(checked((int)native.PixelWidth), checked((int)native.PixelHeight));
             commands.OMSetRenderTargets(_targets.ColorTarget, _targets.DepthTarget);
@@ -410,9 +427,18 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             commands.ClearRenderTargetView(_targets.ColorTarget, new Color4(background.X, background.Y, background.Z, alpha));
             commands.ClearDepthStencilView(_targets.DepthTarget, ClearFlags.Depth, 1, 0);
             commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+            var snapshotRecorded = false;
             foreach (var instance in _order.Indices)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (_hasTransmission && !snapshotRecorded && _order.UsesOpaqueSnapshot(instance))
+                {
+                    _opaqueSnapshot!.Record(commands, native.CurrentTarget().Buffer, _textures, _pipeline);
+                    commands.RSSetViewport(new Viewport(0, 0, native.PixelWidth, native.PixelHeight, 0, 1));
+                    commands.RSSetScissorRect(checked((int)native.PixelWidth), checked((int)native.PixelHeight));
+                    commands.OMSetRenderTargets(_targets.ColorTarget, _targets.DepthTarget);
+                    snapshotRecorded = true;
+                }
                 Draw(commands, instance);
             }
             _selectionOverlay!.Draw(commands, _pipeline, _parameters.ViewProjection);
@@ -482,35 +508,18 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 (material?.MetallicRoughnessTexture is not null ? 1 : 0) |
                 (material?.SpecularTexture is not null ? 2 : 0) |
                 (material?.EmissiveTexture is not null ? 4 : 0) |
-                (material?.SpecularColorTexture is not null ? 8 : 0)),
+                (material?.SpecularColorTexture is not null ? 8 : 0) |
+                (material?.TransmissionTexture is not null ? 16 : 0)),
             inspection ? new Vector3(0, BitConverter.UInt32BitsToSingle(checked((uint)instanceIndex + 1)), 0)
-                : sampledMaterial.SpecularColor);
+                : sampledMaterial.SpecularColor, material?.TransmissionFactor ?? 0);
         commands.SetPipelineState(inspection
             ? _pipeline!.GetInspectionPipeline(material?.DoubleSided == true, winding, _parameters.Wireframe)
             : _pipeline!.GetPipeline(alphaMode, material?.DoubleSided == true, winding, sky, _parameters.Wireframe));
         commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter,
             SceneShaderConstants.DwordCount, &constants, 0);
-        var binding = _textures!.GetBinding(material?.Texture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.TextureRootParameter, binding.Texture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.SamplerRootParameter, binding.Sampler);
-        var normalBinding = _textures.GetBinding(material?.NormalTexture, linear: true);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.NormalTextureRootParameter, normalBinding.Texture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.NormalSamplerRootParameter, normalBinding.Sampler);
-        var occlusionBinding = _textures.GetBinding(material?.OcclusionTexture, linear: true);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OcclusionTextureRootParameter, occlusionBinding.Texture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OcclusionSamplerRootParameter, occlusionBinding.Sampler);
-        var metalRoughBinding = _textures.GetBinding(material?.MetallicRoughnessTexture, linear: true);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MetallicRoughnessTextureRootParameter, metalRoughBinding.Texture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MetallicRoughnessSamplerRootParameter, metalRoughBinding.Sampler);
-        var specularBinding = _textures.GetBinding(material?.SpecularTexture, linear: true);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.SpecularTextureRootParameter, specularBinding.Texture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.SpecularSamplerRootParameter, specularBinding.Sampler);
-        var emissiveBinding = _textures.GetBinding(material?.EmissiveTexture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.EmissiveTextureRootParameter, emissiveBinding.Texture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.EmissiveSamplerRootParameter, emissiveBinding.Sampler);
-        var specularColorBinding = _textures.GetBinding(material?.SpecularColorTexture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.SpecularColorTextureRootParameter, specularColorBinding.Texture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.SpecularColorSamplerRootParameter, specularColorBinding.Sampler);
+        var binding = _textures!.GetMaterialBinding(primitive.MaterialIndex);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MaterialTexturesRootParameter, binding.Texture);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MaterialSamplersRootParameter, binding.Sampler);
         var vertices = _geometry!.GetVertexView(instanceIndex);
         commands.IASetVertexBuffers(0, 1, &vertices);
         commands.IASetIndexBuffer(_geometry.GetIndexView(instanceIndex));

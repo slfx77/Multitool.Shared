@@ -9,7 +9,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Owned straight RGBA8 pixels for the exact images referenced by one selected scene.</summary>
 /// <remarks>PNG metadata does not alter texture colors or orientation. RGB bytes are interpreted as
-/// sRGB for base color/emission and linear UNORM for normal/occlusion/metallic-roughness/specular maps; alpha remains linear.
+/// sRGB for base color/emission and linear UNORM for normal/occlusion/metallic-roughness/specular/transmission maps; alpha remains linear.
 /// Each selected image identity is decoded once even when several map roles reference it. The first
 /// PNG frame retains its original dimensions. Explicit mip samplers retain authored lower levels exactly,
 /// including partial chains. When lower levels are absent, color and data roles generate separate
@@ -86,6 +86,7 @@ internal sealed class SceneTexturePixels
             AddImage(pose.Document, selected, material.SpecularTexture, SceneTextureMipUsage.Data);
             AddImage(pose.Document, selected, material.EmissiveTexture, SceneTextureMipUsage.Color);
             AddImage(pose.Document, selected, material.SpecularColorTexture, SceneTextureMipUsage.Color);
+            AddImage(pose.Document, selected, material.TransmissionTexture, SceneTextureMipUsage.Data);
         }
         var images = new Dictionary<int, DecodedImage>();
         var chains = new Dictionary<(int ImageIndex, bool Linear), IReadOnlyList<DecodedImage>>();

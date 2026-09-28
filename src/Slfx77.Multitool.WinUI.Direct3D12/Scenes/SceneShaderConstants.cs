@@ -5,7 +5,7 @@ using Slfx77.Multitool.Media.Models;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Exact 50-DWORD root-constant payload for native Lambert and metallic-roughness surfaces.</summary>
+/// <summary>Exact 52-DWORD root-constant payload for native Lambert and metallic-roughness surfaces.</summary>
 /// <remarks>The renderer supplies finite, coherent values. The matrix uses System.Numerics row-vector
 /// order; light direction is already normalized by the renderer. No intensity, color conversion,
 /// normalization or material fallback is introduced by this value type.</remarks>
@@ -13,9 +13,9 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 internal readonly struct SceneShaderConstants
 {
     /// <summary>The exact root-constant count, independent of descriptor-table parameters.</summary>
-    internal const uint DwordCount = 50;
+    internal const uint DwordCount = 52;
     /// <summary>The exact native constant payload size.</summary>
-    internal const int ByteLength = 200;
+    internal const int ByteLength = 208;
 
     /// <summary>Copies one coherent draw's matrix, material, explicit light and normal-admission flags.</summary>
     /// <param name="viewProjection">World-to-clip row-vector matrix, copied without transposition.</param>
@@ -28,9 +28,10 @@ internal readonly struct SceneShaderConstants
     /// <param name="view">Eye position with W=1 for perspective, or direction toward the viewer with W=0 for orthographic.</param>
     /// <param name="emission">Linear emissive RGB and map bits: metallic-roughness 1, specular strength 2, emissive 4, specular color 8.</param>
     /// <param name="specularColor">Linear dielectric specular color, defaulting to white; red occupies ambient W.</param>
+    /// <param name="transmissionFactor">Fraction of dielectric diffuse energy transmitted through the thin surface.</param>
     internal SceneShaderConstants(Matrix4x4 viewProjection, Vector4 baseColor,
         Vector4 lightDirectionAndIntensity, Vector4 ambientColor, Vector4 flags, Vector4 maps = default,
-        Vector4 pbr = default, Vector4 view = default, Vector4 emission = default, Vector3? specularColor = null)
+        Vector4 pbr = default, Vector4 view = default, Vector4 emission = default, Vector3? specularColor = null, float transmissionFactor = 0)
     {
         ViewProjection = viewProjection;
         BaseColor = baseColor;
@@ -43,6 +44,8 @@ internal readonly struct SceneShaderConstants
         View = view;
         Emission = emission;
         SpecularColorGB = new Vector2(color.Y, color.Z);
+        TransmissionFactor = transmissionFactor;
+        Padding = 0;
     }
 
     /// <summary>Selects the normal basis for this primitive and retains the material's map strengths.</summary>
@@ -98,4 +101,8 @@ internal readonly struct SceneShaderConstants
     internal readonly Vector4 Emission;
     /// <summary>Linear specular color green and blue at byte offset 192, keeping the root signature within 64 DWORDs.</summary>
     internal readonly Vector2 SpecularColorGB;
+    /// <summary>Thin-surface transmission factor at byte offset 200; independent of alpha coverage.</summary>
+    internal readonly float TransmissionFactor;
+    /// <summary>Zero alignment lane completing the final HLSL constant vector.</summary>
+    internal readonly float Padding;
 }

@@ -11,6 +11,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <param name="PresentedNormalBytes">Combined numeric CPU allowance for two pose identities and their presented normal banks.</param>
 /// <param name="InspectionBytes">Combined aligned picking targets, readback, descriptors and copied pixel results.</param>
 /// <param name="DrawOrderBytes">Numeric CPU allowance for draw ordering and cached posed bounds.</param>
+/// <param name="TransmissionBytes">Aligned opaque snapshot and mip-chain allowance, unused without transmission.</param>
 internal readonly record struct SceneRenderBudget(ulong GeometryBytes, ulong TextureBytes, ulong DepthBytes,
     ulong InspectionBytes = 8UL * 1024 * 1024, long PresentedNormalBytes = 512L * 1024 * 1024,
-    long DrawOrderBytes = 64L * 1024 * 1024);
+    long DrawOrderBytes = 64L * 1024 * 1024, ulong TransmissionBytes = 64UL * 1024 * 1024);

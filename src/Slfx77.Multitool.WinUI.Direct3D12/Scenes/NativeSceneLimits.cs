@@ -13,9 +13,11 @@ public sealed class NativeSceneLimits
     /// <param name="depthBytes">Maximum aligned current depth-buffer bytes.</param>
     /// <param name="inspectionBytes">Combined picking target, readback, descriptor and result allowance; zero disables allocation.</param>
     /// <param name="presentedNormalBytes">Total numeric CPU allowance for two camera-dependent normal workspaces; unused without facing joints.</param>
+    /// <param name="transmissionBytes">Aligned opaque snapshot and mip-chain allowance, unused without transmission.</param>
     /// <exception cref="ArgumentOutOfRangeException">The presented-normal allowance is negative.</exception>
     public NativeSceneLimits(ulong geometryBytes, ulong textureBytes, ulong depthBytes,
-        ulong inspectionBytes = 8UL * 1024 * 1024, long presentedNormalBytes = 512L * 1024 * 1024)
+        ulong inspectionBytes = 8UL * 1024 * 1024, long presentedNormalBytes = 512L * 1024 * 1024,
+        ulong transmissionBytes = 64UL * 1024 * 1024)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(presentedNormalBytes);
         PresentedNormalBytes = presentedNormalBytes;
@@ -23,6 +25,7 @@ public sealed class NativeSceneLimits
         TextureBytes = textureBytes;
         DepthBytes = depthBytes;
         InspectionBytes = inspectionBytes;
+        TransmissionBytes = transmissionBytes;
     }
 
     /// <summary>Gets the aligned geometry payload allowance.</summary>
@@ -35,6 +38,8 @@ public sealed class NativeSceneLimits
     public ulong InspectionBytes { get; }
     /// <summary>Gets the total numeric CPU allowance for the renderer-owned camera-dependent normal buffers.</summary>
     public long PresentedNormalBytes { get; }
+    /// <summary>Gets the aligned opaque scene and roughness mip allowance; zero disables transmission allocation.</summary>
+    public ulong TransmissionBytes { get; }
     /// <summary>Gets the complete native renderer allocation profile.</summary>
-    internal SceneRenderBudget Budget => new(GeometryBytes, TextureBytes, DepthBytes, InspectionBytes, PresentedNormalBytes);
+    internal SceneRenderBudget Budget => new(GeometryBytes, TextureBytes, DepthBytes, InspectionBytes, PresentedNormalBytes, TransmissionBytes: TransmissionBytes);
 }

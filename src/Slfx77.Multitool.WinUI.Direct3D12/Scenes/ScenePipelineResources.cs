@@ -13,36 +13,14 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// before native creation. Failed pipeline releases retain the root-signature prerequisite for retry.</remarks>
 internal sealed class ScenePipelineResources : IDisposable
 {
-    /// <summary>Root parameter for the exact fifty DWORD values at register b0.</summary>
+    /// <summary>Root parameter for the exact material and camera DWORD values at register b0.</summary>
     internal const uint ConstantsRootParameter = 0;
-    /// <summary>Root parameter for the single pixel-shader resource descriptor at t0.</summary>
-    internal const uint TextureRootParameter = 1;
-    /// <summary>Root parameter for the single pixel-shader sampler descriptor at s0.</summary>
-    internal const uint SamplerRootParameter = 2;
-    /// <summary>Normal-map resource table at t1.</summary>
-    internal const uint NormalTextureRootParameter = 3;
-    /// <summary>Normal-map sampler table at s1.</summary>
-    internal const uint NormalSamplerRootParameter = 4;
-    /// <summary>Occlusion-map resource table at t2.</summary>
-    internal const uint OcclusionTextureRootParameter = 5;
-    /// <summary>Occlusion-map sampler table at s2.</summary>
-    internal const uint OcclusionSamplerRootParameter = 6;
-    /// <summary>Linear metallic-roughness resource table at t3.</summary>
-    internal const uint MetallicRoughnessTextureRootParameter = 7;
-    /// <summary>Metallic-roughness sampler table at s3.</summary>
-    internal const uint MetallicRoughnessSamplerRootParameter = 8;
-    /// <summary>Linear dielectric specular strength resource table at t4.</summary>
-    internal const uint SpecularTextureRootParameter = 9;
-    /// <summary>Specular strength sampler table at s4.</summary>
-    internal const uint SpecularSamplerRootParameter = 10;
-    /// <summary>sRGB emissive resource table at t5.</summary>
-    internal const uint EmissiveTextureRootParameter = 11;
-    /// <summary>Emissive sampler table at s5.</summary>
-    internal const uint EmissiveSamplerRootParameter = 12;
-    /// <summary>sRGB specular-color resource table at t6.</summary>
-    internal const uint SpecularColorTextureRootParameter = 13;
-    /// <summary>Independent specular-color sampler table at s6.</summary>
-    internal const uint SpecularColorSamplerRootParameter = 14;
+    /// <summary>Contiguous material texture table at t0 through t7.</summary>
+    internal const uint MaterialTexturesRootParameter = 1;
+    /// <summary>Contiguous material sampler table at s0 through s7.</summary>
+    internal const uint MaterialSamplersRootParameter = 2;
+    /// <summary>One opaque-scene color or mip resource at t8.</summary>
+    internal const uint OpaqueTextureRootParameter = 3;
     /// <summary>The complete bounded family, including solid and material-bearing wireframe draws.</summary>
     internal const int PipelineCount = ScenePipelineVariants.Count;
     /// <summary>The bounded inspection family for material sidedness, rigid winding and wireframe rasterization.</summary>
@@ -62,7 +40,8 @@ internal sealed class ScenePipelineResources : IDisposable
         new("TEXCOORD", 3, Format.R32G32_Float, 88, 0),
         new("TEXCOORD", 4, Format.R32G32_Float, 96, 0),
         new("TEXCOORD", 5, Format.R32G32_Float, 104, 0),
-        new("TEXCOORD", 6, Format.R32G32_Float, 112, 0)
+        new("TEXCOORD", 6, Format.R32G32_Float, 112, 0),
+        new("TEXCOORD", 7, Format.R32G32_Float, 120, 0)
     ];
     /// <summary>The one exact sRGB output view expected from the containing frame-target owner.</summary>
     private static readonly Format[] TargetFormats = [Format.B8G8R8A8_UNorm_SRgb];
@@ -75,6 +54,7 @@ internal sealed class ScenePipelineResources : IDisposable
     private readonly ID3D12PipelineState?[] _inspectionPipelines = new ID3D12PipelineState?[InspectionPipelineCount];
     private ID3D12RootSignature? _rootSignature;
     private ID3D12PipelineState? _selectionPipeline;
+    private ID3D12PipelineState? _downsamplePipeline;
     private bool _initializationAttempted;
     private bool _initialized;
     private bool _inspectionInitializationAttempted;
@@ -99,6 +79,7 @@ internal sealed class ScenePipelineResources : IDisposable
             _resources.Add(() => ReleaseInspectionPipeline(slot), "native surface-inspection pipeline");
         }
         _resources.Add(ReleaseSelectionPipeline, "native selection pipeline");
+        _resources.Add(ReleaseDownsamplePipeline, "native opaque-color downsample pipeline");
         _resources.Add(ReleaseRootSignature, "native scene root signature", 1);
     }
 
@@ -121,6 +102,16 @@ internal sealed class ScenePipelineResources : IDisposable
         {
             VerifyReady();
             return _selectionPipeline!;
+        }
+    }
+
+    /// <summary>Gets the depth-free fullscreen opaque-color mip pipeline using the same root signature and descriptor heaps.</summary>
+    internal ID3D12PipelineState DownsamplePipeline
+    {
+        get
+        {
+            VerifyReady();
+            return _downsamplePipeline!;
         }
     }
 
@@ -164,6 +155,9 @@ internal sealed class ScenePipelineResources : IDisposable
         _selectionPipeline = _device.Device.CreateGraphicsPipelineState(CreateSelectionDescription(
             SceneShaderCompiler.Compile(source, "VSSelection", "vs_5_1"),
             SceneShaderCompiler.Compile(source, "PSSelection", "ps_5_1")));
+        _downsamplePipeline = _device.Device.CreateGraphicsPipelineState(CreateDownsampleDescription(
+            SceneShaderCompiler.Compile(source, "VSFullscreen", "vs_5_1"),
+            SceneShaderCompiler.Compile(source, "PSDownsample", "ps_5_1")));
         _initialized = true;
     }
 
@@ -228,44 +222,22 @@ internal sealed class ScenePipelineResources : IDisposable
         _inspectionInitialized = true;
     }
 
-    /// <summary>Describes fifty constants and fourteen independent one-entry tables, exactly the 64-DWORD root budget.</summary>
-    /// <returns>A root signature without application-owned static samplers or unbounded descriptor ranges.</returns>
+    /// <summary>Describes material constants, two eight-entry material tables and a separate opaque-scene texture.</summary>
+    /// <returns>A bounded root signature with one trilinear clamp sampler for opaque-scene sampling and mip generation.</returns>
     private static RootSignatureDescription1 CreateRootDescription()
     {
         var constants = new RootParameter1(new RootConstants(0, 0, SceneShaderConstants.DwordCount), ShaderVisibility.All);
-        var texture = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 0)), ShaderVisibility.Pixel);
-        var sampler = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 0)), ShaderVisibility.Pixel);
-        var normal = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 1)), ShaderVisibility.Pixel);
-        var normalSampler = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 1)), ShaderVisibility.Pixel);
-        var occlusion = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 2)), ShaderVisibility.Pixel);
-        var occlusionSampler = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 2)), ShaderVisibility.Pixel);
-        var metalRough = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 3)), ShaderVisibility.Pixel);
-        var metalRoughSampler = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 3)), ShaderVisibility.Pixel);
-        var specular = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 4)), ShaderVisibility.Pixel);
-        var specularSampler = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 4)), ShaderVisibility.Pixel);
-        var emissive = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 5)), ShaderVisibility.Pixel);
-        var emissiveSampler = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 5)), ShaderVisibility.Pixel);
-        var specularColor = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 6)), ShaderVisibility.Pixel);
-        var specularColorSampler = new RootParameter1(new RootDescriptorTable1(
-            new DescriptorRange1(DescriptorRangeType.Sampler, 1, 6)), ShaderVisibility.Pixel);
-        // Fifty constants plus fourteen one-DWORD tables cost exactly sixty-four DWORDs.
+        var textures = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 8, 0)), ShaderVisibility.Pixel);
+        var samplers = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.Sampler, 8, 0)), ShaderVisibility.Pixel);
+        var opaque = new RootParameter1(new RootDescriptorTable1(
+            new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 8)), ShaderVisibility.Pixel);
+        var clamp = new StaticSamplerDescription(8, Filter.MinMagMipLinear,
+            TextureAddressMode.Clamp, TextureAddressMode.Clamp, TextureAddressMode.Clamp,
+            0f, 1, ComparisonFunction.Never, StaticBorderColor.OpaqueBlack, 0f, float.MaxValue, ShaderVisibility.Pixel);
         return new RootSignatureDescription1(RootSignatureFlags.AllowInputAssemblerInputLayout,
-            [constants, texture, sampler, normal, normalSampler, occlusion, occlusionSampler,
-                metalRough, metalRoughSampler, specular, specularSampler, emissive, emissiveSampler,
-                specularColor, specularColorSampler]);
+            [constants, textures, samplers, opaque], [clamp]);
     }
 
     /// <summary>Owns serialization blobs explicitly and publishes the checked native result before blob cleanup.</summary>
@@ -311,7 +283,7 @@ internal sealed class ScenePipelineResources : IDisposable
             RootSignature = _rootSignature,
             VertexShader = vertexShader,
             PixelShader = pixelShader,
-            BlendState = CreateBlendDescription(alphaMode),
+            BlendState = CreateBlendDescription(alphaMode, dualSourceCoverage: true),
             RasterizerState = new RasterizerDescription
             {
                 FillMode = wireframe ? FillMode.Wireframe : FillMode.Solid,
@@ -340,6 +312,18 @@ internal sealed class ScenePipelineResources : IDisposable
         };
     }
 
+    /// <summary>Describes a fullscreen triangle that filters opaque-scene color into one sRGB mip with no depth attachment.</summary>
+    /// <param name="vertexShader">The vertex-ID fullscreen entry with no vertex buffer input.</param>
+    /// <param name="pixelShader">The previous-mip filtering entry using t8 and the static s8 sampler.</param>
+    /// <returns>A single-sample color-only triangle pipeline sharing the scene root signature.</returns>
+    private GraphicsPipelineStateDescription CreateDownsampleDescription(byte[] vertexShader, byte[] pixelShader)
+    {
+        var description = CreateDescription(SceneAlphaMode.Opaque, true, false, vertexShader, pixelShader, true);
+        description.InputLayout = new InputLayoutDescription(Array.Empty<InputElementDescription>());
+        description.DepthStencilFormat = Format.Unknown;
+        return description;
+    }
+
     /// <summary>Applies Bethesda's final, depth-independent line policy using the existing root-constant layout.</summary>
     /// <param name="vertexShader">Compiled position-only selection vertex entry.</param>
     /// <param name="pixelShader">Compiled constant-color selection pixel entry.</param>
@@ -347,7 +331,7 @@ internal sealed class ScenePipelineResources : IDisposable
     private GraphicsPipelineStateDescription CreateSelectionDescription(byte[] vertexShader, byte[] pixelShader)
     {
         var description = CreateDescription(SceneAlphaMode.Blend, true, false, vertexShader, pixelShader, true);
-        var blend = description.BlendState;
+        var blend = CreateBlendDescription(SceneAlphaMode.Blend);
         blend.RenderTarget[0].DestinationBlendAlpha = Blend.Zero;
         description.BlendState = blend;
         var rasterizer = description.RasterizerState;
@@ -361,18 +345,21 @@ internal sealed class ScenePipelineResources : IDisposable
 
     /// <summary>Preserves standard transparency and the nonpremultiplied additive effect profile with explicit color and alpha factors.</summary>
     /// <param name="alphaMode">Validated source material alpha behavior.</param>
+    /// <param name="dualSourceCoverage">Uses the scene shader's independent coverage output, preserving snapshot alpha.</param>
     /// <returns>One target: Blend attenuates the destination; Additive retains it in both RGB and alpha.</returns>
-    private static BlendDescription CreateBlendDescription(SceneAlphaMode alphaMode)
+    private static BlendDescription CreateBlendDescription(SceneAlphaMode alphaMode, bool dualSourceCoverage = false)
     {
         var result = new BlendDescription { AlphaToCoverageEnable = false, IndependentBlendEnable = false };
         result.RenderTarget[0] = new RenderTargetBlendDescription
         {
             BlendEnable = alphaMode is SceneAlphaMode.Blend or SceneAlphaMode.Additive,
-            SourceBlend = Blend.SourceAlpha,
-            DestinationBlend = alphaMode == SceneAlphaMode.Additive ? Blend.One : Blend.InverseSourceAlpha,
+            SourceBlend = dualSourceCoverage ? Blend.Source1Alpha : Blend.SourceAlpha,
+            DestinationBlend = alphaMode == SceneAlphaMode.Additive ? Blend.One :
+                dualSourceCoverage ? Blend.InverseSource1Alpha : Blend.InverseSourceAlpha,
             BlendOperation = BlendOperation.Add,
-            SourceBlendAlpha = Blend.One,
-            DestinationBlendAlpha = alphaMode == SceneAlphaMode.Additive ? Blend.One : Blend.InverseSourceAlpha,
+            SourceBlendAlpha = dualSourceCoverage ? Blend.Source1Alpha : Blend.One,
+            DestinationBlendAlpha = alphaMode == SceneAlphaMode.Additive ? Blend.One :
+                dualSourceCoverage ? Blend.InverseSource1Alpha : Blend.InverseSourceAlpha,
             BlendOperationAlpha = BlendOperation.Add,
             RenderTargetWriteMask = ColorWriteEnable.All
         };
@@ -410,6 +397,13 @@ internal sealed class ScenePipelineResources : IDisposable
     {
         _selectionPipeline?.Dispose();
         _selectionPipeline = null;
+    }
+
+    /// <summary>Releases the retired downsample PSO, retaining its exact handle if native release fails.</summary>
+    private void ReleaseDownsamplePipeline()
+    {
+        _downsamplePipeline?.Dispose();
+        _downsamplePipeline = null;
     }
 
     /// <summary>Releases the root signature only after every dependent pipeline has retired successfully.</summary>

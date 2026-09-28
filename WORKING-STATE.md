@@ -9,6 +9,13 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active: native thin-surface transmission.** Shared's scene renderer, texture
+bindings/coordinates, opaque snapshot/mip resources, draw order, material admission
+and bounded native tests are being updated in the canonical checkout. AWE remains
+at `b35f909` / Shared `ac42ed0` until rendering checks pass. New implementation
+scope and limits: [native surface transmission](docs/native-surface-transmission.md).
+No BMT application/pin edits, backup generations or publication.
+
 **Files verified-idle portraits — AWE runtime `e5656f3`, main `b35f909`, unchanged Shared pin `ac42ed0`.**
 Files now reuses Models’ exact Negatron membership and measured LCP idle evidence
 through retained source-relative reads. Executable/scene evidence, model, clip and

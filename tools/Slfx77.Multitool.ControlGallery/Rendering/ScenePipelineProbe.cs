@@ -405,16 +405,12 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             new Vector4(ambient, 0), new Vector4((float)alpha, draw["cutoff"]!.GetValue<float>(),
                 draw["unlit"]!.GetValue<bool>() ? 1 : 0, draw["undefinedNormal"]!.GetValue<bool>() ? 1 : 0));
         commands.SetGraphicsRoot32BitConstants(ScenePipelineResources.ConstantsRootParameter, SceneShaderConstants.DwordCount, &constants, 0);
-        var binding = _textures!.GetBinding(_inputs!.Binding(draw));
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.TextureRootParameter, binding.Texture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.SamplerRootParameter, binding.Sampler);
-        var fallback = _textures.GetBinding(null, linear: true);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.NormalTextureRootParameter, fallback.Texture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.NormalSamplerRootParameter, fallback.Sampler);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OcclusionTextureRootParameter, fallback.Texture);
-        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OcclusionSamplerRootParameter, fallback.Sampler);
+        var binding = _textures!.GetMaterialBinding(_inputs!.Document.Meshes[0].Primitives[instance].MaterialIndex);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MaterialTexturesRootParameter, binding.Texture);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.MaterialSamplersRootParameter, binding.Sampler);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OpaqueTextureRootParameter, _textures.GetOpaqueGpuDescriptor(0));
         var vertices = _geometry!.GetVertexView(instance);
-        if (vertices.StrideInBytes != 112) throw new InvalidOperationException("Native vertex ABI changed.");
+        if (vertices.StrideInBytes != SceneGpuVertex.Stride) throw new InvalidOperationException("Native vertex ABI changed.");
         commands.IASetVertexBuffers(0, 1, &vertices);
         commands.IASetIndexBuffer(_geometry.GetIndexView(instance));
         commands.DrawIndexedInstanced(3, 1, 0, 0, 0);

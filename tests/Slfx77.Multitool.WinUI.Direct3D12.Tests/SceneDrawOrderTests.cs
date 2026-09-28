@@ -1,5 +1,6 @@
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
 using SceneDrawOrder = Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneDrawOrder;
@@ -108,6 +109,101 @@ public sealed class SceneDrawOrderTests
 
         Assert.Equal([0, 2], order[..2]);
         Assert.Equal([3, 1], order[2..]);
+    }
+
+    /// <summary>A near transmissive surface waits for a later-authored opaque background to populate the snapshot.</summary>
+    [Fact]
+    public void OpaqueBackgroundPrecedesNearTransmissionDespiteSourceOrder()
+    {
+        var document = TransmissionScene(
+            (1, SceneAlphaMode.Opaque, 0.75f, false),
+            (20, SceneAlphaMode.Opaque, 0, false));
+
+        Assert.Equal([1, 0], Order(document, Camera()));
+    }
+
+    /// <summary>Masked backgrounds enter the opaque snapshot; masked transmission follows it before ordinary transparency and effects.</summary>
+    [Fact]
+    public void MaskedTransmissionRetainsCoverageWithinTheTransmissionPass()
+    {
+        var document = TransmissionScene(
+            (80, SceneAlphaMode.Blend, 0.5f, false),
+            (3, SceneAlphaMode.Opaque, 0.5f, false),
+            (40, SceneAlphaMode.Mask, 0, false),
+            (10, SceneAlphaMode.Mask, 0.5f, false),
+            (100, SceneAlphaMode.Additive, 0, false),
+            (7, SceneAlphaMode.Opaque, 0, false));
+
+        Assert.Equal([2, 5, 3, 1, 0, 4], Order(document, Camera()));
+    }
+
+    /// <summary>Camera reversal reorders transmissive surfaces by depth while preserving source identity for coplanar ties.</summary>
+    [Fact]
+    public void TransmissionTiesStayStableAcrossCameraReversal()
+    {
+        var pose = Posed(TransmissionScene(
+            (4, SceneAlphaMode.Opaque, 1, false),
+            (8, SceneAlphaMode.Mask, 0.5f, false),
+            (4, SceneAlphaMode.Mask, 0.25f, false)));
+        var order = new SceneDrawOrder(pose);
+        var version = pose.Version;
+
+        order.Update(Camera(), cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal([1, 0, 2], order.Indices.ToArray());
+        order.Update(Camera(forwardZ: -1), cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal([0, 2, 1], order.Indices.ToArray());
+        order.Update(Camera(), cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal([1, 0, 2], order.Indices.ToArray());
+        Assert.Equal(version, pose.Version);
+    }
+
+    /// <summary>Sky retains its authored background order before opaque geometry and the world transmission pass.</summary>
+    [Fact]
+    public void SkyIsCompleteBeforeWorldTransmission()
+    {
+        var document = TransmissionScene(
+            (1, SceneAlphaMode.Opaque, 0.75f, false),
+            (90, SceneAlphaMode.Blend, 0, true),
+            (20, SceneAlphaMode.Opaque, 0, false),
+            (40, SceneAlphaMode.Opaque, 0, true));
+        var pose = Posed(document);
+        var token = TestContext.Current.CancellationToken;
+        var camera = new CameraFrame(new CameraPose(Vector3.Zero, Vector3.UnitZ, Vector3.UnitY),
+            CameraLens.Orthographic(8, 0.1f, 100), 1);
+        var presentation = new ScenePresentationWorkspace(document, 0, token);
+        presentation.Update(pose, camera, token);
+        var order = new SceneDrawOrder(pose, presentation);
+
+        order.Update(new SceneRenderParameters(camera, Vector3.Zero, -Vector3.UnitZ, 1, Vector3.Zero),
+            presentation, token);
+
+        Assert.Equal([1, 3, 2, 0], order.Indices.ToArray());
+    }
+
+    /// <summary>Reuses the original triangle fixture with independent PBR and sky declarations per placement.</summary>
+    /// <param name="draws">Depth, alpha coverage, transmission fraction and background identity in authored order.</param>
+    /// <returns>A scene whose rendered placements retain separate source identities despite identical mesh labels.</returns>
+    private static ModelDocument TransmissionScene(params (float Z, SceneAlphaMode Alpha, float Factor, bool Sky)[] draws)
+    {
+        var geometry = Scene(draws.Select(static draw => draw.Z).ToArray()).Meshes[0].Primitives;
+        var materials = new List<SceneMaterial>();
+        var meshes = new List<SceneMesh>();
+        var nodes = new List<SceneNode>();
+        for (var index = 0; index < draws.Length; index++)
+        {
+            var draw = draws[index];
+            var primitive = geometry[index];
+            materials.Add(new SceneMaterial("surface", Vector4.One, alphaMode: draw.Alpha, unlit: false)
+            {
+                LightingModel = SceneLightingModel.MetallicRoughness,
+                TransmissionFactor = draw.Factor
+            });
+            meshes.Add(new SceneMesh("mesh", [new ScenePrimitive(primitive.Name, primitive.Vertices, primitive.Indices, index)]));
+            nodes.Add(new SceneNode("placement", Matrix4x4.Identity, meshIndex: index,
+                presentation: draw.Sky ? new SceneNodePresentation(isSky: true) : null));
+        }
+        return new ModelDocument("test", "transmission order",
+            [new SceneDefinition("scene", Enumerable.Range(0, draws.Length))], nodes, meshes, materials);
     }
 
     [Fact]

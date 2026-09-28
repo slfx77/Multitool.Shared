@@ -21,6 +21,9 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     private bool _disposed;
     private Task _retirement = Task.CompletedTask;
     private int _retirementInvocationDepth;
+    private IAsyncDisposable? _decoderOwner;
+    private IAsyncDisposable? _inputOwner;
+    private Task? _disposal;
 
     /// <summary>Creates a loader for one gallery's device-pixel cell size and presentation dispatcher.</summary>
     /// <param name="dispatcher">The owning UI dispatcher used only to publish completed thumbnails.</param>
@@ -37,21 +40,32 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     /// <param name="deviceScale">Positive finite scale used by the realized tiles.</param>
     /// <param name="maximumCacheEntries">Positive resident entry limit per source, including negative results.</param>
     /// <param name="maximumCacheBytes">Positive estimated pixel/diagnostic byte limit per source, independent of the disk cache.</param>
+    /// <param name="decoderOwner">Optional exclusive decoder or native capture owner, transferred only when construction succeeds.</param>
+    /// <param name="inputOwner">Optional exclusive source lease, transferred only when construction succeeds.</param>
     /// <exception cref="ArgumentNullException">The dispatcher is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A limit or extent is nonpositive, or the scale is nonfinite.</exception>
+    /// <exception cref="ArgumentException">The decoder and input owners are the same instance.</exception>
+    /// <remarks>Owned resources belong to this loader, across all of its sessions. Clearing or replacing a session
+    /// drains workers but retains these resources; final disposal drains every worker, then the decoder, then
+    /// the input. A failed dependent retirement retains its prerequisites rather than releasing live source data.</remarks>
     public ThumbnailLoader(DispatcherQueue dispatcher, int cellPixels, double deviceScale,
-        int maximumCacheEntries = 1024, long maximumCacheBytes = 32L * 1024 * 1024)
+        int maximumCacheEntries = 1024, long maximumCacheBytes = 32L * 1024 * 1024,
+        IAsyncDisposable? decoderOwner = null, IAsyncDisposable? inputOwner = null)
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(cellPixels);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumCacheEntries);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumCacheBytes);
         if (!double.IsFinite(deviceScale) || deviceScale <= 0) throw new ArgumentOutOfRangeException(nameof(deviceScale));
+        if (decoderOwner is not null && ReferenceEquals(decoderOwner, inputOwner))
+            throw new ArgumentException("Thumbnail decoder and input ownership must be distinct.", nameof(inputOwner));
         _dispatcher = dispatcher;
         _cellPixels = cellPixels;
         _deviceScale = deviceScale;
         _maximumCacheEntries = maximumCacheEntries;
         _maximumCacheBytes = maximumCacheBytes;
+        _decoderOwner = decoderOwner;
+        _inputOwner = inputOwner;
     }
 
     /// <summary>Gets real resident totals and lifetime lookup/eviction counters, including detached sources awaiting drain.</summary>
@@ -153,12 +167,12 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
         }
     }
 
-    /// <summary>Rejects synchronous waits initiated by a cancellation callback during this loader's own retirement.</summary>
+    /// <summary>Rejects synchronous waits initiated by cancellation or disposal callbacks during this loader's own retirement.</summary>
     /// <exception cref="InvalidOperationException">A callback would synchronously wait for its own completion.</exception>
     private void ThrowIfSynchronousRetirementReentry()
     {
         if (_retirementInvocationDepth != 0)
-            throw new InvalidOperationException("A thumbnail cancellation callback cannot synchronously wait for its own retirement.");
+            throw new InvalidOperationException("A thumbnail retirement callback cannot synchronously wait for its own completion.");
     }
 
     /// <summary>Queues one realized tile without duplicating an existing visual or pending request.</summary>
@@ -180,16 +194,59 @@ public sealed class ThumbnailLoader<TReference> : IDisposable, IAsyncDisposable 
     public void Dispose()
     {
         ThrowIfSynchronousRetirementReentry();
-        _disposed = true;
-        ClearSession();
+        DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
 
     /// <summary>Stops accepting sessions and asynchronously drains every detached decoder before source release.</summary>
-    /// <returns>The retained completion shared with overlapping clear or disposal calls.</returns>
+    /// <returns>The same complete worker, decoder and input retirement on repeated calls.</returns>
+    /// <remarks>Publishes completion before invoking cancellation or disposal callbacks. Failure retains the
+    /// failed owner and every unreleased prerequisite through the exception's retirement-owner entry; repeated
+    /// calls observe that failure without retrying releases. Callbacks must not synchronously wait on this task.</remarks>
     public ValueTask DisposeAsync()
     {
+        if (_disposal is not null) return new ValueTask(_disposal);
         _disposed = true;
-        return ClearSessionAsync();
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _disposal = completion.Task;
+        _ = CompleteDisposalAsync(completion);
+        return new ValueTask(_disposal);
+    }
+
+    /// <summary>Releases each dependency only after all of its users are known to have retired.</summary>
+    /// <param name="completion">The final retirement marker already visible to reentrant callers.</param>
+    /// <returns>Completion after ordered release succeeds or the original failure has been retained.</returns>
+    private async Task CompleteDisposalAsync(TaskCompletionSource completion)
+    {
+        try
+        {
+            await ClearSessionAsync().ConfigureAwait(false);
+            if (_decoderOwner is { } decoder)
+            {
+                await BeginOwnerRetirement(decoder).ConfigureAwait(false);
+                _decoderOwner = null;
+            }
+            if (_inputOwner is { } input)
+            {
+                await BeginOwnerRetirement(input).ConfigureAwait(false);
+                _inputOwner = null;
+            }
+            completion.TrySetResult();
+        }
+        catch (Exception error)
+        {
+            error.Data["Slfx77.Multitool.Thumbnail.RetirementOwner"] = this;
+            completion.TrySetException(error);
+        }
+    }
+
+    /// <summary>Rejects synchronous self-waiting from an owned resource's disposal callback.</summary>
+    /// <param name="owner">The dependent resource whose asynchronous retirement is starting.</param>
+    /// <returns>The owner's retirement without holding the callback guard across asynchronous work.</returns>
+    private ValueTask BeginOwnerRetirement(IAsyncDisposable owner)
+    {
+        _retirementInvocationDepth++;
+        try { return owner.DisposeAsync(); }
+        finally { _retirementInvocationDepth--; }
     }
 
     /// <summary>Skips recycled tiles, then decodes and publishes through two source-generation checks.</summary>

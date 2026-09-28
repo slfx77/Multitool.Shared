@@ -2,14 +2,14 @@ using System.Buffers.Binary;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Expands native grayscale16 samples without Windows grayscale-to-RGBA precision reduction.</summary>
+/// <summary>Expands raw grayscale16 samples without Windows grayscale-to-RGBA precision reduction.</summary>
 /// <remarks>The caller first validates the complete PNG with <see cref="ScenePngAdmission"/> and obtains
 /// raw Gray16 samples without color management. This helper preserves every sample bit and compares any
 /// admitted PNG transparency marker in the original sixteen-bit domain. It does not decode PNG scanlines.</remarks>
 internal static class SceneGray16Pixels
 {
-    /// <summary>Copies each native grayscale sample into straight RGBA16 while preserving exact PNG transparency.</summary>
-    /// <param name="grayLittleEndian">The complete borrowed native Gray16 buffer, with two little-endian bytes per pixel.</param>
+    /// <summary>Copies each raw grayscale sample into straight RGBA16 while preserving exact PNG transparency.</summary>
+    /// <param name="grayLittleEndian">The complete borrowed Gray16 buffer, with two little-endian bytes per pixel.</param>
     /// <param name="admittedPng">The immutable grayscale16 PNG already admitted by the strict PNG validator.</param>
     /// <param name="cancellationToken">Cancellation checked before allocation, between chunks and every 128 pixels.</param>
     /// <returns>Independent little-endian RGBA16 pixels; RGB retains the exact source sample and alpha is zero or 65535.</returns>

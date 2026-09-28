@@ -1,8 +1,9 @@
 # Native sixteen-bit PNG textures
 
 Native scene preparation preserves all source channel bits for PNG grayscale,
-RGB, grayscale-alpha and RGBA at depth 16. Windows reconstructs straight RGBA16,
-or native Gray16 followed by exact expansion for grayscale without alpha.
+RGB, grayscale-alpha and RGBA at depth 16. Windows reconstructs straight RGBA16
+for RGB, grayscale-alpha and RGBA. Grayscale without alpha uses the already pinned
+portable image codec to recover original Gray16 words, followed by exact expansion.
 Shared normalizes its little-endian samples into linear RGBA float32. Color roles
 decode the sRGB transfer function before filtering; data and alpha stay linear.
 Original encoded images are unchanged. Ordinary eight-bit chains keep their
@@ -32,7 +33,9 @@ Each float level occupies 16 bytes per pixel. Both requested interpretations and
 all retained lower levels count toward the existing pixel budget before Windows
 decoding. Conversion temporarily holds an integer RGBA buffer (eight bytes per
 pixel for depth 16) beside the retained output; grayscale expansion also borrows
-the two-byte-per-pixel Windows Gray16 result until expansion completes. Encoded data, Windows decoder
+the two-byte-per-pixel Gray16 result until expansion completes. The portable grayscale
+decoder uses one worker and a private allocator without pooling; its decoded frame
+and copied Gray16 result each occupy two bytes per pixel. Encoded data, codec
 working memory and aligned GPU/upload allocations remain separately accounted.
 Cancellation never abandons an in-flight Windows operation or its stream.
 
@@ -48,9 +51,11 @@ adoption are not yet accepted.
 installation: grayscale source words 32768 and 32769 both emerge as 32769 when
 requesting RGBA16. RGB16, grayscale-alpha16 and RGBA16 preserve the expected
 samples, including nonzero RGB at zero alpha. The grayscale path now requests
-native Gray16 and duplicates exact words, applying the original PNG `tRNS` marker
-before float conversion. This correction still awaits its native rerun. The
-earlier failed runs and their complete decoded-value evidence remain retained.
+native Gray16 in `Png16Native03`, but WinRT rejects that output format with
+`E_INVALIDARG`. Its RGB16 transparent-key check passes. The grayscale path instead
+uses ImageSharp's direct `L16`/`La32` channel handling, duplicates exact words and
+applies the original PNG `tRNS` marker before float conversion. This correction
+still awaits its native rerun. Earlier failures and decoded-value evidence remain.
 
 The dedicated `--native-scene-png16-probe` checks actual Windows decoding for the
 four legal layouts, transparent RGB, low-byte differences, color/data ownership,

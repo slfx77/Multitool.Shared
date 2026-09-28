@@ -254,6 +254,13 @@ internal sealed class SceneTexturePixels
         long bytes, int imageIndex, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        // WinRT rejects Gray16 requests, while its Gray16-to-Rgba16 conversion merges adjacent
+        // source words. The existing portable codec supplies exact grayscale samples on a worker;
+        // all other admitted layouts keep Windows decoding. No source lease is abandoned.
+        if (encoded[24] == 16 && encoded[25] == 0)
+            return await Task.Run(() => SceneGray16Pixels.Expand(
+                PngGray16Decoder.Decode(encoded, checked((int)expectedWidth), checked((int)expectedHeight), cancellationToken),
+                encoded, cancellationToken), cancellationToken).ConfigureAwait(false);
         using var stream = new MemoryStream(encoded, writable: false);
         using var nativeStream = stream.AsRandomAccessStream();
         var decoder = await BitmapDecoder.CreateAsync(BitmapDecoder.PngDecoderId, nativeStream)
@@ -261,18 +268,15 @@ internal sealed class SceneTexturePixels
         cancellationToken.ThrowIfCancellationRequested();
         if (decoder.PixelWidth != expectedWidth || decoder.PixelHeight != expectedHeight)
             throw new InvalidDataException($"Scene image {imageIndex} disagrees with its admitted PNG header.");
-        // Windows' Gray16-to-Rgba16 conversion merges some adjacent ushort samples. Preserve its
-        // native grayscale words and expand them ourselves, including the exact PNG tRNS marker.
-        var gray16 = encoded[24] == 16 && encoded[25] == 0;
-        var format = gray16 ? BitmapPixelFormat.Gray16 : encoded[24] == 16 ? BitmapPixelFormat.Rgba16 : BitmapPixelFormat.Rgba8;
-        var pixels = await decoder.GetPixelDataAsync(format, gray16 ? BitmapAlphaMode.Ignore : BitmapAlphaMode.Straight,
+        var format = encoded[24] == 16 ? BitmapPixelFormat.Rgba16 : BitmapPixelFormat.Rgba8;
+        var pixels = await decoder.GetPixelDataAsync(format, BitmapAlphaMode.Straight,
             new BitmapTransform(), ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage)
             .AsTask().ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         var rgba = pixels.DetachPixelData();
-        if (rgba.LongLength != (gray16 ? bytes / 4 : bytes))
+        if (rgba.LongLength != bytes)
             throw new InvalidDataException($"Scene image {imageIndex} has unexpected decoded dimensions.");
-        return gray16 ? SceneGray16Pixels.Expand(rgba, encoded, cancellationToken) : rgba;
+        return rgba;
     }
 
     /// <summary>Retains a selected image and accumulates only explicitly requested mip interpretations.</summary>

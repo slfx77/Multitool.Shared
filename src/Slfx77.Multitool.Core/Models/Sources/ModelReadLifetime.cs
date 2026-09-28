@@ -27,7 +27,7 @@ public sealed class ModelReadLifetime
     /// <param name="nativeDetail">The native raw-byte retention level.</param>
     /// <param name="appOptions">Opaque immutable application read options.</param>
     /// <param name="companionResolver">Borrowed companion resolver; null uses retained-source lookup.</param>
-    /// <param name="purpose">Conversion or full inspection without image pixel decoding.</param>
+    /// <param name="purpose">Conversion, native preview, or full inspection without image pixel decoding.</param>
     /// <param name="cancellationToken">Cancels opening, reading, companion work and structure validation.</param>
     /// <returns>The owned model and complete source coverage without live parser handles.</returns>
     /// <exception cref="InvalidOperationException">This lifetime has already attempted a read.</exception>

@@ -10,7 +10,7 @@ public sealed class ModelReadContext
     /// <param name="nativeDetail">The explicitly requested native byte retention level.</param>
     /// <param name="appOptions">Opaque application strings copied into a bounded immutable ordinal snapshot.</param>
     /// <param name="companionResolver">Borrowed resolver; null uses existing retained-source sibling/basename resolution.</param>
-    /// <param name="purpose">Conversion by default; inspection requires complete geometry and metadata without image pixel decoding.</param>
+    /// <param name="purpose">Conversion by default; inspection retains encoded images, while preview prepares display pixels without requiring known physical units.</param>
     /// <exception cref="ArgumentException">The input is unreadable, positioned past its start, or an option/detail is invalid.</exception>
     public ModelReadContext(ModelSourceItem item, Stream input, IModelReadCacheScope cacheScope,
         ModelNativeDetail nativeDetail = ModelNativeDetail.Metadata,
@@ -41,7 +41,7 @@ public sealed class ModelReadContext
     public IModelReadCacheScope CacheScope { get; }
     /// <summary>The native raw-byte retention policy.</summary>
     public ModelNativeDetail NativeDetail { get; }
-    /// <summary>The read's purpose; inspection retains full model semantics without decoding image pixels.</summary>
+    /// <summary>The read's purpose; inspection retains encoded images, while preview prepares pixels and may retain unknown physical units.</summary>
     public ModelReadPurpose Purpose { get; }
     /// <summary>Immutable opaque application options, interpreted only by the application's reader.</summary>
     public IReadOnlyDictionary<string, string> AppOptions { get; }

@@ -56,11 +56,12 @@ public sealed class BlendExtendedBillboardTests
         var document = Document([Extended(0), position, Legacy()],
             new(SceneReflectedFaceRule.DrawnWinding, SceneValueProvenance.ReverseEngineered, culling));
         var plan = Plan(document);
-        AssertUnloweredFaces(Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "reflectedFaces"));
+        AssertReflectionDeclaration(Assert.Single(plan.Fidelity.Rows, row => row.FeatureId == "reflectedFaces"));
+        Assert.Equal(3, plan.Fidelity.Rows.Count(row => row.ReasonCode == BlendReasonCodes.ReflectedFacesMissingMaterial));
 
         using var tree = new BlendTestTree();
         using var package = await BlendTestPackage.WriteAsync(tree, document);
-        Assert.Equal(6, package.Root.GetProperty("packageVersion").GetInt32());
+        Assert.Equal(7, package.Root.GetProperty("packageVersion").GetInt32());
         Assert.Equal(2, package.Root.GetProperty("evaluationVersion").GetInt32());
         var nodes = package.Root.GetProperty("nodes");
         Assert.Equal(3, nodes.GetArrayLength());
@@ -154,19 +155,14 @@ public sealed class BlendExtendedBillboardTests
             BlendTestDocuments.Options(), TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Checks the unimplemented culling route's explicit whole-visibility loss without claiming a rendered measurement.</summary>
+    /// <summary>Checks source declaration metadata independently from the per-instance visibility classifications.</summary>
     /// <param name="row">The writer's document-level fidelity row.</param>
-    private static void AssertUnloweredFaces(ModelFidelityRow row)
+    private static void AssertReflectionDeclaration(ModelFidelityRow row)
     {
-        Assert.Equal(ModelFidelityOutcome.Degraded, row.Outcome);
-        Assert.Equal("reflected-face-unlowered", row.ReasonCode);
-        Assert.Contains("not implemented", row.Description, StringComparison.Ordinal);
-        Assert.Contains("not a rendered measurement", row.Description, StringComparison.Ordinal);
-        Assert.Equal("reflected single-sided visibility mismatch", row.Bounds!.Domain);
-        Assert.Equal("fraction", row.Bounds.Unit);
-        Assert.Equal(0, row.Bounds.MaximumError);
-        Assert.Equal(1, row.Bounds.ObservedError);
-        Assert.False(row.Bounds.IsWithinLimit);
+        Assert.Equal(ModelFidelityOutcome.Metadata, row.Outcome);
+        Assert.Equal(BlendReasonCodes.ReflectedFacesDeclaration, row.ReasonCode);
+        Assert.Contains("per node and primitive instance", row.Description, StringComparison.Ordinal);
+        Assert.Null(row.Bounds);
     }
 
     /// <summary>Checks undeclared additions stay absent rather than acquiring inferred metadata defaults.</summary>

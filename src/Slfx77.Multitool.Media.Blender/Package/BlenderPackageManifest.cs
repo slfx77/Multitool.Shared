@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>The versioned <c>manifest.json</c>: the document graph, streams, images and explicit writer projections.</summary>
-/// <param name="PackageVersion">The required schema and construction revision; versions five and six name their evaluation layout separately.</param>
+/// <param name="PackageVersion">The required schema and construction revision; versions five through seven name their evaluation layout separately.</param>
 /// <param name="Name">The document label.</param>
 /// <param name="SourceFormat">The adapter's source-family identifier, stored as <c>mt_source_format</c>.</param>
 /// <param name="SourceIdentity">The adapter's exact source identity, or null; never an inferred file name.</param>
@@ -42,7 +42,7 @@ public sealed record BlenderPackageManifest(int PackageVersion, string Name, str
 {
     /// <summary>Optional source reflection-culling declaration; actual lowering is classified separately by fidelity rows.</summary>
     public BlenderPackageReflectedFacesManifest? ReflectedFaces { get; init; }
-    /// <summary>Required in versions five and six: the static (2), projected-bind (3) or numeric-animation (4) evaluation layout.</summary>
+    /// <summary>Required in versions five through seven: the static (2), projected-bind (3) or numeric-animation (4) evaluation layout.</summary>
     public int? EvaluationVersion { get; init; }
 
     /// <summary>The baseline package revision used when no evaluated bind projection is required.</summary>
@@ -57,4 +57,6 @@ public sealed record BlenderPackageManifest(int PackageVersion, string Name, str
     public const int FacingDeclarationPackageVersion = 5;
     /// <summary>Requires stock-constraint lowering of supported typed facing; earlier declaration-only importers reject it.</summary>
     public const int TypedFacingPackageVersion = 6;
+    /// <summary>Requires per-instance reflection-culling lowering rather than declaration-only reflection metadata.</summary>
+    public const int ReflectedFacesPackageVersion = 7;
 }

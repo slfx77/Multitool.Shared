@@ -51,6 +51,7 @@ internal static class BlendAdmission
         var bindProjections = AddSkinRows(document, options, rootScale, nativeAnimation, lanes, rows, cancellationToken);
         AddAnimatedWeightRows(document, nativeAnimation, rows, cancellationToken);
         AddNodeRows(document, nativeAnimation, rows, cancellationToken);
+        BlendReflectedFaceAdmission.AddRows(document, rows, cancellationToken);
         AddAnimationRows(document, rows, cancellationToken);
 
         if (rows.Count > ModelFidelityReport.MaximumRows)
@@ -158,9 +159,9 @@ internal static class BlendAdmission
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (document.ReflectedFaces is { } reflected)
-            rows.Add(Row(new(SceneElementKind.Document), "reflectedFaces", ModelFidelityOutcome.Degraded,
-                "reflected-face-unlowered", F($"The declared {reflected.Rule} rule ({reflected.Provenance}) is retained in mt_reflected_faces. Reflection-culling conversion is not implemented; Blender uses its native rule. Single-sided visibility may differ completely under reflection. The stated error is the worst-case fraction, not a rendered measurement."),
-                new ModelFidelityBounds("reflected single-sided visibility mismatch", "fraction", 0, 1)));
+            rows.Add(Row(new(SceneElementKind.Document), "reflectedFaces", ModelFidelityOutcome.Metadata,
+                BlendReasonCodes.ReflectedFacesDeclaration,
+                F($"The declared {reflected.Rule} rule ({reflected.Provenance}) is retained in mt_reflected_faces. Evidence excerpt: {Clip(reflected.Evidence ?? "(none)")}. The complete evidence is retained verbatim in the package. Visibility conversion is classified per node and primitive instance, separately from normal and shading behavior.")));
         var lit = 0;
         var lambert = 0;
         var specular = 0;
@@ -366,8 +367,11 @@ internal static class BlendAdmission
                     F($"Priority {order.Priority}, sort {order.Sort} kept as mt_draw_order.")));
             if (state?.Stencil is { } stencil)
             {
-                rows.Add(Row(target, "renderState/stencil/drawMode", ModelFidelityOutcome.Converted, BlendReasonCodes.StencilDrawMode,
-                    F($"Draw mode {stencil.DrawMode} becomes backface culling {(stencil.DrawMode == SceneStencilDrawMode.Both ? "off" : "on with the winding it selects")}.")));
+                rows.Add(state.Cull is { } explicitCull
+                    ? Row(target, "renderState/stencil/drawMode", ModelFidelityOutcome.Metadata, BlendReasonCodes.StencilDrawModeOverridden,
+                        F($"Stencil draw mode {stencil.DrawMode} is retained in mt_render_state; explicit cull mode {explicitCull} takes precedence for drawn orientation."))
+                    : Row(target, "renderState/stencil/drawMode", ModelFidelityOutcome.Converted, BlendReasonCodes.StencilDrawMode,
+                        F($"Draw mode {stencil.DrawMode} becomes backface culling {(stencil.DrawMode == SceneStencilDrawMode.Both ? "off" : "on with the winding it selects")}. Reflection handling is classified separately for each instance.")));
                 if (stencil.Test is { } stencilTest)
                     rows.Add(stencilTest.Enabled
                         ? Row(target, "renderState/stencil/test", ModelFidelityOutcome.Degraded, BlendReasonCodes.StencilTest,
@@ -375,7 +379,7 @@ internal static class BlendAdmission
                         : Row(target, "renderState/stencil/test", ModelFidelityOutcome.Exact, BlendReasonCodes.StencilTestDisabled,
                             "The declared stencil test is disabled; its parameters stay in mt_render_state."));
             }
-            if (state?.Cull is { } cull) rows.Add(CullRow(target, cull, state.FrontFace));
+            if (state?.Cull is { } cull) rows.Add(CullRow(target, cull, state.FrontFace, document.ReflectedFaces is not null));
             if (state?.VertexColorUse is { } use)
                 rows.Add(Row(target, "renderState/vertexColorUse", ModelFidelityOutcome.Exact, BlendReasonCodes.VertexColorSource,
                     F($"Vertex RGB to {use.Source} with lighting {use.Lighting}, neutral scale ({use.NeutralScale.X:R}, {use.NeutralScale.Y:R}, {use.NeutralScale.Z:R}, {use.NeutralScale.W:R}), alpha {(use.UseAlphaForOpacity ? "affects" : "does not affect")} opacity, through an attribute node.")));
@@ -524,13 +528,21 @@ internal static class BlendAdmission
             F($"Depth test {depth.Compare}, write {depth.Write}."));
     }
 
-    private static ModelFidelityRow CullRow(SceneElementRef target, SceneCullMode cull, SceneFaceWinding? frontFace) => cull switch
+    /// <summary>Reports material culling independently from reflection policy and its per-instance construction.</summary>
+    /// <param name="target">The source material identity.</param><param name="cull">The requested culled orientations.</param>
+    /// <param name="frontFace">The declared source front winding.</param>
+    /// <param name="reflectionConstruction">Whether version seven guarantees separate hidden geometry for two-sided exclusion.</param>
+    /// <returns>The material row; reflected placement and shading qualifications are separate rows.</returns>
+    private static ModelFidelityRow CullRow(SceneElementRef target, SceneCullMode cull, SceneFaceWinding? frontFace,
+        bool reflectionConstruction) => cull switch
     {
         SceneCullMode.None => Row(target, "renderState/cull", ModelFidelityOutcome.Exact, BlendReasonCodes.CullNone, "Both faces drawn; backface culling off."),
         SceneCullMode.Back => Row(target, "renderState/cull", ModelFidelityOutcome.Exact, BlendReasonCodes.CullBack,
-            F($"Back faces culled with front face {frontFace}.")),
+            F($"Back faces culled with front face {frontFace}; reflection handling is classified separately for each instance.")),
         SceneCullMode.Front => Row(target, "renderState/cull", ModelFidelityOutcome.Converted, BlendReasonCodes.CullFront,
-            F($"Front faces culled: winding {frontFace} reversed under backface culling.")),
+            F($"Front faces culled: winding {frontFace} reversed under backface culling; reflection handling is classified separately for each instance.")),
+        SceneCullMode.FrontAndBack when reflectionConstruction => Row(target, "renderState/cull", ModelFidelityOutcome.Converted,
+            BlendReasonCodes.CullFrontAndBack, "Both orientations are culled by hiding each geometry instance independently of its transform controller; the version-seven importer preserves descendant transforms and animation."),
         _ => Row(target, "renderState/cull", ModelFidelityOutcome.Degraded, BlendReasonCodes.CullFrontAndBack,
             "Both orientations culled; nothing is drawn and no material setting expresses that.")
     };

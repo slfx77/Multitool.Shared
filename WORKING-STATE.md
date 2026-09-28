@@ -14,12 +14,23 @@ consumer integration and release acceptance remain separate states.
 | `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime **c7bb6e9**; typed Blender construction **805d4c7**, determinant repair **3098102** | Ten typed Blender facing constructions implemented. Real Blender 5.1.1 save/reopen passes 195 placement observations; Core 42, portable Blender 102 and importer Python 96 cases pass. Native integration from f9b94be retained. |
 | `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **5579066**, tested adoption **76d1dc2**, exact Shared **c7bb6e9660c2c54d2bd7eb0859ab018959314ad3** | Portable Release, 227 selected model/CLI/Granny cases and Windows GUI Release pass. GUI compiled, not launched. |
 
-Current component files: Shared `Media.Blender/BlendBillboardConstraints`,
-`BlendTypedBillboardKind`, `BlendAdmission`, `BlendReasonCodes`,
-`Package/BlenderPackageManifest*`, `Python/import_model.py`; Core
-`Models/ScenePresentationWorkspace`; focused Core, Blender and importer tests.
-All runtime edits are committed in canonical Shared. AWE adopts only the exact
-pin; no framework source is edited in its submodule.
+Current component in progress: Blender reflected-face culling in canonical Shared.
+Active files: `Media.Blender/BlendReflectedFaceAdmission`, `BlendAdmission`,
+`BlendReasonCodes`, `Package/BlenderPackageManifest*`, `Python/import_model.py`,
+and focused Blender/importer tests. Version 7 distinguishes per-instance
+AuthoredFront/DrawnWinding construction; older packages retain their behavior.
+The native Geometry Nodes correction reads each evaluated object determinant,
+captures evaluated corner normals, reverses faces, and restores those normals.
+No common material graphs, source meshes or playback handlers are copied.
+
+Standalone Blender 5.1.1 EEVEE renders confirm object-handedness compensation.
+The normal-preserving graph passes 16 saved/reopened observations with exact
+custom/flat normals, UV ownership, positions and reseeks; simple drivers work
+with automatic scripts disabled. The initial socket-name error and corrected
+receipt remain under `ReflectedFaceProbe02`. Full writer integration, focused
+regression checks and AWE adoption are pending; c7bb6e9 remains the verified
+consumer runtime. Missing-material defaults, AuthoredFront skins and general
+reflected lighting/normal-map fidelity remain explicit gaps.
 
 Version 6 packages construct typed facing with stock Blender constraints and
 simple expression drivers. Source actions stay on controllers; descendants

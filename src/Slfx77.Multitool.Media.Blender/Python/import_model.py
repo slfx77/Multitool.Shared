@@ -1692,6 +1692,7 @@ class _BuildContext:
         self.property_targets = {}       # material ordinal -> exact (property kind, source layer ordinal)
         self.property_bindings = {}      # (material ordinal, variant) -> native socket paths and rest values
         self.visibility_enabled = False # separate geometry from controllers when visibility is animated
+        self.reflected_face_group = None # one native normal-preserving face-reversal graph
 
 
 # ---------------------------------------------------------------------------
@@ -1767,6 +1768,116 @@ def _culling(entry):
     if bool(entry.get("doubleSided", False)):
         return False, False, "doubleSided"
     return True, False, "singleSided"
+
+
+
+def _reflection_rule(manifest):
+    """Activate explicit reflection lowering only at its version-seven construction boundary."""
+    if manifest.get("packageVersion") != 7:
+        return None
+    declaration = manifest.get("reflectedFaces")
+    if not isinstance(declaration, dict) or declaration.get("rule") not in ("AuthoredFront", "DrawnWinding"):
+        raise PackageError("Package version 7 requires an explicit AuthoredFront or DrawnWinding rule.")
+    return declaration["rule"]
+
+
+def _never_drawn(ctx, node, primitive):
+    """Return source visibility exclusions without hiding the transform controller or its descendants."""
+    index = primitive.get("material")
+    material = {} if index is None else ctx.manifest["materials"][int(index)]
+    return (node.get("role") == "NoDraw" or primitive.get("purpose") == "NoDraw"
+            or (material.get("renderState") or {}).get("cull") == "FrontAndBack")
+
+
+def _matrix_determinant_variables(driver, obj):
+    """Read the evaluated final linear transform; Blender world-scale variables erase handedness."""
+    for row in range(3):
+        for column in range(3):
+            variable = driver.variables.new()
+            variable.name, variable.type = "m%d%d" % (row, column), "SINGLE_PROP"
+            variable.targets[0].id = obj
+            variable.targets[0].data_path = "matrix_world[%d][%d]" % (row, column)
+    return "m00*(m11*m22-m12*m21)-m01*(m10*m22-m12*m20)+m02*(m10*m21-m11*m20)"
+
+
+
+def _reflected_face_group():
+    """Build one saved native graph that reverses winding without negating evaluated corner normals.
+
+    Capture happens after earlier modifiers, so skins, morphs and flat normals retain their evaluated values.
+    Anonymous corner data follows the same corners through Flip Faces; UVs and other source attributes stay on
+    their original elements. No source mesh, material graph, action or playback callback is duplicated.
+    """
+    group = bpy.data.node_groups.new("mt_reflected_face_winding", "GeometryNodeTree")
+    group.interface.new_socket(name="Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    group.interface.new_socket(name="Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    selection = group.interface.new_socket(name="Flip", in_out="INPUT", socket_type="NodeSocketBool")
+    incoming = group.nodes.new("NodeGroupInput")
+    outgoing = group.nodes.new("NodeGroupOutput")
+    normal = group.nodes.new("GeometryNodeInputNormal")
+    capture = group.nodes.new("GeometryNodeCaptureAttribute")
+    capture.domain = "CORNER"
+    capture.capture_items.clear()
+    capture.capture_items.new("VECTOR", "Preserved Normal")
+    flip = group.nodes.new("GeometryNodeFlipFaces")
+    restore = group.nodes.new("GeometryNodeSetMeshNormal")
+    restore.mode = "FREE"
+    restore.domain = "CORNER"
+    group.links.new(incoming.outputs["Geometry"], capture.inputs["Geometry"])
+    group.links.new(normal.outputs["Normal"], capture.inputs["Preserved Normal"])
+    group.links.new(capture.outputs["Geometry"], flip.inputs["Mesh"])
+    group.links.new(incoming.outputs["Flip"], flip.inputs["Selection"])
+    group.links.new(flip.outputs["Mesh"], restore.inputs["Mesh"])
+    group.links.new(capture.outputs["Preserved Normal"], restore.inputs["Custom Normal"])
+    group.links.new(restore.outputs["Mesh"], outgoing.inputs["Geometry"])
+    return group, selection.identifier
+
+
+def _reflected_face_modifier(ctx, obj):
+    """Compensate Blender's object-handedness convention using a per-instance simple-expression driver."""
+    if ctx.reflected_face_group is None:
+        ctx.reflected_face_group = _reflected_face_group()
+    group, selection = ctx.reflected_face_group
+    modifier = obj.modifiers.new(name="mt_reflected_face_winding", type="NODES")
+    modifier.node_group = group
+    modifier[selection] = False
+    driver = modifier.driver_add('["%s"]' % selection).driver
+    driver.type = "SCRIPTED"
+    determinant = _matrix_determinant_variables(driver, obj)
+    driver.expression = "(%s) < 0.0" % determinant
+
+
+def _apply_reflected_faces(ctx):
+    """Lower source culling per geometry instance, without guessing a skin's per-face deformation orientation.
+
+    EEVEE compensates object handedness. DrawnWinding cancels that compensation after deformation. The mesh
+    datablock and authored attributes remain shared; only the evaluated instance receives a native modifier.
+    AuthoredFront skins need per-triangle deformation analysis and remain explicitly unresolved.
+    """
+    rule = _reflection_rule(ctx.manifest)
+    if rule is None:
+        return
+    for node_index, mesh_index, primitive_index, obj in ctx.primitive_objects:
+        node = ctx.manifest["nodes"][node_index]
+        primitive = ctx.manifest["meshes"][mesh_index]["primitives"][primitive_index]
+        if _never_drawn(ctx, node, primitive):
+            obj.hide_render = True
+            obj.hide_viewport = True
+            state = "notDrawn"
+        elif primitive.get("material") is None:
+            state = "unresolvedMissingMaterial"
+        else:
+            material = ctx.manifest["materials"][int(primitive["material"])]
+            if not _culling(material)[0]:
+                state = "bothSides"
+            elif rule == "DrawnWinding":
+                _reflected_face_modifier(ctx, obj)
+                state = "drawnWinding"
+            elif node.get("skin") is not None:
+                state = "unresolvedSkinnedAuthoredFront"
+            else:
+                state = "nativeAuthoredFront"
+        _set_prop(obj, "mt_reflected_face_policy", state)
 
 
 def _has_depth_bias(entry):
@@ -3771,7 +3882,10 @@ def _measure_bind_projection(ctx, node_index, mesh_index, primitive_index, obj, 
     if node.get("morphWeights") or mesh_entry.get("morphWeights") or primitive.get("morphs"):
         raise PackageError("%s bind projection does not support rest morph weights." % geometry.label)
     modifiers = list(obj.modifiers)
-    if (len(modifiers) != 1 or modifiers[0].type != "ARMATURE"
+    reflection = (len(modifiers) == 2 and modifiers[1].type == "NODES"
+                  and ctx.reflected_face_group is not None
+                  and modifiers[1].node_group == ctx.reflected_face_group[0])
+    if ((len(modifiers) != 1 and not reflection) or modifiers[0].type != "ARMATURE"
             or modifiers[0].object != ctx.armatures[skin_index][0]):
         raise PackageError("%s bind projection has an unsupported modifier stack." % geometry.label)
     evaluated = obj.evaluated_get(depsgraph)
@@ -4050,7 +4164,8 @@ def _create_node_object(ctx, index, entry, world):
         _local, translation, rotation, scale, residual = _node_local(entry, index)
     offset = _billboard_offset(entry)
     single = (len(primitives) == 1 and entry.get("skin") is None and _is_identity(residual) and offset is None
-              and not ctx.visibility_enabled and not facing)
+              and not ctx.visibility_enabled and not facing
+              and not (ctx.manifest.get("packageVersion") == 7 and _never_drawn(ctx, entry, primitives[0])))
     data = ctx.geometry[(int(mesh_index), 0)].mesh if single else None
     obj = bpy.data.objects.new(name, data)
     if data is None:
@@ -4495,13 +4610,7 @@ def _typed_facing_constraints(ctx, record, billboard, kind):
         driver.type = "SCRIPTED"
         # WORLD_SPACE scale transform variables contain magnitudes, not the reflected determinant. Read the
         # evaluated controller matrix itself so actions, parent inverses and already-faced ancestry all contribute.
-        for row in range(3):
-            for column in range(3):
-                variable = driver.variables.new()
-                variable.name, variable.type = "m%d%d" % (row, column), "SINGLE_PROP"
-                variable.targets[0].id = record.object
-                variable.targets[0].data_path = "matrix_world[%d][%d]" % (row, column)
-        determinant = "m00*(m11*m22-m12*m21)-m01*(m10*m22-m12*m20)+m02*(m10*m21-m11*m20)"
+        determinant = _matrix_determinant_variables(driver, record.object)
         driver.expression = "-1.0 if (%s) < 0.0 else 1.0" % determinant
         if near != "False":
             # Outside the ball Locked Track erases handedness; inside it the original reflected basis already survives.
@@ -4536,7 +4645,7 @@ def _typed_billboard_constraints(ctx, record, billboard):
 
     BlendBillboardConstraints.Typed restates which constraint this builds, for admission and the fidelity rows.
     """
-    if ctx is not None and getattr(ctx, "manifest", {}).get("packageVersion") == 6:
+    if ctx is not None and getattr(ctx, "manifest", {}).get("packageVersion") in (6, 7):
         kind = _typed_facing_kind(billboard)
         if kind != "None":
             return _typed_facing_constraints(ctx, record, billboard, kind)
@@ -5982,27 +6091,28 @@ def _evaluation_version(manifest):
     """Resolve the established evaluation layout without letting an older importer ignore new facing semantics."""
     version = manifest.get("packageVersion")
     evaluation = manifest.get("evaluationVersion")
-    if version in (5, 6) and not isinstance(version, bool):
+    if version in (5, 6, 7) and not isinstance(version, bool):
         if isinstance(evaluation, bool) or not isinstance(evaluation, int) or evaluation not in (2, 3, 4):
-            raise PackageError("Package version 5 or 6 requires evaluationVersion 2, 3 or 4.")
+            raise PackageError("Package version 5, 6 or 7 requires evaluationVersion 2, 3 or 4.")
         return evaluation
     if evaluation is not None:
-        raise PackageError("evaluationVersion requires package version 5 or 6.")
+        raise PackageError("evaluationVersion requires package version 5, 6 or 7.")
     return version
 
 
 def _check_manifest(manifest):
     """Gate static/bind-projection/numeric-animation protocols before any scene data is touched."""
     version = manifest.get("packageVersion")
-    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6):
-        raise PackageError("Package version 2, 3, 4, 5 or 6 is required; the package declares %r." % version)
+    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7):
+        raise PackageError("Package version 2, 3, 4, 5, 6 or 7 is required; the package declares %r." % version)
     extended = manifest.get("reflectedFaces") is not None or any(
         billboard.get("lockedAxisFrame") is not None or billboard.get("reflection") is not None or
         billboard.get("planeFallbackCosine") is not None or billboard.get("unfacedDistanceSquared") is not None or
         str(billboard.get("roll") or "").lower() in ("nodeup", "cameraswung")
         for node in manifest.get("nodes") or [] for billboard in [node.get("billboard") or {}])
-    if extended and version not in (5, 6):
-        raise PackageError("Extended facing declarations require package version 5 or 6.")
+    if extended and version not in (5, 6, 7):
+        raise PackageError("Extended facing declarations require package version 5, 6 or 7.")
+    _reflection_rule(manifest)
     version = _evaluation_version(manifest)
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])
     if projected != (version == BIND_PROJECTION_PACKAGE_VERSION):
@@ -6041,6 +6151,7 @@ def _build(ctx):
     _make_armatures(ctx)
     _bind_all(ctx)
     _apply_billboards(ctx)
+    _apply_reflected_faces(ctx)
     _make_layer_collections(ctx)
     _attach_native_states(ctx)
     _apply_document_metadata(ctx)

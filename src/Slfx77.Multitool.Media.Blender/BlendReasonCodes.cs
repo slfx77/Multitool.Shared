@@ -177,6 +177,9 @@ internal static class BlendReasonCodes
     /// <summary>The stencil draw mode becomes backface culling.</summary>
     public const string StencilDrawMode = "stencil-draw-mode";
 
+    /// <summary>An explicit cull mode supersedes the retained stencil draw orientation.</summary>
+    public const string StencilDrawModeOverridden = "stencil-draw-mode-overridden";
+
     /// <summary>An enabled stencil test has no Blender representation.</summary>
     public const string StencilTest = "stencil-test";
 
@@ -194,6 +197,23 @@ internal static class BlendReasonCodes
 
     /// <summary>Culling both orientations draws nothing and has no material representation.</summary>
     public const string CullFrontAndBack = "cull-front-and-back";
+
+    /// <summary>The source reflection-culling declaration is retained independently of per-instance conversion.</summary>
+    public const string ReflectedFacesDeclaration = "reflected-faces-declaration";
+    /// <summary>Both-sided or nondrawn geometry needs no reflection visibility correction.</summary>
+    public const string ReflectedFacesInapplicable = "reflected-faces-inapplicable";
+    /// <summary>A missing material has no qualified reflection-culling default.</summary>
+    public const string ReflectedFacesMissingMaterial = "reflected-faces-missing-material";
+    /// <summary>Rigid authored-front culling uses Blender's native object-handedness compensation.</summary>
+    public const string ReflectedFacesRigidAuthored = "reflected-faces-rigid-authored";
+    /// <summary>Rigid drawn-winding culling compensates the evaluated object determinant beside base material winding.</summary>
+    public const string ReflectedFacesRigidDrawn = "reflected-faces-rigid-drawn";
+    /// <summary>Skinned drawn-winding culling compensates the evaluated mesh-object determinant after deformation.</summary>
+    public const string ReflectedFacesSkinnedDrawn = "reflected-faces-skinned-drawn";
+    /// <summary>Authored-front preservation through arbitrary skin deformation needs unsupported per-triangle analysis.</summary>
+    public const string ReflectedFacesSkinnedAuthored = "reflected-faces-skinned-authored-unsupported";
+    /// <summary>Reflection visibility conversion does not yet establish preserved normal directions or reflected shading.</summary>
+    public const string ReflectedFaceNormals = "reflected-face-normals-unqualified";
 
     /// <summary>Vertex RGB routing and neutral scale are reproduced by an attribute node into the declared term.</summary>
     public const string VertexColorSource = "vertex-color-source";

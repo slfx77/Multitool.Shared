@@ -106,7 +106,8 @@ internal static class BlenderPackageManifestBuilder
             node.Billboard is { } billboard && BlendBillboardConstraints.RequiresFacingLowering(billboard));
         var typedFacing = document.Nodes.Any(static node => node.Billboard is { } billboard &&
             BlendBillboardConstraints.ExtendedKind(billboard) != BlendTypedBillboardKind.None);
-        var version = typedFacing ? BlenderPackageManifest.TypedFacingPackageVersion
+        var version = document.ReflectedFaces is not null ? BlenderPackageManifest.ReflectedFacesPackageVersion
+            : typedFacing ? BlenderPackageManifest.TypedFacingPackageVersion
             : extendedFacing ? BlenderPackageManifest.FacingDeclarationPackageVersion : evaluationVersion;
         var manifest = new BlenderPackageManifest(version, document.Name, document.SourceFormat,
             document.SourceIdentity, units, basis, root, layerSelection, document.DefaultSceneIndex, scenes.AsReadOnly(), nodes,

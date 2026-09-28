@@ -5,7 +5,7 @@ using Slfx77.Multitool.Core.Models.Export;
 
 namespace Slfx77.Multitool.Media.Blender.Package;
 
-/// <summary>Writes the package v2 zip Blender's import script consumes: a deterministic archive of manifest, streams and images.</summary>
+/// <summary>Writes the versioned ZIP package Blender's import script consumes: a deterministic archive of manifest, streams and images.</summary>
 /// <remarks>Entry order is fixed (<c>manifest.json</c>, streams in document order, images by SHA-256), every entry is
 /// stored uncompressed with the MS-DOS epoch timestamp, and identical documents produce identical bytes. The plan
 /// is built completely before the file is created; any failure after that deletes the partial file. No image is

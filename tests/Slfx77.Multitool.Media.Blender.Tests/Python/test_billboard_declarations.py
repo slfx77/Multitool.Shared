@@ -42,7 +42,7 @@ class BillboardDeclarationTests(unittest.TestCase):
         """Load the real builder; Blender access would fail because no Blender namespace is supplied."""
         parsed = ast.parse(IMPORTER.read_text(encoding="utf-8-sig"), filename=str(IMPORTER))
         names = {"_typed_billboard_constraints", "_typed_facing_kind", "_axis",
-                 "_evaluation_version", "_check_manifest", "_optional_int", "PackageError"}
+                 "_evaluation_version", "_check_manifest", "_reflection_rule", "_optional_int", "PackageError"}
         selected = [node for node in parsed.body
                     if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names]
         if len(selected) != len(names):
@@ -65,7 +65,7 @@ class BillboardDeclarationTests(unittest.TestCase):
 
     def test_new_schema_retains_each_existing_evaluation_layout(self):
         """Extended declarations do not turn a static or projected-bind package into numeric animation."""
-        for version in (5, 6):
+        for version in (5, 6, 7):
             for layout in (2, 3, 4):
                 with self.subTest(version=version, layout=layout):
                     manifest = {"packageVersion": version, "evaluationVersion": layout,
@@ -93,11 +93,12 @@ class BillboardDeclarationTests(unittest.TestCase):
                 with self.subTest(version=version, extension=extension):
                     with self.assertRaisesRegex(self.error, "require package version 5"):
                         self.check(dict(packageVersion=version, **extension))
-        for version in (5, 6):
-            for layout in (None, True, 1, 5, 6, "2"):
+        for version in (5, 6, 7):
+            for layout in (None, True, 1, 5, 6, 7, "2"):
                 with self.subTest(version=version, layout=layout):
                     with self.assertRaises(self.error):
-                        self.check({"packageVersion": version, "evaluationVersion": layout})
+                        self.check({"packageVersion": version, "evaluationVersion": layout,
+                                    "reflectedFaces": {"rule": "DrawnWinding"}})
         with self.assertRaises(self.error):
             self.check({"packageVersion": 2, "evaluationVersion": 2})
 
@@ -122,7 +123,7 @@ class BillboardDeclarationTests(unittest.TestCase):
         self.assertEqual([], rows)
         self.assertIn("unresolved aim or rotation policy", note)
 
-    def test_version_six_constructs_while_version_five_only_retains(self):
+    def test_versions_six_and_seven_construct_while_version_five_only_retains(self):
         """The same fully specified declaration gains execution only with the new package version."""
         source = {"aim": "CameraPosition", "rigid": True, "front": [0, 0, 1], "up": [0, 1, 0],
                   "roll": "CameraSwung", "planeFallbackCosine": .999, "unfacedDistanceSquared": .01}
@@ -131,10 +132,14 @@ class BillboardDeclarationTests(unittest.TestCase):
         rows, note = self.build(types.SimpleNamespace(manifest={"packageVersion": 5}), record, source)
         self.assertEqual([], rows)
         self.assertIn("extended facing declaration retained", note)
-        rows, note = self.build(types.SimpleNamespace(manifest={"packageVersion": 6}), record, source)
-        self.assertEqual([{"constructedKind": "PositionCameraSwung"}], rows)
-        self.assertEqual("version-six construction", note)
-        self.assertEqual(before, source)
+        for version in (6, 7):
+            with self.subTest(version=version):
+                context = types.SimpleNamespace(manifest={"packageVersion": version,
+                                                          "reflectedFaces": {"rule": "DrawnWinding"}})
+                rows, note = self.build(context, record, source)
+                self.assertEqual([{"constructedKind": "PositionCameraSwung"}], rows)
+                self.assertEqual("version-six construction", note)
+                self.assertEqual(before, source)
 
     def test_supported_facing_constructions(self):
         """Cover distinct camera, node, fixed-up, locked and minimum-arc meanings with stated outcomes."""
@@ -177,14 +182,17 @@ class BillboardDeclarationTests(unittest.TestCase):
             with self.subTest(additions=additions):
                 self.assertEqual("None", self.classify(dict(base, **additions)))
 
-    def test_unsupported_extended_declaration_remains_unfaced_in_version_six(self):
+    def test_unsupported_extended_declaration_remains_unfaced_in_versions_six_and_seven(self):
         """A schema upgrade does not let an oblique reflection fall back to legacy rotation."""
         source = {"aim": "CameraPosition", "rigid": True, "front": [0, 0, 1], "up": [0, 1, 0],
                   "roll": "NodeUp", "reflection": [1, 1, 0]}
-        context = types.SimpleNamespace(manifest={"packageVersion": 6})
-        rows, note = self.build(context, types.SimpleNamespace(presentation=object()), source)
-        self.assertEqual([], rows)
-        self.assertIn("extended facing declaration retained", note)
+        for version in (6, 7):
+            with self.subTest(version=version):
+                context = types.SimpleNamespace(manifest={"packageVersion": version,
+                                                          "reflectedFaces": {"rule": "DrawnWinding"}})
+                rows, note = self.build(context, types.SimpleNamespace(presentation=object()), source)
+                self.assertEqual([], rows)
+                self.assertIn("extended facing declaration retained", note)
 
     def test_facing_provenance_does_not_change_execution(self):
         """Declared behavior executes identically regardless of evidence labels or engine mode metadata."""

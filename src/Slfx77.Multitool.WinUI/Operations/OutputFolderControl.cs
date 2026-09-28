@@ -11,7 +11,7 @@ namespace Slfx77.Multitool.WinUI.Operations;
 /// <summary>Retains an editable output folder and a native browse command for application-owned exports.</summary>
 /// <remarks>The existing window owns localization, picking and job lifetimes. Language changes update
 /// captions in place without replacing controls, changing the entered path or moving keyboard focus.
-/// This control never opens a picker, accesses a directory or creates output.</remarks>
+/// Optional picking uses the injected window callback. The control never accesses a directory or creates output.</remarks>
 [WinRT.GeneratedWinRTExposedType]
 public sealed partial class OutputFolderControl : UserControl
 {
@@ -26,6 +26,7 @@ public sealed partial class OutputFolderControl : UserControl
         MinWidth = 0, TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed
     };
     private bool _initialized;
+    private bool _picking;
 
     /// <summary>Creates retained native inputs using the application's inherited styles.</summary>
     public OutputFolderControl()
@@ -57,6 +58,56 @@ public sealed partial class OutputFolderControl : UserControl
 
     /// <summary>Forwards the native browse command; the application owns asynchronous picking and late-result checks.</summary>
     public event RoutedEventHandler? BrowseRequested;
+
+    /// <summary>Captures the typed destination, using the window picker only when the field is blank.</summary>
+    /// <param name="pickFolder">The existing window-owned picker callback.</param>
+    /// <param name="canUse">Whether the borrowing pane and window are still alive.</param>
+    /// <returns>An absolute destination, or null for invalid input, dismissal, an active picker or retirement.</returns>
+    /// <remarks>Call on the UI thread. Capture source and options before awaiting and recheck their generation
+    /// afterward. Language changes retain the field; the caller continues to own the export and its input.</remarks>
+    public async Task<string?> CaptureAsync(Func<Task<string?>> pickFolder, Func<bool> canUse)
+    {
+        ArgumentNullException.ThrowIfNull(pickFolder);
+        ArgumentNullException.ThrowIfNull(canUse);
+        if (_picking || !canUse() || !TryCapturePath(out var path)) return null;
+        return path ?? await PickAsync(pickFolder, canUse);
+    }
+
+    /// <summary>Serializes optional window picking and retains its accepted destination in this control.</summary>
+    /// <param name="pickFolder">The existing window-owned picker callback, invoked at most once per admitted call.</param>
+    /// <param name="canUse">Whether the pane may accept a result; checked before opening and after completion.</param>
+    /// <returns>The validated selected path, or null for dismissal, invalid input, concurrent picking or retirement.</returns>
+    /// <remarks>Call on the UI thread. Only the inner input and Browse command are disabled while picking;
+    /// externally imposed workflow availability is preserved. Picker failures propagate to the caller.</remarks>
+    /// <exception cref="InvalidOperationException">The control has not been initialized.</exception>
+    public async Task<string?> PickAsync(Func<Task<string?>> pickFolder, Func<bool> canUse)
+    {
+        ArgumentNullException.ThrowIfNull(pickFolder);
+        ArgumentNullException.ThrowIfNull(canUse);
+        if (!_initialized) throw new InvalidOperationException("Initialize the output folder control before picking.");
+        if (_picking || !canUse()) return null;
+        _picking = true;
+        try
+        {
+            _path.IsEnabled = false;
+            _browse.IsEnabled = false;
+            var folder = await pickFolder();
+            if (!canUse() || folder is null) return null;
+            Path = folder;
+            return TryCapturePath(out var path) ? path : null;
+        }
+        finally
+        {
+            try
+            {
+                // These private inputs have no independent availability policy. Re-enable them locally;
+                // the ancestor's current IsEnabled still governs their effective availability.
+                _path.IsEnabled = true;
+                _browse.IsEnabled = true;
+            }
+            finally { _picking = false; }
+        }
+    }
 
     /// <summary>Borrows the owning window's display controller and binds common captions once.</summary>
     /// <param name="localization">The existing window-owned localization controller.</param>

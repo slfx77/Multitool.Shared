@@ -9,7 +9,20 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Source-scale follow-up — Shared `33f64e8` / AWE `ea371ac` (main `3c99644`):**
+**Scene/grid catalog tables — AWE `f699fee` (main `8145729`), unchanged Shared
+pin `33f64e8`:** Scenes and Gen4 now use the existing shared native table for one
+filter/sort projection, resizing and copying. Application duplicate projections
+are removed; original occurrences, preview focus and complete export order remain.
+Three locked Windows Release builds pass with zero warnings/errors. Actual
+sorting, hidden-preview retention, chapter navigation and horizontal scrolling
+pass. The final build repairs popup localization and verifies complete tooltip
+metadata/live language changes while retaining source, map zoom and sorted order.
+PID55280 stays open with System default language restored. Keyboard/copy/resize,
+DPI/large-catalog/source-replacement and complete migration gates remain open.
+See AWE `docs/shared-scene-catalog-tables.md` and `CatalogTablesAweGui*` receipts.
+No Shared runtime or other consumer changes; portable suites were not repeated.
+
+**Previous source-scale follow-up — Shared `33f64e8` / AWE `ea371ac` (main `3c99644`):**
 Core preserves occurrence-specific signed billboard rest-world scales, with common
 export fidelity and native admission. GLB/Blender retain metadata and clips;
 negative/zero behavior and missing sampled-scale separation stay explicit. Locked

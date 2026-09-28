@@ -9,7 +9,31 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint: explicit billboard source-scale retention and admission.**
+**Current checkpoint: native scene/grid catalog tables.** AWE main checkout
+`8145729` records implementation `675eae1` and tooltip corrections `4c723f1` /
+tested runtime `f699fee`. Changed files:
+`ScenesTab.xaml`, `ScenesTab.xaml.cs`, `ScenesTab.Table.cs`,
+`ScenesTab.Chapters.cs`, `Gen4Tab.xaml`, `Gen4Tab.xaml.cs`, `Gen4Tab.Table.cs`
+and `Resources/en-US.json`. Both catalogs adopt the existing shared
+`FileTableBehavior` for sorting, resizing, copying and one visibility projection,
+retaining original occurrence objects, preview focus and complete export order.
+No Shared runtime or other consumer changes; exact pin stays `33f64e8`.
+Gui01/Gui02/Gui03 Windows Release builds pass with zero warnings/errors. Actual sorting,
+filtering, retained previews, exact chapter navigation and horizontal scrolling
+pass. The tooltip needs both its source row and an explicit window localization
+owner; Gui02 proved the source-row-only correction insufficient. Final Gui03
+verifies complete accessible tooltip metadata and live pseudo-localization,
+retaining source, Kind order, 95.1% map zoom and 2,100 marked cells. System default
+language is restored; PID55280 remains open. Prior AWE PID32520, 35416 and 44592
+closed normally. All build handles are terminal; source is committed and released.
+Receipts: `TestOutput/archive-waveform-20260914/CatalogTablesAweGui01` through
+`Gui03`; application component record: `docs/shared-scene-catalog-tables.md`.
+No portable/CLI/test changes or redundant suite reruns. Keyboard sorting/resizing,
+copy, DPI variants, large catalogs, in-flight replacement and current callable
+reviews remain unverified. Next: continue AWE's remaining shared components and
+applicable workflow checklist. Full migration and release gates remain open.
+
+**Previous checkpoint: explicit billboard source-scale retention and admission.**
 Canonical Shared runtime `853b6f1`, test-only correction/exact AWE pin `33f64e8`;
 AWE tested runtime `ea371ac`, main checkout `3c99644`. Core retains each reader's
 signed pre-facing REST WORLD scalar independently of matrices and supplies one

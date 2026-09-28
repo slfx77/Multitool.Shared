@@ -1,5 +1,15 @@
 # Shared GUI and processing foundation
 
+**Catalog-table consumer integration — AWE `f699fee` / main `8145729`, Shared
+pin `33f64e8` unchanged:** existing `FileTableBehavior` now supplies Scenes and
+Gen4's single visible projection and native table behavior. Original row identity,
+preview/export state and source ordering remain application-owned. Scoped Windows
+build/GUI evidence passes sorting, filtering, chapter navigation, scrolling and
+complete tooltip localization with retained map state. Keyboard/copy/resize, DPI,
+large-catalog/lifecycle and release acceptance remain separate and open. This
+adopts existing Shared implementation without adding another framework or claiming
+other consumer adoption. Details: AWE `docs/shared-scene-catalog-tables.md`.
+
 **Source-scale component — Shared `33f64e8`, AWE `ea371ac` / main `3c99644`:**
 Implementation retains reader-declared signed billboard rest-world scales with
 one shared animation-ancestry analysis and exporter fidelity classifier. Both

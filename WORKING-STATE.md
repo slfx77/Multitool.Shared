@@ -17,8 +17,10 @@ workers drain before later preparations proceed. Audio bank headers use Shared's
 new callback-backed aggregate checks, removing the local feedback-event guard.
 Changed files are Shared `ThumbnailGroup` and focused tests; AWE `TexturesTab`,
 `AudioTab`/`AudioTab.Checks`, `AudioContainerRow` and the exact submodule pin.
-All runtime code is committed; focused tests and Windows build are in progress
-under `TextureOwners*`. Actual GUI/lifecycle acceptance remains open. No launch,
+All runtime code is committed; eight focused cases pass (no skips), and the locked
+Core / AWE Windows Release builds pass with 46 / 26 existing warnings, zero errors
+and no changed-file diagnostics. Receipts: `TextureOwners*`. No active source
+claims or running checks remain. Actual GUI/lifecycle acceptance remains open. No launch,
 portable/CLI change, other-consumer migration or publication is part of this pass.
 See AWE `docs/shared-workflow-thumbnail-ownership.md`.
 

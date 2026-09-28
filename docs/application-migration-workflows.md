@@ -14,7 +14,9 @@ Textures adopts per-input shared loader ownership through `OwnedPreparation`,
 removing UI-thread thumbnail drains. Earlier retired and failed-adoption workers
 hold subsequent preparation until cleanup settles. Audio uses Shared aggregate
 check callbacks; its local feedback-event subscriptions and guard are removed.
-Focused composition/check tests and Windows build are in progress (`TextureOwners*`).
+Eight focused composition/check cases pass (no skips); locked Core / Windows
+Release builds pass with 46 / 26 existing warnings, zero errors and no changed-file
+diagnostics (`TextureOwners*`). No active source claims or running checks remain.
 No new GUI acceptance is claimed. See AWE `docs/shared-workflow-thumbnail-ownership.md`;
 source/recovery/close interaction and broader migration gates remain open.
 

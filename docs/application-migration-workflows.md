@@ -9,6 +9,13 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Current runtime — AWE `baf7346`, exact Shared `b25e023`:** native thin-surface
+transmission is implemented and adopted. Portable/GPU checks and actual AWE native
+admission, rendering, inspection and normal retirement pass. [Scope and evidence](native-surface-transmission.md).
+Game-model admission, broader portraits, remaining workflow extraction and full
+application/quality/release acceptance remain open. Historical entries below keep
+their original source and acceptance state; transmission is no longer pending.
+
 **Files verified-idle portraits — AWE runtime `e5656f3`, main `b35f909`, unchanged Shared pin `ac42ed0`.**
 Files now reuses Models’ exact Negatron membership and measured LCP idle evidence
 through retained source-relative reads. Executable/scene evidence, model, clip and

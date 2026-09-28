@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | AWE main **b35f909**, runtime **e5656f3**, exact Shared pin **ac42ed0**. Files verified idle portraits integrated. 123 focused/corpus cases and final 43 affected cases pass; portable/Windows Release pass. All checks terminal, no active claims; full migration/acceptance remains open. |
+| `foundation` | Shared foundation and AWE migration | AWE runtime **baf7346**, exact Shared pin **b25e023**. Native transmission integrated; portable/GPU and actual AWE rendering, inspection and normal retirement pass. All checks terminal, no active claims; migration and full acceptance remain open. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,10 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Native transmission integrated — Shared `b25e023`, AWE runtime `baf7346`:** shared opaque-scene snapshot/mips, independent transmission UV/sampler and coverage-preserving blending now support admitted metallic-roughness GLBs. AWE adopts the exact canonical pin; game-model admission and browser retirement remain separate work. Scope: `docs/native-surface-transmission.md`.
+- **Evidence:** 196 focused portable cases, 114 GPU assertions over 17 live scenes/24 captures, and the existing 62-frame/31-capture texture-transform regression pass. Locked AWE Windows Release passes with 26 existing warnings/zero errors. Actual AWE native admission/rendering, rasterized click inspection and normal closure pass; PID60952 is gone, graphics leases zero, window-owner failures empty. Default camera sees backing from behind, so application interaction is not a separate glass pixel comparison. Receipts `ThinSurface*` retain initial failures and repairs.
+- **Ownership/next:** canonical runtime source committed, claims released, no running build/test/application. No BMT edits or pin changes; peer files preserved. Finish AWE game-model native coverage, wider portraits and remaining workflow/acceptance gates before NMT. All six milestones/TB1–TB6 remain active. No backups, new checkouts, payload copies or publication.
 
 - **Files verified idle portraits integrated — AWE runtime `e5656f3` / main `b35f909`, exact Shared pin unchanged `ac42ed0`:** source-relative adapters reuse the existing Negatron membership and measured LCP executable/NPC rules. Evidence, model, clip and textures share bounded same-read identity. Explicit selections win; ambiguous/unavailable clips retain rest and the existing notice. Recipe v3 invalidates older default-pose artwork.
 - **Evidence:** 123 focused cases pass, including actual corpus Files-versus-Models idle vertices and duplicate-clip fallback; final diagnostic cleanup passes 43 affected cases, no skips. Locked portable Release retains 14 warnings; Windows Release zero warnings/errors, no changed-file diagnostics. Receipts `FilesIdleAwe*`. GUI built, not launched; actual Files portrait pixels, other profiles and full migration/quality/release gates remain open.

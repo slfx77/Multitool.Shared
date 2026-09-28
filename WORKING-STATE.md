@@ -9,12 +9,21 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: native thin-surface transmission.** Shared's scene renderer, texture
-bindings/coordinates, opaque snapshot/mip resources, draw order, material admission
-and bounded native tests are being updated in the canonical checkout. AWE remains
-at `b35f909` / Shared `ac42ed0` until rendering checks pass. New implementation
-scope and limits: [native surface transmission](docs/native-surface-transmission.md).
-No BMT application/pin edits, backup generations or publication.
+**Current runtime: AWE `baf7346`, exact Shared pin `b25e023`. Native thin-surface
+transmission is integrated.** The 196 focused portable cases, 114 GPU assertions
+and existing texture-transform regression pass. AWE's locked Windows Release
+passes (26 existing warnings, zero errors); actual native admission, rendering,
+rasterized click inspection and normal shutdown pass. PID60952 is closed with
+zero remaining graphics leases or window-owner failures. No active source claims
+or running checks remain. [Implementation, evidence and limits](docs/native-surface-transmission.md).
+
+**AWE completion boundary:** most visible shared controls are adopted, but native
+game-model material/deformation coverage still prevents removing the browser
+viewer. Broader actor portrait profiles and remaining workflow extraction need
+implementation; consolidated GUI/lifecycle/private-game checks, quality and
+locked publish/platform acceptance remain. Native GLB transmission closes one
+gap, not the whole migration. Continue AWE before NMT; no BMT pin edits, backups
+or publication.
 
 **Files verified-idle portraits — AWE runtime `e5656f3`, main `b35f909`, unchanged Shared pin `ac42ed0`.**
 Files now reuses Models’ exact Negatron membership and measured LCP idle evidence

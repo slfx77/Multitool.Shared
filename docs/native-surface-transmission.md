@@ -44,8 +44,25 @@ The shader constants occupy 52 DWORDs and the three descriptor tables occupy thr
 remaining below the 64-DWORD root-signature limit. Native thumbnail recipe v4
 invalidates cached output made by the previous renderer.
 
-Validation and consumer adoption are pending for this implementation checkpoint.
-Focused portable checks cover admission, retained UV/transform domains, draw
-ordering, ABI and allocation settings. The actual GPU probe compares literal color
-fixtures, texture channels, masks, roughness, depth and capture behavior; its results
-must pass before AWE adopts the new pin.
+Shared `b25e023` is adopted by AWE `baf7346`. The final renderer is `a41fc00`;
+`b25e023` only corrects the GPU oracle's half-alpha clear quantization tolerance.
+All 196 focused portable cases pass. The final native probe passes 114 assertions
+over 17 live scenes and 24 captures, including transparent-background alpha,
+budget refusal, cancellation and complete source/GPU retirement. The existing
+texture-transform regression also passes (62 frames, 31 captures).
+
+AWE's locked Windows Release build passes with 26 existing warnings and zero
+errors. The actual application accepts the synthetic transmissive GLB through
+the native path, presents it, highlights a rasterized triangle pick, and releases
+all graphics leases and window owners on normal closure. The attempted named-view
+click was rejected by the desktop tool's popup coordinates; it was dismissed and
+no camera change is claimed. The default view sees the backing from behind, so
+this application interaction establishes integration, inspection and retirement,
+not an independent transmission pixel comparison. Pixel evidence comes from the
+separate GPU probe. No application fallback or cleanup failure was recorded.
+
+Receipts are under `TestOutput/archive-waveform-20260914/`: `ThinSurfaceNative*`,
+`ThinSurfaceGalleryBuild*`, `ThinSurfaceGpu03`, `ThinSurfaceMapRegression01` and
+`ThinSurfaceAweGui01`. Initial compile/shader/oracle failures remain recorded with
+their repairs. Private-game material parity, richer game-model admission, browser
+retirement, broad GUI/lifecycle checks and platform/release gates remain open.

@@ -206,6 +206,7 @@ internal static class ModelGltfCarriers
                 Reserve(ref reserved, 2048);
                 Reserve(ref reserved, billboardEvidence.OccurrenceReservation(node.Billboard?.FacingEvidence));
                 Reserve(ref reserved, billboardEvidence.OccurrenceReservation(node.Billboard?.ScheduleEvidence));
+                Reserve(ref reserved, billboardEvidence.OccurrenceReservation(node.Billboard?.SourceScale?.Evidence));
             }
         }
         foreach (var layer in source.LayerSets)
@@ -401,6 +402,16 @@ internal static class ModelGltfCarriers
         if (billboard.ScheduleProvenance != SceneValueProvenance.Unknown)
             result["scheduleProvenance"] = billboard.ScheduleProvenance.ToString();
         evidence.Write(result, "scheduleEvidence", billboard.ScheduleEvidence);
+        if (billboard.SourceScale is { } scale)
+        {
+            var sourceScale = new JsonObject
+            {
+                ["restWorldScale"] = scale.RestWorldScale,
+                ["provenance"] = scale.Provenance.ToString()
+            };
+            evidence.Write(sourceScale, "evidence", scale.Evidence);
+            result["sourceScale"] = sourceScale;
+        }
         return result;
     }
 

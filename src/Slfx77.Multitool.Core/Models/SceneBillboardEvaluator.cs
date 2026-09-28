@@ -20,6 +20,10 @@ public static class SceneBillboardEvaluator
     /// <param name="camera">Camera position and orthonormal directions in the same document coordinates and units.</param>
     /// <returns>The actual row-vector document transform. Inside a declared unfaced ball the original matrix is returned
     /// unchanged. Otherwise the local pivot maps to the sampled origin plus Anchor; zero pivot/anchor preserve translation.</returns>
+    /// <remarks>A declared source scalar describes rest only. Direct callers must establish that the sampled path
+    /// leaves that scalar unchanged; this overload cannot recover it from the matrix. The presentation workspace
+    /// checks animation ancestry before admission. Nonpositive declared scalars remain unsupported even inside
+    /// the unfaced ball.</remarks>
     /// <exception cref="ArgumentNullException">The billboard or camera is null.</exception>
     /// <exception cref="NotSupportedException">The declaration is unresolved, a required axis or aim is degenerate, the
     /// transform is sheared/singular, a minimum arc is antiparallel, or the result cannot be stored finitely.</exception>
@@ -27,6 +31,7 @@ public static class SceneBillboardEvaluator
     {
         ArgumentNullException.ThrowIfNull(billboard);
         ArgumentNullException.ThrowIfNull(camera);
+        RequireSourceScale(billboard);
         if (!SceneAffineTransform.IsFiniteAffine(preFacingTransform))
             throw new NotSupportedException("Billboard evaluation requires a finite affine pre-facing transform.");
         var anchor = SceneBillboardVector.From(preFacingTransform.Translation).Add(SceneBillboardVector.From(billboard.Anchor));
@@ -62,6 +67,7 @@ public static class SceneBillboardEvaluator
     /// <exception cref="NotSupportedException">The source lacks a required rule or perpendicular local frame.</exception>
     internal static void RequireSupported(SceneBillboard billboard)
     {
+        RequireSourceScale(billboard);
         if (billboard.Aim is null || billboard.Rigid is null || billboard.Front is null)
             throw new NotSupportedException("Billboard aim, rotation policy or front is unresolved; establish each before presentation.");
         if (billboard.LockedAxis is not null && billboard.LockedAxisFrame is null)
@@ -74,6 +80,15 @@ public static class SceneBillboardEvaluator
         if (billboard.LockedAxisFrame == SceneBillboardAxisFrame.Document) return;
         if (billboard.Roll is null || billboard.Roll == SceneBillboardRoll.Camera && billboard.Aim != SceneBillboardAim.CameraPlane)
             throw new NotSupportedException("Billboard roll is unresolved or requires a camera-plane aim.");
+    }
+
+    /// <summary>Rejects declared nonpositive source scalars even when a matrix or near-camera branch would hide the gap.</summary>
+    /// <param name="billboard">The exact declaration; no source scale is inferred when absent.</param>
+    /// <exception cref="NotSupportedException">A nonpositive source scalar lacks qualified facing semantics.</exception>
+    private static void RequireSourceScale(SceneBillboard billboard)
+    {
+        if (billboard.SourceScale is { RestWorldScale: <= 0 })
+            throw new NotSupportedException("Billboard facing does not yet implement the separately declared nonpositive source world scale.");
     }
 
     /// <summary>Rejects a singular or sheared sampled basis before calculating a world correction.</summary>

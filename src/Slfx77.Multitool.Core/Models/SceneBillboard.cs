@@ -135,6 +135,11 @@ public sealed class SceneBillboard
     /// <summary>The exact optional source update-schedule evidence, retained without trimming or rewriting.</summary>
     public string? ScheduleEvidence { get; }
 
+    /// <summary>Optional occurrence-specific pre-facing rest world scalar supplied independently from the matrix.</summary>
+    /// <remarks>Null means unstated, not positive one. The declaration does not establish sampled source-scale
+    /// separation or engine behavior for negative or zero scales; consumers must qualify those separately.</remarks>
+    public SceneBillboardSourceScale? SourceScale { get; init; }
+
     /// <summary>Rejects axis-frame combinations that cannot retain their declared turn or replacement semantics.</summary>
     /// <param name="lockedAxisFrame">The optional coordinate frame.</param><param name="lockedAxis">The exact lock direction.</param>
     /// <param name="rigid">The turn or replacement declaration.</param><param name="front">The node-local front.</param>

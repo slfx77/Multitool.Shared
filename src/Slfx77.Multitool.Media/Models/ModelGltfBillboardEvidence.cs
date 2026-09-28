@@ -36,6 +36,7 @@ internal sealed class ModelGltfBillboardEvidence
                 throw new NotSupportedException("The typed billboard domain exceeds the four MiB carrier budget.");
             Count(billboard.FacingEvidence, counts, order, ref reservation);
             Count(billboard.ScheduleEvidence, counts, order, ref reservation);
+            Count(billboard.SourceScale?.Evidence, counts, order, ref reservation);
         }
         var indices = new Dictionary<string, int>(StringComparer.Ordinal);
         var values = new List<string>();
@@ -43,7 +44,7 @@ internal sealed class ModelGltfBillboardEvidence
         {
             token.ThrowIfCancellationRequested();
             var count = counts[value];
-            // At most 4096 evidence entries: a reference needs at most four digits and three extra name bytes.
+            // At most 6144 evidence entries: a reference needs at most four digits and three extra name bytes.
             // Charge the entire table/schema overhead to each candidate, conservatively, using unescaped text size.
             if (count <= 1 || (long)(count - 1) * (value.Length + 2L) <= (long)count * 7 + 49) continue;
             indices.Add(value, values.Count);

@@ -52,6 +52,7 @@ internal static class BlendAdmission
         AddAnimatedWeightRows(document, nativeAnimation, rows, cancellationToken);
         AddNodeRows(document, nativeAnimation, rows, cancellationToken);
         BlendReflectedFaceAdmission.AddRows(document, rows, rootMatrix, cancellationToken);
+        rows.AddRange(SceneBillboardSourceScaleFidelity.CreateRows(document, cancellationToken));
         AddAnimationRows(document, rows, cancellationToken);
 
         if (rows.Count > ModelFidelityReport.MaximumRows)

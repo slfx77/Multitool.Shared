@@ -33,4 +33,6 @@ public sealed record BlenderPackageBillboardManifest(string? Aim, IReadOnlyList<
     public string? ScheduleProvenance { get; init; }
     /// <summary>Verbatim source/platform evidence for evaluation order.</summary>
     public string? ScheduleEvidence { get; init; }
+    /// <summary>The source occurrence's pre-facing rest-world scalar and evidence, retained as metadata only.</summary>
+    public BlenderPackageBillboardSourceScaleManifest? SourceScale { get; init; }
 }

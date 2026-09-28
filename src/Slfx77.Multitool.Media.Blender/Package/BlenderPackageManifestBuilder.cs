@@ -162,7 +162,9 @@ internal static class BlenderPackageManifestBuilder
                     FacingProvenance = source.FacingProvenance == SceneValueProvenance.Unknown ? null : Name(source.FacingProvenance),
                     FacingEvidence = source.FacingEvidence,
                     ScheduleProvenance = source.ScheduleProvenance == SceneValueProvenance.Unknown ? null : Name(source.ScheduleProvenance),
-                    ScheduleEvidence = source.ScheduleEvidence
+                    ScheduleEvidence = source.ScheduleEvidence,
+                    SourceScale = source.SourceScale is { } scale
+                        ? new(scale.RestWorldScale, Name(scale.Provenance), scale.Evidence) : null
                 }
                 : null;
             BlenderPackagePresentationManifest? presentation = null;

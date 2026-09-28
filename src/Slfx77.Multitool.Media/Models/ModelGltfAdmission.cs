@@ -59,6 +59,7 @@ internal static class ModelGltfAdmission
         foreach (var row in layers.Fidelity) yield return row;
         foreach (var row in draw.Fidelity) yield return row;
         foreach (var row in ModelGltfCarriers.Plan(source, token)) yield return row;
+        foreach (var row in SceneBillboardSourceScaleFidelity.CreateRows(source, token)) yield return row;
         foreach (var row in ModelGltfReflectedFaces.Plan(source, draw, token)) yield return row;
         foreach (var meshIndex in draw.UsedMeshIndices)
         {

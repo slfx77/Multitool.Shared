@@ -518,6 +518,8 @@ public sealed class ScenePresentationWorkspace
     /// <param name="token">Cancellation checked per clip, track and node.</param>
     private void ValidateEffects(CancellationToken token)
     {
+        var sourceScaleAnimation = Document.Nodes.Any(static node => node.Billboard?.SourceScale is not null)
+            ? SceneBillboardSourceScaleAnalysis.FindAnimatedScalePaths(Document, token) : null;
         var changesBasis = new bool[Document.Nodes.Count];
         var signedScale = new bool[Document.Nodes.Count];
         foreach (var clip in Document.Animations)
@@ -571,6 +573,8 @@ public sealed class ScenePresentationWorkspace
             else if (node.Billboard is { } typed)
             {
                 SceneBillboardEvaluator.RequireSupported(typed);
+                if (typed.SourceScale is not null && sourceScaleAnimation![index])
+                    throw new NotSupportedException($"Billboard node {index} declares only a rest source scalar; its animated scale ancestry requires separated sampled source-scale data.");
                 SceneBillboardEvaluator.RequireTransform(_workingWorld[index]);
             }
             if (node.SkinIndex is not { } skin) continue;

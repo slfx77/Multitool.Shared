@@ -687,6 +687,8 @@ internal static class BlendAdmission
             (SceneAttributeComponentType.UInt8, 4) when stream.Normalized => (ModelFidelityOutcome.Exact, BlendReasonCodes.AttributeNamed, "BYTE_COLOR"),
             (SceneAttributeComponentType.UInt8 or SceneAttributeComponentType.Int16 or SceneAttributeComponentType.UInt16, 1) =>
                 (ModelFidelityOutcome.Converted, BlendReasonCodes.AttributeWidened, "INT (widened without changing values)"),
+            (SceneAttributeComponentType.Int16 or SceneAttributeComponentType.UInt16, 2) =>
+                (ModelFidelityOutcome.Converted, BlendReasonCodes.AttributeWidened, "INT32_2D (widened without changing values)"),
             _ => (ModelFidelityOutcome.Degraded, BlendReasonCodes.AttributeUnrepresentable, "no Blender attribute type; the stream stays in the package only")
         };
 

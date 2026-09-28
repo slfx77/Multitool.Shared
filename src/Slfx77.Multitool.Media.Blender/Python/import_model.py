@@ -2983,6 +2983,8 @@ def _attribute_layout(component_type, components, normalized):
         return "BYTE_COLOR", "color_srgb"
     if component_type in ("UInt8", "Int16", "UInt16") and components == 1:
         return "INT", "value"
+    if component_type in ("Int16", "UInt16") and components == 2:
+        return "INT32_2D", "value"
     return None
 
 

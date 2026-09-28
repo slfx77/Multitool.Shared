@@ -27,7 +27,27 @@ Recent rendering/export work extends the common foundation AWE needs; it is part
 of the accepted migration. A usable GUI and passing focused tests do not close
 these remaining gates. The sequence remains AWE, NMT, BMT, then OTV.
 
-**Current source: AWE `a216b18`, exact Shared pin `3c89849`.**
+**Current source: AWE `23fd510`, unchanged Shared pin `3c89849`.**
+Two Granny metadata paths now preserve texture-layout integers and authored joint
+names without implicit JSON reflection. The normal portable application disables
+reflection, while the ordinary test host permits it. Before repair, 19 of 21
+texture-inspection cases failed under the application's runtime configuration;
+the maintained `tools/scripts/test-model-inspection.ps1` now passes all 71 affected
+inspection/dump cases with that configuration and unchanged assertions. The actual
+LCP NewsReporter model also dumps successfully (exit zero, 448,050 bytes).
+
+Models deactivates its retained browser during native adoption and restores only
+current visible fallback presentation. Portable Release passes with fourteen
+existing warnings; Windows Release passes with zero warnings/errors. No new GUI
+interaction is claimed. Changed implementation: AWE `Gr2TextureInspection.cs`,
+`ModelRigPreparation.cs`, `ModelsTab.xaml.cs` and the regression script. Receipts:
+`GrannyDumpReflectionBaseline01`, `GrannyMetadataAwe*`, `ReporterPortraitInspection01`.
+Shared runtime and other consumer pins are unchanged; all checks are terminal.
+Next: measured NewsReporter anatomy/idle admission through the existing portrait
+adapters. No new portrait profile is implemented yet. Broader native fidelity,
+browser retirement, lifecycle and quality/platform/release gates remain open.
+
+**Previous integrated source: AWE `a216b18`, exact Shared pin `3c89849`.**
 Quantized GLBs now use the existing shared importer with strict declaration,
 attribute and alignment admission. The implementation remains in canonical Shared
 `GlbSourceAdmission.cs` / `GlbMeshQuantizationAdmission.cs`; no renderer, decoder

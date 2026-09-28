@@ -9,7 +9,19 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current AWE runtime `a216b18`, exact Shared pin `3c89849`:** quantized GLBs use
+**Current AWE runtime `23fd510`, unchanged Shared pin `3c89849`:** Granny texture
+layout and joint-name metadata no longer require implicit JSON reflection. All
+71 affected inspection/dump cases pass with the actual portable application's
+reflection-disabled runtime configuration; the NewsReporter corpus dump exits
+zero. Models also deactivates the retained browser during native adoption and
+restores only a current visible fallback. Locked portable/Windows Release builds
+pass with fourteen/zero existing warnings and no errors. No new GUI interaction
+or portrait-profile acceptance is claimed. Receipts `GrannyMetadataAwe*` and
+`ReporterPortraitInspection01`; details are in AWE `docs/model-dump-workflow.md`
+and `docs/model-viewer-retention-v1.md`. Next: measured actor anatomy/idle coverage,
+remaining browser retirement and the existing lifecycle/quality/release gates.
+
+**Previous AWE runtime `a216b18`, exact Shared pin `3c89849`:** quantized GLBs use
 the existing native preparation path with strict attribute/declaration checks.
 Shared's 37 focused cases and AWE's 54 affected cases pass; the latter tested
 `e781e13 / 041b0a7` before a Shared-test-only pin update. Final locked Windows

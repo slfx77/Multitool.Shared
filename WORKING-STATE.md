@@ -9,6 +9,16 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Latest policy adoption: Bethesda M2.3 allowance reduction.** Canonical Shared
+adopts offered policy `940cc1e` exactly after reviewing BMT `b29007b2`. Five repaired
+allowance pairs are removed and `ArchiveEntry` is classified as a contract. Four
+allowances remain unchanged. The retained peer report has 2,321 classified files,
+47,221 judged dependencies and zero unallowed violations; this is reused evidence,
+not a fresh inventory/build. Receipt: `LayeringPolicyAdoption01`. Only the tracked
+DevTools policy and progress documents changed; no application source/pin moved.
+M2.3 and the broader program remain open. See
+[current policy and remaining pairs](docs/reader-layering.md#current-bethesda-policy).
+
 **Latest Shared implementation: XnGine SA1 palette provenance, `04ba005`.**
 Bounded palette contracts, document/image indices, composition remapping,
 texture inspection and exact dumps are committed in canonical main. Both writers

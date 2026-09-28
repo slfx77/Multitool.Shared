@@ -1,5 +1,30 @@
 # Reader layering (M2.3)
 
+## Current Bethesda policy
+
+The canonical policy adopts the exact change from `940cc1e` against Bethesda
+`b29007b2`: five of nine allowance pairs are repaired. `ArchiveEntry` belongs to
+the contract layer; archive extraction uses format-tier interfaces; plugin
+identity resolution now lives beside ESM parsing. The four retained pairs are:
+
+- `BsaExtractor` → `FormatRegistry`
+- `ArchiveReader` → `ArchiveProbe`
+- `RecordParser` → `Tes3RecordParser`
+- `IndexedBitmap` → `DecodedTexture`
+
+The existing Bethesda report under
+`TestOutput/phasef-quality-20260928/devgate/layering.json` records 2,321 classified
+files, 47,221 judged dependencies, zero unclassified files/issues/violations,
+and four applied allowance pairs covering 18 dependency records. Foundation
+reviewed the five repairs in committed source and checked that the exact adopted
+policy matches the report's remaining allowances. It did not repeat the source
+inventory, application build or suite. Policy/report hashes and scope are in
+Shared `TestOutput/archive-waveform-20260914/LayeringPolicyAdoption01/result.json`.
+
+M2.3 remains incomplete: four allowance pairs still need application-owned
+repairs, and static analysis does not establish runtime layering. Earlier
+measurements below retain their original source and scope.
+
 M2.3 reads "organize readers and conversion: media category, then format, then game-specific
 adapters." Its recorded acceptance was "dependency checks", which cannot be run: `multitool-dev
 dependencies check` validates central NuGet versions and has no way to express a layering rule. The

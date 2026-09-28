@@ -5,6 +5,7 @@ using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
 using Slfx77.Multitool.Core.Media;
 using Slfx77.Multitool.Core.Operations;
+using Slfx77.Multitool.Media.IO;
 
 namespace Slfx77.Multitool.Media.Images;
 
@@ -137,6 +138,48 @@ public static class PngExporter
         return result;
     }
 
+    /// <summary>Copies original PNG bytes or normalizes another image directly from a borrowed seekable stream.</summary>
+    /// <param name="source">Readable, seekable encoded input at its first image byte; its cursor is consumed and it stays open.</param>
+    /// <param name="cancellationToken">Cancels signature reads, decoding, encoding and result completion.</param>
+    /// <returns>Owned PNG bytes, preserving every original byte for a PNG signature.</returns>
+    /// <exception cref="ArgumentNullException">The source is null.</exception>
+    /// <exception cref="NotSupportedException">The source cannot read and seek, or original PNG bytes exceed the managed array limit.</exception>
+    /// <exception cref="IOException">The source changes length or cannot be read.</exception>
+    /// <exception cref="ImageFormatException">A non-PNG image or one of its frames is malformed or unsupported.</exception>
+    /// <exception cref="OperationCanceledException">The request was canceled before the result is returned.</exception>
+    /// <remarks>Call on a processing worker: decoding is synchronous with cancellation at source reads.
+    /// The caller serializes access and keeps source bytes stable. PNG passthrough checks only the signature,
+    /// including ancillary and trailing bytes unchanged. Other formats retain all frames, metadata and the
+    /// existing non-generic pixel type; no thumbnail policy is applied. Decoder pixels and complete output
+    /// PNG remain allocated, but no complete non-PNG encoded-input copy is staged.</remarks>
+    public static byte[] EnsurePng(Stream source, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!source.CanRead || !source.CanSeek)
+            throw new NotSupportedException("PNG normalization requires readable, seekable input.");
+        var origin = source.Position;
+        var length = source.Length;
+        if (origin < 0 || origin > length) throw new IOException("The source cursor is outside its declared extent.");
+        Span<byte> header = stackalloc byte[8];
+        var read = source.ReadAtLeast(header, header.Length, throwOnEndOfStream: false);
+        cancellationToken.ThrowIfCancellationRequested();
+        source.Position = origin;
+        byte[] result;
+        if (IsPng(header[..read]))
+            result = SourceFileRead.ReadBoundedBytes(source, Array.MaxLength, null, cancellationToken);
+        else
+        {
+            using var buffer = new MemoryStream();
+            NormalizeAsync(source, buffer, cancellationToken).GetAwaiter().GetResult();
+            cancellationToken.ThrowIfCancellationRequested();
+            result = buffer.ToArray();
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        if (source.Length != length) throw new IOException("The encoded image changed length while reading.");
+        return result;
+    }
+
     /// <summary>Replaces alpha with the maximum RGB channel for additive-art interchange export.</summary>
     /// <param name="encoded">The source image; its bytes are never modified.</param>
     /// <returns>An RGBA PNG retaining full alpha precision, including palette-image inputs.</returns>
@@ -226,11 +269,12 @@ public static class PngExporter
         ImageAlphaAnalyzer.AnalyzeEncoded(encoded, cancellationToken).HasTransparency;
 
     /// <summary>Normalizes a non-PNG image using the original complete-frame, native-pixel-type ImageSharp path.</summary>
-    /// <param name="source">Borrowed readable encoded input at its first byte; its cursor is consumed.</param>
+    /// <param name="source">Borrowed readable, seekable encoded input at its first image byte; its cursor is consumed.</param>
     /// <param name="destination">Borrowed writable PNG destination, which may contain partial output on failure.</param>
     /// <param name="cancellationToken">Cancels decoding, encoding and result completion.</param>
     /// <returns>Completion after every encoded frame and metadata has been written; both streams remain open.</returns>
     /// <exception cref="ArgumentNullException">One of the streams is null.</exception>
+    /// <exception cref="NotSupportedException">The input cannot read and seek.</exception>
     /// <exception cref="ImageFormatException">The image or any decoded frame is malformed or unsupported.</exception>
     /// <exception cref="OperationCanceledException">The request was canceled.</exception>
     internal static async Task NormalizeAsync(Stream source, Stream destination, CancellationToken cancellationToken)
@@ -238,7 +282,10 @@ public static class PngExporter
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(destination);
         cancellationToken.ThrowIfCancellationRequested();
-        using var image = await Image.LoadAsync(source, cancellationToken).ConfigureAwait(false);
+        // Async ImageSharp decoding stages custom streams in full even when they can seek.
+        // Read the same complete-frame policy directly through the existing cancellable view.
+        using var borrowed = new ImageFramePrefixStream(source, source.Position, null, cancellationToken);
+        using var image = Image.Load(borrowed);
         cancellationToken.ThrowIfCancellationRequested();
         await image.SaveAsPngAsync(destination, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();

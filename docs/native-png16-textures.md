@@ -106,10 +106,9 @@ bounded row/chunk work observes cancellation. DDS metadata inspection admits the
 wide layout, while RGBA8 APIs continue to reject precision narrowing. Float,
 signed, typeless, cube, array and alternate-alpha layouts remain explicit limits.
 
-The separate ModelWriter PNG-only profile is unchanged. It preserves encoded
-PNG16 inputs, but direct DDS16 image recipes still require higher-precision pixel
-preparation. This increment does not close that separate writer gap or general
-standalone DDS16 image-viewer support.
+The separate ModelWriter PNG-only profile retains its lower-mip policy. The
+following increment adds precise direct-DDS16 level-zero preparation. General
+standalone DDS16 image-viewer adoption remains separate.
 
 Locked Shared Release passes with 108 existing warnings and zero errors; all
 234 affected Media cases pass, with no skips. These cover exact channel words,
@@ -131,3 +130,33 @@ portable codec increment.
 
 Default-frame/ancillary PNG limits in [PNG admission](native-png-admission.md)
 remain; no animated-PNG or color-profile interpretation is added.
+
+## Direct DDS16 model conversion
+
+Shared `78597ef` adds `DdsImageDecoder.DecodeRgba16` for borrowed spans/streams
+and `DecodeRgba16Level` for a selected authored mip. Output owns exact little-endian
+RGBA16 words, including stored alpha and transparent RGB. Reads/copies are capped
+at 16 KiB; stream cursors are restored on success, cancellation and failure.
+Padding and unselected payloads are skipped, including offsets beyond 4 GiB.
+Top-only decoding does not require lower payloads; selected-level decoding admits
+the complete declared chain. Unsupported alpha, float/signed/typeless and surface
+layouts remain explicit failures. No complete encoded input copy is made.
+
+The registered GLB writer's `dds16-to-png` recipe now preserves selected original,
+reader-standard or derived DDS16 level zero as PNG16. Its working-byte budget
+accounts for eight-byte pixels and encoding intermediates. These images remain
+ineligible for RGBA8 material-channel rewriting and do not enter the narrow pixel
+cache. Pixel fidelity reports the exact sample conversion; existing derivation
+and omitted-lower-mip rows still report their actual losses. The PNG-only writer
+does not silently adopt the Viewer profile's DDS alternatives.
+
+Locked Shared Release passes with 108 existing warnings and zero errors. All 112
+affected decoder, image, workspace, writer and blend-preparation cases pass, no
+skips, including public GLB publication and independent PNG16 readback. Receipts:
+`Dds16WriterBuild01` and `Dds16WriterTests01`.
+
+AWE's GUI/CLI conversion already registers this writer through `ModelWorkflow`.
+Its ASE conversion reader retains exact DDS companion payloads in source-form
+images; these are separate from the compatibility Viewer/original export path.
+Actual consumer adoption of this increment is being checked with a real ASE/DDS16
+fixture. No new GUI/GPU evidence is claimed by the Shared tests.

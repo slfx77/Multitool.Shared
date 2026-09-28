@@ -9,6 +9,30 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Current checkpoint: shared workflow admission and thumbnail retirement.**
+Shared runtime `72c68a2` is adopted by AWE `e950db2` at that exact pin. Game Setup
+and Recovery remove their local exclusive-action controllers in favor of
+`Core/Workflows/ExclusiveWorkflowOperation`, retaining their existing job/scan
+cancellation and application status policy. Models, Files and Audio transfer
+optional producer/source ownership to the existing `ThumbnailLoader`; final
+retirement drains worker → decoder → input lease. Failed retirement retains its
+owner and unreleased dependencies without retry. AWE's 70-line
+`ModelThumbnailSession` is deleted, and combined workflow retirement retains all
+failures. Other consumer pins and peer source remain untouched.
+
+Core's 33 focused cases pass at `72c68a2`; test-only cleanup `92ad81b` passes the
+11 affected thumbnail-ownership cases. AWE's 61 focused cases pass at `e950db2` /
+`72c68a2`; all runs have zero skips. Final portable builds pass with 46 Core and
+40 AWE warnings (26 upstream + 14 tests), zero errors and no observed changed-file
+warnings. Receipts: `WorkflowOwnersCore*`, `WorkflowOwnersAweBuild01` and
+`WorkflowOwnersAweTests01`, under `TestOutput/archive-waveform-20260914/`.
+`WorkflowOwnersAweGui01` passes locked Windows Release with zero warnings/errors;
+the app was not launched. All source claims are released and build/test handles
+are terminal. Actual workflow/gallery/native retirement,
+source replacement, window-close/private-corpus and broader release acceptance
+remain open. See AWE `docs/shared-workflow-thumbnail-ownership.md`. Earlier
+checkpoint text below retains its original acceptance state.
+
 **Latest implementation: editable export destinations and shared status captions.**
 Shared `294f34d` supplies the native `Operations/OutputFolderControl`, used by AWE
 Scenes `a1ae2fc`; valid absolute paths need no stock-picker interaction. Browse

@@ -9,6 +9,23 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Workflow and thumbnail ownership — AWE `e950db2`, Shared pin `72c68a2`:**
+Game Setup and Recovery adopt `ExclusiveWorkflowOperation` for admission and
+complete callback draining, retaining their existing cancellation owners and
+status policy. Models, Files and Audio adopt the shared loader's optional
+decoder/input ownership; final disposal orders worker → decoder → source lease,
+retains failed ownership without retry and removes AWE's local
+`ModelThumbnailSession`. Both workflow shutdowns preserve simultaneous failures.
+Core's 33 focused cases and AWE's 61 focused cases pass, no skips; Shared's
+test-only `92ad81b` cleanup passes 11 affected ownership cases. Portable builds
+pass with 46 Core / 40 AWE warnings (26 upstream + 14 tests), zero errors and no
+observed changed-file warnings. `WorkflowOwnersAweGui01` passes locked Windows
+Release with zero warnings/errors; the app was not launched for this increment.
+Other consumer pins are unchanged.
+See AWE `docs/shared-workflow-thumbnail-ownership.md` and `WorkflowOwners*`
+receipts. Native retirement, source/window lifecycle, private-corpus and broader
+application/platform/release gates remain open.
+
 **Editable export destination — AWE `854bb96`, Shared pin `81fd7f9`:** Scenes uses
 the actual shared native output-folder control, introduced in `294f34d` / AWE
 `a1ae2fc`. Typed absolute paths use the existing operation without a picker;

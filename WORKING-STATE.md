@@ -9,6 +9,13 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active:** AWE legacy native capture admission and matching consumer tests; Shared
+`ModelInspectionSourcePresentation`, its tests and common camera detail strings.
+Current source checkpoints are Shared `89bdd2d` and AWE `d3f45d8` / pin `b428bad`.
+Capture dispatch is already native-first; this work removes obsolete legacy policy
+restrictions where the current renderer preserves behavior. Real fidelity refusals
+remain. Other consumer pins and peer work are untouched.
+
 **Authored cameras integrated: AWE runtime `c302a11`, exact Shared pin `b428bad`.**
 Indexed cameras, node bindings and precise lenses now survive Shared import,
 composition, GLB/Blender output and AWE preparation. Otherwise supported camera-bearing

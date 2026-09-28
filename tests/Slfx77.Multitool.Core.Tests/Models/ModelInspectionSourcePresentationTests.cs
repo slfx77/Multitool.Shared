@@ -16,6 +16,66 @@ public sealed class ModelInspectionSourcePresentationTests
 {
     private static readonly IStringCatalog English = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
 
+    /// <summary>Source inspection uses camera indices and exact lens values, independent of node scale and duplicate labels.</summary>
+    /// <param name="implicitLens">Whether viewport aspect and infinite far distance are left unspecified.</param>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CameraDetailsPreserveOriginalLensAndLocalizedAbsence(bool implicitLens)
+    {
+        var lens = new ScenePerspectiveCamera(.8123456789012345, .12500000000000003,
+            implicitLens ? null : 400, implicitLens ? null : 1.75, "{\"scope\":\"lens\"}");
+        var model = new ModelDocument("fixture", "model", [new("scene", [0])],
+            [new("same", Matrix4x4.CreateScale(3), cameraIndex: 1)], [],
+            cameras: [new("same", new(1, .5)), new("same", lens, extrasJson: "{\"scope\":\"camera\"}")]);
+        var detail = Details(model);
+        var rows = Section(detail, "Authored camera").Properties;
+        Assert.Equal("1", Value(rows, "Index"));
+        Assert.Equal("same", Value(rows, "Name"));
+        Assert.Equal("Perspective", Value(rows, "Projection"));
+        Assert.Equal("0.8123456789012345", Value(rows, "Vertical field of view (radians)"));
+        Assert.Equal("0.12500000000000003", Value(rows, "Near plane (source units)"));
+        Assert.Equal(implicitLens ? "Infinite" : "400", Value(rows, "Far plane (source units)"));
+        Assert.Equal(implicitLens ? "Determined by viewport" : "1.75", Value(rows, "Aspect ratio"));
+        Assert.Equal("camera", Value(Section(detail, "Camera metadata").Properties, "scope"));
+        Assert.Equal("lens", Value(Section(detail, "Lens metadata").Properties, "scope"));
+        var pseudo = SharedStrings.Create(CultureInfo.GetCultureInfo("fr-FR"), pseudoLocalize: true);
+        var near = Assert.Single(rows, row => row.Name.Resolve(English) == "Near plane (source units)");
+        Assert.Equal(near.Value.Resolve(English), near.Value.Resolve(pseudo));
+        Assert.NotEqual(near.Name.Resolve(English), near.Name.Resolve(pseudo));
+        var projection = Assert.Single(rows, row => row.Name.Resolve(English) == "Projection");
+        Assert.NotEqual(projection.Value.Resolve(English), projection.Value.Resolve(pseudo));
+    }
+
+    /// <summary>Signed orthographic extents and zero near distance remain authored values in source coordinates.</summary>
+    [Fact]
+    public void OrthographicDetailsDoNotClampOrConvertAuthoredDistances()
+    {
+        var model = new ModelDocument("fixture", "model", [new("scene", [0])],
+            [new("node", Matrix4x4.Identity, cameraIndex: 0)], [],
+            units: new SceneUnits(.01, SceneValueProvenance.Authored),
+            cameras: [new("ortho", orthographic: new(-2.125, 3.25, 0, 25))]);
+        var rows = Section(Details(model), "Authored camera").Properties;
+        Assert.Equal("Orthographic", Value(rows, "Projection"));
+        Assert.Equal("-2.125", Value(rows, "Horizontal half-extent (source units)"));
+        Assert.Equal("3.25", Value(rows, "Vertical half-extent (source units)"));
+        Assert.Equal("0", Value(rows, "Near plane (source units)"));
+        Assert.Equal("25", Value(rows, "Far plane (source units)"));
+    }
+
+    /// <summary>Malformed camera references and ambiguous lenses fail instead of describing a different projection.</summary>
+    [Fact]
+    public void CameraDetailsRejectAbsentReferenceAndAmbiguousProjection()
+    {
+        var missing = new ModelDocument("fixture", "model", [new("scene", [0])],
+            [new("node", Matrix4x4.Identity, cameraIndex: 0)], []);
+        Assert.Throws<InvalidDataException>(() => Details(missing));
+        var ambiguous = new ModelDocument("fixture", "model", [new("scene", [0])],
+            [new("node", Matrix4x4.Identity, cameraIndex: 0)], [],
+            cameras: [new("invalid", new(1, .1), new(1, 1, 0, 10))]);
+        Assert.Throws<InvalidDataException>(() => Details(ambiguous));
+    }
+
     /// <summary>Repeated model instances show original references while keeping their distinct picked targets and composition indices.</summary>
     [Fact]
     public void DuplicatePlacementsShowOriginalModelWithoutChangingPickedDomain()

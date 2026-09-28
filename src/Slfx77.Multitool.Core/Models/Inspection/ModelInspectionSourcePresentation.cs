@@ -106,6 +106,15 @@ public static class ModelInspectionSourcePresentation
             if (skin.ExtrasJson is { } skinExtras)
                 yield return Metadata(DocumentText.Resource(Prefix + "SkinMetadata"), skinExtras, ref metadataRemaining, token);
         }
+        if (node.CameraIndex is { } cameraIndex)
+        {
+            var camera = Referenced(model.Cameras, cameraIndex, "camera");
+            yield return new DocumentSection(DocumentText.Resource(Prefix + "Camera"), CameraRows(cameraIndex, camera));
+            if (camera.ExtrasJson is { } cameraExtras)
+                yield return Metadata(DocumentText.Resource(Prefix + "CameraMetadata"), cameraExtras, ref metadataRemaining, token);
+            if ((camera.Perspective?.ExtrasJson ?? camera.Orthographic?.ExtrasJson) is { } lensExtras)
+                yield return Metadata(DocumentText.Resource(Prefix + "LensMetadata"), lensExtras, ref metadataRemaining, token);
+        }
         if (node.ExtrasJson is { } nodeExtras)
             yield return Metadata(DocumentText.Resource(Prefix + "NodeMetadata"), nodeExtras, ref metadataRemaining, token);
         if (model.ExtrasJson is { } modelExtras)
@@ -133,6 +142,38 @@ public static class ModelInspectionSourcePresentation
             var child = node.Children[ordinal];
             _ = Referenced(model.Nodes, child, "child node");
             yield return new DocumentProperty(DocumentText.Resource(Prefix + "Child", Number(ordinal)), DocumentText.Raw(Number(child)));
+        }
+    }
+
+    /// <summary>Describes the referenced authored lens without selecting it or substituting interactive camera defaults.</summary>
+    /// <param name="index">The original camera table index, independent of duplicate names or other placements.</param>
+    /// <param name="camera">The exact lens and source label retained by the selected node.</param>
+    /// <returns>Invariant round-trip numeric values with localized projection, absence and source-unit labels.</returns>
+    /// <exception cref="InvalidDataException">The camera has no unique declared projection.</exception>
+    private static IEnumerable<DocumentProperty> CameraRows(int index, SceneCamera camera)
+    {
+        if ((camera.Perspective is null) == (camera.Orthographic is null))
+            throw new InvalidDataException("An inspected camera requires exactly one declared projection.");
+        yield return Row("Index", Number(index));
+        yield return Row("Name", camera.Name);
+        if (camera.Perspective is { } perspective)
+        {
+            yield return new(DocumentText.Resource(Prefix + "Projection"), DocumentText.Resource(Prefix + "Perspective"));
+            yield return Row("VerticalFieldOfView", perspective.VerticalFieldOfViewRadians.ToString("R", CultureInfo.InvariantCulture));
+            yield return Row("NearPlane", perspective.NearPlane.ToString("R", CultureInfo.InvariantCulture));
+            yield return new(DocumentText.Resource(Prefix + "FarPlane"), perspective.FarPlane is { } far
+                ? DocumentText.Raw(far.ToString("R", CultureInfo.InvariantCulture)) : DocumentText.Resource(Prefix + "Infinite"));
+            yield return new(DocumentText.Resource(Prefix + "AspectRatio"), perspective.AspectRatio is { } aspect
+                ? DocumentText.Raw(aspect.ToString("R", CultureInfo.InvariantCulture)) : DocumentText.Resource(Prefix + "ViewportAspect"));
+        }
+        else
+        {
+            var orthographic = camera.Orthographic!;
+            yield return new(DocumentText.Resource(Prefix + "Projection"), DocumentText.Resource(Prefix + "Orthographic"));
+            yield return Row("XMagnitude", orthographic.XMagnitude.ToString("R", CultureInfo.InvariantCulture));
+            yield return Row("YMagnitude", orthographic.YMagnitude.ToString("R", CultureInfo.InvariantCulture));
+            yield return Row("NearPlane", orthographic.NearPlane.ToString("R", CultureInfo.InvariantCulture));
+            yield return Row("FarPlane", orthographic.FarPlane.ToString("R", CultureInfo.InvariantCulture));
         }
     }
 

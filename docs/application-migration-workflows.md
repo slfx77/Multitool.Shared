@@ -9,6 +9,23 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE shared waveform adoption and Files portraits — runtime `1d941ed`, main `bbe4621`, Shared pin `ac42ed0`.**
+Audio, Scripts and Files remove eager PCM preparation and hard-coded waveform
+cache overrides, using Shared’s existing deferred selected-track analysis. Files
+uses Models’ verified Granny face framing; recipe v2 invalidates prior full-body
+artwork while preserving source-default pose/timeline. The obsolete application
+PCM factory is deleted; golden prepared-byte/sample checks remain.
+
+Locked portable Release passes with 14 existing warnings; Windows Release has
+zero warnings/errors. Focused tests pass 130 cases, with seven explicit corpus
+portrait cases not run. Actual Audio PCM playback passes all 17 cache/clock/
+navigation/source/window-retirement checks; PID45576 exits zero. Receipts:
+`DeferredPcmPortraitAwe*`; details in AWE `docs/media-jobs-and-loose-thumbnails.md`
+and `docs/granny-portrait-bindings.md`. Scripts/Files playback interaction, other
+PCM formats and visual Files portraits remain open. No active claims or checks;
+other consumer pins and peer source unchanged. All six milestones/TB1–TB6 remain
+active; AWE continues before NMT. No backups, checkouts, payload copies or pushes.
+
 **Shared export destinations — AWE `ead4c9c`, Shared `ac42ed0`:** all eight
 asset export panes now instantiate `OutputFolderControl`, whose typed capture
 and optional picker handling replace Scenes' local controller. Source/job policy

@@ -9,6 +9,24 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Latest AWE implementation: authored scene-grid export.** Main checkout `9e6c6be`
+records runtime `47d6047` / final `0502ac3`, unchanged Shared pin `069452b`.
+Scenes and `scene --grid` now execute `map.scene.export-png`; the duplicated CLI
+processing is removed. Shared PNG publication and native job/lifetime controls are
+reused. Relative outputs, colors, skips, attempt counters and partial successes stay
+compatible. Changed files are `Core/Operations/SceneGridExport*`, `SceneExport*`,
+`AweOperations`, the Gen4 format guard, `CLI/SceneCommand`, `App/Tabs/ScenesTab*`,
+en-US strings and focused tests. All source edits are committed; no file claims.
+
+Locked portable Release and 49 focused cases pass, plus nine affected cases after
+cleanup; final portable build retains 14 existing warnings, none in changed files.
+Locked Windows Release has zero warnings/errors. Actual AWE starts, opens three
+synthetic scenes and selects the new native export format. GUI batch publication
+awaits the owner's folder-picker handoff: PickerHost is visible but cannot be
+targeted by the desktop tool. PID15620 is open; all build/test handles are terminal.
+Receipts: `SceneGridAwe*`. Full GUI/localization, private corpus, callable reviews
+and the broader program remain open. See AWE `docs/shared-scene-grid-export.md`.
+
 **Latest policy adoption: Bethesda M2.3 allowance reduction.** Canonical Shared
 adopts offered policy `940cc1e` exactly after reviewing BMT `b29007b2`. Five repaired
 allowance pairs are removed and `ArchiveEntry` is classified as a contract. Four

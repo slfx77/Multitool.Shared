@@ -9,6 +9,16 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Authored scene-grid exports — AWE `0502ac3` (main `9e6c6be`), unchanged Shared
+pin `069452b`:** Scenes and `scene --grid` use one registered operation. Shared
+publishes PNGs and owns the existing browser job; AWE supplies parsing/colors.
+Relative paths, default skips, tile-map overwrite order and partial outputs remain.
+Portable Release/49 focused cases pass, plus nine after cleanup; Windows Release
+passes with zero warnings/errors. Actual startup and the new native selector pass;
+GUI batch publication awaits the separate Windows folder picker. See AWE
+`docs/shared-scene-grid-export.md` and `SceneGridAwe*` receipts. No other consumer
+or Shared runtime changed; broader migration acceptance remains open.
+
 **Streamed loose model textures — AWE `69c114a` (main `a4f6a9d`), Shared
 pin `069452b`:** the consumer removes its complete non-PNG source copy while
 retaining PNG byte/fingerprint compatibility, all frames and alpha rules. Shared

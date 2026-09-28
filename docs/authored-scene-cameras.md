@@ -83,3 +83,20 @@ remain open.
 Schema references: [camera](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/camera.schema.json),
 [perspective](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/camera.perspective.schema.json),
 [orthographic](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/camera.orthographic.schema.json).
+
+## Source inspector integration
+
+Shared `b8178f5`, adopted by AWE `1af373b`, adds authored lens rows and separate
+camera/lens metadata to the existing source inspector. Camera identity remains
+the original table index; duplicate labels do not merge. Values retain double
+precision and source units, with localized labels for infinite far planes and
+viewport-dependent aspect. Existing metadata budgets apply across these scopes.
+
+The 43 focused Core cases pass, including signed orthographic extents, optional
+perspective values, pseudo-localization and malformed references. Actual AWE
+click-to-inspect followed by Open source displays the expected perspective values
+and both metadata sections while preserving the native preview and unchecked
+export selection. The locked Windows build has zero warnings/errors. PID61952
+closes normally. Receipts `LegacyCaptureLensCore*` and `CameraInspectorAweGui01`
+retain payload identity and the recurring initial capture/activation limitation;
+normal-size startup remains open.

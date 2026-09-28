@@ -9,12 +9,27 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active:** AWE legacy native capture admission and matching consumer tests; Shared
-`ModelInspectionSourcePresentation`, its tests and common camera detail strings.
-Current source checkpoints are Shared `89bdd2d` and AWE `d3f45d8` / pin `b428bad`.
-Capture dispatch is already native-first; this work removes obsolete legacy policy
-restrictions where the current renderer preserves behavior. Real fidelity refusals
-remain. Other consumer pins and peer work are untouched.
+**Latest integrated source: AWE `1af373b`, exact Shared pin `b8178f5`.**
+The existing source inspector now shows authored camera lenses and scoped metadata.
+Capture applies the same GPU material admission to direct and assembled legacy
+inputs before acquiring native resources or opening output. Source policies and
+execution-failure behavior remain. No legacy union/lit policy expansion was needed
+by current eligible inputs, so those proposed changes were omitted.
+
+Core 43 and AWE 43 focused cases pass. AWE locked Windows Release has zero
+warnings/errors; portable Release retains 40 existing warnings. The rebuilt CLI
+natively captures the two-triangle OMT fixture and exits zero. Actual GUI picking
+and Open source show the precise camera fields, preserve the preview and leave
+export unchecked. PID61952 closes normally and is absent. Initial underlying/black
+capture plus one monitor-capture error recovered after maximizing; normal-size
+startup remains unresolved. Receipts: `LegacyCaptureLensCore*`,
+`CaptureAdmission*`, `CameraInspectorAweGui01`.
+
+All runtime source is committed in canonical checkouts, claims released and checks
+terminal. No running AWE or other consumer pin changes. Next: remaining required
+native fidelity and browser retirement, broader portraits, then consolidated
+workflow/quality/publish/platform gates. The full six milestones/TB1-TB6 stay open;
+AWE continues before NMT. No backups or publication.
 
 **Authored cameras integrated: AWE runtime `c302a11`, exact Shared pin `b428bad`.**
 Indexed cameras, node bindings and precise lenses now survive Shared import,

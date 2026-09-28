@@ -10,16 +10,28 @@ pinned submodules and portable processing remain required.
 
 The shared shell, settings, source controls, image controls, thumbnail gallery and
 ordinary audio/video presentation use native WinUI. `NativeMediaPreview` composes
-`MediaPlayerElement` and stock transport controls. AWT's accepted Archive selection
-adoption uses its existing native `ListView` and the shared portable check controller.
-The accepted [native viewport](native-viewport.md) shares real panel, scheduling
-and lifetime behavior through Bethesda's integrated adapter. Its game renderer
-remains application-owned; native AWT/NMT scene rendering is still outstanding.
+`MediaPlayerElement` and stock transport controls. AWE Models, Levels and Files
+use the shared native scene renderer for admitted content, with camera controls,
+animation, inspection and offscreen capture. Unsupported fidelity still retains
+the application browser backend; NMT's complete viewer adoption remains next in
+the application sequence. Current consumer evidence is recorded in
+[the application workflow](application-migration-workflows.md).
 
-AWT and NMT still render their 3D scenes with application-owned WebView/JavaScript
-viewers. Bethesda already has native Direct3D 12 `SwapChainPanel` viewports and a
-Win2D map canvas. Neither the shared neutral scene contracts nor a native window
-around a WebView establishes shared native 3D rendering.
+Bethesda's specialized Direct3D 12 and Win2D adapters remain application-owned.
+Neither normalized scene contracts nor a native window around a WebView alone
+establishes shared native rendering or complete consumer parity.
+
+AWE `1af373b` applies the actual GPU material admission before capture execution
+for both direct Shared documents and ordinary assembled OMT levels. Only an
+unsupported capability permits automatic fallback. Once native execution begins,
+render, output and retirement failures remain failures. The existing command
+defaults, copied scene state and source animation policies are unchanged.
+Forty-three focused AWE cases and locked Windows Release pass; the latter has
+zero warnings/errors. The rebuilt Windows CLI natively captures the existing
+two-triangle OMT fixture and exits zero (`CaptureAdmissionNativeCli01`). This is
+synthetic route evidence, not additional private-game material parity. Proposed
+legacy multi-scene/lit admission changes were omitted after tracing showed no
+eligible production input required them.
 
 The camera input and inspection bridge are no longer isolated candidates: they are merged
 at `cf2156f` with the native evidence recorded in

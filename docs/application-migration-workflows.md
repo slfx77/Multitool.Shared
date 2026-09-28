@@ -9,7 +9,17 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Authored cameras integrated: AWE runtime `c302a11`, exact Shared pin `b428bad`.**
+**Current AWE `1af373b`, exact Shared pin `b8178f5`:** source inspection now displays
+authored camera lenses and scoped metadata; capture checks GPU capabilities for
+assembled OMT as well as direct Shared inputs before execution. Core 43/AWE 43
+focused cases, locked Windows Release, actual OMT native CLI capture and GUI camera
+inspection pass. Initial capture/normal-size startup remains unresolved. Claims
+released, checks terminal, PID61952 closed normally. See [current work](../WORKING-STATE.md),
+[camera inspection](authored-scene-cameras.md#source-inspector-integration) and
+[capture admission](native-viewer-migration.md#current-boundary). Full migration
+and quality/platform gates remain open; AWE continues before NMT.
+
+**Previous authored camera integration: AWE runtime `c302a11`, exact Shared pin `b428bad`.**
 Indexed cameras, node bindings and precise lenses now survive Shared import,
 composition, GLB/Blender output and AWE preparation. Otherwise supported camera-bearing
 GLBs use the native viewer. Interactive viewing still uses the user's camera.

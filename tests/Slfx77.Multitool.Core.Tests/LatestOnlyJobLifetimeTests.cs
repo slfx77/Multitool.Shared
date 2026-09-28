@@ -37,13 +37,14 @@ public sealed class LatestOnlyJobLifetimeTests
         try
         {
             await skipped.WaitAsync(Deadline, token);
-            Assert.Equal(new[] { "old-start" }, calls.ToArray());
+            Assert.Equal("old-start", Assert.Single(calls));
             Assert.False(old.IsCompleted);
             Assert.False(current.IsCompleted);
             release.SetResult(1);
             await Task.WhenAll(old, current).WaitAsync(Deadline, token);
-            Assert.Equal(new[] { "old-start", "old-end", "current" }, calls.ToArray());
-            Assert.Equal(new[] { 3 }, applied.ToArray());
+            Assert.Collection(calls, value => Assert.Equal("old-start", value),
+                value => Assert.Equal("old-end", value), value => Assert.Equal("current", value));
+            Assert.Equal(3, Assert.Single(applied));
         }
         finally
         {
@@ -289,6 +290,6 @@ public sealed class LatestOnlyJobLifetimeTests
             _ => Task.FromResult(2), _ => throw applyFailure, token));
         Assert.Same(applyFailure, observedApply);
         await job.RunOnContextAsync(_ => Task.FromResult(3), applied.Enqueue, token).WaitAsync(Deadline, token);
-        Assert.Equal(new[] { 3 }, applied.ToArray());
+        Assert.Equal(3, Assert.Single(applied));
     }
 }

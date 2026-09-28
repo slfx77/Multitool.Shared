@@ -35,6 +35,9 @@ internal sealed class FingerprintSourceTestStream : Stream
     /// <summary>Gets the total number of underlying read calls.</summary>
     public int Reads { get; private set; }
 
+    /// <summary>Gets the largest requested read buffer, independently of returned fragment size.</summary>
+    public int MaximumReadRequest { get; private set; }
+
     /// <summary>Gets the total successful payload bytes read.</summary>
     public long BytesRead { get; private set; }
 
@@ -76,6 +79,7 @@ internal sealed class FingerprintSourceTestStream : Stream
     public override int Read(Span<byte> buffer)
     {
         Reads++;
+        MaximumReadRequest = Math.Max(MaximumReadRequest, buffer.Length);
         if (ReadFailure is not null) throw ReadFailure;
         var count = (int)Math.Min(Math.Min(buffer.Length, FragmentBytes), Math.Max(0, DeclaredLength - _position));
         for (var index = 0; index < count; index++)

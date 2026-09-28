@@ -14,14 +14,20 @@ consumer integration and release acceptance remain separate states.
 | `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime **3b7bfa0902ec5c27095f30e1a9bdefd8a6b8a96e** | GLB import borrows its input without a redundant whole-file copy. Release and all 120 selected cases pass. |
 | `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **10505c8**, source **9fcce69**, tested adoption **150c111**, exact Shared **3b7bfa0** | Early native GLB bounds and cancellable reads in Models, thumbnails and native capture. Portable Release, all 106 selected cases and GUI Release (zero warnings/errors) pass. |
 
-Current component: bounded GLB preparation (Milestone 3). Canonical Shared owns
+Active files: Shared `Media/Models/GltfExporter.cs` and focused stream-publication
+tests; AWE `ModelExportOperation.cs`, the existing GLB header helper/builder and
+raw export tests. Deferred raw-GLB export is being switched to Shared's existing
+bounded staged stream implementation. No new build result is claimed yet.
+
+Last completed component: bounded GLB preparation (Milestone 3). Canonical Shared owns
 `Media/Models/Import/SceneGlbImporter.cs` and the existing borrowed-memory stream;
 AWE owns the thin `GlbSourceRead.cs` policy adapter, reused by
 `ModelPreviewBuilder.cs` and `CLI/CaptureCommand.cs`. Implementation is committed
 in the canonical Shared repository and the normal AWE checkout. Raw export keeps
 its independent size policy and exact original bytes. Other consumers retain
 previous pins. Source and submodule changes are committed; all build/test handles
-are terminal. No source edits are active; the component handoff is recorded.
+are terminal. Its component handoff is recorded; the raw-export increment above
+is now in progress.
 
 Shared Release at 3b7bfa0 has 106 existing warnings and no changed-file warning.
 All 120 import/admission/bounded-read cases pass. Adding 8,388,604 source bytes

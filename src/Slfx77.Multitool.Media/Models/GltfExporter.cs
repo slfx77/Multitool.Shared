@@ -1,3 +1,5 @@
+using Slfx77.Multitool.Core.Operations;
+
 namespace Slfx77.Multitool.Media.Models;
 
 /// <summary>Encodes complete application-assembled glTF graphs and commits GLB files atomically.</summary>
@@ -119,6 +121,39 @@ public static class GltfExporter
             }
             token.ThrowIfCancellationRequested();
         }, cancellationToken);
+
+    /// <summary>Publishes an exact encoded GLB stream through bounded staging without parsing or rewriting its bytes.</summary>
+    /// <param name="encoded">Readable borrowed input starting at its current cursor; it is never rewound or disposed.</param>
+    /// <param name="expectedLength">The exact nonnegative number of bytes remaining before EOF.</param>
+    /// <param name="outputDirectory">The explicit directory in which the final file belongs.</param>
+    /// <param name="stem">A single portable filename stem without directory components.</param>
+    /// <param name="overwrite">Whether a complete staged GLB may replace an existing destination.</param>
+    /// <param name="cancellationToken">Cancels reads, writes and the final prepublication boundary.</param>
+    /// <returns>The absolute path of the completed, byte-identical GLB.</returns>
+    /// <exception cref="ArgumentException">The source is unreadable, the directory is empty or the stem is not portable.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The expected length is negative.</exception>
+    /// <exception cref="EndOfStreamException">The source ends before its expected length.</exception>
+    /// <exception cref="InvalidDataException">The source exceeds its expected length or returns an invalid read count.</exception>
+    /// <exception cref="IOException">Reading, staging or publication fails.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation is observed before publication.</exception>
+    /// <exception cref="AggregateException">The operation and cleanup of its owned temporary both fail.</exception>
+    /// <remarks>The producer owns GLB validation and keeps the source alive and stable until this task completes.
+    /// Seeking is unnecessary. Failure may advance the input cursor but preserves any existing output; successful
+    /// publication is final even if cancellation is requested afterward.</remarks>
+    public static async Task<string> SaveEncodedAsync(Stream encoded, long expectedLength, string outputDirectory,
+        string stem, bool overwrite = false, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(encoded);
+        ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
+        if (!encoded.CanRead) throw new ArgumentException("The encoded GLB source must be readable.", nameof(encoded));
+        ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
+        ValidateStem(stem);
+        cancellationToken.ThrowIfCancellationRequested();
+        var output = Path.Combine(Path.GetFullPath(outputDirectory), stem + ".glb");
+        await StagedStreamExport.WriteAsync(encoded, output, expectedLength, overwrite,
+            cancellationToken: cancellationToken).ConfigureAwait(false);
+        return output;
+    }
 
     /// <summary>Shares output validation, temporary-file ownership and the atomic commit for all GLB producers.</summary>
     /// <param name="outputDirectory">The caller's selected output root.</param>

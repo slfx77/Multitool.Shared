@@ -931,6 +931,9 @@ internal static class BlendAdmission
             cancellationToken.ThrowIfCancellationRequested();
             var node = document.Nodes[index];
             var target = new SceneElementRef(SceneElementKind.Node, index);
+            if (!node.Visible)
+                rows.Add(Row(target, "visibility/rest", ModelFidelityOutcome.Converted, BlendReasonCodes.NodeHiddenRest,
+                    "Authored hidden rest is retained on the transform controller. Native visibility drivers hide its geometry and descendants; animation can change the local value and restores this rest between clips."));
             rows.Add(TransformRow(target, node, nativeAnimation));
             if (node.Role is { } role && role != SceneNodeRole.Transform)
                 rows.Add(Row(target, "role", ModelFidelityOutcome.Metadata, BlendReasonCodes.NodeRole,
@@ -1192,7 +1195,7 @@ internal static class BlendAdmission
                     rows.Add(Row(target, F($"animation/property-tracks/{track}/binding"),
                         ModelFidelityOutcome.Converted, BlendReasonCodes.AnimationPropertyBindings,
                         property.Target.Kind == ScenePropertyKind.NodeVisibility
-                            ? "Native scalar actions drive inherited node visibility while transform controllers continue evaluating; clip switching restores visible defaults."
+                            ? "Native scalar actions drive inherited node visibility while transform controllers continue evaluating; clip switching restores authored local rest visibility."
                             : "Native node-tree actions drive source factors and exact texture-layer occurrences before the existing material program, across all material variants. Clip switching restores authored defaults. Existing shading and source-lighting qualification still applies."));
                 if (property.Clock is not null)
                     rows.Add(AnimationDeclaration(target, supported, F($"animation/property-tracks/{track}/clock")));

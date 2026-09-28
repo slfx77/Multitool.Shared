@@ -78,10 +78,10 @@ internal static class GlbNativeAnimationReader
             }
             var metadata = portable?.ExtrasJson ?? GlbJson.Metadata(clip, index, context);
             if (portable is not null)
-                context.Budget.Add(checked((portable.MorphTracks.Count + portable.TransformTracks.Count) * 8L +
+                context.Budget.Add(checked((portable.MorphTracks.Count + portable.TransformTracks.Count + portable.PropertyTracks.Count) * 8L +
                     (metadata?.Length ?? 0) * 8L));
             result[index] = new SceneAnimation(name, portable?.MorphTracks ?? [], metadata,
-                portable?.TransformTracks, tracks, duration, transformBases);
+                portable?.TransformTracks, tracks, duration, transformBases, propertyTracks: portable?.PropertyTracks);
         }
         if (standardIndex != standard.Count) throw new InvalidDataException("Native animation metadata leaves standard clips unassociated.");
         context.Check();

@@ -170,6 +170,13 @@ public static class SceneGltfBuilder
         if (document.Skins.Count > 0 || document.Nodes.Any(static node => node.MorphWeights is { Count: > 0 }))
             context.Validation = ValidationMode.Skip;
         var model = context.ReadTextSchema2(json);
+        for (var index = 0; index < document.Nodes.Count; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (document.Nodes[index].Visible) continue;
+            model.LogicalNodes[index].SetVisibility(false);
+            model.UseExtension(ModelGltfVisibilityChannels.ExtensionName, required: false);
+        }
         cancellationToken.ThrowIfCancellationRequested();
         return model;
     }

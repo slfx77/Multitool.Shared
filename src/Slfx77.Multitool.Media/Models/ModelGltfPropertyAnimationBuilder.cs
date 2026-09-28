@@ -76,15 +76,15 @@ internal static class ModelGltfPropertyAnimationBuilder
     /// <param name="animation">The exact output clip.</param>
     /// <param name="channel">The admitted binary STEP keys.</param>
     /// <param name="token">Cancels key copying before an encoded output exists.</param>
-    /// <remarks>The rest value is visible, which SharpGLTF stores as the extension object without the default-valued
-    /// field; the pointer targets that schema default. The extension is declared used, not required.</remarks>
+    /// <remarks>An existing hidden rest value is retained. An absent extension supplies visible rest;
+    /// SharpGLTF retains its backing object for the pointer. The extension is declared used, not required.</remarks>
     /// <exception cref="InvalidDataException">The channel's node is outside the output graph.</exception>
     private static void AddVisibility(ModelRoot model, Animation animation, ModelGltfVisibilityChannel channel, CancellationToken token)
     {
         if ((uint)channel.OutputNode >= (uint)model.LogicalNodes.Count)
             throw new InvalidDataException("An animated visibility node is outside the output node domain.");
         var node = model.LogicalNodes[channel.OutputNode];
-        node.SetVisibility(true);
+        node.SetVisibility(!node.TryGetVisibility(out var visible) || visible);
         model.UseExtension(ModelGltfVisibilityChannels.ExtensionName, required: false);
         var curve = channel.Curve;
         var keys = new Dictionary<float, bool>(curve.Times.Count);

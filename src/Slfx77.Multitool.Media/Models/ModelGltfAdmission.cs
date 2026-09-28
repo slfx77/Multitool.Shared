@@ -110,6 +110,9 @@ internal static class ModelGltfAdmission
         {
             token.ThrowIfCancellationRequested();
             var node = source.Nodes[index];
+            if (!node.Visible)
+                yield return new(new(SceneElementKind.Node, index), "visibility/rest", ModelFidelityOutcome.Converted,
+                    "node.visibility-extension", "KHR_node_visibility retains the authored hidden rest state and hides descendants without deleting geometry, transforms or animation targets. The extension is declared used; a viewer without it displays this subtree.");
             if (ModelGltfAffineLowering.RequiresLowering(node))
             {
                 affineNodes.TryGetValue(index, out var recipe);

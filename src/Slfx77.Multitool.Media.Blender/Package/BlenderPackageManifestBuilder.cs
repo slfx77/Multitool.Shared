@@ -107,7 +107,9 @@ internal static class BlenderPackageManifestBuilder
         var typedFacing = document.Nodes.Any(static node => node.Billboard is { } billboard &&
             BlendBillboardConstraints.ExtendedKind(billboard) != BlendTypedBillboardKind.None);
         var paletteNativeStates = document.NativeStates.Any(static state => state.Target.Kind == SceneElementKind.Palette);
-        var version = paletteNativeStates ? BlenderPackageManifest.PaletteNativeStatePackageVersion
+        var hiddenRest = document.Nodes.Any(static node => !node.Visible);
+        var version = hiddenRest ? BlenderPackageManifest.NodeVisibilityPackageVersion
+            : paletteNativeStates ? BlenderPackageManifest.PaletteNativeStatePackageVersion
             : document.ReflectedFaces is not null ? BlenderPackageManifest.ReflectedFacesPackageVersion
             : typedFacing ? BlenderPackageManifest.TypedFacingPackageVersion
             : extendedFacing ? BlenderPackageManifest.FacingDeclarationPackageVersion : evaluationVersion;
@@ -116,7 +118,7 @@ internal static class BlenderPackageManifestBuilder
             meshes, materials, imageRows, samplers.AsReadOnly(), skins.AsReadOnly(), layerSets.AsReadOnly(), nativeStates.AsReadOnly(),
             document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson, animations.Count == 0 ? null : animations)
         {
-            EvaluationVersion = paletteNativeStates || typedFacing || extendedFacing ? evaluationVersion : null,
+            EvaluationVersion = hiddenRest || paletteNativeStates || typedFacing || extendedFacing ? evaluationVersion : null,
             ReflectedFaces = document.ReflectedFaces is { } reflected
                 ? new BlenderPackageReflectedFacesManifest(Name(reflected.Rule), Name(reflected.Provenance), reflected.Evidence) : null
         };
@@ -179,7 +181,7 @@ internal static class BlenderPackageManifestBuilder
             }
             nodes.Add(new BlenderPackageNodeManifest(node.Name, parents[index], node.Children, ToArray(node.LocalTransform), trs,
                 node.MeshIndex, node.SkinIndex, OptionalName(node.Role), node.MorphWeights?.ToArray(), billboard, presentation,
-                node.ExtrasJson));
+                node.ExtrasJson) { Visible = node.Visible ? null : false });
         }
         return nodes.AsReadOnly();
     }

@@ -8,7 +8,7 @@ namespace Slfx77.Multitool.Core.Models;
 /// <remarks>The caller resets this bank before sampling and publishes it only after all pose work succeeds.
 /// Each property receives its own normal weighted average, with authored rest filling totals below one.
 /// Unknown ambient rest remains unknown while its residual is positive. Visibility averages binary values
-/// against visible rest and uses an inclusive 0.5 threshold; this is Shared's normal mixer, not an engine priority rule.</remarks>
+/// against each node's authored rest and uses an inclusive 0.5 threshold; this is Shared's normal mixer, not an engine priority rule.</remarks>
 internal sealed class ScenePropertyPoseState
 {
     private const int MaterialPropertyCount = 6;
@@ -67,7 +67,7 @@ internal sealed class ScenePropertyPoseState
             (long)weights * sizeof(double) + (long)offsets * sizeof(int));
     }
 
-    /// <summary>Restores exact source factors, ordered layer transforms and visible node defaults.</summary>
+    /// <summary>Restores exact source factors, ordered layer transforms and authored node visibility.</summary>
     /// <param name="cancellationToken">Cancellation checked across all source domains.</param>
     internal void Reset(CancellationToken cancellationToken)
     {
@@ -85,7 +85,7 @@ internal sealed class ScenePropertyPoseState
         for (var node = 0; node < _visibility.Length; node++)
         {
             if ((node & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
-            _visibility[node] = 1;
+            _visibility[node] = _document.Nodes[node].Visible ? 1 : 0;
         }
         cancellationToken.ThrowIfCancellationRequested();
     }
@@ -324,7 +324,8 @@ internal sealed class ScenePropertyPoseState
         {
             if ((node & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
             var weight = _weights[_nodeWeightStart + node];
-            if (weight is > 0 and < 1) _visibility[node] = (1 - weight) + weight * _visibility[node];
+            if (weight is > 0 and < 1)
+                _visibility[node] = (1 - weight) * (_document.Nodes[node].Visible ? 1 : 0) + weight * _visibility[node];
         }
         cancellationToken.ThrowIfCancellationRequested();
     }

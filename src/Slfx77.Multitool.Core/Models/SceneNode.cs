@@ -53,6 +53,10 @@ public sealed class SceneNode
 
     /// <summary>The node label; repeated names are allowed.</summary>
     public string Name { get; }
+    /// <summary>The authored local rest visibility, inherited by descendants unless changed by a visibility track.</summary>
+    /// <remarks>Defaults to visible. A visible child remains hidden while an ancestor is hidden;
+    /// visibility does not remove transforms, skin joints, animation targets or source identities.</remarks>
+    public bool Visible { get; init; } = true;
     /// <summary>The authored model-space local matrix.</summary>
     public Matrix4x4 LocalTransform { get; }
     /// <summary>Explicit authored components, or null for a matrix-only node.</summary>

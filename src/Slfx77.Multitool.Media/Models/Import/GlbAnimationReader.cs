@@ -15,24 +15,39 @@ internal static class GlbAnimationReader
         {
             context.Check();
             var transforms = new List<SceneTransformTrack>(); var morphs = new List<SceneMorphTrack>();
+            var properties = new List<ScenePropertyTrack>();
             var keyEnd = 0f;
             foreach (var channel in GlbJson.Array(animation, "channels"))
             {
                 context.Check();
                 var target = channel.GetProperty("target");
-                var node = target.GetProperty("node").GetInt32();
                 var path = target.GetProperty("path").GetString();
-                var sampler = animation.GetProperty("samplers")[channel.GetProperty("sampler").GetInt32()];
+                var samplers = animation.GetProperty("samplers");
+                var samplerIndex = channel.GetProperty("sampler").GetInt32();
+                if ((uint)samplerIndex >= (uint)samplers.GetArrayLength())
+                    throw new InvalidDataException("A glTF animation channel references a missing sampler.");
+                var sampler = samplers[samplerIndex];
                 var interpolation = sampler.TryGetProperty("interpolation", out var kind) ? kind.GetString() : "LINEAR";
                 var mode = interpolation switch
                 {
                     "STEP" => SceneInterpolation.Step, "LINEAR" => SceneInterpolation.Linear, "CUBICSPLINE" => SceneInterpolation.CubicSpline,
                     _ => throw new NotSupportedException($"glTF animation interpolation '{interpolation}' is not represented.")
                 };
-                var input = context.Model.LogicalAccessors[sampler.GetProperty("input").GetInt32()];
-                var output = context.Model.LogicalAccessors[sampler.GetProperty("output").GetInt32()];
-                var times = Scalars(input, context);
+                var input = GlbAnimationAccessors.Get(sampler, "input", context);
+                var output = GlbAnimationAccessors.Get(sampler, "output", context);
+                var times = GlbAnimationAccessors.Times(input, context);
                 if (times.Length > 0) keyEnd = Math.Max(keyEnd, times[^1]);
+                if (path == "pointer")
+                {
+                    GlbPropertyAnimationReader.Read(target, output, times, mode, properties, context);
+                    continue;
+                }
+                if (target.TryGetProperty("extensions", out var targetExtensions) &&
+                    targetExtensions.TryGetProperty(GlbPropertyAnimationReader.ExtensionName, out _))
+                    throw new InvalidDataException("KHR_animation_pointer requires the pointer target path.");
+                var node = target.GetProperty("node").GetInt32();
+                if ((uint)node >= (uint)context.Model.LogicalNodes.Count)
+                    throw new InvalidDataException("A glTF animation references a missing target node.");
                 if (path == "weights")
                 {
                     var mesh = context.Model.LogicalNodes[node].Mesh ?? throw new InvalidDataException("A morph channel has no target mesh.");
@@ -48,10 +63,11 @@ internal static class GlbAnimationReader
                     transforms.Add(new SceneTransformTrack(node, property, times, Components(output, path == "rotation" ? 4 : 3, context), mode));
                 }
             }
-            if (transforms.Count == 0 && morphs.Count == 0) throw new NotSupportedException("An empty glTF animation has no represented playback channels.");
+            if (transforms.Count == 0 && morphs.Count == 0 && properties.Count == 0)
+                throw new NotSupportedException("An empty glTF animation has no represented playback channels.");
             result.Add(new SceneAnimation(GlbJson.Name(animation, ""), morphs,
                 GlbJson.Metadata(animation, result.Count, context), transforms,
-                durationSeconds: Duration(animation, keyEnd, context)));
+                durationSeconds: Duration(animation, keyEnd, context), propertyTracks: properties));
         }
         return result;
     }

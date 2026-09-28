@@ -83,7 +83,14 @@ internal static class GlbSourceAdmission
                 throw new InvalidDataException($"GLB collection {path} exceeds its entry limit.");
             var index = 0;
             foreach (var item in value.EnumerateArray()) Walk(item, path + "[" + index++ + "]", limits,
-                location == GlbSourceLocation.Materials ? GlbSourceLocation.Material : GlbSourceLocation.Other, cancellationToken);
+                location switch
+                {
+                    GlbSourceLocation.Materials => GlbSourceLocation.Material,
+                    GlbSourceLocation.Nodes => GlbSourceLocation.Node,
+                    GlbSourceLocation.Animations => GlbSourceLocation.Animation,
+                    GlbSourceLocation.Channels => GlbSourceLocation.Channel,
+                    _ => GlbSourceLocation.Other
+                }, cancellationToken);
             return;
         }
         if (value.ValueKind != JsonValueKind.Object) return;
@@ -101,6 +108,25 @@ internal static class GlbSourceAdmission
                 foreach (var extension in member.Value.EnumerateObject())
                 {
                     RequireExtension(extension.Name, path);
+                    if (extension.Name == "KHR_animation_pointer")
+                    {
+                        if (location != GlbSourceLocation.AnimationTarget)
+                            throw new NotSupportedException("KHR_animation_pointer is only represented on animation channel targets.");
+                        if (value.TryGetProperty("node", out _) ||
+                            !value.TryGetProperty("path", out var pointerPath) ||
+                            pointerPath.ValueKind != JsonValueKind.String || pointerPath.GetString() != "pointer" ||
+                            extension.Value.ValueKind != JsonValueKind.Object ||
+                            !extension.Value.TryGetProperty("pointer", out var pointer) || pointer.ValueKind != JsonValueKind.String)
+                            throw new InvalidDataException("An animation pointer requires path 'pointer', no node, and a string pointer.");
+                        continue;
+                    }
+                    if (extension.Name == GlbNodeVisibilityReader.ExtensionName)
+                    {
+                        if (location != GlbSourceLocation.Node)
+                            throw new NotSupportedException("KHR_node_visibility is only represented on nodes.");
+                        GlbNodeVisibilityReader.Read(value);
+                        continue;
+                    }
                     if (extension.Name == GlbTextureTransformReader.ExtensionName)
                     {
                         if (location != GlbSourceLocation.TextureInfo)
@@ -140,6 +166,10 @@ internal static class GlbSourceAdmission
     private static GlbSourceLocation ChildLocation(GlbSourceLocation parent, string member) => (parent, member) switch
     {
         (GlbSourceLocation.Root, "materials") => GlbSourceLocation.Materials,
+        (GlbSourceLocation.Root, "nodes") => GlbSourceLocation.Nodes,
+        (GlbSourceLocation.Root, "animations") => GlbSourceLocation.Animations,
+        (GlbSourceLocation.Animation, "channels") => GlbSourceLocation.Channels,
+        (GlbSourceLocation.Channel, "target") => GlbSourceLocation.AnimationTarget,
         (GlbSourceLocation.Material, "pbrMetallicRoughness") => GlbSourceLocation.MetallicRoughness,
         (GlbSourceLocation.Material, "extensions") => GlbSourceLocation.MaterialExtensions,
         (GlbSourceLocation.MaterialExtensions, "KHR_materials_specular") => GlbSourceLocation.Specular,
@@ -156,7 +186,7 @@ internal static class GlbSourceAdmission
     {
         if (name is not ("KHR_materials_unlit" or "KHR_materials_specular" or "KHR_materials_emissive_strength" or
             "MSFT_texture_dds" or GlbTextureTransformReader.ExtensionName or GlbMaterialIorReader.ExtensionName or
-            GlbMaterialTransmissionReader.ExtensionName))
+            GlbMaterialTransmissionReader.ExtensionName or "KHR_animation_pointer" or GlbNodeVisibilityReader.ExtensionName))
             throw new NotSupportedException($"GLB extension '{name}' at {path} is not represented by this importer.");
     }
 

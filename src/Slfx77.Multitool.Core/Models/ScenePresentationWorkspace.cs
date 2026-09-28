@@ -34,14 +34,14 @@ public sealed class ScenePresentationWorkspace
     private Matrix4x4[] _workingCorrections;
     private int _updating;
 
-    /// <summary>Detects source effects needing an explicit presentation owner, including numeric visibility channels.</summary>
+    /// <summary>Detects source effects needing an explicit presentation owner, including rest and animated visibility.</summary>
     /// <param name="document">The immutable source document; this query does not establish renderer support.</param>
-    /// <returns>True for typed/legacy facing, sky, flipbook or animated node visibility.</returns>
+    /// <returns>True for typed/legacy facing, sky, flipbook, hidden rest nodes or animated node visibility.</returns>
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     public static bool HasEffects(ModelDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        return document.Nodes.Any(static node => node.Billboard is not null || node.Presentation is { } effect &&
+        return document.Nodes.Any(static node => !node.Visible || node.Billboard is not null || node.Presentation is { } effect &&
             (effect.IsSky || effect.Billboard != SceneBillboardMode.None || effect.Flipbook is not null)) ||
             document.Animations.Any(static clip => clip.PropertyTracks.Any(static track => track.Target.Kind == ScenePropertyKind.NodeVisibility));
     }

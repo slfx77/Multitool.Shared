@@ -57,7 +57,8 @@ internal static class GlbNativeNodeReader
             var node = nodes[index];
             context.Budget.Add(checked(192L + node.Children.Count * 4L + (node.MorphWeights?.Count ?? 0) * 4L));
             result[index] = new SceneNode(node.Name, transform, node.Children, node.MeshIndex, node.ExtrasJson,
-                node.SkinIndex, node.Presentation, node.MorphWeights);
+                node.SkinIndex, node.Presentation, node.MorphWeights)
+            { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, RestPoseProvenance = node.RestPoseProvenance };
         }
         return result;
     }

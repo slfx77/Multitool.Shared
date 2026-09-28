@@ -356,8 +356,9 @@ public static class SceneSkinLaneDisplacement
             token.ThrowIfCancellationRequested();
             nodes.Add(node.LocalTrs is { } trs
                 ? new SceneNode(node.Name, trs, node.Children, node.MeshIndex, skinIndex: node.SkinIndex, morphWeights: node.MorphWeights)
+                    { Visible = node.Visible }
                 : new SceneNode(node.Name, node.LocalTransform, node.Children, node.MeshIndex, skinIndex: node.SkinIndex,
-                    morphWeights: node.MorphWeights));
+                    morphWeights: node.MorphWeights) { Visible = node.Visible });
         }
         var skins = new List<SceneSkin>(document.Skins.Count);
         foreach (var skin in document.Skins)

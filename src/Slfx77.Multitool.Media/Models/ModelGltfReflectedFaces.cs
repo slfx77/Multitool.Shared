@@ -185,9 +185,9 @@ internal static class ModelGltfReflectedFaces
     /// <param name="mesh">The replacement output mesh index.</param><returns>The equivalent placement with its new mesh binding.</returns>
     private static SceneNode Rebind(SceneNode node, int mesh) => node.LocalTrs is { } trs
         ? new(node.Name, trs, node.Children, mesh, node.ExtrasJson, node.SkinIndex, node.Presentation, node.MorphWeights)
-            { Billboard = node.Billboard, Role = node.Role, RestPoseProvenance = node.RestPoseProvenance }
+            { Visible = node.Visible, Billboard = node.Billboard, Role = node.Role, RestPoseProvenance = node.RestPoseProvenance }
         : new(node.Name, node.LocalTransform, node.Children, mesh, node.ExtrasJson, node.SkinIndex, node.Presentation, node.MorphWeights)
-            { Billboard = node.Billboard, Role = node.Role, RestPoseProvenance = node.RestPoseProvenance };
+            { Visible = node.Visible, Billboard = node.Billboard, Role = node.Role, RestPoseProvenance = node.RestPoseProvenance };
 
     /// <summary>Creates a unique original-node and original-primitive feature key, independent of labels and output mesh variants.</summary>
     /// <param name="node">The original node index.</param><param name="primitive">The original primitive ordinal.</param>

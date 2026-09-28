@@ -5,8 +5,9 @@ using Slfx77.Multitool.Core.Models;
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Admits the exact source-material subset whose animated factors and layer identities match native maps.</summary>
-/// <remarks>Only independently declared exact alpha state and unique, untinted modulation maps are supported.
-/// Other source raster state, material approximation and ordered layer programs still require explicit lowering.</remarks>
+/// <remarks>Only exact alpha state, ordinary counterclockwise back-face or disabled culling, and unique,
+/// untinted modulation maps are supported. Other source raster state, material approximation and ordered
+/// layer programs still require explicit lowering.</remarks>
 internal static class SceneAnimatedMaterialSource
 {
     /// <summary>Prevents property-enabled pose validation from admitting unsupported source material interpretation.</summary>
@@ -26,10 +27,12 @@ internal static class SceneAnimatedMaterialSource
         if (source.RequiredPreparation is { } preparation)
             throw Unsupported(materialIndex, $"source preparation [{preparation.Code}]: {preparation.Reason}");
         var state = material.RenderState;
-        if (state is null || state.Depth is not null || state.Stencil is not null || state.Cull is not null ||
-            state.FrontFace is not null || state.DrawOrder is not null || state.VertexColorUse is not null ||
+        if (state is null || state.Depth is not null || state.Stencil is not null ||
+            state.Cull is not (null or SceneCullMode.None or SceneCullMode.Back) ||
+            state.FrontFace is not (null or SceneFaceWinding.CounterClockwise) ||
+            state.DrawOrder is not null || state.VertexColorUse is not null ||
             state.ViewAngleOpacity is not null || !SceneMaterialAlphaSummary.Derive(state).IsExact)
-            throw Unsupported(materialIndex, "source render state requires explicit exact alpha state and no other raster declarations");
+            throw Unsupported(materialIndex, "source render state requires exact alpha state and ordinary counterclockwise back-face or disabled culling without other raster declarations");
         var summary = SceneMaterialSummary.Derive(material.Name, source, state, material.ExtrasJson);
         if (summary.Issues.Count != 0)
             throw Unsupported(materialIndex, $"source material lowering for {summary.Issues[0].Feature}: {summary.Issues[0].Description}");

@@ -210,7 +210,7 @@ public sealed class BlendPropertyAnimationIntegrationTests
         SceneNode[] nodes =
         [
             new("root", Matrix4x4.Identity, children: [1]),
-            new("parent", shear, children: [2, 3]),
+            new("parent", shear, children: [2, 3]) { Visible = false },
             new("child", Matrix4x4.Identity, meshIndex: 0),
             new("nodraw", Matrix4x4.Identity, meshIndex: 1) { Role = noDrawRole ? SceneNodeRole.NoDraw : null }
         ];

@@ -20,5 +20,19 @@ internal enum GlbSourceLocation
     /// <summary>A material's supported transmission extension object.</summary>
     Transmission,
     /// <summary>One of the supported material texture-info objects.</summary>
-    TextureInfo
+    TextureInfo,
+    /// <summary>The root node array.</summary>
+    Nodes,
+    /// <summary>One node in the root node array.</summary>
+    Node,
+    /// <summary>The root animation array.</summary>
+    Animations,
+    /// <summary>One authored animation.</summary>
+    Animation,
+    /// <summary>One animation's channel array.</summary>
+    Channels,
+    /// <summary>One animation channel.</summary>
+    Channel,
+    /// <summary>The target of one animation channel.</summary>
+    AnimationTarget
 }

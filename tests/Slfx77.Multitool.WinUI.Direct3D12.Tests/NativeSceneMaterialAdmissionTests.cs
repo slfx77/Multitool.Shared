@@ -8,6 +8,52 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// <summary>Checks native material admission against real validated documents and selected scene domains.</summary>
 public sealed class NativeSceneMaterialAdmissionTests
 {
+    /// <summary>Prepared UV occurrences retain their exact native sidedness under ordinary glTF raster declarations.</summary>
+    /// <param name="cull">The retained portable culling declaration, or no source declaration.</param>
+    /// <param name="frontFace">The canonical front orientation, or unspecified where no orientation-specific culling is declared.</param>
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(null, SceneFaceWinding.CounterClockwise)]
+    [InlineData(SceneCullMode.None, null)]
+    [InlineData(SceneCullMode.None, SceneFaceWinding.CounterClockwise)]
+    [InlineData(SceneCullMode.Back, SceneFaceWinding.CounterClockwise)]
+    public void AnimatedSourceAcceptsPortableCulling(SceneCullMode? cull, SceneFaceWinding? frontFace)
+    {
+        var material = AnimatedSourceRaster(cull, frontFace);
+        var state = material.RenderState;
+        var source = material.Source;
+        NativeSceneMaterialAdmission.Validate(Document(material), 0, TestContext.Current.CancellationToken);
+        Assert.Equal(cull == SceneCullMode.None, material.DoubleSided);
+        Assert.Equal(0, SceneAnimatedMaterialSource.ResolveLayer(material, material.Texture, SceneTextureLayerRole.BaseColor));
+        Assert.Same(state, material.RenderState);
+        Assert.Same(source, material.Source);
+    }
+
+    /// <summary>Canonical UV layer metadata does not admit source raster behavior that the native pipeline cannot reproduce.</summary>
+    /// <param name="difference">An explicit unsupported raster declaration.</param>
+    [Theory]
+    [InlineData("front cull")]
+    [InlineData("clockwise back")]
+    [InlineData("clockwise none")]
+    [InlineData("depth")]
+    [InlineData("stencil")]
+    [InlineData("ordering")]
+    public void AnimatedSourceStillRejectsNonportableRaster(string difference)
+    {
+        var material = difference switch
+        {
+            "front cull" => AnimatedSourceRaster(SceneCullMode.Front, SceneFaceWinding.CounterClockwise),
+            "clockwise back" => AnimatedSourceRaster(SceneCullMode.Back, SceneFaceWinding.Clockwise),
+            "clockwise none" => AnimatedSourceRaster(SceneCullMode.None, SceneFaceWinding.Clockwise),
+            _ => AnimatedSourceRaster(SceneCullMode.Back, SceneFaceWinding.CounterClockwise, difference)
+        };
+        var failure = Assert.Throws<NotSupportedException>(() =>
+            NativeSceneMaterialAdmission.Validate(Document(material), 0, TestContext.Current.CancellationToken));
+        Assert.Contains("raster declarations", failure.Message, StringComparison.Ordinal);
+        Assert.NotNull(material.Source);
+        Assert.NotNull(material.RenderState);
+    }
+
     /// <summary>Selected unresolved source interpretation reports its exact material and requirement before legacy pose construction.</summary>
     /// <param name="sceneIndex">The selected scene and corresponding material identity in the fixture.</param>
     [Theory]
@@ -644,6 +690,29 @@ public sealed class NativeSceneMaterialAdmissionTests
         new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
             requiredPreparation: new SceneMaterialPreparationRequirement("fixture.texture-interpretation-required",
                 "Texture selection and alpha classification require source-reader preparation.")));
+
+    /// <summary>Builds an exact prepared modulation occurrence with independently declared alpha and raster state.</summary>
+    /// <param name="cull">Source face exclusion, including deliberate unsupported test values.</param>
+    /// <param name="frontFace">The original winding declaration.</param>
+    /// <param name="difference">An optional nonportable depth, stencil or ordering declaration.</param>
+    /// <returns>A source-bearing material whose summary retains the original layer and sidedness.</returns>
+    private static SceneMaterial AnimatedSourceRaster(SceneCullMode? cull, SceneFaceWinding? frontFace,
+        string? difference = null)
+    {
+        var replace = new SceneBlendEquation(SceneBlendTerm.One, SceneBlendTerm.Zero, clamp: false);
+        var multiply = new SceneBlendEquation(new SceneBlendTerm(Vector4.Zero, Vector4.One,
+            SceneBlendInput.DestinationColor), SceneBlendTerm.Zero, clamp: false);
+        var layer = new SceneTextureLayer(SceneTextureLayerRole.BaseColor, new SceneTextureBinding(0, 0),
+            SceneTextureSwizzle.Identity, multiply, multiply, Vector4.One, Vector4.One);
+        var state = new SceneRenderState(new SceneBlendState(replace, replace, enabled: false),
+            new SceneAlphaTest(SceneCompareFunction.Always, 0, enabled: false),
+            depth: difference == "depth" ? new SceneDepthState(false, false, SceneCompareFunction.Always) : null,
+            stencil: difference == "stencil" ? new SceneStencilState(SceneStencilDrawMode.Both) : null,
+            cull: cull, frontFace: frontFace,
+            drawOrder: difference == "ordering" ? new Slfx77.Multitool.Core.Models.SceneDrawOrder(1) : null);
+        return SceneMaterial.FromSource("animated portable raster", new SceneMaterialSource(Vector4.One,
+            true, SceneLightingModel.Lambert, [layer]), state);
+    }
 
     /// <summary>Creates an independently mapped material with a real valid document-relative binding.</summary>
     /// <param name="channel">The lighting channel to populate.</param>

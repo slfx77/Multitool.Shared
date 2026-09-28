@@ -39,7 +39,7 @@ authority; the names below are their camelCase JSON names, nulls omitted.
 
 Top level: ``packageVersion`` (2 static; 3 bind projection; 4 native numeric animation;
 5 retained extended facing; 6 native typed facing; 7 reflected faces; 8 palette native targets;
-versions 5–8 have required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
+versions 5–9 have required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
 ``sourceIdentity``, ``units{metersPerUnit, provenance, evidence,
 declared}``, ``basis{up, forward, right, handedness, normalizedByReader,
 provenance, evidence, declared}``, ``root{matrix[16], scale,
@@ -1775,10 +1775,10 @@ def _culling(entry):
 def _reflection_rule(manifest):
     """Retain version-seven reflection construction when palette metadata selects version eight."""
     version = manifest.get("packageVersion")
-    if version not in (7, 8):
+    if version not in (7, 8, 9):
         return None
     declaration = manifest.get("reflectedFaces")
-    if version == 8 and declaration is None:
+    if version in (8, 9) and declaration is None:
         return None
     if not isinstance(declaration, dict) or declaration.get("rule") not in ("AuthoredFront", "DrawnWinding"):
         raise PackageError("Package version %d requires an explicit AuthoredFront or DrawnWinding rule." % version)
@@ -4855,8 +4855,8 @@ def _native_owners(ctx, target):
     if kind == "Document":
         return [ctx.root]
     if kind == "Palette":
-        if ctx.manifest.get("packageVersion") != 8:
-            raise PackageError("Palette native-state targets require package version 8.")
+        if ctx.manifest.get("packageVersion") not in (8, 9):
+            raise PackageError("Palette native-state targets require package version 8 or 9.")
         if (isinstance(target.get("index"), bool) or not isinstance(target.get("index"), int) or index < 0
                 or primitive is not None or target.get("morphTargetIndex") is not None):
             raise PackageError("A palette native-state row requires its original nonnegative palette index.")
@@ -5920,14 +5920,22 @@ def _animation_driver(owner, path, variables, expression):
     driver.expression = expression
 
 
+def _animation_visibility_rest(entry):
+    """Read authored local rest, retaining visible as the backward-compatible omitted default."""
+    visible = entry.get("visible", True)
+    if not isinstance(visible, bool):
+        raise PackageError("Node rest visibility must be a boolean.")
+    return 1.0 if visible else 0.0
+
+
 def _animation_visibility_owners(ctx):
     """Keep local visibility on controllers and propagate an O(nodes) inherited product to geometry only."""
     targeted = {channel["node"] for clip in ctx.animations for channel in clip["channels"]
                 if channel["property"] == "NodeVisibility"}
-    if not targeted:
+    if not targeted and not any(_animation_visibility_rest(record.entry) == 0 for record in ctx.nodes):
         return targeted
     for record in ctx.nodes:
-        record.object["mt_visibility"] = 1.0
+        record.object["mt_visibility"] = _animation_visibility_rest(record.entry)
         record.object["mt_effective_visibility"] = 1.0
     for record in ctx.nodes:
         variables = [("own", record.object, '["mt_visibility"]')]
@@ -5995,6 +6003,7 @@ def _animation_material_actions(ctx, first_clip):
 
 def _make_animations(ctx):
     """Create per-owner native actions after static objects exist, preserving source clip and target identity."""
+    visibility_nodes = _animation_visibility_owners(ctx)
     if not ctx.animations:
         return
     scene = bpy.context.scene
@@ -6002,7 +6011,6 @@ def _make_animations(ctx):
     scene.render.fps_base = 1.0
     first_clip = ctx.animations[0]["sourceIndex"]
     morph_owners = _animation_morph_owners(ctx)
-    visibility_nodes = _animation_visibility_owners(ctx)
     euler_nodes = {channel["node"] for clip in ctx.animations for channel in clip["channels"]
                    if channel["property"] == "EulerRotation"}
     object_channels = [channel for clip in ctx.animations for channel in clip["channels"]
@@ -6028,7 +6036,7 @@ def _make_animations(ctx):
         rests[node_index] = {"location": tuple(obj.location), "scale": tuple(obj.scale), rotation_path: rest_rotation,
                              "matrix_parent_inverse": _animation_parent_inverse_rest(obj)}
     for node_index in visibility_nodes:
-        rests.setdefault(node_index, {})['["mt_visibility"]'] = (1.0,)
+        rests.setdefault(node_index, {})['["mt_visibility"]'] = (_animation_visibility_rest(ctx.nodes[node_index].entry),)
     for clip in ctx.animations:
         groups = {owner: [] for owner in global_owners}
         for channel in clip["channels"]:
@@ -6047,7 +6055,7 @@ def _make_animations(ctx):
                                 rotation_path: (0, 0, 0) if node_index in euler_nodes else (1, 0, 0, 0),
                                 "matrix_parent_inverse": defaults["matrix_parent_inverse"]}
                     if node_index in visibility_nodes:
-                        defaults['["mt_visibility"]'] = (1.0,)
+                        defaults['["mt_visibility"]'] = (_animation_visibility_rest(ctx.nodes[node_index].entry),)
                 action, slot, container = _animation_action(owner, "KEY" if morph else "OBJECT", clip, node_index, primitive_index)
                 animated = set()
                 for channel in channels:
@@ -6106,31 +6114,34 @@ def _evaluation_version(manifest):
     """Resolve the established evaluation layout without letting an older importer ignore new facing semantics."""
     version = manifest.get("packageVersion")
     evaluation = manifest.get("evaluationVersion")
-    if version in (5, 6, 7, 8) and not isinstance(version, bool):
+    if version in (5, 6, 7, 8, 9) and not isinstance(version, bool):
         if isinstance(evaluation, bool) or not isinstance(evaluation, int) or evaluation not in (2, 3, 4):
-            raise PackageError("Package version 5, 6, 7 or 8 requires evaluationVersion 2, 3 or 4.")
+            raise PackageError("Package version 5, 6, 7, 8 or 9 requires evaluationVersion 2, 3 or 4.")
         return evaluation
     if evaluation is not None:
-        raise PackageError("evaluationVersion requires package version 5, 6, 7 or 8.")
+        raise PackageError("evaluationVersion requires package version 5, 6, 7, 8 or 9.")
     return version
 
 
 def _check_manifest(manifest):
     """Gate static/bind-projection/numeric-animation protocols before any scene data is touched."""
     version = manifest.get("packageVersion")
-    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7, 8):
-        raise PackageError("Package version 2, 3, 4, 5, 6, 7 or 8 is required; the package declares %r." % version)
+    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7, 8, 9):
+        raise PackageError("Package version 2, 3, 4, 5, 6, 7, 8 or 9 is required; the package declares %r." % version)
     palette_native = any(str((row.get("target") or {}).get("kind") or "").replace("_", "").replace("-", "").lower()
                          == "palette" for row in manifest.get("nativeStates") or [])
-    if palette_native != (version == 8):
-        raise PackageError("Palette native-state targets require package version 8, and version 8 requires a palette native-state target.")
+    if palette_native and version not in (8, 9) or version == 8 and not palette_native:
+        raise PackageError("Palette native-state targets require package version 8 or 9; version 8 requires a palette native-state target.")
+    hidden_rest = any(_animation_visibility_rest(node) == 0 for node in manifest.get("nodes") or [])
+    if hidden_rest != (version == 9):
+        raise PackageError("Hidden node rest requires package version 9, and version 9 requires hidden node rest.")
     extended = manifest.get("reflectedFaces") is not None or any(
         billboard.get("lockedAxisFrame") is not None or billboard.get("reflection") is not None or
         billboard.get("planeFallbackCosine") is not None or billboard.get("unfacedDistanceSquared") is not None or
         str(billboard.get("roll") or "").lower() in ("nodeup", "cameraswung")
         for node in manifest.get("nodes") or [] for billboard in [node.get("billboard") or {}])
-    if extended and version not in (5, 6, 7, 8):
-        raise PackageError("Extended facing declarations require package version 5, 6, 7 or 8.")
+    if extended and version not in (5, 6, 7, 8, 9):
+        raise PackageError("Extended facing declarations require package version 5, 6, 7, 8 or 9.")
     _reflection_rule(manifest)
     version = _evaluation_version(manifest)
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])
@@ -6150,6 +6161,7 @@ def _check_manifest(manifest):
 def _build(ctx):
     """Create the whole scene in document index order (plan section 1.14 item 2)."""
     ctx.animations = _animation_prepare(ctx.manifest, ctx.package)
+    ctx.visibility_enabled = any(_animation_visibility_rest(node) == 0 for node in ctx.manifest.get("nodes") or [])
     for clip in ctx.animations:
         for channel in clip["channels"]:
             target = channel["target"]

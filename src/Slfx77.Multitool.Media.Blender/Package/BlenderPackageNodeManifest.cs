@@ -20,4 +20,8 @@ public sealed record BlenderPackageNodeManifest(string Name, int? Parent, IReadO
     IReadOnlyList<float> LocalMatrix, BlenderPackageTrsManifest? Trs, int? Mesh, int? Skin, string? Role,
     IReadOnlyList<float>? MorphWeights, BlenderPackageBillboardManifest? Billboard,
     BlenderPackagePresentationManifest? Presentation,
-    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras);
+    [property: JsonConverter(typeof(BlenderPackageRawJsonConverter))] string? Extras)
+{
+    /// <summary>Authored local rest visibility; omitted means visible in every older package revision.</summary>
+    public bool? Visible { get; init; }
+}

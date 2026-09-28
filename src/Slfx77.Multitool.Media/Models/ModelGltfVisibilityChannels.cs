@@ -12,8 +12,8 @@ namespace Slfx77.Multitool.Media.Models;
 /// (0 false, any other value true) and its sampler to use STEP; the pinned SharpGLTF
 /// <c>Animation.CreateVisibilityChannel</c> writes exactly that, a SCALAR UNSIGNED_BYTE accessor of 0 and 1. The node's
 /// visibility hides it and every descendant, which is the inherited visibility the source evaluator's consumers apply
-/// to its local result. The extension is declared used but not required: its rest value equals the glTF default, so a
-/// viewer without it still draws the rest pose correctly and only loses the animated hiding.</remarks>
+/// to its local result. The extension is declared used but not required; a viewer without it loses both authored hidden
+/// rest and animated hiding. Source-node rest values are retained by static hierarchy emission.</remarks>
 internal static class ModelGltfVisibilityChannels
 {
     /// <summary>The extension name written on animated nodes.</summary>
@@ -57,14 +57,14 @@ internal static class ModelGltfVisibilityChannels
                 continue;
             }
             yield return new(target, feature, ModelFidelityOutcome.Converted, "animation.node-visibility-pointer",
-                "Node " + node + " carries KHR_node_visibility at its rest value (visible, the schema default) and a " +
+                "Node " + node + " carries KHR_node_visibility at its authored rest value and a " +
                 "KHR_animation_pointer channel on /nodes/" + node + "/extensions/KHR_node_visibility/visible with " +
                 keys.ToString(CultureInfo.InvariantCulture) + " STEP keys stored as unsigned bytes 0 and 1. " +
                 "Source transitions are exact, including those retimed by clip and track clocks; hiding a node also hides its " +
                 "descendants. The source declaration remains metadata.");
             yield return new(target, feature + "/viewer-support", ModelFidelityOutcome.Converted, "animation.node-visibility-viewer-support",
-                "KHR_node_visibility is listed in extensionsUsed but not extensionsRequired, because its rest value is the glTF " +
-                "default. A viewer without KHR_node_visibility shows the node and its descendants always visible; the file still " +
+                "KHR_node_visibility is listed in extensionsUsed but not extensionsRequired. A viewer without " +
+                "KHR_node_visibility shows the node and its descendants always visible, including hidden rest states; the file still " +
                 "requires KHR_animation_pointer, like every property channel this writer emits, so a viewer without pointer " +
                 "support refuses the file.");
         }

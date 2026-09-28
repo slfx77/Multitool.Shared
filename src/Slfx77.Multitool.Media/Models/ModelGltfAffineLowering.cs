@@ -101,9 +101,9 @@ internal static class ModelGltfAffineLowering
             var trs = recipes.TryGetValue(index, out var recipe) ? recipe.Child : node.LocalTrs;
             nodes.Add(trs is { } value
                 ? new SceneNode(node.Name, value, children, node.MeshIndex, node.ExtrasJson,
-                    node.SkinIndex, node.Presentation, node.MorphWeights) { Role = node.Role, Billboard = node.Billboard }
+                    node.SkinIndex, node.Presentation, node.MorphWeights) { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard }
                 : new SceneNode(node.Name, node.LocalTransform, children, node.MeshIndex, node.ExtrasJson,
-                    node.SkinIndex, node.Presentation, node.MorphWeights) { Role = node.Role, Billboard = node.Billboard });
+                    node.SkinIndex, node.Presentation, node.MorphWeights) { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard });
         }
         for (var index = 0; index < source.Nodes.Count; index++)
         {

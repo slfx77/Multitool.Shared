@@ -198,7 +198,7 @@ public sealed class NativeSceneAnimatedTextureTests
             "undeclared alpha" => SceneMaterial.FromSource("source", source),
             "portable raster" => new SceneMaterial("portable", Vector4.One) { RenderState = state },
             "source cull" => SceneMaterial.FromSource("source", source,
-                new SceneRenderState(state.Blend, state.AlphaTest, cull: SceneCullMode.None)),
+                new SceneRenderState(state.Blend, state.AlphaTest, cull: SceneCullMode.Front, frontFace: SceneFaceWinding.CounterClockwise)),
             "tinted layer" => Material([new(layer.Role, layer.Binding, layer.Swizzle,
                 layer.ColorOp, layer.AlphaOp, Vector4.One, new Vector4(.5f))]),
             "compensated layer" => Material([new(layer.Role, layer.Binding, layer.Swizzle,

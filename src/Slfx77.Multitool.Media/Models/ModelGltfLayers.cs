@@ -366,9 +366,9 @@ internal static class ModelGltfLayers
         var weights = decision.KeepMesh ? source.MorphWeights : null;
         return source.LocalTrs is { } trs
             ? new SceneNode(source.Name, trs, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation, weights)
-                { Role = source.Role, Billboard = source.Billboard }
+                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard }
             : new SceneNode(source.Name, source.LocalTransform, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation, weights)
-                { Role = source.Role, Billboard = source.Billboard };
+                { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard };
     }
 
     /// <summary>Lists exact source IDs/defaults and the bounded static selection policy separately from engine runtime behavior.</summary>

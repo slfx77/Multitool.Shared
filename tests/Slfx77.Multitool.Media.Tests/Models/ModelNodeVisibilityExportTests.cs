@@ -15,6 +15,40 @@ public sealed class ModelNodeVisibilityExportTests
     private const string VisibilityPointer = "/nodes/0/extensions/KHR_node_visibility/visible";
     private const string BaseColorPointer = "/materials/0/pbrMetallicRoughness/baseColorFactor";
 
+    /// <summary>Static hidden rest survives all writer lowering without removing the source subtree.</summary>
+    [Fact]
+    public async Task HiddenRestWritesAnOptionalVisibilityExtensionWithoutAnimation()
+    {
+        var source = Document([], visible: false);
+        var writer = new ModelGlbWriter();
+        var plan = await Plan(writer, source);
+        Assert.Contains(plan.Fidelity.Rows, row => row.ReasonCode == "node.visibility-extension");
+        var graph = await Export(source);
+        Assert.Equal(2, graph.LogicalNodes.Count);
+        Assert.True(graph.LogicalNodes[0].TryGetVisibility(out var visible));
+        Assert.False(visible);
+        Assert.False(graph.LogicalNodes[1].TryGetVisibility(out _));
+        Assert.Empty(graph.LogicalAnimations);
+        var json = JsonNode.Parse(graph.GetJsonPreview())!;
+        Assert.Contains("KHR_node_visibility", Names(json["extensionsUsed"]));
+        Assert.DoesNotContain("KHR_node_visibility", Names(json["extensionsRequired"]));
+    }
+
+    /// <summary>Adding a visibility pointer does not replace hidden source rest with the schema's visible default.</summary>
+    [Fact]
+    public async Task VisibilityAnimationPreservesHiddenRest()
+    {
+        var source = Document([new("toggle", [], propertyTracks:
+            [Visibility(new(1, [0, 1], [1, 0], SceneInterpolation.Step))])], visible: false);
+        var graph = await Export(source);
+        Assert.True(graph.LogicalNodes[0].TryGetVisibility(out var visible));
+        Assert.False(visible);
+        var json = JsonNode.Parse(graph.GetJsonPreview())!;
+        var sampler = PointerSampler(json, 0, VisibilityPointer);
+        CompareWithEvaluator(source, graph, sampler, [0, .5f, 1, 0]);
+        Assert.False(source.Nodes[0].Visible);
+    }
+
     /// <summary>A visibility clip writes the node extension at rest and a STEP pointer channel of unsigned bytes 0 and 1
     /// that plays back as the Core evaluator's visibility.</summary>
     [Fact]
@@ -101,13 +135,13 @@ public sealed class ModelNodeVisibilityExportTests
     private static ScenePropertyTrack Visibility(SceneCurve curve) => new(new(ScenePropertyKind.NodeVisibility, 0), curve);
 
     /// <summary>Creates a drawable parent and child that share one blended material.</summary>
-    private static ModelDocument Document(SceneAnimation[] animations)
+    private static ModelDocument Document(SceneAnimation[] animations, bool visible = true)
     {
         var primitive = new ScenePrimitive("same",
             [new(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero), new(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
              new(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2], materialIndex: 0);
         return new("fixture", "node visibility", [new("scene", [0])],
-            [new SceneNode("root", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), children: [1], meshIndex: 0),
+            [new SceneNode("root", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), children: [1], meshIndex: 0) { Visible = visible },
                 new SceneNode("child", new SceneTrs(Vector3.UnitX, Quaternion.Identity, Vector3.One), meshIndex: 0)],
             [new("same", [primitive])], [new SceneMaterial("same", new(.5f, .5f, .5f, .5f), alphaMode: SceneAlphaMode.Blend)],
             animations: animations, units: new(1, SceneValueProvenance.Authored),

@@ -78,7 +78,7 @@ public static class SceneGlbImporter
         nodes = GlbNativeNodeReader.Apply(read, nodes, animations);
         var document = new ModelDocument("glTF2", name, scenes, nodes, meshes, materials, images, samplers, animations,
             GlbJson.Int(read.Root, "scene", 0), identity, "{\"glTF\":" + read.Root.GetRawText() + "}", skins);
-        SceneValidation.Validate(document, cancellationToken);
+        SceneValidation.ValidatePose(document, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return document;
     }

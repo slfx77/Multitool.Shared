@@ -120,9 +120,9 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         var presentation = Presentation(node.Presentation, map.Placement.Identity);
         return node.LocalTrs is { } trs
             ? new SceneNode(node.Name, trs, children, mesh, node.ExtrasJson, skin, presentation, node.MorphWeights)
-                { Role = node.Role, Billboard = node.Billboard, RestPoseProvenance = node.RestPoseProvenance }
+                { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, RestPoseProvenance = node.RestPoseProvenance }
             : new SceneNode(node.Name, node.LocalTransform, children, mesh, node.ExtrasJson, skin, presentation, node.MorphWeights)
-                { Role = node.Role, Billboard = node.Billboard, RestPoseProvenance = node.RestPoseProvenance };
+                { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, RestPoseProvenance = node.RestPoseProvenance };
     }
 
     /// <summary>Separates each placement's flipbook groups while preserving exact periods and sky or billboard behavior.</summary>

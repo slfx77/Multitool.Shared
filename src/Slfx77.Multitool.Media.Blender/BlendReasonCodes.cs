@@ -10,6 +10,8 @@ internal static class BlendReasonCodes
     public const string AnimationSplineComponents = "animation-spline-components";
     /// <summary>Numeric property curves drive native material, layer and inherited visibility destinations.</summary>
     public const string AnimationPropertyBindings = "animation-property-bindings";
+    /// <summary>Authored hidden rest propagates through native visibility drivers while retaining controllers.</summary>
+    public const string NodeHiddenRest = "node.hidden-rest";
 
     /// <summary>Full affine source curves become native parent-inverse matrix component actions.</summary>
     public const string AnimationMatrixComponents = "animation-matrix-components";

@@ -3,6 +3,63 @@
 This is an application adoption increment within Milestones 3/4. It does not
 complete Files, all model readers or the six-milestone program.
 
+## ASE and Granny companion integration
+
+AWE runtime `ddc3400067d05ca8c166ef83476e1ab78ef30f51` adopts canonical Shared
+`7a2ec8218804d43b78c82dc5c4a5486c4a97b1d7`. Shared adds a decoded `Preview`
+read purpose; existing conversion and inspection values and conversion-unit
+requirements remain unchanged. Files routes ASE, GRN and GR2 hints through the
+registered model operation, which probes the original bytes before selecting a
+reader. It reuses the existing native presenter, camera, animation and inspection.
+
+`ArchiveModelAssetSource` is a borrowed metadata projection over the retained
+catalog. Authored companion paths map to exact original records, including opaque
+cabinet/disc keys and duplicate occurrences. Unsafe authored paths are excluded
+with a diagnostic; changed seekable lengths are rejected before parsing. Original
+JSON asset identity is retained in the prepared scene. Preparation closes its own
+streams and metadata view, leaving the browser source owner intact. It does not
+extract a folder or archive or open an artist-machine pathname.
+
+ASE preparation uses the existing donor resolver and appearance builder. The
+small `IAseTextureLibrary` seam keeps class, donor-class, loose bitmap and
+shape-anchored OMT precedence. OMT binding lookup retains original names with
+existing metadata budgets, so export-renamed duplicates cannot hide ambiguity.
+Normal archive export naming is unchanged. Encoded loose companions are limited
+to 128 MiB in aggregate, decoded frame storage to 512 MiB, with bounded metadata,
+containers and requested images. Shared frame discovery admits the complete frame
+set before existing image normalization/alpha analysis; first-frame metadata
+inspection also supports valid APNG artwork.
+
+Granny uses its maintained source readers and complete prepared geometry, skins,
+materials and explicit animation options. Files starts at bind pose; Models keeps
+its existing animation chooser. The portable operation supports explicit own or
+external clip selection, including an exact duplicate occurrence. Physical units
+remain unknown unless supplied rather than being invented for preview. Contents,
+checked original exports and source-generation retirement keep their existing owners.
+
+Locked portable Release and **180/180** focused cases pass, with 14 existing
+warnings and none in changed files. Checks cover prepared pixels/geometry, both
+Granny versions, explicit clips, source and stream ownership, duplicate models and
+companions, unsafe paths, source growth, ASE donor/texture precedence, complete
+frame budgets, OMT inspection/conversion and existing model/level preparation.
+Initial interface omission, original-name lookup defect and two test-fixture
+setup issues were repaired; failed receipts remain. Build receipts use
+`FilesCompanionAweBuild01`–`04`; tests use `FilesCompanionAweTests01`–`03` under
+`TestOutput/archive-waveform-20260914`.
+
+`FilesCompanionAweGui01` locked Windows Release passes with **zero warnings and
+errors**. Its actual GUI opens the 4,943-byte synthetic InstallShield cabinet and
+renders green companion-textured ASE, blue companion-textured Granny 2 and the
+white one-bone Granny 1 fixture. ASE seeking to 0:00.814 changes the displayed pose
+and clock. Native triangle picking identifies Granny record `records/00000004`
+and distinct same-name ASE records `records/00000007` and `records/00000008`.
+The first duplicate stays checked for export while the second is previewed and
+picked. **Open source** shows the second original identity; collapsing Properties
+retains its pick and highlight. PID58268 remains open on that state for review.
+Seven assembly hashes, `interaction.json` and fixture provenance accompany the
+receipt. Initial blank/capture-error recovery is recorded as a tool limitation;
+the recovered actual window passed the checks above.
+
 ## Compact native presentation checkpoint
 
 AWE `902fc7cb8799096e0d03215651407c878f898a58` adopts Shared
@@ -121,7 +178,7 @@ The fixture adds approximately 21 KiB, not a payload backup.
 
 ## Remaining boundaries
 
-ASE/Granny companion-aware Files model preparation, model thumbnails, animated GLB
+Files model thumbnails, a Files-specific Granny clip chooser, animated GLB
 and live-language/mid-decode replacement GUI evidence, other consumers,
 private-game visual parity, wider renderer fidelity, current callable reviews and
 platform/release acceptance remain outstanding. Existing Models/Levels paths are

@@ -18,7 +18,11 @@ details and independent checks pass. Earlier GLB Contents/refresh evidence remai
 Follow-up AWE `902fc7c` / Shared `47aac1f` compacts warnings into a native Details
 flyout and adds session-retained Files properties expansion. Locked Windows
 Release and actual wrapping, keyboard, navigation, source expansion and retained
-picking checks pass. ASE/Granny companions, model thumbnails, narrow layouts/DPI,
+picking checks pass. AWE `ddc3400` / Shared `7a2ec82` adds ASE/Granny companion-aware
+Files preparation, retaining exact archive identities and source ownership. All
+180 focused cases and locked Windows Release pass; actual archive rendering,
+ASE seeking, duplicate triangle picks, source navigation and independent export
+checks pass. Files model thumbnails/Granny clip selection, narrow layouts/DPI,
 long localized warnings, private games and remaining migration/release evidence stay open.
 [Component record](awe-files-native-models.md).
 

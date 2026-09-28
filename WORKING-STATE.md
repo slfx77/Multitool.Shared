@@ -9,9 +9,9 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active increment: ASE/Granny companions in AWE Files.** Shared `7a2ec82` adds
+**Current checkpoint: ASE/Granny companions in AWE Files.** Shared `7a2ec82` adds
 an explicit decoded Preview read purpose without weakening conversion-unit gates.
-AWE's main checkout adopts that pin. Its existing ArchiveModelPreview operation
+AWE runtime `ddc3400` in its main checkout adopts that pin. Its existing ArchiveModelPreview operation
 now borrows authored-path metadata over exact original catalog occurrences and
 uses the maintained ASE/Granny readers and appearance builders. No folder/archive
 extraction or renderer copy is introduced. Active files: `ArchiveModelAssetSource`,
@@ -20,10 +20,21 @@ small `IAseTextureLibrary` seam, existing reader purpose/image preparation helpe
 `ArchiveTab` wiring, type hints, resources and focused tests. Input/companion limits,
 duplicates, explicit clip choices and source ownership remain enforced. Granny
 Files previews retain bind-pose defaults; its Models animation chooser is unchanged.
-Implementation is ready for focused portable and Windows validation, not yet a
-passing acceptance claim. The previous AWE PID56976 closed normally for rebuilding.
+Locked portable Release and **180/180** focused cases pass (14 existing warnings;
+none in changed files). Locked Windows Release passes with **zero warnings/errors**.
+Actual archive ASE/Granny 1/2 rendering, ASE seeking, exact duplicate triangle picks,
+source navigation and independent export checks pass. PID58268 remains open on the
+second duplicate with the first checked and Properties collapsed. The previous
+PID56976 closed normally. Receipts use `FilesCompanionAweBuild01`–`04`, `Tests01`–`03`
+and `Gui01` under `TestOutput/archive-waveform-20260914`; initial repaired failures
+remain recorded. All handles are terminal. Source edits are committed in canonical
+checkouts; no backups, payload copies or publication. Other consumer pins and peer
+paths are preserved. Next: Files model thumbnails and the existing AWE checklist.
+A Files Granny clip chooser, private-game visual parity, broader lifecycle/GUI,
+callable reviews and full six-milestone/TB1–TB6 acceptance remain open. See
+[component scope and evidence](docs/awe-files-native-models.md).
 
-**Current checkpoint: compact native preview layout.** Shared `47aac1f` (initial `db89d21`) changes
+**Previous checkpoint: compact native preview layout.** Shared `47aac1f` (initial `db89d21`) changes
 `NativeSceneDiagnosticControls.cs` and the shared English catalog: warnings retain
 a visible summary and move complete selectable text into a native Details flyout.
 Source retirement and pane departure dismiss the flyout. AWE `902fc7c` adopts that

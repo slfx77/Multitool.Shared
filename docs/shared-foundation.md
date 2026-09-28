@@ -6,8 +6,12 @@ OMT companion reads retain exact catalog ownership; duplicate IDs stay distinct.
 Portable/56 cases, Windows Release and actual OMT rendering/inspection pass.
 Shared `47aac1f` / AWE `902fc7c` adds compact native warning details and retained
 properties expansion; actual Windows build/layout/keyboard/picking checks pass.
-ASE/Granny companions, narrow layouts/DPI, long localized warnings and remaining
-acceptance stay open. [Component and receipts](awe-files-native-models.md).
+AWE `ddc3400` / Shared `7a2ec82` also integrates ASE/Granny source-local
+companions without folder extraction: 180 focused cases, locked Windows Release,
+actual native rendering/ASE seeking, distinct duplicate picks and independent
+export checks pass. Model thumbnails, private-game parity, narrow layouts/DPI,
+long localized warnings and remaining acceptance stay open.
+[Component and receipts](awe-files-native-models.md).
 
 **Compressed DDS native preparation — Shared 0a5dd2d / AWE c291db0:** the existing
 GLB importer now normalizes all authored BC1–BC5 UNORM / typed BC7 mip levels

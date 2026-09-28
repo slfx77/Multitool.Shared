@@ -120,8 +120,9 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
             var samples = evaluator.CreateWorkspace(0, Megabyte, token);
             evaluator.EvaluateRest(samples, token);
             var textures = await SceneTexturePixels.PrepareAsync(samples.Pose, Megabyte, Megabyte, token);
+            // Twenty-six double-buffered placement resources each require native 64 KiB alignment.
             var renderer = new SceneRenderer(samples, textures,
-                new SceneRenderBudget(Megabyte, Megabyte, Megabyte, Megabyte), appearance.CreateParameters(camera));
+                new SceneRenderBudget(4 * Megabyte, Megabyte, Megabyte, Megabyte), appearance.CreateParameters(camera));
             _cleanup.Add(renderer, document.Name + " renderer");
             renderer.Initialize(lease);
             var frame = new NativeViewportFrame(31, Stopwatch.GetTimestamp(), 0);

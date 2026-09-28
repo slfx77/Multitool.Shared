@@ -9,9 +9,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active:** authored camera contracts, composition, GLB import/export, Blender preservation and AWE camera-carrying adapters. Shared Core/Media/Blender and the narrow patched SharpGLTF camera validation are being edited in the canonical repository; AWE adaptations are in its main checkout. Other consumers and peer source are untouched.
+**Authored cameras integrated: AWE runtime `c302a11`, exact Shared pin `b428bad`.**
+Indexed cameras, node bindings and precise lenses now survive Shared import,
+composition, GLB/Blender output and AWE preparation. Otherwise supported camera-bearing
+GLBs use the native viewer. Interactive viewing still uses the user's camera.
 
-**Current canonical AWE `fcd0ed0`, built runtime `092c29c`, exact Shared pin `2efa1a6`.**
+Focused checks pass: Core 25, Media 55 (plus 12 affected cases after analyzer cleanup),
+Blender 12 including actual Blender 5.1 saved-file readback, Python three and AWE 49.
+The locked Windows Release has zero warnings/errors. Actual AWE renders the synthetic
+camera-bearing triangle and returns its exact rasterized inspection identity.
+PID36784 closed normally and is absent. Receipts `AuthoredCameras*`; initial capture
+showed underlying content, then black content until maximization. Normal-size startup
+presentation remains an explicit gap; no cause is inferred.
+
+All source is committed in canonical checkouts; file claims are released and checks
+are terminal. No running application or other consumer pin change. Next: remaining
+native fidelity/capture coverage and broader portraits, followed by consolidated
+workflow, quality and publish/platform acceptance. AWE continues before NMT.
+[Component scope and evidence](docs/authored-scene-cameras.md). No backups or publication.
+
+**Previous canonical AWE `fcd0ed0`, built runtime `092c29c`, exact Shared pin `2efa1a6`.**
 Files/Archive export and independent destination actions now use the existing
 Shared operation owner; its local picker-state enum is removed. Models source
 checks use a separate shared owner, draining before result controls retire.

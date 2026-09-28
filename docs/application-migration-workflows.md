@@ -9,7 +9,17 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current AWE runtime `f918746`, exact Shared pin `09c87a2`:** direct DDS16-to-PNG16
+**Current AWE runtime `a216b18`, exact Shared pin `3c89849`:** quantized GLBs use
+the existing native preparation path with strict attribute/declaration checks.
+Shared's 37 focused cases and AWE's 54 affected cases pass; the latter tested
+`e781e13 / 041b0a7` before a Shared-test-only pin update. Final locked Windows
+Release passes with 26 existing dependency warnings and zero errors. The actual
+forced-native CLI renders the quantized fixture and exits normally. No new
+interactive GUI or private-game parity claim. See [scope and receipts](native-viewer-migration.md#quantized-glb-geometry).
+Claims are released and checks terminal; remaining AWE game/portrait adoption,
+browser retirement and workflow/lifecycle/quality/release gates stay open before NMT.
+
+**Previous AWE runtime `f918746`, exact Shared pin `09c87a2`:** direct DDS16-to-PNG16
 model conversion retains exact channel words through the actual registered ASE
 reader, GUI conversion job and CLI. Shared 112 and AWE thirteen focused cases pass;
 locked Windows Release passes with zero warnings/errors. The first AWE run corrected
@@ -17,8 +27,8 @@ a new test's report terminology without changing production behavior. PNG-only
 lower-mip omission remains reported; higher-precision RGBA8 material rewriting
 remains unsupported. Previous authored DDS-level evidence at `f15784a / 603b72a`
 is retained in [the component record](native-png16-textures.md).
-No new GUI/GPU run is claimed. Active next work admits quantized GLBs through the
-existing strict importer, replacing that imported-content browser fallback.
+No new GUI/GPU run is claimed for DDS16 conversion; the subsequent quantized-GLB
+increment above replaces an additional imported-content browser fallback.
 [Completion at a glance](../WORKING-STATE.md) separates remaining implementation
 from interaction and release gates. AWE continues before NMT.
 

@@ -27,7 +27,30 @@ Recent rendering/export work extends the common foundation AWE needs; it is part
 of the accepted migration. A usable GUI and passing focused tests do not close
 these remaining gates. The sequence remains AWE, NMT, BMT, then OTV.
 
-**Current source: AWE `f918746`, exact Shared pin `09c87a2`.**
+**Current source: AWE `a216b18`, exact Shared pin `3c89849`.**
+Quantized GLBs now use the existing shared importer with strict declaration,
+attribute and alignment admission. The implementation remains in canonical Shared
+`GlbSourceAdmission.cs` / `GlbMeshQuantizationAdmission.cs`; no renderer, decoder
+or application pipeline is duplicated. Shared's 37 focused cases pass. AWE's
+54 preparation, thumbnail, capture-admission, source-retention and original-export
+cases pass at `e781e13 / 041b0a7`; the final pin adds only corrected Shared test
+fixtures, with identical runtime source. The final locked Windows Release passes
+with 26 existing dependency warnings and zero errors. The actual forced-native
+CLI renders the independently authored quantized triangle at the expected scale
+and placement; PID44592 exits zero and is absent. No interactive GUI pass is
+claimed. Receipts `QuantizedGlb*`; [scope](docs/native-viewer-migration.md#quantized-glb-geometry).
+
+The first runs corrected reflection-dependent test JSON, an invalid empty scene
+node array and three new test analyzer warnings; no production behavior was
+relaxed. This closes a known imported-GLB fallback, not a newly discovered
+game-reader blocker. Wider source-format fidelity, portraits, browser retirement
+and full migration acceptance remain open. Next: remaining AWE game/portrait
+adoption and workflow lifetime checks, with unsupported rendering still explicit.
+All owned source is committed in canonical checkouts; claims are released and
+checks are terminal. No other consumer pin moved. No application window remains;
+no backup or public publication was created.
+
+**Previous integrated source: AWE `f918746`, exact Shared pin `09c87a2`.**
 Shared runtime `78597ef` implements precise DDS16 decoding and the registered
 model writer's DDS16-to-PNG16 path. Its locked Release build and 112 focused
 decoder/writer checks pass. AWE's canonical checkout contains the pin adoption
@@ -39,13 +62,6 @@ report contract; production behavior is unchanged.
 Higher-precision RGBA8 material rewriting remains unsupported, and this PNG-only
 writer still reports omitted lower mips as a loss. See
 [conversion scope](docs/native-png16-textures.md#direct-dds16-model-conversion).
-
-**Active implementation:** canonical Shared `GlbSourceAdmission.cs` and
-`GlbMeshQuantizationAdmission.cs`, with focused importer and AWE preparation tests.
-Admit `KHR_mesh_quantization` through existing float scene geometry while checking
-the attribute rules missing from the pinned schema validator. This replaces an
-existing GLB-import browser fallback; it is not a newly established game-reader
-blocker. Other consumers retain their pins.
 
 **Previous verified source: AWE `f15784a`, exact Shared pin `603b72a`.**
 The existing authored-mip DDS writer/importer now preserves RGBA16 samples,

@@ -26,9 +26,23 @@ and tangent deltas keep their magnitudes. The admission helper enforces the
 [Khronos attribute tables](https://raw.githubusercontent.com/KhronosGroup/glTF/main/extensions/2.0/Khronos/KHR_mesh_quantization/README.md),
 required declarations and vertex alignment before the pinned schema reader runs.
 Malformed encodings fail explicitly; UV morphs remain outside the scene contract.
-This closes an imported-GLB browser fallback after consumer adoption, without
-adding a decoder, renderer or game-format capability. Integration checks are in
-progress; this is not current private-game parity evidence.
+Shared runtime `041b0a7` and test correction `3c89849` pass a locked portable
+build and 37 focused importer/geometry cases. AWE `e781e13 / 041b0a7` passes
+54 preparation, thumbnail, capture-admission and original-export cases; its final
+`a216b18 / 3c89849` pin adds only the corrected Shared test fixtures. The first
+runs repaired reflection-dependent test JSON and an invalid empty scene array;
+production admission remained unchanged. Existing build warnings are 108 in
+Shared and fourteen in AWE's final portable rebuild, with no changed-file findings.
+Receipts: `QuantizedGlbSharedBuild01/02`, `QuantizedGlbSharedTests01/02`,
+`QuantizedGlbAweBuild01/02`, `QuantizedGlbAweTests01/02`.
+`QuantizedGlbAweGuiBuild01` verifies the final pin's locked Windows Release with
+26 existing dependency warnings and zero errors. `QuantizedGlbAweNativeCapture01`
+executes the actual application with `--renderer native`: the independent byte
+POSITION / normalized byte NORMAL/TANGENT / normalized short UV fixture renders
+as a visible green triangle at its node-scaled size. PID44592 exits zero and is
+absent. The image was inspected; no interactive GUI pass or numeric GPU error
+bound is claimed. This closes an imported-GLB browser fallback without adding a
+decoder, renderer or game-format capability; private-game parity remains separate.
 
 ### Existing precision and capture evidence
 

@@ -94,6 +94,8 @@ public sealed partial class App : Application, IAsyncDisposable
                 ? new DecodedPresentationProbeWindow(arguments[2])
                 : arguments.Length == 4 && arguments[1] == "--native-file-media-probe"
                 ? new NativeFileMediaProbeWindow(arguments[2], arguments[3])
+                : arguments.Length == 4 && arguments[1] == "--native-audio-artwork-probe"
+                ? new NativeFileMediaProbeWindow(arguments[2], arguments[3], audioArtworkOnly: true)
                 : arguments.Length == 3 && arguments[1] == "--typed-export-probe"
                 ? new TypedExportProbeWindow(arguments[2])
                 : arguments.Length == 3 && arguments[1] == "--scene-inspection-gallery"

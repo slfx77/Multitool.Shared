@@ -6,7 +6,7 @@ using Slfx77.Multitool.Media.Video;
 
 namespace Slfx77.Multitool.WinUI.Playback;
 
-/// <summary>Inspects media and produces an independent poster using Windows before optional decoded providers.</summary>
+/// <summary>Inspects media and produces video posters or audio artwork using Windows before optional decoded providers.</summary>
 /// <remarks>The caller schedules this operation through its bounded thumbnail workers. No interactive player,
 /// XAML surface, audible playback or transcoded file is created. Unknown dependency identity disables only caching.</remarks>
 public static class WindowsFirstMediaThumbnail
@@ -77,7 +77,8 @@ public static class WindowsFirstMediaThumbnail
         ApplicationThumbnailCache? cache, CancellationToken cancellationToken)
     {
         var metadata = await NativeFileMediaProbe.ReadAsync(input.PreparedPath, cancellationToken).ConfigureAwait(false);
-        if (metadata.VideoTrackCount == 0) return new(metadata, null);
+        if (metadata.VideoTrackCount == 0)
+            return await ReadAudioArtworkAsync(input, metadata, null, cellPixels, cache, cancellationToken).ConfigureAwait(false);
         try
         {
             var poster = await ReadCachedAsync(input, cellPixels, cache, NativePolicy,
@@ -103,7 +104,8 @@ public static class WindowsFirstMediaThumbnail
             description.Tracks.Count(track => track.Kind == DecodedMediaKind.Audio),
             description.Tracks.Count(track => track.Kind == DecodedMediaKind.Video),
             video?.Video?.StoredWidth, video?.Video?.StoredHeight);
-        if (video is null) return new(metadata, null, DecodedDescription: description);
+        if (video is null)
+            return await ReadAudioArtworkAsync(input, metadata, description, cellPixels, cache, cancellationToken).ConfigureAwait(false);
         try
         {
             VideoPosterCachePolicy? policy = null;
@@ -129,6 +131,30 @@ public static class WindowsFirstMediaThumbnail
         }
         catch (Exception failure) when (IsPosterFailure(failure))
         {
+            return new(metadata, null, failure, description);
+        }
+    }
+
+    /// <summary>Preserves admitted audio metadata even when optional Windows artwork cannot be read.</summary>
+    /// <param name="input">Retained original prepared media bytes.</param><param name="metadata">Already admitted tracks and timing.</param>
+    /// <param name="description">Optional fallback decoder catalog, including unsupported tracks.</param>
+    /// <param name="cellPixels">The bounded requested tile size.</param><param name="cache">The existing application cache.</param>
+    /// <param name="cancellationToken">Cancels native artwork and prevents stale publication.</param>
+    /// <returns>Metadata with optional artwork or a separate artwork failure; never a new playback session.</returns>
+    private static async Task<MediaThumbnailResult> ReadAudioArtworkAsync(MediaDecoderInput input,
+        MediaFileMetadata metadata, DecodedMediaDescription? description, int cellPixels,
+        ApplicationThumbnailCache? cache, CancellationToken cancellationToken)
+    {
+        if (metadata.AudioTrackCount == 0 || metadata.VideoTrackCount != 0)
+            return new(metadata, null, DecodedDescription: description);
+        try
+        {
+            var artwork = await NativeFileAudioArtwork.ReadCachedAsync(input, cellPixels, cache, cancellationToken).ConfigureAwait(false);
+            return new(metadata, artwork, DecodedDescription: description);
+        }
+        catch (Exception failure) when (IsPosterFailure(failure) || failure is IOException or UnauthorizedAccessException)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
             return new(metadata, null, failure, description);
         }
     }

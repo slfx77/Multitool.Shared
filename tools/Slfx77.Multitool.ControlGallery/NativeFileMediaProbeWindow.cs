@@ -22,6 +22,7 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
     private readonly string _reportPath;
     private readonly string _fixtureDirectory;
+    private readonly bool _audioArtworkOnly;
     private readonly ContentControl _root = new() { Padding = new Thickness(16) };
     private readonly WindowLifetime _lifetime;
     private readonly CancellationTokenSource _shutdown = new(TimeSpan.FromSeconds(90));
@@ -37,12 +38,16 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     /// <summary>Reserves fresh evidence and starts the opt-in checks after the native dispatcher mounts.</summary>
     /// <param name="reportPath">A new JSON receipt in an existing output directory.</param>
     /// <param name="fixtureDirectory">The small owned WAV and changing-color MP4 fixture directory.</param>
-    internal NativeFileMediaProbeWindow(string reportPath, string fixtureDirectory)
+    /// <param name="audioArtworkOnly">Runs the embedded audio artwork fixture route instead of the existing video checks.</param>
+    internal NativeFileMediaProbeWindow(string reportPath, string fixtureDirectory, bool audioArtworkOnly = false)
     {
         _reportPath = Path.GetFullPath(reportPath);
         _fixtureDirectory = Path.GetFullPath(fixtureDirectory);
+        _audioArtworkOnly = audioArtworkOnly;
         using (File.Open(_reportPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read)) { }
-        _root.Content = new TextBlock { Text = "Checking native media metadata and bounded video posters." };
+        _root.Content = new TextBlock { Text = audioArtworkOnly
+            ? "Checking native audio artwork, caching and input retirement."
+            : "Checking native media metadata and bounded video posters." };
         Content = _root;
         Title = "Native file media probe";
         AppWindow.Resize(new SizeInt32(560, 180));
@@ -68,6 +73,12 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     {
         try
         {
+            if (_audioArtworkOnly)
+            {
+                await new NativeAudioArtworkProbe(_reportPath, _fixtureDirectory, Check).RunAsync(_shutdown.Token);
+                _completed = true;
+                return;
+            }
             await CheckMetadataAsync("tone.wav", 1.25, 1, 0);
             await CheckMetadataAsync("short.mp4", 4, 1, 1);
             await CheckMetadataAsync("capped.mp4", 20, 0, 1);
@@ -356,15 +367,22 @@ internal sealed class NativeFileMediaProbeWindow : Window, IAsyncDisposable
     private void OnClosed(object sender, WindowEventArgs args)
     {
         Closed -= OnClosed;
-        var report = new { probe = "native-file-media", completed = _completed, released = _released, windowClosed = true,
+        var report = new { probe = _audioArtworkOnly ? "native-audio-artwork" : "native-file-media",
+            completed = _completed, released = _released, windowClosed = true,
             passed = _completed && _released && _failures.Count == 0, checks = _checks, failures = _failures,
             optionalFfmpegFallback = new { requested = _ffmpegFallbackRequested, completed = _ffmpegFallbackCompleted },
             optionalLateFallback = new { requested = _ffmpegFallbackRequested, completed = _lateFallbackCompleted,
                 failureDelivery = "opt-in reflection injection after real Windows opening" },
-            limitations = new[] { "Synthetic native PCM/H.264/AAC only", "Pre-canceled requests; no deterministic mid-decode cancellation injection",
+            limitations = _audioArtworkOnly
+                ? ["Synthetic MP3 with PNG ID3v2.3 artwork only; installed Windows thumbnail handlers determine coverage",
+                    "Pre-canceled requests; no deterministic mid-extraction cancellation injection",
+                    "Persistent cache publication and repeated readback; native handler invocation count is not observed",
+                    "No audible playback, broad codec, private corpus or consumer adoption claim"]
+                : new[] { "Synthetic native PCM/H.264/AAC only", "Pre-canceled requests; no deterministic mid-decode cancellation injection",
                 "Late native failures are explicitly injected; real FFmpeg/native replacement is observed when requested",
                 "No broad codec, private corpus or consumer adoption claim" } };
         File.WriteAllText(_reportPath, JsonSerializer.Serialize(report, ReportOptions));
+        if (_audioArtworkOnly && (!_completed || !_released || _failures.Count != 0)) Environment.ExitCode = 1;
     }
 
     /// <summary>Uses the same idempotent native window lifetime for explicit application retirement.</summary>

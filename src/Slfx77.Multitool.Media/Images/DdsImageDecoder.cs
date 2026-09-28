@@ -125,7 +125,7 @@ public static class DdsImageDecoder
         try
         {
             var chain = InspectMipChain(input, cancellationToken);
-            if (level >= chain.Levels.Count) throw new ArgumentOutOfRangeException(nameof(level));
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(level, chain.Levels.Count);
             RequireRgba8(chain.Layout, chain.AlphaMode);
             var selected = chain.Levels[level];
             var pixels = (long)selected.Width * selected.Height;
@@ -322,6 +322,14 @@ public static class DdsImageDecoder
         };
 
     /// <summary>Maps admitted masks to the existing packed decoder, duplicating luminance only in output channel routing.</summary>
+    /// <param name="pixels">The exact encoded image or tile, including its row padding.</param>
+    /// <param name="width">The positive visible width.</param>
+    /// <param name="height">The positive visible height.</param>
+    /// <param name="rowPitch">The encoded row extent.</param>
+    /// <param name="layout">Validated contiguous masks with at most eight bits per component.</param>
+    /// <param name="maximumDecodedBytes">The inclusive RGBA output limit.</param>
+    /// <param name="cancellationToken">Cancels the existing row and pixel decoder.</param>
+    /// <returns>Owned straight RGBA pixels with the established nearest-integer normalization.</returns>
     private static DecodedImage DecodePacked(ReadOnlySpan<byte> pixels, int width, int height, int rowPitch,
         DdsPixelLayout layout, long maximumDecodedBytes, CancellationToken cancellationToken)
     {

@@ -10,6 +10,7 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks authored DDS mip extents, selected-only reads and borrowed lifetime using small independent fixtures.</summary>
 public sealed class DdsMipChainTests
 {
+    private static readonly int[] HalvedAxisSizes = [8, 4, 2, 1];
     /// <summary>Metadata reads only the DX10 header and preserves the embedded DDS origin and exact source declarations.</summary>
     [Fact]
     public void InspectionReadsOnlyHeadersAndRestoresEmbeddedOrigin()
@@ -97,7 +98,7 @@ public sealed class DdsMipChainTests
         using var stream = new DdsMipReadStream(188, (0, header), (184, new byte[] { 9, 8, 7, 6 }));
         var info = DdsImageDecoder.InspectMipChain(stream, TestContext.Current.CancellationToken);
         Assert.Equal(new long[] { 128, 160, 176, 184 }, info.Levels.Select(level => level.EncodedOffset));
-        Assert.Equal(new[] { 8, 4, 2, 1 }, info.Levels.Select(level => Math.Max(level.Width, level.Height)));
+        Assert.Equal(HalvedAxisSizes, info.Levels.Select(level => Math.Max(level.Width, level.Height)));
         Assert.All(info.Levels, level => Assert.Equal(1, Math.Min(level.Width, level.Height)));
         Assert.Equal(new byte[] { 9, 8, 7, 6 },
             DdsImageDecoder.DecodeLevel(stream, 3, cancellationToken: TestContext.Current.CancellationToken).Pixels.ToArray());

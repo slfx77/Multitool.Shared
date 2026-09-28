@@ -29,8 +29,31 @@ public static class SourceFileRead
         var fullPath = Path.GetFullPath(path);
         using var input = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read,
             bufferSize: 1, FileOptions.SequentialScan);
+        return ReadRemainingBytes(input, fullPath, maximumBytes, fingerprint, cancellationToken);
+    }
+
+    /// <summary>Reads a borrowed source's complete remaining extent with an optional exact-byte fingerprint.</summary>
+    /// <param name="input">Readable seekable input, consumed from its current position and left open.</param>
+    /// <param name="identity">The original ordinal source identity recorded without path interpretation.</param>
+    /// <param name="maximumBytes">Maximum retained byte count, checked before allocating or reading the payload.</param>
+    /// <param name="fingerprint">Optional exact-byte transcript and independent cancellation lifetime.</param>
+    /// <param name="cancellationToken">Cancels before allocation, between at most 64 KiB reads and around recording.</param>
+    /// <returns>Owned remaining bytes matching the recorded fingerprint; no partial entry is recorded on read failure.</returns>
+    /// <exception cref="ArgumentNullException">The input or identity is null.</exception>
+    /// <exception cref="ArgumentException">The input cannot read and seek.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The byte budget is outside the managed array range.</exception>
+    /// <exception cref="NotSupportedException">The remaining extent exceeds the byte budget.</exception>
+    /// <exception cref="IOException">The source changes length, is truncated or cannot be read.</exception>
+    /// <exception cref="OperationCanceledException">The operation or fingerprint lifetime is canceled.</exception>
+    /// <remarks>Use when ownership requires the complete encoded result, such as exact PNG passthrough.
+    /// This preserves the ordinary byte-record transcript schema, unlike decoder read observation.
+    /// Access is serialized by the caller; the borrowed stream is not a filesystem snapshot.</remarks>
+    public static byte[] ReadRemainingBytes(Stream input, string identity, int maximumBytes,
+        SourceReadFingerprint? fingerprint = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(identity);
         var bytes = ReadBoundedBytes(input, maximumBytes, fingerprint, cancellationToken);
-        fingerprint?.Record(fullPath, bytes);
+        fingerprint?.Record(identity, bytes);
         cancellationToken.ThrowIfCancellationRequested();
         fingerprint?.ThrowIfCancellationRequested();
         return bytes;

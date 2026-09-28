@@ -9,7 +9,38 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint: explicit Granny animation sources in AWE Files.** Runtime
+**Current checkpoint: AWE Granny CLI preparation consolidation.** Tested runtime
+`b39d65a`, recorded by main-checkout commit `4794821`, retains exact Shared pin
+`8b0ff66`. Initial extraction is `e54296d`, fixture correction `c615c03`, and
+export repair `4afb2d2`. The CLI invokes registered
+model/animation preparation through the existing GrannyModelLoader instead of
+its own parser/builder dispatch. Source identity, texture ordering, animation
+preflight, relative paths and partial-output behavior remain compatible.
+
+The explicit focused corpus run at `4afb2d2` passes **82/82 cases, no skips**.
+It includes the unchanged cross-generation output-identity regression and new
+normal-provenance/complete-skin checks. Bink texture expectations now match the
+already implemented decoder and assert exact pixels. Export preparation supplies
+finite normal placeholders only for explicitly unlit materials, preserving source
+bits, triangle indices, complete bindings and a zero unlit-shading error bound;
+relighting has no recovered source direction. Native and lit-source admission
+remain strict. The old direct parser/builder route reproduced the original failure.
+
+Two new analyzer findings are repaired at `b39d65a`; final portable Release
+passes with 14 existing test warnings and no errors. Its nine affected cleanup
+cases pass. Windows Release has zero warnings/errors; actual startup, archive
+loading and native Granny rendering pass. AWE PID41000 is open in Assets for
+review, with zero export checks selected. All build/test handles are terminal.
+Changed files are AWE GrannyCommand, GrannyModelLoader, registered preparation
+request/operations, AweOperations, capability labels, ModelNeutralSceneAdapter,
+AweExportNormalRecovery and their focused tests. PID43936 closed normally.
+Receipts: `TestOutput/archive-waveform-20260914/GrannyOperationAwe*`.
+Source changes are committed in the canonical AWE checkout. No Shared runtime
+or consumer pin changes. Continue the existing AWE checklist; the queued Shared
+billboard work below remains owned by Foundation. All six milestones and TB1–TB6
+remain open; encoded Granny payload retention, wider fidelity and release gates remain.
+
+**Previous checkpoint: explicit Granny animation sources in AWE Files.** Runtime
 `60a9403`, recorded by main-checkout documentation commit `976838d`, uses unchanged
 exact canonical Shared pin `8b0ff66`. Initial `3083cb4`
 adds bind/own/external source choices; `5d4bc82` adopts Shared latest-only metadata
@@ -36,8 +67,8 @@ launches record seven actual payload hashes. The synthetic cabinet totals 2,628
 bytes and has an occurrence/pose/hash manifest. Earlier Files thumbnails and
 forward-only persistent-cache acceptance remain in the component record.
 
-AWE PID43936 is open for review; PID55000 and the prior gallery process closed
-normally. All build/test handles are terminal. Runtime changes are committed in
+AWE PID43936 has closed normally for the current build; PID55000 and the prior
+gallery process also closed normally. All build/test handles are terminal. Runtime changes are committed in
 the canonical application checkout; Shared runtime was unchanged this increment.
 Peer dirty paths, BMT ownership and other consumer pins remain preserved. No backups,
 new checkouts, payload copies or publication. Next: continue the AWE checklist;

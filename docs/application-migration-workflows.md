@@ -9,6 +9,18 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Granny CLI preparation — AWE b39d65a / Shared 8b0ff66:** CLI model and
+animation preparation now uses registered operations over the same loader as
+interactive preparation. Existing options, source identity, preflight, output
+ordering and partial failures remain. The 82-case focused corpus run passes at
+`4afb2d2`; nine cleanup cases pass at `b39d65a`. Final locked Windows Release
+has zero warnings/errors and actual archive/native-Granny startup passes. Main
+checkout `4794821` records the tested runtime. Portable Release retains 14 existing
+test warnings, no errors; all build/test handles are terminal.
+The additional export repair preserves unlit geometry with nonfinite normals
+using explicit placeholders and original-bit provenance; lit/native admission
+remains strict. This is an AWE Milestone 3 increment, not full migration.
+
 **Files native models — AWE 1511ba7 / Shared d2596c5:** self-contained GLBs and
 OMT shape occurrences now use the existing Shared native viewer. OMT preparation
 reuses Models' appearance builder over source-bound shape/material/canvas streams.

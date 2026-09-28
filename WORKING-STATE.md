@@ -9,6 +9,20 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active increment: ASE/Granny companions in AWE Files.** Shared `7a2ec82` adds
+an explicit decoded Preview read purpose without weakening conversion-unit gates.
+AWE's main checkout adopts that pin. Its existing ArchiveModelPreview operation
+now borrows authored-path metadata over exact original catalog occurrences and
+uses the maintained ASE/Granny readers and appearance builders. No folder/archive
+extraction or renderer copy is introduced. Active files: `ArchiveModelAssetSource`,
+`ArchiveModelPreviewRequest/Operation`, `AseModelSourceAppearance/Textures`, the
+small `IAseTextureLibrary` seam, existing reader purpose/image preparation helpers,
+`ArchiveTab` wiring, type hints, resources and focused tests. Input/companion limits,
+duplicates, explicit clip choices and source ownership remain enforced. Granny
+Files previews retain bind-pose defaults; its Models animation chooser is unchanged.
+Implementation is ready for focused portable and Windows validation, not yet a
+passing acceptance claim. The previous AWE PID56976 closed normally for rebuilding.
+
 **Current checkpoint: compact native preview layout.** Shared `47aac1f` (initial `db89d21`) changes
 `NativeSceneDiagnosticControls.cs` and the shared English catalog: warnings retain
 a visible summary and move complete selectable text into a native Details flyout.

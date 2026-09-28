@@ -55,7 +55,48 @@ internal static class ScenePipelineProbePng16Inputs
             evidence.Add(new JsonObject { ["case"] = authored ? "authored-budget" : "generated-budget",
                 ["retainedBytes"] = pixels.PixelBytes, ["oneByteUnderRejected"] = rejected });
         }
+        await VerifyMixedDepthAsync(source, evidence, token);
         return evidence;
+    }
+
+    /// <summary>Checks float promotion when precisely one authored level has sixteen-bit samples.</summary>
+    /// <param name="source">Frozen triangle selecting both color and data roles.</param>
+    /// <param name="evidence">Bounded preparation evidence receiving each actual level's samples.</param>
+    /// <param name="token">Probe cancellation retained through native decoding.</param>
+    private static async Task VerifyMixedDepthAsync(ScenePrimitive source, JsonArray evidence, CancellationToken token)
+    {
+        foreach (var baseDepth in new[] { 8, 16 })
+        {
+            var tailDepth = baseDepth == 8 ? 16 : 8;
+            ushort[] baseSamples = baseDepth == 16 ? GeneratedSamples()
+                : [0, 0, 0, 0, 128, 128, 128, 64, 0, 0, 0, 128, 128, 128, 128, 255];
+            ushort[] tailSamples = tailDepth == 16 ? [32768, 16384, 49152, 65535] : [128, 64, 192, 255];
+            var id = "mixed-base" + baseDepth + "-tail" + tailDepth;
+            var image = new SceneImage(id, Png(2, 2, 6, baseSamples, baseDepth), mipLevels:
+                [new SceneImageMipLevel(1, 1, Png(1, 1, 6, tailSamples, tailDepth))]);
+            var document = MixedDocument(source, image, true);
+            var rejected = false;
+            try { await PrepareAsync(document, 159, token); }
+            catch (InvalidDataException) { rejected = true; }
+            if (!rejected) throw new InvalidOperationException(id + " did not budget both promoted mip chains.");
+            var pixels = await PrepareAsync(document, 160, token);
+            if (pixels.PixelBytes != 160) throw new InvalidOperationException(id + " retained an incorrect promoted byte count.");
+            // An eight-bit sample k is exactly the sixteen-bit normalized rational (k * 257) / 65535.
+            var expectedBase = baseDepth == 16 ? baseSamples : baseSamples.Select(value => (ushort)(value * 257)).ToArray();
+            var expectedTail = tailDepth == 16 ? tailSamples : tailSamples.Select(value => (ushort)(value * 257)).ToArray();
+            foreach (var color in new[] { false, true })
+            {
+                var levels = pixels.GetMipLevels(0, linear: !color);
+                if (levels.Count != 2 || levels[0].Width != 2 || levels[0].Height != 2 ||
+                    levels[1].Width != 1 || levels[1].Height != 1)
+                    throw new InvalidOperationException(id + " changed the authored mip dimensions.");
+                var prefix = id + (color ? "-color" : "-data");
+                evidence.Add(VerifyLevel(prefix + "-base", levels[0], Expected(expectedBase, color)));
+                evidence.Add(VerifyLevel(prefix + "-tail", levels[1], Expected(expectedTail, color)));
+            }
+            evidence.Add(new JsonObject { ["case"] = id + "-budget", ["baseBitDepth"] = baseDepth,
+                ["tailBitDepth"] = tailDepth, ["retainedBytes"] = pixels.PixelBytes, ["oneByteUnderRejected"] = rejected });
+        }
     }
 
     /// <summary>Prepares the actual selected scene through Windows decoding with a caller-specified aggregate limit.</summary>
@@ -214,18 +255,26 @@ internal static class ScenePipelineProbePng16Inputs
     private static SceneRenderParameters Parameters(float ambient = 0) => new(Matrix4x4.Identity, Vector3.Zero,
         -Vector3.UnitZ, Vector3.Zero, Vector3.UnitZ, 0, new Vector3(ambient), perspective: false);
 
-    /// <summary>Encodes source samples directly as PNG big-endian words without any production encoder or color conversion.</summary>
-    /// <param name="width">Declared width.</param><param name="height">Declared height.</param><param name="color">Legal sixteen-bit color type.</param>
-    /// <param name="samples">Exact unfiltered channel values.</param><returns>Complete checksummed PNG bytes.</returns>
-    private static byte[] Png(int width, int height, int color, ushort[] samples)
+    /// <summary>Encodes source samples directly as PNG bytes or big-endian words without a production encoder or color conversion.</summary>
+    /// <param name="width">Declared width.</param><param name="height">Declared height.</param><param name="color">Legal byte/word color type.</param>
+    /// <param name="samples">Exact unfiltered channel values.</param><param name="depth">Eight or sixteen source bits per channel.</param>
+    /// <returns>Complete checksummed PNG bytes.</returns>
+    private static byte[] Png(int width, int height, int color, ushort[] samples, int depth = 16)
     {
+        if (depth is not (8 or 16)) throw new ArgumentOutOfRangeException(nameof(depth));
         var channels = color switch { 0 => 1, 2 => 3, 4 => 2, 6 => 4, _ => throw new ArgumentOutOfRangeException(nameof(color)) };
         if (samples.Length != width * height * channels) throw new ArgumentException("Fixture sample count is incorrect.", nameof(samples));
-        var rowBytes = width * channels * 2;
+        var sampleBytes = depth / 8;
+        var rowBytes = width * channels * sampleBytes;
         var filtered = new byte[height * (rowBytes + 1)];
         for (var y = 0; y < height; y++)
         for (var x = 0; x < width * channels; x++)
-            BinaryPrimitives.WriteUInt16BigEndian(filtered.AsSpan(y * (rowBytes + 1) + 1 + x * 2), samples[y * width * channels + x]);
+        {
+            var offset = y * (rowBytes + 1) + 1 + x * sampleBytes;
+            var sample = samples[y * width * channels + x];
+            if (depth == 16) BinaryPrimitives.WriteUInt16BigEndian(filtered.AsSpan(offset), sample);
+            else filtered[offset] = checked((byte)sample);
+        }
         using var compressed = new MemoryStream();
         using (var zlib = new ZLibStream(compressed, CompressionLevel.SmallestSize, leaveOpen: true)) zlib.Write(filtered);
         using var output = new MemoryStream();
@@ -233,7 +282,7 @@ internal static class ScenePipelineProbePng16Inputs
         var header = new byte[13];
         BinaryPrimitives.WriteUInt32BigEndian(header, (uint)width);
         BinaryPrimitives.WriteUInt32BigEndian(header.AsSpan(4), (uint)height);
-        header[8] = 16;
+        header[8] = (byte)depth;
         header[9] = (byte)color;
         Chunk(output, "IHDR", header);
         Chunk(output, "IDAT", compressed.ToArray());

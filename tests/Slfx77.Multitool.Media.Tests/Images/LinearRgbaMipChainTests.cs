@@ -8,6 +8,9 @@ namespace Slfx77.Multitool.Media.Tests.Images;
 /// <summary>Checks bounded high-precision conversion, linear area filtering and borrowed source lifetime.</summary>
 public sealed class LinearRgbaMipChainTests
 {
+    private static readonly float[] HalfChannels = [0.5f, 0.5f, 0.5f, 0.5f];
+    private static readonly float[] MixedVectorChannels = [0.75f, 0.75f, 0.5f, 1f];
+
     /// <summary>Adjacent 16-bit values sharing one high byte remain distinct for both color and data interpretations.</summary>
     /// <param name="srgb">Whether the input RGB channels use the sRGB transfer function.</param>
     [Theory]
@@ -89,7 +92,8 @@ public sealed class LinearRgbaMipChainTests
         var source = LinearRgbaMipChain.FromRgba8(2, 1,
             new byte[] { 255, 0, 0, 0, 0, 0, 255, 255 }, true, 32, TestContext.Current.CancellationToken);
         var levels = LinearRgbaMipChain.Create(source, 16, TestContext.Current.CancellationToken);
-        Assert.Equal(new[] { 0.5f, 0f, 0.5f, 0.5f }, Channels(levels[1]));
+        var expected = new[] { 0.5f, 0f, 0.5f, 0.5f };
+        Assert.Equal(expected, Channels(levels[1]));
     }
 
     /// <summary>Data filtering leaves stored vector components at their weighted mean rather than normalizing the vector.</summary>
@@ -98,7 +102,7 @@ public sealed class LinearRgbaMipChainTests
     {
         var source = LinearImage(2, 1, [1f, 0.5f, 0.5f, 1f, 0.5f, 1f, 0.5f, 1f]);
         var levels = LinearRgbaMipChain.Create(source, 16, TestContext.Current.CancellationToken);
-        Assert.Equal(new[] { 0.75f, 0.75f, 0.5f, 1f }, Channels(levels[1]));
+        Assert.Equal(MixedVectorChannels, Channels(levels[1]));
     }
 
     /// <summary>Fractional destination footprints divide the middle pixel equally and retain both odd edges.</summary>
@@ -191,7 +195,7 @@ public sealed class LinearRgbaMipChainTests
         var levels = LinearRgbaMipChain.Create(source, 16, TestContext.Current.CancellationToken);
         Assert.Equal(original, bytes);
         bytes.AsSpan().Clear();
-        Assert.Equal(new[] { 0.5f, 0.5f, 0.5f, 0.5f }, Channels(levels[1]));
+        Assert.Equal(HalfChannels, Channels(levels[1]));
     }
 
     /// <summary>Both integer widths reject short/long payloads, negative budgets, insufficient budgets and pre-cancellation.</summary>

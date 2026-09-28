@@ -1046,7 +1046,10 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         Require(lower["pixelSha256"]!.GetValue<string>() != higher["pixelSha256"]!.GetValue<string>(),
             "adjacent source alpha low bytes straddle one shader cutoff after actual float GPU upload");
         Require(_materialCaptures.Count == 7, "seven precise PNG captures completed with independent pixel expectations");
-        var document = ScenePipelineProbePng16Inputs.MixedDocument(primitive, ScenePipelineProbePng16Inputs.AuthoredImage(), true);
+        // The ordinary glTF PNG path retains sixteen-bit samples; the separate DDS authored-mip exporter remains RGBA8-only.
+        var fixtureImage = ScenePipelineProbePng16Inputs.Image("png16-generated", 2, 2, 6,
+            ScenePipelineProbePng16Inputs.GeneratedSamples());
+        var document = ScenePipelineProbePng16Inputs.MixedDocument(primitive, fixtureImage, true);
         var fixture = GltfExporter.Save(SceneGltfBuilder.Build(document, GltfExportIntent.Interchange, token),
             _output, "png16-native", cancellationToken: token);
         using var stream = File.OpenRead(fixture);
@@ -1056,7 +1059,9 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
             ["alphaCutoff"] = 32768.5f / 65535f,
             ["sourceAlphaWords"] = new JsonArray(32768, 32769),
             ["fixture"] = new JsonObject { ["path"] = fixture, ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(stream)),
-                ["length"] = stream.Length, ["authoredLowerLevels"] = 1, ["sourceBitDepth"] = 16 }
+                ["length"] = stream.Length, ["authoredLowerLevels"] = 0, ["generatedLowerLevels"] = 1,
+                ["sourceBitDepth"] = 16, ["imageSize"] = new JsonArray(2, 2),
+                ["authoredMipExportLimit"] = "The separate DDS authored-mip exporter requires RGBA8 input; native authored PNG16 mip sampling is checked directly." }
         });
     }
 

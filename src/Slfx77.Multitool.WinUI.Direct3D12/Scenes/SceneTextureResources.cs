@@ -158,7 +158,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     private void ValidateFloatTextureSupport()
     {
         var support = new FeatureDataFormatSupport { Format = Format.R32G32B32A32_Float };
-        var result = device.Device.CheckFeatureSupport(Feature.FormatSupport, &support, (uint)sizeof(FeatureDataFormatSupport));
+        var result = device.Device.CheckFeatureSupport(Vortice.Direct3D12.Feature.FormatSupport, &support, (uint)sizeof(FeatureDataFormatSupport));
         const FormatSupport1 required = FormatSupport1.Texture2D | FormatSupport1.ShaderSample | FormatSupport1.Mip;
         if (result.Failure || (support.Support1 & required) != required)
             throw new NotSupportedException("The graphics adapter cannot sample RGBA float32 scene textures and mip levels.");

@@ -5,7 +5,7 @@ IEND while returning the original pixels. It also accepted truncated IDAT and fi
 with zeros. The native scene input therefore checks the owned encoded bytes before asking Windows
 to reconstruct pixels. The original codec evidence remains unchanged.
 
-`ScenePngAdmission` checks the leading header and existing 16,384 dimension/RGBA8 budget policy,
+`ScenePngAdmission` checks the leading header and existing 16,384 dimension limit with the selected RGBA8/RGBA16 decode budget,
 complete chunk bounds, all chunk CRCs, critical chunk ordering, palette/transparency framing and a
 terminal IEND. Unknown critical chunks are unsupported. PNG IDAT chunks form one consecutive zlib
 stream; empty chunks and arbitrary byte boundaries are supported. The scanline layout includes
@@ -38,9 +38,9 @@ Ancillary payload contents, palette-index interpretation and APNG frames beyond 
 image remain outside it. Unused trailing bytes inside the final IDAT are allowed by the PNG decoder
 recommendation and are ignored after successful zlib completion. Bytes after terminal IEND are
 rejected by this owned-image policy. Windows still supplies pixel reconstruction with straight
-RGBA8 and unchanged color/orientation settings. Native codec working memory and current operation
-latency remain external. Authored 16-bit channels are still explicitly unsupported, preserving the
-existing precision boundary.
+RGBA8 or RGBA16 and unchanged color/orientation settings. Native codec working memory and current operation
+latency remain external. The [sixteen-bit texture path](native-png16-textures.md) adds
+linear float32 preparation/upload and records its separate implementation and acceptance state.
 
 The fixture addendum must prove normal and split/empty IDATs, packed samples, Adam7 and all filter
 tags remain accepted, while complete-CRC malformed compressed streams, missing footers, wrong

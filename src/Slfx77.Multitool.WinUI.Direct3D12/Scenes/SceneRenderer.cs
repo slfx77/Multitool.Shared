@@ -19,6 +19,9 @@ internal sealed class SceneRenderer : INativeViewportRenderer
 {
     private ScenePoseWorkspace _pose;
     private SceneNormalWorkspace _normals;
+    private SceneNormalWorkspace _renderNormals;
+    private readonly ScenePresentationNormals? _presentationNormals;
+    private long _uploadedPresentationVersion;
     private readonly SceneSampleWorkspace? _samples;
     private readonly SceneTexturePixels _pixels;
     private readonly SceneRenderBudget _budget;
@@ -79,6 +82,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             throw new ArgumentException("Scene rendering inputs must retain the exact same pose instance domain.");
         _pose = pose;
         _normals = normals;
+        _renderNormals = normals;
         _pixels = pixels;
         _budget = budget;
         _parameters = parameters;
@@ -87,12 +91,14 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         if (ScenePresentationWorkspace.HasEffects(pose.Document))
         {
             var presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex);
-            if (animatedVisibility || pose.Instances.Any(instance => presentation.IsSky(instance.NodeIndex) ||
+            if (animatedVisibility || presentation.HasCameraAffectedSkins || pose.Instances.Any(instance => presentation.IsSky(instance.NodeIndex) ||
                     presentation.IsBillboard(instance.NodeIndex) || presentation.IsFlipbook(instance.NodeIndex)))
             {
                 if (presentation.RequiresCamera && parameters.Camera is null)
                     throw new NotSupportedException("View-dependent scene geometry requires an explicit camera frame.");
                 _presentation = presentation;
+                if (presentation.HasCameraAffectedSkins)
+                    _presentationNormals = new ScenePresentationNormals(pose, normals.MinimumReciprocalCondition, budget.PresentedNormalBytes);
             }
         }
         _order = new SceneDrawOrder(pose, _presentation);
@@ -246,7 +252,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         ArgumentNullException.ThrowIfNull(candidates);
         cancellationToken.ThrowIfCancellationRequested();
         if (!_initialized || _device is null || _orderDirty || !_geometry!.HasPose ||
-            _geometry.PoseVersion != _sampleRevision)
+            _geometry.PoseVersion != _sampleRevision ||
+            (_presentationNormals is not null && _uploadedPresentationVersion != _presentation!.Version))
             throw new InvalidOperationException("Inspection requires an unchanged staged native frame.");
         if (faces is < InspectionTriangleFaces.Both or > InspectionTriangleFaces.Back)
             throw new ArgumentOutOfRangeException(nameof(faces));
@@ -344,29 +351,38 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             VerifySamples();
             var version = _pose.Version;
             var revision = _sampleRevision;
-            if (!_geometry!.HasPose || _geometry.PoseVersion != revision)
+            var poseChanged = !_geometry!.HasPose || _geometry.PoseVersion != revision;
+            if (poseChanged) _orderDirty = true;
+            if (_orderDirty && _presentation is not null)
+            {
+                _presentation.Update(_pose, _parameters.Camera, cancellationToken);
+                _skyProjection = _parameters.Camera is { } camera ? SceneSkyProjection.Create(camera) : _parameters.ViewProjection;
+                if (_presentationNormals is not null)
+                    _renderNormals = _presentationNormals.Evaluate(_pose, _presentation, cancellationToken);
+            }
+            if (_presentationNormals is null) _renderNormals = _normals;
+            // Camera-only joint facing changes vertices as well as draw matrices. Restage both
+            // positions and directions together even when the absolute animation pose is unchanged.
+            if (poseChanged || (_presentationNormals is not null && _uploadedPresentationVersion != _presentation!.Version))
             {
                 SceneMaterialDrawState.Validate(_pose, cancellationToken);
                 _geometry.BeginPose(revision, cancellationToken);
                 for (var instance = 0; instance < _pose.Instances.Count; instance++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    _geometry.StageInstance(instance, _pose.GetWorldPositions(instance).Span, _normals.GetWorldNormals(instance).Span,
+                    _geometry.StageInstance(instance, (_presentation?.GetWorldPositions(instance) ?? _pose.GetWorldPositions(instance)).Span,
+                        _renderNormals.GetWorldNormals(instance).Span,
                         _pose.WorldMatrices.Span[_pose.Instances[instance].NodeIndex],
-                        _normals.GetWorldTangents(instance).Span, _normals.GetWorldBitangents(instance).Span, _pose);
+                        _renderNormals.GetWorldTangents(instance).Span, _renderNormals.GetWorldBitangents(instance).Span, _pose);
                 }
                 VerifySamples();
                 if (_pose.Version != version) throw new InvalidOperationException("The scene pose changed during native staging.");
                 _geometry.CommitPose();
+                _uploadedPresentationVersion = _presentation?.Version ?? 0;
                 _orderDirty = true;
             }
             if (_orderDirty)
             {
-                if (_presentation is not null)
-                {
-                    _presentation.Update(_pose, _parameters.Camera, cancellationToken);
-                    _skyProjection = _parameters.Camera is { } camera ? SceneSkyProjection.Create(camera) : _parameters.ViewProjection;
-                }
                 _order.Update(_parameters, _presentation);
                 _orderDirty = false;
                 _selectionDirty = true;
@@ -429,7 +445,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
         var material = primitive.MaterialIndex is { } materialIndex ? _pose.Document.Materials[materialIndex] : null;
         var alphaMode = material?.AlphaMode ?? SceneAlphaMode.Opaque;
-        var status = _normals.GetStatus(instanceIndex);
+        var status = _renderNormals.GetStatus(instanceIndex);
         var correction = _presentation?.GetWorldCorrection(instance.NodeIndex) ?? Matrix4x4.Identity;
         var geometricSign = instance.SkinIndex is null
             ? SceneWindingPolicy.RigidSign(_pose.WorldMatrices.Span[instance.NodeIndex], correction) : 0;

@@ -44,7 +44,13 @@ public static class SceneValidation
     /// <summary>Admits pre-facing geometry and numeric source-property output without claiming rendering or culling support.</summary>
     /// <param name="document">The complete scene whose geometry still requires the existing pose interpretation.</param>
     /// <param name="cancellationToken">Cancellation observed throughout validation.</param>
-    internal static void ValidatePose(ModelDocument document, CancellationToken cancellationToken)
+    /// <exception cref="ArgumentNullException">The document is null.</exception>
+    /// <exception cref="InvalidDataException">A source domain or required pose interpretation is invalid.</exception>
+    /// <exception cref="OperationCanceledException">Validation was canceled.</exception>
+    /// <remarks>This is the same admission used by ScenePoseEvaluator. Typed facing and reflected-face
+    /// declarations are retained for later presentation and renderer checks; acceptance here does not
+    /// establish their renderer or interchange-format support.</remarks>
+    public static void ValidatePose(ModelDocument document, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         var properties = false;

@@ -85,7 +85,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
             var cases = SceneRasterInspectionInputs.Create();
             foreach (var fixture in cases) await RunCaseAsync(fixture, lease, surface, _cancellation.Token);
             await RunMountedAsync(view, cases[0].Document, cases[6].Document, _cancellation.Token);
-            Require(_cases == 16, "fifteen GPU cases and one mounted ownership case completed");
+            Require(_cases == cases.Length + 1, "all GPU cases and one mounted ownership case completed");
             WriteJson("raster-inspection.json", new JsonObject { ["state"] = State, ["queries"] = _queries.DeepClone() });
             _trace.Write("suite-passed", State);
             completion.SetResult();
@@ -144,8 +144,44 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
                     candidates, camera, location, token);
             }
         }
+        if (fixture.Id == "facing-joint-skin")
+            RunFacingSkinCameraSequence(renderer, surface, evaluator, samples, mapping, camera, token);
         _cases++;
         _trace.Write("case-passed", new JsonObject { ["id"] = fixture.Id, ["cases"] = _cases });
+    }
+
+    /// <summary>Restages facing-joint geometry on camera-only changes and after the sample pair switches.</summary>
+    /// <param name="renderer">Current production renderer.</param><param name="surface">Retained target.</param>
+    /// <param name="evaluator">The scene's absolute sample evaluator.</param><param name="samples">Its fixed pair owner.</param>
+    /// <param name="mapping">Original mesh identity.</param><param name="camera">The initial exact camera.</param>
+    /// <param name="token">Probe lifetime cancellation.</param>
+    private void RunFacingSkinCameraSequence(SceneRenderer renderer, Direct3D12Surface surface,
+        SceneSampleEvaluator evaluator, SceneSampleWorkspace samples, SceneTriangleInspectionProvider mapping,
+        CameraFrame camera, CancellationToken token)
+    {
+        var revision = samples.Revision;
+        var location = new SceneInspectionLocation(new Vector2(0.60f, 0.53f), 257, 129);
+        SceneInspectionCandidate[] candidates = [new(0, 0, 0, 1, false)];
+        var rolled = new CameraFrame(new CameraPose(camera.Pose.Position, camera.Pose.Forward, -camera.Pose.Up),
+            camera.Lens, camera.AspectRatio);
+        var appearance = SceneRasterInspectionInputs.Appearance();
+        var frame = new NativeViewportFrame(31, Stopwatch.GetTimestamp(), 0);
+        renderer.SetParameters(appearance.CreateParameters(rolled));
+        Require(renderer.Render(surface, in frame), "facing skin: camera-only roll rendered");
+        _frames++;
+        Require(samples.Revision == revision, "facing skin: camera roll leaves the animation clock unchanged");
+        _ = RunQuery("facing-skin-rolled", new("shrunken-blend-miss", location.Center, [0], [0], [0]),
+            renderer, mapping, samples.Pose, candidates, rolled, location, token);
+        renderer.SetParameters(appearance.CreateParameters(camera));
+        Require(renderer.Render(surface, in frame), "facing skin: original camera restored");
+        _frames++;
+        _ = RunQuery("facing-skin-restored", new("exact-reseek", location.Center, [1], [1], [0]),
+            renderer, mapping, samples.Pose, candidates, camera, location, token);
+        evaluator.EvaluateRest(samples, token);
+        Require(renderer.Render(surface, in frame), "facing skin: alternate complete pose pair rendered");
+        _frames++;
+        _ = RunQuery("facing-skin-pair", new("same-geometry-new-pair", location.Center, [1], [1], [0]),
+            renderer, mapping, samples.Pose, candidates, camera, location, token);
     }
 
     /// <summary>Validates actual copied device identities, depth and source-bound result construction without a CPU hit oracle.</summary>

@@ -7,7 +7,9 @@ namespace Slfx77.Multitool.Core.Inspection;
 /// <summary>Queries complete posed world triangles with one selectable target per original node placement.</summary>
 /// <remarks>This geometric provider ignores material/vertex/texture alpha, application visibility,
 /// renderer DoubleSided/reflection policy and object occlusion. Optional presentation applies the
-/// exact camera correction and excludes sky and inactive flipbook subtrees. It adds no collision/bounds fallback.
+/// exact camera correction, joint-presented skin positions, and excludes sky and inactive flipbook subtrees.
+/// Omitting presentation deliberately queries the raw source pose; rendered camera-dependent picking must
+/// supply the current presentation and its captured revision. It adds no collision/bounds fallback.
 /// Optional external-hit preference follows Bethesda's origin-inside ordering, using current placed
 /// bounds solely to rank existing triangle hits. Invertible placements use oriented bounds.
 /// Callers serialize pose reads with sampling and retirement; local versions are not lifetime locks.
@@ -133,7 +135,8 @@ public sealed class SceneTriangleInspectionProvider : IInspectionProvider<SceneT
                 var correction = context.Presentation?.GetWorldCorrection(instance.NodeIndex) ?? Matrix4x4.Identity;
                 var corrected = correction != Matrix4x4.Identity;
                 var primitive = Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
-                var positions = context.Pose.GetWorldPositions(instanceIndex).Span;
+                var positions = (context.Presentation?.GetWorldPositions(instanceIndex) ??
+                    context.Pose.GetWorldPositions(instanceIndex)).Span;
                 if (positions.Length != primitive.Vertices.Count) throw new ArgumentException("Inspection position domain differs from its source.", nameof(context));
                 for (var offset = 0; offset < primitive.Indices.Count; offset += 3)
                 {

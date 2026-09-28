@@ -294,16 +294,13 @@ public sealed class SceneTypedBillboardPresentationTests
         Assert.Same(declaration, source.Nodes[0].Billboard);
     }
 
-    /// <summary>A typed billboard on either the mesh ancestry or a skin joint remains outside rigid presentation support.</summary>
-    /// <param name="jointAffected">Whether facing affects a palette joint instead of the mesh placement.</param>
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void CameraAffectedSkinsRemainExplicitlyUnsupported(bool jointAffected)
+    /// <summary>Facing the skinned mesh itself remains unsupported; joint-facing deformation has separate coverage.</summary>
+    [Fact]
+    public void CameraAffectedSkinMeshRemainsExplicitlyUnsupported()
     {
         var source = new ModelDocument("fixture", "skin under typed facing",
-            [new SceneDefinition("scene", jointAffected ? [0, 2] : [0, 1])],
-            [new SceneNode("facing ancestor", Matrix4x4.Identity, jointAffected ? [1] : [2]) { Billboard = Plane() },
+            [new SceneDefinition("scene", [0, 1])],
+            [new SceneNode("facing ancestor", Matrix4x4.Identity, [2]) { Billboard = Plane() },
                 new SceneNode("joint", Matrix4x4.Identity),
                 new SceneNode("skin", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0)],
             [new SceneMesh("mesh", [Triangle(0, influences: Influences([0], [1]))])],

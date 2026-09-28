@@ -102,7 +102,34 @@ public sealed class SceneNormalEvaluator
     /// <exception cref="OverflowException">The normal publication ordinal overflows; the prior output remains available.</exception>
     /// <exception cref="OperationCanceledException">Evaluation was canceled; the prior output remains available.</exception>
     public void Evaluate(ScenePoseWorkspace poseWorkspace, SceneNormalWorkspace normalWorkspace,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        EvaluateCore(poseWorkspace, normalWorkspace, null, cancellationToken);
+
+    /// <summary>Evaluates camera-affected skin directions from the current presented joint palette while retaining ordinary rigid directions before correction.</summary>
+    /// <param name="poseWorkspace">The identical pose workspace passed at normal-workspace creation.</param>
+    /// <param name="normalWorkspace">The caller-owned output, separate from any borrowed sample's normal workspace.</param>
+    /// <param name="presentation">A current presentation of this exact pose version, document and selected scene.</param>
+    /// <param name="cancellationToken">Cancellation checked across palettes, vertices and influence slots, and before publication.</param>
+    /// <exception cref="ArgumentException">The evaluator, document, scene or pose identity differs.</exception>
+    /// <exception cref="InvalidOperationException">The pose or presentation is absent, stale or changes during evaluation.</exception>
+    /// <exception cref="OperationCanceledException">Evaluation was canceled; the prior normal publication remains available.</exception>
+    /// <remarks>Rigid outputs still require the presentation's world correction at draw time. Camera-affected
+    /// skin outputs already include presented joints and must not receive that correction a second time.
+    /// This method reuses fixed palette and output buffers; callers must serialize pose, presentation and normal updates.</remarks>
+    public void EvaluatePresentation(ScenePoseWorkspace poseWorkspace, SceneNormalWorkspace normalWorkspace,
+        ScenePresentationWorkspace presentation, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        EvaluateCore(poseWorkspace, normalWorkspace, presentation, cancellationToken);
+    }
+
+    /// <summary>Runs the unchanged direction arithmetic against either sampled or explicitly presented joint palettes.</summary>
+    /// <param name="poseWorkspace">The exact current pose source.</param>
+    /// <param name="normalWorkspace">The owned transactional output and reusable palette storage.</param>
+    /// <param name="presentation">Optional coherent camera presentation; null retains the ordinary evaluation path.</param>
+    /// <param name="cancellationToken">Cancellation checked throughout evaluation and publication.</param>
+    private void EvaluateCore(ScenePoseWorkspace poseWorkspace, SceneNormalWorkspace normalWorkspace,
+        ScenePresentationWorkspace? presentation, CancellationToken cancellationToken)
     {
         RequireDocument(poseWorkspace);
         ArgumentNullException.ThrowIfNull(normalWorkspace);
@@ -110,22 +137,37 @@ public sealed class SceneNormalEvaluator
             throw new ArgumentException("Normal evaluation requires its exact evaluator and pose workspace.", nameof(normalWorkspace));
         if (!poseWorkspace.HasPose) throw new InvalidOperationException("A complete pose is required before normal evaluation.");
         cancellationToken.ThrowIfCancellationRequested();
+        if (presentation is not null) RequirePresentation(poseWorkspace, presentation);
         var state = normalWorkspace.BeginEvaluation();
         try
         {
             state.PoseVersion = poseWorkspace.Version;
+            state.Presentation = presentation;
+            state.PresentationVersion = presentation?.Version ?? 0;
             state.ClipIndex = poseWorkspace.ClipIndex;
             state.IsLayeredPose = poseWorkspace.IsLayeredPose;
             state.SampleTimeSeconds = poseWorkspace.SampleTimeSeconds;
             state.AuthoredDurationSeconds = poseWorkspace.AuthoredDurationSeconds;
             var worlds = poseWorkspace.WorldMatrices.Span;
-            FillPalettes(normalWorkspace, worlds, cancellationToken);
+            if (presentation is null) FillPalettes(normalWorkspace, worlds, cancellationToken);
+            var previousSkin = -1;
+            var previousPresented = false;
             Span<double> map = stackalloc double[9];
             for (var index = 0; index < normalWorkspace.Instances.Count; index++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var instance = normalWorkspace.Instances[index];
                 var primitive = Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+                if (presentation is not null && instance.SkinIndex is { } skin)
+                {
+                    var presented = presentation.IsCameraAffectedSkin(instance.NodeIndex);
+                    if (skin != previousSkin || presented != previousPresented)
+                    {
+                        FillPalette(normalWorkspace, skin, worlds, presented ? presentation : null, cancellationToken);
+                        previousSkin = skin;
+                        previousPresented = presented;
+                    }
+                }
                 state.Diagnostics[index] = EvaluateInstance(normalWorkspace, instance, primitive,
                     normalWorkspace.References[index], worlds[instance.NodeIndex], state.Normals[index],
                     state.Tangents.Length == 0 ? [] : state.Tangents[index],
@@ -135,12 +177,30 @@ public sealed class SceneNormalEvaluator
             cancellationToken.ThrowIfCancellationRequested();
             if (poseWorkspace.Version != state.PoseVersion)
                 throw new InvalidOperationException("The pose changed during normal evaluation; serialize both workspaces.");
+            if (presentation is not null)
+            {
+                RequirePresentation(poseWorkspace, presentation);
+                if (presentation.Version != state.PresentationVersion)
+                    throw new InvalidOperationException("The presentation changed during normal evaluation; serialize all workspaces.");
+            }
             normalWorkspace.Publish();
         }
         finally
         {
             normalWorkspace.EndEvaluation();
         }
+    }
+
+    /// <summary>Rejects absent, foreign or stale presentation publications before their joint transforms are borrowed.</summary>
+    /// <param name="poseWorkspace">The exact pose and current version required by the caller.</param>
+    /// <param name="presentation">The proposed current camera presentation.</param>
+    private static void RequirePresentation(ScenePoseWorkspace poseWorkspace, ScenePresentationWorkspace presentation)
+    {
+        if (!ReferenceEquals(presentation.Document, poseWorkspace.Document) || presentation.SceneIndex != poseWorkspace.SceneIndex)
+            throw new ArgumentException("Normal presentation requires the exact document and selected scene.", nameof(presentation));
+        if (!ReferenceEquals(presentation.Pose, poseWorkspace) || presentation.Version == 0 ||
+            presentation.PoseVersion != poseWorkspace.Version)
+            throw new InvalidOperationException("Normal presentation requires a current publication of the exact pose workspace.");
     }
 
     /// <summary>Rejects a foreign document before accessing any prepared instance domains.</summary>
@@ -159,13 +219,25 @@ public sealed class SceneNormalEvaluator
     private void FillPalettes(SceneNormalWorkspace workspace, ReadOnlySpan<Matrix4x4> worlds, CancellationToken cancellationToken)
     {
         for (var skinIndex = 0; skinIndex < Document.Skins.Count; skinIndex++)
+            FillPalette(workspace, skinIndex, worlds, null, cancellationToken);
+    }
+
+    /// <summary>Reuses one skin's palette scratch, preserving Float32 multiplication and original joint ordering.</summary>
+    /// <param name="workspace">The fixed palette scratch owner.</param>
+    /// <param name="skinIndex">The exact source skin index.</param>
+    /// <param name="worlds">Coherent ordinary world transforms for the current pose.</param>
+    /// <param name="presentation">The current presentation for an affected skin, or null for ordinary transforms.</param>
+    /// <param name="cancellationToken">Cancellation checked for each joint.</param>
+    private void FillPalette(SceneNormalWorkspace workspace, int skinIndex, ReadOnlySpan<Matrix4x4> worlds,
+        ScenePresentationWorkspace? presentation, CancellationToken cancellationToken)
+    {
+        var skin = Document.Skins[skinIndex];
+        for (var joint = 0; joint < skin.JointNodeIndices.Count; joint++)
         {
-            var skin = Document.Skins[skinIndex];
-            for (var joint = 0; joint < skin.JointNodeIndices.Count; joint++)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                workspace.Palettes[skinIndex][joint] = skin.InverseBindMatrices[joint] * worlds[skin.JointNodeIndices[joint]];
-            }
+            cancellationToken.ThrowIfCancellationRequested();
+            var node = skin.JointNodeIndices[joint];
+            var world = presentation is null ? worlds[node] : presentation.GetWorldTransform(node);
+            workspace.Palettes[skinIndex][joint] = skin.InverseBindMatrices[joint] * world;
         }
     }
 

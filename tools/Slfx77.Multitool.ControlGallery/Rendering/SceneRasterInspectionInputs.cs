@@ -12,7 +12,7 @@ internal static class SceneRasterInspectionInputs
 {
     private static readonly Vector2 Center = new(0.5f, 0.53f);
 
-    /// <summary>Builds fifteen bounded GPU cases without external fixtures or a second alpha implementation.</summary>
+    /// <summary>Builds sixteen bounded GPU cases without external fixtures or a second alpha implementation.</summary>
     /// <returns>Literal visibility, identity and source-plane expectations for the native inspection shader.</returns>
     internal static SceneRasterInspectionCase[] Create()
     {
@@ -69,6 +69,8 @@ internal static class SceneRasterInspectionInputs
             new("wireframe", Single("wireframe", front, Material(SceneAlphaMode.Opaque), opaque, nearest),
                 [Query("interior-miss", [0], [0], [0]),
                  new("bottom-edge", new Vector2(0.5f, 0.95f), [1], [1], [0])], Wireframe: true),
+            new("facing-joint-skin", FacingSkin(opaque, nearest),
+                [new("faced-skin-off-center", new Vector2(0.60f, 0.53f), [1], [1], [0])]),
             new("typed-camera-plane", TypedFacing("typed-camera-plane", opaque, nearest),
                 [new("faced-off-center", new Vector2(0.60f, 0.53f), [1], [1], [0]),
                  new("faced-front", new Vector2(0.60f, 0.53f), [1], [1], [0], InspectionTriangleFaces.Front),
@@ -184,6 +186,24 @@ internal static class SceneRasterInspectionInputs
             [new SceneMesh("front", [Triangle("front", 0, 1, new Vector2(0.5f))]),
              new SceneMesh("back", [Triangle("back", 0, 1, new Vector2(0.5f), reverse: true)])],
             [Material(SceneAlphaMode.Opaque)], [image], [sampler], sourceIdentity: "sidedness-reflected");
+
+    /// <summary>Blends a faced joint and an ordinary joint so a rigid post-skin correction cannot reproduce the result.</summary>
+    /// <param name="image">Opaque image.</param><param name="sampler">Explicit sampler.</param>
+    /// <returns>A lit triangle that opens from a narrow slanted pose into the exact XY plane.</returns>
+    private static ModelDocument FacingSkin(SceneImage image, SceneSampler sampler)
+    {
+        var source = Triangle("joint-facing", 0, 1, new Vector2(0.5f));
+        var primitive = new ScenePrimitive(source.Name, source.Vertices, source.Indices, 0,
+            skinInfluences: new SceneSkinInfluences(2, [0, 1, 0, 1, 0, 1], [0.75f, 0.25f, 0.75f, 0.25f, 0.75f, 0.25f]));
+        var edgeOn = new Matrix4x4(0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1);
+        var facing = new SceneBillboard(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
+            null, Vector3.UnitZ, Vector3.UnitY, SceneBillboardRoll.Camera, null);
+        return new ModelDocument("native-raster-inspection-probe", "facing-joint-skin", [new SceneDefinition("skin", [0, 1, 2])],
+            [new SceneNode("skin", Matrix4x4.Identity, meshIndex: 0, skinIndex: 0),
+             new SceneNode("facing joint", edgeOn) { Billboard = facing }, new SceneNode("ordinary joint", Matrix4x4.Identity)],
+            [new SceneMesh("skin", [primitive])], [Material(SceneAlphaMode.Opaque)], [image], [sampler],
+            skins: [new SceneSkin("palette", [1, 2], [Matrix4x4.Identity, Matrix4x4.Identity])]);
+    }
 
     /// <summary>Starts an exact edge-on card, then declares camera-plane facing and optional source-specific reflection culling.</summary>
     /// <param name="id">Stable fixture and source identity.</param><param name="image">Opaque white source image.</param>

@@ -1,6 +1,6 @@
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Independent aligned GPU payload allowances for a shared native scene.</summary>
+/// <summary>Independent GPU and camera-dependent normal payload allowances for a shared native scene.</summary>
 /// <remarks>Geometry includes both upload banks and exact source index resources. Textures include
 /// retained staging; depth covers the current physical surface. Inspection includes its own targets,
 /// readback, descriptors and copied pixel results. These limits exclude other CPU samples, other
@@ -12,9 +12,13 @@ public sealed class NativeSceneLimits
     /// <param name="textureBytes">Maximum aligned texture and retained staging bytes.</param>
     /// <param name="depthBytes">Maximum aligned current depth-buffer bytes.</param>
     /// <param name="inspectionBytes">Combined picking target, readback, descriptor and result allowance; zero disables allocation.</param>
+    /// <param name="presentedNormalBytes">Total numeric CPU allowance for two camera-dependent normal workspaces; unused without facing joints.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The presented-normal allowance is negative.</exception>
     public NativeSceneLimits(ulong geometryBytes, ulong textureBytes, ulong depthBytes,
-        ulong inspectionBytes = 8UL * 1024 * 1024)
+        ulong inspectionBytes = 8UL * 1024 * 1024, long presentedNormalBytes = 512L * 1024 * 1024)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(presentedNormalBytes);
+        PresentedNormalBytes = presentedNormalBytes;
         GeometryBytes = geometryBytes;
         TextureBytes = textureBytes;
         DepthBytes = depthBytes;
@@ -29,6 +33,8 @@ public sealed class NativeSceneLimits
     public ulong DepthBytes { get; }
     /// <summary>Gets the independent bounded raster-inspection allowance.</summary>
     public ulong InspectionBytes { get; }
+    /// <summary>Gets the total numeric CPU allowance for the renderer-owned camera-dependent normal buffers.</summary>
+    public long PresentedNormalBytes { get; }
     /// <summary>Gets the complete native renderer allocation profile.</summary>
-    internal SceneRenderBudget Budget => new(GeometryBytes, TextureBytes, DepthBytes, InspectionBytes);
+    internal SceneRenderBudget Budget => new(GeometryBytes, TextureBytes, DepthBytes, InspectionBytes, PresentedNormalBytes);
 }

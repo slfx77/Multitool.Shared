@@ -6,9 +6,9 @@ namespace Slfx77.Multitool.Media.Models;
 /// <summary>Caller-owned transactional normal buffers bound to one exact evaluator and pose workspace.</summary>
 /// <remarks>
 /// Borrowed output memory expires on the next successful normal evaluation. Copy it for historical use.
-/// The owner must serialize pose evaluation, normal evaluation and reads of both workspaces. Pose-version
-/// checks detect completed intervening samples but do not make concurrent pose reads safe.
-/// A failed or canceled normal evaluation preserves every published value and both version numbers.
+/// The owner must serialize pose, optional presentation and normal evaluation, and reads of all workspaces.
+/// Version checks detect completed intervening updates but do not make concurrent reads safe.
+/// A failed or canceled normal evaluation preserves every published value and version number.
 /// </remarks>
 public sealed class SceneNormalWorkspace
 {
@@ -68,6 +68,10 @@ public sealed class SceneNormalWorkspace
     public long Version => _published?.Version ?? 0;
     /// <summary>The exact pose version from which the current normal output was computed; zero before publication.</summary>
     public long PoseVersion => _published?.PoseVersion ?? 0;
+    /// <summary>The exact presentation used for camera-affected joint palettes; null for ordinary evaluation or before publication.</summary>
+    public ScenePresentationWorkspace? Presentation => _published?.Presentation;
+    /// <summary>The exact presentation version used for joint palettes; zero for ordinary evaluation or before publication.</summary>
+    public long PresentationVersion => _published?.PresentationVersion ?? 0;
     /// <summary>The exact sampled clip, or null for rest or before publication.</summary>
     public int? ClipIndex => _published?.ClipIndex;
     /// <summary>Whether the published normals belong to an explicitly layered pose.</summary>

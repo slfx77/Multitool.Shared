@@ -42,6 +42,10 @@ internal sealed class SceneNormalState
     internal long Version { get; set; }
     /// <summary>The exact successful pose version sampled into this bank.</summary>
     internal long PoseVersion { get; set; }
+    /// <summary>The exact borrowed presentation used for joint palettes, or null for ordinary pose evaluation.</summary>
+    internal ScenePresentationWorkspace? Presentation { get; set; }
+    /// <summary>The successful camera presentation sampled into this bank; zero for ordinary pose evaluation.</summary>
+    internal long PresentationVersion { get; set; }
     /// <summary>The original sampled clip, or null for rest or an explicit layered pose.</summary>
     internal int? ClipIndex { get; set; }
     /// <summary>Whether this result was evaluated from an explicit animation blend.</summary>

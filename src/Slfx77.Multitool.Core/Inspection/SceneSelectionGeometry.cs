@@ -13,10 +13,10 @@ public static class SceneSelectionGeometry
     private static ReadOnlySpan<int> BoxEdges =>
         [0, 1, 1, 3, 3, 2, 2, 0, 4, 5, 5, 7, 7, 6, 6, 4, 0, 4, 1, 5, 3, 7, 2, 6];
 
-    /// <summary>Measures every indexed primitive of one source node using the currently sampled deformation and camera correction.</summary>
+    /// <summary>Measures every indexed primitive using current deformation, presented joints and the mesh's camera correction.</summary>
     /// <param name="pose">Borrowed complete pose; the caller serializes sampling and retirement with this read.</param>
     /// <param name="nodeIndex">Exact source node, independent of its label or reusable mesh identity.</param>
-    /// <param name="presentation">Optional exact current camera presentation; required for billboard/flipbook ancestry.</param>
+    /// <param name="presentation">Optional exact current presentation; required for billboard/flipbook ancestry or camera-affected joints.</param>
     /// <param name="bounds">Owned bounds and placement on success; otherwise null.</param>
     /// <param name="cancellationToken">Cancellation checked per instance, every 256 referenced vertices and before publication.</param>
     /// <returns>False for sky, inactive frames, unselected nodes or nodes without indexed geometry.</returns>
@@ -54,7 +54,7 @@ public static class SceneSelectionGeometry
             var instance = pose.Instances[instanceIndex];
             if (instance.NodeIndex != nodeIndex) break;
             var indices = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
-            var positions = pose.GetWorldPositions(instanceIndex).Span;
+            var positions = (presentation?.GetWorldPositions(instanceIndex) ?? pose.GetWorldPositions(instanceIndex)).Span;
             for (var index = 0; index < indices.Count; index++)
             {
                 if ((index & 255) == 0) cancellationToken.ThrowIfCancellationRequested();
@@ -137,7 +137,7 @@ public static class SceneSelectionGeometry
             throw new InvalidOperationException("Selection bounds require the exact current pose and camera presentation.");
     }
 
-    /// <summary>Finds inherited sky without allocating masks; other camera-dependent ancestry requires the existing presentation workspace.</summary>
+    /// <summary>Finds inherited mesh sky without allocating masks; mesh and joint camera ancestry require existing presentation.</summary>
     /// <param name="pose">The exact validated hierarchy owner.</param><param name="nodeIndex">The selected node.</param>
     /// <param name="token">Cancellation checked per ancestor.</param><returns>Whether sky ancestry suppresses the outline.</returns>
     private static bool IsSkyWithoutPresentation(ScenePoseWorkspace pose, int nodeIndex, CancellationToken token)
@@ -148,7 +148,19 @@ public static class SceneSelectionGeometry
             token.ThrowIfCancellationRequested();
             var flags = pose.Document.Nodes[index].Presentation;
             if (flags?.IsSky == true) return true;
-            requiresPresentation |= flags?.Flipbook is not null || flags?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane;
+            requiresPresentation |= pose.Document.Nodes[index].Billboard is not null || flags?.Flipbook is not null ||
+                flags?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane;
+        }
+        if (pose.Document.Nodes[nodeIndex].SkinIndex is { } skin)
+        {
+            foreach (var joint in pose.Document.Skins[skin].JointNodeIndices)
+                for (var index = joint; index >= 0; index = pose.Owner.GetParentIndex(index))
+                {
+                    token.ThrowIfCancellationRequested();
+                    var node = pose.Document.Nodes[index];
+                    requiresPresentation |= node.Billboard is not null || node.Presentation is { } effect &&
+                        (effect.IsSky || effect.Billboard != SceneBillboardMode.None);
+                }
         }
         if (requiresPresentation) throw new InvalidOperationException("Camera-dependent selection bounds require the current presentation workspace.");
         return false;

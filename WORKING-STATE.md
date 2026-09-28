@@ -14,7 +14,24 @@ consumer integration and release acceptance remain separate states.
 | `C:/dev/Multitool/Multitool.Shared` (`main`) | DDS runtime **2ef42eb**, cleanup **9598265**; reflected-face runtime **f946409** | Bounded authored mip decoding and native selector implemented. Shared Release and focused cases pass. AuthoredFront Blender rendering and broader native/engine gates remain open. |
 | `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **b856906**, tested **93e61f6**, integration **8a4f76e**, exact Shared **9598265fd893d340bc9046d17a87b49e3cfb371d** | Portable Release, **343** selected cases and Windows GUI Release pass; GUI starts. Mip interaction pending because desktop capture did not correspond to AWE. |
 
-Current component: authored DDS mip selection in AWE Textures is implemented
+Current component: native skinning with camera-facing joints. Canonical Shared
+extends the existing presentation workspace with bounded, transactional position
+banks and retains the original pose. Presented palettes feed normals/tangents,
+GPU staging, transparent ordering, picking, selection and plan-map bounds. Camera
+changes restage geometry without advancing animation. Active files are Core
+`ScenePresentationWorkspace`, new skin/deformation helpers and inspection bounds;
+Media `SceneNormalEvaluator`/state/workspace; native `SceneRenderer`, presentation
+normal buffers, draw order and limits; focused Core/Media/native tests and the
+existing GPU inspection fixture. AWE's preparation/admission gate is being updated
+to use current pose capabilities. No build is running while these files are edited.
+
+This increment admits selected camera-facing joints with a mesh outside the
+camera-presented subtree. Sky-joint translation, mesh-level post-skin facing,
+nonselected camera-dependent joint ancestry and AuthoredFront skin culling remain
+explicitly unsupported. No source-engine or AWE game-reader parity is claimed.
+Compilation, focused tests and actual native GPU evidence are pending.
+
+Preceding component: authored DDS mip selection in AWE Textures is implemented
 and adopted. Shared owns `Media/Images/DdsImageDecoder`, `DdsMipChainInfo`,
 `DdsMipLevelInfo`, `WinUI/Images/ImagePreviewControl`, `ImageMipOption` and
 common captions. AWE owns the thin `DdsFile` interpretation adapter,

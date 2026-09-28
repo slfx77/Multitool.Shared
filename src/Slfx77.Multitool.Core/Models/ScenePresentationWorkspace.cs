@@ -5,16 +5,18 @@ namespace Slfx77.Multitool.Core.Models;
 
 /// <summary>Caller-owned visibility and camera presentation for one immutable document and selected scene.</summary>
 /// <remarks>Two bounded matrix banks retain final node transforms and orthogonal world corrections;
-/// source pose buffers are never modified or copied. Serialize updates, pose sampling and reads.
+/// source pose buffers are never modified. Affected skins have bounded position double buffers.
+/// Serialize updates, pose sampling and reads.
 /// Failed/canceled updates preserve the previous publication. Local versions are not source leases
 /// or proof that a native frame was displayed. Billboard translation uses the current sampled pivot.
 /// Numeric property poses retain original material declarations; presentation admission does not establish renderer support.
 /// Typed facing runs after pose sampling and inherited presentation; animated orthogonal bases and declared
-/// reflections are supported. Camera-affected skins and sampled shear/singular axes remain unsupported.
+/// reflections and billboard-presented skin joints are supported. Mesh-facing skins, sky-presented joints,
+/// camera-presented joint ancestry outside the selected scene and sampled shear/singular axes remain unsupported.
 /// Legacy presentation retains its narrower basis-preserving animation and proper-handed conventions.</remarks>
 public sealed class ScenePresentationWorkspace
 {
-    /// <summary>Default conservative bound for owned numeric arrays and constructor scratch: 64 MiB.</summary>
+    /// <summary>Default conservative bound for owned numeric arrays, skin-bank reference tables and constructor scratch: 64 MiB.</summary>
     public const long DefaultMaximumBytes = 64L * 1024 * 1024;
     private readonly int[] _parents;
     private readonly int[] _order;
@@ -22,6 +24,8 @@ public sealed class ScenePresentationWorkspace
     private readonly bool[] _sky;
     private readonly bool[] _billboard;
     private readonly bool[] _flipbook;
+    private readonly bool[] _cameraSkins;
+    private readonly ScenePresentationSkinBuffers? _skins;
     private bool[] _visible;
     private bool[] _workingVisible;
     private Matrix4x4[] _world;
@@ -48,7 +52,7 @@ public sealed class ScenePresentationWorkspace
     public ScenePresentationWorkspace(ModelDocument document, int sceneIndex, CancellationToken cancellationToken = default)
         : this(document, sceneIndex, DefaultMaximumBytes, cancellationToken) { }
 
-    /// <summary>Admits only faithfully represented effects before allocating per-node double buffers.</summary>
+    /// <summary>Admits represented effects and budgets node and affected-skin double buffers before publication.</summary>
     /// <param name="document">The immutable source, retained without modifying its nodes or geometry.</param>
     /// <param name="sceneIndex">The exact source scene whose subtree presentation is enabled.</param>
     /// <param name="maximumBytes">Nonnegative conservative numeric storage limit, excluding managed headers, source and general validation storage.</param>
@@ -81,6 +85,7 @@ public sealed class ScenePresentationWorkspace
         _sky = new bool[count];
         _billboard = new bool[count];
         _flipbook = new bool[count];
+        _cameraSkins = new bool[count];
         _visible = new bool[count];
         _workingVisible = new bool[count];
         _world = new Matrix4x4[count];
@@ -90,6 +95,12 @@ public sealed class ScenePresentationWorkspace
         PrepareHierarchy(cancellationToken);
         ValidateFlipbooks(cancellationToken);
         ValidateEffects(cancellationToken);
+        if (HasCameraAffectedSkins)
+        {
+            _skins = new ScenePresentationSkinBuffers(document, _selected, _cameraSkins,
+                maximumBytes - BufferByteCount, cancellationToken);
+            BufferByteCount = checked(BufferByteCount + _skins.BufferByteCount);
+        }
         cancellationToken.ThrowIfCancellationRequested();
     }
 
@@ -99,9 +110,11 @@ public sealed class ScenePresentationWorkspace
     public int SceneIndex { get; }
     /// <summary>Whether selected sky or billboard nodes require a camera; visibility and flipbook presentation alone do not.</summary>
     public bool RequiresCamera { get; private set; }
+    /// <summary>Whether a selected skin must be deformed again using billboard-presented joint matrices.</summary>
+    public bool HasCameraAffectedSkins { get; private set; }
     /// <summary>A conservative bound on owned numeric payload including constructor scratch, excluding headers and source validation.</summary>
     public long BufferByteCount { get; }
-    /// <summary>Whether selected indexed geometry remains after excluding complete sky, billboard and flipbook subtrees.</summary>
+    /// <summary>Whether selected indexed geometry remains after excluding camera-dependent skins and sky, billboard and flipbook subtrees.</summary>
     public bool HasFrameableGeometry { get; private set; }
     /// <summary>Whether the selected scene contains indexed non-sky geometry, including billboard and flipbook subtrees.</summary>
     public bool HasPreviewGeometry { get; private set; }
@@ -125,6 +138,22 @@ public sealed class ScenePresentationWorkspace
     /// <summary>Returns whether the original node belongs to a selected flipbook member's subtree.</summary>
     /// <param name="nodeIndex">Exact source node index.</param><returns>False for unselected nodes.</returns>
     public bool IsFlipbook(int nodeIndex) => _flipbook[RequireIndex(nodeIndex)];
+
+    /// <summary>Identifies selected mesh nodes whose skin joints inherit billboard facing.</summary>
+    /// <param name="nodeIndex">Exact source node index.</param><returns>False for rigid, unaffected or unselected nodes.</returns>
+    public bool IsCameraAffectedSkin(int nodeIndex) => _cameraSkins[RequireIndex(nodeIndex)];
+
+    /// <summary>Returns skin positions deformed with presented joints, or unchanged pose positions for other draws.</summary>
+    /// <param name="instanceIndex">Exact index in the current pose's Instances collection.</param>
+    /// <returns>Borrowed positions in original vertex order, valid until the next successful update or pose change.
+    /// Ordinary rigid positions still require GetWorldCorrection; affected skin positions need no further mesh correction.</returns>
+    /// <exception cref="InvalidOperationException">The publication is absent, stale or being updated.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The instance is outside the selected draw domain.</exception>
+    public ReadOnlyMemory<Vector3> GetWorldPositions(int instanceIndex)
+    {
+        RequireCurrent();
+        return _skins is null ? Pose!.GetWorldPositions(instanceIndex) : _skins.GetWorldPositions(Pose!, instanceIndex);
+    }
 
     /// <summary>Returns the published inherited visibility for this exact pose and presentation revision.</summary>
     /// <param name="nodeIndex">Exact source node index.</param><returns>False for unselected nodes, hidden pose ancestry or an inactive frame ancestor.</returns>
@@ -153,7 +182,7 @@ public sealed class ScenePresentationWorkspace
         return _corrections[RequireIndex(nodeIndex)];
     }
 
-    /// <summary>Publishes inherited visibility and absolute presentation transforms without changing pose arrays or accumulating prior facing.</summary>
+    /// <summary>Publishes visibility, absolute transforms and affected-skin positions together without changing pose arrays or accumulating facing.</summary>
     /// <param name="pose">A complete borrowed pose of this exact document and selected scene.</param>
     /// <param name="camera">The actual immutable camera basis, or null when <see cref="RequiresCamera"/> is false;
     /// axial modes use its eye even under orthographic projection.</param>
@@ -214,11 +243,13 @@ public sealed class ScenePresentationWorkspace
                 _workingWorld[index] = world;
                 _workingCorrections[index] = correction;
             }
+            _skins?.Update(pose, _workingWorld, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (pose.Version != poseVersion) throw new InvalidOperationException("The pose changed during presentation update.");
             (_world, _workingWorld) = (_workingWorld, _world);
             (_corrections, _workingCorrections) = (_workingCorrections, _corrections);
             (_visible, _workingVisible) = (_workingVisible, _visible);
+            _skins?.Publish();
             Pose = pose;
             PoseVersion = poseVersion;
             Camera = camera;
@@ -227,7 +258,7 @@ public sealed class ScenePresentationWorkspace
         finally { Volatile.Write(ref _updating, 0); }
     }
 
-    /// <summary>Measures stable ordinary geometry for framing, excluding sky, billboard and all flipbook frame subtrees.</summary>
+    /// <summary>Measures ordinary framing geometry, excluding camera-affected skins and sky, billboard and flipbook subtrees.</summary>
     /// <param name="pose">A complete borrowed pose of this exact selected scene; no camera update is required.</param>
     /// <param name="cancellationToken">Cancellation checked during indexed bounds traversal.</param>
     /// <returns>Finite bounds or null when all selected geometry is presentation-only.</returns>
@@ -249,21 +280,30 @@ public sealed class ScenePresentationWorkspace
     /// <exception cref="InvalidOperationException">The pose is incomplete or changes during measurement.</exception>
     /// <exception cref="ArithmeticException">A conservative effect envelope cannot fit finite Float32 coordinates.</exception>
     /// <exception cref="OperationCanceledException">Measurement was canceled; no partial result escapes.</exception>
-    /// <remarks>Every flipbook frame contributes, regardless of the current presentation time. Billboard
+    /// <remarks>Ordinary geometry retains framing priority over rigid effects. Joint-facing skins add their
+    /// camera-independent weighted reach even when ordinary geometry exists. Every flipbook frame contributes
+    /// in effect-only scenes, regardless of the current presentation time. Billboard
     /// vertices contribute camera-independent spheres about their outermost facing anchor; nested pivots,
     /// document-space offsets and optional unfaced states expand the radius conservatively. Source scale is already present in the sampled
     /// positions. This does not publish presentation, change pose buffers, or include unreferenced vertices.
-    /// Time is O(indices + instances * hierarchy depth), auxiliary space O(1). Bounds follow the supplied
+    /// Joint-facing reach visits every referenced vertex, morph target, influence and joint ancestry without
+    /// allocating per-call arrays. Other effects take O(indices + instances * hierarchy depth), auxiliary space O(1). Bounds follow the supplied
     /// deformation sample; they are not an envelope over every authored animation time.</remarks>
     public Bounds3? MeasurePreviewBounds(ScenePoseWorkspace pose, CancellationToken cancellationToken = default)
     {
         RequirePose(pose);
         cancellationToken.ThrowIfCancellationRequested();
-        if (HasFrameableGeometry) return MeasureBounds(pose, cancellationToken);
+        if (HasFrameableGeometry && !HasCameraAffectedSkins) return MeasureBounds(pose, cancellationToken);
         var version = pose.Version;
         var minimum = new Vector3(float.PositiveInfinity);
         var maximum = new Vector3(float.NegativeInfinity);
         var found = false;
+        if (HasFrameableGeometry && MeasureBounds(pose, cancellationToken) is { } ordinary)
+        {
+            minimum = ordinary.Minimum;
+            maximum = ordinary.Maximum;
+            found = true;
+        }
         for (var instanceIndex = 0; instanceIndex < pose.Instances.Count; instanceIndex++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -271,6 +311,13 @@ public sealed class ScenePresentationWorkspace
             if (!_selected[instance.NodeIndex] || _sky[instance.NodeIndex]) continue;
             var indices = Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex].Indices;
             if (indices.Count == 0) continue;
+            if (_cameraSkins[instance.NodeIndex])
+            {
+                MeasureSkinReach(pose, instance, ref minimum, ref maximum, cancellationToken);
+                found = true;
+                continue;
+            }
+            if (HasFrameableGeometry) continue;
             var positions = pose.GetWorldPositions(instanceIndex).Span;
             var billboard = _billboard[instance.NodeIndex];
             var pivots = billboard ? MeasureBillboardPivots(pose, instance.NodeIndex, cancellationToken) : default;
@@ -300,6 +347,62 @@ public sealed class ScenePresentationWorkspace
         cancellationToken.ThrowIfCancellationRequested();
         if (pose.Version != version) throw new InvalidOperationException("The pose changed during preview bounds measurement.");
         return found ? new Bounds3(minimum, maximum) : null;
+    }
+
+    /// <summary>Bounds complete weighted skin positions by the sum of independent joint-facing pivot spheres.</summary>
+    /// <param name="pose">The original complete pose, whose morph weights and pre-facing joints stay unchanged.</param>
+    /// <param name="instance">A selected draw whose joints inherit billboard facing.</param>
+    /// <param name="minimum">Receives outward-rounded lower bounds.</param><param name="maximum">Receives upper bounds.</param>
+    /// <param name="token">Cancels each referenced vertex, morph, influence and ancestor traversal.</param>
+    /// <exception cref="ArithmeticException">The conservative camera-independent envelope exceeds finite Float32 coordinates.</exception>
+    private void MeasureSkinReach(ScenePoseWorkspace pose, ScenePoseInstance instance,
+        ref Vector3 minimum, ref Vector3 maximum, CancellationToken token)
+    {
+        var primitive = Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+        var skin = Document.Skins[instance.SkinIndex!.Value];
+        var influences = primitive.SkinInfluences!;
+        var weights = pose.GetMorphWeights(instance.NodeIndex).Span;
+        var worlds = pose.WorldMatrices.Span;
+        foreach (var vertex in primitive.Indices)
+        {
+            token.ThrowIfCancellationRequested();
+            var position = ScenePositionDeformation.Morph(primitive, vertex, weights, token);
+            double centerX = 0, centerY = 0, centerZ = 0, radius = 0;
+            var offset = vertex * influences.InfluencesPerVertex;
+            for (var slot = 0; slot < influences.InfluencesPerVertex; slot++)
+            {
+                token.ThrowIfCancellationRequested();
+                var weight = influences.Weights[offset + slot];
+                if (weight == 0) continue;
+                var paletteIndex = influences.JointIndices[offset + slot];
+                var joint = skin.JointNodeIndices[paletteIndex];
+                var matrix = skin.InverseBindMatrices[paletteIndex] * worlds[joint];
+                var x = (double)position.X * matrix.M11 + (double)position.Y * matrix.M21 + (double)position.Z * matrix.M31 + matrix.M41;
+                var y = (double)position.X * matrix.M12 + (double)position.Y * matrix.M22 + (double)position.Z * matrix.M32 + matrix.M42;
+                var z = (double)position.X * matrix.M13 + (double)position.Y * matrix.M23 + (double)position.Z * matrix.M33 + matrix.M43;
+                if (_billboard[joint])
+                {
+                    var pivots = MeasureBillboardPivots(pose, joint, token);
+                    var dx = x - pivots.Nearest.X;
+                    var dy = y - pivots.Nearest.Y;
+                    var dz = z - pivots.Nearest.Z;
+                    radius += Math.Abs((double)weight) * (Math.Sqrt(dx * dx + dy * dy + dz * dz) + pivots.Distance);
+                    centerX += (double)weight * pivots.Outermost.X;
+                    centerY += (double)weight * pivots.Outermost.Y;
+                    centerZ += (double)weight * pivots.Outermost.Z;
+                }
+                else
+                {
+                    centerX += weight * x;
+                    centerY += weight * y;
+                    centerZ += weight * z;
+                }
+            }
+            minimum = Vector3.Min(minimum, new(PreviewEndpoint(centerX - radius, false),
+                PreviewEndpoint(centerY - radius, false), PreviewEndpoint(centerZ - radius, false)));
+            maximum = Vector3.Max(maximum, new(PreviewEndpoint(centerX + radius, true),
+                PreviewEndpoint(centerY + radius, true), PreviewEndpoint(centerZ + radius, true)));
+        }
     }
 
     /// <summary>Measures the camera-invariant billboard pivot chain once for one selected draw.</summary>
@@ -458,7 +561,6 @@ public sealed class ScenePresentationWorkspace
                 {
                     token.ThrowIfCancellationRequested();
                     HasPreviewGeometry |= primitive.Indices.Count > 0;
-                    HasFrameableGeometry |= !_billboard[index] && !_flipbook[index] && primitive.Indices.Count > 0;
                 }
             if (node.Presentation?.Billboard is SceneBillboardMode.AxialY or SceneBillboardMode.CameraPlane)
             {
@@ -476,9 +578,38 @@ public sealed class ScenePresentationWorkspace
             foreach (var joint in Document.Skins[skin].JointNodeIndices)
             {
                 token.ThrowIfCancellationRequested();
-                if (_sky[joint] || _billboard[joint])
-                    throw new NotSupportedException($"Skin at node {index} references camera-presented joint {joint}.");
+                RequireSelectedJointCameraAncestry(index, joint, token);
+                if (_sky[joint])
+                    throw new NotSupportedException($"Skin at node {index} references sky-presented joint {joint}; camera-independent framing is unbounded.");
+                _cameraSkins[index] |= _billboard[joint];
             }
+            HasCameraAffectedSkins |= _cameraSkins[index];
+        }
+        for (var index = 0; index < Document.Nodes.Count; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!_selected[index] || !IncludeBoundsNode(index) || Document.Nodes[index].MeshIndex is not { } mesh) continue;
+            foreach (var primitive in Document.Meshes[mesh].Primitives)
+            {
+                token.ThrowIfCancellationRequested();
+                HasFrameableGeometry |= primitive.Indices.Count > 0;
+            }
+        }
+    }
+
+    /// <summary>Rejects joint camera policies that the selected presentation intentionally does not evaluate.</summary>
+    /// <param name="meshNode">The affected mesh identity used in diagnostics.</param><param name="joint">The referenced joint.</param>
+    /// <param name="token">Cancels the original ancestry traversal.</param>
+    /// <exception cref="NotSupportedException">Camera-dependent joint ancestry lies outside the selected scene.</exception>
+    private void RequireSelectedJointCameraAncestry(int meshNode, int joint, CancellationToken token)
+    {
+        for (var index = joint; index >= 0; index = _parents[index])
+        {
+            token.ThrowIfCancellationRequested();
+            var node = Document.Nodes[index];
+            if (!_selected[index] && (node.Billboard is not null || node.Presentation is { } effect &&
+                    (effect.IsSky || effect.Billboard != SceneBillboardMode.None)))
+                throw new NotSupportedException($"Skin at node {meshNode} references joint {joint} with camera-presented ancestry outside the selected scene.");
         }
     }
 
@@ -502,7 +633,7 @@ public sealed class ScenePresentationWorkspace
 
     /// <summary>Excludes camera-dependent subtrees while retaining ordinary authored geometry bounds.</summary>
     /// <param name="nodeIndex">An admitted pose instance's source node.</param><returns>Whether it contributes to framing.</returns>
-    private bool IncludeBoundsNode(int nodeIndex) => !_sky[nodeIndex] && !_billboard[nodeIndex] && !_flipbook[nodeIndex];
+    private bool IncludeBoundsNode(int nodeIndex) => !_sky[nodeIndex] && !_billboard[nodeIndex] && !_flipbook[nodeIndex] && !_cameraSkins[nodeIndex];
 
     /// <summary>Validates selected groups with O(nodes) bookkeeping before allocating any count-indexed frame mask.</summary>
     /// <param name="token">Cancellation checked per source member, frame and hierarchy transition.</param>

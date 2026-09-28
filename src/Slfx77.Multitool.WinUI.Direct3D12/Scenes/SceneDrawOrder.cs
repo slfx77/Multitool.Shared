@@ -81,7 +81,7 @@ internal sealed class SceneDrawOrder : IComparer<int>
             _indices[_count++] = index;
             if (_passes[index] == 0 || _sky[index]) continue;
             var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
-            var positions = _pose.GetWorldPositions(index).Span;
+            var positions = (presentation?.GetWorldPositions(index) ?? _pose.GetWorldPositions(index)).Span;
             var correction = presentation?.GetWorldCorrection(instance.NodeIndex) ?? Matrix4x4.Identity;
             var minimum = new Vector3(float.PositiveInfinity);
             var maximum = new Vector3(float.NegativeInfinity);

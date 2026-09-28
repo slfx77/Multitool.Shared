@@ -197,7 +197,8 @@ public sealed class ScenePlanMapPresentation : IInspectionProvider<MapInspection
             {
                 token.ThrowIfCancellationRequested();
                 var instance = pose.Instances[instanceIndex];
-                var positions = pose.GetWorldPositions(instanceIndex++).Span;
+                var positions = (presentation?.GetWorldPositions(instanceIndex) ?? pose.GetWorldPositions(instanceIndex)).Span;
+                instanceIndex++;
                 if (!included[node]) continue;
                 var primitive = pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
                 if (positions.Length != primitive.Vertices.Count)

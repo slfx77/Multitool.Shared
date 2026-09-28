@@ -42,7 +42,7 @@ internal sealed class NativeSceneGeometryCollisionProvider : ICameraCollisionPro
             var presentation = new ScenePresentationWorkspace(pose.Document, pose.SceneIndex, cancellationToken);
             _query = new SceneSurfaceQuery(pose, maximumTriangles,
                 includeNode: node => !presentation.IsSky(node) && !presentation.IsBillboard(node) &&
-                    !presentation.IsFlipbook(node),
+                    !presentation.IsFlipbook(node) && !presentation.IsCameraAffectedSkin(node),
                 cancellationToken: cancellationToken);
         }
         else _query = new SceneSurfaceQuery(pose, maximumTriangles, cancellationToken);

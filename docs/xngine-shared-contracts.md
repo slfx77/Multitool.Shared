@@ -15,7 +15,7 @@ Existing unsupported tuple layouts stay unsupported. No package version changes.
 `IntegerPairBlender01` runs the actual importer helpers in Blender 5.1.1: three
 tests pass, including real RNA write/read of both components at signed/unsigned
 16-bit boundaries, padded input and corner remapping. C# admission evidence is
-recorded after the focused build. AWE remains on its verified texture pin until
+pending after the memory-admission timeout described below. AWE remains on its verified texture pin until
 deliberate adoption; BMT can adopt after its own gates.
 
 ## Explicit source point domains (SA6)
@@ -24,7 +24,7 @@ The original `PointCount` gives a primitive's source-domain size, not an identit
 shared with other primitives. Equal sizes and equal positions do not prove that
 source points are the same. Default counting must remain per primitive.
 
-The additive `ScenePointIndices.SourceDomainId` contract makes sharing explicit:
+Shared `c674b2a` adds `ScenePointIndices.SourceDomainId` to make sharing explicit:
 the ID is nonblank, ordinal and scoped to one mesh. Matching IDs must have equal
 point counts and identical positions for repeated source indices. Other vertex
 attributes may differ at seams. Unused points remain in the domain count.
@@ -37,6 +37,14 @@ The XnGine reader should pass the same source-derived ID to the point mappings
 of material-split primitives that actually share one source point domain. This
 is an adapter action after the contract passes its checks; the old BMT pin cannot
 use the new optional argument. Do not infer an ID from `PointCount` or positions.
+
+Eleven new focused cases cover shared/sparse domains, independent equal-size
+domains, mesh scope, contradictory declarations and composition/dump retention.
+They have not run yet. `PointDomainCoreBuild01` timed out at the default 4 GiB
+admission gate before compilation; Windows reported 0.67 GiB free. This is a
+resource-blocked check, not a compiler result or a passing test. No override or
+repeat attempt was made. Resume with Core build/tests, then Blender build and
+the C# attribute admission cases before consumer adoption. All handles are terminal.
 
 ## GLB source-only omissions and gate G2 (SA3)
 

@@ -23,13 +23,20 @@ PID18560 remains open. AWE's source is committed and clean. See
 
 **Active Shared follow-up for Bethesda cut 1c:** SA4 integer-pair widening is
 committed as `585dd1f`; three actual Blender 5.1 cases pass, including native
-INT32_2D readback. C# admission checks are pending. SA6 explicit mesh-scoped point
-domain identity is being implemented in `ScenePointIndices`, source validation,
-`ModelInfoDocument` and focused tests; equal counts alone must not merge domains.
+INT32_2D readback. SA6 explicit mesh-scoped point-domain identity is committed as
+`c674b2a` in `ScenePointIndices`, source validation, `ModelInfoDocument` and 11
+focused cases; equal counts alone do not merge domains. C# compilation and
+execution remain pending: `PointDomainCoreBuild01` timed out at build admission
+before starting a compiler while Windows reported 0.67 GiB free. No override or
+repeated build was attempted. All handles are terminal; source claims released.
+Resume with locked Core build and the point-domain/source-geometry/inspection/
+dump cases, then Blender build and integer-pair/admission checks. Consumer pins
+must not be moved to these additions until those checks pass.
 SA1 palette metadata is accepted and queued; SA2 cycling remains conditional.
 SA3 keeps truthful GLB omission rows with a narrowly scoped source-only gate
 boundary. BMT owns its reader integration and pin. No source claims are held in
-BMT. Broader AWE and all six-milestone/TB1-TB6 acceptance remains open.
+BMT. [Contracts, gate boundary and evidence](docs/xngine-shared-contracts.md).
+Broader AWE and all six-milestone/TB1-TB6 acceptance remains open.
 
 **Previous checkpoint: native scene/grid catalog tables.** AWE main checkout
 `8145729` records implementation `675eae1` and tooltip corrections `4c723f1` /

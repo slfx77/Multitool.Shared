@@ -173,7 +173,7 @@ public sealed class SourceSequentialReadObservationTests
         source.CancelAfterRead = cancellation;
         await using (var observer = fingerprint.ObserveReads("source", source, knownLength: 8))
             await Assert.ThrowsAsync<OperationCanceledException>(async () =>
-                await observer.ReadAsync(new byte[8].AsMemory(), cancellation.Token));
+                Assert.Equal(8, await observer.ReadAsync(new byte[8].AsMemory(), cancellation.Token)));
         Assert.Null(fingerprint.Complete());
         Assert.Equal(1, source.Disposals);
         Assert.Equal(8, source.BytesRead);

@@ -146,7 +146,7 @@ public sealed class SourceReadFingerprint : IDisposable
     /// <param name="knownLength">Optional captured extent enabling bounded forward-only observation.</param>
     /// <param name="leaveOpen">Whether the caller retains disposal ownership.</param>
     /// <returns>An observer reserving one parent transcript entry until its disposal.</returns>
-    private Stream ObserveReadsCore(string identity, Stream stream, long? knownLength, bool leaveOpen)
+    private SourceReadObservationStream ObserveReadsCore(string identity, Stream stream, long? knownLength, bool leaveOpen)
     {
         ArgumentNullException.ThrowIfNull(stream);
         try

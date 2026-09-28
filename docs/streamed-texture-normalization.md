@@ -50,8 +50,9 @@ Windows startup evidence is recorded separately with the actual consumer payload
 
 ## Remaining scope
 
-Retained-source ASE companion preparation still owns encoded arrays for its
-aggregate budget and provenance contract. It requires a separate migration;
-this change does not weaken its existing limits. Broader formats, private-corpus
+Retained-source ASE companion preparation is now migrated separately through
+[bounded temporary snapshots](retained-ase-texture-streaming.md), preserving its
+aggregate budget and complete-input provenance. The separate conversion read
+cache still retains encoded arrays. Broader formats, private-corpus
 rendered fidelity, in-flight GUI replacement, callable reviews and platform/
 release gates remain open. BMT source/pin and other consumers are unchanged.

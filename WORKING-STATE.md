@@ -9,16 +9,31 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**In progress: retained ASE texture input buffering.** Foundation owns canonical
-Core `IO/SeekableInputSnapshot` and focused tests, plus AWE `AseModelSourceTextures`,
-`AseSourceTextureInput`, `LooseImageFile` and new streaming tests. The shared helper
-copies through a bounded buffer into a delete-on-close, read-only seekable snapshot.
-Loose images keep exact complete-input hashes; forward-only OMT gains bounded-memory
-random access. Existing byte/pixel limits, PNG preservation and source ownership
-remain required. No other application is being edited. GUI grid export still awaits
-the owner's open PickerHost dialog; no duplicate desktop action was attempted.
+**Latest implementation: retained ASE texture inputs.** Shared runtime/pin
+`1fac23d`; AWE main checkout `8d3385e`, runtime `f46be31`, verified `24efa31`. Core
+`IO/SeekableInputSnapshot` now owns bounded temporary copying and exact hashes.
+AWE `AseModelSourceTextures`, `AseSourceTextureInput` and `LooseImageFile` remove
+complete non-PNG companion arrays and forward-only OMT memory copies while
+preserving byte/pixel limits, PNG bytes, source ownership and precedence. Prepared
+PNGs, decoded frames and the separate conversion cache still consume memory.
 
-**Latest AWE implementation: authored scene-grid export.** Main checkout `9e6c6be`
+Shared locked Release/28 cases and AWE locked portable Release/89 cases pass;
+the final test-only cleanup passes its 11 affected cases. Final build warnings:
+Shared 46, AWE portable 14, none in changed files. Windows Release has zero
+warnings/errors. Actual AWE opens nine archive records and renders green
+companion-textured `ase/bennywalk.ASE` in the native viewport. PID31420 stays open
+in Assets, paused at zero with zero export checks and one existing appearance
+warning. Seven payload hashes and recovered capture failure are recorded in
+`SeekableSnapshotAweGui01`; other receipts are `SeekableSnapshot*`.
+
+No active source claim; all builds/tests are terminal. The earlier scene-grid
+process PID15620 closed before destination selection, and its export folder is
+empty. That GUI publication check remains open. BMT/peer paths and other consumer
+pins remain untouched. Next: continue AWE's remaining workflow checklist, with
+private-corpus parity, broader lifecycle/GUI, callable and release gates explicit.
+See [implementation, limits and evidence](docs/retained-ase-texture-streaming.md).
+
+**Previous AWE implementation: authored scene-grid export.** Main checkout `9e6c6be`
 records runtime `47d6047` / final `0502ac3`, unchanged Shared pin `069452b`.
 Scenes and `scene --grid` now execute `map.scene.export-png`; the duplicated CLI
 processing is removed. Shared PNG publication and native job/lifetime controls are

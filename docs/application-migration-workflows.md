@@ -9,7 +9,17 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Authored scene-grid exports — AWE `0502ac3` (main `9e6c6be`), unchanged Shared
+**Retained ASE textures — AWE runtime `f46be31`, verified `24efa31`, Shared pin
+`1fac23d`:** AWE uses Shared's bounded temporary snapshots for exact loose-image
+hashes and forward-only OMT access. Whole non-PNG input arrays are removed; PNG
+bytes, admission limits and source precedence remain. Locked builds and 28 Shared /
+89 AWE focused cases pass, plus 11 affected cases after test cleanup. Windows
+Release has zero warnings/errors; actual archive/native ASE textured preview
+passes. PID31420 remains open. See [implementation and remaining scope](retained-ase-texture-streaming.md).
+Scene-grid GUI publication remains open: its earlier process closed before the
+destination selection. Other consumers and all broader acceptance gates remain.
+
+**Previous authored scene-grid exports — AWE `0502ac3` (main `9e6c6be`), unchanged Shared
 pin `069452b`:** Scenes and `scene --grid` use one registered operation. Shared
 publishes PNGs and owns the existing browser job; AWE supplies parsing/colors.
 Relative paths, default skips, tile-map overwrite order and partial outputs remain.
@@ -24,8 +34,9 @@ pin `069452b`:** the consumer removes its complete non-PNG source copy while
 retaining PNG byte/fingerprint compatibility, all frames and alpha rules. Shared
 owns normalization and bounded exact copying. Focused cases pass 60 Shared / 81
 AWE; locked Windows Release and actual archive/native-preview startup pass.
-Other consumers remain pinned. Retained-source ASE buffering and full acceptance
-remain open. [Implementation and evidence](streamed-texture-normalization.md).
+Other consumers remain pinned. Retained-source ASE buffering is addressed by the
+newer increment above; full acceptance remains open.
+[Implementation and evidence](streamed-texture-normalization.md).
 
 **Previous scene/grid catalog tables — AWE `f699fee` (main `8145729`), unchanged Shared
 pin `33f64e8`:** Scenes and Gen4 now use the existing shared native table for one

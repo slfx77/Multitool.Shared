@@ -53,6 +53,14 @@ public sealed partial class ImagePreviewControl : UserControl
     private bool _channelSuspended;
     private bool _channelSelectionChanging;
     private bool _channelPreservesViewport;
+    private ImageMipOption[] _mipOptions = [];
+    private bool _mipSelectionChanging;
+
+    /// <summary>The requested authored level; zero when no producer supplied a mip chain.</summary>
+    public int SelectedMipLevel { get; private set; }
+
+    /// <summary>Requests a level from the host's existing decode job; no source or decoder is owned by the selector.</summary>
+    public event EventHandler<int>? MipLevelChanged;
 
     /// <summary>The retained channel preference; source replacement, clearing and language changes preserve it.</summary>
     public ImageChannel SelectedChannel { get; private set; }
@@ -177,6 +185,7 @@ public sealed partial class ImagePreviewControl : UserControl
     public void SetSource(WriteableBitmap bitmap)
     {
         ArgumentNullException.ThrowIfNull(bitmap);
+        SetMipLevels([]);
         RetireChannelSource();
         ShowBitmap(bitmap, preserveViewport: false);
     }
@@ -187,16 +196,87 @@ public sealed partial class ImagePreviewControl : UserControl
     /// At most one background conversion and the latest pending source are retained; rapid changes do not
     /// queue a task or bitmap per selection. The existing bitmap and bounded enlargement cache are retained
     /// only for the displayed channel. Await ChannelUpdate to observe readiness without blocking the dispatcher.</remarks>
-    public void SetSource(DecodedImage image)
+    public void SetSource(DecodedImage image) => SetSource(image, preserveViewport: false);
+
+    /// <summary>Publishes another authored level while optionally retaining the existing selector, zoom and pan.</summary>
+    /// <param name="image">Borrowed straight RGBA pixels, copied before returning.</param>
+    /// <param name="preserveViewport">True for a level change within the current source; false retires its mip options.</param>
+    /// <remarks>The host must reject stale decode results before calling this method. Native scrolling clamps
+    /// offsets to the new dimensions. The channel and zoom preferences remain unchanged in either case.</remarks>
+    public void SetSource(DecodedImage image, bool preserveViewport)
     {
         ArgumentNullException.ThrowIfNull(image);
         var owned = new DecodedImage(image.Width, image.Height, image.Pixels.ToArray());
+        if (!preserveViewport) SetMipLevels([]);
         RetireChannelSource();
-        ClearSurface();
+        if (!preserveViewport) ClearSurface();
         _channelSource = owned;
         ChannelCombo.Visibility = Visibility.Visible;
         UpdateToolbarLayout();
-        QueueChannelConversion(preserveViewport: false);
+        QueueChannelConversion(preserveViewport);
+    }
+
+    /// <summary>Sets the current producer's validated authored levels without requesting another decode.</summary>
+    /// <param name="levels">At most 32 unique level descriptions; copied and kept until source replacement or clearing.</param>
+    /// <param name="selectedLevel">The currently presented level, or zero when clearing the options.</param>
+    /// <exception cref="ArgumentException">The descriptions contain duplicates, null entries or omit the selected level.</exception>
+    /// <remarks>A single level is retained but does not expose an unnecessary selector. Language changes update
+    /// these same option objects without changing selection, pixels, or the host's active job.</remarks>
+    public void SetMipLevels(IEnumerable<ImageMipOption> levels, int selectedLevel = 0)
+    {
+        ArgumentNullException.ThrowIfNull(levels);
+        var options = levels.Take(33).ToArray();
+        if (options.Length > 32 || options.Any(option => option is null) ||
+            options.Select(option => option.Level).Distinct().Count() != options.Length ||
+            (options.Length == 0 ? selectedLevel != 0 : !options.Any(option => option.Level == selectedLevel)))
+            throw new ArgumentException("Mip options require unique levels and an available selection.", nameof(levels));
+        _mipSelectionChanging = true;
+        try
+        {
+            _mipOptions = options;
+            SelectedMipLevel = selectedLevel;
+            BindMipLabels();
+            MipCombo.ItemsSource = options;
+            MipCombo.SelectedItem = options.FirstOrDefault(option => option.Level == selectedLevel);
+            MipCombo.Visibility = options.Length > 1 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        finally { _mipSelectionChanging = false; }
+        UpdateToolbarLayout();
+    }
+
+    /// <summary>Selects an existing authored level and asks the host to run its cancellable decode operation.</summary>
+    /// <param name="level">One of the identities supplied by SetMipLevels.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The current source has no such level.</exception>
+    public void SetMipLevel(int level)
+    {
+        var option = _mipOptions.FirstOrDefault(candidate => candidate.Level == level) ??
+            throw new ArgumentOutOfRangeException(nameof(level));
+        if (SelectedMipLevel == level) return;
+        SelectedMipLevel = level;
+        _mipSelectionChanging = true;
+        try { MipCombo.SelectedItem = option; }
+        finally { _mipSelectionChanging = false; }
+        MipLevelChanged?.Invoke(this, level);
+    }
+
+    /// <summary>Routes native keyboard and pointer choices using invariant level identities.</summary>
+    private void MipCombo_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (!_mipSelectionChanging && MipCombo.SelectedItem is ImageMipOption option)
+            SetMipLevel(option.Level);
+    }
+
+    /// <summary>Updates retained mip captions without replacing options or restarting source work.</summary>
+    private void BindMipLabels()
+    {
+        foreach (var option in _mipOptions)
+        {
+            if (_localization is { } owner)
+                owner.Bind(option, ImageMipOption.LabelProperty,
+                    catalog => SharedStrings.Create(catalog.Culture, owner.Language.IsPseudoLocalized)
+                        .Format("Image.MipLevel", option.Level, option.Width, option.Height));
+            else option.Label = SharedStrings.Create().Format("Image.MipLevel", option.Level, option.Width, option.Height);
+        }
     }
 
     /// <summary>Selects a source channel while retaining zoom and the current pan position.</summary>
@@ -218,6 +298,7 @@ public sealed partial class ImagePreviewControl : UserControl
     /// <summary>Clears owned pixels and obsolete work while retaining the selected channel and zoom preference.</summary>
     public void Clear()
     {
+        SetMipLevels([]);
         RetireChannelSource();
         ClearSurface();
         BindPlaceholder();
@@ -357,6 +438,11 @@ public sealed partial class ImagePreviewControl : UserControl
     {
         if (Toolbar is null || ChannelCombo is null || DimensionsText is null) return;
         var wide = Toolbar.ActualWidth >= 560;
+        var needsThirdRow = !wide && _mipOptions.Length > 1;
+        if (needsThirdRow && Toolbar.RowDefinitions.Count == 2)
+            Toolbar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        else if (!needsThirdRow && Toolbar.RowDefinitions.Count == 3)
+            Toolbar.RowDefinitions.RemoveAt(2);
         Toolbar.ColumnDefinitions[0].Width = wide ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
         Toolbar.ColumnDefinitions[1].Width = GridLength.Auto;
         Toolbar.ColumnDefinitions[2].Width = wide ? GridLength.Auto : new GridLength(0);
@@ -365,6 +451,8 @@ public sealed partial class ImagePreviewControl : UserControl
         Grid.SetColumn(ChannelCombo, wide ? 2 : 0);
         Grid.SetRow(DimensionsText, wide ? 0 : 1);
         Grid.SetColumn(DimensionsText, wide ? 3 : 1);
+        Grid.SetRow(MipCombo, wide ? 1 : 2);
+        Grid.SetColumnSpan(MipCombo, wide ? 4 : 2);
     }
 
     /// <summary>Shows or hides the existing progress indicator without changing the selected bitmap.</summary>
@@ -412,6 +500,11 @@ public sealed partial class ImagePreviewControl : UserControl
         foreach (var option in _channelOptions)
             controller.Bind(option, ImageChannelOption.LabelProperty,
                 catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.Channel." + option.Channel));
+        controller.Bind(MipCombo, AutomationProperties.NameProperty,
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.MipLevels"));
+        controller.Bind(MipCombo, ToolTipService.ToolTipProperty,
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.MipLevelsHelp"));
+        BindMipLabels();
         BindPlaceholder();
     }
 

@@ -72,6 +72,22 @@
                     </Style>
                 </ComboBox.ItemContainerStyle>
             </ComboBox>
+            <ComboBox x:Name="MipCombo" Grid.Row="2" Grid.ColumnSpan="2" Visibility="Collapsed"
+                      MinWidth="0" HorizontalAlignment="Stretch"
+                      AutomationProperties.AutomationId="Image.MipLevel"
+                      AutomationProperties.Name="Image mip level"
+                      SelectionChanged="MipCombo_SelectionChanged">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="images:ImageMipOption">
+                        <TextBlock Text="{x:Bind Label, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+                <ComboBox.ItemContainerStyle>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+                    </Style>
+                </ComboBox.ItemContainerStyle>
+            </ComboBox>
             <TextBlock x:Name="DimensionsText" Grid.Row="1" Grid.Column="1"
                        TextTrimming="CharacterEllipsis"
                        HorizontalAlignment="Right"

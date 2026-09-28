@@ -9,12 +9,19 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current runtime — AWE `baf7346`, exact Shared `b25e023`:** native thin-surface
-transmission is implemented and adopted. Portable/GPU checks and actual AWE native
-admission, rendering, inspection and normal retirement pass. [Scope and evidence](native-surface-transmission.md).
-Game-model admission, broader portraits, remaining workflow extraction and full
-application/quality/release acceptance remain open. Historical entries below keep
-their original source and acceptance state; transmission is no longer pending.
+**Current AWE main `f082b3a`, verified runtime `8865a1c`, exact Shared pin `2efa1a6`.**
+Scripts and Gen4 adopt Shared's existing complete-action owner, removing local
+busy state and fixing Gen4's untracked picker/export shutdown path. Windows
+Release builds pass with zero warnings/errors. Actual Scripts exports retain exact
+text/relative paths; Gen4 retains exact grid pixels and empty-grid exclusion.
+Its unopened format caption is repaired and observed in the rebuilt consumer.
+GLB property/visibility import, native seeking/rest and Blender readback also pass
+their scoped checks. [Current files, receipts and limits](../WORKING-STATE.md).
+
+No source claims or running processes remain. Remaining export adoption, broader
+portraits, retained browser retirement and complete application/quality/release
+acceptance stay open. Pending-picker/concurrent-voice acceptance is not implied by
+successful ordinary export. Historical entries below retain their original source.
 
 **Files verified-idle portraits — AWE runtime `e5656f3`, main `b35f909`, unchanged Shared pin `ac42ed0`.**
 Files now reuses Models’ exact Negatron membership and measured LCP idle evidence

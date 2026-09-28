@@ -13,20 +13,28 @@ internal sealed class SourceReadObservationStream : Stream
     private readonly byte[]? _identity;
     private readonly bool _leaveOpen;
     private readonly CancellationToken _cancellationToken;
+    private readonly bool _sequential;
+    private readonly long _knownLength;
+    private long _sequentialPosition;
     private IncrementalHash? _hash;
     private bool _disposed;
 
     /// <summary>Captures source geometry and creates a bounded incremental hash without reading payload bytes.</summary>
     /// <param name="owner">Serialized parent transcript, retained until this observer closes.</param>
-    /// <param name="source">Readable and seekable input with an exclusively borrowed cursor.</param>
+    /// <param name="source">Readable input with an exclusively borrowed cursor.</param>
     /// <param name="identity">Encoded identity, or null when the transcript is unavailable.</param>
     /// <param name="leaveOpen">Whether source disposal remains the caller's responsibility.</param>
+    /// <param name="knownLength">Captured extent required for forward-only observation, or checked against seekable input.</param>
     /// <param name="cancellationToken">Parent token used for IO and bounded hashing checks.</param>
     internal SourceReadObservationStream(SourceReadFingerprint owner, Stream source, byte[]? identity,
-        bool leaveOpen, CancellationToken cancellationToken)
+        bool leaveOpen, long? knownLength, CancellationToken cancellationToken)
     {
-        var length = source.Length;
-        var position = source.Position;
+        _sequential = !source.CanSeek;
+        var length = _sequential ? knownLength!.Value : source.Length;
+        var position = _sequential ? 0 : source.Position;
+        if (knownLength is { } expected && length != expected)
+            throw new IOException("The observed source length differs from its captured extent.");
+        _knownLength = length;
         owner.CheckObservationLifetime();
         _owner = owner;
         _source = source;
@@ -37,7 +45,7 @@ internal sealed class SourceReadObservationStream : Stream
         _hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         try
         {
-            _hash.AppendData("Multitool.SourceReadObservation.v1\0"u8);
+            _hash.AppendData(_sequential ? "Multitool.SourceSequentialReadObservation.v1\0"u8 : "Multitool.SourceReadObservation.v1\0"u8);
             Span<byte> geometry = stackalloc byte[16];
             BinaryPrimitives.WriteInt64LittleEndian(geometry, length);
             BinaryPrimitives.WriteInt64LittleEndian(geometry[8..], position);
@@ -55,7 +63,7 @@ internal sealed class SourceReadObservationStream : Stream
     public override bool CanRead => !_disposed;
 
     /// <summary>Gets whether this observer remains open for seeking.</summary>
-    public override bool CanSeek => !_disposed;
+    public override bool CanSeek => !_disposed && !_sequential;
 
     /// <summary>Gets false because decoder observations never modify their source.</summary>
     public override bool CanWrite => false;
@@ -68,7 +76,7 @@ internal sealed class SourceReadObservationStream : Stream
             try
             {
                 CheckLifetime();
-                var result = _source.Length;
+                var result = _sequential ? _knownLength : _source.Length;
                 RecordMetadata(1, result);
                 return result;
             }
@@ -84,7 +92,7 @@ internal sealed class SourceReadObservationStream : Stream
             try
             {
                 CheckLifetime();
-                var result = _source.Position;
+                var result = _sequential ? _sequentialPosition : _source.Position;
                 RecordMetadata(2, result);
                 return result;
             }
@@ -104,9 +112,9 @@ internal sealed class SourceReadObservationStream : Stream
         {
             CheckLifetime();
             ValidateBufferArguments(buffer, offset, count);
-            var position = _source.Position;
+            var position = _sequential ? _sequentialPosition : _source.Position;
             var read = _source.Read(buffer, offset, count);
-            RecordRead(position, buffer.AsSpan(offset, read));
+            RecordRead(position, buffer.AsSpan(offset, read), count);
             return read;
         }
         catch { _owner.DisableObservation(); throw; }
@@ -120,9 +128,9 @@ internal sealed class SourceReadObservationStream : Stream
         try
         {
             CheckLifetime();
-            var position = _source.Position;
+            var position = _sequential ? _sequentialPosition : _source.Position;
             var read = _source.Read(buffer);
-            RecordRead(position, buffer[..read]);
+            RecordRead(position, buffer[..read], buffer.Length);
             return read;
         }
         catch { _owner.DisableObservation(); throw; }
@@ -167,9 +175,9 @@ internal sealed class SourceReadObservationStream : Stream
                 && _cancellationToken != cancellationToken
                 ? CancellationTokenSource.CreateLinkedTokenSource(_cancellationToken, cancellationToken) : null;
             var effectiveToken = linked?.Token ?? (cancellationToken.CanBeCanceled ? cancellationToken : _cancellationToken);
-            var position = _source.Position;
+            var position = _sequential ? _sequentialPosition : _source.Position;
             var read = await _source.ReadAsync(buffer, effectiveToken).ConfigureAwait(false);
-            RecordRead(position, buffer.Span[..read], cancellationToken);
+            RecordRead(position, buffer.Span[..read], buffer.Length, cancellationToken);
             return read;
         }
         catch { _owner.DisableObservation(); throw; }
@@ -184,6 +192,7 @@ internal sealed class SourceReadObservationStream : Stream
         try
         {
             CheckLifetime();
+            if (_sequential) throw new NotSupportedException("A forward-only source cannot seek through its observation.");
             var result = _source.Seek(offset, origin);
             RecordMetadata(3, result);
             return result;
@@ -234,11 +243,18 @@ internal sealed class SourceReadObservationStream : Stream
     /// <summary>Hashes one framed successful read with bounded cancellation intervals and no retained payload.</summary>
     /// <param name="position">Source offset before the read.</param>
     /// <param name="bytes">Exact successful bytes still in the decoder's borrowed destination.</param>
+    /// <param name="requestedCount">Original buffer length, distinguishing an empty request from observed EOF.</param>
     /// <param name="cancellationToken">Optional asynchronous operation token.</param>
-    private void RecordRead(long position, ReadOnlySpan<byte> bytes, CancellationToken cancellationToken = default)
+    private void RecordRead(long position, ReadOnlySpan<byte> bytes, int requestedCount, CancellationToken cancellationToken = default)
     {
         CheckLifetime();
         cancellationToken.ThrowIfCancellationRequested();
+        if (_sequential)
+        {
+            if (bytes.Length > _knownLength - position || bytes.IsEmpty && requestedCount > 0 && position != _knownLength)
+                throw new IOException("The forward-only observed source differs from its captured extent.");
+            _sequentialPosition = position + bytes.Length;
+        }
         if (_hash is null) return;
         Span<byte> header = stackalloc byte[13];
         header[0] = 0;

@@ -123,6 +123,30 @@ public sealed class SourceReadFingerprint : IDisposable
     /// must still dispose each observer to close owned inputs. Await pending reads before either disposal.
     /// </remarks>
     public Stream ObserveReads(string identity, Stream stream, bool leaveOpen = false)
+        => ObserveReadsCore(identity, stream, null, leaveOpen);
+
+    /// <summary>Observes seekable or forward-only decoder input without buffering or rereading its payload.</summary>
+    /// <param name="identity">Exact source occurrence or retained source-range identity.</param>
+    /// <param name="stream">Readable input exclusively consumed through the returned observer.</param>
+    /// <param name="knownLength">Captured sequence extent; forward-only input must begin at logical offset zero.</param>
+    /// <param name="leaveOpen">True keeps the input caller-owned; false closes it even when admission fails.</param>
+    /// <returns>An owning read observer; forward-only sources remain nonseekable and report logical position and captured length.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The captured length is negative.</exception>
+    /// <exception cref="IOException">A seekable source disagrees with the captured length.</exception>
+    /// <remarks>Seekable input retains the established transcript encoding. Forward-only observations use a
+    /// distinct framing domain, captured extent and incremented offsets, without querying source length or position.
+    /// Consumed bytes beyond the extent and observed premature EOF invalidate the transcript and fail the read.
+    /// Unread tails are permitted: this fingerprints the decoder's actual read decisions, not an entire file.</remarks>
+    public Stream ObserveReads(string identity, Stream stream, long knownLength, bool leaveOpen = false)
+        => ObserveReadsCore(identity, stream, knownLength, leaveOpen);
+
+    /// <summary>Applies shared entry, identity and ownership admission before creating either stream observation mode.</summary>
+    /// <param name="identity">The source occurrence encoded into the completed parent entry.</param>
+    /// <param name="stream">Exclusively borrowed readable input.</param>
+    /// <param name="knownLength">Optional captured extent enabling bounded forward-only observation.</param>
+    /// <param name="leaveOpen">Whether the caller retains disposal ownership.</param>
+    /// <returns>An observer reserving one parent transcript entry until its disposal.</returns>
+    private Stream ObserveReadsCore(string identity, Stream stream, long? knownLength, bool leaveOpen)
     {
         ArgumentNullException.ThrowIfNull(stream);
         try
@@ -131,10 +155,11 @@ public sealed class SourceReadFingerprint : IDisposable
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (_complete) throw new InvalidOperationException("The source-read transcript has already been completed.");
             ArgumentNullException.ThrowIfNull(identity);
-            if (!stream.CanRead || !stream.CanSeek)
+            if (knownLength is { } extent) ArgumentOutOfRangeException.ThrowIfNegative(extent, nameof(knownLength));
+            if (!stream.CanRead || !stream.CanSeek && knownLength is null)
                 throw new ArgumentException("Observed sources must be readable and seekable.", nameof(stream));
             var encodedIdentity = EncodeObservationIdentity(identity);
-            var observer = new SourceReadObservationStream(this, stream, encodedIdentity, leaveOpen, _cancellationToken);
+            var observer = new SourceReadObservationStream(this, stream, encodedIdentity, leaveOpen, knownLength, _cancellationToken);
             _openObservations++;
             return observer;
         }

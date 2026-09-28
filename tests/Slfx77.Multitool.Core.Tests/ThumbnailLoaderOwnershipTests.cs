@@ -100,7 +100,7 @@ public sealed class ThumbnailLoaderOwnershipTests
         await loader.DisposeAsync().AsTask().WaitAsync(WaitLimit, TestContext.Current.CancellationToken);
         Assert.Equal(1, decoder.Calls);
         Assert.Equal(1, input.Calls);
-        Assert.Throws<ObjectDisposedException>(() => loader.BeginSession((_, _, _) => null));
+        Assert.Throws<ObjectDisposedException>(() => loader.BeginSession((_, _, _) => null, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Both owner callbacks can observe asynchronous retirement, while synchronous reentry fails without deadlocking.</summary>

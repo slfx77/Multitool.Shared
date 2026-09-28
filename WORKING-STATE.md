@@ -9,6 +9,16 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**In progress: shared finite PCM loop export (Milestone 3).** Canonical Shared
+changes `Media/Audio/WaveExporter.cs`, adds `PcmWaveFormat.cs`,
+`PcmWaveLoopPlan.cs`, the scoped audio NOTICE and focused Core.Tests cases. AWE
+changes only its `Core/Formats/Audio/WaveLoopRenderer.cs` adapter. Common header
+writing, exact byte splicing, bounded stream copy and input-position restoration
+move to the existing shared exporter; game loop selection and repeat policy stay
+in AWE. Tests/builds for this increment have not run yet. Next: commit Shared,
+run focused exporter cases, then adopt the immutable pin and test the actual AWE
+consumer. BMT and peer dirty paths remain untouched.
+
 Completed increment: Shared latest-result scheduling and AWE same-model camera
 retention. Shared runtime **b2417dd**, verified checkpoint **38addc6**, passes
 Release and **22/22** focused cases. AWE main **d7a62a5** records portable-tested

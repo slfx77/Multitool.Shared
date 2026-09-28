@@ -62,11 +62,12 @@ cases without skips. Its `ImageFramesAweBuild01/Tests01` receipts include the ne
 frame cases and existing mip/input-retirement/thumbnail/ordinary-image behavior.
 `ImageFramesAweGui01` stops at output copy with MSB3021/MSB3027: running AWE
 PID 40592 locks six shared DLLs. This is not a completed GUI build or an accepted
-payload; no new payload hashes are claimed. A retry awaits closing that instance.
-Source remains committed and the two portable passes remain valid.
+payload; no new payload hashes are claimed for that historical attempt.
+The owner subsequently authorized closure and the current GUI follow-up below.
 
-Native GUI interaction remains unverified; desktop interaction is stopped. Check
-keyboard selection, narrow layout, long translated labels, failed selection,
-zoom/channel retention, rapid replacement and source/window retirement when the
-owner resumes interaction. This component does not complete application migration,
+The [September 28 GUI follow-up](awt-image-native-gui-20260928.md) passes the
+current locked Windows build/startup, GIF/APNG frame choices, keyboard selection
+and pseudo-localization retaining the chosen frame. Narrow layout, failed selection,
+zoom/channel retention, rapid replacement and full source/window retirement
+coverage remain. This component does not complete application migration,
 other-consumer adoption, whole-program quality review or release readiness.

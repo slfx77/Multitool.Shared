@@ -4,24 +4,27 @@
 GLB importer now normalizes all authored BC1–BC5 UNORM / typed BC7 mip levels
 through shared decoders. Actual Models/thumbnail entry points and retained original
 exports pass consumer checks. Shared Release/72 and AWE locked portable Release/54
-cases pass, no skips; normal GUI output remains locked. Fresh rendered/window
-acceptance and private model fixtures remain open. See [component record](dds-scene-import.md).
+cases pass, no skips. AWE 45bd444 now also passes locked Windows Release and
+actual startup, synthetic BC7 rendering and triangle picking. See the
+[current GUI follow-up](awt-image-native-gui-20260928.md) and
+[component record](dds-scene-import.md); private model parity remains open.
 
 **BC7 implementation — Shared 7a236d0 / AWE db8983c:** the canonical portable
 DDS decoder owns typed98/99 block conversion, bounded selected-mip/top reads and
 cancellation. AWE's actual image adapters adopt it, preserving legacy behavior.
 Shared locked Release/162 and AWE locked portable Release/114 cases pass with no
-skips; GUI output remains locked and interaction evidence is pending. This is a
-Milestone 3 component; native compressed texture admission, other consumers and
-release gates remain. See [scope and receipts](dds-bc7-adoption.md).
+skips. The current Windows GUI follow-up confirms authored BC7 mip selection
+and synthetic compressed GLB rendering. Other consumers, private material parity
+and release gates remain. See [scope and receipts](dds-bc7-adoption.md).
 
 **Image-frame implementation — Shared 69850e5 / AWE 9d9e8b9:** bounded explicit
 frame discovery and replay extend the existing decoder; its first-frame and new
 indexed APIs now avoid whole-source staging. Shared owns the native selector,
 labels and portable policy. AWE Archive/Files adopts it through the existing
 serialized frame/mip input and latest-only job, preserving exports and viewport.
-Shared Release/76 cases and AWE Release/117 cases pass. The Windows build
-awaits release of DLLs locked by running AWE; GUI payload/interaction and refreshed callable reviews remain open. See
+Shared Release/76 cases and AWE Release/117 cases pass. Current Windows
+startup, GIF/APNG frame choice, keyboard selection and localization/frame
+retention also pass. Broader lifecycle and refreshed callable reviews remain open. See
 [scope, limits and receipts](image-frame-selection.md); this is a Milestone 3
 component increment, not complete application acceptance.
 

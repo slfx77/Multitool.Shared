@@ -37,7 +37,9 @@ selected consumer cases pass, no skips, with 36 existing warnings and none in
 changed files. AWE's output also contains the upstream licenses and notice.
 Receipts: `Bc7AweRestore01`, `Bc7AweBuild01`, `Bc7AweTests01` in the same location.
 
-No GUI retry was attempted while the earlier Windows output remains locked by
-running AWE PID 40592. Fresh Windows payload/interaction, private BC7 corpus and
+No GUI retry was attempted while the earlier Windows output was locked by
+running AWE PID 40592. The owner subsequently authorized normal closure; the
+[September 28 GUI follow-up](awt-image-native-gui-20260928.md) records the current
+Windows build/startup and actual BC7 mip selection. Private BC7 corpus and
 Linux/macOS evidence remain open. Current callable review hashes need refresh;
 no broad quality or release completion is claimed.

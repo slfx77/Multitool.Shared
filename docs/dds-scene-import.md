@@ -26,8 +26,8 @@ unchanged; this fills the image preparation gap, not a new GPU format uploader.
 AWE Models already enters the Shared GLB importer through ModelPreviewBuilder.
 Actual consumer preparation/admission and original-byte export checks accompany its
 exact pin adoption. Prepared AWE GLB exports retain the original compressed bytes,
-even after the source file changes. GUI output remains locked by the running AWE instance. Native GPU and actual window interaction are separate
-gates, and no new rendered-output claim is made from portable tests alone.
+even after the source file changes. Native GPU and actual window interaction are
+separate gates; portable tests alone do not establish rendered output.
 
 Shared source `0a5dd2d` passes Release and **72/72** focused import/DDS/mip cases
 without skips. The build reports 104 existing warnings, none in changed files.
@@ -41,6 +41,8 @@ AWE source `c291db0` pins exact Shared `0a5dd2d`; its locked portable Release an
 **54/54** selected Models/thumbnail/export cases pass, no skips. The build retains
 36 existing warnings with no changed-file diagnostic. `DdsSceneAweBuild01` and
 `DdsSceneAweTests01` use the same receipt directory. Source changes are committed;
-all handles are terminal. Fresh Windows GUI/payload, actual rendered output,
-private compressed-DDS model fixtures, Linux/macOS and current callable review
-hashes remain outstanding. No desktop interaction, duplicate payload or publication.
+all portable handles are terminal. The [September 28 GUI follow-up](awt-image-native-gui-20260928.md)
+records a fresh locked Windows build, normal startup and an actual native synthetic
+BC7 quad render and triangle pick at AWE `45bd444` / the same Shared pin. Private
+compressed-DDS model parity, Linux/macOS and current callable review hashes remain
+outstanding. No duplicate payload or publication.

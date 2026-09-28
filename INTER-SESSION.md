@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime/pin **0a5dd2d**; AWE main checkout **45bd444**, tested source **c291db0**. Native scene import now preserves authored compressed DDS mip pixels through shared decoders. Shared Release/72 and AWE locked portable Release/54 cases pass. GUI output still locked by AWE PID 40592; fresh payload/rendered interaction remains open. All handles terminal, BMT preserved; full migration active. |
+| `foundation` | Shared foundation and AWE migration | Shared runtime/pin **0a5dd2d**; AWE main checkout **cb07310**, tested source **97b1554**. Current locked Windows Release/startup and focused image/native interaction pass. Preview/Contents captions and APNG thumbnail scheduling repaired; 31/31 focused consumer cases pass. Corrected AWE PID 51028 left running. All build/test handles terminal; full migration remains active. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -22,21 +22,34 @@ and locally checked. Never move another session's branch or submodule underneath
 
 ## Foundation update — September 28, 2026
 
-- **Compressed DDS native preparation — Shared 0a5dd2d / AWE c291db0, main
-  checkout 45bd444:** the existing GLB importer prepares all authored BC1–BC5
-  UNORM / typed BC7 mip pixels through shared decoders. Material/UV/sampler and
-  independent PNG fallback identities remain. AWE Models/thumbnail routes already
-  use the importer; no parallel application decoder or GPU shader change.
-- **Executed:** Shared Release/72 and AWE locked portable Release/54 selected cases
-  pass, no skips. Actual consumer preparation, native admission and original-byte
-  registered export after source replacement pass. 104/36 existing build warnings,
-  none in changed files. Receipts use DdsSceneShared*/DdsSceneAwe*; see
-  docs/dds-scene-import.md and AWE docs/shared-dds-scene-adoption.md.
-- **Remaining:** running AWE PID 40592 still locks normal Windows output; no
-  redundant GUI build, forced closure, alternate payload or desktop interaction.
-  Fresh payload/rendered behavior, private model fixtures, Linux/macOS and current
-  callable reviews remain open. All handles terminal and source edits committed.
-  Peer work/BMT preserved; no backups or publication. Full six-milestone goal active.
+- **Actual Windows interaction completed:** the owner authorized desktop work;
+  old AWE PID 40592 closed normally. AWE 45bd444 / Shared 0a5dd2d passes locked
+  Windows Release, zero warnings/errors. Actual BC7 mip selection, GIF/APNG frame
+  choices, keyboard selection and live pseudo-localization retaining the selected
+  frame pass. The native GLB quad uses its compressed BC7 primary; click inspection
+  highlights it and reports a rasterized triangle identity. Synthetic evidence only.
+- **Repairs and final build — AWE 97b1554, main checkout cb07310:** Preview/Contents
+  uses existing Shared BindChoice; .apng enters the existing bounded thumbnail
+  producer. Portable Release and 31/31 selected thumbnail/frame cases pass. Final
+  Windows Release has zero warnings/errors; the actual GUI starts and the closed,
+  unopened selector and both menu captions are correct. No Shared decoder repair
+  was needed. The new test's unrelated unbounded PNG Identify assertion failed;
+  bounded frame count/both-frame verification plus original pixel expectations pass.
+- **Receipts:** DdsSceneAweGui01 and ArchiveGuiFixAweBuild03/Tests03/Gui01 under
+  TestOutput/archive-waveform-20260914; payload hashes and interaction records
+  identify the two builds separately. See docs/awt-image-native-gui-20260928.md.
+  AWE PID 51028 is left running in Files/Preview with system-default language.
+  Windows PickerHost needed one owner folder selection because the helper could
+  see but not target that separate process. Final APNG gallery tile was not repeated
+  after restart; its actual thumbnail output passes consumer tests.
+- **Remaining:** private game/material parity, broader lifecycle/GUI coverage,
+  platforms, current callable reviews and full six-milestone/TB1–TB6 scope stay
+  open. Shared source stays canonical; exact consumer pin unchanged. All build/test
+  handles terminal. Peer Shared paths, BMT work and other consumer pins preserved;
+  no backups, payload copies or publication. Bethesda's resumed application ownership
+  is acknowledged; this increment changed only AWE wiring/tests and Foundation docs.
+
+The following entries retain prior checkpoint evidence; their Windows lock is now resolved.
 
 - **BC7 DDS — Shared 7a236d0 / AWE runtime db8983c, main checkout 382e99b:**
   canonical Media uses the existing Bethesda codec version through bounded block

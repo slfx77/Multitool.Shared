@@ -9,28 +9,36 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Current GUI follow-up — AWE cb07310 / tested 97b1554:** locked Windows Release
+and normal startup pass; the Files Preview/Contents captions and APNG thumbnail
+scheduling are repaired. 31/31 selected consumer cases pass. The preceding fixture
+session verified BC7 mip selection, GIF/APNG frame choices, live localization and
+native compressed-GLB rendering/picking. Exact payloads and remaining gaps are in
+the [interaction record](awt-image-native-gui-20260928.md). Shared pin stays 0a5dd2d.
+
 **Compressed DDS native preparation — Shared 0a5dd2d / AWE c291db0:** the existing
 GLB importer now normalizes all authored BC1–BC5 UNORM / typed BC7 mip levels
 through shared decoders. Actual Models/thumbnail entry points and retained original
 exports pass consumer checks. Shared Release/72 and AWE locked portable Release/54
-cases pass, no skips; normal GUI output remains locked. Fresh rendered/window
-acceptance and private model fixtures remain open. See [component record](dds-scene-import.md).
+cases pass, no skips. AWE 45bd444 now also passes locked Windows Release and
+actual startup, synthetic BC7 rendering and triangle picking. See the
+[current GUI follow-up](awt-image-native-gui-20260928.md) and
+[component record](dds-scene-import.md); private model parity remains open.
 
 **AWE BC7 DDS — db8983c / Shared 7a236d0:** actual Archive/Files, loose textures,
 thumbnails and PNG preparation adopt the shared typed98/99 block decoder.
 Packed-mask compatibility and source ownership remain. Shared locked Release/162
-and AWE locked portable Release/114 cases pass, no skips. Running AWE still locks
-the Windows output; fresh GUI and interaction evidence remain open. Native GLB
-admission and private BC7 fixtures are separate. See [component record](dds-bc7-adoption.md).
+and AWE locked portable Release/114 cases pass, no skips. The current Windows
+GUI follow-up confirms authored BC7 mip selection; private BC7 fixtures remain
+a separate gate. See [component record](dds-bc7-adoption.md).
 
 **AWE image-frame selection — 9d9e8b9 / Shared 69850e5:** Archive/Files adopts
 the shared native selector and bounded stored-frame decoder. One existing job and
 retained input handle both frame and mip choices, preserving first-frame fallback,
 source-generation checks, viewport, checks and original exports. Shared Release
-and 76 focused cases plus AWE Release/117 cases pass. The Windows build awaits
-release of DLLs locked by running AWE. Actual keyboard,
-localization, failure restoration and source/window retirement interaction remain
-open. See [component record](image-frame-selection.md) and AWE's
+and 76 focused cases plus AWE Release/117 cases pass. Current Windows startup,
+GIF/APNG frame choice, keyboard selection and localization/frame retention now
+pass. Failure restoration and source/window retirement coverage remain open. See [component record](image-frame-selection.md) and AWE's
 `docs/shared-image-frame-selection.md`.
 
 **AWE Recovery table — main 77d3220 / runtime ff65939 / Shared be912d0:** the

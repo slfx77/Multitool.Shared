@@ -3,8 +3,8 @@
 Updated September 28, 2026. The six-milestone completion program, original
 requirement identifiers and TB1–TB6 remain active and incomplete. AWE is the
 active Foundation consumer; migrate AWE → Neversoft → Bethesda → Oregon Trail.
-Bethesda's session is paused; the owner authorized Foundation to take its pending
-Shared work on September 27. Shared implementation,
+The owner authorized Foundation to take pending Shared work on September 27;
+Bethesda's resumed application work is recorded in the canonical mailbox. Shared implementation,
 consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
@@ -32,12 +32,25 @@ See [component scope and evidence](docs/dds-scene-import.md) and AWE's
 `docs/shared-dds-scene-adoption.md`. All source changes are committed and every
 build/test handle is terminal.
 
-**Remaining:** running AWE PID 40592 still locks normal Windows output. No repeat
-failed GUI build, forced closure, alternative payload or desktop interaction.
-Fresh Windows payload, actual GPU/window behavior, private compressed-DDS model
-fixtures, Linux/macOS and current callable review hashes remain open. BMT and
-peer dirty paths remain preserved; no backups or publication. All six milestones
-and TB1–TB6 remain active, with AWE first.
+**Current desktop follow-up:** the owner authorized interaction; PID 40592 closed
+normally. AWE `45bd444` / Shared `0a5dd2d` now passes locked Windows Release with
+zero warnings/errors and starts from its normal output. Actual interaction checks
+passed for BC7 mip selection, GIF/APNG frames, keyboard frame choice, live
+pseudo-localization retaining the selected frame, native GLB BC7 rendering and
+triangle picking. See [current GUI evidence](docs/awt-image-native-gui-20260928.md).
+
+Two small defects found during interaction are repaired in AWE `0f00a94`: its
+Preview/Contents selector uses Shared's existing explicit localization binding,
+and APNG files enter the existing bounded thumbnail producer. AWE `97b1554` passes
+portable Release and 31/31 focused thumbnail/frame checks, then Windows Release
+with zero warnings/errors. The final application starts and its unopened/opened
+selector captions are visible. Main checkout `cb07310` records the result. AWE
+PID 51028 is left running for owner review; Shared runtime/pin is unchanged.
+All build/test handles are terminal.
+
+Private game fixtures, broader renderer/lifecycle acceptance, Linux/macOS and
+current callable review hashes remain open. BMT and peer dirty paths remain
+preserved; no backups or publication. All six milestones and TB1–TB6 remain active.
 
 **Previous increment: Shared BC7 DDS and AWE image adoption (Milestone 3).**
 Shared **7a236d0** (implementation **3f95d5a**) uses the existing Bethesda codec
@@ -61,10 +74,9 @@ add only the exact codec and Toolkit dependency versions. Receipt prefix: `Bc7`,
 under `TestOutput/archive-waveform-20260914/`. See [component record](docs/dds-bc7-adoption.md)
 and AWE `docs/shared-bc7-dds-adoption.md`.
 
-**Remaining:** running AWE PID 40592 still locks the normal Windows output.
-No repeated failed GUI build, forced closure, alternate payload or desktop
-interaction. Retry after the owner closes it; fresh GUI payload and actual image/
-mip/export interaction stay open. Private BC7 corpus, Linux/macOS and current
+**Follow-up:** the owner authorized normal closure of PID 40592. Current Windows
+build/startup, image mip selection and native compressed GLB rendering are recorded
+at the top of this file. Export interaction, private BC7 corpus, Linux/macOS and current
 callable review hashes remain gaps. All build/test handles are terminal. BMT,
 peer dirty files and other application pins are preserved; no backups, payload
 copies or publication. All six milestones/TB1–TB6 remain active.
@@ -82,13 +94,13 @@ uses its retained input, serialized frame/mip decode and latest-result publicati
 First-frame fallback, DDS mips, zoom/channels, checks and original exports remain.
 Its portable Release and all **117** selected consumer cases pass with no skips;
 `ImageFramesAweGui01` stops at output copy because running AWE PID 40592 locks
-six shared DLLs (MSB3021/MSB3027). The GUI build/payload remains unverified; a retry
-awaits closing that instance. Active source edits are committed. Shared's 106
+six shared DLLs (MSB3021/MSB3027). That historical failure remains recorded;
+the current Windows build/startup now passes. Active source edits are committed. Shared's 106
 and AWE's 37 existing build warnings remain, with no changed-file diagnostic.
 Receipts use `ImageFramesSharedBuild02/Tests02` and `ImageFramesAweBuild01/Tests01`;
 initial repaired failures remain.
-Desktop interaction stays stopped after the owner's Escape input; GUI interaction
-is not claimed. See [component scope](docs/image-frame-selection.md) and AWE's
+The owner subsequently resumed desktop interaction; frame and live-localization
+checks are recorded at the top of this file. See [component scope](docs/image-frame-selection.md) and AWE's
 `docs/shared-image-frame-selection.md`. BMT and peer dirty paths are preserved;
 no backups, payload copies or publication.
 
@@ -453,7 +465,7 @@ inferred from these checks. No desktop interaction is running.
 
 ## Next acceptance and remaining scope
 
-The current tested source/pin and pending Windows build are recorded above.
+The current tested source/pin, Windows build and focused desktop checks are recorded above.
 The earlier `93e61f6 / 9598265` Windows/343-case checkpoint is historical evidence,
 not a verification of the current payload. Continue actual AWE native/GUI
 acceptance and remaining workflow implementation. Existing AWE
@@ -479,8 +491,9 @@ Full ownership/complexity/analyzer coverage, clean recursive publish and platfor
 validation remain outstanding. Advance to the next application only after AWE's
 applicable integration gates pass; do not equate this component with migration.
 
-Foundation has taken over the pending Shared work while Bethesda is paused. BMT
-application work/pins remain preserved. Read the current [coordination file](INTER-SESSION.md) before shared changes.
+Foundation owns Shared work; Bethesda has resumed its application pass according
+to the canonical mailbox. BMT application work/pins remain preserved. Read the
+current [coordination file](INTER-SESSION.md) before shared changes.
 D1 additive set B is owner-confirmed. Independent GLB/Blender outputs, reported
 loss bounds, no dropped clips, retained writer rules and no feature flags remain
 requirements. Higher-degree Granny scale/shear and broader corpus/engine fidelity

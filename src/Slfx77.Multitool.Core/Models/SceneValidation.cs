@@ -90,6 +90,7 @@ public static class SceneValidation
             ValidateRestWeights(mesh.MorphWeights, targetCounts[meshIndex], cancellationToken);
             foreach (var primitive in mesh.Primitives)
                 ValidatePrimitive(primitive, document.Materials, targetCounts[meshIndex], requireLegacyInterpretation, cancellationToken);
+            SceneSourceGeometryValidation.ValidatePointDomains(mesh, cancellationToken);
         }
 
         foreach (var node in document.Nodes)

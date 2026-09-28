@@ -30,6 +30,35 @@ internal static class SceneSourceGeometryValidation
         return copy.AsReadOnly();
     }
 
+    /// <summary>Checks explicitly shared source-point declarations without inferring domains from equal counts or positions.</summary>
+    /// <param name="mesh">One mesh whose primitive structures and finite vertex positions have already been validated.</param>
+    /// <param name="cancellationToken">Cancels between primitives and during referenced-point traversal.</param>
+    /// <exception cref="InvalidDataException">One domain declares conflicting sizes or positions for the same source index.</exception>
+    /// <remarks>Domain IDs compare ordinally and have no meaning outside this mesh. Storage grows with referenced
+    /// points, never with a potentially sparse declared PointCount; other vertex attributes may differ across seams.</remarks>
+    internal static void ValidatePointDomains(SceneMesh mesh, CancellationToken cancellationToken)
+    {
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var positions = new Dictionary<(string Domain, int Point), System.Numerics.Vector3>();
+        foreach (var primitive in mesh.Primitives)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (primitive.PointIndices is not { SourceDomainId: { } domain } points) continue;
+            if (counts.TryGetValue(domain, out var count) && count != points.PointCount)
+                Fail("Primitives sharing a source point domain must declare the same point count.");
+            counts.TryAdd(domain, points.PointCount);
+            for (var index = 0; index < points.Values.Count; index++)
+            {
+                if ((index & 1023) == 0) cancellationToken.ThrowIfCancellationRequested();
+                var key = (domain, points.Values[index]);
+                var position = primitive.Vertices[index].Position;
+                if (positions.TryGetValue(key, out var previous) && previous != position)
+                    Fail("Vertices sharing a source point domain and index must retain the same position.");
+                positions.TryAdd(key, position);
+            }
+        }
+    }
+
     /// <summary>Validates exact source domains and rejects unlowered source forms at the existing legacy consumer boundary.</summary>
     /// <param name="primitive">The primitive and its reader-supplied triangulation.</param>
     /// <param name="requireLegacyInterpretation">Whether only the existing portable geometry form is admitted.</param>

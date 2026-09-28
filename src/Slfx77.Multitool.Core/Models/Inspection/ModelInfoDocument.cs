@@ -24,10 +24,12 @@ public sealed class ModelInfoDocument
         foreach (var mesh in document.Meshes)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            var pointDomains = new HashSet<string>(StringComparer.Ordinal);
             foreach (var primitive in mesh.Primitives)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                Vertices = checked(Vertices + (primitive.PointIndices?.PointCount ?? primitive.Vertices.Count));
+                if (primitive.PointIndices?.SourceDomainId is not { } domain || pointDomains.Add(domain))
+                    Vertices = checked(Vertices + (primitive.PointIndices?.PointCount ?? primitive.Vertices.Count));
                 Faces = checked(Faces + (primitive.Faces?.FaceCount ?? primitive.Indices.Count / 3));
             }
         }
@@ -68,7 +70,8 @@ public sealed class ModelInfoDocument
     public IReadOnlyList<SceneLayerSet> Layers { get; }
     /// <summary>The number of retained native-state rows; their payloads are not retained here.</summary>
     public int NativeStateCount { get; }
-    /// <summary>Source points summed over primitive definitions, including declared unused points, without multiplying instances.</summary>
+    /// <summary>Source points including declared unused points, counting an explicit shared domain once per mesh.
+    /// Primitives without shared identities remain independent; node instances do not multiply counts.</summary>
     public long Vertices { get; }
     /// <summary>Source faces summed over primitive definitions; each source polygon counts once.</summary>
     public long Faces { get; }

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared **f9b94be** includes typed native billboard presentation/culling/inspection. Core 229, native 109 and actual GPU 16-case checks pass. AWE main **4ad3966**, tested **761a9a0**, exact pin **f9b94be**, passes portable/GUI Release and 227 model cases. All handles terminal, files released; BMT checkout/pins and paused worktrees preserved. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared **c7bb6e9** implements typed Blender constraints and exact unfaced presentation. Real Blender save/reopen passes 195 observations; Core 42, Blender portable 102, importer Python 96 pass. AWE main **5579066**, tested **76d1dc2**, exact pin **c7bb6e9**, passes Release/GUI and 227 cases. All handles terminal; source released; BMT checkpoints preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,27 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Typed Blender facing verified — c7bb6e9:** version-six packages construct
+  ten declared rules with saved stock constraints and simple drivers. Source
+  actions, nested facing, reflection, pivot/anchor and declared cone/near-ball
+  branches remain live after reopening with automatic scripts disabled. Real
+  Blender 5.1.1 passes **195** matrix/geometry observations and identical reseeks.
+  The oracle is ideal Core geometry, not source-engine Float32 arithmetic.
+- **Repairs and checks:** evaluated determinant variables replace unsigned Blender
+  world-scale values (**3098102**). Core now retains an unchanged near-ball world
+  and inherited correction exactly (**c7bb6e9**). The geometry assertions were
+  not loosened. Core **42**, portable Blender **102** and Python importer **96**
+  cases pass; source scopes and initial failures remain in
+  `docs/blender-typed-billboard-presentation.md` and WORKING-STATE.
+- **AWE adoption / next:** main **5579066**, tested **76d1dc2**, exact Shared
+  **c7bb6e9**, passes portable Release, all **227** selected model/CLI/Granny cases
+  and Windows GUI Release with zero warnings/errors. GUI compiled, not launched.
+  Blender reflected-face culling, engine/reader/corpus parity, camera-affected
+  skins and remaining AWE gates stay open. All handles terminal, source released,
+  default 4 GiB admission unchanged. BMT checkout/pins, paused worktrees and peer
+  dirty paths preserved. No new backup, worktree, push or release. All six
+  milestones and TB1–TB6 remain active.
 
 - **Typed native billboard integration verified — f9b94be:** runtime **31e941f**
   and fallback compatibility repair **91cf768** apply declared facing after sampled

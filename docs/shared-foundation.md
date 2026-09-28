@@ -1,5 +1,14 @@
 # Shared GUI and processing foundation
 
+**Typed facing implementation:** Shared **c7bb6e9** adds saved native Blender
+constraints for ten declared billboard constructions and preserves exact unfaced
+world transforms in the shared presentation workspace. The actual Blender 5.1.1
+save/reopen fixture passes 195 placement observations; Core 42, portable Blender
+102 and importer Python 96 cases pass. AWE adoption **76d1dc2** pins this source;
+its current build status is in [WORKING-STATE](../WORKING-STATE.md). Blender
+reflected-face culling, engine-specific numerical/corpus evidence and complete
+application migration remain open. See [the scoped implementation](blender-typed-billboard-presentation.md).
+
 **Current image-processing adoption:** Shared **35fd68f** adds native RGBA/RGB and
 individual-channel inspection over retained straight pixels. AWE runtime **2c1c41c**,
 tested **7575c69**, adopts it in Textures and Archive/Files, including retirement of

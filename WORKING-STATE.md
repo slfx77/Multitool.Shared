@@ -11,22 +11,36 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime `91cf768`, GPU harness `f9b94be`; preceding billboard contracts `5ff50b5` | Typed native billboard presentation, reflected-face culling and inspection integrated. Core 229, native 109 and actual GPU 16-case checks pass. Extended Blender lowering and game-fixture parity remain open. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main `4ad3966`, tested adoption `761a9a0`, exact Shared `f9b94be92a80929cf5485977395a794198784a3a` | Portable Release, all 227 selected model/CLI cases and Windows GUI Release pass. GUI compiled, not launched. Exact current adoption is in `docs/shared-animation-adoption.md` in AWE. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime **c7bb6e9**; typed Blender construction **805d4c7**, determinant repair **3098102** | Ten typed Blender facing constructions implemented. Real Blender 5.1.1 save/reopen passes 195 placement observations; Core 42, portable Blender 102 and importer Python 96 cases pass. Native integration from f9b94be retained. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **5579066**, tested adoption **76d1dc2**, exact Shared **c7bb6e9660c2c54d2bd7eb0859ab018959314ad3** | Portable Release, 227 selected model/CLI/Granny cases and Windows GUI Release pass. GUI compiled, not launched. |
 
-Current component: Core `ScenePresentationWorkspace`, `SceneBillboardEvaluator`,
-pose/source validation and orthogonal corrections; native `SceneRenderer`,
-`SceneWindingPolicy`, material admission, preparation, inspection/collision setup;
-and focused Core/native/GPU fixtures. All runtime edits are committed in canonical
-Shared; the consumer contains only an exact pin and adoption record.
+Current component files: Shared `Media.Blender/BlendBillboardConstraints`,
+`BlendTypedBillboardKind`, `BlendAdmission`, `BlendReasonCodes`,
+`Package/BlenderPackageManifest*`, `Python/import_model.py`; Core
+`Models/ScenePresentationWorkspace`; focused Core, Blender and importer tests.
+All runtime edits are committed in canonical Shared. AWE adopts only the exact
+pin; no framework source is edited in its submodule.
 
-Typed facing executes after animation and inherited parent presentation. Native
-rendering and picking share the correction and preserve source culling versus final
-geometric Front/Back semantics. Conservative preview bounds include nested pivots,
-anchor offsets and unfaced fallback states. Source pose buffers remain unchanged.
-See [implementation and evidence](docs/native-typed-billboard-presentation.md).
-Camera-affected skins, sampled shear/singular axes, authored-front skinned culling,
-Blender extended constraints and source-specific adapter/engine parity remain open.
+Version 6 packages construct typed facing with stock Blender constraints and
+simple expression drivers. Source actions stay on controllers; descendants
+inherit faced placement. Declared cone/near-ball branches, reflection, pivot,
+anchor and sampled determinant signs survive save/reopen with automatic script
+execution disabled. The real fixture covers all ten constructions, nested and
+animated nodes, nonuniform scale and nondefault front axes. Repeated requests
+are byte-identical. The comparison is against ideal Core geometry, not engine
+Float32 arithmetic. See [implementation and evidence](docs/blender-typed-billboard-presentation.md).
+
+The run repaired Blender's unsigned world-scale driver assumption and a Core
+near-ball drift: an unchanged facing result now retains its world and inherited
+correction exactly. Existing transform assertions were not relaxed. Native
+presentation, culling and picking from the preceding component remain in place;
+see [native evidence](docs/native-typed-billboard-presentation.md).
+
+Next: Blender reflected-face culling, source-specific reader/engine parity,
+camera-affected skinning and remaining AWE native/workflow gates. Oblique
+front/up/reflection directions, sheared/singular sampled bases and uncertified
+threshold neighborhoods remain explicit limitations. No full migration, rendered
+culling parity, clean publish or platform completion is claimed.
 
 Clock Part B retains public tuple APIs, preserves perceptible steps, and reports the
 2^-11-second tier separately from value and key-placement error. The first Blender
@@ -42,7 +56,7 @@ The 28 C# routing cases and 90 importer test methods pass; importer tests mock B
 surfaces and do not establish rendered texel/filtering fidelity. PREMUL fidelity rows
 remain Degraded with a 1/255 allowance and unknown observed error.
 
-All Shared/AWE checks are terminal. Source is released and AWE is clean. Default
+All Shared/AWE checks are terminal. Runtime source is released and AWE is clean. Default
 4 GiB admission, isolated compilation and one node remain; no override was used.
 Original Bethesda worktrees, its application checkout/pin and peer dirty paths are
 preserved. No backup generations, payload copies, new worktrees or public pushes.
@@ -69,6 +83,11 @@ Receipts are under canonical Shared `TestOutput/archive-waveform-20260914/`.
 
 | Receipt | Scope and result |
 | --- | --- |
+| `TypedFacingAweBuild01/Tests01/Gui01` | Tested **76d1dc2**, exact Shared **c7bb6e9**: portable Release (37 existing warnings), all **227** selected cases and Windows GUI Release (zero warnings/errors) pass. GUI compiled, not launched; main **5579066** adds the adoption record. |
+| `TypedFacingBlenderBuild04/Integration04` | **c7bb6e9**: Release passes with two existing warnings. Real Blender 5.1.1 saves/reopens all ten constructions; 13 placements × 15 camera/time requests = **195** matrix/geometry observations, exact determinant signs and repeatability, no playback callbacks. |
+| `TypedFacingCoreBuild01/Tests01` | **c7bb6e9**: Core Release (45 existing warnings), all **42** focused presentation cases pass; exact unfaced original/inherited correction retained. |
+| `TypedFacingBlenderTests01` | **805d4c7**, unchanged C# construction/reporting through c7bb6e9: all **102** portable classification/package/animation cases pass. |
+| `TypedFacingPythonTests01` | **c7bb6e9**: all **96** importer methods pass with mocked Blender surfaces. |
 | `TypedBillboardAweBuild01/Tests01/Gui01` | Tested `761a9a0`, exact Shared `f9b94be`: portable Release (37 existing warnings), all **227** model/CLI/Granny cases, Windows GUI Release (zero warnings/errors) pass. Pinned native renderer compiled/copied by the GUI build; AWE not launched. |
 | `TypedBillboardCoreBuild02/Tests02` | `91cf768`: Release, 45 existing warnings; all **229** selected pose/presentation/inspection cases pass. Initial two compatibility failures were repaired without changing their tests. |
 | `TypedBillboardNativeBuild01/Tests01` | `f9b94be`: Release, 25 existing warnings; all **109** selected native admission/presentation/inspection cases pass. |

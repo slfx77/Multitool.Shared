@@ -4,6 +4,11 @@ This is a bounded part of the existing animation/export work, not a replacement
 plan or a completed Blender migration. All six milestones and TB1–TB6 remain open
 at their recorded scopes. AWE remains the active consumer; Bethesda is paused.
 
+Typed billboards now use package version 6 around the existing numeric evaluation
+layout. Their saved native constraints, exact unfaced fallback and Blender 5.1.1
+save/reopen evidence are recorded in
+[typed billboard presentation](blender-typed-billboard-presentation.md).
+
 The independent Blender writer now packages fully supported native numeric clips
 as version 4 and creates native editable actions. Supported channels are local
 translation/scale, ordinary quaternion rotation, independent XYZ Euler angles,

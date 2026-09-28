@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | Shared runtime/pin **0f3fd15**; AWE main **271c9db**, tested **0841265**. Native frustum culling integrated; 45 focused cases and 21 native GPU cases pass. GPU submits 2/26 draws with identical reference pixels and original pick identity. Locked Windows Release and actual AWE Models rendering/picking pass; PID 44148 open. All build/test handles terminal; full migration remains active. |
+| `foundation` | Shared foundation and AWE migration | Shared runtime/pin **d2596c5**; AWE main **63ad4d6**, tested **a23bf59**. Native audio artwork integrated into Audio/Files; 44 native checks pass. Final Windows Release has zero warnings/errors; actual MP3/WAV artwork, note fallback, durations and independent check retention pass. PID 43120 open in Audio; all build/test handles terminal. Full migration remains active. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,10 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Audio artwork increment complete:** canonical Shared `d2596c5` adds bounded native artwork to the existing Windows-first thumbnail route/cache. AWE main `63ad4d6`, tested runtime `a23bf59`, adopts that exact pin in Audio and Files. No duplicate artwork reader or added runtime dependency.
+- **Evidence:** Shared final Release and 44 native assertions pass. AWE final Windows Release has zero warnings/errors. Actual Files MP3/WAV art, Audio WAV art, missing/malformed note fallbacks, durations and independent export-check retention through List/Thumbnail switching pass. Browsing does not select or play audio. PID 43120 remains open in Audio; old PID 44148 closed normally.
+- **Boundary:** initial cached-only artwork failure, repaired application compilation and ValueTask warnings remain recorded. `docs/native-audio-artwork.md`, WORKING-STATE and the consumer record identify exact files/payloads. Archive/live/recovered art, mid-extraction replacement, localization, private fixtures, current callable reviews and full migration/release remain open. All source edits are committed and handles terminal. These Shared claims are released; BMT/peer paths and other pins preserved, no backups or publication.
 
 - **Native frustum increment complete:** Shared runtime `0f3fd15` caches indexed
   pose bounds and rejects ordinary draws wholly outside the exact camera volume.

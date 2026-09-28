@@ -9,7 +9,26 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current checkpoint: native frustum culling (Milestones 4/6).** Shared runtime
+**Current checkpoint: native audio artwork (Milestone 3 / TB2–TB3).** Canonical
+Shared `d2596c5` supplies bounded Windows artwork through the existing media
+thumbnail path and common persistent cache. AWE main `63ad4d6`, tested runtime
+`a23bf59`, pins that exact commit. Audio and Files adopt it without separate image
+extraction; source leases, duration metadata, note fallbacks and checks remain.
+
+All 44 focused native checks pass. Final AWE Windows Release passes with zero
+warnings/errors. Actual Files MP3/WAV artwork, Audio WAV artwork, missing/malformed
+fallbacks, durations and check retention through List/Thumbnail switching pass.
+Browsing/checking does not select or play audio. AWE PID 43120 is left open in
+Audio for review; old PID 44148 closed normally. All source edits are committed
+in canonical checkouts and build/test handles are terminal. See
+[changed files, exact receipts and remaining scope](docs/native-audio-artwork.md).
+Initial native/compile failures and repaired warnings remain recorded. Archive/
+live/recovered artwork, mid-extraction replacement, other consumers, current
+callable hashes and broader migration/release gates remain open. No backups or
+publication; peer Shared/BMT changes are preserved. Continue the existing AWE
+component checklist before advancing the consumer order.
+
+**Previous checkpoint: native frustum culling (Milestones 4/6).** Shared runtime
 `0f3fd15` skips ordinary draws wholly outside the actual camera clip volume using
 cached indexed pose bounds. Sky, billboards and camera-facing skins remain
 conservative. Source identities, picking and transparent order remain intact.

@@ -9,7 +9,14 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Native frustum adoption � AWE 0841265 / Shared 0f3fd15:** existing Models/Levels
+**Native audio artwork — AWE a23bf59 / Shared d2596c5:** Audio and Files use
+the common native artwork reader, worker and cache. Shared's 44 focused checks
+pass; final AWE Windows Release has zero warnings/errors. Actual MP3/WAV artwork,
+music-note fallbacks, durations and independent export-check retention pass.
+Archive/private-game artwork and broader lifecycle/release gates remain open.
+See [implementation, adoption and evidence](native-audio-artwork.md).
+
+**Native frustum adoption — AWE 0841265 / Shared 0f3fd15:** existing Models/Levels
 consume shared cached-pose culling without an application renderer copy. Locked
 Windows Release and actual Models rendering/picking pass. Shared's 26-placement
 GPU fixture submits two draws with identical reference pixels and original pick

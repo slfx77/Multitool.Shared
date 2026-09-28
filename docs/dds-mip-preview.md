@@ -35,6 +35,12 @@ exports retain their existing full-resolution semantics; inspecting a smaller
 level does not silently lower an export's resolution. Container images do not
 acquire fabricated mip metadata.
 
-Implementation is in progress in canonical Shared and AWE main. Build, consumer
-integration and actual native interaction acceptance are recorded separately in
-WORKING-STATE; this document alone is not acceptance evidence.
+Runtime **2ef42eb** and analyzer cleanup **9598265** are committed in canonical
+Shared. Release passes, with 175 selected DDS/packed cases at the runtime and
+42 mip cases at the cleanup. AWE **93e61f6** pins **9598265** and passes portable
+Release, 343 selected image/texture/model/CLI tests and Windows GUI Release with
+zero warnings/errors. The actual built application starts and exposes its native
+workspace. Desktop capture returned a different surface, so keyboard/mip/channel,
+language, resizing and source-replacement interactions remain unverified. Exact
+receipts and earlier repaired diagnostics are in WORKING-STATE. Compilation and
+portable fixtures do not substitute for those interaction gates.

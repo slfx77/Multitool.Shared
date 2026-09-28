@@ -11,15 +11,34 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Checkpoint **d621afb**; reflected-face runtime **f946409** | DrawnWinding complete export/render passes; AuthoredFront held by memory admission. DDS mip decoding and native selector are being implemented for AWE. Prior typed/native evidence remains source-scoped. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **5579066**, tested adoption **76d1dc2**, exact Shared **c7bb6e9660c2c54d2bd7eb0859ab018959314ad3** | Portable Release, 227 selected model/CLI/Granny cases and Windows GUI Release pass. GUI compiled, not launched. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | DDS runtime **2ef42eb**, cleanup **9598265**; reflected-face runtime **f946409** | Bounded authored mip decoding and native selector implemented. Shared Release and focused cases pass. AuthoredFront Blender rendering and broader native/engine gates remain open. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **b856906**, tested **93e61f6**, integration **8a4f76e**, exact Shared **9598265fd893d340bc9046d17a87b49e3cfb371d** | Portable Release, **343** selected cases and Windows GUI Release pass; GUI starts. Mip interaction pending because desktop capture did not correspond to AWE. |
 
-Current component: authored DDS mip selection in AWE Textures. Active files:
-Shared `Media/Images/DdsImageDecoder`, `DdsMipChainInfo`, `DdsMipLevelInfo`,
-`WinUI/Images/ImagePreviewControl`, `ImageMipOption`, common image strings,
-and focused DDS tests. AWE adapters extend `DdsFile` and texture preview
-preparation/selection. Existing top-level interpretation and export resolution
-remain compatible. New mip support is not yet built or accepted.
+Current component: authored DDS mip selection in AWE Textures is implemented
+and adopted. Shared owns `Media/Images/DdsImageDecoder`, `DdsMipChainInfo`,
+`DdsMipLevelInfo`, `WinUI/Images/ImagePreviewControl`, `ImageMipOption` and
+common captions. AWE owns the thin `DdsFile` interpretation adapter,
+`TexturePreviewPreparation`, Textures selection and detail presentation.
+Selected-level decoding skips other stored payloads and uses bounded buffers.
+AWE retains floor-scaled masks, valid top-level fallback with a diagnostic,
+channel/zoom preferences and full-resolution export semantics. No generated
+mips or new thumbnail recipes. See [behavior and limits](docs/dds-mip-preview.md).
+
+Shared Release passes at **9598265** with 104 existing warnings and none in
+changed files. All **175** selected DDS/packed-pixel cases passed at **2ef42eb**;
+the **42** mip cases pass again after the analyzer-only cleanup. AWE portable
+Release at **93e61f6** passes with 14 existing warnings; all **343** selected
+DDS/image/texture-export/model/CLI cases pass. Windows GUI Release has **zero
+warnings/errors**, and the built AWE starts with its native workspace tree.
+The desktop screenshot did not correspond to the selected AWE window, so no
+input was sent and actual mip interaction remains pending. The newly launched
+AWE process was retired; this is not normal-close lifecycle evidence. Source,
+payload hashes and the startup tree are in `DdsMipAweInteraction01`.
+
+All build/test handles are terminal and source editing is released. Next:
+actual native mip/channel/zoom and source-replacement interaction when desktop
+capture is usable, then remaining AWE workflow/native gates. No component or
+application migration is declared complete from compilation alone.
 
 The preceding Blender reflected-face runtime is **f946409**, with maintained
 test repairs through **d621afb**. Version 7 distinguishes per-instance
@@ -37,8 +56,8 @@ child cap is now 3 GiB plus a 2 GiB reserve; the successful DrawnWinding run
 measured a 2.22 GiB peak job footprint. Default build admission remains 4 GiB.
 See [implementation and evidence](docs/blender-reflected-face-culling.md).
 
-AWE still has its verified **c7bb6e9** pin; adoption of these changes awaits
-consumer checks. Missing-material defaults, AuthoredFront skins, reflected
+AWE now adopts these Shared changes at **9598265** with the consumer checks
+above; the separately pending AuthoredFront render evidence remains a gap. Missing-material defaults, AuthoredFront skins, reflected
 lighting/normal-map fidelity and broader engine/corpus parity remain gaps.
 All build/test handles are terminal while source editing proceeds. Peer dirty
 paths and paused Bethesda worktrees/pins are preserved.
@@ -78,7 +97,7 @@ The 28 C# routing cases and 90 importer test methods pass; importer tests mock B
 surfaces and do not establish rendered texel/filtering fidelity. PREMUL fidelity rows
 remain Degraded with a 1/255 allowance and unknown observed error.
 
-All checks are terminal while the DDS component is edited in canonical Shared
+All checks are terminal and the DDS component is committed in canonical Shared
 and AWE main. Default 4 GiB admission, isolated compilation and one node remain;
 only the documented Blender run raised its admission floor.
 Original Bethesda worktrees, its application checkout/pin and peer dirty paths are
@@ -106,6 +125,9 @@ Receipts are under canonical Shared `TestOutput/archive-waveform-20260914/`.
 
 | Receipt | Scope and result |
 | --- | --- |
+| `DdsMipSharedBuild01/Tests01`, `Build02/Tests02` | Shared **2ef42eb** passes Release and 175 selected cases; cleanup **9598265** passes Release (104 existing warnings, none in changed files) and all 42 mip cases. Two introduced diagnostics were fixed without changing pixel behavior. |
+| `DdsMipAweBuild02/Tests02/Gui01` | AWE **93e61f6**, pin **9598265**: portable Release (14 existing warnings), 343 selected cases, and Windows GUI Release (zero warnings/errors) pass. Build01 at 17bddf3 exposed three new diagnostics, repaired in 93e61f6. Tests01 rejected an invalid filter and ran no tests. |
+| `DdsMipAweInteraction01` | Same built AWE starts and exposes the native workspace tree. Screenshot did not correspond to the selected AWE window; no input sent, mip interaction remains pending. Payload hashes and startup tree retained; only the newly launched app process retired. |
 | `ReflectedFacesBlenderIntegration04` | **0df522e**: complete DrawnWinding case passes; AuthoredFront readback refused below 5 GiB. Measured peak job memory 2,382,577,664 bytes. |
 | `ReflectedFacesBlenderIntegration03` | **9e37850**: existing typed-facing integration passes (195 observations); new reflection cases exposed a test-only JSON logging error repaired in 0df522e. |
 | `ReflectedFacesBlenderIntegration05` | **d621afb**: 5.5 GiB per-run admission timed out; no tests executed. Default floor unchanged. |
@@ -150,7 +172,7 @@ inferred from these checks. No desktop interaction is running.
 
 ## Next acceptance and remaining scope
 
-AWE `761a9a0 / f9b94be` passes portable/Windows GUI Release and 227 focused model/CLI cases. Continue actual AWE native/GUI acceptance and remaining workflow implementation. Existing AWE
+AWE `93e61f6 / 9598265` passes portable/Windows GUI Release and 343 focused image, texture, model and CLI cases. Continue actual AWE native/GUI acceptance and remaining workflow implementation. Existing AWE
 operations already delegate packaging and result formatting to Shared; no version
 assumptions or retired blend reason-code dependencies required an application repair.
 Typed billboard native scheduling, rigid rendering and reflected-culling integration

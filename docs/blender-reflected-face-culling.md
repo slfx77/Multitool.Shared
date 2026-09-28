@@ -84,6 +84,7 @@ but an outdated bind-projection AST loader; **d621afb** repairs that loader,
 and run 03 passes all eight affected methods. The other 100 are unchanged.
 The initial Python admission timeout remains in run 01.
 
-AWE still retains its verified **c7bb6e9** pin. Reflected-face consumer adoption
-and the AuthoredFront rendered check remain pending; the successful component
-checks do not establish broader engine, corpus or release parity.
+AWE **93e61f6** now pins Shared **9598265**, including this runtime, and passes
+343 selected portable cases plus Windows GUI Release. AuthoredFront's rendered
+check remains pending; consumer compilation does not establish that result or
+broader engine, corpus or release parity.

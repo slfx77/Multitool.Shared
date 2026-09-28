@@ -9,6 +9,15 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Current AWE DDS mip checkpoint — 93e61f6 / Shared 9598265:** Textures uses
+the shared native selector and bounded authored-level extents while preserving
+AWE's pixel interpretation and full-resolution exports. Shared portable checks,
+343 selected AWE cases and Windows GUI Release pass; the actual app starts.
+Native mip interaction remains pending because desktop capture did not match the
+selected AWE window. See [mip behavior and limits](dds-mip-preview.md) and
+[active work / exact receipts](../WORKING-STATE.md). The earlier image checkpoints
+below retain their historical source scopes.
+
 **Current media policy (September 25):** installed Windows codecs first, optional
 Shared FFmpeg second, then application codecs, for audio and video. Shared owns
 native playback, provider selection, alternate-track controls, independent

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared checkpoint **d621afb**: DrawnWinding full Blender export/render passes; AuthoredFront still held by memory admission. 108 importer methods covered. Active: authored DDS mip decoding and native selector in canonical Shared, AWE texture adapter on main. No builds active during edits. AWE verified pin **c7bb6e9** unchanged pending adoption. BMT checkpoints preserved. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime **2ef42eb**, cleanup **9598265**: bounded authored DDS mips and native selector. Release, 175 selected checks and 42 focused cleanup checks pass. AWE main **b856906**, tested **93e61f6**, exact pin **9598265**: portable/GUI Release and 343 cases pass; app starts. Native mip interaction and AuthoredFront rendered check remain pending. All handles terminal; BMT checkpoints preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,28 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **DDS mip component adopted — Shared 9598265 / AWE 93e61f6:** bounded
+  authored-level metadata/decoding and the shared native selector are implemented
+  in canonical Shared. AWE Textures reuses its source lease/latest-only preview
+  job, retains its original mask arithmetic and full-resolution exports, and
+  reports strict-chain failures without hiding valid top-level images. Common
+  controls keep channel/zoom preferences and live-localized level labels.
+- **Executed checks:** Shared Release and 175 selected DDS/packed cases pass at
+  2ef42eb; cleanup 9598265 passes Release and all 42 mip cases. AWE portable
+  Release (14 existing warnings), all 343 selected cases and Windows GUI Release
+  (zero warnings/errors) pass at 93e61f6. Main b856906 adds the result record.
+  Actual built AWE starts and returns its native workspace tree. Screenshot
+  capture did not correspond to AWE, so no input was sent; keyboard/mip/language,
+  resize and source-replacement interaction remain pending. Only the newly
+  launched AWE process was retired; no normal-close lifecycle claim.
+- **Handoff:** all build/test handles terminal, source released, AWE clean at
+  the exact committed pin. WORKING-STATE records current files, initial repaired
+  diagnostics, the rejected test filter and artifact hashes. AuthoredFront's
+  complete Blender render check, affected skins, engine/corpus parity and other
+  AWE gates remain outstanding. Default build admission remains 4 GiB. No BMT
+  pin/worktree changes, new backups, clones, public pushes or releases. All six
+  milestones and TB1–TB6 remain active.
 
 - **Current work — DDS mips:** implementing bounded authored-level inspection /
   decoding and the shared native mip selector; AWE Textures adopts these through

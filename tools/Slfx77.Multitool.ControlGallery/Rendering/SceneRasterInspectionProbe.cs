@@ -28,6 +28,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
     private readonly JsonArray _checks = [];
     private readonly JsonArray _queries = [];
     private readonly JsonArray _lighting = [];
+    private readonly JsonArray _frustum = [];
     private readonly List<SceneRasterInspectionSource> _sources = [];
     private NativeSceneView? _view;
     private Task? _run;
@@ -51,6 +52,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
     {
         ["cases"] = _cases, ["frames"] = _frames, ["queries"] = _queries.Count,
         ["lightingCaptures"] = _lighting.Count,
+        ["frustumCaptures"] = _frustum.Count,
         ["assertions"] = _checks.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
         ["leases"] = _graphics.LeaseCount, ["device"] = _graphics.Device?.Identity ?? 0,
         ["fenceTarget"] = _graphics.Device?.LastSignaledFence ?? 0,
@@ -87,16 +89,93 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
             _cleanup.Add(surface, "raster probe surface", 1);
             var cases = SceneRasterInspectionInputs.Create();
             foreach (var fixture in cases) await RunCaseAsync(fixture, lease, surface, _cancellation.Token);
+            await RunFrustumAsync(lease, surface, _cancellation.Token);
             await RunMountedAsync(view, cases[0].Document, cases[6].Document, _cancellation.Token);
-            Require(_cases == cases.Length + 1, "all GPU cases and one mounted ownership case completed");
+            Require(_cases == cases.Length + 2, "all GPU cases, frustum comparison and mounted ownership completed");
             WriteJson("raster-inspection.json", new JsonObject
             {
-                ["state"] = State, ["queries"] = _queries.DeepClone(), ["lighting"] = _lighting.DeepClone()
+                ["state"] = State, ["queries"] = _queries.DeepClone(), ["lighting"] = _lighting.DeepClone(),
+                ["frustum"] = _frustum.DeepClone()
             });
             _trace.Write("suite-passed", State);
             completion.SetResult();
         }
         catch (Exception error) { completion.SetException(error); }
+    }
+
+    /// <summary>Compares complete raster output against a separately authored visible-only scene while counting submitted draws.</summary>
+    /// <param name="lease">The retained native device lease.</param><param name="surface">The fixed real swap-chain target.</param>
+    /// <param name="token">The probe lifetime checked during preparation, readback and inspection.</param>
+    /// <returns>Completion after exact pixel comparison, draw-count reduction and original occurrence picking.</returns>
+    private async Task RunFrustumAsync(Direct3D12GraphicsLease lease, Direct3D12Surface surface, CancellationToken token)
+    {
+        var appearance = SceneRasterInspectionInputs.Appearance();
+        var camera = appearance.CreateFrame(257f / 129);
+        byte[]? referencePixels = null;
+        foreach (var document in new[] { SceneFrustumProbeInputs.VisibleOnly(), SceneFrustumProbeInputs.Full() })
+        {
+            token.ThrowIfCancellationRequested();
+            var full = document.Name == "frustum-full";
+            var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);
+            var samples = evaluator.CreateWorkspace(0, Megabyte, token);
+            evaluator.EvaluateRest(samples, token);
+            var textures = await SceneTexturePixels.PrepareAsync(samples.Pose, Megabyte, Megabyte, token);
+            var renderer = new SceneRenderer(samples, textures,
+                new SceneRenderBudget(Megabyte, Megabyte, Megabyte, Megabyte), appearance.CreateParameters(camera));
+            _cleanup.Add(renderer, document.Name + " renderer");
+            renderer.Initialize(lease);
+            var frame = new NativeViewportFrame(31, Stopwatch.GetTimestamp(), 0);
+            Require(renderer.Render(surface, in frame), document.Name + ": frame presented");
+            _frames++;
+            var pixels = surface.CapturePresentedFrame(Megabyte, token);
+            Require(pixels.Length == 257 * 129 * 4, document.Name + ": complete bounded BGRA readback");
+            Require(renderer.LastDrawCount == 2, document.Name + ": exactly two submitted visible draws");
+            Require(samples.Pose.Instances.Count == (full ? 26 : 2), document.Name + ": original instances retained");
+            CheckFrustumPixel(document.Name, pixels, new Vector2(0.5f, 0.53f), 255);
+            CheckFrustumPixel(document.Name, pixels, new Vector2(0.94f, 0.7f), 255);
+            CheckFrustumPixel(document.Name, pixels, new Vector2(0.05f, 0.05f), 0);
+            if (!full) referencePixels = pixels;
+            else
+            {
+                Require(referencePixels is not null && pixels.AsSpan().SequenceEqual(referencePixels),
+                    "frustum: full scene pixels exactly match independently authored visible-only scene");
+                Require(renderer.LastDrawCount < samples.Pose.Instances.Count,
+                    "frustum: offscreen placements reduce submitted draws without deleting source instances");
+                var mapping = new SceneTriangleInspectionProvider(new object(), 1, samples.Pose,
+                    new SceneTriangleInspectionLimits(32, 32, 32, 16), token);
+                var location = new SceneInspectionLocation(new Vector2(0.5f, 0.53f), 257, 129);
+                var candidates = SceneInspectionCandidates.Create(mapping, samples.Pose, null, camera, location, token);
+                int[] originalNodes = [4, 5, 10, 11, 16, 17, 22, 23, 24];
+                Require(candidates.Select(static candidate => candidate.NodeIndex).SequenceEqual(originalNodes),
+                    "frustum: center candidates retain original nodes including conservative near/far candidates");
+                var results = RunQuery("frustum-full", new SceneRasterInspectionQuery("center-original-identity", location.Center,
+                    [0, 0, 0, 0, 0, 0, 0, 0, 25], [0, 0, 0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 0, 0, 0, 0]),
+                    renderer, mapping, samples.Pose, candidates, camera, location, token);
+                Require(results.Count == 1 && results[0].Target.OccurrenceIndex == 24,
+                    "frustum: center raster hit remains original occurrence twenty-four");
+            }
+            _frustum.Add(new JsonObject
+            {
+                ["case"] = document.Name, ["sourceInstances"] = samples.Pose.Instances.Count,
+                ["submittedDraws"] = renderer.LastDrawCount, ["expectedDraws"] = 2,
+                ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(pixels)),
+                ["matchesVisibleOnly"] = full,
+                ["scope"] = "ordinary posed placements; camera-dependent geometry remains outside this qualification"
+            });
+        }
+        _cases++;
+        _trace.Write("case-passed", new JsonObject { ["id"] = "frustum-visible-equivalence", ["cases"] = _cases });
+    }
+
+    /// <summary>Checks independently selected foreground, clipping-edge and background pixels in actual raster output.</summary>
+    /// <param name="id">The source fixture identity.</param><param name="pixels">The complete tight BGRA readback.</param>
+    /// <param name="position">The independently selected normalized pixel location.</param><param name="gray">Expected opaque grayscale byte.</param>
+    private void CheckFrustumPixel(string id, byte[] pixels, Vector2 position, byte gray)
+    {
+        var location = new SceneInspectionLocation(position, 257, 129);
+        var offset = (location.PixelY * 257 + location.PixelX) * 4;
+        Require(pixels[offset] == gray && pixels[offset + 1] == gray && pixels[offset + 2] == gray && pixels[offset + 3] == 255,
+            id + ": literal raster color at " + position);
     }
 
     /// <summary>Stages one exact scene, then submits bounded identity queries through the production native renderer.</summary>

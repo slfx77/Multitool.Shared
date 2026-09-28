@@ -16,19 +16,31 @@ internal sealed class SceneDrawOrder : IComparer<int>
     private readonly byte[] _passes;
     private readonly bool[] _sky;
     private readonly int[] _indices;
+    private readonly Vector3[] _minimum;
+    private readonly Vector3[] _maximum;
+    private long _boundsVersion = -1;
     private int _count;
 
     /// <summary>Allocates reusable order storage for one exact validated placement domain.</summary>
     /// <param name="pose">Borrowed workspace whose arrays and topology remain fixed.</param>
     /// <param name="presentation">Optional matching view layout supplying inherited background identity.</param>
-    /// <remarks>Retained array payload is fourteen bytes per instance, excluding array/object headers.</remarks>
-    internal SceneDrawOrder(ScenePoseWorkspace pose, ScenePresentationWorkspace? presentation = null)
+    /// <param name="maximumBytes">Nonnegative numeric storage allowance, excluding array/object headers.</param>
+    /// <exception cref="InvalidOperationException">The exact placement domain exceeds the storage allowance.</exception>
+    /// <remarks>Retained array payload is thirty-eight bytes per instance, excluding array/object headers.</remarks>
+    internal SceneDrawOrder(ScenePoseWorkspace pose, ScenePresentationWorkspace? presentation = null,
+        long maximumBytes = 64L * 1024 * 1024)
     {
+        ArgumentNullException.ThrowIfNull(pose);
+        ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
+        if (checked(38L * pose.Instances.Count) > maximumBytes)
+            throw new InvalidOperationException("Scene draw ordering storage budget exceeded.");
         _pose = pose;
         _indices = new int[pose.Instances.Count];
         _depths = new double[_indices.Length];
         _passes = new byte[_indices.Length];
         _sky = new bool[_indices.Length];
+        _minimum = new Vector3[_indices.Length];
+        _maximum = new Vector3[_indices.Length];
         for (var index = 0; index < _indices.Length; index++)
         {
             var instance = pose.Instances[index];
@@ -62,36 +74,53 @@ internal sealed class SceneDrawOrder : IComparer<int>
             if (pose.Instances[index] != _pose.Instances[index])
                 throw new ArgumentException("Draw ordering cannot replace source placement identities.", nameof(pose));
         _pose = pose;
+        _boundsVersion = -1;
     }
 
-    /// <summary>Recomputes referenced bounds and sorting for an already-published pose and finite camera.</summary>
+    /// <summary>Culls ordinary posed bounds and sorts retained draws for one complete camera sample.</summary>
     /// <param name="parameters">One coherent camera sample for the entire native frame.</param>
     /// <param name="presentation">Optional complete corrections for this exact pose and camera.</param>
+    /// <param name="cancellationToken">Cancellation checked during bounds scans and before sorting.</param>
     /// <exception cref="InvalidOperationException">No complete pose is available.</exception>
-    /// <remarks>Costs O(I + D log D) time for blended index references I and draw instances D,
-    /// with no per-update owned arrays. The comparison-based sort uses bounded stack storage.</remarks>
-    internal void Update(SceneRenderParameters parameters, ScenePresentationWorkspace? presentation = null)
+    /// <exception cref="OperationCanceledException">The containing frame was canceled.</exception>
+    /// <remarks>A changed pose costs O(I) for all index references. Camera-only changes reuse these bounds.
+    /// Sorting costs O(D log D) for draw instances D, plus referenced vertices of blended camera-dependent
+    /// draws. Sky, billboards and facing skins remain conservatively admitted. No per-update owned arrays.</remarks>
+    internal void Update(SceneRenderParameters parameters, ScenePresentationWorkspace? presentation = null,
+        CancellationToken cancellationToken = default)
     {
         if (!_pose.HasPose) throw new InvalidOperationException("Draw ordering requires a published scene pose.");
+        cancellationToken.ThrowIfCancellationRequested();
+        RefreshBounds(cancellationToken);
+        var clip = new SceneClipVolume(parameters.ViewProjection);
         _count = 0;
         for (var index = 0; index < _indices.Length; index++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var instance = _pose.Instances[index];
             if (presentation is not null && !presentation.IsVisible(instance.NodeIndex)) continue;
+            var cameraDependent = _sky[index] || presentation?.IsBillboard(instance.NodeIndex) == true ||
+                presentation?.IsCameraAffectedSkin(instance.NodeIndex) == true;
+            var minimum = _minimum[index];
+            var maximum = _maximum[index];
+            if (!cameraDependent && !clip.MayIntersect(minimum, maximum)) continue;
             _indices[_count++] = index;
             if (_passes[index] == 0 || _sky[index]) continue;
-            var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
-            var positions = (presentation?.GetWorldPositions(index) ?? _pose.GetWorldPositions(index)).Span;
-            var correction = presentation?.GetWorldCorrection(instance.NodeIndex) ?? Matrix4x4.Identity;
-            var minimum = new Vector3(float.PositiveInfinity);
-            var maximum = new Vector3(float.NegativeInfinity);
-            foreach (var vertex in primitive.Indices)
+            if (cameraDependent)
             {
-                var position = positions[checked((int)vertex)];
-                if (presentation is not null)
-                    position = Vector3.Transform(position, correction);
-                minimum = Vector3.Min(minimum, position);
-                maximum = Vector3.Max(maximum, position);
+                var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+                var positions = (presentation?.GetWorldPositions(index) ?? _pose.GetWorldPositions(index)).Span;
+                var correction = presentation?.GetWorldCorrection(instance.NodeIndex) ?? Matrix4x4.Identity;
+                minimum = new Vector3(float.PositiveInfinity);
+                maximum = new Vector3(float.NegativeInfinity);
+                var visited = 0;
+                foreach (var vertex in primitive.Indices)
+                {
+                    if ((visited++ & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+                    var position = Vector3.Transform(positions[checked((int)vertex)], correction);
+                    minimum = Vector3.Min(minimum, position);
+                    maximum = Vector3.Max(maximum, position);
+                }
             }
             // Double intermediates retain finite centers and distances even at opposite float extrema.
             var x = ((double)minimum.X + maximum.X) * 0.5 - parameters.Eye.X;
@@ -99,7 +128,40 @@ internal sealed class SceneDrawOrder : IComparer<int>
             var z = ((double)minimum.Z + maximum.Z) * 0.5 - parameters.Eye.Z;
             _depths[index] = x * parameters.Forward.X + y * parameters.Forward.Y + z * parameters.Forward.Z;
         }
+        cancellationToken.ThrowIfCancellationRequested();
         Array.Sort(_indices, 0, _count, this);
+    }
+
+    /// <summary>Caches indexed bounds from one published pose, independently of camera and visibility.</summary>
+    /// <param name="cancellationToken">Cancellation checked per placement and per 4096 references.</param>
+    /// <remarks>Pose identity changes invalidate in SetPose even when two sample banks have equal versions.
+    /// Morphs, skinning and matrix animation are already present in these world-space positions.</remarks>
+    private void RefreshBounds(CancellationToken cancellationToken)
+    {
+        if (_boundsVersion == _pose.Version) return;
+        var version = _pose.Version;
+        for (var index = 0; index < _indices.Length; index++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var instance = _pose.Instances[index];
+            var primitive = _pose.Document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
+            var positions = _pose.GetWorldPositions(index).Span;
+            var minimum = new Vector3(float.PositiveInfinity);
+            var maximum = new Vector3(float.NegativeInfinity);
+            var visited = 0;
+            foreach (var vertex in primitive.Indices)
+            {
+                if ((visited++ & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+                var position = positions[checked((int)vertex)];
+                minimum = Vector3.Min(minimum, position);
+                maximum = Vector3.Max(maximum, position);
+            }
+            _minimum[index] = minimum;
+            _maximum[index] = maximum;
+        }
+        if (_pose.Version != version)
+            throw new InvalidOperationException("The scene pose changed while preparing draw bounds.");
+        _boundsVersion = version;
     }
 
     /// <summary>Compares one opaque-first ordering with descending transparent depth and stable identity ties.</summary>

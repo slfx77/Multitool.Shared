@@ -73,7 +73,12 @@ public sealed class SceneDrawOrderTests
     /// <param name="forwardZ">Which way it faces: +1 toward increasing Z, -1 toward decreasing.</param>
     private static SceneRenderParameters Camera(float eyeZ = 0f, float forwardZ = 1f)
     {
-        return new SceneRenderParameters(Matrix4x4.Identity, new Vector3(0f, 0f, eyeZ),
+        var eye = new Vector3(0f, 0f, eyeZ);
+        // This ordering fixture admits geometry on both sides of the eye. Visibility is covered
+        // separately; reversing/advancing the eye must not remove the depths being compared here.
+        var view = Matrix4x4.CreateLookAt(eye, eye + new Vector3(0, 0, forwardZ), Vector3.UnitY);
+        var projection = Matrix4x4.CreateOrthographic(8, 8, -1000, 1000);
+        return new SceneRenderParameters(view * projection, eye,
             new Vector3(0f, 0f, forwardZ), Vector3.Zero, -Vector3.UnitZ, 1f, Vector3.Zero);
     }
 
@@ -161,7 +166,8 @@ public sealed class SceneDrawOrderTests
         // correctly leads. The nearer draw is placed FIRST in source order on purpose: if it were
         // second, the tie-break would coincide with the correct answer and hide the defect.
         var order = Order(Scene([2e38f, 3e38f], 0, 1),
-            new SceneRenderParameters(Matrix4x4.Identity, new Vector3(0f, 0f, -3e38f),
+            // A finite matrix maps the intended extreme depths to approximately .4 and .6.
+            new SceneRenderParameters(Matrix4x4.CreateScale(1, 1, 2e-39f), new Vector3(0f, 0f, -3e38f),
                 Vector3.UnitZ, Vector3.Zero, -Vector3.UnitZ, 1f, Vector3.Zero));
 
         Assert.Equal([1, 0], order);

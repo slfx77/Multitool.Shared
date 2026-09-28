@@ -101,7 +101,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                     _presentationNormals = new ScenePresentationNormals(pose, normals.MinimumReciprocalCondition, budget.PresentedNormalBytes);
             }
         }
-        _order = new SceneDrawOrder(pose, _presentation);
+        _order = new SceneDrawOrder(pose, _presentation, budget.DrawOrderBytes);
     }
 
     /// <summary>Gets readiness only after all native owners initialize; a failed frame permanently faults this owner.</summary>
@@ -119,6 +119,8 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     internal long PresentedGeneration { get; private set; }
     /// <summary>Gets the number of successful real native Present calls from this renderer.</summary>
     internal long PresentedFrames { get; private set; }
+    /// <summary>Gets submitted scene draws from the last successful render, including offscreen capture.</summary>
+    internal int LastDrawCount { get; private set; }
 
     /// <summary>Changes camera and lighting together without recreating the scene or any native resource owner.</summary>
     /// <param name="parameters">Complete finite camera and lighting sample.</param>
@@ -383,7 +385,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             }
             if (_orderDirty)
             {
-                _order.Update(_parameters, _presentation);
+                _order.Update(_parameters, _presentation, cancellationToken);
                 _orderDirty = false;
                 _selectionDirty = true;
             }
@@ -421,6 +423,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
             }
             else device.Present((Direct3D12Surface)native);
             _textures.CompleteUploads();
+            LastDrawCount = _order.Indices.Length;
             if (readback is null)
             {
                 PresentedPoseVersion = version;

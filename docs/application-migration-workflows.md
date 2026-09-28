@@ -9,7 +9,17 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current AWE runtime `21a5200`, exact Shared pin `efb7de1`:** native sixteen-bit
+**Current AWE runtime `f15784a`, exact Shared pin `603b72a`:** authored RGBA16 DDS
+levels survive shared export/import and actual Models/thumbnail preparation.
+Mixed-depth chains promote without narrowing; partial mips and transparent RGB
+remain exact. Locked portable builds and 234 Media / 22 AWE affected cases pass,
+no skips. The separate ModelWriter direct-DDS16 recipe remains unsupported.
+Locked Windows Release passes with zero warnings/errors; prior GPU/GUI evidence
+retains its source. No new GUI/GPU run is claimed.
+[Completion at a glance](../WORKING-STATE.md) separates remaining implementation
+from interaction and release gates. AWE continues before NMT.
+
+**Previous AWE runtime `21a5200`, exact Shared pin `efb7de1`:** native sixteen-bit
 PNG textures preserve channel precision through decoding, color/data mip preparation
 and float GPU upload. Media 57/AWE 18 focused cases, 38 actual preparation cases,
 eight GPU captures and 60 native assertions pass. Locked Windows Release has zero

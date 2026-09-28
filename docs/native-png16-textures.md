@@ -86,7 +86,48 @@ generated/authored/mixed-depth mip contents and exact budgets. Fenced native
 captures distinguish adjacent alpha samples across one shader cutoff and check
 color/data sampling. A plain sixteen-bit PNG GLB fixture supports the AWE check.
 
-The existing authored-mip DDS exporter explicitly refuses greater-than-eight-bit
-samples. This native renderer change does not remove that separate export limit.
+## Authored sixteen-bit DDS levels
+
+Shared `603b72a` extends the existing authored-mip exporter and scene importer to
+straight-alpha `R16G16B16A16_UNORM` DDS (DXGI 11). Any sixteen-bit PNG level
+promotes the whole chain; eight-bit samples expand exactly by 257. Partial chains
+remain partial, every authored level keeps its pixels, and the original base PNG
+remains the GLB fallback. Ordinary RGBA8 DDS output remains byte-identical.
+
+The existing PNG exporter accepts borrowed little-endian `Rgba16Image` samples
+and writes sixteen-bit RGBA PNGs, preserving low bits and nonzero RGB at zero
+alpha. Original grayscale/RGB `tRNS` markers are compared in their sixteen-bit
+sample domain. The initial codec-only conversion misapplied these markers;
+`Rgba16DdsMediaTests01` preserves that failure and the tests remain unchanged.
+
+All PNG level headers, dimensions and chain lengths are admitted before pixel
+decoding. Working-byte accounting covers the wide payload and codec/PNG buffers;
+bounded row/chunk work observes cancellation. DDS metadata inspection admits the
+wide layout, while RGBA8 APIs continue to reject precision narrowing. Float,
+signed, typeless, cube, array and alternate-alpha layouts remain explicit limits.
+
+The separate ModelWriter PNG-only profile is unchanged. It preserves encoded
+PNG16 inputs, but direct DDS16 image recipes still require higher-precision pixel
+preparation. This increment does not close that separate writer gap or general
+standalone DDS16 image-viewer support.
+
+Locked Shared Release passes with 108 existing warnings and zero errors; all
+234 affected Media cases pass, with no skips. These cover exact channel words,
+transparent RGB, every grayscale value, mixed-depth and partial chains, two GLB
+export/import passes, metadata-only reads, cancellation and malformed input.
+Receipts: `Rgba16DdsMediaBuild02` and `Rgba16DdsMediaTests02`. Earlier renderer/GPU
+evidence above remains tied to its recorded source; no new GPU pass is claimed.
+
+AWE `f15784a` pins `603b72a`. Its locked portable Release builds with 40 existing
+warnings; all 22 focused Models/thumbnail preparation, original-byte export and
+PNG/compressed-DDS compatibility cases pass, no skips. The new independent DDS
+fixture includes a distinct fallback, an unused material before the actual bound
+material, low channel bits, transparent RGB and a partial authored chain. Invalid
+float/typeless layouts and a truncated tail remain explicit failures. Receipts:
+`Rgba16DdsAweBuild01` and `Rgba16DdsAweTests01`.
+`Rgba16DdsAweGuiBuild01` passes the exact consumer's locked Windows Release with
+zero warnings/errors. No GUI was launched or native capture repeated for this
+portable codec increment.
+
 Default-frame/ancillary PNG limits in [PNG admission](native-png-admission.md)
 remain; no animated-PNG or color-profile interpretation is added.

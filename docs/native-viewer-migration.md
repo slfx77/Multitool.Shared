@@ -22,6 +22,12 @@ precision-preserving float GPU resources. The actual AWE GUI renders and inspect
 the synthetic texture at normal window size; its native CLI captures the visible
 side of the same single-sided fixture. See [precision and limits](native-png16-textures.md).
 
+Shared `603b72a` / AWE `f15784a` extend the existing DDS authored-mip path to RGBA16
+UNORM. Public GLB interchange retains authored levels and PNG fallbacks; actual
+AWE model/thumbnail preparation preserves the exact words. The separate
+ModelWriter direct-DDS16 image recipe remains unsupported. Portable evidence is
+recorded in the same component document; this increment adds no GPU parity claim.
+
 Bethesda's specialized Direct3D 12 and Win2D adapters remain application-owned.
 Neither normalized scene contracts nor a native window around a WebView alone
 establishes shared native rendering or complete consumer parity.
@@ -65,7 +71,7 @@ native drawing profile. They do not complete the application viewer migration.
 | [GPU geometry buffers](native-scene-buffer-probe.md) | 24 internal assertions, 28 complete fenced GPU byte comparisons and seven harness checks; independent arithmetic checked 332,825 vertices / 3,993,900 Float32 lanes | Explicit packing/publication inputs; no animation evaluator or material draw claim |
 | [Scene pipeline and textures](native-scene-pipeline-probe.md) | All 12 alpha/sidedness/winding PSOs, 52 fenced pixel readbacks and 101,879 compared pixels; 79 direct indexed draws and 53 Presents | Restricted profile plus one static gray-textured `SceneRenderer` entry path; broader animated rendering and sampler/material parity remain open |
 | [Strict PNG preparation](native-png-admission.md) | 67 required actual Windows cases, including exact positive pixels and rejection of corrupt chunks, incomplete zlib data and invalid filtered lengths | Historical eight-bit evidence; sixteen-bit coverage is recorded below. Ancillary semantics, palette-index validity and nondefault APNG frames remain outside admission |
-| [Sixteen-bit PNG textures](native-png16-textures.md) | 57 focused Media cases, 38 actual preparation cases, eight GPU captures/60 assertions, 18 AWE cases, Windows Release and actual native CLI/GUI rendering | Synthetic coverage on one adapter; authored sixteen-bit DDS mip export, nondefault APNG frames and profile interpretation remain outside this increment |
+| [Sixteen-bit PNG textures and authored DDS levels](native-png16-textures.md) | Original renderer: 57 Media cases, 38 actual preparation cases, eight GPU captures/60 assertions, 18 AWE cases, Windows Release and native CLI/GUI rendering. DDS follow-up: 234 Media and 22 AWE cases | Synthetic GPU coverage on one adapter; DDS follow-up has no new GPU pass. Direct ModelWriter DDS16 recipes, nondefault APNG frames and profile interpretation remain open |
 | [Portable camera frames](camera-frame.md) | 12 camera cases in the Core suite: Windows 224 passed with one existing symlink-privilege skip; Linux 225 passed with no skips | Camera/projection/ray math only; no interaction, collision or source-bound picking implementation |
 | [Posed bounds and framing](native-scene-framing.md) | Twelve new cases; its captured Core suite passes 236/237 on Windows with the existing symlink-privilege skip and 237/237 on Linux; 633 identical captured inputs and four assembly/PDB pairs on each platform | Explicit units, axes and viewport aspect; no native camera gestures, visibility extensions or application cutover |
 | [Orbit, pan and dolly](camera-navigation.md) | Thirty new cases pass on both platforms; Core 266/267 on Windows with the existing skip, 267/267 on Linux; 644 identical source inputs and four assembly/PDB pairs per platform | Portable immutable camera math with explicit limits; native gestures, fly/walk/jump, collision and inspection remain open |

@@ -9,7 +9,43 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Latest integrated runtime: AWE `21a5200`, exact Shared pin `efb7de1`.**
+### AWE completion at a glance
+
+Most common UI, browser, image/media and export-job ownership is integrated.
+AWE still has substantial implementation work before NMT becomes the active
+consumer; there is no measured completion percentage or completion-date estimate.
+
+| Area | Current position | Remaining completion work |
+| --- | --- | --- |
+| Shell, browsing, images, playback and exports | Most shared implementations adopted | Consolidated workflow interaction and lifecycle acceptance |
+| Models, Levels, maps and inspection | Native viewing and inspection for admitted content | Required rendering/export fidelity, then retirement of remaining browser paths |
+| Cached character portraits | Supported cases integrated | Broader idle-pose and resolved-appearance coverage |
+| Source replacement and job lifetime | Shared owners integrated | Outstanding picker, cancellation, long-job and shutdown interactions |
+| Quality and release readiness | Incremental focused evidence recorded | Complete quality, publish and applicable platform gates |
+
+Recent rendering/export work extends the common foundation AWE needs; it is part
+of the accepted migration. A usable GUI and passing focused tests do not close
+these remaining gates. The sequence remains AWE, NMT, BMT, then OTV.
+
+**Current source: AWE `f15784a`, exact Shared pin `603b72a`.**
+The existing authored-mip DDS writer/importer now preserves RGBA16 samples,
+mixed-depth promotion, partial chains and transparent RGB. Original PNG fallbacks
+and ordinary RGBA8 output remain unchanged. The shared PNG exporter exposes a
+borrowed RGBA16 contract; narrow consumers still reject silent downconversion.
+The separate ModelWriter direct-DDS16 recipe remains unsupported.
+
+Locked Shared/AWE portable Release builds pass with 108/40 existing warnings.
+All 234 affected Media cases and 22 actual AWE Models/thumbnail preparation and
+source-export cases pass, no skips. The first Media run exposed incorrect PNG16
+transparent-marker interpretation; exact original-domain comparison fixes it,
+with the tests unchanged. Receipts `Rgba16Dds*`; [scope](docs/native-png16-textures.md).
+Locked Windows Release also passes with zero warnings/errors. No new GUI/GPU
+acceptance is claimed. All changes are committed in canonical checkouts; no
+build/test handle or application window remains active. Other consumer pins and
+peer work are preserved. Next: remaining native fidelity and browser retirement,
+broader portraits, then the outstanding AWE workflow and completion gates.
+
+**Previous integrated runtime: AWE `21a5200`, exact Shared pin `efb7de1`.**
 Native previews and captures now preserve sixteen-bit PNG texture channels through
 bounded float32 color/data preparation and GPU upload. Windows handles RGB,
 grayscale-alpha and RGBA; the existing portable codec preserves exact grayscale

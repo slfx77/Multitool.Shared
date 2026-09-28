@@ -41,23 +41,46 @@ Cancellation never abandons an in-flight Windows operation or its stream.
 
 ## Acceptance
 
-Implementation checkpoint: `b51227c`, followed by compilation and probe corrections.
-The first focused run passes 48 Media cases and 37 PNG/authored-mip admission cases.
-The first two Gallery builds exposed enum qualification and public-wrapper API
-errors in the format query. The next two builds pass; native output and AWE
-adoption are not yet accepted.
+Verified Shared runtime: `efb7de1`; AWE runtime: `21a5200`, pinning that exact
+commit. Focused Media checks pass 57 cases, including all 65,536 grayscale words
+and transparent-key preservation. The unchanged admission/gray-expansion source
+passes 47 cases at `fb53eb3`. AWE's 18 focused cases exercise actual model/thumbnail
+preparation, retained source replacement, capture admission, malformed input and
+original-byte export. No cases were skipped.
+
+`Png16Native04` passes 38 actual preparation cases, eight fenced GPU captures and
+60 assertions on the NVIDIA GeForce RTX 4080. Color/data views, low alpha bits,
+generated/authored/mixed-depth mips and the RGBA8 control match their independent
+expectations. All graphics leases retire and PID45376 exits zero. The earlier
+compilation and native failures remain in their receipts.
+
+AWE's locked Windows Release passes with zero warnings/errors. Portable AWE and
+Media builds retain 40 and 108 existing warnings respectively; the final Gallery
+build reports five existing warnings. No changed-file diagnostics remain.
+`Png16AweNativeCapture02` renders the same GLB using `--renderer native` and an
+explicit camera on +Z. Capture01's default camera sees the culled back of this
+single-sided +Z-facing triangle; its empty image is retained, not counted as a
+successful rendered check.
+
+`Png16AweGui01` displays the native texture at normal size (1486 by 933), with no
+maximize or resize. Back view faces the source triangle; clicking it gives the
+exact generation/scene/node/occurrence/primitive/triangle identity and leaves
+export unchecked. Initial black screenshots and a monitor-capture error recover
+after fresh window/state acquisition. This establishes normal-size rendering,
+not the cause of the earlier capture failure. PID18280 closes normally and is
+absent. Receipts are under `TestOutput/archive-waveform-20260914/Png16*`.
 
 `Png16Native02` at `36175e5` establishes a Windows conversion limitation on this
 installation: grayscale source words 32768 and 32769 both emerge as 32769 when
 requesting RGBA16. RGB16, grayscale-alpha16 and RGBA16 preserve the expected
-samples, including nonzero RGB at zero alpha. The grayscale path now requests
-native Gray16 in `Png16Native03`, but WinRT rejects that output format with
+samples, including nonzero RGB at zero alpha. The attempted native Gray16 request
+in `Png16Native03` fails because WinRT rejects that output format with
 `E_INVALIDARG`. Its RGB16 transparent-key check passes. The grayscale path instead
 uses ImageSharp's direct `L16`/`La32` channel handling, duplicates exact words and
-applies the original PNG `tRNS` marker before float conversion. This correction
-still awaits its native rerun. Earlier failures and decoded-value evidence remain.
+applies the original PNG `tRNS` marker before float conversion. The corrected
+native run above passes. Earlier failures and decoded-value evidence remain.
 
-The dedicated `--native-scene-png16-probe` checks actual Windows decoding for the
+The dedicated `--native-scene-png16-probe` checks actual native preparation for the
 four legal layouts, transparent RGB, low-byte differences, color/data ownership,
 generated/authored/mixed-depth mip contents and exact budgets. Fenced native
 captures distinguish adjacent alpha samples across one shader cutoff and check

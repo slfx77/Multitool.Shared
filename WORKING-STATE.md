@@ -9,18 +9,37 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**In progress: native sixteen-bit PNG textures (September 28).** Canonical Shared
-adds bounded linear float32 image/mip preparation, Windows RGBA16 decoding,
-independent color/data GPU resources and format-capability admission. The existing
-RGBA8 path is retained. Active files are `LinearRgbaImage`, `LinearRgbaMipChain`,
-`ScenePngAdmission`, `SceneTexture*`, their focused tests and the gallery's
-`--native-scene-png16-probe`. The probe checks low source bits, straight alpha,
-both mip interpretations and actual GPU cutoff/sampling. Source is not yet built
-or accepted; AWE remains clean at `9221cc0`, pin `b8178f5`. Next: focused checks,
-then exact-pin AWE integration. Other application pins and peer files stay owned
-by their current sessions. All six milestones and TB1-TB6 remain open.
+**Latest integrated runtime: AWE `21a5200`, exact Shared pin `efb7de1`.**
+Native previews and captures now preserve sixteen-bit PNG texture channels through
+bounded float32 color/data preparation and GPU upload. Windows handles RGB,
+grayscale-alpha and RGBA; the existing portable codec preserves exact grayscale
+words where Windows rounds them. No new dependency. Changed implementation:
+`LinearRgbaImage`, `LinearRgbaMipChain`, `PngGray16Decoder`, `SceneGray16Pixels`,
+`ScenePngAdmission`, `SceneTexture*`, focused tests and the PNG16 gallery probe.
 
-**Latest integrated source: AWE `1af373b`, exact Shared pin `b8178f5`.**
+Media 57 and AWE 18 focused cases pass. Actual native preparation passes 38 cases,
+eight GPU captures and 60 assertions, retiring every graphics lease. The locked
+AWE Windows Release has zero warnings/errors. Its native CLI captures the fixture;
+the actual GUI renders and inspects it at normal size with export unchecked.
+PID18280 closes normally and is absent. Receipts `Png16*` and
+[component scope](docs/native-png16-textures.md). Authored sixteen-bit DDS mip export
+remains unsupported; this is not a claim of complete native fidelity.
+
+**Current AWE completion work:** most shared shell/browser/media/export ownership
+is adopted. Finish remaining native fidelity and browser retirement, broaden
+portraits, then close consolidated workflow/lifecycle and quality/platform/publish
+gates. Initial black screenshots and `CreateForMonitor 0x80070057` recovered after
+reacquiring the capture target, without maximizing or resizing. Normal-size UI
+and native rendering are verified; the initial capture cause remains unresolved,
+and no application startup defect has been established. Next implementation:
+remaining texture/export fidelity before retiring affected browser paths.
+
+Runtime source is committed in canonical checkouts. No build/test handles or
+application windows remain active; no other consumer pin moved. Historical
+checkpoints below retain their original scope and are not the current work list.
+All six milestones and TB1-TB6 remain active. No backups or publication.
+
+**Previous source: AWE `1af373b`, exact Shared pin `b8178f5`.**
 The existing source inspector now shows authored camera lenses and scoped metadata.
 Capture applies the same GPU material admission to direct and assembled legacy
 inputs before acquiring native resources or opening output. Source policies and

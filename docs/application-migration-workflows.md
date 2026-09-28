@@ -9,7 +9,21 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current AWE `1af373b`, exact Shared pin `b8178f5`:** source inspection now displays
+**Current AWE runtime `21a5200`, exact Shared pin `efb7de1`:** native sixteen-bit
+PNG textures preserve channel precision through decoding, color/data mip preparation
+and float GPU upload. Media 57/AWE 18 focused cases, 38 actual preparation cases,
+eight GPU captures and 60 native assertions pass. Locked Windows Release has zero
+warnings/errors; actual native CLI capture and normal-size GUI rendering/inspection
+pass. PID18280 closes normally. Initial capture errors recovered without resizing;
+their cause remains unproved. [Current work](../WORKING-STATE.md) and
+[precision, memory and acceptance limits](native-png16-textures.md).
+
+Remaining AWE implementation centers on native fidelity/browser retirement and
+broader portraits; workflow/lifecycle, quality and platform/publish acceptance
+remain. Historical entries below are evidence at their stated source, not additional
+current blockers. AWE continues before NMT; all six milestones and TB1-TB6 remain.
+
+**Previous AWE `1af373b`, exact Shared pin `b8178f5`:** source inspection now displays
 authored camera lenses and scoped metadata; capture checks GPU capabilities for
 assembled OMT as well as direct Shared inputs before execution. Core 43/AWE 43
 focused cases, locked Windows Release, actual OMT native CLI capture and GUI camera

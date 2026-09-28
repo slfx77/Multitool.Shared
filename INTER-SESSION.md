@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime **2ef42eb**, cleanup **9598265**: bounded authored DDS mips and native selector. Release, 175 selected checks and 42 focused cleanup checks pass. AWE main **b856906**, tested **93e61f6**, exact pin **9598265**: portable/GUI Release and 343 cases pass; app starts. Native mip interaction and AuthoredFront rendered check remain pending. All handles terminal; BMT checkpoints preserved. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Facing-joint runtime **f389e25**, verified **397bfca**; AWE main **b5b55ba**, tested **a4e34c0**, exact pin **397bfca**. Core 82 / Media 56 / native 51 / AWE 161 cases pass. GPU 16 raster + mounted lifecycle, 256 assertions; AWE GUI Release zero warnings/errors. Remaining skin/culling and game parity gaps explicit. All handles terminal; BMT preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,27 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Facing-joint skinning implemented — runtime f389e25 / verified 397bfca:**
+  Foundation took the pending Shared component while Bethesda is paused. Existing
+  presentation now publishes joint-facing skin positions atomically with matrices;
+  complete influences, morph order and original pose are retained. Shared normals,
+  GPU staging, transparent sorting, picking, selection and map bounds use coherent
+  geometry, including camera-only updates. New public ValidatePose supports native
+  application preparation without bypassing writer-specific admission.
+- **Verified adoption:** Core 82, Media 56, native 51 and AWE 161 selected cases
+  pass. Actual matching GPU payload passes 16 raster cases plus mounted ownership,
+  31 queries / 256 assertions, normal close and full source/graphics retirement.
+  AWE tested a4e34c0, main b5b55ba, exact Shared 397bfca passes portable Release
+  and Windows GUI Release with zero GUI warnings/errors. GUI compiled, not launched
+  for this component. Initial fixture failures are retained in the receipts.
+- **Reusable boundary / remaining work:** selected billboard joints are supported
+  while the skin mesh is outside camera-presented ancestry. Mesh-level post-skin
+  facing, sky joints, off-scene camera ancestry, source signed-lane pose rules and
+  AuthoredFront skin culling stay explicit gaps. Game-reader/engine visual parity,
+  DDS GUI interaction and earlier AuthoredFront Blender rendering remain pending.
+  See WORKING-STATE and docs/native-facing-joint-skins.md. All handles terminal;
+  BMT application, pin and worktrees preserved. No new backups or publication.
 
 - **DDS mip component adopted — Shared 9598265 / AWE 93e61f6:** bounded
   authored-level metadata/decoding and the shared native selector are implemented

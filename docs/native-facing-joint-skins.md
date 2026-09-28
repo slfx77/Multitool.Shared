@@ -48,10 +48,26 @@ is not a claim that a game producer or engine fixture has been migrated.
 
 ## Evidence
 
-Implementation is checkpointed before builds. Focused Core, Media and portable
-native checks plus the existing real GPU inspection harness are pending. The new
-GPU case blends a faced and ordinary joint, checks an off-center covered pixel,
-rolls only the camera to require a miss, restores the camera to require the same
-hit, then switches the complete pose pair. Existing source-retirement checks stay
-in the harness. Consumer adoption and actual GUI acceptance are recorded separately
-in WORKING-STATE.md.
+Runtime is f389e25, with fixture/documentation corrections through 397bfca.
+Canonical receipts under TestOutput/archive-waveform-20260914 record:
+
+- FacingSkinCoreBuild02 / CoreTests01 at f3b6e71: Release and 82 selected pose,
+  presentation, bounds and inspection tests pass (45 existing warnings).
+- FacingSkinMediaBuild01 / MediaTests01 at 397bfca: Release and 56 selected normal,
+  tangent, complete-sample and cancellation tests pass (83 existing warnings).
+- FacingSkinNativeBuild04 / NativeTests03 at 397bfca: Release and 51 selected native
+  policy cases pass (25 existing warnings, including existing NU1900 metadata gaps).
+- FacingSkinGalleryBuild01 / Gpu01 at 397bfca: Windows Release succeeds (seven
+  existing warnings). Matching GPU payload passes 16 raster cases plus one mounted
+  ownership case: 31 query batches, 256 assertions, normal closure and complete
+  source/device/lease retirement. The new mixed-joint fixture changes coverage on
+  camera-only roll, restores the original hit exactly, and retains it after changing
+  the complete pose pair. It uses the production renderer and actual fenced pixels.
+
+Initial test-only failures are retained: one omitted billboard overload argument,
+one ambiguous draw-order type, missing common skeleton roots in two native fixtures,
+and an unlit fixture used for an authored-normal assertion. Corrections preserve
+runtime behavior and the intended assertions. No changed-file analyzer diagnostics
+remain in these builds. No physical click/drag, engine-specific or general reflected
+lighting/normal-map parity follows from these checks. AWE adoption and its separate
+consumer results are recorded in WORKING-STATE.md.

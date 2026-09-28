@@ -9,7 +9,19 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current AWE DDS mip checkpoint — 93e61f6 / Shared 9598265:** Textures uses
+**Current native facing-joint checkpoint — AWE b5b55ba (tested a4e34c0) / Shared 397bfca:**
+Shared owns bounded joint-presented skin positions, normals/tangents, native GPU
+staging, inspection, selection and bounds. Core 82, Media 56 and portable native 51
+selected cases pass; the matching Windows GPU payload passes 16 raster cases plus
+mounted retirement (31 query batches, 256 assertions). AWE now uses the same pose
+validation contract, retaining strict lazy writer admission. Its portable Release
+and all 161 selected consumer cases pass; Windows GUI Release passes with zero
+warnings/errors (compiled, not launched for this component).
+These are contract fixtures, not AWE game-reader or engine visual parity. Sky
+joints, mesh-level skin facing and AuthoredFront skin culling remain open. See
+[implementation scope](native-facing-joint-skins.md) and [current evidence](../WORKING-STATE.md).
+
+**Previous AWE DDS mip checkpoint — 93e61f6 / Shared 9598265:** Textures uses
 the shared native selector and bounded authored-level extents while preserving
 AWE's pixel interpretation and full-resolution exports. Shared portable checks,
 343 selected AWE cases and Windows GUI Release pass; the actual app starts.

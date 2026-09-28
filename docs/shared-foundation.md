@@ -1,6 +1,17 @@
 # Shared GUI and processing foundation
 
-**Typed facing implementation:** Shared **c7bb6e9** adds saved native Blender
+**Current camera-facing joint implementation — f389e25 / verified 397bfca:**
+The existing presentation workspace now publishes camera-dependent joint skinning
+atomically with node presentation. Native upload, directions, picking and selection
+use the same geometry. AWE adoption a4e34c0 removes its obsolete strict-preparation
+gate while retaining exporter-specific admission. Core 82, Media 56, native 51 and
+AWE 161 selected cases pass. Actual GPU evidence covers camera-only coverage,
+restoration and sample-pair changes; 16 raster + one mounted lifecycle case pass.
+Consumer GUI and remaining fidelity gates are tracked separately in
+[WORKING-STATE](../WORKING-STATE.md); [scope and limits](native-facing-joint-skins.md)
+remain explicit. All six milestones and TB1–TB6 continue.
+
+**Earlier typed facing implementation:** Shared **c7bb6e9** adds saved native Blender
 constraints for ten declared billboard constructions and preserves exact unfaced
 world transforms in the shared presentation workspace. The actual Blender 5.1.1
 save/reopen fixture passes 195 placement observations; Core 42, portable Blender

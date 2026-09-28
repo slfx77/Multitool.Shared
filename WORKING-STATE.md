@@ -11,25 +11,40 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | DDS runtime **2ef42eb**, cleanup **9598265**; reflected-face runtime **f946409** | Bounded authored mip decoding and native selector implemented. Shared Release and focused cases pass. AuthoredFront Blender rendering and broader native/engine gates remain open. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **b856906**, tested **93e61f6**, integration **8a4f76e**, exact Shared **9598265fd893d340bc9046d17a87b49e3cfb371d** | Portable Release, **343** selected cases and Windows GUI Release pass; GUI starts. Mip interaction pending because desktop capture did not correspond to AWE. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Facing-joint runtime **f389e25**, verified **397bfca** | Shared positions, normals, rendering and inspection implemented. Core 82, Media 56, native 51 cases and real GPU checks pass. Remaining skin/culling and engine gates stay explicit. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **b5b55ba**, tested **a4e34c0**, exact Shared **397bfcaf786593e220966c94aee683396adee7b8** | Portable Release, all 161 selected cases and Windows GUI Release (zero warnings/errors) pass. Contract adoption complete for this increment; game-source visual parity and prior DDS GUI interaction remain pending. |
 
 Current component: native skinning with camera-facing joints. Canonical Shared
 extends the existing presentation workspace with bounded, transactional position
 banks and retains the original pose. Presented palettes feed normals/tangents,
 GPU staging, transparent ordering, picking, selection and plan-map bounds. Camera
-changes restage geometry without advancing animation. Active files are Core
+changes restage geometry without advancing animation. Changed files are Core
 `ScenePresentationWorkspace`, new skin/deformation helpers and inspection bounds;
 Media `SceneNormalEvaluator`/state/workspace; native `SceneRenderer`, presentation
 normal buffers, draw order and limits; focused Core/Media/native tests and the
-existing GPU inspection fixture. AWE's preparation/admission gate is being updated
-to use current pose capabilities. No build is running while these files are edited.
+existing GPU inspection fixture. AWE's preparation/admission gate now uses current
+pose capabilities. All source is committed and all build/test handles are terminal.
+Framework edits were made only in canonical Shared; AWE adopts the exact immutable
+submodule pin.
 
 This increment admits selected camera-facing joints with a mesh outside the
 camera-presented subtree. Sky-joint translation, mesh-level post-skin facing,
 nonselected camera-dependent joint ancestry and AuthoredFront skin culling remain
 explicitly unsupported. No source-engine or AWE game-reader parity is claimed.
-Compilation, focused tests and actual native GPU evidence are pending.
+Shared checks pass: Core 82, Media 56, native 51 selected cases, and the matching
+Windows GPU payload (16 raster cases + mounted ownership; 31 query batches,
+256 assertions, all resources retired, normal closure). See
+[scope and receipts](docs/native-facing-joint-skins.md). AWE a4e34c0 passes portable
+Release (37 existing warnings), all 161 selected
+native-admission/preparation/thumbnail/export/CLI cases and Windows GUI Release
+(zero warnings/errors). Its GUI payload hashes are retained; compiled, not launched
+for this component. Broader application migration remains incomplete.
+
+Next implementation: continue the remaining AWE native/game-reader workflows;
+mesh-level facing, sky-joint presentation and AuthoredFront skin culling remain
+explicit shared gaps. Native DDS interaction and the earlier AuthoredFront Blender
+render acceptance remain pending. No source edits are currently active; paused BMT
+source, worktrees and pins remain preserved. No backups, clones or public pushes.
 
 Preceding component: authored DDS mip selection in AWE Textures is implemented
 and adopted. Shared owns `Media/Images/DdsImageDecoder`, `DdsMipChainInfo`,
@@ -142,6 +157,11 @@ Receipts are under canonical Shared `TestOutput/archive-waveform-20260914/`.
 
 | Receipt | Scope and result |
 | --- | --- |
+| `FacingSkinAweBuild01/Tests01/Gui01` | a4e34c0, exact pin 397bfca: portable Release (37 existing warnings), all 161 selected cases, Windows GUI Release (zero warnings/errors). GUI payload hashes recorded; not launched in this component. |
+| `FacingSkinCoreBuild02/Tests01` | f3b6e71: Release, 45 existing warnings; all 82 selected geometry/presentation/inspection cases pass. Runtime f389e25 unchanged. |
+| `FacingSkinMediaBuild01/Tests01` | 397bfca: Release, 83 existing warnings; all 56 selected normal/tangent/sample/cancellation cases pass, including zero allocation normal evaluation. |
+| `FacingSkinNativeBuild04/Tests03` | 397bfca: Release, 25 existing warnings; all 51 selected native policy cases pass. Earlier fixture failures are retained and explained in the component record. |
+| `FacingSkinGalleryBuild01/Gpu01` | 397bfca: Windows Release (seven existing warnings); actual matching GPU payload passes 16 raster + one mounted lifecycle case, 31 queries, 256 assertions; no failures, all sources/leases/device released, normal closure. No physical click/drag claim. |
 | `DdsMipSharedBuild01/Tests01`, `Build02/Tests02` | Shared **2ef42eb** passes Release and 175 selected cases; cleanup **9598265** passes Release (104 existing warnings, none in changed files) and all 42 mip cases. Two introduced diagnostics were fixed without changing pixel behavior. |
 | `DdsMipAweBuild02/Tests02/Gui01` | AWE **93e61f6**, pin **9598265**: portable Release (14 existing warnings), 343 selected cases, and Windows GUI Release (zero warnings/errors) pass. Build01 at 17bddf3 exposed three new diagnostics, repaired in 93e61f6. Tests01 rejected an invalid filter and ran no tests. |
 | `DdsMipAweInteraction01` | Same built AWE starts and exposes the native workspace tree. Screenshot did not correspond to the selected AWE window; no input sent, mip interaction remains pending. Payload hashes and startup tree retained; only the newly launched app process retired. |

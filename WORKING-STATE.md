@@ -9,7 +9,40 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current increment: compressed DDS in native scene import (Milestones 3/4).**
+**Active increment: Textures frame selection (Milestone 3).** AWE runtime
+`da84538` extends its existing `TexturePreviewPreparation` adapter to Shared's
+bounded frame discovery/decoding and wires the retained `ImagePreviewControl`.
+Frames and mips use one latest-only preparation job, source-generation checks,
+viewport/channel retention and first-frame/full-resolution export semantics.
+Touched files are `TexturesTab.xaml.cs`, `TexturesTab.Details.cs`, the preparation
+and details adapters, existing English resources, and focused preparation/details
+tests. No Shared runtime change or consumer pin change. Locked portable Release
+passes with 14 existing warnings, none in changed files; all **60** focused cases
+pass with no skips. Windows Release passes with **zero warnings/errors** and its
+actual startup succeeds (PID 49464). Receipts use `TextureFramesAweBuild01`,
+`Tests01` and `Gui01` under `TestOutput/archive-waveform-20260914/` (all use the
+`TextureFramesAwe` prefix); eight payload hashes identify the GUI. All handles are
+terminal. The owner selected the fixture folder in the external picker; actual
+Textures interaction passes for red/blue frame switching, one-based details,
+100% zoom and Red-channel retention across frame changes, and navigation retention.
+The thumbnail stays on the first frame. `Gui01/interaction.json` identifies this
+scope. Pan offset, rapid replacement and broader lifecycle acceptance remain open.
+
+The actual GUI exposed a metadata defect: a valid APNG appeared as "Unreadable
+header" while its frames decoded. AWE `7366156` limits the existing metadata probe
+to the first frame while retaining format metadata (depth, PNG transparency and
+palette declarations, TGA alpha). Main checkout `1b3df22` records tested source `e49de8a`, which passes
+portable Release (14 existing warnings, none changed) and **19/19** affected
+metadata cases, no skips. Receipts use `TextureFramesMetadataAweBuild01/Tests01`.
+PID 49464 closed normally; final locked Windows Release passes with **zero
+warnings/errors** (`TextureFramesMetadataAweGui01`). Actual startup passes and
+the corrected GUI is left open as PID 5432 with no source loaded. Metadata-label
+correction passes portable tests; it was not replayed through another folder
+picker. All handles are terminal and source edits are committed.
+Shared runtime/pin remains `0a5dd2d`; BMT and peer paths remain untouched. Broader
+migration and acceptance stay incomplete.
+
+**Previous increment: compressed DDS in native scene import (Milestones 3/4).**
 Shared **0a5dd2d** adds `DdsSceneImageDecoder` to the existing GLB image reader.
 BC1–BC5 UNORM and typed BC7 use the shared tile decoders for every authored mip.
 Partial chains, raw samples, independent PNG fallback identity, sampler/UV/material

@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | Shared runtime/pin **0a5dd2d**; AWE main checkout **cb07310**, tested source **97b1554**. Current locked Windows Release/startup and focused image/native interaction pass. Preview/Contents captions and APNG thumbnail scheduling repaired; 31/31 focused consumer cases pass. Corrected AWE PID 51028 left running. All build/test handles terminal; full migration remains active. |
+| `foundation` | Shared foundation and AWE migration | Shared runtime/pin **0a5dd2d**; AWE main checkout **1b3df22**, final tested source **e49de8a**. Textures adopts bounded shared frame selection; actual frame changes, zoom/channel and navigation retention pass. APNG metadata repair passes 19 affected cases; initial frame integration passes 60. Final Windows Release/startup pass, zero warnings/errors; AWE PID 5432 left open. All build/test handles terminal; full migration remains active. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,27 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **Textures frame selection integrated:** AWE `da84538` uses the existing Shared
+  frame decoder and native selector through one latest-only job and source lease.
+  Frame/mip choices retain viewport/channels and first-frame/full-resolution exports.
+  Bounded discovery preserves usable first frames and never reports a limited prefix
+  as the total. Actual red/blue frame changes, details, 100% zoom/Red-channel retention
+  and navigation retention pass; static gallery artwork stays on frame one.
+- **Metadata repair and final checkpoint:** the GUI exposed valid APNG metadata
+  misclassification. `7366156` restricts the existing header probe to frame one while
+  retaining format metadata. AWE main `1b3df22` records tested source `e49de8a`, exact
+  Shared `0a5dd2d`. Initial portable Release/60 cases and affected metadata Release/19
+  cases pass, no skips; both GUI builds have zero warnings/errors. Final startup
+  passes; PID 5432 is left open with no source loaded. No additional picker replay
+  of the repaired metadata label is claimed. All build/test handles are terminal.
+- **Evidence and boundary:** `TextureFramesAwe*` and `TextureFramesMetadataAwe*`
+  receipts under `TestOutput/archive-waveform-20260914`; AWE
+  `docs/shared-image-frame-selection.md` and WORKING-STATE contain scope and gaps.
+  No Shared runtime, BMT source or consumer pin change. Peer paths are preserved.
+  All six milestones/TB1–TB6 remain incomplete; no backups or publication.
+
+Previous GUI checkpoint:
 
 - **Actual Windows interaction completed:** the owner authorized desktop work;
   old AWE PID 40592 closed normally. AWE 45bd444 / Shared 0a5dd2d passes locked

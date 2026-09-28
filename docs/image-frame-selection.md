@@ -29,7 +29,7 @@ are copied. The pinned WebP metadata reader's skip/read behavior prevents safe
 indexed admission across inter-frame metadata. The limitation is reported instead
 of rewriting containers or silently discarding content.
 
-AWE selects at most 256 frames with a 256 MiB decoded-pixel budget, retaining its
+AWE Archive selects at most 256 frames with a 256 MiB decoded-pixel budget, retaining its
 64 MiB encoded-image and 16,777,216-pixel first-frame limits. Prefix storage reserves
 `(frame count + 2) * RGBA canvas bytes`: retained frames, one scratch canvas and the
 returned array. Codec working memory, metadata and the UI's existing display
@@ -71,3 +71,23 @@ and pseudo-localization retaining the chosen frame. Narrow layout, failed select
 zoom/channel retention, rapid replacement and full source/window retirement
 coverage remain. This component does not complete application migration,
 other-consumer adoption, whole-program quality review or release readiness.
+
+AWE **da84538** also adopts the existing Shared frame decoder/selector in Textures
+at exact pin **0a5dd2d**. The pane's single latest-only job handles both frame and
+mip selection with source-generation checks and selector restoration on failure.
+Its first frame retains Textures' existing managed-array pixel limit; additional
+frames use the same 256-frame / 256 MiB prefix policy. DDS/OMT interpretation,
+game image discovery/material precedence and full-resolution first-frame PNG
+exports remain unchanged. Partial discovery never claims a complete frame total.
+Portable Release and **60/60** focused consumer cases pass; Windows Release has
+zero warnings/errors and actual startup succeeds. Receipts use `TextureFramesAwe`
+under the same root. Actual Textures interaction passes red/blue frame changes,
+one-based details, 100% zoom/Red-channel retention, and navigation retention.
+The static thumbnail stays on frame one. The GUI also exposed a pre-existing
+APNG header-identification failure; AWE `7366156` keeps metadata identification
+on the first frame, retaining source depth and transparency declarations. Tested
+source `e49de8a` passes portable Release and **19/19** metadata cases. Its final
+Windows Release has zero warnings/errors and actual startup passes
+(`TextureFramesMetadataAweGui01`); the metadata-label correction was not replayed
+through another picker. AWE
+`docs/shared-image-frame-selection.md` records scope and remaining acceptance.

@@ -9,7 +9,18 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current GUI follow-up — AWE cb07310 / tested 97b1554:** locked Windows Release
+**Textures frame adoption — AWE da84538 / Shared 0a5dd2d:** the dedicated texture
+browser uses Shared's bounded frame decoder and selector through its existing
+latest-only job and source lease. Frame/mip changes retain zoom/channels and
+first-frame/full-resolution exports. Portable Release/60 cases and Windows
+Release/startup pass; actual frame changes, details and navigation retention pass.
+The GUI exposed APNG metadata misclassification, repaired in `7366156`; tested
+source `e49de8a` passes portable Release and 19 metadata cases. Final Windows
+Release/startup pass with zero warnings/errors (`TextureFramesMetadataAweGui01`).
+See [frame adoption](image-frame-selection.md)
+and the current [working state](../WORKING-STATE.md); wider acceptance remains open.
+
+**Previous GUI follow-up — AWE cb07310 / tested 97b1554:** locked Windows Release
 and normal startup pass; the Files Preview/Contents captions and APNG thumbnail
 scheduling are repaired. 31/31 selected consumer cases pass. The preceding fixture
 session verified BC7 mip selection, GIF/APNG frame choices, live localization and

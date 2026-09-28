@@ -215,7 +215,7 @@ public sealed class BlendReflectedFaceTests
     {
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
         var rows = new List<ModelFidelityRow>();
-        BlendReflectedFaceAdmission.AddRows(document, rows, TestContext.Current.CancellationToken);
+        BlendReflectedFaceAdmission.AddRows(document, rows, token: TestContext.Current.CancellationToken);
         return rows;
     }
 

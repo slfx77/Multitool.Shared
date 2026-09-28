@@ -20,7 +20,7 @@ internal static class BlendReflectedNormalQualification
         var result = new bool[document.Nodes.Count];
         token.ThrowIfCancellationRequested();
         if (document.SourceBasis?.Handedness == SceneHandedness.LeftHanded) return result;
-        var orientation = SceneTransformOrientation.Evaluate(document, token, outputRoot);
+        var orientation = SceneTransformOrientation.Evaluate(document, outputRoot, token);
         for (var index = 0; index < result.Length; index++)
         {
             token.ThrowIfCancellationRequested();

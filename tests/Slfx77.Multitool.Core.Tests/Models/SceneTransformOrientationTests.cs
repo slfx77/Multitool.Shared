@@ -8,14 +8,17 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Checks whole-domain orientation proofs without substituting sampled key signs for continuous bounds.</summary>
 public sealed class SceneTransformOrientationTests
 {
+    private static readonly int[] NegativePositive = [-1, 1];
+    private static readonly int[] PositiveNegative = [1, -1];
+    private static readonly int[] UnprovedPair = [0, 0];
     /// <summary>Repeated reflections compose through ancestors and an explicit output parent.</summary>
     [Fact]
     public void HierarchyAndOutputRootComposeIndependentSigns()
     {
         var source = Document([Node(new(-1, 1, 1), [1]), Node(new(-1, 1, 1))]);
-        Assert.Equal(new[] { -1, 1 }, Evaluate(source));
-        Assert.Equal(new[] { 1, -1 }, Evaluate(source, Matrix4x4.CreateScale(-1, 1, 1)));
-        Assert.Equal(new[] { 0, 0 }, Evaluate(source, Matrix4x4.CreateScale(0, 1, 1)));
+        Assert.Equal(NegativePositive, Evaluate(source));
+        Assert.Equal(PositiveNegative, Evaluate(source, Matrix4x4.CreateScale(-1, 1, 1)));
+        Assert.Equal(UnprovedPair, Evaluate(source, Matrix4x4.CreateScale(0, 1, 1)));
     }
 
     /// <summary>Endpoint or Bezier-hull bounds establish the whole scale interval, including held endpoint regions.</summary>
@@ -43,7 +46,7 @@ public sealed class SceneTransformOrientationTests
             [0, 0, 0, 1, 1, 1, -12, 0, 0, 12, 0, 0, 1, 1, 1, 0, 0, 0], SceneInterpolation.CubicSpline);
         var source = Document([Node(Vector3.One, [1]), Node(Vector3.One)],
             [new("overshoot", [], transformTracks: [track])]);
-        Assert.Equal(new[] { 0, 0 }, Evaluate(source));
+        Assert.Equal(UnprovedPair, Evaluate(source));
     }
 
     /// <summary>Every clip is included; a constant negative scale in another clip invalidates a positive rest proof.</summary>
@@ -105,7 +108,7 @@ public sealed class SceneTransformOrientationTests
         var billboard = new SceneBillboard(null, null, null, Vector3.Zero, Vector3.Zero, 42, null, null, null, null,
             reflection: reflection ? Vector3.UnitX : null);
         var parent = new SceneNode("parent", Matrix4x4.Identity, [1]) { Billboard = billboard };
-        Assert.Equal(new[] { 0, 0 }, Evaluate(Document([parent, Node(Vector3.One)])));
+        Assert.Equal(UnprovedPair, Evaluate(Document([parent, Node(Vector3.One)])));
     }
 
     /// <summary>Cancellation is observed before publishing any proof.</summary>
@@ -115,7 +118,7 @@ public sealed class SceneTransformOrientationTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         Assert.Throws<OperationCanceledException>(() => SceneTransformOrientation.Evaluate(
-            Document([Node(Vector3.One)]), cancellation.Token));
+            Document([Node(Vector3.One)]), token: cancellation.Token));
     }
 
     /// <summary>Creates an authored TRS node with optional exact child identities.</summary>
@@ -136,6 +139,6 @@ public sealed class SceneTransformOrientationTests
     private static int[] Evaluate(ModelDocument document, Matrix4x4? root = null)
     {
         SceneValidation.ValidateStructure(document, TestContext.Current.CancellationToken);
-        return SceneTransformOrientation.Evaluate(document, TestContext.Current.CancellationToken, root);
+        return SceneTransformOrientation.Evaluate(document, root, TestContext.Current.CancellationToken);
     }
 }

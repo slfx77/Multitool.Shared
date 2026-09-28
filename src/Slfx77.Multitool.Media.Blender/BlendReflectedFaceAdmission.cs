@@ -15,8 +15,8 @@ internal static class BlendReflectedFaceAdmission
     /// <param name="rows">Receives ordered node-targeted rows with primitive indices in their feature identities.</param>
     /// <param name="token">Cancels traversal per node and primitive.</param>
     /// <param name="outputRoot">The exact Blender conversion parent, or identity for a standalone classifier.</param>
-    internal static void AddRows(ModelDocument document, List<ModelFidelityRow> rows, CancellationToken token,
-        Matrix4x4? outputRoot = null)
+    internal static void AddRows(ModelDocument document, List<ModelFidelityRow> rows,
+        Matrix4x4? outputRoot = null, CancellationToken token = default)
     {
         if (document.ReflectedFaces is not { } declaration) return;
         var nonreflecting = BlendReflectedNormalQualification.Evaluate(document, outputRoot ?? Matrix4x4.Identity, token);

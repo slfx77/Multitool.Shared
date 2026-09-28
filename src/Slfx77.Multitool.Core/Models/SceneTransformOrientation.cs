@@ -19,7 +19,7 @@ public static class SceneTransformOrientation
     /// <exception cref="ArgumentNullException">The document is null.</exception>
     /// <exception cref="InvalidDataException">The hierarchy has invalid parents or a cycle.</exception>
     /// <exception cref="OperationCanceledException">Traversal was canceled before the completed proof was returned.</exception>
-    public static int[] Evaluate(ModelDocument document, CancellationToken token = default, Matrix4x4? outputRoot = null)
+    public static int[] Evaluate(ModelDocument document, Matrix4x4? outputRoot = null, CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(document);
         token.ThrowIfCancellationRequested();

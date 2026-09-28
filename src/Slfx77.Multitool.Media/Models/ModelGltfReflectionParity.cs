@@ -11,5 +11,5 @@ internal static class ModelGltfReflectionParity
     /// <param name="token">Cancels hierarchy and curve traversal.</param>
     /// <returns>Positive or negative one per node, or zero when orientation is singular or unproved.</returns>
     internal static int[] Evaluate(ModelDocument document, CancellationToken token) =>
-        SceneTransformOrientation.Evaluate(document, token);
+        SceneTransformOrientation.Evaluate(document, token: token);
 }

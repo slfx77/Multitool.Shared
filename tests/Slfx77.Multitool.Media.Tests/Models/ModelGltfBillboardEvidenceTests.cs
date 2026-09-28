@@ -147,8 +147,8 @@ public sealed class ModelGltfBillboardEvidenceTests : IDisposable
     /// <param name="facing">Optional source-facing evidence.</param><param name="schedule">Optional scheduling evidence.</param>
     /// <returns>A source-coordinate declaration whose other semantics stay unchanged.</returns>
     private static SceneBillboard Billboard(string? facing, string? schedule = null) =>
-        new(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
-            front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.Camera,
+        new(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero, rawMode: null,
+            front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.Camera, lockedAxisFrame: null,
             facingProvenance: SceneValueProvenance.ReverseEngineered, facingEvidence: facing,
             scheduleProvenance: SceneValueProvenance.Authored, scheduleEvidence: schedule);
 

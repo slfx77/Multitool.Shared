@@ -125,7 +125,7 @@ public sealed class BlendReflectedNormalQualificationTests
     private static List<ModelFidelityRow> Rows(ModelDocument document, Matrix4x4? root = null)
     {
         var rows = new List<ModelFidelityRow>();
-        BlendReflectedFaceAdmission.AddRows(document, rows, TestContext.Current.CancellationToken, root);
+        BlendReflectedFaceAdmission.AddRows(document, rows, root, TestContext.Current.CancellationToken);
         return rows.Where(IsNormalRow).ToList();
     }
 

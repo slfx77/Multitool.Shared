@@ -32,6 +32,14 @@ resolves the exact palette ordinal to its label; standalone image inspection
 retains the ordinal without guessing. Model dumps retain exact palette values
 and bytes with bounded physical writes and cancellation.
 
+Narrow serializer diagnostic exception: `SYSLIB1225` identifies the two borrowed
+span properties and the table's span constructor. The dump is write-only and
+registers dedicated converters for both types; it neither generates constructor
+binding nor relies on generated span-property serialization. Exact-byte dump
+and cancellation tests exercise those converters. The three diagnostics remain
+visible rather than disabling this warning across the project or changing the
+zero-copy access API merely to satisfy an unused serializer path.
+
 Both writers report typed palette omission as `Dropped`, reason
 `source.palette-provenance-omitted`, feature `source/palette`, at the original
 palette index. Image appearance has separate rows. A source-only gate allowance

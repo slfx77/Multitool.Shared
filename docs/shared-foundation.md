@@ -1,5 +1,17 @@
 # Shared GUI and processing foundation
 
+**Stable native table publication — be912d0:** the existing portable sorted view
+exposes its updating boundary and a completion event. The existing WinUI table
+accepts borrowed replacement sources while preserving sorting, filtering and
+widths; its completion callback lets an owner retain logical preview selection.
+Failure/disposal and retired queued updates do not report a successful new
+projection. Shared Release and 35 table cases pass. AWE main ef83bf7 / runtime
+fdd85bc adopts the same implementation in Scripts, with 46 selected cases and
+the six-case classification cleanup recheck passing. Actual Windows Release has
+zero warnings/errors; native interaction remains outstanding. Changed table
+fingerprints in earlier complexity artifacts are historical and require refresh.
+See [current work](../WORKING-STATE.md) and AWE `docs/shared-script-item-table.md`.
+
 **Shared finite PCM loops — runtime ccd30fa / verified d45e72f:** the existing
 `WaveExporter` now owns AWE's byte-preserving loop splicing and bounded copy,
 using one common RIFF header writer for exact source PCM and normalized PCM16.

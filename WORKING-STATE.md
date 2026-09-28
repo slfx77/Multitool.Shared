@@ -9,16 +9,34 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**In progress: native Scripts table adoption (Milestone 5).** Shared changes
-`Core/Presentation/SortedTableView.cs` and `WinUI/Tables/FileTableBehavior.cs` /
-`TableState.cs` to expose guarded projection publication and explicit borrowed
-source replacement. AWE's central Scripts list is adopting the actual Shared
-sorting, resizing and cell-copy behavior with schema-specific metadata columns.
-Game parsing, source indices, selected-row identity, dialogue and export order
-remain application-owned. Current edits cover the Scripts pane, its item-row
-adapters, portable `ScriptItemTableProjection` and localization. Focused tests
-are being added; no build or test has run for this increment yet. BMT and all
-peer dirty paths remain untouched.
+**In progress: AWE Recovery results table adoption (Milestones 2/5).** Reuse the
+same shared native table for sortable offsets/lengths and complete metadata,
+retaining failure rows, original occurrence identity, selected details and the
+complete original-order Export All source. Current files: `RecoveryTab.xaml`,
+its code-behind/table composition, `RecoveryAssetRow.cs` and the existing catalog.
+No framework or BMT edits are needed for this consumer increment. Build pending.
+
+**Completed increment: native Scripts table adoption (Milestone 5).** Shared
+**be912d0** extends existing `SortedTableView`, `FileTableBehavior` and `TableState`
+with guarded publication, a completion callback and explicit borrowed source
+replacement. AWE main **ef83bf7** records runtime **fdd85bc**, initial **5c0d38f**,
+with that exact pin. Its central list adopts shared sorting, filtering, resizing
+and cell copy using schema-specific numeric/text cells. The second item-filter
+projection is removed. Original indices, raw text, duplicate rows, reference
+navigation, logical selection, dialogue and export order remain intact.
+
+**Executed:** Shared Release (45 existing warnings, none changed) / **35** table
+cases pass. Initial AWE Release / **46** projection, presentation, search, export
+and dialogue cases pass. Its one new analyzer warning is repaired in fdd85bc;
+final portable Release (14 existing warnings, none changed) / **6** affected cases
+pass. Windows Release at fdd85bc has **zero warnings/errors**, with six actual DLL
+hashes retained. Receipts: `ScriptsTableCoreBuild01`, `CoreTests01`, `AweBuild01/02`,
+`AweTests01/02`, `AweGui01` under `TestOutput/archive-waveform-20260914/` (all use the
+`ScriptsTable` prefix). All handles terminal. GUI compiled, not launched; actual
+sorting/resizing/copy, narrow layout, selection/dialogue retention and localization
+remain interaction gates. Callable review fingerprints need refresh. AWE's
+`docs/shared-script-item-table.md` records scope and evidence. BMT and peer dirty
+paths remain untouched; no backups, payload copies, pushes or releases.
 
 **Completed increment: shared finite PCM loop export (Milestone 3).** Shared
 runtime **ccd30fa**, verified/pinned **d45e72f**, owns AWE's exact byte splicing,

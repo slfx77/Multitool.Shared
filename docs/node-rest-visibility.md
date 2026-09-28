@@ -26,3 +26,25 @@ animation/seek/rest, real GLB export and hidden pointer rest, Blender package
 revision admission and importer driver/rest wiring. The existing real Blender
 property-animation fixture now includes hidden parent rest. Test execution and
 consumer acceptance are recorded separately in the active work record.
+
+## GLB animation import
+
+The shared importer now reads the material-color, alpha, emission, specular-color,
+per-map UV-transform and node-visibility pointer channels emitted by the shared
+writer. It preserves STEP, LINEAR and cubic values/derivatives, original material
+and node indices, separate texture-role occurrences and property channels beside
+native matrix/basis tracks. Hidden rest is retained on imported nodes.
+
+Unsupported properties remain explicit failures. Independent RGB-component
+pointers are not yet composed into RGB tracks. Animated UV layers combined with
+transmission remain unsupported because the source-layer contract lacks a
+transmission role; ordinary transmission import is unchanged.
+
+Shared `7849e65` passes 130 focused Media cases and 74 Python importer checks.
+The first Media run exposed two new fixture errors (trimmed JSON value creation
+and the existing writer root node); both were corrected before the passing run.
+Core/Direct3D12/Blender C# checks and the new AWE adoption build remain pending:
+the subsequent Core build timed out at the default 4 GiB admission check before
+compilation, with about 0.4 GiB free. No memory override was used. Receipts are
+under `TestOutput/archive-waveform-20260914/PropertyImport*`. This does not claim
+new GPU pixel parity, actual Blender readback or application GUI acceptance.

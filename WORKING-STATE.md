@@ -9,13 +9,24 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: GLB material, UV and visibility animation import.** Canonical Shared
-reader/admission, node rest visibility and writer preservation are being extended
-to reopen the channels already emitted by Shared. AWE stays at its current pin
-until portable/native checks pass. The legacy unlit guard is not a live current
-game-model fallback; it is unchanged.
+**Source checkpoint: GLB property animation — AWE `717190b`, Shared pin `7849e65`.**
+The importer retains the existing writer's material, UV and visibility channels;
+Core preserves hidden rest through mixing, composition, GLB/Blender export and
+thumbnail invalidation. AWE preserves these fields through legacy metadata and
+matrix adapters. All source is committed in the canonical checkouts. The legacy
+unlit guard is not a live current game-model fallback; it is unchanged.
 
-**Current runtime: AWE `baf7346`, exact Shared pin `b25e023`. Native thin-surface
+Shared Media Release and 130 focused C# cases pass; 74 Python importer checks
+pass. The first C# run exposed two new fixture errors, corrected before the passing
+run. Core's next build timed out before compilation at the default 4 GiB admission
+check; free RAM was about 0.4 GiB. No memory override or further build attempt was
+made. Core/Native/Blender C# checks, AWE portable and Windows builds, seven new
+consumer cases and actual animated GUI acceptance remain pending. No checks or
+application process remain running. Next: finish these scoped checks when memory
+is available, then continue AWE's remaining native game-model coverage. Other
+consumer pins and peer files are untouched. [Scope and limits](docs/node-rest-visibility.md).
+
+**Last verified GUI runtime: AWE `baf7346`, exact Shared pin `b25e023`. Native thin-surface
 transmission is integrated.** The 196 focused portable cases, 114 GPU assertions
 and existing texture-transform regression pass. AWE's locked Windows Release
 passes (26 existing warnings, zero errors); actual native admission, rendering,

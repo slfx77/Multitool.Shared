@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration | AWE runtime **baf7346**, exact Shared pin **b25e023**. Native transmission integrated; portable/GPU and actual AWE rendering, inspection and normal retirement pass. All checks terminal, no active claims; migration and full acceptance remain open. |
+| `foundation` | Shared foundation and AWE migration | Source checkpoint AWE **717190b**, exact Shared pin **7849e65**. GLB property/visibility import implemented; Shared 130 C# and 74 Python checks pass. Remaining component/AWE builds and GUI checks pending memory admission. Last verified GUI **baf7346 / b25e023**. No active claims or checks. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,8 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 28, 2026
+
+- **GLB property animation checkpoint — Shared `7849e65`, AWE `717190b`:** import now retains emitted color/alpha/emission/specular, UV-transform and visibility channels, including native matrix/basis associations. New `SceneNode.Visible` defaults true and retains hidden rest through pose/composition/writers; Blender hidden-rest packages require revision 9. AWE legacy adapters retain the new fields. Shared Media Release/130 cases and 74 Python checks pass. Core build admission timed out at the default 4 GiB floor before compilation (about 0.4 GiB free); no override. Core/Native/Blender C# checks, AWE builds/seven new consumer cases and actual GUI acceptance are pending. Source committed; no active claims, builds or application. Last verified GUI remains `baf7346` / `b25e023`. Other consumer pins and peer files untouched. See `docs/node-rest-visibility.md`; receipts `PropertyImport*`. Continue scoped validation when memory permits, then AWE native game-model coverage. All six milestones and TB1–TB6 remain incomplete; no backups or publication.
 
 - **Native transmission integrated — Shared `b25e023`, AWE runtime `baf7346`:** shared opaque-scene snapshot/mips, independent transmission UV/sampler and coverage-preserving blending now support admitted metallic-roughness GLBs. AWE adopts the exact canonical pin; game-model admission and browser retirement remain separate work. Scope: `docs/native-surface-transmission.md`.
 - **Evidence:** 196 focused portable cases, 114 GPU assertions over 17 live scenes/24 captures, and the existing 62-frame/31-capture texture-transform regression pass. Locked AWE Windows Release passes with 26 existing warnings/zero errors. Actual AWE native admission/rendering, rasterized click inspection and normal closure pass; PID60952 is gone, graphics leases zero, window-owner failures empty. Default camera sees backing from behind, so application interaction is not a separate glass pixel comparison. Receipts `ThinSurface*` retain initial failures and repairs.

@@ -275,7 +275,7 @@ public sealed class ScenePresentedSkinTests
     /// <returns>A fully specified source-neutral camera-plane rule.</returns>
     private static SceneBillboard Plane(Vector3? reflection = null) =>
         new(SceneBillboardAim.CameraPlane, null, true, Vector3.Zero, Vector3.Zero,
-            front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.Camera, reflection: reflection);
+            rawMode: null, front: Vector3.UnitZ, up: Vector3.UnitY, roll: SceneBillboardRoll.Camera, lockedAxisFrame: null, reflection: reflection);
 
     /// <summary>Separates camera position from plane aim so the two authored facing modes produce different joint matrices.</summary>
     /// <returns>A camera with X-directed position aim and Z-directed plane aim.</returns>

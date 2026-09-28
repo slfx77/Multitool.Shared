@@ -9,6 +9,18 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**In progress: explicit multi-frame image inspection (Milestone 3).** Shared's
+existing first-frame decoder is gaining bounded frame discovery/selection, with
+explicit count and aggregate pixel-storage limits. The native image control now
+has a live-localized frame selector. AWE Archive/Files is adopting it through the
+existing retained input, serialized decode and latest-result publication; DDS
+mips, first-frame fallback, zoom/channels, selection and original exports remain.
+Active files: Shared `Media/Images/ImageFrameDecoder.cs` and supporting frame
+policy/census/tests, `WinUI/Images/ImagePreviewControl` / `ImageFrameOption`, and
+the common string catalog; AWE Archive preview request/result/input/operation,
+`ArchiveTab.cs`, focused tests and its catalog. No build has run yet. Desktop
+interaction remains stopped following the owner's Escape input.
+
 **Completed increment: AWE Recovery results table (Milestones 2/5).** Main
 **77d3220** records runtime **ff65939**, exact Shared **be912d0**. Recovery adopts
 the same shared native table for seven sortable metadata columns, numeric nullable

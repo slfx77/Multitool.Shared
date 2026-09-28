@@ -55,6 +55,14 @@ public sealed partial class ImagePreviewControl : UserControl
     private bool _channelPreservesViewport;
     private ImageMipOption[] _mipOptions = [];
     private bool _mipSelectionChanging;
+    private ImageFrameOption[] _frameOptions = [];
+    private bool _frameSelectionChanging;
+
+    /// <summary>The requested zero-based frame; zero when the producer supplies no frame sequence.</summary>
+    public int SelectedFrameIndex { get; private set; }
+
+    /// <summary>Requests one frame through the host's existing cancellable decode job; it never starts autoplay.</summary>
+    public event EventHandler<int>? FrameChanged;
 
     /// <summary>The requested authored level; zero when no producer supplied a mip chain.</summary>
     public int SelectedMipLevel { get; private set; }
@@ -186,6 +194,7 @@ public sealed partial class ImagePreviewControl : UserControl
     {
         ArgumentNullException.ThrowIfNull(bitmap);
         SetMipLevels([]);
+        SetFrames([]);
         RetireChannelSource();
         ShowBitmap(bitmap, preserveViewport: false);
     }
@@ -200,14 +209,18 @@ public sealed partial class ImagePreviewControl : UserControl
 
     /// <summary>Publishes another authored level while optionally retaining the existing selector, zoom and pan.</summary>
     /// <param name="image">Borrowed straight RGBA pixels, copied before returning.</param>
-    /// <param name="preserveViewport">True for a level change within the current source; false retires its mip options.</param>
+    /// <param name="preserveViewport">True for a level/frame change within the current source; false retires its source options.</param>
     /// <remarks>The host must reject stale decode results before calling this method. Native scrolling clamps
     /// offsets to the new dimensions. The channel and zoom preferences remain unchanged in either case.</remarks>
     public void SetSource(DecodedImage image, bool preserveViewport)
     {
         ArgumentNullException.ThrowIfNull(image);
         var owned = new DecodedImage(image.Width, image.Height, image.Pixels.ToArray());
-        if (!preserveViewport) SetMipLevels([]);
+        if (!preserveViewport)
+        {
+            SetMipLevels([]);
+            SetFrames([]);
+        }
         RetireChannelSource();
         if (!preserveViewport) ClearSurface();
         _channelSource = owned;
@@ -279,6 +292,70 @@ public sealed partial class ImagePreviewControl : UserControl
         }
     }
 
+    /// <summary>Publishes admitted source frame choices without requesting decoding or claiming an undiscovered total.</summary>
+    /// <param name="frames">At most 4096 distinct frame identities, copied until source replacement or clearing.</param>
+    /// <param name="selectedFrame">The currently displayed frame, or zero when clearing the options.</param>
+    /// <exception cref="ArgumentNullException">The frame sequence is null.</exception>
+    /// <exception cref="ArgumentException">Options contain nulls, duplicates, too many items or no selected identity.</exception>
+    /// <remarks>One option stays hidden. The host presents any discovery limit or failure separately; captions
+    /// use one-based frame numbers without presenting the admitted prefix length as the source's total.</remarks>
+    public void SetFrames(IEnumerable<ImageFrameOption> frames, int selectedFrame = 0)
+    {
+        ArgumentNullException.ThrowIfNull(frames);
+        var options = frames.Take(4097).ToArray();
+        if (options.Length > 4096 || options.Any(option => option is null) ||
+            options.Select(option => option.Index).Distinct().Count() != options.Length ||
+            (options.Length == 0 ? selectedFrame != 0 : !options.Any(option => option.Index == selectedFrame)))
+            throw new ArgumentException("Frame options require unique identities and an available selection.", nameof(frames));
+        _frameSelectionChanging = true;
+        try
+        {
+            _frameOptions = options;
+            SelectedFrameIndex = selectedFrame;
+            BindFrameLabels();
+            FrameCombo.ItemsSource = options;
+            FrameCombo.SelectedItem = options.FirstOrDefault(option => option.Index == selectedFrame);
+            FrameCombo.Visibility = options.Length > 1 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        finally { _frameSelectionChanging = false; }
+        UpdateToolbarLayout();
+    }
+
+    /// <summary>Selects an admitted frame and asks the source owner to decode it through its existing job.</summary>
+    /// <param name="index">One of the zero-based source identities supplied by SetFrames.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The current source has no such admitted frame.</exception>
+    public void SetFrame(int index)
+    {
+        var option = _frameOptions.FirstOrDefault(candidate => candidate.Index == index) ??
+            throw new ArgumentOutOfRangeException(nameof(index));
+        if (SelectedFrameIndex == index) return;
+        SelectedFrameIndex = index;
+        _frameSelectionChanging = true;
+        try { FrameCombo.SelectedItem = option; }
+        finally { _frameSelectionChanging = false; }
+        FrameChanged?.Invoke(this, index);
+    }
+
+    /// <summary>Routes pointer and keyboard selection through the stable source-frame identity.</summary>
+    private void FrameCombo_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (!_frameSelectionChanging && FrameCombo.SelectedItem is ImageFrameOption option)
+            SetFrame(option.Index);
+    }
+
+    /// <summary>Updates retained frame captions without replacing options, pixels or the host's active decode.</summary>
+    private void BindFrameLabels()
+    {
+        foreach (var option in _frameOptions)
+        {
+            if (_localization is { } owner)
+                owner.Bind(option, ImageFrameOption.LabelProperty,
+                    catalog => SharedStrings.Create(catalog.Culture, owner.Language.IsPseudoLocalized)
+                        .Format("Image.Frame", (long)option.Index + 1));
+            else option.Label = SharedStrings.Create().Format("Image.Frame", (long)option.Index + 1);
+        }
+    }
+
     /// <summary>Selects a source channel while retaining zoom and the current pan position.</summary>
     /// <param name="channel">RGBA, opaque RGB or one opaque grayscale component.</param>
     /// <remarks>The preference may be set before a normalized image is available. Bitmap-only sources
@@ -299,6 +376,7 @@ public sealed partial class ImagePreviewControl : UserControl
     public void Clear()
     {
         SetMipLevels([]);
+        SetFrames([]);
         RetireChannelSource();
         ClearSurface();
         BindPlaceholder();
@@ -438,11 +516,16 @@ public sealed partial class ImagePreviewControl : UserControl
     {
         if (Toolbar is null || ChannelCombo is null || DimensionsText is null) return;
         var wide = Toolbar.ActualWidth >= 560;
-        var needsThirdRow = !wide && _mipOptions.Length > 1;
-        if (needsThirdRow && Toolbar.RowDefinitions.Count == 2)
+        var nextRow = wide ? 1 : 2;
+        Grid.SetRow(MipCombo, nextRow);
+        if (_mipOptions.Length > 1) nextRow++;
+        Grid.SetRow(FrameCombo, nextRow);
+        if (_frameOptions.Length > 1) nextRow++;
+        var rowCount = Math.Max(2, nextRow);
+        while (Toolbar.RowDefinitions.Count < rowCount)
             Toolbar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        else if (!needsThirdRow && Toolbar.RowDefinitions.Count == 3)
-            Toolbar.RowDefinitions.RemoveAt(2);
+        while (Toolbar.RowDefinitions.Count > rowCount)
+            Toolbar.RowDefinitions.RemoveAt(Toolbar.RowDefinitions.Count - 1);
         Toolbar.ColumnDefinitions[0].Width = wide ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
         Toolbar.ColumnDefinitions[1].Width = GridLength.Auto;
         Toolbar.ColumnDefinitions[2].Width = wide ? GridLength.Auto : new GridLength(0);
@@ -451,8 +534,8 @@ public sealed partial class ImagePreviewControl : UserControl
         Grid.SetColumn(ChannelCombo, wide ? 2 : 0);
         Grid.SetRow(DimensionsText, wide ? 0 : 1);
         Grid.SetColumn(DimensionsText, wide ? 3 : 1);
-        Grid.SetRow(MipCombo, wide ? 1 : 2);
         Grid.SetColumnSpan(MipCombo, wide ? 4 : 2);
+        Grid.SetColumnSpan(FrameCombo, wide ? 4 : 2);
     }
 
     /// <summary>Shows or hides the existing progress indicator without changing the selected bitmap.</summary>
@@ -505,6 +588,11 @@ public sealed partial class ImagePreviewControl : UserControl
         controller.Bind(MipCombo, ToolTipService.ToolTipProperty,
             catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.MipLevelsHelp"));
         BindMipLabels();
+        controller.Bind(FrameCombo, AutomationProperties.NameProperty,
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.Frames"));
+        controller.Bind(FrameCombo, ToolTipService.ToolTipProperty,
+            catalog => SharedStrings.Create(catalog.Culture, controller.Language.IsPseudoLocalized).GetString("Image.FramesHelp"));
+        BindFrameLabels();
         BindPlaceholder();
     }
 

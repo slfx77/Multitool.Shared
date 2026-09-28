@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 using System.Security.Cryptography;
 using Slfx77.Multitool.Core.IO;
+using Xunit;
 
 namespace Slfx77.Multitool.Core.Tests.IO;
 

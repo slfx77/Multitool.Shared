@@ -190,7 +190,7 @@ internal static class BlenderPackageManifestBuilder
     }
 
     /// <summary>Retains exact lens declarations and the same qualified native recipe used by admission.</summary>
-    private static IReadOnlyList<BlenderPackageCameraManifest> MapCameras(ModelDocument document, double rootScale,
+    private static System.Collections.ObjectModel.ReadOnlyCollection<BlenderPackageCameraManifest> MapCameras(ModelDocument document, double rootScale,
         CancellationToken cancellationToken)
     {
         var cameras = new List<BlenderPackageCameraManifest>(document.Cameras.Count);

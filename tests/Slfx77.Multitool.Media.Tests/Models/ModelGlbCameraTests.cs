@@ -152,7 +152,7 @@ public sealed class ModelGlbCameraTests
     ];
 
     /// <summary>Builds indexed camera placements with literal transforms and optional ordinary geometry.</summary>
-    private static ModelDocument Document(IReadOnlyList<SceneCamera> cameras, bool geometry = false)
+    private static ModelDocument Document(SceneCamera[] cameras, bool geometry = false)
     {
         SceneMesh[] meshes = geometry
             ? [new("triangle", [new ScenePrimitive("triangle",
@@ -166,7 +166,7 @@ public sealed class ModelGlbCameraTests
                  extrasJson: "{\"placement\":\"first\"}", cameraIndex: 0),
              new("same", Matrix4x4.CreateTranslation(-2, 1, 4), cameraIndex: 0),
              new("same", Matrix4x4.CreateTranslation(0, -1, 2), meshIndex: geometry ? 0 : null,
-                 cameraIndex: cameras.Count > 1 ? 1 : 0)], meshes,
+                 cameraIndex: cameras.Length > 1 ? 1 : 0)], meshes,
             units: new(1, SceneValueProvenance.Authored),
             sourceBasis: new(Vector3.UnitY, Vector3.UnitZ, SceneHandedness.RightHanded,
                 provenance: SceneValueProvenance.Authored), cameras: cameras);

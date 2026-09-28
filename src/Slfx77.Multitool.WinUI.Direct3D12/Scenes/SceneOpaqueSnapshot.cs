@@ -40,7 +40,7 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device) : IDisposable
         device.PrepareResourceUpdates();
         if (_color is not null && width == _width && height == _height)
         {
-            if (_allocation > maximumBytes) throw new ArgumentOutOfRangeException(nameof(maximumBytes));
+            ArgumentOutOfRangeException.ThrowIfLessThan(maximumBytes, _allocation);
             return;
         }
         var mips = checked((ushort)(1 + System.Numerics.BitOperations.Log2(Math.Max(width, height))));
@@ -88,7 +88,7 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device) : IDisposable
         => device.Device.CreateShaderResourceView(_color, new ShaderResourceViewDescription
         {
             Format = Format.B8G8R8A8_UNorm_SRgb,
-            ViewDimension = ShaderResourceViewDimension.Texture2D,
+            ViewDimension = Vortice.Direct3D12.ShaderResourceViewDimension.Texture2D,
             Shader4ComponentMapping = 5768,
             Texture2D = new Texture2DShaderResourceView { MostDetailedMip = firstMip, MipLevels = count }
         }, textures.GetOpaqueCpuDescriptor(slot));

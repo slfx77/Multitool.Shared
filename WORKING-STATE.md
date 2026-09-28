@@ -9,35 +9,37 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Current canonical AWE `743a807`, built runtime `e639aee`, exact Shared pin `2efa1a6`.**
-Levels and Scenes now adopt existing Shared action owners for complete export and
-independent destination browsing. Changed runtime files: `LevelsTab.Export.cs`,
-`LevelsTab.xaml.cs`, `ScenesTab.Export.cs`, `ScenesTab.xaml.cs`. Source leases span
-picking through final callbacks; admission remains closed until complete cleanup.
-Shutdown cancels work, drains commands before presenters, and reliably settles
-its published task on cleanup failures.
+**Current canonical AWE `0c8772b`, built runtime `8e2d434`, exact Shared pin `2efa1a6`.**
+Models, Audio and Textures now reuse Shared complete-action export owners. Changed
+runtime files are Models code-behind/checks and Audio/Textures export/code-behind/
+checks. Full picker, processing, result and lease lifetimes are retained; independent
+destination actions drain before borrowed controls retire. Selection/catalog updates
+cannot reopen busy admission. Textures' decoder cache now transfers to one owner.
+Native Audio playback stops promptly during shutdown.
 
-The combined locked Windows Release passes with zero warnings/errors. Receipt:
-`MapOwnersAweGuiBuild01`; AWE `docs/level-export-workflow.md` and
-`docs/shared-scene-grid-export.md`. This batch has no new GUI interaction or
-portable test claim; portable processing/CLI/XAML are unchanged. Pending-picker
-replacement/shutdown, cancellation and actual Levels/Scenes export interaction
-remain open. Canonical runtime/docs committed; source claims released and build
-terminal. No AWE process was launched.
+The final locked Windows Release has zero warnings/errors. Its one-line CA2012
+cleanup follows actual GUI checks at `60ef66f`: Models preserves the synthetic
+triangle and existing prepared-viewer basis; Audio output matches all 128,044 WAVE
+bytes; Textures output matches every 64-by-64 RGBA pixel. All report one of one
+output and restore commands. PIDs 17456/28536/43092 closed normally and are absent.
+Receipts `AssetOwners*`; AWE `docs/shared-asset-export-ownership.md` records initial
+capture recovery, the incorrect CLI-oracle comparison and remaining limits.
+No new portable tests or repeat GUI pass for the single-line analyzer fix.
 
-**Completion boundary:** most shared UI is integrated, but AWE is not migration
-complete. Remaining groups are common workflow extraction (next: Models export
-admission), native/browser capture retirement and remaining fidelity coverage,
-broader actor portraits, then complete application interaction, compatibility,
-quality and publish/platform acceptance. NMT follows AWE's applicable
-implementation/integration gates. No percentage or finish date is established by
-counting smaller UI changes.
+All runtime/docs are committed in canonical AWE; claims released, both builds
+terminal, no running AWE. Shared runtime and other consumer pins are unchanged.
+Next extraction: Files/Archive still has its local `ArchiveExportPickerState` and
+export admission controller. Models source-check admission is also still local.
+Pending-picker replacement/shutdown, long-job reentry/cancellation, broader
+portraits, retained browser/capture retirement and complete interaction, fidelity,
+quality and publish/platform acceptance remain. Most shared UI is integrated;
+AWE is not migration complete and continues before NMT. No backups or publication.
 
-Gen4 and Scripts ordinary native exports passed at their previous checkpoints;
-Gen4's unopened format caption is repaired. Their pending-picker replacement and
-shutdown interaction, concurrent voice exports and broader acceptance stay open.
-Shared runtime, other consumer pins and peer source are unchanged; no backups,
-new checkouts, payload copies or publication.
+**Previous Levels/Scenes batch:** AWE runtime `e639aee` passes locked Windows
+Release with zero warnings/errors (`MapOwnersAweGuiBuild01`). Complete export and
+independent destination actions use Shared ownership. Its actual export and
+pending-picker interaction checks remain open. Scripts/Gen4 ordinary exports and
+Gen4's unopened format caption retain their earlier passing evidence below.
 
 **Scripts export ownership integrated — AWE runtime `90e1d29`, unchanged Shared pin `2efa1a6`.**
 `ScriptsTab.Export.cs`, `ScriptsTab.DialogueExport.cs`, `ScriptsTab.xaml.cs` and

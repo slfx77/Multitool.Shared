@@ -9,20 +9,25 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current canonical AWE `743a807`, built runtime `e639aee`, exact Shared pin `2efa1a6`.**
-Levels/Scenes now use existing Shared action owners for complete picker, job,
-status and source retirement. Independent destination actions drain too; original
-source/options and output policy remain. Combined locked Windows Release passes
-with zero warnings/errors (`MapOwnersAweGuiBuild01`). No new runtime interaction
-is claimed; picker replacement/shutdown and export interaction remain open.
-[Active files and completion boundary](../WORKING-STATE.md).
+**Current canonical AWE `0c8772b`, built runtime `8e2d434`, exact Shared pin `2efa1a6`.**
+Models/Audio/Textures now adopt existing Shared complete-action owners for export
+and independent destination browsing. Captured inputs and each pane's replacement
+policy remain; shutdown drains actions before presenters. Textures cache ownership
+transfers once. Final locked Windows Release has zero warnings/errors.
 
-All claims are released and the build is terminal. Scripts/Gen4 ownership and
-ordinary native exports are verified at earlier checkpoints. Remaining workflow
-extraction (next: Models export admission), native/browser capture retirement,
-wider portraits and full application/quality/release acceptance stay open. AWE
-remains active before NMT. Historical entries below retain their original source
-and limitations; successful ordinary exports do not establish race acceptance.
+Actual GUI checks at `60ef66f` confirm Models' triangle and prepared-viewer basis,
+exact WAVE bytes, exact RGBA texture pixels, command recovery and normal closure.
+The final one-line disposal-wrapper analyzer fix is built without a second GUI
+pass. Initial capture recovery and the corrected CLI-oracle mismatch are retained.
+[Current files, evidence and limitations](../WORKING-STATE.md); AWE
+`docs/shared-asset-export-ownership.md`; receipts `AssetOwners*`.
+
+Claims are released, builds terminal and no AWE process remains. Next extraction
+is Files/Archive's local export picker/admission controller; Models source-check
+admission remains local too. Pending-picker/long-job interaction, native/browser
+capture retirement, broader portraits and full application/quality/release gates
+stay open. AWE remains active before NMT. Historical entries below retain their
+original source and acceptance limits.
 
 **Files verified-idle portraits — AWE runtime `e5656f3`, main `b35f909`, unchanged Shared pin `ac42ed0`.**
 Files now reuses Models’ exact Negatron membership and measured LCP idle evidence

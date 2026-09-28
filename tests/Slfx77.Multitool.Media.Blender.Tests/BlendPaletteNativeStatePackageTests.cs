@@ -80,7 +80,8 @@ public sealed class BlendPaletteNativeStatePackageTests
             new ScenePaletteRule("source.unknown", SceneValueProvenance.Unknown));
         byte[] raw = [1, 7, 255];
         return new ModelDocument("fixture", "palette native states", [new("scene", [0])],
-            [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0, skinIndex: version == 3 ? 0 : null)
+            [new SceneNode("node", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One),
+                meshIndex: 0, skinIndex: version == 3 ? 0 : null)
                 { Billboard = billboard }], [new("mesh", [primitive])],
             animations: version == 4 ? [new("move", [], transformTracks:
                 [new SceneTransformTrack(0, SceneTransformProperty.Translation, [0, 1], [0, 0, 0, 1, 0, 0])])] : [],

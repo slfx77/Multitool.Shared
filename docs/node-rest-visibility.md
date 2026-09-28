@@ -40,11 +40,24 @@ pointers are not yet composed into RGB tracks. Animated UV layers combined with
 transmission remain unsupported because the source-layer contract lacks a
 transmission role; ordinary transmission import is unchanged.
 
-Shared `7849e65` passes 130 focused Media cases and 74 Python importer checks.
-The first Media run exposed two new fixture errors (trimmed JSON value creation
-and the existing writer root node); both were corrected before the passing run.
-Core/Direct3D12/Blender C# checks and the new AWE adoption build remain pending:
-the subsequent Core build timed out at the default 4 GiB admission check before
-compilation, with about 0.4 GiB free. No memory override was used. Receipts are
-under `TestOutput/archive-waveform-20260914/PropertyImport*`. This does not claim
-new GPU pixel parity, actual Blender readback or application GUI acceptance.
+Shared Media `7849e65` passes 130 focused C# cases and 74 Python importer
+checks. Final Core `2efa1a6` passes nine hidden-rest/property cases; Native passes
+116 cases, Blender passes 42 cases, and actual Blender 5.1 readback passes its
+explicit integration case. Core's first executed run exposed a real hidden-rest
+fallback error when no property bank existed; the pose workspace now reads the
+node's authored visibility. Earlier fixture errors and memory-admission timeouts
+remain in their original receipts.
+
+AWE `1f1cdaf`, exact Shared pin `2efa1a6`, passes 62 focused consumer cases and
+locked Windows Release with zero warnings or errors. Actual AWE shows red at
+rest, orange with shifted checker coordinates at one second, hidden geometry at
+two seconds and green at three seconds. Rest pose restores the authored red
+checker. These are screenshot/UI Automation observations, not numeric GPU pixel
+parity or game-engine acceptance. Initial capture/layout recovered after maximizing;
+no underlying cause was established. Normal closure leaves zero graphics leases
+and no window-owner failures; PID 54592 is gone.
+
+Receipts: `TestOutput/archive-waveform-20260914/PropertyImport*`, including the
+GUI payload hashes, fixture identity, interaction observations and shutdown trace
+in `PropertyImportAweGui01`. All scoped checks are terminal. Wider AWE migration,
+private-game coverage, quality and release acceptance remain open.

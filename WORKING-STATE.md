@@ -9,38 +9,37 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Source checkpoint: GLB property animation — AWE `717190b`, Shared pin `7849e65`.**
-The importer retains the existing writer's material, UV and visibility channels;
-Core preserves hidden rest through mixing, composition, GLB/Blender export and
-thumbnail invalidation. AWE preserves these fields through legacy metadata and
-matrix adapters. All source is committed in the canonical checkouts. The legacy
-unlit guard is not a live current game-model fallback; it is unchanged.
+**Verified GLB property animation — AWE `1f1cdaf`, exact Shared pin `2efa1a6`.**
+Material color/alpha/emission/specular, UV-transform and visibility import are
+preserved through AWE's metadata/matrix adapters. Hidden rest survives composition,
+exports and pose evaluation, including scenes without a property bank.
 
-Shared Media Release and 130 focused C# cases pass; 74 Python importer checks
-pass. The first C# run exposed two new fixture errors, corrected before the passing
-run. Core's next build timed out before compilation at the default 4 GiB admission
-check; free RAM was about 0.4 GiB. No memory override or further build attempt was
-made. Core/Native/Blender C# checks, AWE portable and Windows builds, seven new
-consumer cases and actual animated GUI acceptance remain pending. No checks or
-application process remain running. Next: finish these scoped checks when memory
-is available, then continue AWE's remaining native game-model coverage. Other
-consumer pins and peer files are untouched. [Scope and limits](docs/node-rest-visibility.md).
+Scoped checks pass: 130 Media C# / 74 Python, nine Core, 116 Native, 42 Blender,
+one actual Blender 5.1 integration and 62 AWE consumer cases. The final AWE locked
+Windows Release has zero warnings or errors. Actual GUI seeking shows the expected
+color/UV changes and hidden interval; Rest pose restores authored appearance.
+Normal closure releases all graphics leases with no window-owner failures.
+PID 54592 is closed. This is synthetic application evidence, not new engine pixel
+parity. Historical failed fixtures, the repaired Core bug and admission timeouts
+remain in receipts. [Scope and evidence](docs/node-rest-visibility.md).
 
-**Last verified GUI runtime: AWE `baf7346`, exact Shared pin `b25e023`. Native thin-surface
-transmission is integrated.** The 196 focused portable cases, 114 GPU assertions
-and existing texture-transform regression pass. AWE's locked Windows Release
-passes (26 existing warnings, zero errors); actual native admission, rendering,
-rasterized click inspection and normal shutdown pass. PID60952 is closed with
-zero remaining graphics leases or window-owner failures. No active source claims
-or running checks remain. [Implementation, evidence and limits](docs/native-surface-transmission.md).
+**Active coding: Scripts export ownership extraction in canonical AWE.**
+`ScriptsTab.Export.cs`, `ScriptsTab.DialogueExport.cs`, `ScriptsTab.xaml.cs` and
+`ScriptsTab.Audio.cs` are being changed to reuse `ExclusiveWorkflowOperation`,
+already used by Game Setup and Recovery. File/TSV admission stays separate from
+voice export; source leases, captured requests and existing job presenters remain.
+Next: focused consumer build/checks and review of shutdown ordering. Shared runtime
+and all other consumer pins are unchanged. No routine backup or publication.
 
-**AWE completion boundary:** most visible shared controls are adopted, but native
-game-model material/deformation coverage still prevents removing the browser
-viewer. Broader actor portrait profiles and remaining workflow extraction need
-implementation; consolidated GUI/lifecycle/private-game checks, quality and
-locked publish/platform acceptance remain. Native GLB transmission closes one
-gap, not the whole migration. Continue AWE before NMT; no BMT pin edits, backups
-or publication.
+**AWE completion boundary:** most visible shared controls are adopted. Ordinary
+ASE/OMT Models, Levels and Files already use shared normalized/native paths; the
+old unlit-only guard is not a current production blocker. Known Granny refusals
+include unverified higher-degree scale/shear curves and unusable inverse-bind
+corrections. They require evidence-backed handling, not removal of fidelity checks.
+Broader actor portraits, remaining workflow extraction, retained browser/capture
+retirement, consolidated GUI/lifecycle/private-game checks, quality and locked
+publish/platform acceptance remain. AWE continues before NMT. Earlier checkpoint
+sections below retain their historical acceptance states.
 
 **Files verified-idle portraits â€” AWE runtime `e5656f3`, main `b35f909`, unchanged Shared pin `ac42ed0`.**
 Files now reuses Modelsâ€™ exact Negatron membership and measured LCP idle evidence

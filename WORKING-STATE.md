@@ -9,6 +9,25 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Latest implementation: asynchronous Textures retirement and shared Audio checks.**
+Canonical Shared `50e62f2` is adopted by AWE `5cb0625`. Textures removes synchronous
+thumbnail drains and transfers prepared input ownership through the existing
+`OwnedPreparation<ThumbnailLoader<CanvasRef>>`; replacement and failed-adoption
+workers drain before later preparations proceed. Audio bank headers use Shared's
+new callback-backed aggregate checks, removing the local feedback-event guard.
+Changed files are Shared `ThumbnailGroup` and focused tests; AWE `TexturesTab`,
+`AudioTab`/`AudioTab.Checks`, `AudioContainerRow` and the exact submodule pin.
+All runtime code is committed; focused tests and Windows build are in progress
+under `TextureOwners*`. Actual GUI/lifecycle acceptance remains open. No launch,
+portable/CLI change, other-consumer migration or publication is part of this pass.
+See AWE `docs/shared-workflow-thumbnail-ownership.md`.
+
+Environment addition requested by the owner: all eight `microsoft/win-dev-skills`
+skills are installed under `C:/Users/mmc99/.codex/skills`, pinned to upstream
+`f94bab12f67f8670567c08b079dfd3179a1d15b4`. Installation provenance and the upstream
+license are retained there. This adds skill files, without changing application
+dependencies or running machine-setup scripts.
+
 **Current checkpoint: shared workflow admission and thumbnail retirement.**
 Shared runtime `72c68a2` is adopted by AWE `e950db2` at that exact pin. Game Setup
 and Recovery remove their local exclusive-action controllers in favor of

@@ -9,6 +9,15 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**Texture retirement / Audio group checks — AWE `5cb0625`, Shared `50e62f2`:**
+Textures adopts per-input shared loader ownership through `OwnedPreparation`,
+removing UI-thread thumbnail drains. Earlier retired and failed-adoption workers
+hold subsequent preparation until cleanup settles. Audio uses Shared aggregate
+check callbacks; its local feedback-event subscriptions and guard are removed.
+Focused composition/check tests and Windows build are in progress (`TextureOwners*`).
+No new GUI acceptance is claimed. See AWE `docs/shared-workflow-thumbnail-ownership.md`;
+source/recovery/close interaction and broader migration gates remain open.
+
 **Workflow and thumbnail ownership — AWE `e950db2`, Shared pin `72c68a2`:**
 Game Setup and Recovery adopt `ExclusiveWorkflowOperation` for admission and
 complete callback draining, retaining their existing cancellation owners and

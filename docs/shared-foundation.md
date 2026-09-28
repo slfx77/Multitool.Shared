@@ -1,5 +1,19 @@
 # Shared GUI and processing foundation
 
+**Shared latest-result scheduling — runtime b2417dd / verified 38addc6:**
+AWE's actual scheduler and original regression cases now live in Shared Core.
+Optional concurrency bounds skip obsolete queued preparation; asynchronous
+retirement drains all admitted requests, including cancellation-ignoring work.
+Release and 22 focused cases pass. AWE aee1f07 removes its duplicate implementation,
+adopts the exact pin in all six existing consumers, and bounds Textures to one
+preparation with source-lease cleanup inside the drained work. Portable Release
+and 35 affected image/source cases pass. AWE main d7a62a5 records GUI-tested
+b3b39f9: Windows Release passes with zero warnings/errors, compiled not launched.
+Remaining interaction is recorded in [WORKING-STATE](../WORKING-STATE.md).
+Models also retains its camera through
+same-source option recomposition using the existing shared presenter contracts.
+Milestones 3/4 and full application acceptance remain incomplete.
+
 **Native two-sided skin increment — b0bb283:** explicit AuthoredFront no
 longer blocks skins whose materials draw both sides. Per-primitive admission,
 existing shading and final-geometric picking are preserved; single-sided cases

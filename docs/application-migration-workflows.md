@@ -9,6 +9,19 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE preview/camera increment — main d7a62a5 / runtime b3b39f9 / Shared 38addc6:** Archive, Audio,
+Gen4, Models, Scenes and Textures use Shared's extracted latest-result scheduler.
+The application duplicate and its copied test suite are removed. Textures admits
+one decode at a time and retains its exact source lease through worker cleanup;
+shutdown awaits all admitted work. Models retains camera/mode across animation,
+collision and explicit-clip changes for the same model/source, while new selections
+frame normally. Shared Release/22 cases and AWE portable Release/35 image/source
+cases pass at aee1f07. Windows GUI Release at b3b39f9 passes with zero warnings/
+errors, compiled not launched. Exact receipts and remaining interaction are in
+[WORKING-STATE](../WORKING-STATE.md); AWE's component document is
+`docs/shared-preview-scheduling-and-camera.md`. The existing native/viewer fidelity
+boundaries and all other application gates remain in place.
+
 **AWE native/browser increment — Shared b0bb283 / runtime 4f40ced / main db436ab:**
 Two-sided AuthoredFront skins now pass the existing native material gate while
 single-sided skin culling remains explicit. The actual renderer passes lighting

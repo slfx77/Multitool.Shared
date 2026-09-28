@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Native runtime **b0bb283**; AWE main **db436ab**, GUI-tested **4f40ced**, portable-tested **8c322a1**, exact pin **b0bb283**. Two-sided skin lighting/picking, Models filters and Archive DDS mips implemented. Shared 33 / AWE 111 cases pass; actual GPU and zero-warning GUI Release pass. Interactive/release gaps remain; all handles terminal. BMT preserved. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime **b2417dd**, verified/pinned **38addc6**; AWE main **d7a62a5**, GUI-tested **b3b39f9**, portable-tested **aee1f07**. Shared scheduler adopted across six panes, bounded texture preparation and Models camera retention. 22 Shared / 35 AWE cases pass; GUI Release has zero warnings/errors. Compiled, not launched; interaction/release gates remain. All handles terminal; BMT preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,27 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Latest-result scheduling and camera retention — Shared b2417dd / verified
+  38addc6:** AWE's scheduler and original regressions moved into canonical Core.
+  Optional bounded preparation skips obsolete waiting requests; complete async
+  shutdown drains every admitted request. All six existing AWE consumers now use
+  Shared, with the application duplicate removed. Textures uses one preparation
+  slot and releases its exact source lease before the shared job signals completion.
+- **AWE main d7a62a5 / runtime b3b39f9:** Models retains the native camera/mode
+  through same-model animation, collision and explicit-clip changes, including
+  rapid replacement. Source/model changes frame normally; compatibility fallback
+  retains a camera only for the same live browser view. Existing exports, defaults,
+  game readers and native admission remain unchanged. Exact Shared pin: 38addc6.
+- **Executed and remaining:** Shared Release and 22 cases pass; AWE portable
+  Release and 35 image/source cases pass at aee1f07. GUI-only cleanup b3b39f9 passes
+  Windows Release with zero warnings/errors; six actual payload hashes retained.
+  GUI compiled, not launched. Initial repaired analyzer diagnostics remain in the
+  receipts. Interactive option/mip/source/shutdown checks and wider AWE fidelity,
+  other consumers and release/platform gates remain. All handles terminal, source
+  edits released; BMT source/pins/worktrees and peer dirty paths preserved. No
+  backups, payload copies, public pushes or releases. See WORKING-STATE and AWE's
+  docs/shared-preview-scheduling-and-camera.md. Six milestones/TB1-TB6 stay active.
 
 - **Native two-sided skins complete — Shared b0bb283:** AuthoredFront declarations
   now admit two-sided skins through the existing no-culling path. Source and pose

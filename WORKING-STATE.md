@@ -9,21 +9,50 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-Active implementation: extracting AWE's `LatestOnlyJob` into Shared Core/Concurrency,
-with optional bounded preparation and asynchronous shutdown drainage. AWE Textures
-will use a single preparation slot and wait for preview work during retirement;
-all other users keep their existing overlapping/context-bound behavior. Root owns
-the shared scheduler/tests, AWE imports and Textures lifecycle. In parallel, the
-Models camera-recomposition repair owns `ModelsTab.xaml.cs` (no import changes).
-Starting source: Shared 51cadef / AWE db436ab, pin b0bb283. No builds are running;
-focused scheduler and consumer compilation checks follow the implementation.
+Completed increment: Shared latest-result scheduling and AWE same-model camera
+retention. Shared runtime **b2417dd**, verified checkpoint **38addc6**, passes
+Release and **22/22** focused cases. AWE main **d7a62a5** records portable-tested
+**aee1f07**, GUI-tested **b3b39f9**, with exact Shared pin **38addc6**.
+
+AWE's duplicate scheduler and its tests have moved to canonical Shared Core.
+Archive, Audio, Gen4, Models, Scenes and Textures instantiate that implementation.
+Textures uses one preparation slot; superseded queued requests do not decode.
+Its source lease is acquired inside admitted preparation and released before the
+shared job signals completion. All admitted work drains during shutdown. Other
+users retain overlapping/context-bound preparation. Models retains the native
+camera/mode through animation, collision and explicit-clip changes for the same
+model and source; fresh selections frame normally. Existing export invalidation
+and stale fallback guards remain.
+
+Shared changed `Core/Concurrency/LatestOnlyJob.cs`, its scoped NOTICE/project
+entry, and two Core.Tests files. AWE changed the six consuming tab classes,
+removed the application scheduler/test copy, updated ArchivePreviewMipTests's
+import and pinned Shared. No game readers, codecs, source policy or CLI changed.
+AWE's `docs/shared-preview-scheduling-and-camera.md` records complete scope.
+
+**Executed:** `SharedLatestJobCoreBuild02` passes (45 existing warnings, none in
+changed files); CoreTests01 passes all **22** cases. `SharedLatestJobAweBuild01`
+passes (37 existing warnings); AweTests01 passes all **35** selected archive/image/
+source cases at aee1f07. `SharedLatestJobAweGui02` passes at b3b39f9 with **zero
+warnings/errors**, six actual payload hashes retained. All receipts are under
+`TestOutput/archive-waveform-20260914/`. Initial test-array and GUI analyzer
+warnings were repaired and their receipts retained. GUI cleanup touched no portable
+code, so already-passing portable tests were not repeated.
+
+All handles are terminal; no source edits remain active. The GUI was compiled,
+not launched for this increment. Actual option/mip interaction, rapid switching,
+source replacement and window-close checks remain open alongside broader AWE
+native fidelity and release/platform gates. Continue the remaining AWE migration;
+all six milestones and TB1-TB6 remain incomplete. Framework changes are in canonical
+Shared, adopted through the immutable submodule. BMT source/pins/worktrees and
+peer dirty paths are preserved; no new backups, payload copies, pushes or releases.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime **b0bb283a423742e778ccc11375d6ac80a49e0701** | Native two-sided skin admission and shading/picking qualification pass; prior bounded GLB work retained. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **db436ab**, GUI-tested runtime **4f40ced**, portable-tested **8c322a1**, exact Shared **b0bb283** | Models filters and Archive DDS mips implemented; 111 selected cases and Release GUI build pass. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Verified **38addc60297df22649b21893d041abcfe2244bef**, runtime b2417dd | Shared latest-result scheduler implemented; optional bounded work and complete async retirement; 22 cases pass. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **d7a62a5**, GUI-tested **b3b39f9**, portable-tested **aee1f07**, exact Shared **38addc6** | Shared scheduler, bounded texture previews and Models camera retention; 35 consumer cases and zero-warning GUI Release pass. |
 
-Latest completed increment: native two-sided skins (Milestone 4), AWE Models
+Previous completed increment: native two-sided skins (Milestone 4), AWE Models
 format filters and Archive/Files DDS mip selection (Milestone 3). Shared runtime
 is **b0bb283**; AWE main **db436ab** records GUI-tested runtime **4f40ced** and
 portable-tested **8c322a1**, with that exact Shared pin. Implementation, actual

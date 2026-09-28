@@ -9,6 +9,16 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE finite PCM loops — runtime 0745764 / Shared d45e72f:** `WaveLoopRenderer`
+is now a thin adapter to the existing shared WAVE exporter. Its actual splicing,
+header and stream-copy implementation has been removed. First-loop selection,
+repeat policy, inclusive endpoints, sample bytes and caller ownership remain.
+Portable Release and all 51 selected audio cases pass, with no skipped corpus
+checks. Shared passes Release and 22 exporter cases. Windows GUI Release passes with zero warnings/errors, compiled not launched;
+AWE main 1138860 records the adoption. Actual loop playback and broader media/
+release acceptance remain open.
+See AWE's `docs/shared-pcm-loop-export.md` and [WORKING-STATE](../WORKING-STATE.md).
+
 **AWE preview/camera increment — main d7a62a5 / runtime b3b39f9 / Shared 38addc6:** Archive, Audio,
 Gen4, Models, Scenes and Textures use Shared's extracted latest-result scheduler.
 The application duplicate and its copied test suite are removed. Textures admits

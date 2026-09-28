@@ -1,5 +1,16 @@
 # Shared GUI and processing foundation
 
+**Shared finite PCM loops — runtime ccd30fa / verified d45e72f:** the existing
+`WaveExporter` now owns AWE's byte-preserving loop splicing and bounded copy,
+using one common RIFF header writer for exact source PCM and normalized PCM16.
+The application retains its first-loop admission and preview repeat policy.
+Shared Release and 22 exporter cases pass; AWE adoption 0745764 pins that exact
+checkpoint, removes its duplicated writer, and passes portable Release plus 51
+unchanged selected audio cases, including the 50-loop corpus checks. Windows GUI
+Release passes with zero warnings/errors, compiled not launched; AWE main
+1138860 records the adoption. [WORKING-STATE](../WORKING-STATE.md) records receipts and
+the distinct interaction/release gates; refreshed callable reviews remain open.
+
 **Shared latest-result scheduling — runtime b2417dd / verified 38addc6:**
 AWE's actual scheduler and original regression cases now live in Shared Core.
 Optional concurrency bounds skip obsolete queued preparation; asynchronous

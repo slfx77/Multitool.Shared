@@ -9,15 +9,36 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**In progress: shared finite PCM loop export (Milestone 3).** Canonical Shared
-changes `Media/Audio/WaveExporter.cs`, adds `PcmWaveFormat.cs`,
-`PcmWaveLoopPlan.cs`, the scoped audio NOTICE and focused Core.Tests cases. AWE
-changes only its `Core/Formats/Audio/WaveLoopRenderer.cs` adapter. Common header
-writing, exact byte splicing, bounded stream copy and input-position restoration
-move to the existing shared exporter; game loop selection and repeat policy stay
-in AWE. Tests/builds for this increment have not run yet. Next: commit Shared,
-run focused exporter cases, then adopt the immutable pin and test the actual AWE
-consumer. BMT and peer dirty paths remain untouched.
+**Completed increment: shared finite PCM loop export (Milestone 3).** Shared
+runtime **ccd30fa**, verified/pinned **d45e72f**, owns AWE's exact byte splicing,
+common RIFF header, 64 KiB stream copy and source-position restoration through the
+existing WAVE exporter. AWE runtime **0745764**, main **1138860**, removes its
+copy and retains its game-specific first-loop admission, inclusive endpoints,
+preview repeat policy and existing caller ownership. No application regression
+tests or CLI behavior changed. Framework source is in canonical Shared only.
+
+Changed Shared files: `Media/Audio/WaveExporter.cs`, `PcmWaveFormat.cs`,
+`PcmWaveLoopPlan.cs`, the scoped audio NOTICE and three Core.Tests files. AWE
+changes only `Core/Formats/Audio/WaveLoopRenderer.cs`, its exact Shared pin and
+`docs/shared-pcm-loop-export.md`.
+
+**Executed:** `SharedWaveLoopCoreBuild02` passes with 45 existing warnings, none
+in changed files; CoreTests02 passes all **22** exporter cases. AWE Build01 passes
+with 37 existing warnings, none in changed files; AweTests01 passes all **51**
+selected cases with no skips, including the unchanged checks of all 50 looped
+game sounds. AweGui01 passes Windows Release with **zero warnings/errors** and
+six actual DLL hashes. Full receipt prefix is `SharedWaveLoop`, under
+`TestOutput/archive-waveform-20260914/`. Initial Core Build01 and Test01 retain the
+fixture failure and stopped wait; d45e72f repairs only the test fixture, leaving
+production code unchanged. The GUI was compiled, not launched for this increment.
+
+All handles are terminal and this increment's edits are committed. Actual loop
+playback, source/pane/window retirement interaction, broader AWE native fidelity
+and release/platform acceptance remain open. Old WAVE callable fingerprints do
+not certify the changed source; refreshed review coverage remains Milestone 6.
+Continue remaining AWE migration within all six milestones and TB1–TB6. BMT source,
+pins/worktrees and the three peer dirty paths are preserved; no backups, payload
+copies, public pushes or releases.
 
 Completed increment: Shared latest-result scheduling and AWE same-model camera
 retention. Shared runtime **b2417dd**, verified checkpoint **38addc6**, passes
@@ -59,8 +80,8 @@ peer dirty paths are preserved; no new backups, payload copies, pushes or releas
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Verified **38addc60297df22649b21893d041abcfe2244bef**, runtime b2417dd | Shared latest-result scheduler implemented; optional bounded work and complete async retirement; 22 cases pass. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **d7a62a5**, GUI-tested **b3b39f9**, portable-tested **aee1f07**, exact Shared **38addc6** | Shared scheduler, bounded texture previews and Models camera retention; 35 consumer cases and zero-warning GUI Release pass. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Verified **d45e72f6ecf44bd5fcd509d8a23c037c77f4de07**, runtime ccd30fa | Shared finite PCM loop writer implemented; 22 exporter cases pass. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **1138860**, GUI/portable-tested **0745764**, exact Shared **d45e72f** | Shared PCM loop writer adopted; 51 consumer/corpus cases and zero-warning GUI Release pass. |
 
 Previous completed increment: native two-sided skins (Milestone 4), AWE Models
 format filters and Archive/Files DDS mip selection (Milestone 3). Shared runtime

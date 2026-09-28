@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime **b2417dd**, verified/pinned **38addc6**; AWE main **d7a62a5**, GUI-tested **b3b39f9**, portable-tested **aee1f07**. Shared scheduler adopted across six panes, bounded texture preparation and Models camera retention. 22 Shared / 35 AWE cases pass; GUI Release has zero warnings/errors. Compiled, not launched; interaction/release gates remain. All handles terminal; BMT preserved. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Shared runtime **ccd30fa**, verified/pinned **d45e72f**; AWE main **1138860**, GUI/portable-tested **0745764**. Shared finite PCM loops adopted; application splice/header/copy implementation removed. 22 Shared / 51 AWE cases pass, including the 50-loop corpus checks; GUI Release zero warnings/errors. Compiled, not launched. All handles terminal; BMT preserved; broader migration remains active. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,24 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Finite PCM loop extraction — Shared ccd30fa / verified d45e72f:** the existing
+  WAVE exporter now owns exact source-frame splicing, shared RIFF headers, checked
+  loop layout and bounded streaming. AWE main 1138860 records runtime 0745764 with
+  that exact pin. Its duplicate writer is removed; first-loop admission, repeat
+  policy, inclusive endpoints, literal format fields and caller ownership remain.
+- **Executed:** Shared Release/22 exporter cases and AWE Release/51 selected
+  audio cases pass, including all 50 looped game sounds with no corpus skips.
+  Windows GUI Release has zero warnings/errors; six payload hashes retained.
+  Receipts: TestOutput/archive-waveform-20260914/SharedWaveLoop*. Initial Core
+  Test01's faulty output-stream fixture and stopped wait remain recorded; the
+  fixture-only fix does not change production code or application regressions.
+- **Remaining:** GUI compiled, not launched; actual loop playback/source/pane
+  retirement interaction and broad AWE fidelity/release gates remain. Current
+  callable fingerprints need refresh. All handles are terminal and source edits
+  are committed. BMT source/pins/worktrees and peer dirty paths are preserved.
+  No backups, payload copies or publication; six milestones/TB1–TB6 remain active.
+  See WORKING-STATE and AWE docs/shared-pcm-loop-export.md.
 
 - **Latest-result scheduling and camera retention — Shared b2417dd / verified
   38addc6:** AWE's scheduler and original regressions moved into canonical Core.

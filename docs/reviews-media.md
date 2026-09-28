@@ -1,5 +1,11 @@
 # Shared Media callable review
 
+Current-source note, September 27, 2026: this is the historical September 9
+inventory below. PCM loop extraction at `ccd30fa` changes `WaveExporter` and
+adds `PcmWaveLoopPlan`; the old WAVE fingerprints do not certify those current
+bodies or the new tests. Refreshed callable-hash coverage remains a Milestone 6
+task. The focused output/lifetime tests establish behavior, not review coverage.
+
 Scope: production source in `src/Slfx77.Multitool.Media`, reviewed on
 2026-09-09. These are source-derived bounds, not benchmark results. The exact
 callable IDs and source fingerprints are retained in `reviews/media.json`.

@@ -49,6 +49,7 @@ public static class ModelInfoJsonFormatter
             destination.WriteBoolean("isAnimated", document.IsAnimated);
             destination.WriteBoolean("hasSkeleton", document.HasSkeleton);
             destination.WriteNumber("numAnimations", document.NumAnimations);
+            destination.WriteNumber("numCameras", document.NumCameras);
             destination.WriteStartArray("textures");
             foreach (var texture in document.Textures)
             {

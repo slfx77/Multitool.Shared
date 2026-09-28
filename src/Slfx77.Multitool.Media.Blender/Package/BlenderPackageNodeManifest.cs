@@ -24,4 +24,6 @@ public sealed record BlenderPackageNodeManifest(string Name, int? Parent, IReadO
 {
     /// <summary>Authored local rest visibility; omitted means visible in every older package revision.</summary>
     public bool? Visible { get; init; }
+    /// <summary>The exact authored camera-table index, independent of mesh and skin attachments.</summary>
+    public int? Camera { get; init; }
 }

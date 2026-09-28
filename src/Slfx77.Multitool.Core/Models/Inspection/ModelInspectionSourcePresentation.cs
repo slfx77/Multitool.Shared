@@ -123,8 +123,10 @@ public static class ModelInspectionSourcePresentation
     {
         if (node.MeshIndex is { } mesh) _ = Referenced(model.Meshes, mesh, "mesh");
         if (node.SkinIndex is { } skin) _ = Referenced(model.Skins, skin, "skin");
+        if (node.CameraIndex is { } camera) _ = Referenced(model.Cameras, camera, "camera");
         yield return OptionalRow("MeshIndex", node.MeshIndex is { } meshIndex ? Number(meshIndex) : null);
         yield return OptionalRow("SkinIndex", node.SkinIndex is { } skinIndex ? Number(skinIndex) : null);
+        if (node.CameraIndex is { } cameraIndex) yield return OptionalRow("CameraIndex", Number(cameraIndex));
         for (var ordinal = 0; ordinal < node.Children.Count; ordinal++)
         {
             token.ThrowIfCancellationRequested();

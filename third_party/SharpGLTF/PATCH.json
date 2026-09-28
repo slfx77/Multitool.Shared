@@ -1,8 +1,8 @@
 {
-  "id": "multitool.validation.1.animation-pointer.2",
+  "id": "multitool.validation.1.animation-pointer.2.camera.1",
   "upstreamCommit": "5153478a209ca2e276d8092f7166ff9d7ae4974f",
-  "patch": "patches/0003-retain-animation-pointer-extension-targets.patch",
-  "patchSha256": "d14f0d4c3205f5d58a27f58f2d19af5628b66410f1412af80184857a38328e32",
+  "patch": "patches/0004-preserve-camera-lens-validation.patch",
+  "patchSha256": "4d4b3e80267802cd5114eede1332e4d70b71ce302f4b695b2c1e91f0e4c56950",
   "files": [
     {
       "path": "src/SharpGLTF.Core/Schema2/gltf.Accessors.cs",
@@ -33,6 +33,11 @@
       "path": "src/SharpGLTF.Core/Schema2/gltf.MaterialChannel.cs",
       "upstreamSha256": "2a70f0fdc005156d61c0b5d56f4a593a86889f1a223e187c8eed3fd489043e34",
       "patchedSha256": "09d53332c79eb4d0c6d138803a1ed892aa27a63b47e8970c34b63618962a58ba"
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Camera.cs",
+      "upstreamSha256": "e6aafb99008708a874dea73af651cdc00e662e9cb4e0b6f56eca6717b15d6a7b",
+      "patchedSha256": "4342620d4b2c87df4b650eea97d15cea3cf0643f020993dcc2a8658389f55fe2"
     }
   ]
 }

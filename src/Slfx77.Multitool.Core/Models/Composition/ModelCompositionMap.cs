@@ -10,7 +10,7 @@ public sealed class ModelCompositionMap
     /// <summary>Retains offsets assigned after bounded preparation; only the composer creates mappings.</summary>
     internal ModelCompositionMap(ModelScenePlacement placement, int nodeOffset, int meshOffset, int materialOffset,
         int imageOffset, int samplerOffset, int skinOffset, int animationOffset, int sceneOffset,
-        int nativeStateOffset, int diagnosticOffset, int paletteOffset)
+        int nativeStateOffset, int diagnosticOffset, int paletteOffset, int cameraOffset)
     {
         Placement = placement;
         NodeOffset = nodeOffset;
@@ -24,6 +24,7 @@ public sealed class ModelCompositionMap
         NativeStateOffset = nativeStateOffset;
         DiagnosticOffset = diagnosticOffset;
         PaletteOffset = paletteOffset;
+        CameraOffset = cameraOffset;
     }
 
     /// <summary>The source model, selection and exact placement identity.</summary>
@@ -38,6 +39,8 @@ public sealed class ModelCompositionMap
     public int ImageOffset { get; }
     /// <summary>The first shared source palette; labels never combine distinct source domains.</summary>
     public int PaletteOffset { get; }
+    /// <summary>The first shared authored camera; distinct source camera domains never merge by label or lens.</summary>
+    public int CameraOffset { get; }
     /// <summary>The first shared source sampler.</summary>
     public int SamplerOffset { get; }
     /// <summary>The first independently targeted skin.</summary>
@@ -106,6 +109,7 @@ public sealed class ModelCompositionMap
             SceneElementKind.Material => (MaterialOffset, model.Materials.Count),
             SceneElementKind.Image => (ImageOffset, model.Images.Count),
             SceneElementKind.Palette => (PaletteOffset, model.Palettes.Count),
+            SceneElementKind.Camera => (CameraOffset, model.Cameras.Count),
             SceneElementKind.Sampler => (SamplerOffset, model.Samplers.Count),
             SceneElementKind.Skin => (SkinOffset, model.Skins.Count),
             SceneElementKind.Animation => (AnimationOffset, model.Animations.Count),

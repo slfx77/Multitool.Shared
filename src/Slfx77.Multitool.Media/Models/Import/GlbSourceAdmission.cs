@@ -41,8 +41,6 @@ internal static class GlbSourceAdmission
             throw new NotSupportedException("Only glTF 2.0 is supported.");
         if (GlbJson.Count(root, "scenes") == 0)
             throw new NotSupportedException("The GLB has no authored scene to present.");
-        if (GlbJson.Count(root, "cameras") != 0)
-            throw new NotSupportedException("Authored glTF cameras are not represented by the shared scene document yet.");
         foreach (var list in new[] { "extensionsUsed", "extensionsRequired" })
             foreach (var extension in GlbJson.Array(root, list)) RequireExtension(extension.GetString(), "$.");
         long accessorBytes = 0;

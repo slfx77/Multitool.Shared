@@ -77,7 +77,8 @@ public static class SceneAdditiveInterchange
         var prepared = new ModelDocument(document.SourceFormat, document.Name, document.Scenes, document.Nodes,
             document.Meshes, materials, images, document.Samplers, document.Animations, document.DefaultSceneIndex,
             document.SourceIdentity, document.ExtrasJson, document.Skins, document.Diagnostics,
-            document.Units, document.SourceBasis, document.NativeStates, document.LayerSets, document.Palettes)
+            document.Units, document.SourceBasis, document.NativeStates, document.LayerSets, document.Palettes,
+            cameras: document.Cameras)
         { SourceProvenance = document.SourceProvenance };
         cancellationToken.ThrowIfCancellationRequested();
         return prepared;

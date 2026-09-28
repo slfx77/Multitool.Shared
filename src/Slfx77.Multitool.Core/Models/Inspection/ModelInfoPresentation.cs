@@ -239,6 +239,7 @@ public sealed class ModelInfoPresentation
             ("Elapsed", result.Elapsed), ("FormatEvidence", result.FormatEvidence), ("Format", model?.Format),
             ("Name", model?.Name), ("Identity", model?.SourceIdentity), ("Vertices", model?.Vertices), ("Faces", model?.Faces),
             ("Animated", model?.IsAnimated), ("Skeleton", model?.HasSkeleton), ("Animations", model?.NumAnimations),
+            ("Cameras", model?.NumCameras),
             ("NativeStates", model?.NativeStateCount), ("TextureCount", model?.Textures.Count), ("LayerCount", model?.Layers.Count),
             ("PreparationCount", model?.MaterialPreparationRequirements.Count),
             ("MetersPerUnit", model?.Units is { Provenance: not SceneValueProvenance.Unknown } units ? units.MetersPerUnit : null), ("UnitsProvenance", model?.Units?.Provenance),

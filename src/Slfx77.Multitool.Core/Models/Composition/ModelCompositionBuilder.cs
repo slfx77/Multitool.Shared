@@ -11,6 +11,7 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
     private readonly List<SceneMaterial> _materials = [];
     private readonly List<SceneImage> _images = [];
     private readonly List<ScenePalette> _palettes = [];
+    private readonly List<SceneCamera> _cameras = [];
     private readonly List<SceneSampler> _samplers = [];
     private readonly List<SceneSkin> _skins = [];
     private readonly List<SceneAnimation> _animations = [];
@@ -35,7 +36,7 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         var document = new ModelDocument("multitool.composition", name, _scenes, _nodes, _meshes, _materials,
             _images, _samplers, _animations, sourceIdentity: identity, extrasJson: ModelCompositionMetadata.Create(_maps, token),
             skins: _skins, diagnostics: _diagnostics, units: units, sourceBasis: basis, nativeStates: _native,
-            layerSets: _layers, palettes: _palettes)
+            layerSets: _layers, palettes: _palettes, cameras: _cameras)
         { ReflectedFaces = admission.ReflectedFaces };
         SceneValidation.ValidateStructure(document, token);
         token.ThrowIfCancellationRequested();
@@ -50,7 +51,7 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         var map = new ModelCompositionMap(placement, _nodes.Count, shared?.MeshOffset ?? _meshes.Count,
             shared?.MaterialOffset ?? _materials.Count, shared?.ImageOffset ?? _images.Count,
             shared?.SamplerOffset ?? _samplers.Count, _skins.Count, _animations.Count, _scenes.Count, _native.Count,
-            _diagnostics.Count, shared?.PaletteOffset ?? _palettes.Count);
+            _diagnostics.Count, shared?.PaletteOffset ?? _palettes.Count, shared?.CameraOffset ?? _cameras.Count);
         if (shared is null)
         {
             foreach (var material in source.Materials)
@@ -63,6 +64,7 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
                 _images.Add(image.ReindexSource(map.ImageOffset, map.PaletteOffset));
             }
             _palettes.AddRange(source.Palettes);
+            _cameras.AddRange(source.Cameras);
             _samplers.AddRange(source.Samplers);
             _resources.Add(source, map);
         }
@@ -117,11 +119,12 @@ internal sealed class ModelCompositionBuilder(ModelCompositionAdmission admissio
         var children = node.Children.Select(index => map.NodeOffset + index);
         var mesh = node.MeshIndex is { } meshIndex ? map.MeshOffset + meshIndex : (int?)null;
         var skin = node.SkinIndex is { } skinIndex ? map.SkinOffset + skinIndex : (int?)null;
+        var camera = node.CameraIndex is { } cameraIndex ? map.CameraOffset + cameraIndex : (int?)null;
         var presentation = Presentation(node.Presentation, map.Placement.Identity);
         return node.LocalTrs is { } trs
-            ? new SceneNode(node.Name, trs, children, mesh, node.ExtrasJson, skin, presentation, node.MorphWeights)
+            ? new SceneNode(node.Name, trs, children, mesh, node.ExtrasJson, skin, presentation, node.MorphWeights, camera)
                 { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, RestPoseProvenance = node.RestPoseProvenance }
-            : new SceneNode(node.Name, node.LocalTransform, children, mesh, node.ExtrasJson, skin, presentation, node.MorphWeights)
+            : new SceneNode(node.Name, node.LocalTransform, children, mesh, node.ExtrasJson, skin, presentation, node.MorphWeights, camera)
                 { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard, RestPoseProvenance = node.RestPoseProvenance };
     }
 

@@ -51,6 +51,7 @@ internal static class BlendAdmission
         var bindProjections = AddSkinRows(document, options, rootScale, nativeAnimation, lanes, rows, cancellationToken);
         AddAnimatedWeightRows(document, nativeAnimation, rows, cancellationToken);
         AddNodeRows(document, nativeAnimation, rows, cancellationToken);
+        BlendCameraProjection.AddRows(document, rootScale, rows, cancellationToken);
         BlendReflectedFaceAdmission.AddRows(document, rows, rootMatrix, cancellationToken);
         rows.AddRange(SceneBillboardSourceScaleFidelity.CreateRows(document, cancellationToken));
         AddAnimationRows(document, rows, cancellationToken);

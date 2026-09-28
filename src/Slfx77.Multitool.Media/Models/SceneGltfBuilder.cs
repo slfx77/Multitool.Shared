@@ -105,6 +105,7 @@ public static class SceneGltfBuilder
             root["extensionsRequired"] = new JsonArray("KHR_texture_transform");
         }
         if (document.Samplers.Count > 0) root["samplers"] = CreateSamplers(document, cancellationToken);
+        if (document.Cameras.Count > 0) root["cameras"] = SceneGltfCameraBuilder.Create(document, cancellationToken);
         var extras = CloneExtras(document.ExtrasJson);
         AddReserved(extras, "multitoolSceneSource", new JsonObject
         {
@@ -138,6 +139,7 @@ public static class SceneGltfBuilder
                 }
             }
             if (node.SkinIndex is { } skin) item["skin"] = skin;
+            if (node.CameraIndex is { } camera) item["camera"] = camera;
             if (node.MorphWeights is { } weights)
             {
                 var values = new JsonArray();

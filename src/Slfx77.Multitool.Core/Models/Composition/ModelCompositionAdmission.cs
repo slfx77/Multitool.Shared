@@ -38,7 +38,8 @@ internal sealed class ModelCompositionAdmission
                  source.LayerSets.Count + source.NativeStates.Count + source.Diagnostics.Count);
             if (first)
             {
-                Rows((long)source.Meshes.Count + source.Materials.Count + source.Images.Count + source.Samplers.Count + source.Palettes.Count);
+                Rows((long)source.Meshes.Count + source.Materials.Count + source.Images.Count + source.Samplers.Count +
+                     source.Palettes.Count + source.Cameras.Count);
                 _palettes += source.Palettes.Count;
                 if (_palettes > ModelDocument.MaximumPalettes) Fail();
                 foreach (var palette in source.Palettes)

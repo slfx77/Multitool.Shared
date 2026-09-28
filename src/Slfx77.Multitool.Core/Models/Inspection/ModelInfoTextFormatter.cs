@@ -35,6 +35,7 @@ public static class ModelInfoTextFormatter
             Line(destination, "isAnimated", document.IsAnimated ? "true" : "false");
             Line(destination, "hasSkeleton", document.HasSkeleton ? "true" : "false");
             Line(destination, "numAnimations", Number(document.NumAnimations));
+            Line(destination, "numCameras", Number(document.NumCameras));
             Line(destination, "textures", Number(document.Textures.Count));
             foreach (var texture in document.Textures)
             {

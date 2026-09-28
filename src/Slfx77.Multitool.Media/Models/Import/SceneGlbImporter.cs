@@ -67,6 +67,7 @@ public static class SceneGlbImporter
         var meshes = GlbGeometryReader.ReadMeshes(read);
         var nodes = GlbGeometryReader.ReadNodes(read);
         var skins = GlbGeometryReader.ReadSkins(read);
+        var cameras = GlbCameraReader.Read(read);
         var scenes = new List<SceneDefinition>();
         foreach (var scene in GlbJson.Array(read.Root, "scenes"))
         {
@@ -77,7 +78,7 @@ public static class SceneGlbImporter
         var animations = GlbNativeAnimationReader.Read(read, GlbAnimationReader.Read(read));
         nodes = GlbNativeNodeReader.Apply(read, nodes, animations);
         var document = new ModelDocument("glTF2", name, scenes, nodes, meshes, materials, images, samplers, animations,
-            GlbJson.Int(read.Root, "scene", 0), identity, "{\"glTF\":" + read.Root.GetRawText() + "}", skins);
+            GlbJson.Int(read.Root, "scene", 0), identity, "{\"glTF\":" + read.Root.GetRawText() + "}", skins, cameras: cameras);
         SceneValidation.ValidatePose(document, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return document;

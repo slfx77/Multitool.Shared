@@ -14,13 +14,14 @@ public sealed class SceneNode
     /// <param name="skinIndex">An optional skin palette bound to this mesh instance.</param>
     /// <param name="presentation">Optional camera-dependent presentation; null preserves ordinary geometry.</param>
     /// <param name="morphWeights">Optional instance-specific rest weights; null inherits the mesh defaults.</param>
+    /// <param name="cameraIndex">An optional authored camera definition attached to this exact node.</param>
     /// <remarks>Numeric values and document-relative references are checked by <see cref="SceneValidation.Validate"/>.</remarks>
     /// <exception cref="ArgumentNullException">The label is null.</exception>
     /// <exception cref="ArgumentException">Metadata is valid JSON but is not an object.</exception>
     /// <exception cref="System.Text.Json.JsonException">Metadata is malformed JSON.</exception>
     public SceneNode(string name, Matrix4x4 localTransform, IEnumerable<int>? children = null,
         int? meshIndex = null, string? extrasJson = null, int? skinIndex = null,
-        SceneNodePresentation? presentation = null, IEnumerable<float>? morphWeights = null)
+        SceneNodePresentation? presentation = null, IEnumerable<float>? morphWeights = null, int? cameraIndex = null)
     {
         ArgumentNullException.ThrowIfNull(name);
         Name = name;
@@ -28,6 +29,7 @@ public sealed class SceneNode
         Children = SceneCollections.Copy(children ?? []);
         MeshIndex = meshIndex;
         SkinIndex = skinIndex;
+        CameraIndex = cameraIndex;
         Presentation = presentation;
         MorphWeights = morphWeights is null ? null : SceneCollections.Copy(morphWeights);
         ExtrasJson = SceneCollections.Extras(extrasJson);
@@ -42,11 +44,12 @@ public sealed class SceneNode
     /// <param name="skinIndex">An optional skin index bound to this mesh instance.</param>
     /// <param name="presentation">Optional camera-dependent presentation inherited by descendants.</param>
     /// <param name="morphWeights">Optional complete rest weights overriding the mesh defaults for this placement.</param>
+    /// <param name="cameraIndex">An optional authored camera definition placed by these transform components.</param>
     /// <remarks>The hierarchy uses these components for child transforms even when the node itself contains a skinned mesh.</remarks>
     public SceneNode(string name, SceneTrs transform, IEnumerable<int>? children = null,
         int? meshIndex = null, string? extrasJson = null, int? skinIndex = null,
-        SceneNodePresentation? presentation = null, IEnumerable<float>? morphWeights = null)
-        : this(name, transform.ToMatrix(), children, meshIndex, extrasJson, skinIndex, presentation, morphWeights)
+        SceneNodePresentation? presentation = null, IEnumerable<float>? morphWeights = null, int? cameraIndex = null)
+        : this(name, transform.ToMatrix(), children, meshIndex, extrasJson, skinIndex, presentation, morphWeights, cameraIndex)
     {
         LocalTrs = transform;
     }
@@ -71,6 +74,8 @@ public sealed class SceneNode
     public int? MeshIndex { get; }
     /// <summary>The exact skin palette used by this mesh instance, or no skin.</summary>
     public int? SkinIndex { get; }
+    /// <summary>The exact authored camera index attached to this node, independent of mesh or skin presence.</summary>
+    public int? CameraIndex { get; }
     /// <summary>Optional explicit camera-facing and camera-centered presentation, independent of source metadata.</summary>
     public SceneNodePresentation? Presentation { get; }
     /// <summary>Optional exact source purpose; null preserves the existing ordinary-node convention.</summary>

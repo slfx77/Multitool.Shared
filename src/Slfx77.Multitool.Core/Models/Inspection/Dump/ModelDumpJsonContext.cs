@@ -39,6 +39,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
         typeof(ModelDumpListJsonConverter<Matrix4x4>),
         typeof(ModelDumpListJsonConverter<SceneDefinition>),
         typeof(ModelDumpListJsonConverter<SceneNode>),
+        typeof(ModelDumpListJsonConverter<SceneCamera>),
         typeof(ModelDumpListJsonConverter<SceneMesh>),
         typeof(ModelDumpListJsonConverter<SceneMaterial>),
         typeof(ModelDumpListJsonConverter<SceneImage>),
@@ -89,6 +90,9 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(float))]
 [JsonSerializable(typeof(SceneDefinition))]
 [JsonSerializable(typeof(SceneNode))]
+[JsonSerializable(typeof(SceneCamera))]
+[JsonSerializable(typeof(ScenePerspectiveCamera))]
+[JsonSerializable(typeof(SceneOrthographicCamera))]
 [JsonSerializable(typeof(SceneRestPoseProvenance))]
 [JsonSerializable(typeof(SceneMesh))]
 [JsonSerializable(typeof(SceneMaterial))]
@@ -139,6 +143,7 @@ namespace Slfx77.Multitool.Core.Models.Inspection.Dump;
 [JsonSerializable(typeof(IReadOnlyList<Matrix4x4>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneDefinition>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneNode>))]
+[JsonSerializable(typeof(IReadOnlyList<SceneCamera>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneMesh>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneMaterial>))]
 [JsonSerializable(typeof(IReadOnlyList<SceneImage>))]

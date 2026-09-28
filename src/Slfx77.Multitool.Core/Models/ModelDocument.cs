@@ -45,6 +45,7 @@ public sealed class ModelDocument
     /// <param name="nativeStates">Optional bounded native-state rows, independent of typed appearance and extras.</param>
     /// <param name="layerSets">Optional bounded source node groups and initial visibility choices; null supplies an empty collection.</param>
     /// <param name="palettes">Optional bounded original color palettes; indices preserve source order and duplicate names.</param>
+    /// <param name="cameras">Optional authored camera definitions in exact source index order, independent of viewer state.</param>
     /// <remarks>Construction owns the collections; <see cref="SceneValidation.Validate"/> checks their cross-references and numeric domains.</remarks>
     /// <exception cref="ArgumentNullException">A required argument is null.</exception>
     /// <exception cref="ArgumentException">The source identifier is blank, a collection contains null, or metadata is not an object.</exception>
@@ -57,7 +58,8 @@ public sealed class ModelDocument
         int defaultSceneIndex = 0, string? sourceIdentity = null, string? extrasJson = null,
         IEnumerable<SceneSkin>? skins = null, IEnumerable<SceneDiagnostic>? diagnostics = null,
         SceneUnits? units = null, SceneSourceBasis? sourceBasis = null, IEnumerable<SceneNativeState>? nativeStates = null,
-        IEnumerable<SceneLayerSet>? layerSets = null, IEnumerable<ScenePalette>? palettes = null)
+        IEnumerable<SceneLayerSet>? layerSets = null, IEnumerable<ScenePalette>? palettes = null,
+        IEnumerable<SceneCamera>? cameras = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceFormat);
         ArgumentNullException.ThrowIfNull(name);
@@ -80,6 +82,7 @@ public sealed class ModelDocument
         NativeStates = CopyNativeStates(nativeStates);
         LayerSets = CopyLayerSets(layerSets);
         Palettes = CopyPalettes(palettes);
+        Cameras = SceneCollections.Copy(cameras ?? []);
     }
 
     /// <summary>The adapter's source-family identifier.</summary>
@@ -129,6 +132,9 @@ public sealed class ModelDocument
 
     /// <summary>Original indexed color palettes and interpretation evidence, independent of decoded image pixels.</summary>
     public IReadOnlyList<ScenePalette> Palettes { get; }
+
+    /// <summary>Exact indexed authored cameras, retaining uninstantiated definitions and duplicate labels.</summary>
+    public IReadOnlyList<SceneCamera> Cameras { get; }
 
     /// <summary>Retains immutable palettes under aggregate data and text budgets without copying their owned payloads.</summary>
     /// <param name="palettes">Ordered source declarations, or null for no declared palette domain.</param>

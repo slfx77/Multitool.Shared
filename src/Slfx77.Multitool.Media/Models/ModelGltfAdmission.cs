@@ -59,6 +59,7 @@ internal static class ModelGltfAdmission
         foreach (var row in layers.Fidelity) yield return row;
         foreach (var row in draw.Fidelity) yield return row;
         foreach (var row in ModelGltfCarriers.Plan(source, token)) yield return row;
+        foreach (var row in ModelGltfCameras.Plan(source, coordinates.RoundedFactor, limitations, token)) yield return row;
         foreach (var row in SceneBillboardSourceScaleFidelity.CreateRows(source, token)) yield return row;
         foreach (var row in ModelGltfReflectedFaces.Plan(source, draw, token)) yield return row;
         foreach (var meshIndex in draw.UsedMeshIndices)
@@ -230,7 +231,7 @@ internal static class ModelGltfAdmission
         }
         foreach (var row in ScenePaletteFidelity.CreateOmissionRows(source, token)) yield return row;
         yield return new(new(SceneElementKind.Document), "source/opaque-metadata", ModelFidelityOutcome.Dropped,
-            "source.opaque-payloads-omitted", "Arbitrary source extras and native payloads remain in the input document and are excluded from GLB. Only admitted typed presentation and bounded root provenance/fidelity metadata are emitted.");
+            "source.opaque-payloads-omitted", "Arbitrary source extras and native payloads remain in the input document and are excluded from GLB, except camera, lens and camera-placement metadata. Admitted typed presentation and bounded root provenance/fidelity metadata are emitted.");
     }
 
     /// <summary>Names an unsupported typed animation collection without treating it as optional metadata.</summary>

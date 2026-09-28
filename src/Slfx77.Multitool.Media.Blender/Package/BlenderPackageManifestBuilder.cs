@@ -108,7 +108,9 @@ internal static class BlenderPackageManifestBuilder
             BlendBillboardConstraints.ExtendedKind(billboard) != BlendTypedBillboardKind.None);
         var paletteNativeStates = document.NativeStates.Any(static state => state.Target.Kind == SceneElementKind.Palette);
         var hiddenRest = document.Nodes.Any(static node => !node.Visible);
-        var version = hiddenRest ? BlenderPackageManifest.NodeVisibilityPackageVersion
+        var cameras = MapCameras(document, root.Scale, cancellationToken);
+        var version = cameras.Count != 0 ? BlenderPackageManifest.CameraPackageVersion
+            : hiddenRest ? BlenderPackageManifest.NodeVisibilityPackageVersion
             : paletteNativeStates ? BlenderPackageManifest.PaletteNativeStatePackageVersion
             : document.ReflectedFaces is not null ? BlenderPackageManifest.ReflectedFacesPackageVersion
             : typedFacing ? BlenderPackageManifest.TypedFacingPackageVersion
@@ -118,7 +120,8 @@ internal static class BlenderPackageManifestBuilder
             meshes, materials, imageRows, samplers.AsReadOnly(), skins.AsReadOnly(), layerSets.AsReadOnly(), nativeStates.AsReadOnly(),
             document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson, animations.Count == 0 ? null : animations)
         {
-            EvaluationVersion = hiddenRest || paletteNativeStates || typedFacing || extendedFacing ? evaluationVersion : null,
+            Cameras = cameras.Count == 0 ? null : cameras,
+            EvaluationVersion = cameras.Count != 0 || hiddenRest || paletteNativeStates || typedFacing || extendedFacing ? evaluationVersion : null,
             ReflectedFaces = document.ReflectedFaces is { } reflected
                 ? new BlenderPackageReflectedFacesManifest(Name(reflected.Rule), Name(reflected.Provenance), reflected.Evidence) : null
         };
@@ -181,9 +184,27 @@ internal static class BlenderPackageManifestBuilder
             }
             nodes.Add(new BlenderPackageNodeManifest(node.Name, parents[index], node.Children, ToArray(node.LocalTransform), trs,
                 node.MeshIndex, node.SkinIndex, OptionalName(node.Role), node.MorphWeights?.ToArray(), billboard, presentation,
-                node.ExtrasJson) { Visible = node.Visible ? null : false });
+                node.ExtrasJson) { Visible = node.Visible ? null : false, Camera = node.CameraIndex });
         }
         return nodes.AsReadOnly();
+    }
+
+    /// <summary>Retains exact lens declarations and the same qualified native recipe used by admission.</summary>
+    private static IReadOnlyList<BlenderPackageCameraManifest> MapCameras(ModelDocument document, double rootScale,
+        CancellationToken cancellationToken)
+    {
+        var cameras = new List<BlenderPackageCameraManifest>(document.Cameras.Count);
+        foreach (var camera in document.Cameras)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var perspective = camera.Perspective is { } p ? new BlenderPackagePerspectiveCameraManifest(
+                p.VerticalFieldOfViewRadians, p.NearPlane, p.FarPlane, p.AspectRatio, p.ExtrasJson) : null;
+            var orthographic = camera.Orthographic is { } o ? new BlenderPackageOrthographicCameraManifest(
+                o.XMagnitude, o.YMagnitude, o.NearPlane, o.FarPlane, o.ExtrasJson) : null;
+            cameras.Add(new(camera.Name, perspective, orthographic,
+                BlendCameraProjection.Create(camera, rootScale, out _), camera.ExtrasJson));
+        }
+        return cameras.AsReadOnly();
     }
 
     /// <summary>Maps an element reference after checking that it addresses an existing element of this document.</summary>
@@ -203,6 +224,7 @@ internal static class BlenderPackageManifestBuilder
                 SceneElementKind.Material => document.Materials.Count,
                 SceneElementKind.Image => document.Images.Count,
                 SceneElementKind.Sampler => document.Samplers.Count,
+                SceneElementKind.Camera => document.Cameras.Count,
                 SceneElementKind.Skin => document.Skins.Count,
                 SceneElementKind.Animation => document.Animations.Count,
                 SceneElementKind.Palette => document.Palettes.Count,

@@ -355,10 +355,11 @@ public static class SceneSkinLaneDisplacement
         {
             token.ThrowIfCancellationRequested();
             nodes.Add(node.LocalTrs is { } trs
-                ? new SceneNode(node.Name, trs, node.Children, node.MeshIndex, skinIndex: node.SkinIndex, morphWeights: node.MorphWeights)
+                ? new SceneNode(node.Name, trs, node.Children, node.MeshIndex, skinIndex: node.SkinIndex,
+                    morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex)
                     { Visible = node.Visible }
                 : new SceneNode(node.Name, node.LocalTransform, node.Children, node.MeshIndex, skinIndex: node.SkinIndex,
-                    morphWeights: node.MorphWeights) { Visible = node.Visible });
+                    morphWeights: node.MorphWeights, cameraIndex: node.CameraIndex) { Visible = node.Visible });
         }
         var skins = new List<SceneSkin>(document.Skins.Count);
         foreach (var skin in document.Skins)
@@ -370,7 +371,7 @@ public static class SceneSkinLaneDisplacement
         }
         return new ModelDocument(document.SourceFormat, document.Name, document.Scenes, nodes, meshes,
             properties ? document.Materials : null, properties ? document.Images : null, properties ? document.Samplers : null,
-            document.Animations, document.DefaultSceneIndex, skins: skins, palettes: document.Palettes);
+            document.Animations, document.DefaultSceneIndex, skins: skins, palettes: document.Palettes, cameras: document.Cameras);
     }
 
     /// <summary>The largest distance at the current pose, over the skinned nodes that place the primitive.</summary>

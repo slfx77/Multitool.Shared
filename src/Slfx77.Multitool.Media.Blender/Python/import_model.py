@@ -39,7 +39,7 @@ authority; the names below are their camelCase JSON names, nulls omitted.
 
 Top level: ``packageVersion`` (2 static; 3 bind projection; 4 native numeric animation;
 5 retained extended facing; 6 native typed facing; 7 reflected faces; 8 palette native targets;
-versions 5–9 have required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
+versions 5–10 have required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
 ``sourceIdentity``, ``units{metersPerUnit, provenance, evidence,
 declared}``, ``basis{up, forward, right, handedness, normalizedByReader,
 provenance, evidence, declared}``, ``root{matrix[16], scale,
@@ -1775,10 +1775,10 @@ def _culling(entry):
 def _reflection_rule(manifest):
     """Retain version-seven reflection construction when palette metadata selects version eight."""
     version = manifest.get("packageVersion")
-    if version not in (7, 8, 9):
+    if version not in (7, 8, 9, 10):
         return None
     declaration = manifest.get("reflectedFaces")
-    if version in (8, 9) and declaration is None:
+    if version in (8, 9, 10) and declaration is None:
         return None
     if not isinstance(declaration, dict) or declaration.get("rule") not in ("AuthoredFront", "DrawnWinding"):
         raise PackageError("Package version %d requires an explicit AuthoredFront or DrawnWinding rule." % version)
@@ -4171,7 +4171,7 @@ def _create_node_object(ctx, index, entry, world):
     offset = _billboard_offset(entry)
     single = (len(primitives) == 1 and entry.get("skin") is None and _is_identity(residual) and offset is None
               and not ctx.visibility_enabled and not facing
-              and not (ctx.manifest.get("packageVersion") in (7, 8) and ctx.manifest.get("reflectedFaces") is not None
+              and not (ctx.manifest.get("packageVersion") in (7, 8, 9, 10) and ctx.manifest.get("reflectedFaces") is not None
                        and _never_drawn(ctx, entry, primitives[0])))
     data = ctx.geometry[(int(mesh_index), 0)].mesh if single else None
     obj = bpy.data.objects.new(name, data)
@@ -4313,6 +4313,77 @@ def _make_objects(ctx):
         _place_billboard_anchor(ctx, record)
         _create_primitive_objects(ctx, record, primitives)
     _progress("import_model: %d nodes, %d primitive objects" % (len(ctx.nodes), len(ctx.primitive_objects)))
+
+
+def _camera_scalar(data, name, value):
+    """Set one native scalar and reject RNA clamping beyond the declared 2^-22 relative carrier bound."""
+    value = float(value)
+    if not math.isfinite(value) or value <= 0:
+        raise PackageError("Camera %s must be finite and positive." % name)
+    limits = data.bl_rna.properties[name]
+    allowance = abs(value) * 2.0 ** -22
+    if value < limits.hard_min - allowance or value > limits.hard_max + allowance:
+        raise PackageError("Blender's camera %s RNA range [%r, %r] cannot retain %r." %
+                           (name, limits.hard_min, limits.hard_max, value))
+    setattr(data, name, value)
+    actual = float(getattr(data, name))
+    if not math.isfinite(actual) or abs(actual - value) > allowance:
+        raise PackageError("Blender's camera %s carrier cannot retain %r (stored %r)." % (name, value, actual))
+
+
+def _make_cameras(ctx):
+    """Preserve every camera declaration and instance admitted native lenses beneath original node controllers.
+
+    Both formats use local -Z forward and +Y up. Lens distances are already in output meters, so node/root transforms
+    move the camera without applying unit conversion to the lens twice. A source camera need not have an instance;
+    its native data uses fake_user so saving still retains it. No source active camera exists in this contract.
+    """
+    cameras = ctx.manifest.get("cameras") or []
+    _set_prop(bpy.context.scene, "mt_cameras", cameras)
+    ctx.camera_data = []
+    for index, entry in enumerate(cameras):
+        native = entry.get("native")
+        if native is None:
+            ctx.camera_data.append(None)
+            continue
+        kind = native.get("type")
+        if kind not in ("PERSP", "ORTHO"):
+            raise PackageError("Camera %d has an unsupported native projection." % index)
+        if (kind == "PERSP") != (entry.get("perspective") is not None):
+            raise PackageError("Camera %d native projection disagrees with its source lens." % index)
+        data = bpy.data.cameras.new(str(entry.get("name") or ("camera_%04d" % index)))
+        data.use_fake_user = True
+        data.type = kind
+        data.sensor_fit = "VERTICAL"
+        if kind == "PERSP":
+            _camera_scalar(data, "sensor_height", 24.0)
+            _camera_scalar(data, "lens", native["lensMillimeters"])
+        else:
+            _camera_scalar(data, "ortho_scale", native["orthographicScale"])
+        _camera_scalar(data, "clip_start", native["nearPlane"])
+        _camera_scalar(data, "clip_end", native["farPlane"])
+        if data.clip_end <= data.clip_start:
+            raise PackageError("Camera %d has no representable native clip interval." % index)
+        _set_prop(data, "mt_camera_index", index)
+        _set_prop(data, "mt_camera", entry)
+        _set_prop(data, "mt_camera_aspect_ratio", native.get("aspectRatio"))
+        ctx.camera_data.append(data)
+    for record in ctx.nodes:
+        index = record.entry.get("camera")
+        if index is None:
+            continue
+        _set_prop(record.object, "mt_camera_index", index)
+        _set_prop(record.object, "mt_camera", cameras[index])
+        data = ctx.camera_data[index]
+        if data is None:
+            continue
+        obj = bpy.data.objects.new(_clip_name(record.object.name + ".mt_camera"), data)
+        bpy.context.scene.collection.objects.link(obj)
+        obj.parent = record.attach
+        obj.matrix_parent_inverse = record.child_inverse.copy()
+        _set_prop(obj, "mt_node_index", record.index)
+        _set_prop(obj, "mt_camera_index", index)
+        record.owned.append(obj)
 
 
 def _place_billboard_anchor(ctx, record):
@@ -4839,7 +4910,7 @@ def _nearest_membership(ctx, membership, node_index):
 
 
 ELEMENT_KINDS = ("Document", "Scene", "Node", "Mesh", "Primitive", "Material", "Image", "Sampler", "Skin",
-                 "Animation", "MorphTarget", "Palette")
+                 "Animation", "MorphTarget", "Palette", "Camera")
 
 
 def _native_owners(ctx, target):
@@ -4855,8 +4926,8 @@ def _native_owners(ctx, target):
     if kind == "Document":
         return [ctx.root]
     if kind == "Palette":
-        if ctx.manifest.get("packageVersion") not in (8, 9):
-            raise PackageError("Palette native-state targets require package version 8 or 9.")
+        if ctx.manifest.get("packageVersion") not in (8, 9, 10):
+            raise PackageError("Palette native-state targets require package version 8, 9 or 10.")
         if (isinstance(target.get("index"), bool) or not isinstance(target.get("index"), int) or index < 0
                 or primitive is not None or target.get("morphTargetIndex") is not None):
             raise PackageError("A palette native-state row requires its original nonnegative palette index.")
@@ -4867,6 +4938,10 @@ def _native_owners(ctx, target):
     if kind == "Node":
         require(len(ctx.nodes), "node")
         return [ctx.nodes[index].object]
+    if kind == "Camera":
+        require(len(ctx.manifest.get("cameras") or []), "camera")
+        data = ctx.camera_data[index]
+        return [data if data is not None else bpy.context.scene]
     if kind == "Material":
         require(len(ctx.material_keys), "material")
         return [ctx.materials[(index, key)] for key in ctx.material_keys[index]]
@@ -6114,34 +6189,44 @@ def _evaluation_version(manifest):
     """Resolve the established evaluation layout without letting an older importer ignore new facing semantics."""
     version = manifest.get("packageVersion")
     evaluation = manifest.get("evaluationVersion")
-    if version in (5, 6, 7, 8, 9) and not isinstance(version, bool):
+    if version in (5, 6, 7, 8, 9, 10) and not isinstance(version, bool):
         if isinstance(evaluation, bool) or not isinstance(evaluation, int) or evaluation not in (2, 3, 4):
-            raise PackageError("Package version 5, 6, 7, 8 or 9 requires evaluationVersion 2, 3 or 4.")
+            raise PackageError("Package version 5 through 10 requires evaluationVersion 2, 3 or 4.")
         return evaluation
     if evaluation is not None:
-        raise PackageError("evaluationVersion requires package version 5, 6, 7, 8 or 9.")
+        raise PackageError("evaluationVersion requires package version 5 through 10.")
     return version
 
 
 def _check_manifest(manifest):
     """Gate static/bind-projection/numeric-animation protocols before any scene data is touched."""
     version = manifest.get("packageVersion")
-    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7, 8, 9):
-        raise PackageError("Package version 2, 3, 4, 5, 6, 7, 8 or 9 is required; the package declares %r." % version)
+    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7, 8, 9, 10):
+        raise PackageError("Package version 2 through 10 is required; the package declares %r." % version)
+    cameras = manifest.get("cameras") or []
+    if bool(cameras) != (version == 10):
+        raise PackageError("Camera declarations require package version 10, and version 10 requires cameras.")
+    for index, camera in enumerate(cameras):
+        if not isinstance(camera, dict) or (camera.get("perspective") is None) == (camera.get("orthographic") is None):
+            raise PackageError("Camera %d requires exactly one authored projection." % index)
+    for node in manifest.get("nodes") or []:
+        index = node.get("camera")
+        if index is not None and (isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < len(cameras)):
+            raise PackageError("Node camera index names an absent camera.")
     palette_native = any(str((row.get("target") or {}).get("kind") or "").replace("_", "").replace("-", "").lower()
                          == "palette" for row in manifest.get("nativeStates") or [])
-    if palette_native and version not in (8, 9) or version == 8 and not palette_native:
-        raise PackageError("Palette native-state targets require package version 8 or 9; version 8 requires a palette native-state target.")
+    if palette_native and version not in (8, 9, 10) or version == 8 and not palette_native:
+        raise PackageError("Palette native-state targets require package version 8, 9 or 10; version 8 requires a palette native-state target.")
     hidden_rest = any(_animation_visibility_rest(node) == 0 for node in manifest.get("nodes") or [])
-    if hidden_rest != (version == 9):
-        raise PackageError("Hidden node rest requires package version 9, and version 9 requires hidden node rest.")
+    if hidden_rest and version not in (9, 10) or version == 9 and not hidden_rest:
+        raise PackageError("Hidden node rest requires package version 9 or 10, and version 9 requires hidden node rest.")
     extended = manifest.get("reflectedFaces") is not None or any(
         billboard.get("lockedAxisFrame") is not None or billboard.get("reflection") is not None or
         billboard.get("planeFallbackCosine") is not None or billboard.get("unfacedDistanceSquared") is not None or
         str(billboard.get("roll") or "").lower() in ("nodeup", "cameraswung")
         for node in manifest.get("nodes") or [] for billboard in [node.get("billboard") or {}])
-    if extended and version not in (5, 6, 7, 8, 9):
-        raise PackageError("Extended facing declarations require package version 5, 6, 7, 8 or 9.")
+    if extended and version not in (5, 6, 7, 8, 9, 10):
+        raise PackageError("Extended facing declarations require package version 5 through 10.")
     _reflection_rule(manifest)
     version = _evaluation_version(manifest)
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])
@@ -6179,6 +6264,8 @@ def _build(ctx):
     _make_materials(ctx)
     _make_meshes(ctx)
     _make_objects(ctx)
+    if ctx.manifest.get("cameras"):
+        _make_cameras(ctx)
     _make_armatures(ctx)
     _bind_all(ctx)
     _apply_billboards(ctx)

@@ -4,10 +4,10 @@ Upstream: [SharpGLTF v1.0.6](https://github.com/vpenades/SharpGLTF/tree/5153478a
 MIT, commit `5153478a209ca2e276d8092f7166ff9d7ae4974f`.
 The imported closure is 118 Core files, two linked shared C# files, and five
 original license/build/signing metadata files. `UPSTREAM.json` retains their
-original hashes. Six source files differ. `PATCH.json` records their original and
-patched hashes, bundle identity `multitool.validation.1.animation-pointer.2`, and
+original hashes. Seven source files differ. `PATCH.json` records their original and
+patched hashes, bundle identity `multitool.validation.1.animation-pointer.2.camera.1`, and
 the current combined artifact
-`patches/0003-retain-animation-pointer-extension-targets.patch`.
+`patches/0004-preserve-camera-lens-validation.patch`.
 The earlier `patches/0001-validate-all-skin-sets.patch` and
 `patches/0002-validate-skin-sets-and-numeric-animation-pointer.patch` are retained
 unchanged.
@@ -157,3 +157,19 @@ license, and advance the explicit patch identity. Rerun strict positive and
 malformed-input cases, direct and transitive dependency-resolution checks, and
 the downstream scene fidelity/conformance gates. Do not replace this source
 with a same-version local package or silently override an installed NuGet DLL.
+
+## Camera source validation
+
+`Schema2/gltf.Camera.cs` validates the serialized double fields directly instead
+of narrowing them through the float projection-helper properties. This retains
+close clipping planes, tiny positive values and all finite schema-valid lenses.
+Orthographic magnitudes must be nonzero; their sign is not a required restriction.
+Perspective absence of aspect and far plane remains distinct from supplied values.
+Public float projection APIs are unchanged. Imported MIT ownership is unchanged.
+
+The earlier combined `0003` patch remains intact. The `0004` patch includes it plus
+this validation correction. Media camera tests cover strict serialization/import
+without float loss and retain rejection of required-invalid source values.
+
+References: [perspective schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/camera.perspective.schema.json),
+[orthographic schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/camera.orthographic.schema.json).

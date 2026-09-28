@@ -180,7 +180,11 @@ namespace SharpGLTF.Schema2
 
         protected override void OnValidateContent(Validation.ValidationContext validate)
         {
-            validate.That(() => VerifyParameters(this.XMag, this.YMag, this.ZNear, this.ZFar));
+            // Validate serialized doubles; public float projection helpers cannot represent every legal source lens.
+            validate.IsTrue("xmag", Double.IsFinite(_xmag) && _xmag != 0, "must be finite and nonzero.");
+            validate.IsTrue("ymag", Double.IsFinite(_ymag) && _ymag != 0, "must be finite and nonzero.");
+            validate.IsTrue("znear", Double.IsFinite(_znear) && _znear >= 0, "must be finite and nonnegative.");
+            validate.IsTrue("zfar", Double.IsFinite(_zfar) && _zfar > _znear, "must be finite and greater than znear.");
 
             base.OnValidateContent(validate);
         }
@@ -262,7 +266,13 @@ namespace SharpGLTF.Schema2
 
         protected override void OnValidateContent(Validation.ValidationContext validate)
         {
-            validate.That(() => VerifyParameters(this.AspectRatio, this.VerticalFOV, this.ZNear, this.ZFar));
+            // Optional far plane and aspect ratio retain their source absence without float conversion.
+            validate.IsTrue("aspectRatio", !_aspectRatio.HasValue || Double.IsFinite(_aspectRatio.Value) && _aspectRatio.Value > 0,
+                "must be finite and positive when supplied.");
+            validate.IsTrue("yfov", Double.IsFinite(_yfov) && _yfov > 0, "must be finite and positive.");
+            validate.IsTrue("znear", Double.IsFinite(_znear) && _znear > 0, "must be finite and positive.");
+            validate.IsTrue("zfar", !_zfar.HasValue || Double.IsFinite(_zfar.Value) && _zfar.Value > _znear,
+                "must be finite and greater than znear when supplied.");
 
             base.OnValidateContent(validate);
         }

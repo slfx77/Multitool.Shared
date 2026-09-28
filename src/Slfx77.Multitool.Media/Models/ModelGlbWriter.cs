@@ -124,7 +124,7 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         if (!plan.Options.Overwrite && File.Exists(request.OutputPath))
             return Task.FromResult(new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "The planned output already exists."));
-        if (!plan.Draw.HasDrawableGeometry)
+        if (!plan.Draw.HasDrawableGeometry && plan.Document.Cameras.Count == 0)
             return Task.FromResult(new ModelWriteResult(ModelItemOutcome.Skipped, request.OutputPath, 0,
                 plan.Fidelity, "No drawable geometry is selected."));
         if (!plan.IsSupported) throw new NotSupportedException(string.Join(" ", plan.Limitations));

@@ -85,7 +85,8 @@ internal static class ModelGltfReflectedFaces
         return new ModelDocument(derived.SourceFormat, derived.Name, derived.Scenes, nodes, meshes,
             derived.Materials, derived.Images, derived.Samplers, derived.Animations, derived.DefaultSceneIndex,
             derived.SourceIdentity, derived.ExtrasJson, derived.Skins, derived.Diagnostics, derived.Units,
-            derived.SourceBasis, derived.NativeStates, derived.LayerSets, derived.Palettes) { SourceProvenance = derived.SourceProvenance };
+            derived.SourceBasis, derived.NativeStates, derived.LayerSets, derived.Palettes,
+            cameras: derived.Cameras) { SourceProvenance = derived.SourceProvenance };
     }
 
     /// <summary>Classifies one drawn instance against its effective output culling and proven mesh-node sign.</summary>
@@ -184,9 +185,9 @@ internal static class ModelGltfReflectedFaces
     /// <param name="node">The prepared node whose transform and children remain unchanged.</param>
     /// <param name="mesh">The replacement output mesh index.</param><returns>The equivalent placement with its new mesh binding.</returns>
     private static SceneNode Rebind(SceneNode node, int mesh) => node.LocalTrs is { } trs
-        ? new(node.Name, trs, node.Children, mesh, node.ExtrasJson, node.SkinIndex, node.Presentation, node.MorphWeights)
+        ? new(node.Name, trs, node.Children, mesh, node.ExtrasJson, node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
             { Visible = node.Visible, Billboard = node.Billboard, Role = node.Role, RestPoseProvenance = node.RestPoseProvenance }
-        : new(node.Name, node.LocalTransform, node.Children, mesh, node.ExtrasJson, node.SkinIndex, node.Presentation, node.MorphWeights)
+        : new(node.Name, node.LocalTransform, node.Children, mesh, node.ExtrasJson, node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex)
             { Visible = node.Visible, Billboard = node.Billboard, Role = node.Role, RestPoseProvenance = node.RestPoseProvenance };
 
     /// <summary>Creates a unique original-node and original-primitive feature key, independent of labels and output mesh variants.</summary>

@@ -26,5 +26,7 @@ public enum SceneElementKind
     /// <summary>A morph target within one mesh primitive.</summary>
     MorphTarget,
     /// <summary>An entry in the document's original color palettes, independent of skin joint palettes.</summary>
-    Palette
+    Palette,
+    /// <summary>An entry in the document's authored camera definitions, independent of viewer state.</summary>
+    Camera
 }

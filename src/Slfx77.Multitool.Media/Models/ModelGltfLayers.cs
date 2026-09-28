@@ -185,7 +185,8 @@ internal static class ModelGltfLayers
         var result = new ModelDocument(document.SourceFormat, document.Name, scenes, nodes, document.Meshes,
             document.Materials, document.Images, document.Samplers, document.Animations, document.DefaultSceneIndex,
             document.SourceIdentity, document.ExtrasJson, document.Skins, document.Diagnostics,
-            document.Units, document.SourceBasis, document.NativeStates, layerSets: null, palettes: document.Palettes)
+            document.Units, document.SourceBasis, document.NativeStates, layerSets: null, palettes: document.Palettes,
+            cameras: document.Cameras)
             { SourceProvenance = document.SourceProvenance };
         cancellationToken.ThrowIfCancellationRequested();
         return result;
@@ -365,9 +366,9 @@ internal static class ModelGltfLayers
         var skin = decision.KeepMesh ? source.SkinIndex : null;
         var weights = decision.KeepMesh ? source.MorphWeights : null;
         return source.LocalTrs is { } trs
-            ? new SceneNode(source.Name, trs, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation, weights)
+            ? new SceneNode(source.Name, trs, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation, weights, source.CameraIndex)
                 { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard }
-            : new SceneNode(source.Name, source.LocalTransform, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation, weights)
+            : new SceneNode(source.Name, source.LocalTransform, decision.Children, mesh, source.ExtrasJson, skin, source.Presentation, weights, source.CameraIndex)
                 { Visible = source.Visible, Role = source.Role, Billboard = source.Billboard };
     }
 

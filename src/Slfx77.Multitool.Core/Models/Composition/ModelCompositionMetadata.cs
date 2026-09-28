@@ -92,6 +92,7 @@ internal static class ModelCompositionMetadata
         Range(writer, "materials", map.MaterialOffset, source.Materials.Count);
         Range(writer, "images", map.ImageOffset, source.Images.Count);
         Range(writer, "palettes", map.PaletteOffset, source.Palettes.Count);
+        Range(writer, "cameras", map.CameraOffset, source.Cameras.Count);
         Range(writer, "samplers", map.SamplerOffset, source.Samplers.Count);
         Range(writer, "skins", map.SkinOffset, source.Skins.Count);
         Range(writer, "animations", map.AnimationOffset, source.Animations.Count);

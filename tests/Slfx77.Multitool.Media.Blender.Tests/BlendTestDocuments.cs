@@ -22,13 +22,14 @@ internal static class BlendTestDocuments
     public static ModelDocument Single(ScenePrimitive? primitive = null, IEnumerable<SceneMaterial>? materials = null,
         IEnumerable<SceneImage>? images = null, IEnumerable<SceneSampler>? samplers = null,
         IEnumerable<SceneAnimation>? animations = null, SceneUnits? units = null, SceneSourceBasis? basis = null,
-        IEnumerable<SceneLayerSet>? layerSets = null, IEnumerable<SceneNode>? nodes = null, IEnumerable<SceneSkin>? skins = null)
+        IEnumerable<SceneLayerSet>? layerSets = null, IEnumerable<SceneNode>? nodes = null, IEnumerable<SceneSkin>? skins = null,
+        IEnumerable<SceneCamera>? cameras = null)
     {
         var mesh = new SceneMesh("mesh", [primitive ?? new ScenePrimitive("prim", Triangle(), [0, 1, 2])]);
         var sceneNodes = nodes?.ToArray() ?? [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)];
         var roots = Enumerable.Range(0, sceneNodes.Length).Where(index => !sceneNodes.Any(node => node.Children.Contains(index)));
         return new ModelDocument("test", "document", [new SceneDefinition("scene", roots)], sceneNodes, [mesh],
-            materials, images, samplers, animations, skins: skins, units: units, sourceBasis: basis, layerSets: layerSets);
+            materials, images, samplers, animations, skins: skins, units: units, sourceBasis: basis, layerSets: layerSets, cameras: cameras);
     }
 
     /// <summary>A material whose only declared state is the supplied blend.</summary>

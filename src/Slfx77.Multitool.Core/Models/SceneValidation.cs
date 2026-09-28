@@ -75,6 +75,7 @@ public static class SceneValidation
         ArgumentNullException.ThrowIfNull(document);
         cancellationToken.ThrowIfCancellationRequested();
         SceneDocumentMetadataValidation.Validate(document, cancellationToken, requireLegacyInterpretation, retainSourcePresentation);
+        SceneCameraValidation.Validate(document, cancellationToken);
         RequireIndex(document.DefaultSceneIndex, document.Scenes.Count, "default scene");
         ValidateHierarchy(document, cancellationToken);
         SceneNodeSourceValidation.Validate(document, requireLegacyInterpretation, cancellationToken, retainSourcePresentation);
@@ -160,6 +161,7 @@ public static class SceneValidation
             if (node.LocalTrs is { } transform && !SceneAnimationValidation.IsUnitRotation(transform.Rotation))
                 Fail("Authored local rotations must be unit quaternions within 0.0001 squared-length tolerance.");
             if (node.MeshIndex is { } mesh) RequireIndex(mesh, document.Meshes.Count, "node mesh");
+            if (node.CameraIndex is { } camera) RequireIndex(camera, document.Cameras.Count, "node camera");
             foreach (var child in node.Children)
             {
                 RequireIndex(child, parents.Length, "child node");

@@ -101,9 +101,9 @@ internal static class ModelGltfAffineLowering
             var trs = recipes.TryGetValue(index, out var recipe) ? recipe.Child : node.LocalTrs;
             nodes.Add(trs is { } value
                 ? new SceneNode(node.Name, value, children, node.MeshIndex, node.ExtrasJson,
-                    node.SkinIndex, node.Presentation, node.MorphWeights) { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard }
+                    node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex) { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard }
                 : new SceneNode(node.Name, node.LocalTransform, children, node.MeshIndex, node.ExtrasJson,
-                    node.SkinIndex, node.Presentation, node.MorphWeights) { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard });
+                    node.SkinIndex, node.Presentation, node.MorphWeights, node.CameraIndex) { Visible = node.Visible, Role = node.Role, Billboard = node.Billboard });
         }
         for (var index = 0; index < source.Nodes.Count; index++)
         {
@@ -122,7 +122,7 @@ internal static class ModelGltfAffineLowering
         return new ModelDocument(source.SourceFormat, source.Name, scenes, nodes, source.Meshes, source.Materials,
             source.Images, source.Samplers, source.Animations, source.DefaultSceneIndex, source.SourceIdentity,
             source.ExtrasJson, source.Skins, source.Diagnostics, source.Units, source.SourceBasis,
-            source.NativeStates, source.LayerSets, source.Palettes) { SourceProvenance = source.SourceProvenance };
+            source.NativeStates, source.LayerSets, source.Palettes, cameras: source.Cameras) { SourceProvenance = source.SourceProvenance };
     }
 
     /// <summary>Redirects ordered ancestry edges through existing helper parents without changing child identities.</summary>

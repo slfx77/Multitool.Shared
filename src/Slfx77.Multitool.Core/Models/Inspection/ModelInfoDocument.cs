@@ -21,6 +21,7 @@ public sealed class ModelInfoDocument
         Format = document.SourceFormat; Name = document.Name; SourceIdentity = document.SourceIdentity;
         Units = document.Units; Basis = document.SourceBasis; Layers = document.LayerSets;
         NativeStateCount = document.NativeStates.Count; NumAnimations = document.Animations.Count;
+        NumCameras = document.Cameras.Count;
         foreach (var mesh in document.Meshes)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -91,6 +92,8 @@ public sealed class ModelInfoDocument
     public bool HasSkeleton { get; }
     /// <summary>The number of declared clips, including embedded-controller groupings.</summary>
     public int NumAnimations { get; }
+    /// <summary>The number of authored camera definitions, including unused definitions and repeated labels.</summary>
+    public int NumCameras { get; }
     /// <summary>One metadata row per source image index, preserving duplicate labels and payload identities.</summary>
     public IReadOnlyList<ModelTextureInfo> Textures { get; }
     /// <summary>Explicit unfinished material interpretations, available even when no writer plan is requested.</summary>

@@ -9,6 +9,8 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active:** authored camera contracts, composition, GLB import/export, Blender preservation and AWE camera-carrying adapters. Shared Core/Media/Blender and the narrow patched SharpGLTF camera validation are being edited in the canonical repository; AWE adaptations are in its main checkout. Other consumers and peer source are untouched.
+
 **Current canonical AWE `fcd0ed0`, built runtime `092c29c`, exact Shared pin `2efa1a6`.**
 Files/Archive export and independent destination actions now use the existing
 Shared operation owner; its local picker-state enum is removed. Models source

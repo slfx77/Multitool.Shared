@@ -40,7 +40,8 @@ internal static class ModelGltfLowering
             var derived = new ModelDocument(source.SourceFormat, source.Name, Scenes(layered, token), nodes, meshes,
                 resources.Materials, resources.Images, resources.Samplers, Animations(source, plan.Coordinates.RoundedFactor!.Value, token),
                 layered.DefaultSceneIndex, source.SourceIdentity, skins: skins,
-                units: source.Units, sourceBasis: source.SourceBasis, palettes: source.Palettes) { SourceProvenance = source.SourceProvenance };
+                units: source.Units, sourceBasis: source.SourceBasis, palettes: source.Palettes,
+                cameras: source.Cameras) { SourceProvenance = source.SourceProvenance };
             if (plan.AffineNodes.Count != 0)
             {
                 var affine = ModelGltfAffineLowering.Apply(derived, plan.AffineNodes, token);
@@ -217,7 +218,7 @@ internal static class ModelGltfLowering
     /// <param name="draw">The compact output mesh bindings.</param>
     /// <param name="skins">The compact output skin bindings.</param>
     /// <param name="token">Cancels copying between nodes.</param>
-    /// <returns>Nodes without already-accounted source roles, presentation extensions or arbitrary extras.</returns>
+    /// <returns>Nodes without already-accounted source roles or presentation extensions; camera placement metadata remains intact.</returns>
     private static IEnumerable<SceneNode> Nodes(ModelDocument layered, ModelGltfDrawPlan draw, int[] skins, CancellationToken token)
     {
         for (var index = 0; index < layered.Nodes.Count; index++)
@@ -227,9 +228,12 @@ internal static class ModelGltfLowering
             var mesh = draw.NodeMeshIndices[index];
             var skin = mesh is not null && node.SkinIndex is { } oldSkin ? (int?)skins[oldSkin] : null;
             var weights = mesh is not null ? node.MorphWeights : null;
+            var extras = node.CameraIndex is not null ? node.ExtrasJson : null;
             yield return node.LocalTrs is { } trs
-                ? new SceneNode(node.Name, trs, node.Children, mesh, skinIndex: skin, morphWeights: weights) { Visible = node.Visible }
-                : new SceneNode(node.Name, node.LocalTransform, node.Children, mesh, skinIndex: skin, morphWeights: weights) { Visible = node.Visible };
+                ? new SceneNode(node.Name, trs, node.Children, mesh, extras, skinIndex: skin,
+                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible }
+                : new SceneNode(node.Name, node.LocalTransform, node.Children, mesh, extras, skinIndex: skin,
+                    morphWeights: weights, cameraIndex: node.CameraIndex) { Visible = node.Visible };
         }
     }
 

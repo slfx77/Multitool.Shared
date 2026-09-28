@@ -83,7 +83,7 @@ internal sealed class ModelGltfBillboardEvidence
         foreach (var value in _values)
         {
             token.ThrowIfCancellationRequested();
-            result.Add(value);
+            result.Add(JsonValue.Create(value));
         }
         return result;
     }

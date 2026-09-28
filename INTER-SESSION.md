@@ -11,7 +11,7 @@ application execution, not a replacement or reduction of the six-milestone plan.
 
 | Role | Owned work | Current source |
 | --- | --- | --- |
-| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Streamed GLB runtime **d30f97b**; AWE main **6bc79f3**, tested **f357737**, exact pin **d30f97b**. Shared 38 / AWE 76 cases and Release builds pass; AWE GUI Release zero warnings/errors. Prior GLB/facing/DDS evidence retained. All handles terminal; next native candidate is two-sided AuthoredFront skin admission. BMT preserved. |
+| `foundation` | Shared foundation and AWE migration; paused-Bethesda takeover | Native runtime **b0bb283**; AWE main **db436ab**, GUI-tested **4f40ced**, portable-tested **8c322a1**, exact pin **b0bb283**. Two-sided skin lighting/picking, Models filters and Archive DDS mips implemented. Shared 33 / AWE 111 cases pass; actual GPU and zero-warning GUI Release pass. Interactive/release gaps remain; all handles terminal. BMT preserved. |
 | `bethesda` | BMT application work, adapters and application-specific features | `C:/dev/Multitool-worktrees/bmt-material-preparation-20260912` at `3abd7ae5`, Shared pin `88326240`; [handoff and preservation notes](docs/bethesda-session-handoff.md); root session registered |
 
 The foundation session owns shared API and implementation changes by default.
@@ -21,6 +21,28 @@ concurrently. Preserve existing application pins until their adoption is deliber
 and locally checked. Never move another session's branch or submodule underneath it.
 
 ## Foundation update — September 27, 2026
+
+- **Native two-sided skins complete — Shared b0bb283:** AuthoredFront declarations
+  now admit two-sided skins through the existing no-culling path. Source and pose
+  gates retain single-sided rejection; shading and geometric Front/Back picking
+  stay coherent. Release and 33 focused cases pass. Matching GPU payload passes
+  19 raster cases plus mounted retirement, 58 query batches, six lighting captures
+  and 462 assertions including final cleanup. See docs/native-two-sided-skins.md.
+- **AWE browser/image implementation — main db436ab / runtime 4f40ced:** Models
+  now uses Shared format-checkbox filters without changing preview/export checks.
+  Archive/Files uses the shared authored-DDS mip selector, serialized decoding,
+  source-bound input retirement and tolerant top-level fallback. Its original
+  exports and channel/viewport preferences remain intact. The exact Shared pin
+  is b0bb283, adopted at 3d4ffc3; no submodule source was edited.
+- **Consumer evidence and remaining scope:** portable Release and all 111 selected
+  cases pass at 8c322a1. GUI-only cleanup 4f40ced passes Windows Release with zero
+  warnings/errors; six payload hashes retained. Initial diagnostic failures remain
+  in the receipts. GUI compiled, not launched for this increment. Physical filter/
+  mip interaction, broader engine/corpus fidelity and release/platform gates remain.
+  Single-sided culling, mesh-facing skins, sky joints and prior Blender gaps remain.
+  All handles terminal and source edits released. BMT source/pins/worktrees and peer
+  dirty paths preserved; no backups, pushes or releases. All six milestones and
+  TB1–TB6 remain active. See WORKING-STATE and AWE's component document.
 
 - **Streamed raw-GLB exports complete — Shared d30f97b / AWE f357737:**
   GltfExporter now exposes borrowed-stream publication through existing Core

@@ -1,5 +1,14 @@
 # Shared GUI and processing foundation
 
+**Native two-sided skin increment — b0bb283:** explicit AuthoredFront no
+longer blocks skins whose materials draw both sides. Per-primitive admission,
+existing shading and final-geometric picking are preserved; single-sided cases
+remain unsupported. Portable Release/33 cases and actual GPU lighting, inspection
+and retirement pass. AWE adopts this exact pin at 3d4ffc3; its subsequent browser
+increment passes Release and 111 focused cases at 8c322a1; GUI-only cleanup
+4f40ced passes Windows Release with zero warnings/errors, compiled not launched. See
+[scope and receipts](native-two-sided-skins.md) and [current consumer status](../WORKING-STATE.md).
+
 **Current camera-facing joint implementation — f389e25 / verified 397bfca:**
 The existing presentation workspace now publishes camera-dependent joint skinning
 atomically with node presentation. Native upload, directions, picking and selection

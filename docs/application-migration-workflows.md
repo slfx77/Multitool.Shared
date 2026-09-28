@@ -9,6 +9,19 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
+**AWE native/browser increment — Shared b0bb283 / runtime 4f40ced / main db436ab:**
+Two-sided AuthoredFront skins now pass the existing native material gate while
+single-sided skin culling remains explicit. The actual renderer passes lighting
+and picking from both sides; see [native evidence](native-two-sided-skins.md).
+Models adds the shared format-checkbox dropdown with full-catalog counts and
+independent preview/export selection. Archive/Files adds authored DDS mip
+selection through the existing shared image control, retaining its input through
+serialized decode and cancellation drainage. Malformed lower chains keep mip 0
+with a diagnostic. Portable Release and all 111 focused consumer cases pass at
+8c322a1; Windows GUI Release at 4f40ced has zero warnings/errors. Compiled, not
+launched for this increment. [WORKING-STATE](../WORKING-STATE.md) records exact
+receipts and the remaining interaction gate. No complete application or release acceptance follows from these checks.
+
 **AWE streamed raw export — Shared d30f97b / adoption f357737:** deferred raw-GLB
 exports use the existing Shared staged stream publisher with a fixed 64 KiB copy
 buffer. Same-path replacement, header-only validation, exact bytes, zero triangle

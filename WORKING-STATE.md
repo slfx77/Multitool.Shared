@@ -11,14 +11,42 @@ consumer integration and release acceptance remain separate states.
 
 | Checkout | Runtime/adoption checkpoint and pin | Current work |
 | --- | --- | --- |
-| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime **d30f97b0e5bc92ed33bc4eef86f7fa91fd926678** | Borrowed-stream GLB publication reuses Core's bounded staging. Release and all 38 selected cases pass. |
-| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **6bc79f3**, tested adoption **f357737**, exact Shared **d30f97b** | Deferred raw-GLB exports stream through Shared. Portable Release, all 76 selected cases and Windows GUI Release (zero warnings/errors) pass. |
+| `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime **b0bb283a423742e778ccc11375d6ac80a49e0701** | Native two-sided skin admission and shading/picking qualification pass; prior bounded GLB work retained. |
+| `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **db436ab**, GUI-tested runtime **4f40ced**, portable-tested **8c322a1**, exact Shared **b0bb283** | Models filters and Archive DDS mips implemented; 111 selected cases and Release GUI build pass. |
 
-Active component: two-sided AuthoredFront skin rendering (Milestone 4). Runtime
-files are `NativeSceneMaterialAdmission.cs`, `SceneWindingPolicy.cs` and
-`SceneRenderer.cs`, with focused portable native tests and the existing gallery
-raster probe. Both visibility and lighting/inspection qualification are in
-progress. Single-sided skin rejection and rigid winding behavior remain intact.
+Latest completed increment: native two-sided skins (Milestone 4), AWE Models
+format filters and Archive/Files DDS mip selection (Milestone 3). Shared runtime
+is **b0bb283**; AWE main **db436ab** records GUI-tested runtime **4f40ced** and
+portable-tested **8c322a1**, with that exact Shared pin. Implementation, actual
+consumer integration and interactive/release acceptance remain distinct.
+
+Shared Release and all 33 selected native cases pass. The actual GPU payload
+passes 19 raster cases plus mounted lifetime, 58 query batches, six independently
+checked lighting readbacks and 462 assertions including final retirement. Both
+camera sides retain geometric picking and the existing lit/normal-mapped shading.
+See [native scope and receipts](docs/native-two-sided-skins.md).
+
+Models now has shared format-checkbox filters that retain preview/check state and
+count unopened OMT shapes. Archive/Files exposes authored DDS mips in the existing
+shared image control. One decode runs at a time; canceled work drains before the
+prepared original and source lease retire. Bad lower chains keep mip 0 with a
+diagnostic. The adapter preserves channels/zoom/pan and original-entry exports.
+Changed application files are ModelsTab.xaml/code/Filters.cs, ArchiveTab.cs,
+ArchivePreviewOperation/Request/Result.cs, ArchiveImagePreviewInput.cs and strings.
+AWE's docs/models-filters-and-archive-mips.md records the implementation and limits.
+
+`NativeBrowserAweBuild02` and all **111** cases in `NativeBrowserAweTests01` pass
+at 8c322a1; that build reports 14 existing warnings and none in changed files.
+`NativeBrowserAweGui02` passes at 4f40ced with **zero warnings/errors** and six
+actual payload hashes retained. The latter changes GUI-only annotations and the
+explicit cleanup snapshot; portable code is unchanged. Initial Build01's xUnit
+overload/analyzer failures and Gui01's corrected warnings remain in the receipts.
+
+All build/test processes are terminal; no source edits remain active. The GUI was
+compiled, not launched for this increment. Actual category/mip keyboard, language,
+resize and source-replacement interaction, broader engine/corpus fidelity and
+publish/platform acceptance remain open. Continue remaining AWE workflow/native
+work; other applications retain their pins. No BMT edits, backups or publication.
 
 Last completed component: streamed deferred raw-GLB export (Milestone 3). Changed source
 is committed: Shared `Media/Models/GltfExporter.cs` adds the stream API over the
@@ -27,7 +55,7 @@ input through publication, and `GlbSourceRead.cs` owns the header check shared w
 `ModelPreviewBuilder.cs`. This removes an input-sized byte array from deferred raw
 exports. Prepared scene encoders and native preview requests remain independent.
 All framework edits are in canonical Shared; AWE consumes the exact submodule
-commit. No source edits are active; all associated build/test handles are terminal.
+commit. That export component has no active edits; its build/test handles are terminal.
 
 Shared Release at d30f97b passes with 106 existing warnings, none in changed files;
 all 38 selected stream/export/fingerprint cases pass. Borrowed offset/nonseekable
@@ -40,15 +68,11 @@ copy generated and checked with fixed buffers. Windows GUI Release has zero
 warnings/errors; actual payload hashes retained. Compiled, not launched for this component.
 See [scope and receipts](docs/bounded-glb-preparation.md#streamed-deferred-raw-exports).
 
-Next native candidate: remove the overbroad AuthoredFront skin rejection only for
-qualified two-sided draws. Relevant Shared guards are `NativeSceneMaterialAdmission`
-and `SceneWindingPolicy`; the declaration concerns single-sided visibility, while
-BMT `ReferencePipelineFactory12` uses no culling for two-sided materials. Verify
-both winding and actual raster/inspection behavior. Establish lit normal semantics
-or retain explicit admission limits; an unlit fixture alone cannot qualify lit
-skins. Single-sided skin culling, mesh-facing skins and sky joints remain gaps.
-BMT's post-skin billboard pattern uses a posed-bounds pivot and detected front;
-it is not interchangeable with Shared's typed authored-pivot contract.
+Remaining native boundaries: single-sided AuthoredFront skin culling,
+mesh-level post-skin facing and sky joints remain unsupported. BMT's post-skin
+billboard pattern uses a posed-bounds pivot and detected front; it is not
+interchangeable with Shared's typed authored-pivot contract. Engine/corpus visual
+parity, native UI interaction and previous Blender gaps remain separate gates.
 
 Preceding GLB preparation increment: Shared **3b7bfa0**, AWE **150c111**.
 Native preview/thumbnail/capture reads enforce the existing 256 MiB input bound

@@ -37,7 +37,8 @@ Admission remains explicit for:
   framing envelope.
 - Camera-dependent joint ancestry outside the selected presentation scene.
 - Existing pose limitations, including signed/repeated/non-unit skin weights.
-- AuthoredFront skin culling: per-triangle deformation orientation remains open.
+- Single-sided AuthoredFront skin culling: per-triangle deformation orientation remains open.
+  Two-sided draws are admitted by the subsequent [native skin increment](native-two-sided-skins.md).
 - Unsupported facing constructions or sampled sheared/singular facing bases.
 
 `SceneValidation.ValidatePose` is now public so application preparation can use

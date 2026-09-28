@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+using System.Numerics;
 using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Models.Export;
 
@@ -13,9 +14,12 @@ internal static class BlendReflectedFaceAdmission
     /// <param name="document">The structurally validated document whose every imported instance is considered.</param>
     /// <param name="rows">Receives ordered node-targeted rows with primitive indices in their feature identities.</param>
     /// <param name="token">Cancels traversal per node and primitive.</param>
-    internal static void AddRows(ModelDocument document, List<ModelFidelityRow> rows, CancellationToken token)
+    /// <param name="outputRoot">The exact Blender conversion parent, or identity for a standalone classifier.</param>
+    internal static void AddRows(ModelDocument document, List<ModelFidelityRow> rows, CancellationToken token,
+        Matrix4x4? outputRoot = null)
     {
         if (document.ReflectedFaces is not { } declaration) return;
+        var nonreflecting = BlendReflectedNormalQualification.Evaluate(document, outputRoot ?? Matrix4x4.Identity, token);
         for (var nodeIndex = 0; nodeIndex < document.Nodes.Count; nodeIndex++)
         {
             token.ThrowIfCancellationRequested();
@@ -71,9 +75,18 @@ internal static class BlendReflectedFaceAdmission
                 rows.Add(new(target, feature, ModelFidelityOutcome.Converted, reason, prefix + description +
                     " This visibility construction is scoped to Blender 5.1.1 EEVEE and material preview, whose rigid object-handedness convention was measured. Cycles is not qualified. Source evidence and normal/shading qualification remain separate."));
                 if (!(material.Source?.Unlit ?? material.Unlit))
+                {
+                    if (BlendReflectedNormalQualification.Applies(nonreflecting[nodeIndex], primitive))
+                    {
+                        rows.Add(new(target, feature + "/normals", ModelFidelityOutcome.Metadata,
+                            BlendReasonCodes.ReflectedFacesInapplicable,
+                            identity + "This rigid instance has a strictly positive final transform determinant at rest and throughout every clip, including ancestors and the output conversion root. No billboard or morph deformation is involved, so no reflection-specific normal loss applies. This does not qualify ordinary lighting, normal maps or source normal storage; their separate fidelity rows remain in force."));
+                        continue;
+                    }
                     rows.Add(new(target, feature + "/normals", ModelFidelityOutcome.Degraded, BlendReasonCodes.ReflectedFaceNormals,
                         identity + "Reflection visibility handling is not a normal-preservation or shading certificate. The source normals and corner attributes must remain associated with their authored values through any evaluated face reversal; The native face-reversal graph captures and restores evaluated corner normals; float3 and flat-normal fixtures retain them exactly. General reflected lighting and normal-map behavior are not yet qualified. The normal-direction difference is conservatively bounded by 180 degrees, not a rendered measurement.",
                         new ModelFidelityBounds("reflected normal direction", "degrees", 0, 180)));
+                }
             }
         }
     }

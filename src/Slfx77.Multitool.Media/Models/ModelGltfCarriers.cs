@@ -113,7 +113,8 @@ internal static class ModelGltfCarriers
             if (graph.LogicalScenes.Count != layers.Scenes.Count)
                 throw new ArgumentException("The output scene count does not match the applied layer plan.", nameof(graph));
         }
-        ReserveMetadata(source, resolvedFidelity, layers, affineNodes, cancellationToken);
+        var billboardEvidence = ModelGltfBillboardEvidence.Create(source, cancellationToken);
+        ReserveMetadata(source, resolvedFidelity, layers, affineNodes, billboardEvidence, cancellationToken);
         var report = new ModelFidelityReport(resolvedFidelity, cancellationToken);
         var rows = report.Rows.OrderBy(row => row.Target.Kind).ThenBy(row => row.Target.Index)
             .ThenBy(row => row.Target.PrimitiveIndex).ThenBy(row => row.Target.MorphTargetIndex)
@@ -128,7 +129,7 @@ internal static class ModelGltfCarriers
         };
         if (ModelGltfAnimationMetadata.Create(source, cancellationToken) is { } animationMetadata)
             extras[ModelGltfAnimationMetadata.ExtrasName] = animationMetadata;
-        if (Billboards(source, cancellationToken) is { } billboards)
+        if (Billboards(source, billboardEvidence, cancellationToken) is { } billboards)
             extras["multitoolBillboard"] = billboards;
         if (source.ReflectedFaces is { } reflected)
             extras["multitoolReflectedFaces"] = new JsonObject
@@ -156,12 +157,14 @@ internal static class ModelGltfCarriers
     /// <param name="rows">Fidelity rows to reserve and validate.</param>
     /// <param name="layers">Optional actual output selection, including repeated per-scene layer IDs.</param>
     /// <param name="affineNodes">Optional source matrices and helper identities with fixed numeric metadata.</param>
+    /// <param name="billboardEvidence">The bounded exact-text table shared by repeated billboard evidence fields.</param>
     /// <param name="cancellationToken">Cancellation observed for each row and layer.</param>
     /// <exception cref="ArgumentException">A fidelity row is null or targets a missing element.</exception>
     /// <exception cref="NotSupportedException">The conservative reservation exceeds the carrier budget.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     private static void ReserveMetadata(ModelDocument source, IReadOnlyList<ModelFidelityRow> rows, ModelGltfLayerPlan? layers,
-        IReadOnlyDictionary<int, ModelGltfAffineNode>? affineNodes, CancellationToken cancellationToken)
+        IReadOnlyDictionary<int, ModelGltfAffineNode>? affineNodes, ModelGltfBillboardEvidence billboardEvidence,
+        CancellationToken cancellationToken)
     {
         long reserved = 4096;
         Reserve(ref reserved, ModelGltfAnimationMetadata.Reservation(source, cancellationToken));
@@ -171,6 +174,7 @@ internal static class ModelGltfCarriers
         ReserveText(ref reserved, source.ReflectedFaces?.Evidence);
         ReserveText(ref reserved, source.SourceProvenance?.RelativePath);
         ReserveText(ref reserved, source.SourceProvenance?.Sha256);
+        Reserve(ref reserved, billboardEvidence.TableReservation);
         var degradedMaterials = new HashSet<int>();
         foreach (var row in rows)
         {
@@ -200,8 +204,8 @@ internal static class ModelGltfCarriers
             if (HasBillboard(node))
             {
                 Reserve(ref reserved, 2048);
-                ReserveText(ref reserved, node.Billboard?.FacingEvidence);
-                ReserveText(ref reserved, node.Billboard?.ScheduleEvidence);
+                Reserve(ref reserved, billboardEvidence.OccurrenceReservation(node.Billboard?.FacingEvidence));
+                Reserve(ref reserved, billboardEvidence.OccurrenceReservation(node.Billboard?.ScheduleEvidence));
             }
         }
         foreach (var layer in source.LayerSets)
@@ -336,11 +340,12 @@ internal static class ModelGltfCarriers
 
     /// <summary>Retains exact billboard declarations separately from the static transforms drawn by generic GLB viewers.</summary>
     /// <param name="source">The original document defining node identities and source coordinates.</param>
+    /// <param name="evidence">The deterministic exact-text interning decision.</param>
     /// <param name="cancellationToken">Cancellation observed for each node.</param>
     /// <returns>A source-indexed carrier, or null when no billboard is declared.</returns>
     /// <remarks>Source pivots, directions and raw modes are not normalized, scaled or interpreted. Legacy
     /// normalized presentation remains a distinct declaration and does not invent absent source state.</remarks>
-    private static JsonObject? Billboards(ModelDocument source, CancellationToken cancellationToken)
+    private static JsonObject? Billboards(ModelDocument source, ModelGltfBillboardEvidence evidence, CancellationToken cancellationToken)
     {
         JsonArray? nodes = null;
         for (var index = 0; index < source.Nodes.Count; index++)
@@ -352,7 +357,7 @@ internal static class ModelGltfCarriers
             nodes.Add(new JsonObject
             {
                 ["sourceNodeIndex"] = index,
-                ["source"] = node.Billboard is { } billboard ? BillboardSource(billboard) : null,
+                ["source"] = node.Billboard is { } billboard ? BillboardSource(billboard, evidence) : null,
                 ["presentation"] = node.Presentation is { } presentation ? new JsonObject
                 {
                     ["coordinateConvention"] = "YUpZFront",
@@ -360,13 +365,21 @@ internal static class ModelGltfCarriers
                 } : null
             });
         }
-        return nodes is null ? null : new JsonObject { ["scope"] = "SourceDeclarations", ["nodes"] = nodes };
+        if (nodes is null) return null;
+        var result = new JsonObject { ["scope"] = "SourceDeclarations", ["nodes"] = nodes };
+        if (evidence.HasReferences)
+        {
+            result["schemaVersion"] = 2;
+            result["evidence"] = evidence.ToJson(cancellationToken);
+        }
+        return result;
     }
 
     /// <summary>Retains exact source billboard semantics without adding undeclared fields to legacy carriers.</summary>
     /// <param name="billboard">The immutable source declaration, without normalized axes or inferred provenance.</param>
+    /// <param name="evidence">The bounded string table used by reference fields.</param>
     /// <returns>Original carrier fields plus explicitly supplied extended semantics and evidence.</returns>
-    private static JsonObject BillboardSource(SceneBillboard billboard)
+    private static JsonObject BillboardSource(SceneBillboard billboard, ModelGltfBillboardEvidence evidence)
     {
         var result = new JsonObject
         {
@@ -384,10 +397,10 @@ internal static class ModelGltfCarriers
         if (billboard.PlaneFallbackEdge is { } edge) result["planeFallbackEdge"] = edge;
         if (billboard.FacingProvenance != SceneValueProvenance.Unknown)
             result["facingProvenance"] = billboard.FacingProvenance.ToString();
-        if (billboard.FacingEvidence is { } facing) result["facingEvidence"] = facing;
+        evidence.Write(result, "facingEvidence", billboard.FacingEvidence);
         if (billboard.ScheduleProvenance != SceneValueProvenance.Unknown)
             result["scheduleProvenance"] = billboard.ScheduleProvenance.ToString();
-        if (billboard.ScheduleEvidence is { } schedule) result["scheduleEvidence"] = schedule;
+        evidence.Write(result, "scheduleEvidence", billboard.ScheduleEvidence);
         return result;
     }
 

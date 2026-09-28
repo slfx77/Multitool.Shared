@@ -51,7 +51,7 @@ internal static class BlendAdmission
         var bindProjections = AddSkinRows(document, options, rootScale, nativeAnimation, lanes, rows, cancellationToken);
         AddAnimatedWeightRows(document, nativeAnimation, rows, cancellationToken);
         AddNodeRows(document, nativeAnimation, rows, cancellationToken);
-        BlendReflectedFaceAdmission.AddRows(document, rows, cancellationToken);
+        BlendReflectedFaceAdmission.AddRows(document, rows, cancellationToken, rootMatrix);
         AddAnimationRows(document, rows, cancellationToken);
 
         if (rows.Count > ModelFidelityReport.MaximumRows)

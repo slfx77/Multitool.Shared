@@ -157,10 +157,9 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     /// <exception cref="NotSupportedException">The format query fails or a required sampling capability is absent.</exception>
     private void ValidateFloatTextureSupport()
     {
-        var support = new FeatureDataFormatSupport { Format = Format.R32G32B32A32_Float };
-        var result = device.Device.CheckFeatureSupport(Vortice.Direct3D12.Feature.FormatSupport, &support, (uint)sizeof(FeatureDataFormatSupport));
+        var supported = device.Device.CheckFormatSupport(Format.R32G32B32A32_Float, out var support, out _);
         const FormatSupport1 required = FormatSupport1.Texture2D | FormatSupport1.ShaderSample | FormatSupport1.Mip;
-        if (result.Failure || (support.Support1 & required) != required)
+        if (!supported || (support & required) != required)
             throw new NotSupportedException("The graphics adapter cannot sample RGBA float32 scene textures and mip levels.");
     }
 

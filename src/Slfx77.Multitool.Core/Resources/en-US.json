@@ -353,6 +353,8 @@
   "Playback.Waveform.Complete": "Waveform: {0} channels",
   "Playback.Waveform.Failed": "Waveform unavailable: {0}",
   "SceneDiagnostics.Title": "Incomplete preview",
+  "SceneDiagnostics.Summary": "Warnings: {0:N0}",
+  "SceneDiagnostics.Details": "Details",
   "SceneDiagnostics.TextureUnavailable": "Texture “{0}” is unavailable ({1}). Affected surfaces are shown without that texture.",
   "SceneDiagnostics.Encoding": "{0} encoding {1}, subformat {2}",
   "SceneDiagnostics.Unknown": "Unknown",

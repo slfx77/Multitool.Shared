@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
@@ -14,8 +15,11 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
 {
     private readonly InfoBar _panel = new() { Severity = InfoBarSeverity.Warning, IsClosable = false, IsOpen = false };
+    private readonly Button _details = new() { MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
+    private readonly Flyout _flyout = new();
     private readonly TextBlock _message = new() { TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
     private readonly ScrollViewer _scroll;
+    private readonly PresentationActivity _activity;
     private ModelDocument? _document;
     private LocalizationController? _localization;
     private IStringCatalog _strings = SharedStrings.Create();
@@ -26,18 +30,23 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
     private bool _refreshPending;
     private bool _disposed;
 
-    /// <summary>Creates a scrollable selectable warning with a bounded body height and no source or graphics work.</summary>
+    /// <summary>Creates a compact warning summary and a retained native flyout for complete selectable diagnostics.</summary>
     public NativeSceneDiagnosticControls()
     {
         _scroll = new ScrollViewer
         {
-            Content = _message, MaxHeight = 128, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Content = _message, MaxWidth = 560, MaxHeight = 360, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Disabled
         };
-        _panel.Content = _scroll;
+        _flyout.Content = _scroll;
+        _details.Click += OnDetailsClick;
+        _panel.ActionButton = _details;
         Content = _panel;
         Visibility = Visibility.Collapsed;
+        _activity = new PresentationActivity(this, _flyout.Hide);
         AutomationProperties.SetAutomationId(_panel, "SceneDiagnostics.Panel");
+        AutomationProperties.SetAutomationId(_details, "SceneDiagnostics.Details");
+        AutomationProperties.SetAutomationId(_scroll, "SceneDiagnostics.Scroll");
         AutomationProperties.SetAutomationId(_message, "SceneDiagnostics.Message");
         Loaded += OnLoaded;
         Refresh();
@@ -82,6 +91,7 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
         var binding = ++_binding;
         _sourceRetired.Dispose(); _sourceRetired = default;
         _document = null; _sourceCancellation = default;
+        _flyout.Hide();
         Refresh();
         return binding;
     }
@@ -121,14 +131,45 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
                     }
                 }
                 _panel.Title = title;
+                var count = document?.Diagnostics.Count ?? 0;
+                var summary = _strings.Format("SceneDiagnostics.Summary", count);
+                var details = _strings.GetString("SceneDiagnostics.Details");
+                _panel.Message = summary;
+                _details.Content = details;
                 _message.Text = text.ToString();
                 AutomationProperties.SetName(_panel, title);
-                var hasWarnings = document?.Diagnostics.Count > 0;
+                AutomationProperties.SetHelpText(_panel, summary);
+                AutomationProperties.SetName(_details, details);
+                AutomationProperties.SetHelpText(_details, title);
+                AutomationProperties.SetName(_scroll, title);
+                var hasWarnings = count > 0;
+                _details.IsEnabled = hasWarnings;
+                if (!hasWarnings) _flyout.Hide();
                 _panel.IsOpen = hasWarnings;
                 Visibility = hasWarnings ? Visibility.Visible : Visibility.Collapsed;
             }
         }
         finally { _refreshing = false; }
+    }
+
+    /// <summary>Opens complete warnings through the standard keyboard- and pointer-activated native button.</summary>
+    /// <param name="sender">The retained Details button.</param>
+    /// <param name="args">The native invocation notification.</param>
+    private void OnDetailsClick(object sender, RoutedEventArgs args)
+    {
+        if (_disposed) return;
+        if (_sourceCancellation.IsCancellationRequested)
+        {
+            ClearBinding();
+            return;
+        }
+        if (_document is null || !_activity.IsActive) return;
+        if (XamlRoot is { } root)
+        {
+            _scroll.MaxWidth = Math.Min(560, Math.Max(1, root.Size.Width - 64));
+            _scroll.MaxHeight = Math.Min(360, Math.Max(1, root.Size.Height - 64));
+        }
+        _flyout.ShowAt(_details);
     }
 
     /// <summary>Reformats immutable warning expressions using shared resources without invoking the source adapter.</summary>
@@ -157,6 +198,8 @@ public sealed class NativeSceneDiagnosticControls : UserControl, IDisposable
         if (_disposed) return;
         _disposed = true;
         Loaded -= OnLoaded;
+        _details.Click -= OnDetailsClick;
+        _activity.Dispose();
         if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;
         _localization = null;
         ClearBindingCore();

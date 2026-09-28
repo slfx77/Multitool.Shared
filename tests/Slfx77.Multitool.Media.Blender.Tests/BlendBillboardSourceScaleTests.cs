@@ -60,7 +60,7 @@ public sealed class BlendBillboardSourceScaleTests
         using var package = await BlendTestPackage.WriteAsync(tree, source);
         Assert.Equal(1, package.Root.GetProperty("animationCount").GetInt32());
         Assert.Equal(1, package.Root.GetProperty("animations").GetArrayLength());
-        Assert.Equal(1, source.Animations.Count);
+        Assert.Single(source.Animations);
     }
 
     /// <summary>Missing source declarations do not create new facts or classification rows.</summary>

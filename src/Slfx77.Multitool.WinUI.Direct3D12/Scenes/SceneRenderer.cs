@@ -450,7 +450,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         var geometricSign = instance.SkinIndex is null
             ? SceneWindingPolicy.RigidSign(_pose.WorldMatrices.Span[instance.NodeIndex], correction) : 0;
         var winding = SceneWindingPolicy.CompensatesReflection(_pose.Document.ReflectedFaces,
-            instance.SkinIndex is not null, geometricSign);
+            instance.SkinIndex is not null, geometricSign, material?.DoubleSided == true);
         var inspectionFaces = SceneWindingPolicy.RasterFaces(faces, winding);
         var sky = _presentation?.IsSky(instance.NodeIndex) == true;
         var projection = sky ? _skyProjection : _parameters.ViewProjection;

@@ -14,7 +14,13 @@ consumer integration and release acceptance remain separate states.
 | `C:/dev/Multitool/Multitool.Shared` (`main`) | Runtime **d30f97b0e5bc92ed33bc4eef86f7fa91fd926678** | Borrowed-stream GLB publication reuses Core's bounded staging. Release and all 38 selected cases pass. |
 | `C:/dev/Multitool/AweMultitool` (`migration/foundation-pin`) | Main **6bc79f3**, tested adoption **f357737**, exact Shared **d30f97b** | Deferred raw-GLB exports stream through Shared. Portable Release, all 76 selected cases and Windows GUI Release (zero warnings/errors) pass. |
 
-Current component: streamed deferred raw-GLB export (Milestone 3). Changed source
+Active component: two-sided AuthoredFront skin rendering (Milestone 4). Runtime
+files are `NativeSceneMaterialAdmission.cs`, `SceneWindingPolicy.cs` and
+`SceneRenderer.cs`, with focused portable native tests and the existing gallery
+raster probe. Both visibility and lighting/inspection qualification are in
+progress. Single-sided skin rejection and rigid winding behavior remain intact.
+
+Last completed component: streamed deferred raw-GLB export (Milestone 3). Changed source
 is committed: Shared `Media/Models/GltfExporter.cs` adds the stream API over the
 existing Core `StagedStreamExport`; AWE `ModelExportOperation.cs` retains one open
 input through publication, and `GlbSourceRead.cs` owns the header check shared with

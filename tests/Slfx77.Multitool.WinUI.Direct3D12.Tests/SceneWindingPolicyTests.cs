@@ -29,6 +29,11 @@ public sealed class SceneWindingPolicyTests
         Assert.Equal(expected < 0, SceneWindingPolicy.CompensatesReflection(null, false, sign));
         Assert.Equal(expected < 0, SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.AuthoredFront), false, sign));
         Assert.False(SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.DrawnWinding), false, sign));
+        Assert.Equal(expected < 0, SceneWindingPolicy.CompensatesReflection(null, false, sign, doubleSided: true));
+        Assert.Equal(expected < 0, SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.AuthoredFront),
+            false, sign, doubleSided: true));
+        Assert.False(SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.DrawnWinding),
+            false, sign, doubleSided: true));
     }
 
     /// <summary>A determinant too small for float storage remains oriented, while exact singularity remains singular.</summary>
@@ -65,7 +70,7 @@ public sealed class SceneWindingPolicyTests
         }
     }
 
-    /// <summary>Skinning keeps the existing drawn-winding path but cannot claim the stronger authored-front guarantee.</summary>
+    /// <summary>Single-sided skinning retains its existing authored-front boundary; two-sided draws need no culling compensation.</summary>
     [Fact]
     public void SkinnedWindingDoesNotInventPerTriangleOrientation()
     {
@@ -73,6 +78,41 @@ public sealed class SceneWindingPolicyTests
         Assert.False(SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.DrawnWinding), true, -1));
         Assert.Throws<NotSupportedException>(() =>
             SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.AuthoredFront), true, -1));
+        Assert.Throws<NotSupportedException>(() =>
+            SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.AuthoredFront), true, -1, doubleSided: false));
+        Assert.False(SceneWindingPolicy.CompensatesReflection(null, true, -1, doubleSided: true));
+        Assert.False(SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.DrawnWinding),
+            true, -1, doubleSided: true));
         Assert.Throws<ArgumentOutOfRangeException>(() => SceneWindingPolicy.RasterFaces((InspectionTriangleFaces)99, false));
+    }
+
+    /// <summary>Two-sided authored-front skins expose their final drawn side to both shading and front/back inspection.</summary>
+    /// <param name="geometricSign">An instance-level orientation, which cannot describe every skin-deformed triangle.</param>
+    /// <param name="drawnFront">The actual rasterized face of the selected deformed triangle.</param>
+    [Theory]
+    [InlineData(-1, false)]
+    [InlineData(-1, true)]
+    [InlineData(0, false)]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    [InlineData(1, true)]
+    public void TwoSidedSkinsKeepInspectionOnFinalGeometricFaces(int geometricSign, bool drawnFront)
+    {
+        var compensated = SceneWindingPolicy.CompensatesReflection(new(SceneReflectedFaceRule.AuthoredFront),
+            true, geometricSign, doubleSided: true);
+
+        Assert.False(compensated);
+        var shaderFront = drawnFront != compensated;
+        Assert.Equal(drawnFront, shaderFront);
+        foreach (var requested in Enum.GetValues<InspectionTriangleFaces>())
+        {
+            var filter = SceneWindingPolicy.RasterFaces(requested, compensated);
+            Assert.Equal(requested, filter);
+            var shaderAdmits = filter == InspectionTriangleFaces.Both ||
+                (filter == InspectionTriangleFaces.Front ? shaderFront : !shaderFront);
+            var geometricAdmits = requested == InspectionTriangleFaces.Both ||
+                (requested == InspectionTriangleFaces.Front ? drawnFront : !drawnFront);
+            Assert.Equal(geometricAdmits, shaderAdmits);
+        }
     }
 }

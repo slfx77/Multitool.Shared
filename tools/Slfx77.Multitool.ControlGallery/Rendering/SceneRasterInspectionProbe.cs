@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Numerics;
+using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -26,6 +27,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
     private readonly CancellationTokenSource _cancellation = new();
     private readonly JsonArray _checks = [];
     private readonly JsonArray _queries = [];
+    private readonly JsonArray _lighting = [];
     private readonly List<SceneRasterInspectionSource> _sources = [];
     private NativeSceneView? _view;
     private Task? _run;
@@ -48,6 +50,7 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
     internal JsonObject State => new()
     {
         ["cases"] = _cases, ["frames"] = _frames, ["queries"] = _queries.Count,
+        ["lightingCaptures"] = _lighting.Count,
         ["assertions"] = _checks.Count, ["checks"] = _checks.DeepClone(), ["disposed"] = _disposed,
         ["leases"] = _graphics.LeaseCount, ["device"] = _graphics.Device?.Identity ?? 0,
         ["fenceTarget"] = _graphics.Device?.LastSignaledFence ?? 0,
@@ -86,7 +89,10 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
             foreach (var fixture in cases) await RunCaseAsync(fixture, lease, surface, _cancellation.Token);
             await RunMountedAsync(view, cases[0].Document, cases[6].Document, _cancellation.Token);
             Require(_cases == cases.Length + 1, "all GPU cases and one mounted ownership case completed");
-            WriteJson("raster-inspection.json", new JsonObject { ["state"] = State, ["queries"] = _queries.DeepClone() });
+            WriteJson("raster-inspection.json", new JsonObject
+            {
+                ["state"] = State, ["queries"] = _queries.DeepClone(), ["lighting"] = _lighting.DeepClone()
+            });
             _trace.Write("suite-passed", State);
             completion.SetResult();
         }
@@ -146,8 +152,104 @@ internal sealed class SceneRasterInspectionProbe : IAsyncDisposable
         }
         if (fixture.Id == "facing-joint-skin")
             RunFacingSkinCameraSequence(renderer, surface, evaluator, samples, mapping, camera, token);
+        if (fixture.Id.StartsWith("two-sided-skin-", StringComparison.Ordinal))
+            await RunTwoSidedSkinSequenceAsync(fixture, renderer, samples, mapping, lease, surface, token);
         _cases++;
         _trace.Write("case-passed", new JsonObject { ["id"] = fixture.Id, ["cases"] = _cases });
+    }
+
+    /// <summary>Qualifies two-sided reflected skin visibility and existing lighting independently of a single-sided source declaration.</summary>
+    /// <param name="fixture">The explicit AuthoredFront fixture with independently specified geometry and normals.</param>
+    /// <param name="renderer">Its initialized production renderer.</param><param name="samples">Its original sampled geometry.</param>
+    /// <param name="mapping">The original-node inspection identity domain.</param><param name="lease">Current native device lease.</param>
+    /// <param name="surface">The bounded real swap-chain target.</param><param name="token">Probe cancellation.</param>
+    /// <returns>Completion after both camera sides pass geometric queries and actual color readback.</returns>
+    /// <remarks>The source declaration governs single-sided visibility only. This fixture qualifies Shared's existing
+    /// two-sided shader: inverse-transpose authored normals survive X reflection, then SV_IsFrontFace reverses the
+    /// normal on the geometric back. It does not claim any game's two-sided lighting or deformation convention.</remarks>
+    private async Task RunTwoSidedSkinSequenceAsync(SceneRasterInspectionCase fixture, SceneRenderer renderer,
+        SceneSampleWorkspace samples, SceneTriangleInspectionProvider mapping, Direct3D12GraphicsLease lease,
+        Direct3D12Surface surface, CancellationToken token)
+    {
+        var source = fixture.Document;
+        var ordinary = new ModelDocument(source.SourceFormat, source.Name, source.Scenes, source.Nodes, source.Meshes,
+            source.Materials, source.Images, source.Samplers, source.Animations, source.DefaultSceneIndex,
+            source.SourceIdentity, source.ExtrasJson, source.Skins);
+        var ordinaryEvaluator = new SceneSampleEvaluator(ordinary, cancellationToken: token);
+        var ordinarySamples = ordinaryEvaluator.CreateWorkspace(0, Megabyte, token);
+        ordinaryEvaluator.EvaluateRest(ordinarySamples, token);
+        var textures = await SceneTexturePixels.PrepareAsync(ordinarySamples.Pose, Megabyte, Megabyte, token);
+        var appearance = SceneRasterInspectionInputs.Appearance();
+        var ordinaryRenderer = new SceneRenderer(ordinarySamples, textures,
+            new SceneRenderBudget(Megabyte, Megabyte, Megabyte, Megabyte),
+            appearance.CreateParameters(appearance.CreateFrame(257f / 129)));
+        _cleanup.Add(ordinaryRenderer, fixture.Id + " undeclared renderer");
+        ordinaryRenderer.Initialize(lease);
+
+        var positions = samples.Pose.GetWorldPositions(0).Span;
+        Require(positions[0] == new Vector3(0.9f, -0.9f, 0) && positions[1] == new Vector3(-0.9f, -0.9f, 0) &&
+            positions[2] == new Vector3(0, 0.9f, 0), fixture.Id + ": skin reflection excludes mesh-node translation");
+        var material = source.Materials[0];
+        if (!material.Unlit)
+            Require(samples.Normals.GetWorldNormals(0).ToArray().All(static normal => normal == Vector3.UnitZ),
+                fixture.Id + ": reflected skin keeps the independently authored +Z normal");
+        foreach (var cameraSide in new[] { 1, -1 })
+        {
+            token.ThrowIfCancellationRequested();
+            var current = appearance.WithCamera(new CameraPose(new Vector3(0, 0, 2 * cameraSide),
+                new Vector3(0, 0, -cameraSide), Vector3.UnitY), appearance.Lens);
+            var camera = current.CreateFrame(257f / 129);
+            var parameters = current.CreateParameters(camera);
+            var frame = new NativeViewportFrame(31, Stopwatch.GetTimestamp(), 0);
+            ordinaryRenderer.SetParameters(parameters);
+            Require(ordinaryRenderer.Render(surface, in frame), fixture.Id + ": undeclared camera side " + cameraSide);
+            _frames++;
+            var ordinaryPixels = surface.CapturePresentedFrame(Megabyte, token);
+            renderer.SetParameters(parameters);
+            Require(renderer.Render(surface, in frame), fixture.Id + ": declared camera side " + cameraSide);
+            _frames++;
+            var pixels = surface.CapturePresentedFrame(Megabyte, token);
+            Require(pixels.AsSpan().SequenceEqual(ordinaryPixels),
+                fixture.Id + ": full rendered frame matches undeclared two-sided skin at camera side " + cameraSide);
+            // Light is +Z, ambient is zero. The reflected triangle is back-facing from +Z, so lit output is black.
+            // From -Z the +Z authored normal receives unit Lambert light. Gray128 normal data has equal positive
+            // XYZ, giving exactly 1/sqrt(3) diffuse light and approximately sRGB byte 200 after normalization.
+            var expected = material.Unlit ? 255 : cameraSide > 0 ? 0 : material.NormalTexture is null ? 255 : 200;
+            var location = new SceneInspectionLocation(new Vector2(0.5f, 0.53f), 257, 129);
+            CheckSkinLighting(fixture.Id, pixels, location, expected, cameraSide);
+            var candidates = SceneInspectionCandidates.Create(mapping, samples.Pose, null, camera, location, token);
+            Require(candidates.Count == 1, fixture.Id + ": one exact skin candidate from either side");
+            foreach (var faces in new[] { InspectionTriangleFaces.Both, InspectionTriangleFaces.Front, InspectionTriangleFaces.Back })
+            {
+                var hit = faces == InspectionTriangleFaces.Both ||
+                    (cameraSide < 0 ? faces == InspectionTriangleFaces.Front : faces == InspectionTriangleFaces.Back);
+                uint expectedIdentity = hit ? 1u : 0u;
+                _ = RunQuery(fixture.Id + "-camera-" + cameraSide,
+                    new SceneRasterInspectionQuery("geometric-" + faces, location.Center,
+                        [expectedIdentity], [expectedIdentity], [0], faces),
+                    renderer, mapping, samples.Pose, candidates, camera, location, token);
+            }
+        }
+    }
+
+    /// <summary>Checks literal interior lighting and records a digest of the complete fenced BGRA readback.</summary>
+    /// <param name="id">The material fixture identity.</param><param name="pixels">Tightly packed 257-by-129 BGRA bytes.</param>
+    /// <param name="location">An independently selected interior pixel.</param><param name="expected">Expected sRGB gray byte.</param>
+    /// <param name="cameraSide">Positive or negative source-Z camera side.</param>
+    private void CheckSkinLighting(string id, byte[] pixels, SceneInspectionLocation location, int expected, int cameraSide)
+    {
+        Require(pixels.Length == 257 * 129 * 4, id + ": exact bounded color readback size");
+        var offset = checked((location.PixelY * 257 + location.PixelX) * 4);
+        Require(Math.Abs(pixels[offset] - expected) <= 2 && Math.Abs(pixels[offset + 1] - expected) <= 2 &&
+            Math.Abs(pixels[offset + 2] - expected) <= 2 && pixels[offset + 3] == 255,
+            id + ": literal lit color from camera side " + cameraSide);
+        _lighting.Add(new JsonObject
+        {
+            ["case"] = id, ["cameraSideZ"] = cameraSide, ["expectedSrgbGray"] = expected,
+            ["actualBgra"] = new JsonArray(pixels[offset], pixels[offset + 1], pixels[offset + 2], pixels[offset + 3]),
+            ["fullFrameMatchesUndeclared"] = true, ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(pixels)),
+            ["scope"] = "Shared two-sided shader behavior; no game-specific lighting parity claim"
+        });
     }
 
     /// <summary>Restages facing-joint geometry on camera-only changes and after the sample pair switches.</summary>

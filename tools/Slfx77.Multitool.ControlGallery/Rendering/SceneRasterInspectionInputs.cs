@@ -12,7 +12,7 @@ internal static class SceneRasterInspectionInputs
 {
     private static readonly Vector2 Center = new(0.5f, 0.53f);
 
-    /// <summary>Builds sixteen bounded GPU cases without external fixtures or a second alpha implementation.</summary>
+    /// <summary>Builds nineteen bounded GPU cases without external fixtures or a second alpha implementation.</summary>
     /// <returns>Literal visibility, identity and source-plane expectations for the native inspection shader.</returns>
     internal static SceneRasterInspectionCase[] Create()
     {
@@ -84,7 +84,10 @@ internal static class SceneRasterInspectionInputs
                 SceneReflectedFaceRule.DrawnWinding),
                 [Query("material-culling", [0, 2], [0, 1], [0, 0]),
                  Query("posed-front", [0, 2], [0, 1], [0, 0], InspectionTriangleFaces.Front),
-                 Query("posed-back", [0, 0], [0, 0], [0, 0], InspectionTriangleFaces.Back)])
+                 Query("posed-back", [0, 0], [0, 0], [0, 0], InspectionTriangleFaces.Back)]),
+            TwoSidedSkinCase("two-sided-skin-unlit", opaque, nearest, unlit: true, normalMapped: false),
+            TwoSidedSkinCase("two-sided-skin-lambert", opaque, nearest, unlit: false, normalMapped: false),
+            TwoSidedSkinCase("two-sided-skin-normal-map", opaque, nearest, unlit: false, normalMapped: true)
         ];
     }
 
@@ -204,6 +207,42 @@ internal static class SceneRasterInspectionInputs
              new SceneNode("skeleton", Matrix4x4.Identity, [1, 2])],
             [new SceneMesh("skin", [primitive])], [new SceneMaterial("lit skin", Vector4.One, new SceneTextureBinding(0, 0), unlit: false)], [image], [sampler],
             skins: [new SceneSkin("palette", [1, 2], [Matrix4x4.Identity, Matrix4x4.Identity])]);
+    }
+
+    /// <summary>Authors a reflected skin whose geometric winding reverses while its authored normal remains +Z.</summary>
+    /// <param name="id">Stable source and evidence identity.</param><param name="image">Opaque white base color.</param>
+    /// <param name="sampler">Nearest filtering for both color and optional normal data.</param>
+    /// <param name="unlit">Whether lighting is bypassed.</param><param name="normalMapped">Whether equal positive tangent-space XYZ perturbs the normal.</param>
+    /// <returns>A two-sided source with literal back-facing inspection expectations from the initial +Z camera.</returns>
+    private static SceneRasterInspectionCase TwoSidedSkinCase(string id, SceneImage image, SceneSampler sampler,
+        bool unlit, bool normalMapped)
+    {
+        var triangle = Triangle("authored-front", 0, 1, new Vector2(0.5f));
+        var tangent = new Vector4(1, 0, 0, 1);
+        var primitive = new ScenePrimitive(triangle.Name, triangle.Vertices, triangle.Indices, 0,
+            skinInfluences: new SceneSkinInfluences(1, [0, 0, 0], [1, 1, 1]),
+            tangents: normalMapped ? new SceneTangents([tangent, tangent, tangent]) : null);
+        var material = new SceneMaterial("two-sided", Vector4.One, new SceneTextureBinding(0, 0),
+            doubleSided: true, unlit: unlit)
+        {
+            NormalTexture = normalMapped ? new SceneTextureBinding(1, 0) : null
+        };
+        var images = new List<SceneImage> { image };
+        if (normalMapped)
+            images.Add(new SceneImage("equal-positive-normal", PngExporter.WritePngToMemory(1, 1, [128, 128, 128, 255])));
+        var document = new ModelDocument("native-raster-inspection-probe", id, [new SceneDefinition("skin", [0, 1])],
+            [new SceneNode("skin", Matrix4x4.CreateTranslation(7, 3, 2), meshIndex: 0, skinIndex: 0),
+             new SceneNode("reflected joint", Matrix4x4.CreateScale(-1, 1, 1))],
+            [new SceneMesh("skin", [primitive])], [material], images, [sampler], sourceIdentity: id,
+            skins: [new SceneSkin("palette", [1], [Matrix4x4.Identity])])
+        {
+            ReflectedFaces = new SceneReflectedFaces(SceneReflectedFaceRule.AuthoredFront, SceneValueProvenance.Authored,
+                "Synthetic single-sided reflection declaration; double-sided visibility has no culled side.")
+        };
+        return new SceneRasterInspectionCase(id, document,
+            [Query("both-sides-visible", [1], [1], [0]),
+             Query("geometric-front-miss", [0], [0], [0], InspectionTriangleFaces.Front),
+             Query("geometric-back-hit", [1], [1], [0], InspectionTriangleFaces.Back)]);
     }
 
     /// <summary>Starts an exact edge-on card, then declares camera-plane facing and optional source-specific reflection culling.</summary>

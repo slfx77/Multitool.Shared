@@ -19,14 +19,18 @@ internal static class SceneWindingPolicy
     /// <param name="source">Optional source-renderer rule; absence preserves the native renderer's established policy.</param>
     /// <param name="skinned">Whether joint deformation prevents one rigid determinant from proving every face's orientation.</param>
     /// <param name="geometricSign">The exact final rigid orientation; ignored for skinned draws.</param>
-    /// <returns>False for drawn-winding culling; otherwise true only for a known rigid reflection.</returns>
-    /// <exception cref="NotSupportedException">An explicit authored-front skin declaration requires unimplemented per-face analysis.</exception>
-    internal static bool CompensatesReflection(SceneReflectedFaces? source, bool skinned, int geometricSign)
+    /// <param name="doubleSided">Whether the material draws both sides, making skin culling compensation unnecessary.</param>
+    /// <returns>False for drawn-winding culling and two-sided skin draws; otherwise true only for a known rigid reflection.</returns>
+    /// <exception cref="NotSupportedException">An explicit single-sided authored-front skin declaration requires unimplemented per-face analysis.</exception>
+    /// <remarks>Two-sided skins retain the established drawn-front flag for shading and geometric inspection.
+    /// Existing rigid compensation stays unchanged, including rigid two-sided normal orientation.</remarks>
+    internal static bool CompensatesReflection(SceneReflectedFaces? source, bool skinned, int geometricSign,
+        bool doubleSided = false)
     {
         if (source?.Rule == SceneReflectedFaceRule.DrawnWinding) return false;
         if (skinned)
         {
-            if (source?.Rule == SceneReflectedFaceRule.AuthoredFront)
+            if (!doubleSided && source?.Rule == SceneReflectedFaceRule.AuthoredFront)
                 throw new NotSupportedException("Authored-front culling through skin deformation requires per-triangle orientation support.");
             return false;
         }

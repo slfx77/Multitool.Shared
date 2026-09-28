@@ -40,7 +40,7 @@ public static class NativeSceneMaterialAdmission
                 foreach (var primitive in document.Meshes[meshIndex].Primitives)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    ValidateReflectionCulling(document, node.SkinIndex is not null, primitive.Indices.Count, nodeIndex);
+                    ValidateReflectionCulling(document, node.SkinIndex is not null, primitive, nodeIndex);
                     if (primitive.MaterialIndex is { } materialIndex)
                         ValidateMaterial(document.Materials[materialIndex], materialIndex);
                 }
@@ -67,21 +67,25 @@ public static class NativeSceneMaterialAdmission
         {
             cancellationToken.ThrowIfCancellationRequested();
             var primitive = document.Meshes[instance.MeshIndex].Primitives[instance.PrimitiveIndex];
-            ValidateReflectionCulling(document, instance.SkinIndex is not null, primitive.Indices.Count, instance.NodeIndex);
+            ValidateReflectionCulling(document, instance.SkinIndex is not null, primitive, instance.NodeIndex);
             if (primitive.MaterialIndex is not { } materialIndex) continue;
             ValidateMaterial(document.Materials[materialIndex], materialIndex);
         }
         cancellationToken.ThrowIfCancellationRequested();
     }
 
-    /// <summary>Rejects an explicit per-face authored-front guarantee when skin deformation can reverse individual triangles.</summary>
+    /// <summary>Rejects a single-sided authored-front guarantee when skin deformation can reverse individual triangles.</summary>
     /// <param name="document">The exact renderer-wide reflection-culling declaration.</param>
     /// <param name="skinned">Whether this selected draw deforms through joint transforms.</param>
-    /// <param name="indexCount">The number of drawn triangle-corner indices.</param>
+    /// <param name="primitive">The original triangle draw and optional material controlling whether either side is culled.</param>
     /// <param name="nodeIndex">The original node used in the unsupported-capability diagnostic.</param>
-    private static void ValidateReflectionCulling(ModelDocument document, bool skinned, int indexCount, int nodeIndex)
+    /// <remarks>A two-sided material draws both sides, so this culling declaration does not require per-face
+    /// orientation compensation. Material and normal capabilities still pass through their ordinary admission.</remarks>
+    private static void ValidateReflectionCulling(ModelDocument document, bool skinned, ScenePrimitive primitive, int nodeIndex)
     {
-        if (indexCount != 0 && skinned && document.ReflectedFaces?.Rule == SceneReflectedFaceRule.AuthoredFront)
+        var doubleSided = primitive.MaterialIndex is { } materialIndex && document.Materials[materialIndex].DoubleSided;
+        if (primitive.Indices.Count != 0 && skinned && !doubleSided &&
+            document.ReflectedFaces?.Rule == SceneReflectedFaceRule.AuthoredFront)
             throw new NotSupportedException($"Native scene node {nodeIndex} declares authored-front reflection culling for skinned geometry. " +
                 "Per-triangle orientation through joint deformation is not implemented.");
     }

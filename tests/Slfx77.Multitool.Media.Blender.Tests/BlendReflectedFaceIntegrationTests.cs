@@ -57,7 +57,7 @@ public sealed class BlendReflectedFaceIntegrationTests
             ExecutionLimits = new MediaProcessExecutionLimits(TimeSpan.FromMinutes(1), 3L << 30)
         };
         var result = await MediaProcessRunner.RunAsync(start, limits, token);
-        TestContext.Current.TestOutputHelper?.WriteLine($"Readback memory: {JsonSerializer.Serialize(result.MemoryUsage)}");
+        TestContext.Current.TestOutputHelper?.WriteLine($"Readback memory: {result.MemoryUsage}");
         Assert.True(result.ExitCode == 0,
             $"Readback exited {result.ExitCode}: {result.StandardError}\n{Encoding.UTF8.GetString(result.StandardOutput.Span)}");
         Assert.InRange(new FileInfo(receiptPath).Length, 1, 128 * 1024);

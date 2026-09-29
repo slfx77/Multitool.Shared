@@ -204,6 +204,14 @@
           "Slfx77.Multitool.Core": "[0.1.0-preview.20260910.1, )"
         }
       },
+      "slfx77.multitool.nativerendering.sample": {
+        "type": "Project",
+        "dependencies": {
+          "Slfx77.Multitool.WinUI": "[0.1.0-preview.20260910.1, )",
+          "Slfx77.Multitool.WinUI.Direct3D12": "[0.1.0-preview.20260910.1, )",
+          "Slfx77.Multitool.WinUI.Direct3D12.Shaders": "[0.1.0-preview.20260910.1, )"
+        }
+      },
       "slfx77.multitool.winui": {
         "type": "Project",
         "dependencies": {

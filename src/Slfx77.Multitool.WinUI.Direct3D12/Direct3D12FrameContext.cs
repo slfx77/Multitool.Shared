@@ -1,3 +1,4 @@
+using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.WinUI.Rendering;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
@@ -99,6 +100,22 @@ public readonly ref struct Direct3D12FrameContext
     {
         VerifyActive();
         _device!.RetireAfterCurrentFrame(resource, label, stage);
+    }
+
+    /// <summary>Receives the outcome of this recording so provisional resource state can be published or invalidated.</summary>
+    /// <param name="participant">Borrowed participant retained until one outcome callback, deduplicated by reference identity.</param>
+    /// <exception cref="ArgumentNullException">The participant is null.</exception>
+    /// <exception cref="InvalidOperationException">This context is stale, accessed on another thread, or the 4,096 participant cap is reached.</exception>
+    /// <remarks>Callbacks run once on the native owner thread after this scoped recording callback expires.
+    /// Submitted means Execute returned normally, before presentation and without proving GPU completion.
+    /// DefinitelyAbandoned means no execution was attempted; SubmissionUncertain forbids assuming either.
+    /// Callbacks must not reenter native operations or release resources still used by the GPU. Use
+    /// RetireAfterFrame for eligible resource ownership. All participants are notified even if one throws;
+    /// failed notifications are reported together and never retried automatically.</remarks>
+    public void Enlist(ISubmissionParticipant participant)
+    {
+        VerifyActive();
+        _device!.EnlistCurrentFrame(participant);
     }
 
     /// <summary>Rejects default contexts, expired callbacks and access outside the owning thread.</summary>

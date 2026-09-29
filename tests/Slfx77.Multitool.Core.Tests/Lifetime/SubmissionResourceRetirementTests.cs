@@ -72,6 +72,7 @@ public sealed class SubmissionResourceRetirementTests
         owner.BeginRecording();
         owner.Retain(resource, "submitted");
         owner.MarkSubmissionPossible();
+        owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
         owner.AssociateUnfenced(17);
         Assert.False(owner.HasRecording);
         owner.ReleaseCompleted(16);
@@ -95,10 +96,12 @@ public sealed class SubmissionResourceRetirementTests
         owner.BeginRecording();
         owner.Retain(first, "first fence");
         owner.MarkSubmissionPossible();
+        owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
         owner.AssociateUnfenced(4);
         owner.BeginRecording();
         owner.Retain(second, "second fence");
         owner.MarkSubmissionPossible();
+        owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
         owner.AssociateUnfenced(9);
         owner.BeginRecording();
         owner.Retain(current, "current recording");
@@ -130,6 +133,7 @@ public sealed class SubmissionResourceRetirementTests
         owner.BeginRecording();
         owner.Retain(resource, "submission whose signal failed");
         owner.MarkSubmissionPossible();
+        owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
         owner.ReleaseCompleted(observed);
         Assert.Equal(0, resource.Attempts);
         Assert.True(owner.HasPending);
@@ -156,9 +160,11 @@ public sealed class SubmissionResourceRetirementTests
         owner.BeginRecording();
         owner.Retain(first, "first unfenced");
         owner.MarkSubmissionPossible();
+        owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
         owner.BeginRecording();
         owner.Retain(second, "second unfenced");
         owner.MarkSubmissionPossible();
+        owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
         owner.AssociateUnfenced(12);
         owner.ReleaseCompleted(11);
         Assert.Equal(0, first.Attempts);
@@ -178,6 +184,7 @@ public sealed class SubmissionResourceRetirementTests
         owner.BeginRecording();
         owner.Retain(resource, "sentinel guard");
         owner.MarkSubmissionPossible();
+        owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
         Assert.Throws<ArgumentOutOfRangeException>(() => owner.AssociateUnfenced(0));
         Assert.Throws<ArgumentOutOfRangeException>(() => owner.AssociateUnfenced(ulong.MaxValue));
         Assert.Throws<ArgumentOutOfRangeException>(() => owner.ReleaseCompleted(ulong.MaxValue));
@@ -211,10 +218,12 @@ public sealed class SubmissionResourceRetirementTests
         owner.Retain(child, "failing child");
         owner.Retain(peer, "independent peer");
         owner.MarkSubmissionPossible();
+        owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
         owner.AssociateUnfenced(1);
         owner.BeginRecording();
         owner.Retain(independent, "independent batch");
         owner.MarkSubmissionPossible();
+        owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
         owner.AssociateUnfenced(2);
         var error = Assert.Throws<AggregateException>(() => owner.ReleaseCompleted(2));
         Assert.Contains(failure, error.Flatten().InnerExceptions);
@@ -243,6 +252,7 @@ public sealed class SubmissionResourceRetirementTests
         owner.BeginRecording();
         owner.Retain(retained, "retained");
         owner.MarkSubmissionPossible();
+        owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
         owner.BeginRecording();
         Assert.Throws<InvalidOperationException>(() => owner.Retain(rejected, "over capacity"));
         Assert.Equal(1, owner.PendingResourceCount);
@@ -273,6 +283,7 @@ public sealed class SubmissionResourceRetirementTests
         Assert.Equal(0, resource.Attempts);
         owner.Retain(resource, "valid");
         owner.MarkSubmissionPossible();
+        owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
         Assert.Throws<InvalidOperationException>(owner.MarkSubmissionPossible);
         Assert.Throws<InvalidOperationException>(owner.AbandonRecording);
         Assert.Equal(1, owner.PendingResourceCount);
@@ -291,6 +302,7 @@ public sealed class SubmissionResourceRetirementTests
         owner.BeginRecording();
         owner.Retain(unknown, "unknown submission");
         owner.MarkSubmissionPossible();
+        owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
         owner.BeginRecording();
         owner.Retain(current, "current recording");
         owner.ReleaseAllAfterRetirement();
@@ -313,7 +325,11 @@ public sealed class SubmissionResourceRetirementTests
         {
             owner.BeginRecording();
             if ((index & 1) == 0) owner.AbandonRecording();
-            else owner.MarkSubmissionPossible();
+            else
+            {
+                owner.MarkSubmissionPossible();
+                owner.ReportSubmission(SubmissionOutcome.SubmissionUncertain);
+            }
             owner.AssociateUnfenced(index);
             owner.ReleaseCompleted(index);
             Assert.Equal(0, owner.PendingResourceCount);
@@ -342,7 +358,9 @@ public sealed class SubmissionResourceRetirementTests
             Assert.Equal(1, owner.PendingResourceCount);
             observed.Add(Record.Exception(owner.BeginRecording));
             observed.Add(Record.Exception(() => owner.Retain(rejected, "reentrant")));
+            observed.Add(Record.Exception(() => owner.Enlist(null!)));
             observed.Add(Record.Exception(owner.MarkSubmissionPossible));
+            observed.Add(Record.Exception(() => owner.ReportSubmission(SubmissionOutcome.Submitted)));
             observed.Add(Record.Exception(() => owner.AssociateUnfenced(2)));
             observed.Add(Record.Exception(owner.AbandonRecording));
             observed.Add(Record.Exception(() => owner.ReleaseCompleted(1)));
@@ -352,7 +370,7 @@ public sealed class SubmissionResourceRetirementTests
         owner.Retain(resource, "callback resource");
         owner.AbandonRecording();
         owner.ReleaseCompleted(0);
-        Assert.Equal(7, observed.Count);
+        Assert.Equal(9, observed.Count);
         Assert.All(observed, error => Assert.IsType<InvalidOperationException>(error));
         Assert.Equal(1, resource.SuccessfulReleases);
         Assert.Equal(0, rejected.Attempts);
@@ -377,7 +395,9 @@ public sealed class SubmissionResourceRetirementTests
             observed.Add(Record.Exception(() => owner.HasRecording));
             observed.Add(Record.Exception(owner.BeginRecording));
             observed.Add(Record.Exception(() => owner.Retain(rejected, "foreign thread")));
+            observed.Add(Record.Exception(() => owner.Enlist(null!)));
             observed.Add(Record.Exception(owner.MarkSubmissionPossible));
+            observed.Add(Record.Exception(() => owner.ReportSubmission(SubmissionOutcome.Submitted)));
             observed.Add(Record.Exception(() => owner.AssociateUnfenced(1)));
             observed.Add(Record.Exception(owner.AbandonRecording));
             observed.Add(Record.Exception(() => owner.ReleaseCompleted(0)));
@@ -385,7 +405,7 @@ public sealed class SubmissionResourceRetirementTests
         }) { IsBackground = true };
         worker.Start();
         Assert.True(worker.Join(TimeSpan.FromSeconds(10)), "The bounded foreign-thread ownership checks did not finish.");
-        Assert.Equal(10, observed.Count);
+        Assert.Equal(12, observed.Count);
         Assert.All(observed, error => Assert.IsType<InvalidOperationException>(error));
         Assert.True(owner.HasRecording);
         Assert.Equal(1, owner.PendingResourceCount);

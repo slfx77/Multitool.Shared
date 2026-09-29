@@ -10,7 +10,10 @@ An owner begins a recording and transfers resources whose final use belongs to
 that recording. Rejected transfers leave ownership with the caller. The owner
 marks submission possible **before** crossing the native execute boundary. Even
 an exception from that boundary can leave resources executing, so unfenced
-resources remain retained. After a successful queue signal, the caller associates
+resources remain retained. The caller reports the execute outcome before any new
+recording or fence association; [publication participants](submission-publication.md)
+receive explicit submitted, abandoned or uncertain facts independently of cleanup.
+After a successful queue signal, the caller associates
 its actual monotonically increasing fence value with the covered submissions.
 Only a verified completion, definite abandonment before execution, or explicit
 full idle/device-terminal proof admits release. The device-removal sentinel is

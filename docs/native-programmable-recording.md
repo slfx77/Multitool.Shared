@@ -42,6 +42,11 @@ to the existing device's [submission retirement owner](submission-resource-retir
 Successful presentation is insufficient; real completion or definite abandonment
 permits release. Transfers are bounded, and failed cleanup remains retryable.
 
+`Enlist` registers a bounded, reference-identity publication participant for this
+recording. Its [submission outcome](submission-publication.md) arrives after the
+scoped callback expires, before Present on success. It never substitutes for
+completion-based resource ownership; native reentry during notification is rejected.
+
 Pre-cancellation and incompatible targets reject before entering a recording.
 After a callback or submission failure the context faults permanently. Shared
 expires the callback before using the existing fence/device-removal authority to

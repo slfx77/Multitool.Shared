@@ -119,6 +119,7 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
             Present(renderer, surface, 0, "resized external renderer", token);
             Capture(surface, "resized-green", 0, token);
             CheckSubmissionRetirement(lease, surface, token);
+            CheckSubmissionParticipants(lease, surface, token);
             Require(_graphics.LeaseCount == 2 && _foreignGraphics.LeaseCount == 1,
                 "rejected callback disposal leaves all borrowed graphics leases owned");
             _finished = true;
@@ -307,6 +308,120 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
         try { _ = frame.CommandList; }
         catch (InvalidOperationException) { frameRejected = true; }
         Require(frameRejected, "default frame context rejects native recorder access");
+        var participant = new Direct3D12SubmissionProbeParticipant();
+        var enlistmentRejected = false;
+        try { frame.Enlist(participant); }
+        catch (InvalidOperationException) { enlistmentRejected = true; }
+        Require(enlistmentRejected && participant.NotificationCount == 0,
+            "default frame context rejects participant enlistment without delivering an outcome");
+    }
+
+    /// <summary>Checks real submission and abandonment notifications independently from fenced resource release.</summary>
+    /// <param name="lease">Borrowed native lease retained through notification and retirement.</param>
+    /// <param name="surface">Mounted target whose ownership cannot change from a participant callback.</param>
+    /// <param name="token">Cancellation observed before recording and after each application callback.</param>
+    private void CheckSubmissionParticipants(INativeViewportGraphicsLease lease, Direct3D12Surface surface, CancellationToken token)
+    {
+        var context = Direct3D12RenderContext.FromLease(lease);
+        var resources = new RetiredResourceDisposal();
+        var transferred = false;
+        var releases = 0;
+        _cleanup.Add(() => { if (!transferred) resources.Dispose(); }, "untransferred participant submission fixture");
+        resources.Add(() => releases++, "participant submission resource");
+        var priorFence = _graphics.Device!.LastSignaledFence;
+        var beforeCompletion = false;
+        var leaseDisposalRejected = false;
+        var resizeRejected = false;
+        var preparationRejected = false;
+        var notificationFailure = new InvalidOperationException("Submission observer intentionally fails after Execute succeeds.");
+        var throwing = new Direct3D12SubmissionProbeParticipant(_ => throw notificationFailure);
+        var observed = new Direct3D12SubmissionProbeParticipant(outcome =>
+        {
+            beforeCompletion = outcome == SubmissionOutcome.Submitted && releases == 0 &&
+                _graphics.Device.LastSignaledFence == priorFence && _graphics.Device.PendingSubmissionResources == 1;
+            leaseDisposalRejected = RejectsInvalidOperation(lease.Dispose);
+            resizeRejected = RejectsInvalidOperation(() => surface.Resize(193, 120));
+            preparationRejected = RejectsInvalidOperation(() => context.Prepare(0,
+                static (in Direct3D12PreparationContext preparation, int state) => { }, token));
+        });
+        var frame = NextFrame();
+        var submittedFailure = Expect<AggregateException>(() => context.Render(surface, in frame,
+            (Throwing: throwing, Observed: observed, Resources: resources, Accepted: (Action)(() => transferred = true)),
+            static (in Direct3D12FrameContext recording,
+                (Direct3D12SubmissionProbeParticipant Throwing, Direct3D12SubmissionProbeParticipant Observed,
+                    RetiredResourceDisposal Resources, Action Accepted) state) =>
+            {
+                recording.Enlist(state.Throwing);
+                recording.Enlist(state.Observed);
+                recording.Enlist(state.Observed);
+                recording.RetireAfterFrame(state.Resources, "participant frame resource");
+                state.Accepted();
+            }, token), "a throwing submission observer reports its failure after Execute");
+        Require(submittedFailure.Flatten().InnerExceptions.Contains(notificationFailure),
+            "the caller receives the original submission notification failure");
+        Require(throwing.NotificationCount == 1 && throwing.LastOutcome == SubmissionOutcome.Submitted &&
+            observed.NotificationCount == 1 && observed.LastOutcome == SubmissionOutcome.Submitted && context.IsFaulted,
+            "successful Execute remains Submitted and reference-duplicate participants are notified once");
+        Require(transferred && beforeCompletion,
+            "Submitted is delivered before a completion fence or deferred resource release");
+        Require(leaseDisposalRejected && resizeRejected && preparationRejected &&
+            surface.PixelWidth == 192 && surface.PixelHeight == 120,
+            "submission callbacks cannot dispose leases, resize surfaces or reenter preparation");
+        Require(lease.EstablishRetirement(out var failure) == NativeViewportRetirement.Drained && failure is null &&
+            releases == 1 && _graphics.Device.PendingSubmissionResources == 0,
+            "a throwing submission observer does not suppress actual fenced resource retirement");
+        Require(throwing.NotificationCount == 1 && observed.NotificationCount == 1,
+            "retirement does not redeliver an already dispatched submission outcome");
+
+        var aborted = Direct3D12RenderContext.FromLease(lease);
+        var abandoned = new RetiredResourceDisposal();
+        var abandonedTransferred = false;
+        var abandonedReleases = 0;
+        _cleanup.Add(() => { if (!abandonedTransferred) abandoned.Dispose(); }, "untransferred participant abandonment fixture");
+        abandoned.Add(() => abandonedReleases++, "participant abandoned resource");
+        var abandonmentFailure = new InvalidOperationException("Abandonment observer intentionally fails.");
+        var throwingAbandoned = new Direct3D12SubmissionProbeParticipant(_ => throw abandonmentFailure);
+        var observedAbandoned = new Direct3D12SubmissionProbeParticipant();
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var abortedFrame = NextFrame();
+        priorFence = _graphics.Device.LastSignaledFence;
+        var abortFailure = Expect<AggregateException>(() => aborted.Render(surface, in abortedFrame,
+            (Throwing: throwingAbandoned, Observed: observedAbandoned, Resources: abandoned,
+                Accepted: (Action)(() => abandonedTransferred = true), Cancellation: cancellation),
+            static (in Direct3D12FrameContext recording,
+                (Direct3D12SubmissionProbeParticipant Throwing, Direct3D12SubmissionProbeParticipant Observed,
+                    RetiredResourceDisposal Resources, Action Accepted, CancellationTokenSource Cancellation) state) =>
+            {
+                recording.Enlist(state.Throwing);
+                recording.Enlist(state.Observed);
+                recording.Enlist(state.Observed);
+                recording.RetireAfterFrame(state.Resources, "participant aborted frame resource");
+                state.Accepted();
+                state.Cancellation.Cancel();
+            }, cancellation.Token), "admitted cancellation abandons the enlisted unsubmitted recording");
+        Require(abortFailure.Flatten().InnerExceptions.Contains(abandonmentFailure) &&
+            abortFailure.Flatten().InnerExceptions.OfType<OperationCanceledException>().Any(error => error.CancellationToken == cancellation.Token),
+            "abandonment preserves both the original cancellation and participant failure");
+        Require(throwingAbandoned.NotificationCount == 1 &&
+            throwingAbandoned.LastOutcome == SubmissionOutcome.DefinitelyAbandoned &&
+            observedAbandoned.NotificationCount == 1 && observedAbandoned.LastOutcome == SubmissionOutcome.DefinitelyAbandoned,
+            "abandonment notifies each distinct participant once despite an earlier observer failure");
+        Require(abandonedTransferred && abandonedReleases == 1 && aborted.IsFaulted &&
+            _graphics.Device.LastSignaledFence == priorFence && _graphics.Device.PendingSubmissionResources == 0,
+            "participant failure does not suppress definitely abandoned release or invent a fence");
+        Require(lease.EstablishRetirement(out failure) == NativeViewportRetirement.Drained && failure is null &&
+            abandonedReleases == 1 && throwingAbandoned.NotificationCount == 1 && observedAbandoned.NotificationCount == 1,
+            "later retirement does not repeat abandonment callbacks or resource release");
+    }
+
+    /// <summary>Observes the expected rejection inside a failure-contained participant without hiding a failed probe assertion.</summary>
+    /// <param name="action">The ownership or preparation operation which must reject callback reentry.</param>
+    /// <returns>True only when the operation throws InvalidOperationException.</returns>
+    private static bool RejectsInvalidOperation(Action action)
+    {
+        try { action(); }
+        catch (InvalidOperationException) { return true; }
+        return false;
     }
 
     /// <summary>Exercises public transfer, real fence retirement, release reentry and retry without treating Present as completion.</summary>

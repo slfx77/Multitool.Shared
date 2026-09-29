@@ -208,7 +208,7 @@ public sealed class Direct3D12RenderContext
 
     /// <summary>Permanently faults this adapter and asks the existing device owner to discard or drain failed work.</summary>
     /// <param name="failure">Original admitted operation failure, retained if retirement also fails.</param>
-    /// <exception cref="AggregateException">Retirement threw or could not establish that resources are safe to release.</exception>
+    /// <exception cref="AggregateException">Retirement failed, remained uncertain, or reported independent submission-notification failures.</exception>
     /// <remarks>No native resource is released here. A proven retirement leaves the original failure
     /// to the enclosing catch; uncertain retirement preserves both failures and all existing owners.</remarks>
     private void RetireFailedOperation(Exception failure)
@@ -228,5 +228,8 @@ public sealed class Direct3D12RenderContext
         if (retirement == NativeViewportRetirement.Uncertain)
             throw new AggregateException("Native rendering failed and retirement remains uncertain; retain referenced resources.",
                 failure, retirementFailure ?? new InvalidOperationException("The device owner did not prove GPU retirement."));
+        if (retirementFailure is not null)
+            throw new AggregateException("Native rendering failed and submission notification also failed; GPU retirement is proven.",
+                failure, retirementFailure);
     }
 }

@@ -441,7 +441,6 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                     Direct3D12TargetReadback? Readback, CancellationToken Token) state) =>
                     state.Renderer.RecordCommands(in context, state.Target, state.Readback, state.Token),
                 present: readback is null, cancellationToken);
-            _textures!.CompleteUploads();
             LastDrawCount = _order.Indices.Length;
             if (readback is null)
             {

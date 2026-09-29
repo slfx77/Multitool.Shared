@@ -8,13 +8,13 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Owns exact-index scene textures, staged uploads, sRGB/linear views, complete mip uploads and explicit min/mag/mip samplers.</summary>
 /// <remarks>Register this owner before Initialize. RecordUploads runs once on the caller's current shared BeginFrame;
-/// Bind and draws follow it, and CompleteUploads follows successful submission/presentation. Any recording or Present
+/// Bind and draws follow it, and an actual submission callback publishes readiness. Any recording or Present
 /// failure requires retiring this owner; partially transitioned textures are never retried. The first recording transfers
 /// staging to the device, which releases it only after a definite abort or proven GPU retirement. Texture and descriptor
 /// disposal still requires the containing session's retirement proof. This owner creates no queue or submission.</remarks>
 /// <param name="device">Borrowed shared device whose lifetime encloses all resources.</param>
 /// <param name="pixels">Privately prepared typed texture pixels and exact selected pose/image identity.</param>
-internal sealed unsafe class SceneTextureResources(Direct3D12Device device, SceneTexturePixels pixels) : IDisposable
+internal sealed unsafe class SceneTextureResources(Direct3D12Device device, SceneTexturePixels pixels) : IDisposable, ISubmissionParticipant
 {
     /// <summary>Conservative D3D12 shader-visible CBV/SRV/UAV descriptor cap, including the private fallback.</summary>
     private const int MaximumTextureDescriptors = 1_000_000;
@@ -46,7 +46,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     private bool _stopping;
     private bool _recordingAttempted;
     private bool _recorded;
-    private bool _uploadsComplete;
+    private SubmissionOutcome? _uploadOutcome;
     private bool _uploadsTransferred;
     private ulong _uploadAllocationBytes;
     private ulong _textureAllocationBytes;
@@ -186,7 +186,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
 
     /// <summary>Records the complete initial upload exactly once; completed later frames require no upload commands.</summary>
     /// <param name="commands">The exact current shared BeginFrame recorder.</param>
-    /// <exception cref="InvalidOperationException">Recording is foreign, previously failed, or awaits successful Present acknowledgement.</exception>
+    /// <exception cref="InvalidOperationException">Recording is foreign, previously failed, or awaits a submission outcome.</exception>
     /// <remarks>The attempted flag precedes all native calls. The device receives the complete staging owner before
     /// any copy command is recorded, so partial recording retains one retirement owner. A rejected transfer leaves
     /// ownership here. On any failure the caller must retire this graph, never retry it.</remarks>
@@ -194,23 +194,26 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     {
         VerifyReady();
         device.VerifyRecording(commands);
-        if (_uploadsComplete) return;
-        if (_recordingAttempted) throw new InvalidOperationException("A texture upload recording cannot be retried before successful presentation.");
+        if (_uploadOutcome == SubmissionOutcome.Submitted) return;
+        if (_recordingAttempted) throw new InvalidOperationException("A texture upload recording cannot be retried without proven submission.");
         _recordingAttempted = true;
+        device.EnlistCurrentFrame(this);
         device.RetireAfterCurrentFrame(_uploads, "scene texture upload staging");
         _uploadsTransferred = true;
         foreach (var texture in _textures) texture.RecordUpload(commands);
         _recorded = true;
     }
 
-    /// <summary>Marks successful submission/presentation; the caller invokes this only after the shared Present returns successfully.</summary>
-    /// <exception cref="InvalidOperationException">The initial complete recording has not succeeded.</exception>
+    /// <summary>Publishes upload readiness only after the exact initial recording was submitted.</summary>
+    /// <param name="outcome">Actual execute or definite-abandonment fact reported once by the existing device owner.</param>
+    /// <exception cref="InvalidOperationException">A submitted recording did not finish recording its complete upload.</exception>
     /// <remarks>This is not a GPU retirement proof. The device independently retains staging until its submission retires.</remarks>
-    internal void CompleteUploads()
+    void ISubmissionParticipant.OnSubmissionOutcome(SubmissionOutcome outcome)
     {
         VerifyReady();
-        if (!_recorded) throw new InvalidOperationException("Texture uploads have no complete recording to acknowledge.");
-        _uploadsComplete = true;
+        if (outcome == SubmissionOutcome.Submitted && !_recorded)
+            throw new InvalidOperationException("Texture uploads have no complete recording to acknowledge.");
+        _uploadOutcome = outcome;
     }
 
     /// <summary>Binds the two shader-visible descriptor heaps after uploads were recorded on the current initial frame.</summary>
@@ -220,7 +223,8 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     {
         VerifyReady();
         device.VerifyRecording(commands);
-        if (!_recorded) throw new InvalidOperationException("Scene texture uploads must be recorded before binding for draws.");
+        if (!_recorded || _uploadOutcome is SubmissionOutcome.DefinitelyAbandoned or SubmissionOutcome.SubmissionUncertain)
+            throw new InvalidOperationException("Scene texture uploads must be recorded on a viable frame before binding for draws.");
         commands.SetDescriptorHeaps(_heaps);
     }
 

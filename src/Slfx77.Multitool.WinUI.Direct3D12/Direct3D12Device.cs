@@ -28,6 +28,7 @@ internal sealed class Direct3D12Device : IDisposable
     private bool _retirementProven;
     private bool _externalCallback;
     private bool _releasingResources;
+    private bool _notifyingSubmission;
     private long _callbackGeneration;
 
     /// <summary>Publishes the device owner before its fallible native initialization.</summary>
@@ -96,8 +97,8 @@ internal sealed class Direct3D12Device : IDisposable
     internal void VerifyNoExternalCallback()
     {
         VerifyAccess();
-        if (_externalCallback || _releasingResources)
-            throw new InvalidOperationException("Native ownership and frame operations cannot reenter application or resource-release callbacks.");
+        if (_externalCallback || _releasingResources || _notifyingSubmission)
+            throw new InvalidOperationException("Native ownership and frame operations cannot reenter application, submission or resource-release callbacks.");
     }
 
     /// <summary>Rejects new adapter work before it could fault or discard another owner's current recording.</summary>
@@ -152,7 +153,7 @@ internal sealed class Direct3D12Device : IDisposable
     internal void PrepareResourceUpdates()
     {
         VerifyAccess();
-        if (!IsInitialized || _recordingSurface is not null || _releasingResources)
+        if (!IsInitialized || _recordingSurface is not null || _releasingResources || _notifyingSubmission)
             throw new InvalidOperationException("Scene resources can change only between native frames.");
         Device.DeviceRemovedReason.CheckError();
         WaitForCompletion(reportCompletion: false);
@@ -166,7 +167,7 @@ internal sealed class Direct3D12Device : IDisposable
     {
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(commands);
-        if (!IsInitialized || _recordingSurface is null || _releasingResources || !ReferenceEquals(commands, _commands))
+        if (!IsInitialized || _recordingSurface is null || _releasingResources || _notifyingSubmission || !ReferenceEquals(commands, _commands))
             throw new InvalidOperationException("Scene commands require this device's exact current frame recorder.");
     }
 
@@ -182,9 +183,23 @@ internal sealed class Direct3D12Device : IDisposable
     internal void RetireAfterCurrentFrame(IDisposable resource, string label, int stage = 0)
     {
         VerifyAccess();
-        if (!IsInitialized || _recordingSurface is null || _releasingResources)
+        if (!IsInitialized || _recordingSurface is null || _releasingResources || _notifyingSubmission)
             throw new InvalidOperationException("Deferred resource ownership requires the current native recording.");
         _submissionResources.Retain(resource, label, stage);
+    }
+
+    /// <summary>Enlists one provisional publication owner in the exact current recording.</summary>
+    /// <param name="participant">Borrowed participant, deduplicated by reference identity for this recording.</param>
+    /// <exception cref="ArgumentNullException">The participant is null.</exception>
+    /// <exception cref="InvalidOperationException">There is no live recording, access is reentrant or the participant cap is reached.</exception>
+    /// <remarks>The callback reports submission facts only. Resource ownership still requires explicit retention
+    /// until completion, and participants must not alter the device or reuse callback-scoped native handles.</remarks>
+    internal void EnlistCurrentFrame(ISubmissionParticipant participant)
+    {
+        VerifyAccess();
+        if (!IsInitialized || _recordingSurface is null || _releasingResources || _notifyingSubmission)
+            throw new InvalidOperationException("Submission participants require the current native recording.");
+        _submissionResources.Enlist(participant);
     }
 
     /// <summary>Drains the previous submission and begins one direct command list for the exact render target.</summary>
@@ -228,7 +243,31 @@ internal sealed class Direct3D12Device : IDisposable
         _submissionResources.MarkSubmissionPossible();
         _recordingSurface = null;
         _submitted = true;
-        Queue.ExecuteCommandList(_commands);
+        try
+        {
+            Queue.ExecuteCommandList(_commands);
+        }
+        catch (Exception executeFailure)
+        {
+            try { ReportSubmission(SubmissionOutcome.SubmissionUncertain); }
+            catch (Exception notificationFailure)
+            {
+                throw new AggregateException("Native execution and submission notification failed.", executeFailure, notificationFailure);
+            }
+            throw;
+        }
+        // Keep notifications outside the execute catch: callback failure cannot erase a known submission.
+        ReportSubmission(SubmissionOutcome.Submitted);
+    }
+
+    /// <summary>Dispatches a known execute outcome while preventing native ownership reentry.</summary>
+    /// <param name="outcome">Submitted after a normal Execute return, or uncertain after an ambiguous native failure.</param>
+    /// <exception cref="AggregateException">Independent publication callbacks failed after all participants were notified.</exception>
+    private void ReportSubmission(SubmissionOutcome outcome)
+    {
+        _notifyingSubmission = true;
+        try { _submissionResources.ReportSubmission(outcome); }
+        finally { _notifyingSubmission = false; }
     }
 
     /// <summary>Closes and submits the exact recorded swap-chain surface, then performs its actual native presentation.</summary>
@@ -240,7 +279,7 @@ internal sealed class Direct3D12Device : IDisposable
     }
 
     /// <summary>Returns retirement proof only from a completed native fence or an observed device removal.</summary>
-    /// <param name="failure">Actual native wait error, including a wait followed by observed device removal.</param>
+    /// <param name="failure">Actual native wait error, or independent abandonment-notification errors even when retirement is Drained.</param>
     /// <param name="reportCompletion">Whether completion and retirement may invoke diagnostic callbacks.</param>
     /// <returns>Drained, actually terminal, or explicitly uncertain ownership.</returns>
     internal NativeViewportRetirement EstablishRetirement(out Exception? failure, bool reportCompletion = true)
@@ -260,9 +299,9 @@ internal sealed class Direct3D12Device : IDisposable
                 return NativeViewportRetirement.DeviceTerminal;
             }
             WaitForCompletion(reportCompletion, releaseResources: false);
-            DiscardRecording();
+            var notificationFailure = DiscardRecording();
             ReleaseRetiredResources(all: true, propagateFailure: false);
-            failure = null;
+            failure = notificationFailure;
             if (reportCompletion) _trace.Write("retirement-proven", new JsonObject
             {
                 ["device"] = Identity, ["target"] = LastSignaledFence,
@@ -343,12 +382,24 @@ internal sealed class Direct3D12Device : IDisposable
     /// <summary>Closes an unsubmitted frame after retirement so a sibling host can reuse the recorder.</summary>
     /// <remarks>No recorded resource transitions execute. Close failures retain the incomplete recorder
     /// and its referenced target; callers receive uncertain retirement and cannot reuse it.</remarks>
-    private void DiscardRecording()
+    /// <returns>Any independent participant callback failures; these do not undo the definite abandonment proof.</returns>
+    private Exception? DiscardRecording()
     {
-        if (_recordingSurface is null) return;
+        if (_recordingSurface is null) return null;
         _commands!.Close();
-        _submissionResources.AbandonRecording();
         _recordingSurface = null;
+        _notifyingSubmission = true;
+        try { _submissionResources.AbandonRecording(); }
+        catch (AggregateException failure)
+        {
+            _trace.Write("submission-notification-failed", new JsonObject
+            {
+                ["outcome"] = nameof(SubmissionOutcome.DefinitelyAbandoned), ["failure"] = failure.ToString()
+            });
+            return failure;
+        }
+        finally { _notifyingSubmission = false; }
+        return null;
     }
 
     /// <summary>Releases eligible groups while excluding native reentry and retaining every failed cleanup for retry.</summary>

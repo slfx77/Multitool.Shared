@@ -150,7 +150,7 @@ public sealed class ResourceResidencyPinRetainTests
         Assert.NotEmpty(errors);
         Assert.All(errors, error => Assert.IsType<InvalidOperationException>(error));
         errors.Clear();
-        retiring.Attach(new ResourceResidencyTestResource(_ =>
+        retiring.Attach(new ResourceResidencyTestResource(attempt =>
             errors.Add(Record.Exception(() => { _ = source.Retain(); }))));
         retiring.ReleaseAfterRetirement();
         Assert.IsType<InvalidOperationException>(Assert.Single(errors));

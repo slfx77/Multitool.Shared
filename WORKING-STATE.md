@@ -22,10 +22,10 @@ proof. Callback errors stay visible and independent resources still retire.
 46 existing warnings. Final Windows Release retains 31 existing warnings, with
 no changed-file findings. Actual GPU suites pass **79 recording checks/four
 captures** and **81 multisample/inspection checks/18 captures**, retaining existing
-pixels, staging retirement and zero final leases. Processes35572/7832 exit zero
+pixels, staging retirement and zero final leases. Processes 35572/7832 exit zero
 and are absent. All checks use the unchanged four GiB default and are terminal.
 The first Windows build's stale pipeline-probe call and analyzer finding are
-fixed; the first portable filter ran38 cases, with the nine disposal cases then
+fixed; the first portable filter ran 38 cases, with the nine disposal cases then
 run separately. Exact source/payload receipts: `SubmissionOutcome*` under the
 existing evidence root. [Contract and evidence](docs/submission-publication.md).
 

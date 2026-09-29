@@ -179,7 +179,7 @@ public sealed class ModelGltfExclusiveMorphTimelineTests
         var writer = new ModelGlbWriter();
         var token = TestContext.Current.CancellationToken;
         var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
-        var plan = writer.Plan(source, environment, new(), token);
+        var plan = Assert.IsType<ModelGlbPlan>(writer.Plan(source, environment, new(), token));
         Assert.True(plan.IsSupported, string.Join(" ", plan.Limitations));
         var directory = Directory.CreateTempSubdirectory("multitool-exclusive-timeline-").FullName;
         try

@@ -24,7 +24,7 @@ public sealed class ModelGltfExclusiveMorphTests
         var original = source.Animations[0];
         var (graph, plan, result) = await ExportSelection(source, new());
 
-        Assert.Equal(new[] { 0, 1 }, SourceRoots(graph, 0));
+        Assert.Equal([0, 1], SourceRoots(graph, 0));
         Assert.Null(graph.LogicalNodes[2].Mesh);
         AssertSelectedChannels(graph, scalar, 1, 2);
         AssertOmission(plan.Fidelity, 0, "skins/1");
@@ -49,7 +49,7 @@ public sealed class ModelGltfExclusiveMorphTests
         var original = source.Animations[0];
         var (graph, plan, result) = await ExportSelection(source, new(ModelLayerSelectionMode.Explicit, ["skins/1"]));
 
-        Assert.Equal(new[] { 0, 2 }, SourceRoots(graph, 0));
+        Assert.Equal([0, 2], SourceRoots(graph, 0));
         Assert.Null(graph.LogicalNodes[1].Mesh);
         AssertSelectedChannels(graph, scalar, 2, 1);
         AssertOmission(plan.Fidelity, 0, "skins/0");
@@ -68,9 +68,9 @@ public sealed class ModelGltfExclusiveMorphTests
         var (graph, _, result) = await ExportSelection(source, new(ModelLayerSelectionMode.All));
 
         Assert.Equal(3, graph.LogicalScenes.Count);
-        Assert.Equal(new[] { 0, 1 }, SourceRoots(graph, 0));
-        Assert.Equal(new[] { 0, 1 }, SourceRoots(graph, 1));
-        Assert.Equal(new[] { 0, 2 }, SourceRoots(graph, 2));
+        Assert.Equal([0, 1], SourceRoots(graph, 0));
+        Assert.Equal([0, 1], SourceRoots(graph, 1));
+        Assert.Equal([0, 2], SourceRoots(graph, 2));
         var animation = Assert.Single(graph.LogicalAnimations);
         Assert.Equal(3, animation.Channels.Count);
         AssertMorph(animation, graph, scalar, 1);
@@ -162,7 +162,7 @@ public sealed class ModelGltfExclusiveMorphTests
         var (graph, _, result) = await ExportSelection(source, new());
         var animation = Assert.Single(graph.LogicalAnimations);
 
-        Assert.Equal(new[] { 0, 1, 2 }, SourceRoots(graph, 0));
+        Assert.Equal([0, 1, 2], SourceRoots(graph, 0));
         Assert.Equal(3, animation.Channels.Count);
         AssertMorph(animation, graph, true, 1);
         AssertMorph(animation, graph, true, 2);
@@ -240,7 +240,7 @@ public sealed class ModelGltfExclusiveMorphTests
         Assert.Null(clips[0]!["outputAnimation"]);
         Assert.Equal(0, clips[1]!["outputAnimation"]!.GetValue<int>());
         Assert.Equal(1, clips[2]!["outputAnimation"]!.GetValue<int>());
-        Assert.Equal(new[] { "hidden", "pointers", "geometry" },
+        Assert.Equal(["hidden", "pointers", "geometry"],
             clips.Select(clip => clip!["events"]![0]!["text"]!.GetValue<string>()));
         AssertOmission(result.Fidelity, 0, "skins/1");
         Assert.Same(hidden, source.Animations[0]);
@@ -259,7 +259,7 @@ public sealed class ModelGltfExclusiveMorphTests
 
         Assert.False(plan.IsSupported);
         Assert.Contains(plan.Limitations, limitation => limitation.Contains("different child or mesh bindings", StringComparison.Ordinal));
-        Assert.Equal(new[] { 1, 2 }, source.Nodes[0].Children);
+        Assert.Equal([1, 2], source.Nodes[0].Children);
         Assert.Equal(2, source.Animations[0].MorphTracks.Count);
     }
 
@@ -274,7 +274,7 @@ public sealed class ModelGltfExclusiveMorphTests
         var (graph, _, result) = await ExportSelection(source, new(ModelLayerSelectionMode.Explicit, ["skins/1"]));
         var animation = Assert.Single(graph.LogicalAnimations);
 
-        Assert.Equal(new[] { 0, 1 }, SourceRoots(graph, 0));
+        Assert.Equal([0, 1], SourceRoots(graph, 0));
         Assert.Null(graph.LogicalNodes[1].Mesh);
         Assert.NotNull(graph.LogicalNodes[2].Mesh);
         Assert.Same(graph.LogicalNodes[2], Assert.Single(graph.LogicalNodes[1].VisualChildren));
@@ -290,7 +290,7 @@ public sealed class ModelGltfExclusiveMorphTests
         Assert.Equal(2, clip.MorphTracks.Count);
         Assert.Same(ancestorTranslation, clip.TransformTracks[1]);
         Assert.Equal(0, source.Nodes[1].MeshIndex);
-        Assert.Equal(new[] { 2 }, source.Nodes[1].Children);
+        Assert.Equal([2], source.Nodes[1].Children);
     }
 
     /// <summary>Asserts exact-channel identity, independent source values and an unrelated serialized translation channel.</summary>
@@ -367,7 +367,7 @@ public sealed class ModelGltfExclusiveMorphTests
     private static void AssertOriginal(ModelDocument source, SceneAnimation animation, bool scalar)
     {
         Assert.Same(animation, source.Animations[0]);
-        Assert.Equal(new[] { 0, 1, 2 }, source.Scenes[0].RootNodeIndices);
+        Assert.Equal([0, 1, 2], source.Scenes[0].RootNodeIndices);
         Assert.All(source.Nodes, node => Assert.Equal(0, node.MeshIndex));
         Assert.Equal(2, source.LayerSets.Count);
         Assert.True(source.LayerSets[0].DefaultOn);
@@ -375,13 +375,13 @@ public sealed class ModelGltfExclusiveMorphTests
         if (scalar)
         {
             Assert.Equal(2, animation.MorphTargetTracks.Count);
-            Assert.Equal(new[] { 1, 2 }, animation.MorphTargetTracks.Select(track => track.NodeIndex));
+            Assert.Equal([1, 2], animation.MorphTargetTracks.Select(track => track.NodeIndex));
             Assert.Equal(new float[] { -1, 0.5f }, animation.MorphTargetTracks[1].Weight.Values);
         }
         else
         {
             Assert.Equal(2, animation.MorphTracks.Count);
-            Assert.Equal(new[] { 1, 2 }, animation.MorphTracks.Select(track => track.NodeIndex));
+            Assert.Equal([1, 2], animation.MorphTracks.Select(track => track.NodeIndex));
             Assert.Equal(new float[] { 2, -1, -2, 0.5f }, animation.MorphTracks[1].Weights);
         }
         Assert.Single(animation.TransformTracks);

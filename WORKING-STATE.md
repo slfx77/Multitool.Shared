@@ -9,20 +9,27 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: BMT descriptor ownership adoption — baseline `6c8ae935`, unchanged
-Shared pin `d455164`.** Move GpuDescriptorHeapAllocator12 native heap/partitions
-onto existing Shared owners, retain exact shader indices and BMT LIFO/frame
-allocation policy, and remove WaterRenderer12's unused CPU descriptor allocator.
-Active files: those allocators, water construction/retirement and focused native
-allocator/water/source-contract tests. Preserve caller-proven fence retirement.
+**Active: BMT descriptor ownership acceptance — implementation `931dee35`,
+unchanged Shared pin `d455164`.** Actual GpuDescriptorHeapAllocator12 now uses
+Shared heap/range ownership and retains BMT's LIFO, indices and frame policy.
+Removed WaterRenderer12's unused CPU descriptor heap and obsolete allocator.
+Invalid returns and capacity overflow fail before mutation; release collection
+growth precedes ownership changes. Seven source/test paths are synchronized to
+canonical BMT with its index unchanged. See BMT
+`docs/shared-world-descriptor-adoption.md`.
 
-GPU submission implementation is committed in `6c8ae935` and synchronized to
-canonical BMT with its index unchanged. Portable Release passes; all 114 distinct
-affected cases are covered (Tests02: 113 passed/one local-harness skip; Harness01:
-7/7 closes that skip). Windows Release is pending: Gui01 timed out before
-compilation at four GiB admission; about 1.3 GiB was free. No build is running.
-See BMT `docs/shared-world-submission-adoption.md`. Descriptor checks will include
-these affected runtime paths; no GUI or retail-world acceptance is claimed.
+**Next check:** locked portable build with the existing invocation-only two
+processors, followed by focused descriptor/submission/water tests and Windows
+Release. Descriptor compilation/runtime checks have not run: about one GiB is
+free, below the unchanged four GiB admission threshold. No live build remains.
+The preceding submission Windows attempt timed out before compiling. Its source
+`6c8ae935` passed portable Release and covered all 114 distinct cases (Tests02:
+113 passed/one local-harness skip; Harness01: 7/7 closes it). This earlier evidence
+does not validate the new descriptor code. Records: `BmtWorldSubmission*`,
+`BmtWorldDescriptorCanonicalSync01`; no GUI/retail-world acceptance is claimed.
+
+After acceptance, continue world residency and remaining AWE migration gates.
+Other pins, peer work, storage policy and public publication remain unchanged.
 
 Previous completed component:
 

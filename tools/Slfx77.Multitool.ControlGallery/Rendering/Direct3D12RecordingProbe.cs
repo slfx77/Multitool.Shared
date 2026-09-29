@@ -356,7 +356,7 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
         abandoned.Add(() => abandonedReleases++, "definitely unsubmitted resource");
         using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
         var abortedFrame = NextFrame();
-        var priorFence = _graphics.Device.LastSignaledFence;
+        var priorFence = _graphics.Device!.LastSignaledFence;
         Expect<OperationCanceledException>(() => aborted.Render(surface, in abortedFrame,
             (Resources: abandoned, Accepted: (Action)(() => abandonedTransferred = true), Cancellation: canceled),
             static (in Direct3D12FrameContext recording,

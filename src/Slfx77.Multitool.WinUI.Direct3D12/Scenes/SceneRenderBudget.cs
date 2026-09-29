@@ -2,11 +2,11 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
 /// <summary>Separate native and camera-dependent normal allocation limits for one scene renderer.</summary>
 /// <remarks>Geometry includes both vertex banks, unique index resources and the fixed selection outline. Textures include
-/// retained upload staging. Depth tracks the current physical surface. Inspection separately includes its targets, readback,
+/// peak upload staging, which retires after its copy submission completes. Depth tracks the current physical surface. Inspection separately includes its targets, readback,
 /// descriptors and copied pixel results. These limits exclude borrowed CPU poses/images, other descriptors,
 /// swap-chain storage, pipeline/driver storage and managed headers.</remarks>
 /// <param name="GeometryBytes">Aligned vertex and index allocation limit.</param>
-/// <param name="TextureBytes">Aligned texture and retained staging allocation limit.</param>
+/// <param name="TextureBytes">Peak aligned texture and upload staging allocation limit.</param>
 /// <param name="DepthBytes">Aligned current depth-buffer allocation limit.</param>
 /// <param name="PresentedNormalBytes">Combined numeric CPU allowance for two pose identities and their presented normal banks.</param>
 /// <param name="InspectionBytes">Combined aligned picking targets, readback, descriptors and copied pixel results.</param>

@@ -19,8 +19,9 @@ The allocator does not replace Shared residency, submission retirement or BMT's
 device-reported physical-block budget.
 
 Allocation scans free intervals in O(F) time. Return uses binary position lookup
-and O(F_b) list movement within the affected block. Metadata is O(F + L + B), for
-free intervals, live identities and historical block slots. The always-on identity
+and O(F_b) list movement within the affected block. Retained metadata capacity is
+O(F_peak + L_peak + B), for peak free intervals, peak live identities and historical
+block slots. The always-on identity
 map adds managed bookkeeping compared with BMT's default diagnostic mode; no
 performance improvement is claimed without measurement.
 

@@ -12,8 +12,9 @@ namespace Slfx77.Multitool.Core.Lifetime;
 ///     Callers supply backing and retain each allocation until all of its users have retired. Returning
 ///     every range makes a block empty but does not prove that independently recorded copies have retired.
 ///     Standard blocks grow on demand; oversized requests receive larger blocks that remain reusable.
-///     With F total free spans and L live ranges, allocation takes O(F) time and metadata uses O(F + L + B)
-///     space for B historical block slots. Free takes O(log F_b + F_b) time for one block's F_b spans.
+///     With F total free spans, allocation takes O(F) time. Metadata capacity uses O(F_peak + L_peak + B)
+///     space for peak free spans/live ranges and B historical block slots. Free takes O(F_b) time for
+///     one block's F_b spans, including binary position lookup and list movement.
 ///     Exact ownership is always checked. Optional diagnostics add a full free-span scan on return.
 ///     Mutation and block/liveness queries belong to the creating thread. Aggregate counters may be read
 ///     from other threads for diagnostics; multiple counter reads are not a coherent snapshot.

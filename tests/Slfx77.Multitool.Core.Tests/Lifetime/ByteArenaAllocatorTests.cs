@@ -326,7 +326,7 @@ public sealed class ByteArenaAllocatorTests
     /// <summary>Checks range identity, bounds, overlap and per-block conservation independently of the allocator's free-list layout.</summary>
     /// <param name="arena">Allocator under test.</param>
     /// <param name="live">Only ranges not yet returned by the test workload.</param>
-    private static void AssertPartition(ByteArenaAllocator arena, IReadOnlyList<ByteArenaAllocation> live)
+    private static void AssertPartition(ByteArenaAllocator arena, List<ByteArenaAllocation> live)
     {
         Assert.Equal(live.Count, arena.AllocationCount);
         Assert.Equal(live.Sum(static allocation => allocation.AlignedSize), arena.AllocatedBytes);

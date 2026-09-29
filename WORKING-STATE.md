@@ -9,13 +9,28 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**In progress: native multisampling and cutout edges.** Canonical Shared changes
-cover frame targets, sample capability admission, pipelines/shaders, renderer
-resolve points, native playback/capture, explicit color budgets and thumbnail
-invalidation. A focused ControlGallery GPU probe checks actual pixels and resource
-retirement. Implementation is written; compilation, GPU evidence and AWE pin
-adoption are pending. AWE remains at the verified `1c963ee / b42af50` checkpoint.
-Other consumers and the peer Bethesda changes remain untouched.
+**Current source: AWE `0c036cb`, built runtime `eb8c116`, exact Shared pin `a48c9a3`.**
+Native previews and captures now request four samples where supported, including
+derivative-smoothed cutouts, linear-light resolves and correct transparent output.
+Shared owns targets, sample admission, shaders, budgets and thumbnail invalidation;
+AWE adopts the implementation through its existing adapters.
+
+The actual GPU probe passes 75 assertions and 17 captures, including Blend/Add,
+transmission, live resize, zero-budget refusal and complete retirement. All 52
+affected portable budget/cache/pixel cases pass, no skips; that build has zero
+warnings/errors. Gallery and AWE Windows Release pass with 31/26 existing warnings,
+no errors or changed-file diagnostics. The rebuilt AWE CLI captures the Reporter
+idle portrait with its face framing, hair and headset retained; PID32356 exits
+zero and is absent. No new interactive AWE workflow acceptance is claimed.
+
+Receipts: `MultisampleGalleryBuild03`, `MultisampleGpu01`, `MultisampleNativeBuild02`,
+`MultisampleNativeTests01`, `MultisampleAweGuiBuild01`, `MultisampleAweNativeCapture01`.
+The initial builds corrected two missing/ambiguous namespace imports; one portable
+build admission timed out and succeeded after the AWE build finished. No memory
+override was used. All owned source is committed in canonical checkouts; claims
+are released and checks terminal. Other consumer pins and peer changes remain
+untouched. Next: remaining AWE native fidelity/browser retirement and consolidated
+workflow lifecycle acceptance. [Component scope](docs/native-scene-multisampling.md).
 
 ### AWE completion at a glance
 
@@ -35,7 +50,7 @@ Recent rendering/export work extends the common foundation AWE needs; it is part
 of the accepted migration. A usable GUI and passing focused tests do not close
 these remaining gates. The sequence remains AWE, NMT, BMT, then OTV.
 
-**Current source: AWE `1c963ee`, built runtime `f34af8f`, exact Shared pin `b42af50`.**
+**Previous source: AWE `1c963ee`, built runtime `f34af8f`, exact Shared pin `b42af50`.**
 Reporter portraits now use the existing native pipeline with measured eyes and
 paired mouth-side landmarks, its complete 42-joint hierarchy and indexed facial
 influences. Shared's additive `PortraitAnatomyBinding.FromMouthCorners` preserves

@@ -9,7 +9,20 @@ The [component ledger](shared-foundation.md) records shared implementation cover
 This document records the consumer work and handoffs. It is a work checklist, not
 a claim that four complete automated migration pipelines already exist.
 
-**Current AWE runtime `f34af8f` (documentation `1c963ee`), exact Shared pin `b42af50`:**
+**Current AWE runtime `eb8c116` (documentation `0c036cb`), exact Shared pin `a48c9a3`:**
+Native preview and capture adopt the common four-sample renderer, derivative
+cutout coverage, bounded targets and gamma-correct resolve. No AWE shader copy
+or new rendering owner is introduced. Shared's actual GPU probe passes 75
+assertions and 17 captures; 52 portable budget/cache/pixel checks pass, no skips.
+Locked AWE Windows Release passes with 26 existing warnings and zero errors.
+The actual native CLI captures the resolved Reporter idle portrait; PID32356 exits
+zero and is absent. No new interactive AWE workflow acceptance is claimed. Other
+consumers retain their pins. Remaining browser retirement, actor coverage and
+lifecycle/quality/release gates stay open. See
+[component evidence](native-scene-multisampling.md) and AWE
+`docs/shared-native-antialiasing.md`; receipts `Multisample*`.
+
+**Previous AWE runtime `f34af8f` (documentation `1c963ee`), exact Shared pin `b42af50`:**
 NewsReporter uses the shared native portrait pipeline with explicit paired mouth
 landmarks and its measured 42-joint rig. AWE extends existing anatomy/idle
 adapters, preserving Biologist, explicit clips, retained-source evidence and

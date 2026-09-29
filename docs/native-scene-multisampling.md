@@ -45,6 +45,31 @@ An antialiased fringe alone does not create a new inspection hit.
 
 ## Acceptance
 
-Implementation and focused actual-device acceptance are in progress. AWE adoption
-and its exact built payload remain separate gates. This component does not close
-the remaining native viewer, actor coverage or full application migration work.
+Shared `a48c9a3` passes the locked Windows gallery build (31 existing warnings,
+zero errors). `MultisampleGpu01` passes 75 assertions and 17 captures using the
+actual one/four-sample renderer: geometry and cutout coverage, independently
+calculated sRGB/alpha values, Blend/Add, transparent transmission, live resize,
+zero color-budget refusal, public straight-alpha output and mounted retirement.
+All graphics leases are released, the native device is retired and the test
+window exits zero. These are synthetic normalized scenes, not game-reader or
+physical input evidence. Unsupported hardware fallback is not exercised by this
+four-sample-capable device.
+
+`MultisampleNativeBuild02` and `MultisampleNativeTests01` pass with zero build
+warnings/errors and all 52 affected budget, thumbnail-identity and capture-pixel
+cases, no skips. The first portable build could not obtain admission alongside
+AWE; the sequential retry uses the unchanged 4 GiB default. Initial Windows
+builds corrected two namespace imports; production assertions were unchanged.
+
+AWE runtime `eb8c116` (documentation `0c036cb`) adopts this exact pin. Its locked
+Windows Release passes with 26 existing warnings and zero errors. The actual
+native CLI captures the installation-local NewsReporter model at verified idle
+time zero, retaining the face-centered isometric framing, hair and headset.
+The inspected 512-square PNG is 124,866 bytes, SHA-256
+`e5fefcdbf13a80c06761830abbd428649d4f70219f2215656452cdca3dd187c2`.
+PID32356 exits zero and is absent. Receipts: `MultisampleAweGuiBuild01` and
+`MultisampleAweNativeCapture01`. The same runtime owns Models/Levels/Files previews;
+no new interactive AWE workflow or private-corpus-wide parity pass is claimed.
+
+This component does not close the remaining native viewer, actor coverage or
+full application migration work. Other applications retain their recorded pins.

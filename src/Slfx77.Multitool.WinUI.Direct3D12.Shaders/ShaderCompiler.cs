@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using Vortice.D3DCompiler;
 using Vortice.Direct3D;
 
@@ -14,10 +15,10 @@ public static class ShaderCompiler
 
     /// <summary>Describes the exact compiler API and flags used for shipped-pack compatibility.</summary>
     /// <param name="flags">The flags passed to compilation, with BMT's existing default.</param>
-    /// <returns>The donor-compatible compiler contract used by ShaderBytecodePack fingerprints.</returns>
+    /// <returns>A compiler contract that distinguishes explicit UTF-8 input from the donor's ANSI string overload.</returns>
     public static string GetCompilerContract(ShaderFlags flags = AllowUnboundedDescriptorTables) => string.Create(
         CultureInfo.InvariantCulture,
-        $"Vortice.D3DCompiler={typeof(Compiler).Assembly.GetName().Version};Compiler.Compile/v1;ShaderFlags={(int)flags};EffectFlags={(int)EffectFlags.None}");
+        $"Vortice.D3DCompiler={typeof(Compiler).Assembly.GetName().Version};Compiler.Compile/v2;SourceEncoding=UTF8;ShaderFlags={(int)flags};EffectFlags={(int)EffectFlags.None}");
 
     /// <summary>Resolves and compiles a root shader through the same caller-owned provider used by nested includes.</summary>
     /// <param name="provider">Borrowed resolver whose sources remain stable throughout this call.</param>
@@ -51,7 +52,7 @@ public static class ShaderCompiler
     /// <returns>Independently owned bytecode. All compiler blobs and include streams are released before return.</returns>
     /// <exception cref="PlatformNotSupportedException">The host is not Windows.</exception>
     /// <exception cref="InvalidOperationException">The native compiler fails or produces no bytecode.</exception>
-    public static byte[] CompileSource(ShaderSource source, string entryPoint, string profile,
+    public static unsafe byte[] CompileSource(ShaderSource source, string entryPoint, string profile,
         IShaderSourceProvider? includes = null, IReadOnlyList<ShaderMacro>? macros = null,
         ShaderFlags flags = AllowUnboundedDescriptorTables, CancellationToken cancellationToken = default)
     {
@@ -68,13 +69,17 @@ public static class ShaderCompiler
         Blob? errors = null;
         try
         {
-            var result = Compiler.Compile(source.Text, definitions, include, entryPoint, source.Name, profile,
-                flags, EffectFlags.None, out bytecode, out errors);
-            cancellationToken.ThrowIfCancellationRequested();
-            if (result.Failure || bytecode is null)
-                throw new InvalidOperationException(
-                    $"HLSL compile failed for {source.Name} [{entryPoint}/{profile}]: {errors?.AsString() ?? "No compiler diagnostic blob was returned."}",
-                    include.Failure);
+            var bytes = Encoding.UTF8.GetBytes(source.Text);
+            fixed (byte* pointer = bytes)
+            {
+                var result = Compiler.Compile(pointer, checked((nuint)bytes.Length), source.Name,
+                    definitions, include, entryPoint, profile, flags, EffectFlags.None, out bytecode, out errors);
+                cancellationToken.ThrowIfCancellationRequested();
+                if (result.Failure || bytecode is null)
+                    throw new InvalidOperationException(
+                        $"HLSL compile failed for {source.Name} [{entryPoint}/{profile}]: {errors?.AsString() ?? "No compiler diagnostic blob was returned."}",
+                        include.Failure);
+            }
             return bytecode.AsBytes().ToArray();
         }
         finally

@@ -24,6 +24,13 @@ Application shader selection, permutations, compile caches, atomic publication
 and invalid-pack/source fallback decisions remain adapter responsibilities for
 this increment. Default scene compilation uses its previous explicit flags.
 
+Root text uses explicit UTF-8 bytes and a byte count, preserving Shared's previous
+scene compiler behavior and avoiding the donor's locale-sensitive ANSI string
+overload. Compiler contract revision 2 includes `SourceEncoding=UTF8`, so an
+adapter using the new contract must regenerate its shipped pack. The format-1
+codec remains byte-compatible with existing packs when given their original
+expected fingerprint; changing compilation policy does not change that format.
+
 Vortice.D3DCompiler 3.8.3 and its Vortice/SharpGen dependencies remain separately
 licensed under their accompanying MIT notices. Those package implementations
 are dependencies, not relicensed source. Compilation uses Windows D3DCompiler;

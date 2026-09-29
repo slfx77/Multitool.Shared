@@ -109,6 +109,19 @@ public sealed class ShaderCompilerTests
         AssertDxbc(different);
     }
 
+    /// <summary>Compiles all root bytes after multibyte UTF-8 text and produces the same program when only a comment changes.</summary>
+    [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
+    public void MultibyteRootCommentDoesNotTruncateShaderSource()
+    {
+        var ascii = new ShaderSource("encoded-root.hlsl", "// cafe Japanese palette naive\n" + ValidSource);
+        var utf8 = new ShaderSource("encoded-root.hlsl", "// café 日本語 🎨 naïve\n" + ValidSource);
+        var expected = ShaderCompiler.CompileSource(ascii, "main", "ps_5_1");
+        var actual = ShaderCompiler.CompileSource(utf8, "main", "ps_5_1");
+        AssertDxbc(expected);
+        AssertDxbc(actual);
+        Assert.Equal(expected, actual);
+    }
+
     /// <summary>Default flags permit an unbounded descriptor array declared only in an include; explicit caller flags remain exact.</summary>
     [Fact(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
     public void UnboundedDescriptorTableInIncludeUsesUnconditionalDefaultFlag()

@@ -9,7 +9,7 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Shared shader extraction candidate: `724a319` (implementation `5cff03f`, UTF-8 correction `44cd732`).**
+**Shared shader extraction candidate: `8483ad1` (runtime `724a319`, test repair `dcb7bad`).**
 BMT's compiler/include ownership and exact BMTDXBC1 pack codec now live in the
 optional `WinUI.Direct3D12.Shaders` net10.0 project. Applications can supply root
 sources and canonical nested includes without WinUI or application singletons.
@@ -19,18 +19,25 @@ records the difference from BMT's ANSI string overload. Existing ASCII BMT shade
 have not been shown to fail. The regression fixture uses ordinary accented and
 Japanese text, with no emoji.
 
-All candidate code is committed in canonical Shared. There are 33 authored focused
-cases (pack compatibility/corruption and actual Windows compiler behavior), but
-**none has run yet**. `ShaderFoundationRestore01` was interrupted with no terminal
-receipt; its process handle is absent and no matching child remains.
-`ShaderFoundationRestore02` ended at the unchanged 4 GiB admission gate before
-restore. Latest observed free memory: 1.62 GiB. No new lock files or build payload
-exist for this candidate; do not advance consumer pins on this evidence. No check
-or application process remains running.
+All candidate code and affected solution/gallery locks are committed in canonical
+Shared. Restore passes, and the locked portable Release build plus **33 focused
+tests pass with no skips**, including actual Windows compilation, nested includes,
+concurrent callback ownership, UTF-8 input and frozen pack compatibility. The first
+test run exposed an invalid MemoryStream-derived fixture; its repaired delegating
+stream preserves the original assertions. Test cancellation warnings are fixed.
+Final portable build: 26 existing warnings, zero errors, no changed-file diagnostics.
+Receipts: `ShaderFoundationRestore03`, `ShaderFoundationNativeBuild02`,
+`ShaderFoundationNativeTests02` and `ShaderFoundationGalleryRestore01`.
 
-Next: restore and commit affected locks; build/run the focused native test project;
-build the Windows default-renderer consumer; then replace BMT's duplicate compiler
-and pack internals with adapters. Game shader selection, compiler caching and
+`ShaderFoundationGalleryBuild01` timed out before compilation at the unchanged
+4 GiB admission gate. Windows renderer build/runtime verification remains pending;
+do not advance consumer pins yet. No Foundation check or application is running.
+Earlier interrupted/admission-failed attempts remain historical evidence.
+
+Next: build and exercise the Windows default-renderer consumer; then coordinate
+BMT's duplicate compiler/pack replacement with its application owner. The exact
+[adoption notes](docs/shader-infrastructure.md) preserve macro diagnostics, pack
+regeneration and bytecode ownership. Game shader selection, compiler caching and
 programmable GPU pipeline/pass integration are not extracted yet. The Foundation
 retains the shader-file claim; other application pins and the three peer paths
 remain untouched. [Shader provenance](src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/NOTICE.md).

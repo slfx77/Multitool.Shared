@@ -14,10 +14,12 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
-Shared `724a319` contains the first compiler/include and bytecode-pack extraction
-candidate. Its default scene compiler delegates to the extracted implementation,
-but restore, locks, builds and 33 focused tests are pending memory admission.
-It is not an adoptable consumer checkpoint yet; BMT/AWE pins remain unchanged.
+Shared `8483ad1` contains the first compiler/include and bytecode-pack extraction
+candidate, its locks and repaired test fixtures. The portable Release build and
+all 33 focused cases pass, including actual Windows shader compilation. Its default
+scene compiler delegates to the extracted implementation, but the Windows renderer
+consumer build timed out at memory admission. Consumer pins remain unchanged until
+that integration check passes. [Adoption notes](shader-infrastructure.md).
 Pipeline/pass programmability, compilation caching and world streaming remain
 subsequent extraction work. WORKING-STATE records exact files and attempts.
 

@@ -52,7 +52,7 @@ public sealed class ShaderBytecodePackTests
     public void FrozenDonorPackReadsWithoutOwningInput(bool forwardOnly)
     {
         var bytes = Convert.FromHexString(PackHex);
-        using MemoryStream input = forwardOnly ? new ForwardOnlyStream(bytes) : new MemoryStream(bytes);
+        using Stream input = forwardOnly ? new ForwardOnlyStream(bytes) : new MemoryStream(bytes);
         var fingerprint = Convert.FromHexString(FingerprintHex);
         var pack = ShaderBytecodePack.Read(input, fingerprint, [SecondKey, FirstKey]);
         Assert.True(input.CanRead);
@@ -83,12 +83,13 @@ public sealed class ShaderBytecodePackTests
             [SecondKey] = [68, 88, 66, 67, 16, 32, 48, 64],
             [FirstKey] = [68, 88, 66, 67, 0, 1, 128, 255]
         };
-        using MemoryStream output = forwardOnly ? new ForwardOnlyStream() : new MemoryStream();
+        using var outputBuffer = new MemoryStream();
+        using Stream output = forwardOnly ? new ForwardOnlyStream(outputBuffer) : outputBuffer;
         ShaderBytecodePack.Write(output, Convert.FromHexString(FingerprintHex), entries);
         Assert.True(output.CanWrite);
-        Assert.Equal(Convert.FromHexString(PackHex), output.ToArray());
+        Assert.Equal(Convert.FromHexString(PackHex), outputBuffer.ToArray());
         output.WriteByte(0xAA);
-        Assert.Equal(173, output.ToArray().Length);
+        Assert.Equal(173, outputBuffer.ToArray().Length);
     }
 
     /// <summary>Rejects every truncated prefix, including short reads inside keys, payloads and digests, without taking the stream.</summary>
@@ -179,41 +180,4 @@ public sealed class ShaderBytecodePackTests
         Assert.True(output.CanWrite);
     }
 
-    /// <summary>Supplies bounded memory while forbidding seek-dependent admission and limiting each read to three bytes.</summary>
-    private sealed class ForwardOnlyStream : MemoryStream
-    {
-        /// <summary>Creates an empty caller-owned forward-only output.</summary>
-        internal ForwardOnlyStream() { }
-
-        /// <summary>Borrows the supplied fixture bytes without permitting seeking or length inspection.</summary>
-        /// <param name="bytes">The independently owned fixture buffer.</param>
-        internal ForwardOnlyStream(byte[] bytes) : base(bytes) { }
-
-        /// <summary>Reports that all position-dependent operations are unavailable.</summary>
-        public override bool CanSeek => false;
-
-        /// <summary>Rejects length queries, as a nonseekable transport would.</summary>
-        public override long Length => throw new NotSupportedException();
-
-        /// <summary>Rejects both reading and setting the stream position.</summary>
-        public override long Position
-        {
-            get => throw new NotSupportedException();
-            set => throw new NotSupportedException();
-        }
-
-        /// <summary>Rejects seeking without modifying the borrowed buffer.</summary>
-        /// <param name="offset">The unsupported requested offset.</param><param name="loc">The unsupported origin.</param>
-        /// <returns>No result; seeking always throws.</returns>
-        public override long Seek(long offset, SeekOrigin loc) => throw new NotSupportedException();
-
-        /// <summary>Returns at most three bytes to exercise complete-read handling without an artificial EOF.</summary>
-        /// <param name="buffer">The destination array.</param><param name="offset">Its first writable index.</param>
-        /// <param name="count">The requested maximum bytes.</param><returns>The actual short read, or zero at EOF.</returns>
-        public override int Read(byte[] buffer, int offset, int count) => base.Read(buffer, offset, Math.Min(count, 3));
-
-        /// <summary>Returns a bounded short span read under the same forward-only behavior.</summary>
-        /// <param name="buffer">The writable destination.</param><returns>The actual bytes copied, or zero at EOF.</returns>
-        public override int Read(Span<byte> buffer) => base.Read(buffer[..Math.Min(buffer.Length, 3)]);
-    }
 }

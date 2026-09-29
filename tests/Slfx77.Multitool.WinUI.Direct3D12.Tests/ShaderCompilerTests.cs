@@ -64,7 +64,8 @@ public sealed class ShaderCompilerTests
         var valid = new ShaderSource("owned/root.hlsl", ValidSource);
         using var provider = new ShaderCompilerSourceProvider((name, _) => name == "missing" ? throw missing : valid);
         Assert.Same(missing, Assert.Throws<FileNotFoundException>(() =>
-            ShaderCompiler.Compile(provider, "missing", "main", "ps_5_1")));
+            ShaderCompiler.Compile(provider, "missing", "main", "ps_5_1",
+                cancellationToken: TestContext.Current.CancellationToken)));
         Assert.Equal(0, provider.DisposeCount);
         Assert.Same(valid, provider.Load("good", null));
         Assert.Equal(2, provider.Calls.Length);
@@ -78,9 +79,11 @@ public sealed class ShaderCompilerTests
     public void NestedIncludesReceiveCanonicalParents(bool suppliedRoot)
     {
         using var provider = CreateNestedProvider("0.25");
+        var token = TestContext.Current.CancellationToken;
         var bytecode = suppliedRoot
-            ? ShaderCompiler.CompileSource(new ShaderSource("virtual/root.hlsl", RootSource), "main", "ps_5_1", provider)
-            : ShaderCompiler.Compile(provider, "root-alias", "main", "ps_5_1");
+            ? ShaderCompiler.CompileSource(new ShaderSource("virtual/root.hlsl", RootSource), "main", "ps_5_1", provider,
+                cancellationToken: token)
+            : ShaderCompiler.Compile(provider, "root-alias", "main", "ps_5_1", cancellationToken: token);
         AssertDxbc(bytecode);
         (string Name, string? Parent)[] expected = suppliedRoot
             ? [("outer.hlsli", "virtual/root.hlsl"), ("leaf.hlsli", "virtual/renamed/outer.hlsli")]
@@ -96,14 +99,15 @@ public sealed class ShaderCompilerTests
         var source = new ShaderSource("macros.hlsl", "float4 main() : SV_Target { return float4(VALUE, 0, 0, 1); }");
         ShaderMacro[] lower = [new("VALUE", "0.25")];
         ShaderMacro[] higher = [new("VALUE", "0.75")];
-        var first = ShaderCompiler.CompileSource(source, "main", "ps_5_1", macros: lower);
-        var different = ShaderCompiler.CompileSource(source, "main", "ps_5_1", macros: higher);
+        var token = TestContext.Current.CancellationToken;
+        var first = ShaderCompiler.CompileSource(source, "main", "ps_5_1", macros: lower, cancellationToken: token);
+        var different = ShaderCompiler.CompileSource(source, "main", "ps_5_1", macros: higher, cancellationToken: token);
         AssertDxbc(first);
         AssertDxbc(different);
         Assert.False(first.AsSpan().SequenceEqual(different));
         var retained = (byte[])first.Clone();
         Array.Clear(first);
-        var repeated = ShaderCompiler.CompileSource(source, "main", "ps_5_1", macros: lower);
+        var repeated = ShaderCompiler.CompileSource(source, "main", "ps_5_1", macros: lower, cancellationToken: token);
         Assert.Equal(retained, repeated);
         Assert.NotSame(first, repeated);
         AssertDxbc(different);
@@ -115,8 +119,9 @@ public sealed class ShaderCompilerTests
     {
         var ascii = new ShaderSource("encoded-root.hlsl", "// cafe Japanese palette naive\n" + ValidSource);
         var utf8 = new ShaderSource("encoded-root.hlsl", "// café 日本語 naïve\n" + ValidSource);
-        var expected = ShaderCompiler.CompileSource(ascii, "main", "ps_5_1");
-        var actual = ShaderCompiler.CompileSource(utf8, "main", "ps_5_1");
+        var token = TestContext.Current.CancellationToken;
+        var expected = ShaderCompiler.CompileSource(ascii, "main", "ps_5_1", cancellationToken: token);
+        var actual = ShaderCompiler.CompileSource(utf8, "main", "ps_5_1", cancellationToken: token);
         AssertDxbc(expected);
         AssertDxbc(actual);
         Assert.Equal(expected, actual);
@@ -134,11 +139,12 @@ public sealed class ShaderCompilerTests
                 "Texture2D<float4> Images[] : register(t0);"),
             _ => throw new FileNotFoundException("Unexpected shader request.", name)
         });
-        AssertDxbc(ShaderCompiler.Compile(provider, "root", "main", "ps_5_1"));
+        var token = TestContext.Current.CancellationToken;
+        AssertDxbc(ShaderCompiler.Compile(provider, "root", "main", "ps_5_1", cancellationToken: token));
         var failure = Assert.Throws<InvalidOperationException>(() =>
-            ShaderCompiler.Compile(provider, "root", "main", "ps_5_1", flags: ShaderFlags.None));
+            ShaderCompiler.Compile(provider, "root", "main", "ps_5_1", flags: ShaderFlags.None, cancellationToken: token));
         Assert.Contains("unbounded", failure.Message, StringComparison.OrdinalIgnoreCase);
-        AssertDxbc(ShaderCompiler.Compile(provider, "root", "main", "ps_5_1"));
+        AssertDxbc(ShaderCompiler.Compile(provider, "root", "main", "ps_5_1", cancellationToken: token));
         Assert.Equal(0, provider.DisposeCount);
     }
 
@@ -148,11 +154,11 @@ public sealed class ShaderCompilerTests
     {
         using var baselineLeft = CreateNestedProvider("0.25");
         using var baselineRight = CreateNestedProvider("0.75");
-        var expectedLeft = ShaderCompiler.Compile(baselineLeft, "root-alias", "main", "ps_5_1");
-        var expectedRight = ShaderCompiler.Compile(baselineRight, "root-alias", "main", "ps_5_1");
+        var token = TestContext.Current.CancellationToken;
+        var expectedLeft = ShaderCompiler.Compile(baselineLeft, "root-alias", "main", "ps_5_1", cancellationToken: token);
+        var expectedRight = ShaderCompiler.Compile(baselineRight, "root-alias", "main", "ps_5_1", cancellationToken: token);
         Assert.False(expectedLeft.AsSpan().SequenceEqual(expectedRight));
         using var callbacks = new Barrier(2);
-        var token = TestContext.Current.CancellationToken;
         using var left = CreateNestedProvider("0.25", () => WaitForPeer(callbacks, token));
         using var right = CreateNestedProvider("0.75", () => WaitForPeer(callbacks, token));
         var leftTask = Task.Factory.StartNew(() => ShaderCompiler.Compile(left, "root-alias", "main", "ps_5_1",
@@ -184,8 +190,9 @@ public sealed class ShaderCompilerTests
                 : new ShaderSource("virtual/fault.hlsli", "float4 Broken() { return COMPILE_FAILURE_MARKER; }"),
             _ => throw new FileNotFoundException("Unexpected fixture request.", name)
         });
+        var token = TestContext.Current.CancellationToken;
         var failure = Assert.Throws<InvalidOperationException>(() =>
-            ShaderCompiler.Compile(provider, "bad", "main", "ps_5_1"));
+            ShaderCompiler.Compile(provider, "bad", "main", "ps_5_1", cancellationToken: token));
         Assert.Contains("virtual/failure.hlsl", failure.Message, StringComparison.Ordinal);
         Assert.Contains("main/ps_5_1", failure.Message, StringComparison.Ordinal);
         if (missingInclude)
@@ -195,7 +202,7 @@ public sealed class ShaderCompilerTests
         }
         else Assert.Contains("COMPILE_FAILURE_MARKER", failure.Message, StringComparison.Ordinal);
         Assert.Equal(0, provider.DisposeCount);
-        AssertDxbc(ShaderCompiler.Compile(provider, "good", "main", "ps_5_1"));
+        AssertDxbc(ShaderCompiler.Compile(provider, "good", "main", "ps_5_1", cancellationToken: token));
         Assert.Equal(("good", (string?)null), provider.Calls[^1]);
         Assert.Equal(0, provider.DisposeCount);
     }

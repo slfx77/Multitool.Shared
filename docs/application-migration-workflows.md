@@ -14,11 +14,20 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
+**BMT sprite ownership adopted:** runtime `228c0d16`, diagnostic correction
+`8b38b351`, unchanged Shared pin `9a32aa7`.
+Production sprite pipelines/submissions use Shared; NIF async callers preserve one
+native owner thread and CPU parallelism. All 61 focused cases and locked
+portable/Windows Release builds pass. Canonical sources are synchronized with
+staging preserved. See BMT `docs/shared-sprite-pipeline-adoption.md` and receipts
+`BmtSpritePipeline*`. World ownership/cache adoption and constructor/outer-owner
+failure-retry gaps remain open.
+
 **BMT HDR pipeline ownership adopted:** runtime `9be44d0f`, tested `73bf2b6f`,
 unchanged pin `9a32aa7`. The production display pass uses Shared for its root and
 ten pipelines. All 153 focused cases and 192 before/after native frame comparisons
 pass; portable/Windows Release pass. Canonical component files are synchronized.
-Portable ILLink analysis and the remaining sprite/world ownership work stay open.
+Portable ILLink analysis and the remaining world ownership work stay open.
 See [implementation and acceptance limits](shader-infrastructure.md#bmt-adoption-boundary)
 and BMT `docs/shared-hdr-pipeline-adoption.md`.
 

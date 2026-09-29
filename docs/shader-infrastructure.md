@@ -124,6 +124,15 @@ pin has changed for this increment.
 
 ## BMT adoption boundary
 
+**BMT sprite ownership adopted:** runtime `228c0d16`, diagnostic correction
+`8b38b351`, unchanged Shared pin `9a32aa7`.
+Production sprite pipelines/submissions use Shared; NIF async callers preserve one
+native owner thread and CPU parallelism. All 61 focused cases and locked
+portable/Windows Release builds pass. Canonical sources are synchronized with
+staging preserved. See BMT `docs/shared-sprite-pipeline-adoption.md` and receipts
+`BmtSpritePipeline*`. World ownership/cache adoption and constructor/outer-owner
+failure-retry gaps remain open.
+
 **BMT HDR pipeline ownership adopted — runtime `9be44d0f`, tested source
 `73bf2b6f`, unchanged Shared pin `9a32aa7`.** The actual display pass used by live
 surfaces and headless targets delegates its root and ten fixed pipelines to
@@ -147,7 +156,7 @@ parity is claimed. Failed-constructor cleanup and outer legacy-owner retry gaps
 remain; this increment does not prove fault-injected COM release recovery through
 every caller. All checks are terminal; no file claim remains.
 
-**Next:** finish sprite caller thread ownership, dynamic world pipeline caches,
+**Next at the HDR checkpoint:** finish sprite caller thread ownership, dynamic world pipeline caches,
 descriptor/submission/cache adoption, then remaining AWE fidelity and lifecycle
 work. All six milestones and TB1-TB6 remain active. No new checkout, backup,
 dependency, pin change or publication was made.

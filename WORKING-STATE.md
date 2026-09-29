@@ -9,33 +9,32 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**BMT HDR pipeline ownership adopted — runtime `9be44d0f`, tested source
-`73bf2b6f`, unchanged Shared pin `9a32aa7`.** The actual display pass used by live
-surfaces and headless targets delegates its root and ten fixed pipelines to
-Shared. Game shaders, declarations, render states, HDR/bloom calculations and
-caller-owned transitions remain. Individual HDR cleanup retains failed releases
-for retry before releasing the shared pipeline family.
+**BMT sprite ownership adopted — runtime `228c0d16`, diagnostic correction
+`8b38b351`, unchanged Shared pin `9a32aa7`.** The sprite renderer now uses Shared pipeline and submission owners.
+Its normalized key covers 488 native states while preserving the existing
+unknown-blend fallback, shaders, root layout and rendering behavior. Each pending
+readback retains its own resources; completing a later sprite cannot dispose an
+earlier unread result. Disposal drains unfinished work before staged release.
 
-All **153 focused cases pass**, no skips. The same native fixture before and
-after adoption produces **192 byte-identical display frames** across eight
-presets, odd/even dimensions and four-sample targets. Each run also compares 192
-abandoned frames with a control sequence, wraps descriptor/history rings and
-checks explicit history resets. Locked portable/Windows Release pass with
-701/88 warnings. Portable analysis remains incomplete because an analyzer runs out of memory.
-Receipts `BmtHdrPipeline*` identify actual old/new runtime and test payloads.
-The baseline deliberately compiles only the new tests against the retained
-`a02bde1f` runtime; it does not claim the new runtime was already tested.
+NIF file, directory and archive callers keep GPU creation, rendering and disposal
+on one thread, including suspended reads and cancellation. CPU batches retain
+their parallel path. All **61 focused tests pass**, no skips, including
+native pixels, partial failures, out-of-order completion and thread rejection.
+Locked portable/Windows Release pass with 710/88 warnings.
+The first build's eleven new diagnostics were corrected before Windows validation;
+the test-only rebuild also confirms the nested-loop formatting correction.
+Portable ILLink analysis still runs out of memory. Receipts: `BmtSpritePipeline*`.
 
-The three changed files are synchronized into canonical BMT with its unrelated
-staging preserved. AWE remains `7b42197` / `7825bd3`. No GUI launch or world-corpus
-parity is claimed. Failed-constructor cleanup and outer legacy-owner retry gaps
-remain; this increment does not prove fault-injected COM release recovery through
-every caller. All checks are terminal; no file claim remains.
+All seven source/test paths are synchronized into canonical BMT with its existing
+staging preserved. AWE remains `7b42197` / `7825bd3`. No GUI/world-corpus or
+fault-injected COM cleanup claim. Unpublished constructor-cleanup failures and
+outer legacy-owner retry remain open; NIF's existing unavailable `--gpu` fallback
+behavior was preserved and needs a separate compatibility decision.
 
-**Next:** finish sprite caller thread ownership, dynamic world pipeline caches,
-descriptor/submission/cache adoption, then remaining AWE fidelity and lifecycle
+**Next:** dynamic world pipeline/root ownership and production descriptor,
+submission and residency-cache adoption; then remaining AWE fidelity/lifecycle
 work. All six milestones and TB1-TB6 remain active. No new checkout, backup,
-dependency, pin change or publication was made.
+dependency, pin change or publication. All checks terminal; component claim released.
 
 Previous AWE adoption checkpoint:
 

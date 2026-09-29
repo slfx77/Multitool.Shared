@@ -70,6 +70,7 @@ internal sealed record ModelGltfPropertyBinding(string Path, IReadOnlyList<float
             SceneTextureLayerRole.Specular => ("/extensions/KHR_materials_specular/specularTexture", "SpecularFactor"),
             SceneTextureLayerRole.Glow => ("/emissiveTexture", "Emissive"),
             SceneTextureLayerRole.SpecularColor => ("/extensions/KHR_materials_specular/specularColorTexture", "SpecularColor"),
+            SceneTextureLayerRole.Transmission => ("/extensions/KHR_materials_transmission/transmissionTexture", "Transmission"),
             _ => throw new NotSupportedException("The animated layer role has no portable texture occurrence.")
         };
         var transform = binding.Transform ?? SceneTextureTransform.Identity;

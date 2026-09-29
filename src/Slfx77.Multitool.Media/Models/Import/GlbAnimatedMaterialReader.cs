@@ -42,11 +42,8 @@ internal static class GlbAnimatedMaterialReader
     /// <param name="material">The already interpreted glTF surface, including supported native presentation metadata.</param>
     /// <param name="context">Cancellation and construction limits for this import.</param>
     /// <returns>The same appearance with stable per-role layer identities for property tracks.</returns>
-    /// <exception cref="NotSupportedException">Transmission cannot yet coexist with retained animated source layers.</exception>
     internal static SceneMaterial RetainLayers(SceneMaterial material, GlbImportContext context)
     {
-        if (material.TransmissionFactor != 0 || material.TransmissionTexture is not null)
-            throw new NotSupportedException("Texture-transform animation combined with transmission requires a source-layer transmission contract.");
         var layers = new List<SceneTextureLayer>();
         var multiply = new SceneBlendEquation(
             new SceneBlendTerm(Vector4.Zero, Vector4.One, SceneBlendInput.DestinationColor), SceneBlendTerm.Zero, clamp: false);
@@ -64,7 +61,9 @@ internal static class GlbAnimatedMaterialReader
             emissiveMultiplier: material.EmissiveStrength, indexOfRefraction: material.IndexOfRefraction,
             metallicFactor: material.MetallicFactor, roughnessFactor: material.RoughnessFactor,
             specularFactor: material.SpecularFactor, normalScale: material.NormalScale,
-            occlusionStrength: material.OcclusionStrength);
+            occlusionStrength: material.OcclusionStrength,
+            transmissionFactor: material.TransmissionFactor != 0 || material.TransmissionTexture is not null
+                ? material.TransmissionFactor : null);
         return SceneMaterial.FromSource(material.Name, source, RenderState(material), material.ExtrasJson);
     }
 
@@ -78,6 +77,7 @@ internal static class GlbAnimatedMaterialReader
         SceneTextureLayerRole.Glow => material.EmissiveTexture,
         SceneTextureLayerRole.Occlusion => material.OcclusionTexture,
         SceneTextureLayerRole.MetallicRoughness => material.MetallicRoughnessTexture,
+        SceneTextureLayerRole.Transmission => material.TransmissionTexture,
         _ => throw new ArgumentOutOfRangeException(nameof(role))
     };
 

@@ -25,11 +25,13 @@ public sealed class SceneMaterialSourceTests
         Assert.Null(absent.NormalScale);
         Assert.Null(absent.OcclusionStrength);
         Assert.Null(absent.NormalGreen);
+        Assert.Null(absent.TransmissionFactor);
 
         var declared = new SceneMaterialSource(Vector4.One, true, SceneLightingModel.Lambert,
             ambientColor: Vector3.Zero, specularColor: Vector3.One, glossiness: 0,
             emissiveColor: Vector3.Zero, emissiveMultiplier: 1, indexOfRefraction: 1.5f,
-            metallicFactor: 0, roughnessFactor: 1, specularFactor: 1, normalScale: 1, occlusionStrength: 1);
+            metallicFactor: 0, roughnessFactor: 1, specularFactor: 1, normalScale: 1, occlusionStrength: 1,
+            transmissionFactor: 0);
         Assert.Equal(Vector3.Zero, declared.AmbientColor);
         Assert.Equal(Vector3.One, declared.SpecularColor);
         Assert.Equal(0f, declared.Glossiness);
@@ -41,6 +43,7 @@ public sealed class SceneMaterialSourceTests
         Assert.Equal(1f, declared.SpecularFactor);
         Assert.Equal(1f, declared.NormalScale);
         Assert.Equal(1f, declared.OcclusionStrength);
+        Assert.Equal(0f, declared.TransmissionFactor);
     }
 
     /// <summary>Finite signed and HDR source values survive without clamping, multiplying, or deriving other factors.</summary>
@@ -52,7 +55,7 @@ public sealed class SceneMaterialSourceTests
             SceneLightingModel.MetallicRoughness, ambientColor: new Vector3(-1, 2, 3),
             specularColor: new Vector3(4, -5, 6), glossiness: 200, emissiveColor: new Vector3(-3, 12, 1),
             emissiveMultiplier: -4, indexOfRefraction: -2, metallicFactor: 2, roughnessFactor: -3,
-            specularFactor: float.MaxValue, normalScale: -5, occlusionStrength: 7);
+            specularFactor: float.MaxValue, normalScale: -5, occlusionStrength: 7, transmissionFactor: -2);
         Assert.Equal(new Vector4(-2, 7, float.MaxValue, negativeZero), source.BaseColor);
         Assert.Equal(unchecked((int)0x80000000), BitConverter.SingleToInt32Bits(source.BaseColor.W));
         Assert.True(source.Unlit);
@@ -68,6 +71,7 @@ public sealed class SceneMaterialSourceTests
         Assert.Equal(float.MaxValue, source.SpecularFactor);
         Assert.Equal(-5f, source.NormalScale);
         Assert.Equal(7f, source.OcclusionStrength);
+        Assert.Equal(-2f, source.TransmissionFactor);
     }
 
     /// <summary>Layer occurrences retain order and duplicate identities while the caller's mutable list remains separate.</summary>
@@ -157,6 +161,9 @@ public sealed class SceneMaterialSourceTests
             SceneLightingModel.Lambert, normalScale: value));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SceneMaterialSource(Vector4.One, false,
             SceneLightingModel.Lambert, occlusionStrength: value));
+        var transmission = Assert.Throws<ArgumentOutOfRangeException>(() => new SceneMaterialSource(Vector4.One, false,
+            SceneLightingModel.Lambert, transmissionFactor: value));
+        Assert.Equal("transmissionFactor", transmission.ParamName);
     }
 
     /// <summary>All source color fields reject nonfinite components, including alpha, without narrowing finite ranges.</summary>

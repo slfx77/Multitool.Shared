@@ -18,8 +18,9 @@ namespace Slfx77.Multitool.Media.Blender.Package;
 /// <param name="NormalScale">The exact normal perturbation scale, or null.</param>
 /// <param name="OcclusionStrength">The exact occlusion strength, or null.</param>
 /// <param name="NormalGreen">The declared normal green convention, or null.</param>
+/// <param name="TransmissionFactor">The exact ordinary transmission weight, or null when undeclared.</param>
 public sealed record BlenderPackageMaterialSourceManifest(IReadOnlyList<float> BaseColor, bool Unlit, string LightingModel,
     IReadOnlyList<BlenderPackageTextureLayerManifest> Layers, IReadOnlyList<float>? AmbientColor,
     IReadOnlyList<float>? SpecularColor, float? Glossiness, IReadOnlyList<float>? EmissiveColor, float? EmissiveMultiplier,
     float? IndexOfRefraction, float? MetallicFactor, float? RoughnessFactor, float? SpecularFactor, float? NormalScale,
-    float? OcclusionStrength, BlenderPackageNormalGreenManifest? NormalGreen);
+    float? OcclusionStrength, BlenderPackageNormalGreenManifest? NormalGreen, float? TransmissionFactor = null);

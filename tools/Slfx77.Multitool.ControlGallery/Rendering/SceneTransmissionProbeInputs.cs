@@ -22,6 +22,25 @@ internal static class SceneTransmissionProbeInputs
         new CameraPose(new Vector3(0, 0, 3), -Vector3.UnitZ, Vector3.UnitY),
         CameraLens.Orthographic(2, 0.1f, 10), new Vector3(0.25f, 0.5f, 1), Vector3.UnitZ, 0, Vector3.Zero);
 
+    /// <summary>Authors independent base and transmission UV controls over one shared two-texel image and white rear geometry.</summary>
+    /// <param name="baseOffset">Explicit base-map U translation, independent of the other map.</param>
+    /// <param name="transmissionOffset">Explicit transmission-map U translation.</param>
+    /// <returns>An ordinary static control document whose colors do not depend on property sampling.</returns>
+    internal static ModelDocument MappedSheet(float baseOffset, float transmissionOffset)
+    {
+        var material = new SceneMaterial("independent mapped sheet", Vector4.One,
+            new SceneTextureBinding(0, 0)
+            { Transform = new SceneTextureTransform(new(baseOffset, 0), Vector2.One) }, doubleSided: true, unlit: false)
+        {
+            LightingModel = SceneLightingModel.MetallicRoughness,
+            TransmissionFactor = 1, MetallicFactor = 0, RoughnessFactor = 0, IndexOfRefraction = 1,
+            TransmissionTexture = new SceneTextureBinding(0, 0)
+            { Transform = new SceneTextureTransform(new(transmissionOffset, 0), Vector2.One) }
+        };
+        return Case("animated-map-control", material, white: true,
+            map: [255, 255, 255, 255, 0, 255, 255, 255]).Document;
+    }
+
     /// <summary>Authors no visible opaque rear; the out-of-view marker gives clear-only controls the same drawable source shape.</summary>
     internal static ModelDocument Transparent(string id, bool sheet, bool blend = false)
     {

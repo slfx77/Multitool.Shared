@@ -15,7 +15,7 @@ internal static class GlbPropertyAnimationReader
     internal static IReadOnlyList<SceneTextureLayerRole> TextureRoles { get; } = Array.AsReadOnly<SceneTextureLayerRole>(
         [SceneTextureLayerRole.BaseColor, SceneTextureLayerRole.Normal, SceneTextureLayerRole.Specular,
             SceneTextureLayerRole.SpecularColor, SceneTextureLayerRole.Glow, SceneTextureLayerRole.Occlusion,
-            SceneTextureLayerRole.MetallicRoughness]);
+            SceneTextureLayerRole.MetallicRoughness, SceneTextureLayerRole.Transmission]);
 
     /// <summary>Returns the exact texture-info pointer relative to a material, without merging equal bindings.</summary>
     /// <param name="role">An implemented portable texture role.</param><returns>The role-specific JSON path.</returns>
@@ -29,6 +29,7 @@ internal static class GlbPropertyAnimationReader
         SceneTextureLayerRole.Glow => "/emissiveTexture",
         SceneTextureLayerRole.Occlusion => "/occlusionTexture",
         SceneTextureLayerRole.MetallicRoughness => "/pbrMetallicRoughness/metallicRoughnessTexture",
+        SceneTextureLayerRole.Transmission => "/extensions/KHR_materials_transmission/transmissionTexture",
         _ => throw new ArgumentOutOfRangeException(nameof(role))
     };
 

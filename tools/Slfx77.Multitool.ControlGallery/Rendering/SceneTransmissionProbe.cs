@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Lifetime;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.Core.Models.Export;
 using Slfx77.Multitool.Media.Images;
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12;
@@ -96,6 +97,7 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
                 SavePixels(fixture.Id, pixels);
                 foreach (var expected in fixture.Pixels) CheckPixel(fixture.Id, pixels, expected);
             }
+            await CheckAnimatedMapsAsync(lease, surface, token);
             CheckComparisons();
             await CheckNativeBudgetAsync(primary.Document, lease, surface, token);
             await CheckMultisampleBudgetAsync(primary.Document, lease, surface, token);
@@ -130,15 +132,96 @@ internal sealed class SceneTransmissionProbe : IAsyncDisposable
         var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);
         var samples = evaluator.CreateWorkspace(0, Megabyte, token);
         evaluator.EvaluateRest(samples, token);
+        return await PrepareRendererAsync(samples, lease, transmissionBytes, token);
+    }
+
+    /// <summary>Retains a coherent caller-owned sample pair so later seeks exercise the existing native upload path.</summary>
+    /// <param name="samples">The exact source, pose and normal pair updated only between frames.</param>
+    /// <param name="lease">The graphics owner retained until every frame and capture finishes.</param>
+    /// <param name="transmissionBytes">Combined aligned snapshot allocation allowance.</param>
+    /// <param name="token">Cancellation during image preparation.</param>
+    /// <returns>A production renderer registered for ordered retirement before initialization.</returns>
+    private async Task<SceneRenderer> PrepareRendererAsync(SceneSampleWorkspace samples, Direct3D12GraphicsLease lease,
+        ulong transmissionBytes, CancellationToken token)
+    {
         var textures = await SceneTexturePixels.PrepareAsync(samples.Pose, Megabyte, Megabyte, token);
         var appearance = SceneTransmissionProbeInputs.Appearance();
         var renderer = new SceneRenderer(samples, textures,
             new SceneRenderBudget(32UL * Megabyte, 4UL * Megabyte, 4UL * Megabyte, TransmissionBytes: transmissionBytes),
             appearance.CreateParameters(appearance.CreateFrame(SceneTransmissionProbeInputs.Width / (float)SceneTransmissionProbeInputs.Height)),
             sampleCount: 4);
-        _cleanup.Add(renderer, document.Name + " renderer");
+        _cleanup.Add(renderer, samples.Pose.Document.Name + " renderer");
         renderer.Initialize(lease);
         return renderer;
+    }
+
+    /// <summary>Compares independently animated equal-binding maps with static UV controls and literal rear colors.</summary>
+    /// <param name="lease">Retained live graphics domain.</param>
+    /// <param name="surface">The ordinary production target used by the static transmission suite.</param>
+    /// <param name="token">Cancellation between seeks, frames, serialization and captures.</param>
+    private async Task CheckAnimatedMapsAsync(Direct3D12GraphicsLease lease, Direct3D12Surface surface, CancellationToken token)
+    {
+        var document = SceneTransmissionAnimationInputs.Create();
+        var writer = new ModelGlbWriter();
+        var environment = await writer.PreflightAsync(new Dictionary<string, string>(), token);
+        var plan = writer.Plan(document, environment, new(), token);
+        var exported = await writer.WriteAsync(new(plan, Path.Combine(_output, "animated-transmission.glb")), token);
+        Require(exported.Outcome == ModelItemOutcome.Converted, "animated transmission fixture exports through the shared writer");
+        var evaluator = new SceneSampleEvaluator(document, cancellationToken: token);
+        var samples = evaluator.CreateWorkspace(0, Megabyte, token);
+        evaluator.EvaluateRest(samples, token);
+        var renderer = await PrepareRendererAsync(samples, lease, 8UL * Megabyte, token);
+        CaptureAnimatedFrame("animated-rest", renderer, surface, samples.Revision, token);
+        evaluator.EvaluateClip(samples, 0, 1, token);
+        CaptureAnimatedFrame("animated-transmission-shift", renderer, surface, samples.Revision, token);
+        evaluator.EvaluateClip(samples, 1, 1, token);
+        CaptureAnimatedFrame("animated-base-shift", renderer, surface, samples.Revision, token);
+        evaluator.EvaluateClip(samples, 0, 0, token);
+        CaptureAnimatedFrame("animated-seek-zero", renderer, surface, samples.Revision, token);
+        evaluator.EvaluateRest(samples, token);
+        CaptureAnimatedFrame("animated-rest-return", renderer, surface, samples.Revision, token);
+
+        foreach (var (id, baseOffset, transmissionOffset) in new[]
+        {
+            ("animated-control-rest", 0f, 0f),
+            ("animated-control-transmission", 0f, .5f),
+            ("animated-control-base", .5f, 0f)
+        })
+        {
+            var control = await PrepareRendererAsync(SceneTransmissionProbeInputs.MappedSheet(baseOffset, transmissionOffset),
+                lease, 8UL * Megabyte, token);
+            CaptureAnimatedFrame(id, control, surface, null, token);
+        }
+        Equivalent("animated-rest", "animated-control-rest", "source transmission rest equals independent static UV control");
+        Equivalent("animated-transmission-shift", "animated-control-transmission", "transmission UV animation leaves equal-binding base map unchanged");
+        Equivalent("animated-base-shift", "animated-control-base", "base UV animation leaves equal-binding transmission map unchanged");
+        Equivalent("animated-seek-zero", "animated-rest", "backward seek restores initial transmitting appearance");
+        Equivalent("animated-rest-return", "animated-rest", "restoration does not accumulate animated texture deformation");
+        CheckPixel("animated-rest", _pixels["animated-rest"], new(64, 64, 255, 255, 255));
+        CheckPixel("animated-transmission-shift", _pixels["animated-transmission-shift"], new(64, 64, 0, 0, 0));
+        CheckPixel("animated-base-shift", _pixels["animated-base-shift"], new(64, 64, 0, 255, 255));
+        Require(document.Materials[0].TransmissionFactor == 1 &&
+            document.Materials[0].Layers.All(static layer => layer.Binding.Transform?.Offset == System.Numerics.Vector2.Zero),
+            "animated transmission preserves source factor and exact rest bindings");
+
+    }
+
+    /// <summary>Presents one completed sample through its existing renderer and captures actual fenced output.</summary>
+    /// <param name="id">Unique capture identity in the receipt.</param>
+    /// <param name="active">The renderer retaining the current coherent sample.</param>
+    /// <param name="surface">The live production target.</param>
+    /// <param name="expectedRevision">The expected seek revision, or null for an independent static control.</param>
+    /// <param name="token">Cancellation before submission and readback.</param>
+    private void CaptureAnimatedFrame(string id, SceneRenderer active, Direct3D12Surface surface,
+        long? expectedRevision, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var frame = new NativeViewportFrame(_frames + 1, Stopwatch.GetTimestamp(), 0);
+        Require(active.Render(surface, in frame), id + ": production frame presented");
+        _frames++;
+        if (expectedRevision is { } revision)
+            Require(active.PresentedSampleRevision == revision, id + ": current sample pair acknowledged");
+        SavePixels(id, surface.CapturePresentedFrame(Megabyte, token));
     }
 
     /// <summary>Proves zero snapshot allowance rejects a live frame before its fence or presentation advances.</summary>

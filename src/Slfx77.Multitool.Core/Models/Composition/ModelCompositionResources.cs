@@ -107,7 +107,8 @@ internal static class ModelCompositionResources
             Layers(source.Layers, imageOffset, samplerOffset, cancellationToken), source.AmbientColor,
             source.SpecularColor, source.Glossiness, source.EmissiveColor, source.EmissiveMultiplier,
             source.IndexOfRefraction, source.MetallicFactor, source.RoughnessFactor, source.SpecularFactor,
-            source.NormalScale, source.OcclusionStrength, source.NormalGreen, source.RequiredPreparation);
+            source.NormalScale, source.OcclusionStrength, source.NormalGreen, source.RequiredPreparation,
+            source.TransmissionFactor);
     }
 
     /// <summary>Rebases each source layer's binding without changing its combiner or declaration order.</summary>

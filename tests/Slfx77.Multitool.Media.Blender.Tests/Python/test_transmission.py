@@ -11,7 +11,8 @@ def _load_functions():
     """Load only the named pure/graph-construction definitions; Blender-dependent module initialization stays outside this test."""
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    wanted = {"_Surface", "_portable_surface", "_principled_closure", "_ordinary_transmission_limitation"}
+    wanted = {"_Surface", "_portable_surface", "_layered_surface", "_run_chain", "_principled_closure",
+              "_ordinary_transmission_limitation", "_source_transmission_declared", "_transmission_layer_projection"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in wanted]
     if {node.name for node in selected} != wanted:
         raise AssertionError("The importer no longer exposes the expected transmission construction functions.")
@@ -29,6 +30,12 @@ def _load_functions():
         "_material_property": lambda graph, kind, original: original,
         "LIGHTING_MODELS": (),
         "ALPHA_MODES": (),
+        "LAYER_ROLES": (),
+        "TEXTURE_CHANNELS": (), "BLEND_OPERATIONS": (), "BLEND_INPUTS": (),
+        "COLOR_ROLES": ("BaseColor",),
+        "ROLE_CHAIN": {"BaseColor": "base", "Transmission": "transmission"},
+        "_material_layers": lambda entry: entry["source"]["layers"],
+        "_unwired_layer_nodes": lambda graph, context, layers: None,
     }
     exec(compile(ast.Module(body=selected, type_ignores=[]), str(path), "exec"), namespace)
     return namespace
@@ -98,6 +105,65 @@ class TransmissionTests(unittest.TestCase):
         self.assertEqual(0.375, graph.created.inputs["Transmission Weight"].default_value)
         self.assertEqual(1.0, graph.created.inputs["IOR"].default_value)
         self.assertEqual(0.25, graph.created.inputs["Roughness"].default_value)
+
+    def test_source_transmission_samples_its_exact_occurrence_in_linear_red(self):
+        """Equal bindings in two roles keep separate sampling occurrences and source factor authority."""
+        binding = {"image": 7, "sampler": 2, "transform": {"rotation": 0.125}}
+        layers = [{"role": "BaseColor", "binding": binding}, {"role": "Transmission", "binding": binding}]
+        observed = []
+
+        def sample(graph, context, requested, want_color, layer_index):
+            """Record the same original layer ordinal used by animated Mapping-node bindings."""
+            observed.append((requested, want_color, layer_index))
+            return (0.25, 0.75, 0.875), 0.9375
+
+        self.module["_sample"] = sample
+        self.module["_apply_layer"] = lambda graph, layer, rgb, alpha, prior, prior_alpha: (
+            tuple(a * b for a, b in zip(rgb, prior)), alpha * prior_alpha)
+        source = {"layers": layers, "transmissionFactor": 0.5}
+        surface = self.module["_Surface"]()
+        self.module["_layered_surface"](None, None, {"source": source, "transmissionFactor": 0.875}, source, surface)
+        self.assertEqual(0.125, surface.transmission_weight)
+        self.assertEqual([(binding, True, 0), (binding, False, 1)], observed)
+        graph = _Graph()
+        self.module["_principled_closure"](graph, surface)
+        self.assertEqual(0.125, graph.created.inputs["Transmission Weight"].default_value)
+
+    def test_source_factor_and_map_protocol_requires_version_eleven(self):
+        """Older packages cannot silently ignore new source semantics; version eleven retains independent evaluation layout."""
+        from test_numeric_animation import load_module
+        module, _ = load_module()
+        for source in ({"transmissionFactor": 0.0}, {"layers": [{"role": "Transmission"}]}):
+            manifest = {"packageVersion": 11, "evaluationVersion": 2, "materials": [{"source": source}]}
+            module["_check_manifest"](manifest)
+            with self.assertRaises(module["PackageError"]):
+                module["_check_manifest"]({**manifest, "packageVersion": 9})
+        with self.assertRaises(module["PackageError"]):
+            module["_check_manifest"]({"packageVersion": 11, "evaluationVersion": 2})
+        module["_check_manifest"]({"packageVersion": 11, "evaluationVersion": 2,
+            "materials": [{"source": {"transmissionFactor": 0.5}}],
+            "nodes": [{"camera": 0, "visible": False}],
+            "cameras": [{"perspective": {"verticalFieldOfViewRadians": 1.0, "nearPlane": 0.1}}],
+            "reflectedFaces": {"rule": "DrawnWinding"}, "nativeStates": [{"target": {"kind": "Palette", "index": 0}}]})
+
+    def test_source_transmission_obeys_closure_admission(self):
+        """Valid source transmission is executable; unsupported source lighting and factors remain explicit failures."""
+        one = {"constant": [1, 1, 1, 1], "scale": [0, 0, 0, 0], "input": "Zero"}
+        zero = {"constant": [0, 0, 0, 0], "scale": [0, 0, 0, 0], "input": "Zero"}
+        multiply = {"constant": [0, 0, 0, 0], "scale": [1, 1, 1, 1], "input": "DestinationColor"}
+        layer = {"role": "Transmission", "colorOp": {"sourceFactor": multiply, "destinationFactor": zero, "clamp": False}}
+        source = {"layers": [layer], "transmissionFactor": 0.5,
+                  "lightingModel": "MetallicRoughness", "unlit": False}
+        entry = {"source": source, "alphaMode": "Opaque"}
+        self.assertIsNone(self.module["_ordinary_transmission_limitation"](entry))
+        for change in ({"unlit": True}, {"lightingModel": "Lambert"}, {"transmissionFactor": 1.5}):
+            with self.subTest(change=change):
+                self.assertIsNotNone(self.module["_ordinary_transmission_limitation"]({**entry, "source": {**source, **change}}))
+        for change in ({"constant": [3, 1, 1, 1]}, {"swizzle": ["Green", "Green", "Blue", "Alpha"]},
+                       {"colorOp": {"sourceFactor": one, "destinationFactor": one, "clamp": False}}):
+            with self.subTest(layer=change):
+                altered = {**source, "layers": [{**layer, **change}]}
+                self.assertIsNotNone(self.module["_ordinary_transmission_limitation"]({**entry, "source": altered}))
 
     def test_unsupported_closures_do_not_silently_apply_both_paths(self):
         """Unsupported combinations are detected, while disabled source blending and absent ordinary transmission remain controls."""

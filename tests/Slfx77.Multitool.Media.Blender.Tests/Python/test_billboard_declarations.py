@@ -42,14 +42,15 @@ class BillboardDeclarationTests(unittest.TestCase):
         """Load the real builder; Blender access would fail because no Blender namespace is supplied."""
         parsed = ast.parse(IMPORTER.read_text(encoding="utf-8-sig"), filename=str(IMPORTER))
         names = {"_typed_billboard_constraints", "_typed_facing_kind", "_axis",
-                 "_evaluation_version", "_check_manifest", "_reflection_rule", "_optional_int", "PackageError", "_animation_visibility_rest"}
+                 "_evaluation_version", "_check_manifest", "_reflection_rule", "_optional_int", "PackageError", "_animation_visibility_rest",
+                 "_source_transmission_declared", "_enum"}
         selected = [node for node in parsed.body
                     if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and node.name in names]
         if len(selected) != len(names):
             raise AssertionError("Expected maintained typed-billboard and package admission functions.")
         constants = [node for node in parsed.body if isinstance(node, ast.Assign) and
-                     any(isinstance(target, ast.Name) and target.id == "BILLBOARD_AIMS" for target in node.targets)]
-        if len(constants) != 1:
+                     any(isinstance(target, ast.Name) and target.id in ("BILLBOARD_AIMS", "LAYER_ROLES") for target in node.targets)]
+        if len(constants) != 2:
             raise AssertionError("Expected the maintained billboard aim catalog.")
         namespace = {"PACKAGE_VERSION": 2, "BIND_PROJECTION_PACKAGE_VERSION": 3,
                      "Vector": DirectionVector, "_progress": lambda _text: None,
@@ -123,8 +124,8 @@ class BillboardDeclarationTests(unittest.TestCase):
         self.assertEqual([], rows)
         self.assertIn("unresolved aim or rotation policy", note)
 
-    def test_versions_six_and_seven_construct_while_version_five_only_retains(self):
-        """The same fully specified declaration gains execution only with the new package version."""
+    def test_versions_six_through_eleven_construct_while_version_five_only_retains(self):
+        """Later camera, visibility and transmission schema revisions retain the established typed constraints."""
         source = {"aim": "CameraPosition", "rigid": True, "front": [0, 0, 1], "up": [0, 1, 0],
                   "roll": "CameraSwung", "planeFallbackCosine": .999, "unfacedDistanceSquared": .01}
         before = copy.deepcopy(source)
@@ -132,7 +133,7 @@ class BillboardDeclarationTests(unittest.TestCase):
         rows, note = self.build(types.SimpleNamespace(manifest={"packageVersion": 5}), record, source)
         self.assertEqual([], rows)
         self.assertIn("extended facing declaration retained", note)
-        for version in (6, 7):
+        for version in (6, 7, 8, 9, 10, 11):
             with self.subTest(version=version):
                 context = types.SimpleNamespace(manifest={"packageVersion": version,
                                                           "reflectedFaces": {"rule": "DrawnWinding"}})

@@ -39,7 +39,8 @@ authority; the names below are their camelCase JSON names, nulls omitted.
 
 Top level: ``packageVersion`` (2 static; 3 bind projection; 4 native numeric animation;
 5 retained extended facing; 6 native typed facing; 7 reflected faces; 8 palette native targets;
-versions 5–10 have required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
+9 hidden node rest; 10 cameras; 11 source transmission;
+versions 5–11 have required ``evaluationVersion`` 2/3/4), ``name``, ``sourceFormat``,
 ``sourceIdentity``, ``units{metersPerUnit, provenance, evidence,
 declared}``, ``basis{up, forward, right, handedness, normalizedByReader,
 provenance, evidence, declared}``, ``root{matrix[16], scale,
@@ -921,7 +922,7 @@ def _image_variant(ctx, image_index, alpha_mode):
 
 LAYER_ROLES = ("BaseColor", "Normal", "Specular", "SpecularColor", "Glow", "Parallax",
                "Environment", "EnvironmentMask", "Detail", "Dark", "Decal", "LightMap",
-               "Occlusion", "MetallicRoughness")
+               "Occlusion", "MetallicRoughness", "Transmission")
 BLEND_INPUTS = ("Zero", "SourceColor", "DestinationColor", "SourceAlpha",
                 "DestinationAlpha", "SourceAlphaSaturate")
 BLEND_OPERATIONS = ("Add", "Subtract", "ReverseSubtract", "Min", "Max")
@@ -954,7 +955,7 @@ ROLE_CHAIN = {
     "BaseColor": "base", "Detail": "base", "Dark": "base", "Decal": "base", "LightMap": "base",
     "Glow": "glow", "Normal": "normal", "Specular": "specular",
     "SpecularColor": "specularColor", "MetallicRoughness": "metallicRoughness",
-    "Occlusion": "occlusion",
+    "Occlusion": "occlusion", "Transmission": "transmission",
 }
 BLENDER_EXTENSION = {"Repeat": "REPEAT", "ClampToEdge": "EXTEND", "MirroredRepeat": "MIRROR"}
 
@@ -1775,10 +1776,10 @@ def _culling(entry):
 def _reflection_rule(manifest):
     """Retain version-seven reflection construction when palette metadata selects version eight."""
     version = manifest.get("packageVersion")
-    if version not in (7, 8, 9, 10):
+    if version not in (7, 8, 9, 10, 11):
         return None
     declaration = manifest.get("reflectedFaces")
-    if version in (8, 9, 10) and declaration is None:
+    if version in (8, 9, 10, 11) and declaration is None:
         return None
     if not isinstance(declaration, dict) or declaration.get("rule") not in ("AuthoredFront", "DrawnWinding"):
         raise PackageError("Package version %d requires an explicit AuthoredFront or DrawnWinding rule." % version)
@@ -2142,6 +2143,9 @@ def _layered_surface(g, ctx, entry, source, surface):
                          _optional_float(source.get("occlusionStrength"), 1.0))
     surface.ior = _optional_float(source.get("indexOfRefraction"),
                                   _optional_float(entry.get("indexOfRefraction"), 1.5))
+    weight = _optional_float(source.get("transmissionFactor"), 0.0)
+    transmitted, _, _ = _run_chain(g, ctx, layers, "transmission", (weight, weight, weight), 1.0)
+    surface.transmission_weight = _component(g, transmitted, 0)
     _unwired_layer_nodes(g, ctx, layers)
 
 
@@ -2845,18 +2849,39 @@ def _material_blend(entry):
     return portable[0], portable[1], record
 
 
+def _source_transmission_declared(entry):
+    """Preserve absent versus explicit zero and exact transmission source-layer identity."""
+    source = entry.get("source")
+    return source is not None and (source.get("transmissionFactor") is not None or any(
+        _enum(layer.get("role"), LAYER_ROLES, what="layer role") == "Transmission"
+        for layer in source.get("layers") or []))
+
+
 def _ordinary_transmission_limitation(entry):
     """Reject unsupported ordinary transmission combinations without interpreting source framebuffer blending as a weight."""
-    weight = _optional_float(entry.get("transmissionFactor"), 0.0)
+    source = entry.get("source")
+    declared = _source_transmission_declared(entry)
+    weight = _optional_float((source if source is not None else entry).get("transmissionFactor"), 0.0)
     if not math.isfinite(weight) or not 0.0 <= weight <= 1.0:
         return "Ordinary transmission factor must be finite and between zero and one."
-    if weight == 0.0 and entry.get("transmissionTexture") is None:
+    if not declared and _optional_float(entry.get("transmissionFactor"), 0.0) == 0.0 and entry.get("transmissionTexture") is None:
         return None
-    if entry.get("source") is not None:
-        return "Ordinary transmission cannot be combined with an unlowered source material declaration."
-    if bool(entry.get("unlit", False)):
+    if source is not None and not declared:
+        return "Ordinary transmission requires its factor and layers in the authoritative source material declaration."
+    maximum = weight
+    for layer in (source or {}).get("layers") or []:
+        if _enum(layer.get("role"), LAYER_ROLES, what="layer role") != "Transmission":
+            continue
+        projection = _transmission_layer_projection(layer)
+        if projection is None:
+            return "Transmission layers require independent unclamped red-channel replacement or modulation."
+        uses_source, multiplier = projection
+        maximum = (maximum if uses_source else 1.0) * multiplier
+        if not math.isfinite(maximum) or multiplier < 0.0 or not 0.0 <= maximum <= 1.0:
+            return "Transmission layer output must remain within [0, 1] for every normalized red sample."
+    if bool((source if source is not None else entry).get("unlit", False)):
         return "Ordinary transmission requires a lit Principled surface; the unlit emission-only path cannot retain it."
-    if _enum(entry.get("lightingModel"), LIGHTING_MODELS, "Lambert", "lighting model") != "MetallicRoughness":
+    if _enum((source if source is not None else entry).get("lightingModel"), LIGHTING_MODELS, "Lambert", "lighting model") != "MetallicRoughness":
         return "Ordinary transmission currently requires metallic-roughness lighting; another lighting model would change its Principled factors."
     state = entry.get("renderState") or {}
     blend = state.get("blend")
@@ -2865,6 +2890,33 @@ def _ordinary_transmission_limitation(entry):
     if _enum(entry.get("alphaMode"), ALPHA_MODES, "Opaque", "alpha mode") in ("Blend", "Additive"):
         return "Ordinary transmission with portable Blend/Additive alpha requires a combined closure that is not implemented."
     return None
+
+
+def _transmission_layer_projection(layer):
+    """Mirror Core's consumed-red projection proof; arbitrary layer algebra is not admitted as a bounded weight."""
+    equation = layer.get("colorOp") or {}
+    swizzle = layer.get("swizzle") or ("Red", "Green", "Blue", "Alpha")
+    if (bool(layer.get("clampResult", False)) or bool(equation.get("clamp", True)) or len(swizzle) != 4
+            or _enum(swizzle[0], TEXTURE_CHANNELS, what="texture channel") != "Red"
+            or _enum(equation.get("operation"), BLEND_OPERATIONS, "Add", "blend operation") != "Add"):
+        return None
+
+    def matches(term, constant, scale, selector):
+        """Compare only the consumed channel, ignoring inactive selectors exactly as Core does."""
+        term = term or {}
+        return (_vec(term.get("constant"), 4, (0, 0, 0, 0))[0] == constant
+                and _vec(term.get("scale"), 4, (0, 0, 0, 0))[0] == scale
+                and (scale == 0 or _enum(term.get("input"), BLEND_INPUTS, "Zero", "blend input") == selector))
+
+    source, destination = equation.get("sourceFactor"), equation.get("destinationFactor")
+    replacement = matches(source, 1, 0, "Zero") and matches(destination, 0, 0, "Zero")
+    modulates = (matches(source, 0, 1, "DestinationColor") and matches(destination, 0, 0, "Zero")
+                 or matches(source, 0, 0, "Zero") and matches(destination, 0, 1, "SourceColor"))
+    if not replacement and not modulates:
+        return None
+    multiplier = (_vec(layer.get("constant"), 4, (1, 1, 1, 1))[0]
+                  * _vec(layer.get("resultScale"), 4, (1, 1, 1, 1))[0])
+    return not replacement, multiplier
 
 
 def _build_material(ctx, index, key, culling):
@@ -4171,7 +4223,7 @@ def _create_node_object(ctx, index, entry, world):
     offset = _billboard_offset(entry)
     single = (len(primitives) == 1 and entry.get("skin") is None and _is_identity(residual) and offset is None
               and not ctx.visibility_enabled and not facing
-              and not (ctx.manifest.get("packageVersion") in (7, 8, 9, 10) and ctx.manifest.get("reflectedFaces") is not None
+              and not (ctx.manifest.get("packageVersion") in (7, 8, 9, 10, 11) and ctx.manifest.get("reflectedFaces") is not None
                        and _never_drawn(ctx, entry, primitives[0])))
     data = ctx.geometry[(int(mesh_index), 0)].mesh if single else None
     obj = bpy.data.objects.new(name, data)
@@ -4723,7 +4775,7 @@ def _typed_billboard_constraints(ctx, record, billboard):
 
     BlendBillboardConstraints.Typed restates which constraint this builds, for admission and the fidelity rows.
     """
-    if ctx is not None and getattr(ctx, "manifest", {}).get("packageVersion") in (6, 7, 8):
+    if ctx is not None and getattr(ctx, "manifest", {}).get("packageVersion") in (6, 7, 8, 9, 10, 11):
         kind = _typed_facing_kind(billboard)
         if kind != "None":
             return _typed_facing_constraints(ctx, record, billboard, kind)
@@ -4926,8 +4978,8 @@ def _native_owners(ctx, target):
     if kind == "Document":
         return [ctx.root]
     if kind == "Palette":
-        if ctx.manifest.get("packageVersion") not in (8, 9, 10):
-            raise PackageError("Palette native-state targets require package version 8, 9 or 10.")
+        if ctx.manifest.get("packageVersion") not in (8, 9, 10, 11):
+            raise PackageError("Palette native-state targets require package version 8 through 11.")
         if (isinstance(target.get("index"), bool) or not isinstance(target.get("index"), int) or index < 0
                 or primitive is not None or target.get("morphTargetIndex") is not None):
             raise PackageError("A palette native-state row requires its original nonnegative palette index.")
@@ -5611,6 +5663,10 @@ def _animation_channel_target(manifest, raw):
                 raise PackageError("A layer property requires its exact original layer occurrence.")
             if layers[layer].get("role") not in ROLE_CHAIN:
                 raise PackageError("Animated layer transforms require an executable shader layer binding.")
+            if layers[layer].get("role") == "Transmission":
+                limitation = _ordinary_transmission_limitation(material)
+                if limitation is not None:
+                    raise PackageError(limitation)
         elif layer != -1:
             raise PackageError("A non-layer material property must retain layer index -1.")
     return node_index, (kind, index, layer)
@@ -6189,23 +6245,26 @@ def _evaluation_version(manifest):
     """Resolve the established evaluation layout without letting an older importer ignore new facing semantics."""
     version = manifest.get("packageVersion")
     evaluation = manifest.get("evaluationVersion")
-    if version in (5, 6, 7, 8, 9, 10) and not isinstance(version, bool):
+    if version in (5, 6, 7, 8, 9, 10, 11) and not isinstance(version, bool):
         if isinstance(evaluation, bool) or not isinstance(evaluation, int) or evaluation not in (2, 3, 4):
-            raise PackageError("Package version 5 through 10 requires evaluationVersion 2, 3 or 4.")
+            raise PackageError("Package version 5 through 11 requires evaluationVersion 2, 3 or 4.")
         return evaluation
     if evaluation is not None:
-        raise PackageError("evaluationVersion requires package version 5 through 10.")
+        raise PackageError("evaluationVersion requires package version 5 through 11.")
     return version
 
 
 def _check_manifest(manifest):
     """Gate static/bind-projection/numeric-animation protocols before any scene data is touched."""
     version = manifest.get("packageVersion")
-    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7, 8, 9, 10):
-        raise PackageError("Package version 2 through 10 is required; the package declares %r." % version)
+    if isinstance(version, bool) or version not in (PACKAGE_VERSION, BIND_PROJECTION_PACKAGE_VERSION, 4, 5, 6, 7, 8, 9, 10, 11):
+        raise PackageError("Package version 2 through 11 is required; the package declares %r." % version)
     cameras = manifest.get("cameras") or []
-    if bool(cameras) != (version == 10):
-        raise PackageError("Camera declarations require package version 10, and version 10 requires cameras.")
+    if bool(cameras) and version not in (10, 11) or version == 10 and not cameras:
+        raise PackageError("Camera declarations require package version 10 or 11, and version 10 requires cameras.")
+    source_transmission = any(_source_transmission_declared(entry) for entry in manifest.get("materials") or [])
+    if source_transmission != (version == 11):
+        raise PackageError("Source transmission requires package version 11, and version 11 requires source transmission.")
     for index, camera in enumerate(cameras):
         if not isinstance(camera, dict) or (camera.get("perspective") is None) == (camera.get("orthographic") is None):
             raise PackageError("Camera %d requires exactly one authored projection." % index)
@@ -6215,18 +6274,18 @@ def _check_manifest(manifest):
             raise PackageError("Node camera index names an absent camera.")
     palette_native = any(str((row.get("target") or {}).get("kind") or "").replace("_", "").replace("-", "").lower()
                          == "palette" for row in manifest.get("nativeStates") or [])
-    if palette_native and version not in (8, 9, 10) or version == 8 and not palette_native:
-        raise PackageError("Palette native-state targets require package version 8, 9 or 10; version 8 requires a palette native-state target.")
+    if palette_native and version not in (8, 9, 10, 11) or version == 8 and not palette_native:
+        raise PackageError("Palette native-state targets require package version 8 through 11; version 8 requires a palette native-state target.")
     hidden_rest = any(_animation_visibility_rest(node) == 0 for node in manifest.get("nodes") or [])
-    if hidden_rest and version not in (9, 10) or version == 9 and not hidden_rest:
-        raise PackageError("Hidden node rest requires package version 9 or 10, and version 9 requires hidden node rest.")
+    if hidden_rest and version not in (9, 10, 11) or version == 9 and not hidden_rest:
+        raise PackageError("Hidden node rest requires package version 9 through 11, and version 9 requires hidden node rest.")
     extended = manifest.get("reflectedFaces") is not None or any(
         billboard.get("lockedAxisFrame") is not None or billboard.get("reflection") is not None or
         billboard.get("planeFallbackCosine") is not None or billboard.get("unfacedDistanceSquared") is not None or
         str(billboard.get("roll") or "").lower() in ("nodeup", "cameraswung")
         for node in manifest.get("nodes") or [] for billboard in [node.get("billboard") or {}])
-    if extended and version not in (5, 6, 7, 8, 9, 10):
-        raise PackageError("Extended facing declarations require package version 5 through 10.")
+    if extended and version not in (5, 6, 7, 8, 9, 10, 11):
+        raise PackageError("Extended facing declarations require package version 5 through 11.")
     _reflection_rule(manifest)
     version = _evaluation_version(manifest)
     projected = any(skin.get("bindProjection") is not None for skin in manifest.get("skins") or [])

@@ -185,7 +185,7 @@ internal static class BlenderPackageImageMapper
             SceneTextureLayerRole.SpecularColor or SceneTextureLayerRole.Environment => true,
         SceneTextureLayerRole.Normal or SceneTextureLayerRole.Specular or SceneTextureLayerRole.Parallax or
             SceneTextureLayerRole.EnvironmentMask or SceneTextureLayerRole.Occlusion or
-            SceneTextureLayerRole.MetallicRoughness => false,
+            SceneTextureLayerRole.MetallicRoughness or SceneTextureLayerRole.Transmission => false,
         _ => throw new InvalidDataException("The texture layer role " + role + " has no color-space classification.")
     };
 

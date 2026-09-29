@@ -72,6 +72,8 @@ public sealed class SceneMaterialSummary
             new Vector4(1, source.RoughnessFactor ?? 1, source.MetallicFactor ?? 0, 1), 6, true, issues);
         var (occlusionMap, _) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Occlusion,
             Vector4.One, 1, false, issues);
+        var (transmissionMap, transmission) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Transmission,
+            new Vector4(source.TransmissionFactor ?? 0), 1, true, issues);
         var (emissiveMap, emissive) = SceneMaterialSummaryLayers.Project(source, SceneTextureLayerRole.Glow,
             new Vector4(source.EmissiveColor ?? Vector3.Zero, 1), 7, true, issues);
         if (emissiveMap is not null && source.EmissiveColor is null)
@@ -111,6 +113,8 @@ public sealed class SceneMaterialSummary
             MetallicRoughnessTexture = metallicMap,
             MetallicFactor = Unit(metallic.Z, "metallic-factor", issues),
             RoughnessFactor = Unit(metallic.Y, "roughness-factor", issues),
+            TransmissionTexture = transmissionMap,
+            TransmissionFactor = Unit(transmission.X, "transmission-factor", issues),
             OcclusionTexture = occlusionMap,
             OcclusionStrength = Unit(source.OcclusionStrength ?? 1, "occlusion-strength", issues),
             EmissiveTexture = emissiveMap,

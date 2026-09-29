@@ -152,17 +152,18 @@ def load_module():
     """Load production definitions without importing bpy or running the importer's command-line entry point."""
     path = Path(__file__).resolve().parents[3] / "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-    names = {"PackageError", "_make_animations", "_check_manifest", "_evaluation_version", "_reflection_rule", "_never_drawn", "_build", "_skin_joint_plan", "_rigid_part",
+    names = {"PackageError", "_make_animations", "_check_manifest", "_evaluation_version", "_reflection_rule", "_never_drawn", "_build", "_skin_joint_plan", "_rigid_part", "_source_transmission_declared", "_ordinary_transmission_limitation",
              "_NodeRecord", "_create_node_object", "_make_objects", "_is_identity", "_bind_skin",
              "_PrimitiveGeometry", "_weld", "_enum", "_vec", "_row_major_array", "_camera_facing",
              "_billboard_offset", "_matrix_keys_location", "_create_presentation_objects", "_create_primitive_objects",
              "_place_billboard_anchor", "_apply_billboards", "_legacy_billboard_constraints", "_constraint",
-             "_typed_billboard_constraints", "_axis", "_track_axis"}
+             "_typed_billboard_constraints", "_axis", "_track_axis", "_optional_float", "_transmission_layer_projection"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and (node.name in names or node.name.startswith("_animation_"))]
     # The importer's own ANIMATION_* constants, in file order (the property-kind tables are built from each other), and
     # the enum tables the camera-facing structure reads.
-    tables = {"BILLBOARD_MODES", "BILLBOARD_AIMS", "BILLBOARD_ROLLS", "NODE_ROLES"}
+    tables = {"BILLBOARD_MODES", "BILLBOARD_AIMS", "BILLBOARD_ROLLS", "NODE_ROLES", "LAYER_ROLES", "LIGHTING_MODELS", "ALPHA_MODES",
+              "TEXTURE_CHANNELS", "BLEND_OPERATIONS", "BLEND_INPUTS"}
     constants = [node for node in parsed.body if isinstance(node, ast.Assign)
                  and all(isinstance(target, ast.Name) and (target.id.startswith("ANIMATION_") or target.id in tables)
                          for target in node.targets)]

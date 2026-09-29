@@ -563,6 +563,7 @@ internal static class BlendAdmission
         SceneTextureLayerRole.LightMap => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerLightMap, "multiply mix on its own UV set."),
         SceneTextureLayerRole.Occlusion => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerOcclusion, "ambient occlusion multiply."),
         SceneTextureLayerRole.MetallicRoughness => (ModelFidelityOutcome.Exact, BlendReasonCodes.LayerMetallicRoughness, "Principled inputs through the declared swizzle."),
+        SceneTextureLayerRole.Transmission => (ModelFidelityOutcome.Converted, BlendReasonCodes.LayerTransmission, "linear-red transmission through its source equations into Principled Transmission Weight; full rendered parity remains unverified."),
         SceneTextureLayerRole.Parallax => (ModelFidelityOutcome.Degraded, BlendReasonCodes.LayerParallaxUnwired, "image packed but not wired."),
         _ => (ModelFidelityOutcome.Degraded, BlendReasonCodes.LayerEnvironmentUnwired, "image packed but not wired in cut 1.")
     };

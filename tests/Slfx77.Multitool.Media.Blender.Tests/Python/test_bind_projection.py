@@ -20,7 +20,8 @@ def _load_functions():
     parsed = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
     wanted = {"Package", "PackageError", "_read_bind_projection", "_skin_joint_plan", "_row_major_array",
               "_to_matrix", "_from_matrix", "_is_rigid", "_rigid_part", "_measure_bind_projection",
-              "_verify_bind_projections", "_check_manifest", "_evaluation_version", "_reflection_rule", "_summary", "_animation_visibility_rest"}
+              "_verify_bind_projections", "_check_manifest", "_evaluation_version", "_reflection_rule", "_summary", "_animation_visibility_rest",
+              "_source_transmission_declared"}
     selected = [node for node in parsed.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))
                 and (node.name in wanted or node.name.startswith("_projection_"))]
     if not wanted.issubset({node.name for node in selected}):
@@ -31,6 +32,7 @@ def _load_functions():
         "F32": np.dtype("<f4"), "I32": np.dtype("<i4"),
         "COMPONENT_DTYPES": {"Float32": np.dtype("<f4"), "Int32": np.dtype("<i4")},
         "PACKAGE_VERSION": 2, "BIND_PROJECTION_PACKAGE_VERSION": 3,
+        "LAYER_ROLES": ("Transmission",),
         "RIGID_BIND_TOLERANCE": 0.0, "BIND_PROJECTION_TOLERANCE": 1e-5,
         "BIND_PROJECTION_BATCH_VERTICES": 4096, "BIND_PROJECTION_BATCH_BYTES": 1024 * 1024,
         "BIND_PROJECTION_MAXIMUM_JOINTS": 65536, "SKIN_BIND_MODES": ("InverseBind", "JointLocalIdentity"),

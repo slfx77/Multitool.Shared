@@ -109,7 +109,9 @@ internal static class BlenderPackageManifestBuilder
         var paletteNativeStates = document.NativeStates.Any(static state => state.Target.Kind == SceneElementKind.Palette);
         var hiddenRest = document.Nodes.Any(static node => !node.Visible);
         var cameras = MapCameras(document, root.Scale, cancellationToken);
-        var version = cameras.Count != 0 ? BlenderPackageManifest.CameraPackageVersion
+        var sourceTransmission = document.Materials.Any(BlendTransmission.HasSourceDeclaration);
+        var version = sourceTransmission ? BlenderPackageManifest.SourceTransmissionPackageVersion
+            : cameras.Count != 0 ? BlenderPackageManifest.CameraPackageVersion
             : hiddenRest ? BlenderPackageManifest.NodeVisibilityPackageVersion
             : paletteNativeStates ? BlenderPackageManifest.PaletteNativeStatePackageVersion
             : document.ReflectedFaces is not null ? BlenderPackageManifest.ReflectedFacesPackageVersion
@@ -121,7 +123,7 @@ internal static class BlenderPackageManifestBuilder
             document.Animations.Count, fidelity.AsReadOnly(), document.ExtrasJson, animations.Count == 0 ? null : animations)
         {
             Cameras = cameras.Count == 0 ? null : cameras,
-            EvaluationVersion = cameras.Count != 0 || hiddenRest || paletteNativeStates || typedFacing || extendedFacing ? evaluationVersion : null,
+            EvaluationVersion = sourceTransmission || cameras.Count != 0 || hiddenRest || paletteNativeStates || typedFacing || extendedFacing ? evaluationVersion : null,
             ReflectedFaces = document.ReflectedFaces is { } reflected
                 ? new BlenderPackageReflectedFacesManifest(Name(reflected.Rule), Name(reflected.Provenance), reflected.Evidence) : null
         };

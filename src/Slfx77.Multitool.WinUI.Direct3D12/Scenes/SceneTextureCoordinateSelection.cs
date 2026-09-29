@@ -37,9 +37,7 @@ internal readonly struct SceneTextureCoordinateSelection
         _specular = Channel(primitive, material, material?.SpecularTexture, SceneTextureLayerRole.Specular, sampledPose, materialIndex);
         _emissive = Channel(primitive, material, material?.EmissiveTexture, SceneTextureLayerRole.Glow, sampledPose, materialIndex);
         _specularColor = Channel(primitive, material, material?.SpecularColorTexture, SceneTextureLayerRole.SpecularColor, sampledPose, materialIndex);
-        // Transmission has a portable binding but no source-layer role or layer-animation target.
-        // Its authored transform and coordinate domain remain independent of the material factor.
-        _transmission = new SceneTextureCoordinateChannel(primitive, material?.TransmissionTexture);
+        _transmission = Channel(primitive, material, material?.TransmissionTexture, SceneTextureLayerRole.Transmission, sampledPose, materialIndex);
     }
 
     /// <summary>Resolves one original layer ordinal before borrowing its sampled transform once for the draw.</summary>

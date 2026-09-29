@@ -69,7 +69,7 @@ internal static class BlenderPackageMaterialMapper
         return new BlenderPackageMaterialSourceManifest(ToArray(source.BaseColor), source.Unlit, Name(source.LightingModel),
             layers.AsReadOnly(), ToOptionalArray(source.AmbientColor), ToOptionalArray(source.SpecularColor), source.Glossiness,
             ToOptionalArray(source.EmissiveColor), source.EmissiveMultiplier, source.IndexOfRefraction, source.MetallicFactor,
-            source.RoughnessFactor, source.SpecularFactor, source.NormalScale, source.OcclusionStrength, normalGreen);
+            source.RoughnessFactor, source.SpecularFactor, source.NormalScale, source.OcclusionStrength, normalGreen, source.TransmissionFactor);
     }
 
     /// <summary>Maps one layer occurrence with its swizzle and both equations.</summary>

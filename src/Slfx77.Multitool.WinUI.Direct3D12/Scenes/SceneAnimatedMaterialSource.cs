@@ -76,7 +76,7 @@ internal static class SceneAnimatedMaterialSource
         return found;
     }
 
-    /// <summary>Selects the seven shader maps without assigning unsupported source roles a fallback.</summary>
+    /// <summary>Selects the eight shader maps without assigning unsupported source roles a fallback.</summary>
     /// <param name="material">The source-retaining portable material summary.</param>
     /// <param name="role">The exact declared source purpose.</param>
     /// <returns>The corresponding native map, or null when absent or unsupported.</returns>
@@ -89,6 +89,7 @@ internal static class SceneAnimatedMaterialSource
         SceneTextureLayerRole.Specular => material.SpecularTexture,
         SceneTextureLayerRole.Glow => material.EmissiveTexture,
         SceneTextureLayerRole.SpecularColor => material.SpecularColorTexture,
+        SceneTextureLayerRole.Transmission => material.TransmissionTexture,
         _ => null
     };
 
@@ -100,7 +101,7 @@ internal static class SceneAnimatedMaterialSource
         var mask = layer.Role switch
         {
             SceneTextureLayerRole.BaseColor => 15,
-            SceneTextureLayerRole.Occlusion => 1,
+            SceneTextureLayerRole.Occlusion or SceneTextureLayerRole.Transmission => 1,
             SceneTextureLayerRole.MetallicRoughness => 6,
             SceneTextureLayerRole.Specular => 8,
             _ => 7

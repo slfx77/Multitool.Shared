@@ -44,5 +44,8 @@ public enum SceneTextureLayerRole
     Occlusion,
 
     /// <summary>A packed metallic and roughness input with explicitly declared channels.</summary>
-    MetallicRoughness
+    MetallicRoughness,
+
+    /// <summary>A surface transmission input, projected through its red channel when the declared equation permits modulation.</summary>
+    Transmission
 }

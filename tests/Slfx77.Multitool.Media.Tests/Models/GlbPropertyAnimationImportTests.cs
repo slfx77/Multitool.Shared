@@ -16,6 +16,7 @@ public sealed class GlbPropertyAnimationImportTests
     private const string ColorPointer = "/materials/0/pbrMetallicRoughness/baseColorFactor";
     private const string StrengthPointer = "/materials/0/extensions/KHR_materials_emissive_strength/emissiveStrength";
     private const string VisibilityPointer = "/nodes/0/extensions/KHR_node_visibility/visible";
+    private const string TransmissionTexturePointer = "/materials/0/extensions/KHR_materials_transmission/transmissionTexture";
     private static readonly Vector4 RestColor = new(.25f, .375f, .5f, .625f);
     private static readonly byte[] Png = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==");
@@ -190,6 +191,7 @@ public sealed class GlbPropertyAnimationImportTests
         }));
         var result = imported.Materials[0];
         Assert.NotNull(result.Source);
+        Assert.Null(result.Source.TransmissionFactor);
         Assert.Equal(doubleSided, result.DoubleSided);
         Assert.Equal(doubleSided ? SceneCullMode.None : SceneCullMode.Back, result.RenderState!.Cull);
         Assert.Equal(SceneFaceWinding.CounterClockwise, result.RenderState.FrontFace);
@@ -217,29 +219,147 @@ public sealed class GlbPropertyAnimationImportTests
         Close([-.25, 0], [pose.GetTextureLayerTransform(0, layer).Offset.X, pose.GetTextureLayerTransform(0, layer).Offset.Y]);
     }
 
-    /// <summary>UV animation cannot silently remove transmission while creating source-layer material identities.</summary>
-    /// <param name="textureOnly">Whether a zero-factor map declaration alone requires the unsupported source contract.</param>
+    /// <summary>Animating a base map retains transmission factors and independently declared transmission maps.</summary>
+    /// <param name="factor">The authored transmission factor, including a dormant map's zero factor.</param>
+    /// <param name="hasMap">Whether the material declares a transmission texture occurrence.</param>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task AnimatedUvWithTransmissionReportsTheMissingSourceContract(bool textureOnly)
+    [InlineData(.5f, false)]
+    [InlineData(0f, true)]
+    [InlineData(.5f, true)]
+    public async Task AnimatedBaseUvRetainsTransmission(float factor, bool hasMap)
     {
         var encoded = await Encode(UvDocument());
-        var changed = GlbImportFixture.Edit(encoded, json =>
+        var imported = Read(GlbImportFixture.Edit(encoded, json =>
         {
             var material = json["materials"]![0]!;
-            var extension = new JsonObject { ["transmissionFactor"] = textureOnly ? 0 : .5 };
-            if (textureOnly)
+            var extension = new JsonObject { ["transmissionFactor"] = factor };
+            if (hasMap)
                 extension["transmissionTexture"] = new JsonObject
                 {
                     ["index"] = material["pbrMetallicRoughness"]!["baseColorTexture"]!["index"]!.GetValue<int>()
                 };
             (material["extensions"] ??= new JsonObject())["KHR_materials_transmission"] = extension;
             AddExtension(json, "KHR_materials_transmission");
+        }));
+        var material = imported.Materials[0];
+        Assert.NotNull(material.Source);
+        Assert.Equal(factor, material.TransmissionFactor);
+        Assert.Equal(factor, material.Source.TransmissionFactor);
+        if (hasMap)
+        {
+            var layer = Assert.Single(material.Layers, layer => layer.Role == SceneTextureLayerRole.Transmission);
+            Assert.Equal(material.Texture, material.TransmissionTexture);
+            Assert.Equal(material.TransmissionTexture, layer.Binding);
+        }
+        else
+        {
+            Assert.Null(material.TransmissionTexture);
+            Assert.DoesNotContain(material.Layers, layer => layer.Role == SceneTextureLayerRole.Transmission);
+        }
+        var baseLayer = Assert.Single(material.Layers.Select((value, index) => (value, index)),
+            pair => pair.value.Role == SceneTextureLayerRole.BaseColor).index;
+        var evaluator = new ScenePoseEvaluator(imported, TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        evaluator.EvaluateClip(pose, 0, .75f, TestContext.Current.CancellationToken);
+        Close([-.25, 0], [pose.GetTextureLayerTransform(0, baseLayer).Offset.X,
+            pose.GetTextureLayerTransform(0, baseLayer).Offset.Y]);
+        evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
+        Assert.Equal(material.Layers[baseLayer].Binding.Transform ?? SceneTextureTransform.Identity,
+            pose.GetTextureLayerTransform(0, baseLayer));
+    }
+
+    /// <summary>Transmission and base-map occurrences keep independent UV curves even when their image and sampler bindings match.</summary>
+    /// <param name="mode">The authored interpolation, including full cubic tangent triples.</param>
+    [Theory]
+    [InlineData(SceneInterpolation.Step)]
+    [InlineData(SceneInterpolation.Linear)]
+    [InlineData(SceneInterpolation.CubicSpline)]
+    public async Task TransmissionUvCurvesRetainIndependentOccurrencesAndRestValues(SceneInterpolation mode)
+    {
+        var imported = Read(await TransmissionUvFixture(mode));
+        var material = imported.Materials[0];
+        Assert.NotNull(material.Source);
+        Assert.Equal(.375f, material.TransmissionFactor);
+        Assert.Equal(.375f, material.Source.TransmissionFactor);
+        Assert.Equal(material.Texture, material.TransmissionTexture);
+        Assert.Null(material.NormalTexture);
+        Assert.Equal(2, material.Layers.Count);
+        Assert.Equal(10, imported.Animations[0].PropertyTracks.Count);
+        var evaluator = new ScenePoseEvaluator(imported, TestContext.Current.CancellationToken);
+        var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
+        SceneTextureLayerRole[] roles = [SceneTextureLayerRole.BaseColor, SceneTextureLayerRole.Transmission];
+        for (var sourceLayer = 0; sourceLayer < roles.Length; sourceLayer++)
+        {
+            var role = roles[sourceLayer];
+            var layer = Assert.Single(material.Layers.Select((value, index) => (value, index)), pair => pair.value.Role == role).index;
+            Assert.Equal(material.Texture, material.Layers[layer].Binding);
+            var tracks = TransmissionUvTracks(mode).Where(track => track.Target.LayerIndex == sourceLayer).ToArray();
+            foreach (var track in tracks)
+                AssertCurve(track.Curve, Property(imported, track.Target.Kind, layer: layer));
+            foreach (var time in new float[] { 0, .125f, .75f, 1.5f, 1.875f, 2 })
+            {
+                evaluator.EvaluateClip(pose, 0, time, TestContext.Current.CancellationToken);
+                var actual = pose.GetTextureLayerTransform(0, layer);
+                Close(tracks.SelectMany(track => Expected(track.Curve, time)).ToArray(),
+                    [actual.Offset.X, actual.Offset.Y, actual.Scale.X, actual.Scale.Y, actual.Rotation]);
+                Assert.Equal(1, actual.TextureCoordinateOverride);
+            }
+            evaluator.EvaluateRest(pose, TestContext.Current.CancellationToken);
+            var rest = pose.GetTextureLayerTransform(0, layer);
+            Close([.125, -.25, .5, 2, .25], [rest.Offset.X, rest.Offset.Y, rest.Scale.X, rest.Scale.Y, rest.Rotation]);
+            Assert.Equal(1, rest.TextureCoordinateOverride);
+        }
+    }
+
+    /// <summary>Supporting transmission texture animation does not accept malformed maps or pointer owners.</summary>
+    /// <param name="failure">The invalid map declaration or pointer applied to an otherwise valid transmission fixture.</param>
+    [Theory]
+    [InlineData("missing-map")]
+    [InlineData("missing-index")]
+    [InlineData("invalid-index")]
+    [InlineData("nonobject-map")]
+    [InlineData("missing-transform-owner")]
+    [InlineData("invalid-component")]
+    [InlineData("invalid-width")]
+    public async Task MalformedAnimatedTransmissionMapsAreRejected(string failure)
+    {
+        var encoded = await TransmissionUvFixture(SceneInterpolation.Linear);
+        var changed = GlbImportFixture.Edit(encoded, json =>
+        {
+            var transmission = json["materials"]![0]!["extensions"]!["KHR_materials_transmission"]!.AsObject();
+            var texture = transmission["transmissionTexture"]!.AsObject();
+            var pointer = TransmissionTexturePointer + "/extensions/KHR_texture_transform/rotation";
+            switch (failure)
+            {
+                case "missing-map": transmission.Remove("transmissionTexture"); break;
+                case "missing-index": texture.Remove("index"); break;
+                case "invalid-index": texture["index"] = 999; break;
+                case "nonobject-map": transmission["transmissionTexture"] = 17; break;
+                case "missing-transform-owner": texture["extensions"]!.AsObject().Remove("KHR_texture_transform"); break;
+                case "invalid-component": PointerChannel(json, pointer)["target"]!["extensions"]!["KHR_animation_pointer"]!["pointer"] =
+                    TransmissionTexturePointer + "/extensions/KHR_texture_transform/offset/2"; break;
+                case "invalid-width":
+                    var samplers = json["animations"]![0]!["samplers"]!;
+                    var offset = PointerChannel(json, TransmissionTexturePointer + "/extensions/KHR_texture_transform/offset");
+                    samplers[PointerChannel(json, pointer)["sampler"]!.GetValue<int>()]!["output"] =
+                        samplers[offset["sampler"]!.GetValue<int>()]!["output"]!.GetValue<int>();
+                    break;
+                default: throw new ArgumentOutOfRangeException(nameof(failure));
+            }
         });
+        AssertRejected(changed);
+    }
+
+    /// <summary>Transmission factor animation remains a declared unsupported capability rather than losing its scalar channel.</summary>
+    [Fact]
+    public async Task TransmissionFactorAnimationRemainsExplicitlyUnsupported()
+    {
+        var encoded = await TransmissionUvFixture(SceneInterpolation.Linear);
+        var changed = GlbImportFixture.Edit(encoded, json => PointerChannel(json,
+            TransmissionTexturePointer + "/extensions/KHR_texture_transform/rotation")["target"]!["extensions"]!
+            ["KHR_animation_pointer"]!["pointer"] = "/materials/0/extensions/KHR_materials_transmission/transmissionFactor");
         var failure = Assert.Throws<NotSupportedException>(() => Read(changed));
-        Assert.Contains("transmission", failure.Message, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("source-layer", failure.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("transmissionFactor", failure.Message, StringComparison.Ordinal);
     }
 
     /// <summary>Reconstructing a native matrix and post-transform clip keeps its associated standard property channels.</summary>
@@ -421,6 +541,60 @@ public sealed class GlbPropertyAnimationImportTests
             new(new SceneBlendState(new(SceneBlendTerm.One, SceneBlendTerm.Zero), new(SceneBlendTerm.One, SceneBlendTerm.Zero), false)));
         return Document([material], [new("UV", [], propertyTracks:
             [Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [-1, 1]), layer: 0)])]);
+    }
+
+    /// <summary>Creates a transmission-pointer input independently of the transmission writer by relocating an ordinary normal-map occurrence.</summary>
+    /// <param name="mode">The interpolation retained unchanged in the binary animation accessors.</param>
+    /// <returns>An owned GLB containing equal base/transmission bindings with distinct curves.</returns>
+    private static async Task<byte[]> TransmissionUvFixture(SceneInterpolation mode)
+    {
+        var binding = new SceneTextureBinding(0, 0)
+        {
+            Transform = new(new(.125f, -.25f), new(.5f, 2), .25f) { TextureCoordinateOverride = 1 }
+        };
+        var material = SceneMaterial.FromSource("transmitting surface",
+            new(RestColor, false, SceneLightingModel.MetallicRoughness,
+                [Layer(SceneTextureLayerRole.BaseColor, binding), Layer(SceneTextureLayerRole.Normal, binding)]),
+            new(new SceneBlendState(new(SceneBlendTerm.One, SceneBlendTerm.Zero), new(SceneBlendTerm.One, SceneBlendTerm.Zero), false)));
+        var encoded = await Encode(Document([material], [new("maps", [], propertyTracks: TransmissionUvTracks(mode))]));
+        return GlbImportFixture.Edit(encoded, json =>
+        {
+            var source = json["materials"]![0]!.AsObject();
+            var texture = source["normalTexture"]!.DeepClone().AsObject();
+            texture.Remove("scale");
+            source.Remove("normalTexture");
+            (source["extensions"] ??= new JsonObject())["KHR_materials_transmission"] = new JsonObject
+            {
+                ["transmissionFactor"] = .375,
+                ["transmissionTexture"] = texture
+            };
+            foreach (var channel in json["animations"]![0]!["channels"]!.AsArray())
+            {
+                var extension = channel!["target"]!["extensions"]!["KHR_animation_pointer"]!;
+                var pointer = extension["pointer"]!.GetValue<string>();
+                const string original = "/materials/0/normalTexture";
+                if (pointer.StartsWith(original + "/", StringComparison.Ordinal))
+                    extension["pointer"] = TransmissionTexturePointer + pointer[original.Length..];
+            }
+            AddExtension(json, "KHR_materials_transmission");
+        });
+    }
+
+    /// <summary>Defines distinct two-key curves for every transform component on two independently addressed texture occurrences.</summary>
+    /// <param name="mode">The interpolation applied to both occurrences.</param>
+    /// <returns>Ten ordered scalar curves, five for each layer.</returns>
+    private static IReadOnlyList<ScenePropertyTrack> TransmissionUvTracks(SceneInterpolation mode)
+    {
+        var tracks = new List<ScenePropertyTrack>();
+        for (var layer = 0; layer < 2; layer++)
+        {
+            tracks.Add(Track(ScenePropertyKind.LayerOffsetU, Curve([layer - 1f], [layer + 1f], mode), layer: layer));
+            tracks.Add(Track(ScenePropertyKind.LayerOffsetV, Curve([layer + .25f], [layer - .5f], mode), layer: layer));
+            tracks.Add(Track(ScenePropertyKind.LayerScaleU, Curve([layer + 1f], [layer - 1f], mode), layer: layer));
+            tracks.Add(Track(ScenePropertyKind.LayerScaleV, Curve([layer + 2f], [layer + .5f], mode), layer: layer));
+            tracks.Add(Track(ScenePropertyKind.LayerRotation, Curve([.25f * layer], [.25f * layer + 1], mode), layer: layer));
+        }
+        return tracks;
     }
 
     /// <summary>Marks a fixture's newly authored extension without duplicating existing declarations.</summary>

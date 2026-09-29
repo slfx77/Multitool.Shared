@@ -79,7 +79,7 @@ internal static class ModelGltfPropertyMaterialAdmission
         {
             SceneTextureLayerRole.BaseColor => 15,
             SceneTextureLayerRole.Normal or SceneTextureLayerRole.Glow or SceneTextureLayerRole.SpecularColor => 7,
-            SceneTextureLayerRole.Occlusion => 1,
+            SceneTextureLayerRole.Occlusion or SceneTextureLayerRole.Transmission => 1,
             SceneTextureLayerRole.MetallicRoughness => 6,
             SceneTextureLayerRole.Specular => 8,
             _ => throw new NotSupportedException("The animated source layer has no ordinary material map: " + role)
@@ -160,6 +160,7 @@ internal static class ModelGltfPropertyMaterialAdmission
         SceneTextureLayerRole.Specular => material.SpecularTexture,
         SceneTextureLayerRole.SpecularColor => material.SpecularColorTexture,
         SceneTextureLayerRole.Glow => material.EmissiveTexture,
+        SceneTextureLayerRole.Transmission => material.TransmissionTexture,
         _ => null
     };
 }

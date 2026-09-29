@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace Slfx77.Multitool.Media.Blender.Package;
 
 /// <summary>The versioned <c>manifest.json</c>: the document graph, streams, images and explicit writer projections.</summary>
-/// <param name="PackageVersion">The required schema and construction revision; versions five through ten name their evaluation layout separately.</param>
+/// <param name="PackageVersion">The required schema and construction revision; versions five through eleven name their evaluation layout separately.</param>
 /// <param name="Name">The document label.</param>
 /// <param name="SourceFormat">The adapter's source-family identifier, stored as <c>mt_source_format</c>.</param>
 /// <param name="SourceIdentity">The adapter's exact source identity, or null; never an inferred file name.</param>
@@ -44,7 +44,7 @@ public sealed record BlenderPackageManifest(int PackageVersion, string Name, str
     public BlenderPackageReflectedFacesManifest? ReflectedFaces { get; init; }
     /// <summary>Ordered authored camera declarations; absent in historical packages without cameras.</summary>
     public IReadOnlyList<BlenderPackageCameraManifest>? Cameras { get; init; }
-    /// <summary>Required in versions five through ten: the static (2), projected-bind (3) or numeric-animation (4) evaluation layout.</summary>
+    /// <summary>Required in versions five through eleven: the static (2), projected-bind (3) or numeric-animation (4) evaluation layout.</summary>
     public int? EvaluationVersion { get; init; }
 
     /// <summary>The baseline package revision used when no evaluated bind projection is required.</summary>
@@ -67,4 +67,7 @@ public sealed record BlenderPackageManifest(int PackageVersion, string Name, str
     public const int NodeVisibilityPackageVersion = 9;
     /// <summary>Requires authored camera declarations, node attachments and qualified native lens construction.</summary>
     public const int CameraPackageVersion = 10;
+
+    /// <summary>Requires source transmission factors and linear-red source layers, including exact animated sampling occurrences.</summary>
+    public const int SourceTransmissionPackageVersion = 11;
 }

@@ -224,26 +224,33 @@ public sealed class ModelExtendedPropertyExportTests
     {
         SceneTextureBinding binding = new(0, 0);
         SceneTextureLayer[] layers = [Layer(SceneTextureLayerRole.BaseColor, binding), Layer(SceneTextureLayerRole.Glow, binding),
-            Layer(SceneTextureLayerRole.SpecularColor, binding)];
+            Layer(SceneTextureLayerRole.SpecularColor, binding), Layer(SceneTextureLayerRole.Transmission, binding)];
         var material = SceneMaterial.FromSource("equal bindings", new(Rest, false, SceneLightingModel.MetallicRoughness, layers,
-            emissiveColor: new(.25f, .5f, .75f), specularColor: new(.5f, .625f, .75f)), SourceMaterial([]).RenderState);
+            emissiveColor: new(.25f, .5f, .75f), specularColor: new(.5f, .625f, .75f), transmissionFactor: .625f), SourceMaterial([]).RenderState);
         var source = Document(material, new("occurrences", [], propertyTracks:
             [Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [0, 2]), layer: 0),
              Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [2, -2]), layer: 1),
-             Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [-1, 1]), layer: 2)]));
+             Track(ScenePropertyKind.LayerOffsetU, new(1, [0, 2], [-1, 1]), layer: 2),
+             Track(ScenePropertyKind.LayerOffsetV, new(1, [0, 2], [.25f, -.75f]), layer: 3)]));
         var graph = await Export(source);
         var baseColor = Sampler(graph, "/materials/0/pbrMetallicRoughness/baseColorTexture/extensions/KHR_texture_transform/offset");
         var emission = Sampler(graph, "/materials/0/emissiveTexture/extensions/KHR_texture_transform/offset");
         var specular = Sampler(graph, "/materials/0/extensions/KHR_materials_specular/specularColorTexture/extensions/KHR_texture_transform/offset");
-        Assert.Equal(3, Assert.Single(graph.LogicalAnimations).Channels.Count);
+        var transmission = Sampler(graph, "/materials/0/extensions/KHR_materials_transmission/transmissionTexture/extensions/KHR_texture_transform/offset");
+        Assert.Equal(4, Assert.Single(graph.LogicalAnimations).Channels.Count);
+        var transmissionRest = JsonNode.Parse(graph.GetJsonPreview())!["materials"]![0]!["extensions"]!["KHR_materials_transmission"]!;
+        Assert.Equal(.625f, transmissionRest["transmissionFactor"]!.GetValue<float>());
+        Assert.NotNull(transmissionRest["transmissionTexture"]);
         foreach (var time in new float[] { 0, .5f, 1, 1.5f, 2 })
         {
             AssertSample(graph, baseColor, time, [time, 0]);
             AssertSample(graph, emission, time, [2 - 2d * time, 0]);
             AssertSample(graph, specular, time, [-1 + time, 0]);
+            AssertSample(graph, transmission, time, [0, .25 - .5 * time]);
         }
         Assert.All(source.Materials[0].Layers, layer => Assert.Equal(binding, layer.Binding));
-        Assert.Equal([0, 1, 2], source.Animations[0].PropertyTracks.Select(track => track.Target.LayerIndex));
+        Assert.Equal([0, 1, 2, 3], source.Animations[0].PropertyTracks.Select(track => track.Target.LayerIndex));
+        Assert.Equal(.625f, source.Materials[0].Source!.TransmissionFactor);
     }
 
     /// <summary>Ambiguous repeated source roles cannot select one equal binding by coincidence and silently animate a different occurrence.</summary>

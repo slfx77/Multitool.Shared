@@ -259,6 +259,9 @@ internal static class BlendReasonCodes
     /// <summary>A packed metallic-roughness layer through its declared swizzle.</summary>
     public const string LayerMetallicRoughness = "layer-metallic-roughness";
 
+    /// <summary>A red-channel transmission layer drives the independent Principled weight.</summary>
+    public const string LayerTransmission = "layer-transmission";
+
     /// <summary>A parallax layer is packed but not wired.</summary>
     public const string LayerParallaxUnwired = "layer-parallax-unwired";
 

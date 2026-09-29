@@ -38,7 +38,7 @@ internal static class ModelGltfLowering
             var resources = ModelGltfResources.Compact(materials, images.OutputImages, source.Samplers, token);
             ResolveImageRetention(plan, images, resources.Images, fidelity, token);
             var derived = new ModelDocument(source.SourceFormat, source.Name, Scenes(layered, token), nodes, meshes,
-                resources.Materials, resources.Images, resources.Samplers, Animations(source, plan.Coordinates.RoundedFactor!.Value, token),
+                resources.Materials, resources.Images, resources.Samplers, Animations(source, plan.Layers, plan.Coordinates.RoundedFactor!.Value, token),
                 layered.DefaultSceneIndex, source.SourceIdentity, skins: skins,
                 units: source.Units, sourceBasis: source.SourceBasis, palettes: source.Palettes,
                 cameras: source.Cameras) { SourceProvenance = source.SourceProvenance };
@@ -54,9 +54,11 @@ internal static class ModelGltfLowering
             }
             derived = ModelGltfCoordinates.Apply(derived, plan.Coordinates, token);
             derived = ModelGltfReflectedFaces.Apply(source, derived, plan.Draw, fidelity, token);
-            SceneValidation.Validate(derived, token);
-            return new(derived, fidelity.Complete(token), ModelGltfPropertyChannels.Lower(plan, token),
+            var prepared = new ModelGltfLoweringResult(derived, fidelity.Complete(token), ModelGltfPropertyChannels.Lower(plan, token),
                 ModelGltfVisibilityChannels.Lower(plan, token));
+            prepared = ModelGltfExclusiveMorphTimeline.Apply(source, plan.Layers, prepared, token);
+            SceneValidation.Validate(prepared.Document, token);
+            return prepared;
         }
         finally
         {
@@ -252,18 +254,21 @@ internal static class ModelGltfLowering
 
     /// <summary>Retains admitted standard channels and authored durations without clip extras.</summary>
     /// <param name="source">The original animation domain whose unsupported extensions were rejected in planning.</param>
+    /// <param name="layers">The reported static exclusive-layer morph omissions.</param>
     /// <param name="outputFactor">The same rounded translation-unit factor used during admission.</param>
     /// <param name="token">Cancels clip copying.</param>
     /// <returns>Clips sharing immutable channel payloads with unchanged node targets.</returns>
-    private static IEnumerable<SceneAnimation> Animations(ModelDocument source, double outputFactor, CancellationToken token)
+    private static IEnumerable<SceneAnimation> Animations(ModelDocument source, ModelGltfLayerPlan layers,
+        double outputFactor, CancellationToken token)
     {
         foreach (var animation in source.Animations)
         {
             token.ThrowIfCancellationRequested();
             // Source-only declarations remain root metadata; an empty standard animation is not a carrier.
-            if (!ModelGltfTransformChannels.HasStandardPlayback(animation, token)) continue;
-            yield return new SceneAnimation(animation.Name, ModelGltfMorphChannels.Lower(animation, token)
-                .Concat(ModelGltfMorphTargetChannels.Lower(source, animation, token)),
+            var selected = ModelGltfExclusiveMorphs.Filter(animation, layers, token);
+            if (!ModelGltfTransformChannels.HasStandardPlayback(selected, token)) continue;
+            yield return new SceneAnimation(animation.Name, ModelGltfMorphChannels.Lower(animation, layers, token)
+                .Concat(ModelGltfMorphTargetChannels.Lower(source, animation, layers, token)),
                 transformTracks: ModelGltfTransformChannels.Lower(animation, token, outputFactor)
                     .Concat(ModelGltfEulerChannels.Lower(animation, token)), durationSeconds: animation.DurationSeconds);
         }

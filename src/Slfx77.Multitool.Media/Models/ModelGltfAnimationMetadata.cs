@@ -192,13 +192,21 @@ internal static class ModelGltfAnimationMetadata
     /// <param name="source">The original immutable animation declarations.</param>
     /// <param name="token">Cancels per clip and event.</param>
     /// <returns>A bounded reservation for the root carrier, zero when no metadata is declared.</returns>
-    internal static long Reservation(ModelDocument source, CancellationToken token)
+    internal static long Reservation(ModelDocument source, CancellationToken token) => Reservation(source, null, token);
+
+    /// <summary>Reserves original metadata plus clip identities newly required by static exclusive omissions.</summary>
+    /// <param name="source">Original immutable clips and metadata strings.</param>
+    /// <param name="layers">Optional selected-layer decisions used by carrier creation.</param>
+    /// <param name="token">Cancels channel and text accounting.</param>
+    /// <returns>The conservative bounded carrier size.</returns>
+    internal static long Reservation(ModelDocument source, ModelGltfLayerPlan? layers, CancellationToken token)
     {
         long bytes = 0;
         foreach (var clip in source.Animations)
         {
             token.ThrowIfCancellationRequested();
-            if (clip.Timing is null && clip.Events.Count == 0 && clip.Clock is null && !HasChannelMetadata(clip, token)) continue;
+            if (!ModelGltfExclusiveMorphs.Affects(clip, layers, token) &&
+                clip.Timing is null && clip.Events.Count == 0 && clip.Clock is null && !HasChannelMetadata(clip, token)) continue;
             Add(ref bytes, 512);
             if (ModelGltfClockLowering.HasClock(clip, token)) Add(ref bytes, 512);
             Add(ref bytes, ModelGltfTransformChannels.Reservation(clip, token));
@@ -238,7 +246,14 @@ internal static class ModelGltfAnimationMetadata
     /// <param name="source">The original document whose standard channels were admitted and retimed separately.</param>
     /// <param name="token">Cancels per clip and event before carrier publication.</param>
     /// <returns>A versioned source-indexed carrier, or null for legacy documents without the new metadata.</returns>
-    internal static JsonObject? Create(ModelDocument source, CancellationToken token)
+    internal static JsonObject? Create(ModelDocument source, CancellationToken token) => Create(source, null, token);
+
+    /// <summary>Retains original clip and track metadata while mapping only the selected playback clips to output indices.</summary>
+    /// <param name="source">Original clips, including the omitted exclusive alternatives.</param>
+    /// <param name="layers">Optional source-bound layer decisions applied to standard channels.</param>
+    /// <param name="token">Cancels channel and metadata enumeration.</param>
+    /// <returns>The versioned carrier, or null when neither metadata nor selection omissions need one.</returns>
+    internal static JsonObject? Create(ModelDocument source, ModelGltfLayerPlan? layers, CancellationToken token)
     {
         var clips = new JsonArray();
         var outputIndex = 0;
@@ -246,8 +261,10 @@ internal static class ModelGltfAnimationMetadata
         {
             token.ThrowIfCancellationRequested();
             var clip = source.Animations[index];
-            int? outputAnimation = ModelGltfTransformChannels.HasPlayback(clip, token) ? outputIndex++ : null;
-            if (clip.Timing is null && clip.Events.Count == 0 && clip.Clock is null && !HasChannelMetadata(clip, token)) continue;
+            var selected = ModelGltfExclusiveMorphs.Filter(clip, layers, token);
+            int? outputAnimation = ModelGltfTransformChannels.HasPlayback(selected, token) ? outputIndex++ : null;
+            if (ReferenceEquals(selected, clip) && clip.Timing is null && clip.Events.Count == 0 &&
+                clip.Clock is null && !HasChannelMetadata(clip, token)) continue;
             var row = new JsonObject
             {
                 ["sourceAnimation"] = index, ["outputAnimation"] = outputAnimation,

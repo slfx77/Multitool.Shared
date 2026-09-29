@@ -14,9 +14,11 @@ internal static class ModelGltfPropertyAnimationBuilder
     /// <param name="model">The prepared graph, with no animation channels yet.</param>
     /// <param name="source">Original clip identities, names and metadata-only entries.</param>
     /// <param name="prepared">Strict geometry channels and separately certified material and visibility curves.</param>
+    /// <param name="layers">The same static exclusive choices applied to prepared geometry channels.</param>
     /// <param name="token">Cancels between clips and pointer keys before file publication.</param>
     /// <exception cref="InvalidDataException">The prepared animation identity domains are inconsistent.</exception>
-    internal static void Apply(ModelRoot model, ModelDocument source, ModelGltfLoweringResult prepared, CancellationToken token)
+    internal static void Apply(ModelRoot model, ModelDocument source, ModelGltfLoweringResult prepared,
+        ModelGltfLayerPlan layers, CancellationToken token)
     {
         if (model.LogicalAnimations.Count != 0)
             throw new InvalidDataException("Property animation emission requires an unpopulated animation domain.");
@@ -27,7 +29,7 @@ internal static class ModelGltfPropertyAnimationBuilder
         for (var index = 0; index < source.Animations.Count; index++)
         {
             token.ThrowIfCancellationRequested();
-            var clip = source.Animations[index];
+            var clip = ModelGltfExclusiveMorphs.Filter(source.Animations[index], layers, token);
             if (!ModelGltfTransformChannels.HasPlayback(clip, token)) continue;
             var animation = model.CreateAnimation(clip.Name);
             if (clip.DurationSeconds is { } duration)

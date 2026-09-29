@@ -134,7 +134,7 @@ public sealed class ModelGlbWriter : IModelWriter, IModelFidelityResolver, IMode
         var graph = SceneGltfBuilder.BuildForModelWriter(prepared.Document, GltfExportIntent.Interchange, cancellationToken,
             includeAnimations: !pointers);
         if (pointers)
-            ModelGltfPropertyAnimationBuilder.Apply(graph.Model, plan.Document, prepared, cancellationToken);
+            ModelGltfPropertyAnimationBuilder.Apply(graph.Model, plan.Document, prepared, plan.Layers, cancellationToken);
         ModelGltfCarriers.Apply(graph.Model, plan.Document, prepared.Fidelity.Rows, plan.Layers, plan.AffineNodes, cancellationToken);
         request.Progress?.Report(new("stage", "models", 0, 1));
         var published = GltfExporter.SaveToPathWithLength(graph, request.OutputPath, plan.Options.Overwrite, cancellationToken);

@@ -25,13 +25,21 @@ internal static class ModelGltfMorphChannels
         ModelGltfSourceCurves.IsSource(track.Interpolation) || track.Clock is not null;
 
     /// <summary>Shares old morph payloads, creates derivative data only for admitted Hermite/TBC channels, and retimes clocked channels.</summary>
-    internal static IEnumerable<SceneMorphTrack> Lower(SceneAnimation clip, CancellationToken token)
+    internal static IEnumerable<SceneMorphTrack> Lower(SceneAnimation clip, CancellationToken token) => Lower(clip, null, token);
+
+    /// <summary>Lowers retained morph targets while deriving clocks from the complete original clip.</summary>
+    /// <param name="clip">The original immutable channel and timeline domain.</param>
+    /// <param name="layers">Optional static exclusive-layer omissions already reported by draw planning.</param>
+    /// <param name="token">Cancels channel lowering.</param>
+    /// <returns>Original-node channels for the selected geometry only.</returns>
+    internal static IEnumerable<SceneMorphTrack> Lower(SceneAnimation clip, ModelGltfLayerPlan? layers, CancellationToken token)
     {
         (double Seconds, bool Repeats, bool Commensurate)? window =
             ModelGltfClockLowering.HasClock(clip, token) ? ModelGltfClockLowering.Window(clip, token) : null;
         foreach (var track in clip.MorphTracks)
         {
             token.ThrowIfCancellationRequested();
+            if (ModelGltfExclusiveMorphs.Omits(layers, track.NodeIndex)) continue;
             var lowered = LowerOne(ModelGltfClockLowering.WithoutClock(track), token);
             yield return window is { } timeline && (clip.Clock is not null || track.Clock is not null)
                 ? ModelGltfClockLowering.Retime(lowered, clip, track, timeline, token)

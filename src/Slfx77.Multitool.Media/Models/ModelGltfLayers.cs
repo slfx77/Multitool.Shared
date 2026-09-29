@@ -35,6 +35,7 @@ internal static class ModelGltfLayers
         var declared = new bool[count];
         var ids = ValidateLayers(document, declared, cancellationToken);
         var selected = SelectLayers(document, selection, ids, cancellationToken);
+        var exclusiveMorphs = ModelGltfExclusiveMorphs.Select(document, selection, selected, roots, cancellationToken);
         var variants = selection.Mode == ModelLayerSelectionMode.All ? document.LayerSets.Count + 1L : 1;
         if (variants * document.Scenes.Count > MaximumScenes || document.LayerSets.Count >= 65536)
             throw new InvalidDataException("Layer scene or fidelity output exceeds its bounded row budget.");
@@ -109,7 +110,8 @@ internal static class ModelGltfLayers
                 cancellationToken.ThrowIfCancellationRequested();
                 var root = roots[node];
                 if (!includedRoots[root]) continue;
-                if (needed[node] && !active[node] && document.Nodes[node].MeshIndex is not null && morphNodes[node])
+                if (needed[node] && !active[node] && document.Nodes[node].MeshIndex is not null && morphNodes[node] &&
+                    exclusiveMorphs[node] is null)
                     limitation ??= "A disabled mesh is required as an ancestor or joint and has morph animation. Removing its mesh would invalidate the unchanged animation target; this visibility case remains unsupported.";
                 if (!chosenRoots[root])
                 {
@@ -145,7 +147,8 @@ internal static class ModelGltfLayers
         }
         var fidelity = Evidence(document, selection, limitation, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
-        return new(document, selection, scenes.AsReadOnly(), Array.AsReadOnly(nodes), limitation, fidelity);
+        return new(document, selection, scenes.AsReadOnly(), Array.AsReadOnly(nodes), limitation, fidelity)
+            { UnselectedExclusiveLayers = Array.AsReadOnly(exclusiveMorphs) };
     }
 
     /// <summary>Applies an exact source-bound plan without changing node indices, geometry, skins, or animation channels.</summary>

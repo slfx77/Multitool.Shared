@@ -127,7 +127,7 @@ internal static class ModelGltfCarriers
             ["multitoolRenderState"] = RenderStates(source, rows, cancellationToken),
             ["multitoolFidelity"] = Fidelity(source, rows, cancellationToken)
         };
-        if (ModelGltfAnimationMetadata.Create(source, cancellationToken) is { } animationMetadata)
+        if (ModelGltfAnimationMetadata.Create(source, layers, cancellationToken) is { } animationMetadata)
             extras[ModelGltfAnimationMetadata.ExtrasName] = animationMetadata;
         if (Billboards(source, billboardEvidence, cancellationToken) is { } billboards)
             extras["multitoolBillboard"] = billboards;
@@ -167,7 +167,7 @@ internal static class ModelGltfCarriers
         CancellationToken cancellationToken)
     {
         long reserved = 4096;
-        Reserve(ref reserved, ModelGltfAnimationMetadata.Reservation(source, cancellationToken));
+        Reserve(ref reserved, ModelGltfAnimationMetadata.Reservation(source, layers, cancellationToken));
         Reserve(ref reserved, (long)(affineNodes?.Count ?? 0) * 1024);
         ReserveText(ref reserved, source.Units?.Evidence);
         ReserveText(ref reserved, source.SourceBasis?.Evidence);

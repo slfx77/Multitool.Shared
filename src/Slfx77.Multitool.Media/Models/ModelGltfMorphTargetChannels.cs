@@ -74,11 +74,23 @@ internal static class ModelGltfMorphTargetChannels
     /// <param name="clip">The admitted source clip.</param>
     /// <param name="token">Cancels all allocations and per-group work.</param>
     /// <returns>Complete standard morph channels with stable original node identities.</returns>
-    internal static IEnumerable<SceneMorphTrack> Lower(ModelDocument source, SceneAnimation clip, CancellationToken token)
+    internal static IEnumerable<SceneMorphTrack> Lower(ModelDocument source, SceneAnimation clip, CancellationToken token) =>
+        Lower(source, clip, null, token);
+
+    /// <summary>Packs retained node groups without changing the original clip's shared clock window.</summary>
+    /// <param name="source">Original node and mesh defaults.</param>
+    /// <param name="clip">Original scalar tracks and timeline declarations.</param>
+    /// <param name="layers">Optional static exclusive choices already reported by draw planning.</param>
+    /// <param name="token">Cancels grouping and numeric lowering.</param>
+    /// <returns>Complete weight channels for retained original nodes.</returns>
+    internal static IEnumerable<SceneMorphTrack> Lower(ModelDocument source, SceneAnimation clip,
+        ModelGltfLayerPlan? layers, CancellationToken token)
     {
         long retainedBytes = 0;
         foreach (var group in Groups(clip, token))
         {
+            token.ThrowIfCancellationRequested();
+            if (ModelGltfExclusiveMorphs.Omits(layers, group[0].NodeIndex)) continue;
             var scalars = LowerGroup(clip, group, token);
             var node = source.Nodes[group[0].NodeIndex];
             var mesh = source.Meshes[node.MeshIndex!.Value];

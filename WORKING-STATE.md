@@ -9,6 +9,16 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active: SA-K3, animated exclusive-layer GLB selections.** Bethesda's Shadowkey
+reader needs every alternate skin animated in the original document so Blender
+can retain them all. Shared's GLB writer is being changed to omit and report only
+morph tracks targeting explicitly unselected exclusive members. Other suppression
+refusals remain. Current files: `Media/Models/ModelGltfExclusiveMorph*`, layer/draw
+planning, animation admission/lowering/carriers, property animation emission and
+their focused tests. Clip identity and original timing must survive selection;
+the source document remains unchanged. This candidate is not yet built or tested.
+BMT owns the reader switch, its consumer pin and corpus verification.
+
 **Shared shader extraction candidate: `8483ad1` (runtime `724a319`, test repair `dcb7bad`).**
 BMT's compiler/include ownership and exact BMTDXBC1 pack codec now live in the
 optional `WinUI.Direct3D12.Shaders` net10.0 project. Applications can supply root

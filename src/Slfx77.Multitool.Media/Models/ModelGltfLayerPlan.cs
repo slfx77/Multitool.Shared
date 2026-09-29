@@ -36,4 +36,7 @@ internal sealed class ModelGltfLayerPlan
     internal string? Limitation { get; }
     /// <summary>Static selection handling and source-layer metadata; runtime toggling is not claimed.</summary>
     internal IReadOnlyList<ModelFidelityRow> Fidelity { get; }
+
+    /// <summary>Exact unselected exclusive layer ID per eligible original node; other suppression reasons remain unsupported for morph tracks.</summary>
+    internal IReadOnlyList<string?> UnselectedExclusiveLayers { get; init; } = [];
 }

@@ -102,6 +102,7 @@ internal static class ModelGltfDrawSelection
                 var node = document.Animations[animation].MorphTracks[track].NodeIndex;
                 RequireIndex(node, nodeMeshes.Length, "morph track node");
                 if (nodeMeshes[node] is not null) continue;
+                if (RecordExclusiveOmission(document, layers, animation, node, "draw/morph-targets/" + track, rows)) continue;
                 limitation ??= "Suppressing a mesh would invalidate an existing morph animation target. Draw selection cannot silently drop or redirect that track.";
                 Add(rows, new(new(SceneElementKind.Animation, animation), "draw/morph-targets/" + track,
                     ModelFidelityOutcome.Degraded, "draw.morph-target-suppressed",
@@ -113,6 +114,7 @@ internal static class ModelGltfDrawSelection
                 var node = document.Animations[animation].MorphTargetTracks[track].NodeIndex;
                 RequireIndex(node, nodeMeshes.Length, "per-target morph track node");
                 if (nodeMeshes[node] is not null) continue;
+                if (RecordExclusiveOmission(document, layers, animation, node, "draw/morph-target-tracks/" + track, rows)) continue;
                 limitation ??= "Suppressing a mesh would invalidate an existing per-target morph animation. Draw selection cannot silently drop or redirect that track.";
                 Add(rows, new(new(SceneElementKind.Animation, animation), "draw/morph-target-tracks/" + track,
                     ModelFidelityOutcome.Degraded, "draw.morph-target-suppressed",
@@ -122,6 +124,24 @@ internal static class ModelGltfDrawSelection
         cancellationToken.ThrowIfCancellationRequested();
         return new(document, layers, meshMap, materialMap, imageMap, primitives, nodeMeshes,
             meshIndices, materialIndices, imageIndices, limitation, rows.AsReadOnly());
+    }
+
+    /// <summary>Reports one original track omitted solely because its ordinary mesh belongs to an unselected exclusive layer.</summary>
+    /// <param name="source">The immutable original clip and node domain.</param>
+    /// <param name="layers">The validated exclusive-member decisions.</param>
+    /// <param name="animation">Original clip ordinal, independent of its possibly duplicated label.</param>
+    /// <param name="node">Original morph target node.</param>
+    /// <param name="feature">Original vector or scalar track identity.</param>
+    /// <param name="rows">The bounded omission report.</param>
+    /// <returns>True only for an allowed exclusive-layer omission.</returns>
+    private static bool RecordExclusiveOmission(ModelDocument source, ModelGltfLayerPlan layers, int animation,
+        int node, string feature, List<ModelFidelityRow> rows)
+    {
+        if (!ModelGltfExclusiveMorphs.Omits(layers, node)) return false;
+        Add(rows, new(new(SceneElementKind.Animation, animation), feature, ModelFidelityOutcome.Dropped,
+            "draw.exclusive-layer-morph-omitted", FormattableString.Invariant(
+                $"Clip {animation} '{source.Animations[animation].Name}' omits this original morph track for node {node} in unselected exclusive layer '{layers.UnselectedExclusiveLayers[node]}'. The entire track is excluded from this static GLB selection; selected tracks and the original source clip remain unchanged.")));
+        return true;
     }
 
     /// <summary>Marks actual scene reachability through already selected roots and child edges, sharing repeated source nodes.</summary>

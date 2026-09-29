@@ -193,16 +193,31 @@ internal static class ModelGltfAdmission
             foreach (var row in ModelGltfAnimationMetadata.Plan(animation, index, coordinates.IsSupported ? coordinates.RequestedFactor : 1, splineBudget, limitations, token)) yield return row;
             var clocked = ModelGltfClockLowering.HasClock(animation, token);
             var declaredChannels = ModelGltfAnimationMetadata.HasChannelMetadata(animation, token) || animation.Clock is not null;
-            var playback = ModelGltfTransformChannels.HasPlayback(animation, token);
-            var metadataOnly = (animation.Clock is not null || animation.Events.Count != 0 || declaredChannels) &&
+            var selectedAnimation = ModelGltfExclusiveMorphs.Filter(animation, layers, token);
+            var selectionChanged = !ReferenceEquals(selectedAnimation, animation);
+            var playback = ModelGltfTransformChannels.HasPlayback(selectedAnimation, token);
+            string? selectionBudgetLimit = null;
+            if (selectionChanged && playback)
+            {
+                try { splineBudget.Reserve(1); }
+                catch (NotSupportedException exception) { selectionBudgetLimit = exception.Message; }
+            }
+            if (selectionBudgetLimit is not null)
+            {
+                limitations.Add(selectionBudgetLimit);
+                yield return new(new(SceneElementKind.Animation, index), "animation/selection-timeline",
+                    ModelFidelityOutcome.Degraded, "animation.selection-timeline-budget", selectionBudgetLimit);
+            }
+            var metadataOnly = (selectionChanged || animation.Clock is not null || animation.Events.Count != 0 || declaredChannels) &&
                 animation.MatrixTracks.Count == 0 && animation.TransformBases.Count == 0 && !playback;
             var unsupported = animation.MatrixTracks.Count != 0 || animation.TransformBases.Count != 0 || !playback && !metadataOnly;
             if (unsupported) limitations.Add("Matrix, affine-basis and presentation-only animation require their admitted GLB extension integration.");
             yield return new(new(SceneElementKind.Animation, index), "animation/channels",
-                unsupported ? ModelFidelityOutcome.Degraded : metadataOnly ? ModelFidelityOutcome.Metadata : declaredChannels ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact,
-                unsupported ? "animation.extension-unsupported" : metadataOnly ? "animation.metadata-only" : declaredChannels ? "animation.channels-lowered" : "animation.standard-channels",
+                unsupported ? ModelFidelityOutcome.Degraded : metadataOnly ? ModelFidelityOutcome.Metadata : declaredChannels || selectionChanged ? ModelFidelityOutcome.Converted : ModelFidelityOutcome.Exact,
+                unsupported ? "animation.extension-unsupported" : metadataOnly ? "animation.metadata-only" : selectionChanged ? "animation.selected-layer-channels" : declaredChannels ? "animation.channels-lowered" : "animation.standard-channels",
                 unsupported ? "Matrix/basis/presentation channels are retained in the source but cannot be published by this writer yet; no keys are dropped or converted to guessed TRS."
                     : metadataOnly ? "The nonplaying source clip is retained by original index, name and optional duration in root metadata; no standard animation channel is invented."
+                    : selectionChanged ? "Only the reported unselected exclusive-layer morph tracks are omitted. Surviving tracks retain original node identities and the original clip's clock window. If selection would shorten that window, one retained channel holds its last value to the original endpoint without changing earlier curve values. Source declarations remain metadata; other required curve and clock conversions retain separate fidelity rows."
                     : declaredChannels ? "Ordinary keys remain unchanged unless a clock retimes them. Source Hermite/TBC tangents use explicit derivative conversion, transform B-splines use bounded analytic-span conversion, constants use duration-preserving STEP keys, NotDriven channels are omitted, admitted per-target morph curves are packed by node, and Euler XYZ axes use continuously bounded quaternion conversion. Declared clocks follow their clock rows. Source interpolation, state, fallback, supplied TBC declarations and clocks remain indexed metadata."
                     : "Original morph and TRS keys, interpolation, cubic tangents and exact target node indices are retained.");
             // A clocked clip's interval is the clock's; the clock stage refuses a competing authored duration.

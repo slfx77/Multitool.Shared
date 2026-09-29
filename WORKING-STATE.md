@@ -9,16 +9,20 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: BMT GPU submission ownership adoption — baseline `54da460e`,
-unchanged Shared pin `d455164`.** Replace GpuCommandRecorder12's duplicated
-retirement lists and participant tracking with existing Shared ownership. Active
-files: recorder and matching submission support types; shadow-capture and opaque
-packet transfer callers; directly affected native/source-contract tests. Preserve
-actual native fences, uncertain execution, conditional caller lifetime transfer
-and independent release retries. Check idle with an open recording without
-retiring its inputs. Existing checkout only, followed by scoped canonical sync;
-other consumer pins and peer work stay unchanged. The prior draft is now applied
-and being completed; it is not yet a verified checkpoint.
+**Active: BMT descriptor ownership adoption — baseline `6c8ae935`, unchanged
+Shared pin `d455164`.** Move GpuDescriptorHeapAllocator12 native heap/partitions
+onto existing Shared owners, retain exact shader indices and BMT LIFO/frame
+allocation policy, and remove WaterRenderer12's unused CPU descriptor allocator.
+Active files: those allocators, water construction/retirement and focused native
+allocator/water/source-contract tests. Preserve caller-proven fence retirement.
+
+GPU submission implementation is committed in `6c8ae935` and synchronized to
+canonical BMT with its index unchanged. Portable Release passes; all 114 distinct
+affected cases are covered (Tests02: 113 passed/one local-harness skip; Harness01:
+7/7 closes that skip). Windows Release is pending: Gui01 timed out before
+compilation at four GiB admission; about 1.3 GiB was free. No build is running.
+See BMT `docs/shared-world-submission-adoption.md`. Descriptor checks will include
+these affected runtime paths; no GUI or retail-world acceptance is claimed.
 
 Previous completed component:
 

@@ -173,7 +173,7 @@ public sealed class ShaderDescriptorHeapTests
         heap.Dispose();
         Assert.Equal(IntPtr.Zero, native.NativePointer);
         Assert.Throws<ObjectDisposedException>(() => heap.Heap);
-        Assert.Throws<ObjectDisposedException>(() => heap.Initialize());
+        Assert.Throws<ObjectDisposedException>(() => heap.Initialize(TestContext.Current.CancellationToken));
         Assert.Throws<ObjectDisposedException>(() => heap.Allocate());
         Assert.Throws<ObjectDisposedException>(() => first.Index);
         Assert.Throws<ObjectDisposedException>(() => first.Count);

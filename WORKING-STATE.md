@@ -9,37 +9,33 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**BMT production compiler adopted — runtime `f38eb5cd`, built `f4ce8fac`,
-documentation `7528b0ba`, Shared pin `9a32aa7`.** The existing shader entry point
-delegates native compilation and its fingerprint to Shared. A flat source provider
-replaces the application COM include implementation. Game shaders, macro policy,
-byte-array cache identity, pack ownership, PCF traces and diagnostics stay with BMT.
-The direct portable project reference, solution membership and locks are committed.
+**BMT shader-pack adoption completed — runtime `a02bde1f`, test correction and
+Windows build `ed27673b`, unchanged Shared pin `9a32aa7`.** BMT's pack adapter now
+delegates parsing, validation, fingerprinting and serialization to Shared. Cached
+read-only bytecode flows through renderer helpers without a second payload copy.
+Game shaders, macro/PCF policy, atomic publication and uncached CLI generation
+remain. The existing Shared writer API was sufficient; no new API was retained.
 
-**65 focused cases pass**, zero failures/skips, including actual shader permutations,
-nested/missing includes, macro diagnostics, pack validation and PCF behavior.
-Locked portable/Windows Release builds pass with 729/114 warnings and no diagnostics
-in changed files. Three portable analyzers run out of memory (expression-body,
-Sonar DeadStores and ILLink); that analysis remains incomplete. Windows uses an
-explicit 8 GiB compiler heap cap and has no analyzer crashes. Isolation, the
-coordinator defaults and four GiB admission stay unchanged. The real Windows
-target rejects the stale compiler contract and generates all 124 permutations
-in a 1,512,361-byte pack. Seven built payload hashes and four exact notice
-comparisons are retained in `BmtSharedCompilerGuiBuild01/payload.json`.
+All **184 focused cases pass**, no skips. Locked portable/Windows Release pass
+with 701/88 warnings and no changed-file diagnostics. One portable ILLink
+analyzer still runs out of memory; Windows has no analyzer crashes. Both retain
+isolated compilation and four GiB admission with an explicit eight GiB compiler
+heap cap. The only test repair updates the nullable-buffer source spelling; its
+test-only rebuild reuses unchanged runtime source. Fresh Windows compilation of
+all **124 permutations** produces the same 1,512,361-byte pack and SHA-256 as the
+previous verified compiler-adoption payload. Receipts `BmtSharedPack*` identify
+the actual source, pin and built assemblies, including the initial failed test
+and deliberately stopped redundant application rebuild.
 
-The verified implementation remains in the existing BMT worktree. Checked patch
-hunks also synchronize compiler/provider/tests/references into canonical BMT,
-preserving other staged and unstaged changes. Its nested Shared pin matches, and
-locked application restore passes after removing two duplicate common version
-declarations. No complete canonical-main build equivalence is claimed. AWE remains
-`7b42197` / pin `7825bd3`. All builds/tests are terminal; no GUI was launched and
-the compiler claim is released. [Adapter contract and evidence](docs/shader-infrastructure.md).
+All 24 changed source/test files and the assertion correction are synchronized
+to canonical BMT without changing its unrelated staging. Canonical main's older
+ref is not a claim of full-checkout equivalence. AWE stays `7b42197` / `7825bd3`.
+No GUI was launched; actual world fidelity and other consumer/quality/release
+gates remain open. [Implementation and evidence](docs/shader-infrastructure.md).
 
-**Next:** complete zero-copy bytecode-pack ownership adoption and remaining BMT
-programmable/resource adapters, then AWE's remaining fidelity/browser-retirement
-and lifecycle gates. Production world workloads, portable analysis, other consumer
-and release/quality checks remain open. All six milestones and TB1-TB6 stay active.
-No new checkout, full backup or public publication was made.
+**Next:** adopt the remaining BMT programmable pipeline/resource owners, then
+continue AWE fidelity, browser retirement and lifecycle work. All six milestones
+and TB1-TB6 remain active. No new checkout, backup or publication was made.
 
 Previous AWE adoption checkpoint:
 

@@ -124,43 +124,41 @@ pin has changed for this increment.
 
 ## BMT adoption boundary
 
-**Compiler/include adoption, September 29:** BMT runtime `f38eb5cd`, built source
-`f4ce8fac`, pins Shared `9a32aa7`. Its actual `GpuShaderCompiler12.CompileSource`
-and compiler fingerprint delegate here; a flat embedded-source provider replaces
-the local COM include implementation. Game policy, stable cached arrays, PCF
-proof, counters and macro-bearing diagnostics remain with BMT. Both locked builds
-pass and all 65 focused cases pass without skips, including the real shader
-inventory. The Windows target rejects the old compiler fingerprint and writes
-all 124 permutations through Shared. Its 114 warnings contain no changed-file
-finding or analyzer crash. The portable build's 729 warnings include three
-analyzer out-of-memory failures, so portable analysis remains incomplete.
-Windows verification uses an explicit 8 GiB compiler heap cap while retaining
-isolated compilation and four GiB admission. Actual payload and notice hashes are
-in `BmtSharedCompilerGuiBuild01`; other receipts share the `BmtSharedCompiler`
-prefix. BMT's `docs/shared-shader-compiler-adoption.md` records the canonical
-checkout synchronization and remaining bounds. Pack serialization, richer
-renderer adoption and world fidelity remain open.
+**BMT shader-pack adoption completed — runtime `a02bde1f`, test correction and
+Windows build `ed27673b`, unchanged Shared pin `9a32aa7`.** BMT's pack adapter now
+delegates parsing, validation, fingerprinting and serialization to Shared. Cached
+read-only bytecode flows through renderer helpers without a second payload copy.
+Game shaders, macro/PCF policy, atomic publication and uncached CLI generation
+remain. The existing Shared writer API was sufficient; no new API was retained.
 
-The following contract also governs subsequent consumers. Use an unconditional
-portable project reference with the same framework/runtime property isolation as
-BMT's other net10.0 Shared references.
+All **184 focused cases pass**, no skips. Locked portable/Windows Release pass
+with 701/88 warnings and no changed-file diagnostics. One portable ILLink
+analyzer still runs out of memory; Windows has no analyzer crashes. Both retain
+isolated compilation and four GiB admission with an explicit eight GiB compiler
+heap cap. The only test repair updates the nullable-buffer source spelling; its
+test-only rebuild reuses unchanged runtime source. Fresh Windows compilation of
+all **124 permutations** produces the same 1,512,361-byte pack and SHA-256 as the
+previous verified compiler-adoption payload. Receipts `BmtSharedPack*` identify
+the actual source, pin and built assemblies, including the initial failed test
+and deliberately stopped redundant application rebuild.
 
-- Delegate `GpuShaderCompiler12.CompileSource` native work to Shared compilation.
-  Preserve successful compile counters, timing, logging and macro-bearing failure
-  context. Keep game macro selection and existing cache/trace behavior.
-- Use an `IShaderSourceProvider` adapter retaining
-  BMT's flat, case-insensitive manifest lookup and include filename interpretation.
-- Keep BMT's pack filename, inventory discovery and atomic publication. Delegate
-  binary validation/serialization and fingerprinting to `ShaderBytecodePack`;
-  derive the compiler fingerprint from `ShaderCompiler.GetCompilerContract()`.
-- Resolve bytecode ownership explicitly: Shared returns `ReadOnlyMemory<byte>`,
-  while BMT's cache/trace currently use arrays. Copying on first cache admission
-  preserves array identity but retains duplicate storage while the pack lives.
-  Do not silently introduce that residency cost during adoption.
-- Update the old literal-flag source assertion to account for Shared ownership;
-  retain the prohibition on source-text flag heuristics and duplicate native calls.
-  Run BMT's real permutation compilation with `RUN_SHADER_COMPILE_TESTS=1`, its
-  existing pack/PCF/CLI checks, regeneration and sidecar distribution checks.
+All 24 changed source/test files and the assertion correction are synchronized
+to canonical BMT without changing its unrelated staging. Canonical main's older
+ref is not a claim of full-checkout equivalence. AWE stays `7b42197` / `7825bd3`.
+No GUI was launched; actual world fidelity and other consumer/quality/release
+gates remain open. See BMT `docs/shared-shader-compiler-adoption.md` for the consumer record.
+
+**Next:** adopt the remaining BMT programmable pipeline/resource owners, then
+continue AWE fidelity, browser retirement and lifecycle work. All six milestones
+and TB1-TB6 remain active. No new checkout, backup or publication was made.
+
+BMT's flat source adapter, game macro/cache policy, exact inventory and atomic
+publication remain application responsibilities. Shared owns native compilation,
+include/blob lifetimes and the format-1 codec. Its `ReadOnlyMemory<byte>` lookup
+now reaches BMT's cache and native pipeline descriptions without cloning payloads.
+The array-returning uncached compiler remains deliberate for pack generation.
+Both applications' exact shader ABI, source override, error context and ownership
+rules remain required for subsequent renderer adoption.
 
 [Provenance and third-party notices](../src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/NOTICE.md)
-identify the exact donor files and the narrowly scoped 0BSD disposition.
+identify the exact donor files and narrowly scoped 0BSD disposition.

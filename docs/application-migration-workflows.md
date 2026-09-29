@@ -14,17 +14,15 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
-**BMT rendering prerequisite, September 29:** runtime `f38eb5cd`, built source
-`f4ce8fac` and documentation `7528b0ba` adopt Shared `9a32aa7` for actual native
-shader compilation/include ownership and pack fingerprinting. Both locked builds
-pass; 65 focused cases compile the real shader inventory and preserve pack/PCF
-behavior. Windows generates all 124 shipped permutations with no changed-file
-diagnostics or analyzer crashes. Portable analysis remains incomplete after three
-analyzer memory failures. The compiler/provider/tests/reference edits are also
-visible in canonical BMT, whose unrelated changes remain preserved. See BMT
-`docs/shared-shader-compiler-adoption.md` and receipts `BmtSharedCompiler*`.
-This completes that compiler adapter, not BMT's broader migration, pack-codec
-extraction or production world-residency adoption. AWE remains the active GUI
+**BMT rendering prerequisite, September 29:** compiler and bytecode-pack adoption
+now execute Shared in production. Runtime `a02bde1f`, test correction/Windows build
+`ed27673b`, unchanged pin `9a32aa7`: 184 focused cases pass, locked portable/Windows
+builds pass, and fresh compilation of all 124 shader permutations preserves the
+previous pack byte-for-byte. Read-only memory reaches cache and pipeline callers
+without a duplicate payload. Canonical BMT has the same component changes with
+unrelated staging preserved. Portable ILLink analyzer memory failure remains
+open; see receipts `BmtSharedPack*` and BMT's component record. Pipeline/resource/
+world adoption and actual world fidelity remain open. AWE remains the active GUI
 application in the established migration order.
 
 Shared `77e1f8a` contains the first compiler/include and bytecode-pack extraction,

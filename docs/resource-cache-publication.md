@@ -67,11 +67,14 @@ suballocation size is not the physical residency of the enclosing arena block.
 Adapters must account for blocks separately rather than adding the same physical
 allocation for every mesh or freeing its charge while a block remains resident.
 
-The prepared-pin and synchronous-ready additions are implemented with focused
-behavior tests but await their next Core build/test receipt. No BMT production
-residency integration is claimed: its owning mesh wrapper must retain actual
-retirement, successful/failed release progress and the complete physical charge
-before it can satisfy this contract.
+The prepared-pin and synchronous-ready additions pass locked Core Release and
+36 focused cases (13 new), without skips, at tested source `3b78a36` / runtime
+`2002748`. Build retains 46 existing warnings and no changed-file diagnostics.
+Receipts `PreparedResidencyCoreBuild01` and `PreparedResidencyCoreTests01` identify
+the source and actual Core/test payloads. No application pin changed. BMT's
+production adapter still needs retryable mesh/materialization ownership, completed
+physical retirement, draw pins and exact uncertain-outcome handling; its current
+mesh Dispose only queues native frees and cannot satisfy the accounting contract.
 
 ## Native integration
 

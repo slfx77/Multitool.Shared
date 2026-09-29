@@ -9,28 +9,42 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: BMT native lifetime acceptance — runtime `aefaade4`, unchanged
-Shared pin `d455164`.** Descriptor ownership (`931dee35`) and deferred-release
-repair (`aefaade4`) are committed and synchronized to canonical BMT, with its
-staging preserved. The queue retains ownership through transfer/release failure,
-reports retained cleanup and prevents recursive frame advancement. Active BMT
-files are the allocator/queue and their focused native/managed tests; no source
-mutation occurs during its build.
+**BMT native ownership verified — runtime `aefaade4`, documentation
+`2c5d2847`, unchanged Shared pin `d455164`.** The actual recorder, descriptor heap
+and deferred queue now use Shared ownership. Native fences, BMT descriptor indices,
+LIFO/frame policy and uncertain-outcome retention remain explicit. Removed the
+unused water CPU descriptor allocator. Failed transfer/release retains ownership;
+monotonic queue timing prevents diagnostic-counter wrap from releasing work early.
 
-`BmtWorldOwnershipPortable01` timed out before compilation at four GiB admission.
-Free memory subsequently exceeded five GiB, so combined locked portable build
-`BmtWorldOwnershipPortable02` is now running with the established two-processor,
-eight-GiB compiler bounds. Native tests and Windows Release follow a passing
-build. Earlier submission `6c8ae935` passed 114 distinct cases; that result does
-not validate the newer descriptor/deletion code.
+Locked portable and Windows Release pass with 697/88 existing warnings and no
+changed-file diagnostics. **130 focused cases pass**, no skips, covering the
+combined submission/descriptor/deletion changes and existing WARP/hardware
+HDR/water readbacks. Receipts `BmtWorldOwnershipPortable02`, `Tests01` and `Gui01`
+retain source/pin and actual payload hashes. Earlier memory-admission timeouts
+remain recorded; final checks kept four GiB admission, isolated compilation and
+the established compiler bounds. Component source/test files and records are
+synchronized into canonical BMT with its index unchanged.
 
-Canonical Shared work: `RetiredResourceDisposal.cs` keeps snapshot-allocation
-failure retryable; prepared-entry pin and synchronous-ready publication APIs are
-implemented in existing `ResourceResidencyCache`/`ResourceResidencyEntry`,
-with focused tests awaiting execution. These are prerequisites for real world-cache integration;
-no consumer pin change or completed residency-adoption claim is made. The next
-BMT prerequisite is retryable mesh/materialization release and retained physical
-retirement accounting. Other pins, peer work and publication remain unchanged.
+**Shared residency prerequisites verified — tested source `3b78a36`, runtime
+`2002748`.** Prepared-entry pins and explicit synchronous-ready publication use
+existing entry/owner accounting, exact identities and one-shot transitions.
+Snapshot allocation failure in retired cleanup remains retryable. Locked Core
+Release passes with 46 existing warnings and no changed-file diagnostics;
+**36 focused cases pass**, including 13 new cases, with no skips. Receipts
+`PreparedResidencyCoreBuild01`/`Tests01` include actual Core/test payload hashes.
+This implementation is canonical; no application pin was moved to it yet.
+
+**Next implementation:** connect BMT mesh residency to these contracts, beginning
+with retryable mesh/materialization cleanup and completed physical retirement.
+Preserve prepared/published draw pins and exact uncertain outcomes; distinguish
+mesh attribution from physical arena blocks. The deferred queue's registry
+unregistration order also remains a documented lifecycle follow-up. Concrete
+adapter map: `TestOutput/archive-waveform-20260914/WorldResidencyIntegration01/MAPPING.md`.
+Then resume the remaining AWE gates. GUI/retail-world, native release-failure,
+full platform/publish and quality acceptance remain open. All checks are terminal;
+no file claim remains from these completed increments. AWE remains `7b42197` /
+`7825bd3`; all six milestones/TB1-TB6 remain active. Other pins, peer work, storage
+policy and public publication are unchanged.
 
 Previous completed component:
 

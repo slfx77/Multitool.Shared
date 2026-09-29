@@ -14,6 +14,16 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
+**BMT native ownership verified:** runtime `aefaade4`, docs `2c5d2847`, exact
+Shared pin `d455164`. Recorder/heap/deferred cleanup use Shared owners; old water
+CPU allocator removed. Locked portable/Windows Release and 130 focused cases
+pass, with no skips or changed-file diagnostics. Canonical source/staging are
+preserved. Separately, prepared residency pins/synchronous publication pass Core
+Release and 36 cases at `3b78a36`; no consumer pin bump yet. Actual mesh residency,
+physical retirement, draw pins and broader GUI/world gates remain next. See BMT
+component records and Shared `docs/resource-cache-publication.md`; all six
+milestones/TB1-TB6 remain active.
+
 **BMT fixed reference ownership adopted:** `bfd5c059`, unchanged Shared pin
 `d455164`. Mandatory, optional and lazy native states use existing Shared families
 and keyed caches; game recipes, aliases and shader admission remain BMT-owned.

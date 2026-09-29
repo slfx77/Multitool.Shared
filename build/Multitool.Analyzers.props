@@ -1,0 +1,70 @@
+<Project>
+  <!-- Import early from Directory.Build.props, before NuGet chooses its intermediate path.
+       Third-party projects with their own Directory.Build.props remain independent. -->
+  <PropertyGroup>
+    <AnalyzerProfile Condition="'$(AnalyzerProfile)' == '' and '$(SkipAnalyzers)' == 'true'">Fast</AnalyzerProfile>
+    <AnalyzerProfile Condition="'$(AnalyzerProfile)' == '' and ('$(_IsPublishing)' == 'true' or '$(ContinuousIntegrationBuild)' == 'true' or '$(CI)' == 'true')">Full</AnalyzerProfile>
+    <AnalyzerProfile Condition="'$(AnalyzerProfile)' == ''">Development</AnalyzerProfile>
+    <_MultitoolAnalyzerProfile>$(AnalyzerProfile.ToLowerInvariant())</_MultitoolAnalyzerProfile>
+
+    <!-- Full keeps established output paths. Development and Fast isolate compiler inputs,
+         generated files and NuGet assets, including when switching back to a checked build. -->
+    <BaseIntermediateOutputPath Condition="'$(BaseIntermediateOutputPath)' == '' and '$(_MultitoolAnalyzerProfile)' != 'full'">obj/$(_MultitoolAnalyzerProfile)/</BaseIntermediateOutputPath>
+    <BaseOutputPath Condition="'$(BaseOutputPath)' == '' and '$(_MultitoolAnalyzerProfile)' != 'full'">bin/$(_MultitoolAnalyzerProfile)/</BaseOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**;TestOutput/**</DefaultItemExcludes>
+
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel Condition="'$(AnalysisLevel)' == ''">latest-recommended</AnalysisLevel>
+    <RunAnalyzersDuringBuild Condition="'$(_MultitoolAnalyzerProfile)' != 'fast'">true</RunAnalyzersDuringBuild>
+    <RunAnalyzersDuringBuild Condition="'$(_MultitoolAnalyzerProfile)' == 'fast'">false</RunAnalyzersDuringBuild>
+    <RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>
+    <EnforceCodeStyleInBuild Condition="'$(_MultitoolAnalyzerProfile)' != 'fast'">true</EnforceCodeStyleInBuild>
+    <EnforceCodeStyleInBuild Condition="'$(_MultitoolAnalyzerProfile)' == 'fast'">false</EnforceCodeStyleInBuild>
+    <WarningsAsErrors>$(WarningsAsErrors);AD0001;AD0002</WarningsAsErrors>
+
+    <!-- Packaging analysis has a required Full gate; changing its schedule must not change
+         PublishTrimmed/PublishSingleFile or the application's runtime feature switches. -->
+    <EnableTrimAnalyzer Condition="'$(_MultitoolAnalyzerProfile)' != 'full'">false</EnableTrimAnalyzer>
+    <EnableSingleFileAnalyzer Condition="'$(_MultitoolAnalyzerProfile)' != 'full'">false</EnableSingleFileAnalyzer>
+    <EnableAotAnalyzer Condition="'$(_MultitoolAnalyzerProfile)' != 'full'">false</EnableAotAnalyzer>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(MultitoolEnableAnalyzerPackages)' == 'true'">
+    <PackageReference Include="SonarAnalyzer.CSharp" PrivateAssets="all"
+                      IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="Roslynator.Analyzers" PrivateAssets="all"
+                      IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+  </ItemGroup>
+
+  <!-- .NET 10 normally infers this tool-pack dependency from EnableSingleFileAnalyzer.
+       Retain it for single-file applications even when analysis is deferred, so switching
+       profiles preserves the same package lock graph. No analyzer is enabled by this flag. -->
+  <Target Name="KeepMultitoolPackagingDependencies" BeforeTargets="_ComputeToolPackInputsToProcessFrameworkReferences">
+    <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+      <_RequiresILLinkPack>true</_RequiresILLinkPack>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="ValidateMultitoolAnalyzerProfile" BeforeTargets="PrepareForBuild;CoreCompile">
+    <Error Condition="'$(_MultitoolAnalyzerProfile)' != 'development' and '$(_MultitoolAnalyzerProfile)' != 'full' and '$(_MultitoolAnalyzerProfile)' != 'fast'"
+           Text="AnalyzerProfile must be Development, Full, or Fast." />
+    <Error Condition="('$(CI)' == 'true' or '$(ContinuousIntegrationBuild)' == 'true') and '$(_MultitoolAnalyzerProfile)' != 'full'"
+           Text="CI builds require AnalyzerProfile=Full." />
+    <Error Condition="'$(_MultitoolAnalyzerProfile)' != 'fast' and ('$(SkipAnalyzers)' == 'true' or '$(RunAnalyzers)' == 'false' or '$(RunAnalyzersDuringBuild)' == 'false' or '$(EnableNETAnalyzers)' == 'false')"
+           Text="Development and Full require code analysis. Use AnalyzerProfile=Fast for an explicitly unchecked iteration build." />
+    <Error Condition="'$(_MultitoolAnalyzerProfile)' == 'fast' and ('$(RunAnalyzers)' == 'true' or '$(RunAnalyzersDuringBuild)' == 'true')"
+           Text="Fast skips build analysis. Use Development or Full to enable analyzers." />
+    <Error Condition="'$(_MultitoolAnalyzerProfile)' == 'full' and ('$(PublishTrimmed)' == 'true' or '$(IsTrimmable)' == 'true') and '$(EnableTrimAnalyzer)' == 'false'"
+           Text="Full requires trimming analysis when trimming is enabled." />
+    <Error Condition="'$(_MultitoolAnalyzerProfile)' == 'full' and '$(PublishSingleFile)' == 'true' and '$(EnableSingleFileAnalyzer)' == 'false'"
+           Text="Full requires single-file analysis when single-file publishing is enabled." />
+    <Error Condition="'$(_MultitoolAnalyzerProfile)' == 'full' and ('$(PublishAot)' == 'true' or '$(IsAotCompatible)' == 'true') and '$(EnableAotAnalyzer)' == 'false'"
+           Text="Full requires AOT analysis when AOT is enabled." />
+  </Target>
+
+  <Target Name="RequireMultitoolFullAnalysisForDistribution" BeforeTargets="PrepareForPublish;GenerateNuspec"
+          DependsOnTargets="ValidateMultitoolAnalyzerProfile">
+    <Error Condition="'$(_MultitoolAnalyzerProfile)' != 'full'"
+           Text="Publishing and packing require AnalyzerProfile=Full. Build the Full profile before using --no-build." />
+  </Target>
+</Project>

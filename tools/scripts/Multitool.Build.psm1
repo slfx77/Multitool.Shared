@@ -95,6 +95,82 @@ function Exit-MultitoolBuildSlot {
     }
 }
 
+function Get-MultitoolBuildPolicy {
+    <# .SYNOPSIS Resolves analyzer policy before admission, rejecting contradictory caller properties. #>
+    param([string]$Action, [string]$AnalyzerProfile, [switch]$SkipAnalyzers,
+        [Nullable[bool]]$CompilerParallel, [string[]]$Property, [string[]]$BuildArgs)
+    $requested = @{}
+    $propertyGroups = @($Property | Where-Object { $_ })
+    for ($index = 0; $index -lt @($BuildArgs).Count; $index++) {
+        $argument = $BuildArgs[$index]
+        if ($argument -match '^(?:--?|-?/)(?:p|property):(.+)$') { $propertyGroups += $Matches[1] }
+        elseif ($argument -match '^(?:--?|-?/)(?:p|property)$' -and $index + 1 -lt $BuildArgs.Count) {
+            $propertyGroups += $BuildArgs[++$index]
+        }
+    }
+    foreach ($group in $propertyGroups) {
+        foreach ($assignment in [Regex]::Split($group, '[;,](?=[A-Za-z_][A-Za-z0-9_.-]*=)')) {
+            if ($assignment -match '^([^=]+)=(.*)$') {
+                $name = $Matches[1].Trim()
+                $value = $Matches[2].Trim().Trim('"', "'")
+                if ($requested.ContainsKey($name) -and $requested[$name] -ne $value) {
+                    throw "Contradictory values for MSBuild property $name. Supply one value."
+                }
+                $requested[$name] = $value
+            }
+        }
+    }
+    if ($AnalyzerProfile -and $requested.ContainsKey('AnalyzerProfile') -and
+        $AnalyzerProfile -ne $requested.AnalyzerProfile) {
+        throw '-AnalyzerProfile contradicts the AnalyzerProfile MSBuild property.'
+    }
+    if (-not $AnalyzerProfile -and $requested.ContainsKey('AnalyzerProfile')) { $AnalyzerProfile = $requested.AnalyzerProfile }
+    if ($SkipAnalyzers -and $requested.ContainsKey('SkipAnalyzers') -and $requested.SkipAnalyzers -ne 'true') {
+        throw '-SkipAnalyzers contradicts the SkipAnalyzers MSBuild property.'
+    }
+    if ($requested.ContainsKey('SkipAnalyzers') -and $requested.SkipAnalyzers -notin 'true', 'false') {
+        throw 'SkipAnalyzers must be true or false.'
+    }
+    $skip = $SkipAnalyzers -or $requested['SkipAnalyzers'] -eq 'true'
+    $requiresFull = $Action -in 'pack', 'publish' -or $requested['CI'] -eq 'true' -or
+        $requested['ContinuousIntegrationBuild'] -eq 'true' -or $env:CI -eq 'true' -or
+        $env:ContinuousIntegrationBuild -eq 'true'
+    if (-not $AnalyzerProfile) {
+        $AnalyzerProfile = if ($skip) { 'Fast' } elseif ($requiresFull) { 'Full' } else { 'Development' }
+    }
+    if ($AnalyzerProfile -notin 'Development', 'Full', 'Fast') {
+        throw 'AnalyzerProfile must be Development, Full or Fast.'
+    }
+    # Canonical spelling also makes dry-run output easy to compare.
+    $AnalyzerProfile = @('Development', 'Full', 'Fast') | Where-Object { $_ -eq $AnalyzerProfile }
+    if ($requiresFull -and $AnalyzerProfile -ne 'Full') {
+        throw 'Pack, publish and CI quality gates require AnalyzerProfile=Full.'
+    }
+    if (($skip -and $AnalyzerProfile -ne 'Fast') -or
+        ($AnalyzerProfile -eq 'Fast' -and $requested.ContainsKey('SkipAnalyzers') -and $requested.SkipAnalyzers -eq 'false')) {
+        throw 'SkipAnalyzers contradicts AnalyzerProfile. SkipAnalyzers=true selects Fast.'
+    }
+    $analyzersEnabled = if ($AnalyzerProfile -eq 'Fast') { 'false' } else { 'true' }
+    foreach ($name in 'RunAnalyzers', 'RunAnalyzersDuringBuild', 'EnableNETAnalyzers') {
+        # Fast skips diagnostic execution; registered analyzers/source generators can remain enabled.
+        if ($name -eq 'EnableNETAnalyzers' -and $AnalyzerProfile -eq 'Fast') { continue }
+        if ($requested.ContainsKey($name) -and $requested[$name] -ne $analyzersEnabled) {
+            throw "$name=$($requested[$name]) contradicts AnalyzerProfile=$AnalyzerProfile."
+        }
+    }
+    $arguments = @("-p:AnalyzerProfile=$AnalyzerProfile", "-p:SkipAnalyzers=$(($analyzersEnabled -eq 'false').ToString().ToLowerInvariant())")
+    if ($null -ne $CompilerParallel) {
+        if ($requested.ContainsKey('CompilerResponseFile')) {
+            throw '-CompilerParallel cannot be combined with a CompilerResponseFile override.'
+        }
+        $responseName = if ($CompilerParallel) { 'compiler-parallel.rsp' } else { 'compiler-serial.rsp' }
+        $responsePath = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "../../build/$responseName"))
+        if (-not (Test-Path -LiteralPath $responsePath -PathType Leaf)) { throw "Compiler response file is missing: $responsePath" }
+        $arguments += "-p:CompilerResponseFile=$responsePath"
+    }
+    return [pscustomobject]@{ AnalyzerProfile = $AnalyzerProfile; CompilerParallel = $CompilerParallel; Arguments = $arguments }
+}
+
 function Get-MultitoolBuildPlan {
     <#
     .SYNOPSIS Produces arguments and process-scoped environment without running tools or acquiring locks.
@@ -106,6 +182,8 @@ function Get-MultitoolBuildPlan {
         [ValidateSet('Shared', 'Application', 'Bethesda', 'Corpus')][string]$Profile = 'Application',
         [ValidateSet('build', 'test', 'pack', 'publish', 'restore')][string]$Action = 'build',
         [string]$Project, [string]$Framework, [string]$Configuration = 'Release',
+        [ValidateSet('Development', 'Full', 'Fast')][string]$AnalyzerProfile,
+        [switch]$SkipAnalyzers, [Nullable[bool]]$CompilerParallel = $null,
         [ValidateRange(0, 64)][int]$MaxNodes = 0,
         [double]$FreeGB = 16, [double]$CompilerHeapCapGB = 0,
         [switch]$Full, [switch]$Isolated, [switch]$Shared,
@@ -115,6 +193,8 @@ function Get-MultitoolBuildPlan {
     if ($Action -eq 'restore' -and $Framework) {
         throw '-Framework cannot be combined with -Action restore. Omit -Framework to restore the full declared framework graph using the committed lock files.'
     }
+    $policy = Get-MultitoolBuildPolicy -Action $Action -AnalyzerProfile $AnalyzerProfile -SkipAnalyzers:$SkipAnalyzers `
+        -CompilerParallel $CompilerParallel -Property $Property -BuildArgs $BuildArgs
     $root = (Resolve-Path -LiteralPath $RepoRoot).ProviderPath
     $key = Get-MultitoolBuildKey $root
     if ($Project) {
@@ -152,12 +232,14 @@ function Get-MultitoolBuildPlan {
     if ($Framework) { $arguments += "-p:TargetFramework=$Framework" }
     $arguments += @($Property | ForEach-Object { "-p:$_" })
     $arguments += @($BuildArgs | Where-Object { $_ -ne '--' })
+    $arguments += $policy.Arguments
     # Ownership properties are appended last; callers cannot redirect the owned compiler pipe.
     $arguments += "-p:UseSharedCompilation=$((-not $isolatedCompiler).ToString().ToLowerInvariant())"
     if (-not $isolatedCompiler) { $arguments += "-p:SharedCompilationId=$pipe" }
     return [pscustomobject]@{
         Arguments = $arguments; Root = $root; Pipe = $pipe; Isolated = $isolatedCompiler
         Configuration = $Configuration
+        AnalyzerProfile = $policy.AnalyzerProfile; CompilerParallel = $policy.CompilerParallel
         Environment = @{
             DOTNET_gcServer = '0'; DOTNET_GCConserveMemory = "$conserve"; MSBUILDDISABLENODEREUSE = '1'
             DOTNET_GCHeapHardLimit = $(if ($cap -gt 0) { '0x{0:X}' -f [int64]($cap * 1GB) } else { $null })
@@ -260,6 +342,8 @@ function Invoke-MultitoolBuild {
         [ValidateSet('Shared', 'Application', 'Bethesda', 'Corpus')][string]$Profile = 'Application',
         [ValidateSet('build', 'test', 'pack', 'publish', 'restore')][string]$Action = 'build',
         [string]$Project, [string]$Framework, [string]$Configuration = 'Release',
+        [ValidateSet('Development', 'Full', 'Fast')][string]$AnalyzerProfile,
+        [switch]$SkipAnalyzers, [Nullable[bool]]$CompilerParallel = $null,
         [ValidateRange(0, 64)][int]$MaxNodes = 0,
         [ValidateSet(2)][int]$MaxConcurrentBuilds = 2,
         [ValidateRange(0, 1024)][double]$CompilerHeapCapGB = 0,
@@ -271,7 +355,8 @@ function Invoke-MultitoolBuild {
     )
     $parameters = @{}
     foreach ($name in 'RepoRoot','Profile','Action','Project','Framework','Configuration','MaxNodes',
-        'CompilerHeapCapGB','Full','Isolated','Shared','Property','BuildArgs') { $parameters[$name] = Get-Variable -Name $name -ValueOnly }
+        'CompilerHeapCapGB','Full','Isolated','Shared','SkipAnalyzers','CompilerParallel','Property','BuildArgs') { $parameters[$name] = Get-Variable -Name $name -ValueOnly }
+    if ($AnalyzerProfile) { $parameters.AnalyzerProfile = $AnalyzerProfile }
     $parameters.FreeGB = Get-MultitoolFreeMemoryGB
     $plan = Get-MultitoolBuildPlan @parameters
     if ($DryRun) {

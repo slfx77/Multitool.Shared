@@ -1,7 +1,8 @@
 <Project>
   <!-- Production dependencies shared by the application adapters and this foundation.
-       Consumer-specific compiler, analyzer, test and game-library versions remain
-       in each application's Directory.Packages.props. Import before restore. -->
+       Analyzer versions live in Multitool.Analyzers.Versions.props; compiler, test
+       and game-library versions remain in each application's Directory.Packages.props.
+       Import before restore. -->
   <ItemGroup Label="Multitool shared production dependencies">
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.4.0" />
     <PackageVersion Include="Microsoft.Graphics.Win2D" Version="1.4.0" />

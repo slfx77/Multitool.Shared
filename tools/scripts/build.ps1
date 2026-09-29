@@ -2,6 +2,8 @@
 .SYNOPSIS Builds, tests, packs or publishes Shared through bounded machine-wide admission.
 .DESCRIPTION Uses a checkout-specific compiler pipe; never shuts down other compiler servers.
 DryRun prints the resolved arguments without locks, SDK execution or environment changes.
+AnalyzerProfile defaults to Development; pack/publish require Full. SkipAnalyzers selects Fast.
+CompilerParallel controls compiler/analyzer concurrency; omitted preserves the compiler default.
 #>
 [CmdletBinding(PositionalBinding = $false)]
 param(
@@ -9,6 +11,9 @@ param(
     [string]$Project,
     [string]$Framework,
     [string]$Configuration = 'Release',
+    [ValidateSet('Development', 'Full', 'Fast')][string]$AnalyzerProfile,
+    [switch]$SkipAnalyzers,
+    [Nullable[bool]]$CompilerParallel = $null,
     [int]$MaxNodes = 0,
     [int]$MaxConcurrentBuilds = 2,
     [double]$CompilerHeapCapGB = 0,

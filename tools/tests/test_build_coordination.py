@@ -25,7 +25,8 @@ class BuildCoordinationTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(prefix="multitool-build-")
         self.root = Path(self.temp.name)
         self.children = []
-        self.env = {**os.environ, "TEST_BUILD_MODULE": str(MODULE), "TEST_BUILD_ROOT": str(self.root)}
+        self.env = {**os.environ, "CI": "", "ContinuousIntegrationBuild": "",
+                    "TEST_BUILD_MODULE": str(MODULE), "TEST_BUILD_ROOT": str(self.root)}
 
     def tearDown(self):
         """Terminate only the test's own synthetic workers and remove its scratch directory."""
@@ -111,6 +112,99 @@ class BuildCoordinationTests(unittest.TestCase):
         self.assertIn("-p:TargetFramework=net10.0-windows10.0.19041.0", result.stdout)
         self.assertNotIn("-p:TargetFrameworks=", result.stdout)
 
+    def test_analyzer_profiles_preserve_scope_and_resolve_legacy_properties(self):
+        """All entry routes select one profile without changing the separate Bethesda GUI scope."""
+        result = self.invoke("""
+            $env:CI=''
+            $plans = @(
+                (Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Profile Bethesda),
+                (Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Profile Bethesda -Full),
+                (Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -AnalyzerProfile Full),
+                (Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Action pack),
+                (Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Action publish),
+                (Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -SkipAnalyzers),
+                (Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Property 'SkipAnalyzers=true'),
+                (Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -BuildArgs '/p:AnalyzerProfile=Fast;EnableNETAnalyzers=true'),
+                (Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -BuildArgs '--property','AnalyzerProfile=full'),
+                (Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -Property 'ContinuousIntegrationBuild=true')
+            )
+            $env:ContinuousIntegrationBuild='true'
+            $plans += Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT
+            try {
+                Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -SkipAnalyzers
+                throw 'CI environment accepted an unchecked profile'
+            } catch { if ($_.Exception.Message -notlike '*require AnalyzerProfile=Full*') { throw } }
+            $plans | ConvertTo-Json -Depth 5 -Compress
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plans = json.loads(result.stdout)
+        expected = ("Development", "Development", "Full", "Full", "Full", "Fast", "Fast", "Fast", "Full", "Full", "Full")
+        self.assertEqual([plan["AnalyzerProfile"] for plan in plans], list(expected))
+        for plan, profile in zip(plans, expected):
+            self.assertIn(f"-p:AnalyzerProfile={profile}", plan["Arguments"])
+            self.assertIn(f"-p:SkipAnalyzers={str(profile == 'Fast').lower()}", plan["Arguments"])
+        self.assertIn("-p:BuildTestsOnly=true", plans[0]["Arguments"])
+        self.assertNotIn("-p:BuildTestsOnly=true", plans[1]["Arguments"])
+
+    def test_conflicting_analyzer_profiles_fail_before_admission(self):
+        """A profile cannot disguise disabled analyzers or weaken a package/CI quality gate."""
+        result = self.invoke("""
+            $env:CI=''
+            function global:dotnet { throw 'SDK must not run' }
+            & (Get-Module Multitool.Build) {
+                function script:Enter-MultitoolBuildSlot { throw 'Admission must not run' }
+            }
+            $cases = @(
+                @{AnalyzerProfile='Full';SkipAnalyzers=$true},
+                @{AnalyzerProfile='Development';Property=@('SkipAnalyzers=true')},
+                @{AnalyzerProfile='Fast';Property=@('SkipAnalyzers=false')},
+                @{AnalyzerProfile='Full';BuildArgs=@('-p:AnalyzerProfile=Fast')},
+                @{Property=@('AnalyzerProfile=Full','AnalyzerProfile=Fast')},
+                @{Property=@('AnalyzerProfile=Unknown')},
+                @{Property=@('SkipAnalyzers=invalid')},
+                @{Action='pack';AnalyzerProfile='Development'},
+                @{Action='publish';SkipAnalyzers=$true},
+                @{AnalyzerProfile='Fast';Property=@('ContinuousIntegrationBuild=true')},
+                @{AnalyzerProfile='Full';Property=@('RunAnalyzers=false')},
+                @{AnalyzerProfile='Development';BuildArgs=@('--property:RunAnalyzersDuringBuild=false')},
+                @{AnalyzerProfile='Development';Property=@('EnableNETAnalyzers=false')},
+                @{AnalyzerProfile='Fast';Property=@('RunAnalyzersDuringBuild=true')}
+            )
+            foreach ($case in $cases) {
+                try { Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT @case; throw 'Conflicting policy was accepted' }
+                catch { if ($_.Exception.Message -notmatch 'contradict|require AnalyzerProfile=Full|must be') { throw } }
+            }
+            if (Test-Path -LiteralPath (Join-Path $env:TEST_BUILD_ROOT obj)) { throw 'Rejected policy wrote output' }
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_compiler_parallel_uses_real_response_switches_without_changing_defaults(self):
+        """Explicit concurrency changes reach Csc through response files, not an unmapped MSBuild property."""
+        result = self.invoke("""
+            $a = Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT
+            $b = Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -CompilerParallel:$false -MaxNodes 1
+            $c = Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -CompilerParallel:$true
+            foreach ($plan in @($b,$c)) {
+                $arg = @($plan.Arguments | Where-Object { $_ -like '-p:CompilerResponseFile=*' })
+                if ($arg.Count -ne 1) { throw 'Missing compiler response file' }
+                $text = (Get-Content -LiteralPath $arg[0].Substring('-p:CompilerResponseFile='.Length) -Raw).Trim()
+                $expected = if ($plan.CompilerParallel) { '/parallel+' } else { '/parallel-' }
+                if ($text -ne $expected) { throw 'Wrong compiler concurrency switch' }
+            }
+            try {
+                Get-MultitoolBuildPlan -RepoRoot $env:TEST_BUILD_ROOT -CompilerParallel:$false -Property 'CompilerResponseFile=foreign.rsp'
+                throw 'Caller response file was silently overwritten'
+            } catch { if ($_.Exception.Message -notlike '*cannot be combined with a CompilerResponseFile override*') { throw } }
+            @($a,$b,$c) | ConvertTo-Json -Depth 5 -Compress
+        """)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        a, b, c = json.loads(result.stdout)
+        self.assertIsNone(a["CompilerParallel"])
+        self.assertFalse(any(arg.startswith("-p:CompilerResponseFile=") for arg in a["Arguments"]))
+        self.assertFalse(b["CompilerParallel"])
+        self.assertIn("-m:1", b["Arguments"])
+        self.assertTrue(c["CompilerParallel"])
+
     def test_selected_framework_reaches_fake_sdk_without_replacing_restore_graph(self):
         """Build actions retain one compile TFM and locked restore without overriding declared framework lists."""
         result = self.invoke("""
@@ -121,6 +215,8 @@ class BuildCoordinationTests(unittest.TestCase):
                     $args -notcontains ('-p:TargetFramework=' + $global:ExpectedFramework) -or
                     @($args | Where-Object { $_ -like '-p:TargetFrameworks=*' }).Count -ne 0 -or
                     $args -notcontains '-p:RestoreLockedMode=true' -or
+                    $args -notcontains ('-p:AnalyzerProfile=' + $global:ExpectedAnalyzerProfile) -or
+                    @($args | Where-Object { $_ -like '-p:CompilerResponseFile=*compiler-serial.rsp' }).Count -ne 1 -or
                     $args -notcontains '--verbosity:quiet' -or
                     $args[-1] -ne '-p:UseSharedCompilation=false') { throw 'Framework selection changed invocation ownership' }
                 if ($global:Admissions -ne $global:Releases + 1 -or $env:DOTNET_gcServer -ne '0') {
@@ -146,7 +242,8 @@ class BuildCoordinationTests(unittest.TestCase):
             foreach ($action in @('build','test','publish','pack')) {
                 foreach ($framework in @('net10.0','net10.0-windows10.0.19041.0')) {
                     $global:ExpectedAction=$action; $global:ExpectedFramework=$framework
-                    $code=Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -Action $action -Framework $framework -Isolated -Property RestoreLockedMode=true -BuildArgs '--verbosity:quiet'
+                    $global:ExpectedAnalyzerProfile=if ($action -in 'pack','publish') { 'Full' } else { 'Development' }
+                    $code=Invoke-MultitoolBuild -RepoRoot $env:TEST_BUILD_ROOT -Action $action -Framework $framework -Isolated -CompilerParallel:$false -Property RestoreLockedMode=true -BuildArgs '--verbosity:quiet'
                     if ($code -ne 0 -or $env:DOTNET_gcServer -ne 'sentinel' -or (Get-Location).Path -ne $before) {
                         throw 'Framework invocation changed caller state'
                     }

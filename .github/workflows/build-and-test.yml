@@ -1,0 +1,99 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-quality:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Verify build coordination
+        env:
+          # Exercise local profile defaults independently of the hosted runner's CI default.
+          CI: 'false'
+        run: python -m unittest discover -s tools/tests -p test_build_coordination.py -v
+
+      - name: Restore dependencies
+        run: dotnet restore Multitool.Shared.slnx -p:AnalyzerProfile=Full -p:Platform=x64
+
+      - name: Verify analyzer policy with SDK fixtures
+        shell: pwsh
+        env:
+          # These isolated fixtures deliberately exercise Development and Fast as well as Full.
+          CI: 'false'
+        # The solution restore above supplies the fixture's cached Roslyn 5.0 references.
+        run: ./tools/validation/analyzer-policy.ps1
+
+      - name: Build with all analyzers
+        run: dotnet build Multitool.Shared.slnx --configuration Release --no-restore -p:AnalyzerProfile=Full -p:Platform=x64
+
+      - name: Run shared tests
+        shell: pwsh
+        run: |
+          $projects = @(
+            'Slfx77.Multitool.Core.Tests',
+            'Slfx77.Multitool.DevTools.Tests',
+            'Slfx77.Multitool.Media.Tests',
+            'Slfx77.Multitool.Media.Blender.Tests',
+            'Slfx77.Multitool.WinUI.Tests',
+            'Slfx77.Multitool.WinUI.Direct3D12.Tests'
+          )
+          $results = Join-Path $PWD 'TestResults'
+          New-Item -ItemType Directory -Path $results -Force | Out-Null
+          foreach ($project in $projects) {
+            # Resolve the Full-profile executable through MSBuild instead of assuming a bin path.
+            # These are xUnit v3 executables; runner options follow dotnet run's separator.
+            dotnet run --project "tests/$project/$project.csproj" `
+              --configuration Release `
+              -p:AnalyzerProfile=Full `
+              -p:Platform=x64 `
+              --no-build `
+              -- `
+              --results-directory $results `
+              --report-xunit-trx `
+              --report-xunit-trx-filename "$project.trx" `
+              --minimum-expected-tests 1
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "::error::$project failed with exit code $LASTEXITCODE"
+              exit $LASTEXITCODE
+            }
+          }
+
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shared-test-results
+          path: ./TestResults
+          retention-days: 30
+
+      - name: Upload Analyzer Policy Results
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shared-analyzer-policy-results
+          path: |
+            ./TestOutput/analyzer-policy-*/receipt.json
+            ./TestOutput/analyzer-policy-*/logs/*.log
+          retention-days: 30

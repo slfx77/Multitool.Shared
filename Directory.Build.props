@@ -1,5 +1,9 @@
 <Project>
   <PropertyGroup>
+    <MultitoolEnableAnalyzerPackages>true</MultitoolEnableAnalyzerPackages>
+  </PropertyGroup>
+  <Import Project="build/Multitool.Analyzers.props" />
+  <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>

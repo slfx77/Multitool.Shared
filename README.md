@@ -15,12 +15,14 @@ buildable and releasable.
 
 ```powershell
 pwsh -NoProfile -File tools/scripts/build.ps1
-dotnet tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll
+dotnet tests/Slfx77.Multitool.Core.Tests/bin/development/Release/net10.0/Slfx77.Multitool.Core.Tests.dll
 ```
 
 The build wrapper uses the same machine-wide lock as the application repositories.
 Compiler memory settings apply only to its child processes. Use `-Project` for a
-specific project. Applications consume the shared source through a pinned Git
+specific project. Ordinary builds use the `Development` analyzer profile; see
+[analyzer profiles](docs/analyzer-profiles.md) for Full quality gates, Fast iteration,
+output paths and profiling commands. Applications consume the shared source through a pinned Git
 submodule at `shared/Multitool.Shared` and direct project references:
 
 ```powershell

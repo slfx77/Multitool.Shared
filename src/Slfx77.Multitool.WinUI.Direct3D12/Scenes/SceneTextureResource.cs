@@ -5,7 +5,7 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <summary>One default-heap texture whose wrapper is retained before fallible native creation.</summary>
 /// <param name="device">Borrowed device whose lifetime encloses this owner.</param>
 /// <param name="allocation">Already admitted exact source identity and native footprint.</param>
-/// <param name="upload">Separately retained staging owner that encloses every GPU copy using it.</param>
+/// <param name="upload">Borrowed staging retained by the texture graph, then its device submission, until the initial copy retires.</param>
 internal sealed class SceneTextureResource(Direct3D12Device device, SceneTextureAllocation allocation,
     SceneUploadBuffer upload) : IDisposable
 {
@@ -45,7 +45,8 @@ internal sealed class SceneTextureResource(Direct3D12Device device, SceneTexture
 
     /// <summary>Records every admitted mip upload and one transition on the containing graph's current recorder.</summary>
     /// <param name="commands">The exact shared recorder verified by the containing texture graph.</param>
-    /// <remarks>The containing owner prevents retries after partial recording; no queue or submission is created here.</remarks>
+    /// <remarks>The containing owner transfers staging before recording and prevents retries after partial recording.
+    /// Successful later frames use the default texture without touching staging; no queue or submission is created here.</remarks>
     internal void RecordUpload(ID3D12GraphicsCommandList commands)
     {
         for (var mip = 0; mip < allocation.Mips.Count; mip++)

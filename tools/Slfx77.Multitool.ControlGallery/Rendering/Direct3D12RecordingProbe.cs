@@ -118,6 +118,7 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
             Require(surface.PixelWidth == 192 && surface.PixelHeight == 120, "the live public surface accepts resize after retirement");
             Present(renderer, surface, 0, "resized external renderer", token);
             Capture(surface, "resized-green", 0, token);
+            CheckSubmissionRetirement(lease, surface, token);
             Require(_graphics.LeaseCount == 2 && _foreignGraphics.LeaseCount == 1,
                 "rejected callback disposal leaves all borrowed graphics leases owned");
             _finished = true;
@@ -306,6 +307,68 @@ internal sealed class Direct3D12RecordingProbe : IAsyncDisposable
         try { _ = frame.CommandList; }
         catch (InvalidOperationException) { frameRejected = true; }
         Require(frameRejected, "default frame context rejects native recorder access");
+    }
+
+    /// <summary>Exercises public transfer, real fence retirement, release reentry and retry without treating Present as completion.</summary>
+    /// <param name="lease">Borrowed native lease used to prove queue retirement.</param>
+    /// <param name="surface">The mounted target retained through each submission.</param>
+    /// <param name="token">Cancellation checked before new native work.</param>
+    private void CheckSubmissionRetirement(INativeViewportGraphicsLease lease, Direct3D12Surface surface, CancellationToken token)
+    {
+        var context = Direct3D12RenderContext.FromLease(lease);
+        var releases = new RetiredResourceDisposal();
+        var transferred = false;
+        var attempts = 0;
+        _cleanup.Add(() => { if (!transferred) releases.Dispose(); }, "untransferred public release fixture");
+        releases.Add(() =>
+        {
+            attempts++;
+            Expect<InvalidOperationException>(lease.Dispose, "a deferred disposer cannot release its borrowed lease");
+            Expect<InvalidOperationException>(() => surface.Resize(193, 120), "a deferred disposer cannot resize the presentation surface");
+            Expect<InvalidOperationException>(() => context.Prepare(0,
+                static (in Direct3D12PreparationContext preparation, int state) => { }, token),
+                "a deferred disposer cannot reenter native preparation");
+            if (attempts == 1) throw new InvalidOperationException("First release intentionally fails after proven completion.");
+        }, "retryable public retirement");
+        var frame = NextFrame();
+        Require(context.Render(surface, in frame, (Resources: releases, Accepted: (Action)(() => transferred = true)),
+            static (in Direct3D12FrameContext recording, (RetiredResourceDisposal Resources, Action Accepted) state) =>
+            {
+                recording.RetireAfterFrame(state.Resources, "public frame resource");
+                state.Accepted();
+            }, token), "the public frame transfers deferred ownership and presents");
+        _frames++;
+        Require(transferred && attempts == 0 && _graphics.Device!.PendingSubmissionResources == 1,
+            "successful presentation retains resources until actual completion proof");
+        Require(lease.EstablishRetirement(out var failure) == NativeViewportRetirement.Drained && failure is null,
+            "a failed release does not invalidate the actual GPU retirement proof");
+        Require(attempts == 1 && _graphics.Device!.PendingSubmissionResources == 1,
+            "failed deferred release remains owned for a later retry");
+        context.Prepare(0, static (in Direct3D12PreparationContext preparation, int state) => { }, token);
+        Require(attempts == 2 && _graphics.Device!.PendingSubmissionResources == 0,
+            "later admission retries deferred release and restores its bounded capacity");
+
+        var aborted = Direct3D12RenderContext.FromLease(lease);
+        var abandoned = new RetiredResourceDisposal();
+        var abandonedTransferred = false;
+        var abandonedReleases = 0;
+        _cleanup.Add(() => { if (!abandonedTransferred) abandoned.Dispose(); }, "untransferred canceled release fixture");
+        abandoned.Add(() => abandonedReleases++, "definitely unsubmitted resource");
+        using var canceled = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var abortedFrame = NextFrame();
+        var priorFence = _graphics.Device.LastSignaledFence;
+        Expect<OperationCanceledException>(() => aborted.Render(surface, in abortedFrame,
+            (Resources: abandoned, Accepted: (Action)(() => abandonedTransferred = true), Cancellation: canceled),
+            static (in Direct3D12FrameContext recording,
+                (RetiredResourceDisposal Resources, Action Accepted, CancellationTokenSource Cancellation) state) =>
+            {
+                recording.RetireAfterFrame(state.Resources, "aborted frame resource");
+                state.Accepted();
+                state.Cancellation.Cancel();
+            }, canceled.Token), "cancellation after ownership transfer aborts an unsubmitted frame");
+        Require(abandonedTransferred && abandonedReleases == 1 && aborted.IsFaulted &&
+            _graphics.Device.PendingSubmissionResources == 0 && _graphics.Device.LastSignaledFence == priorFence,
+            "definitely unsubmitted resources retire once without inventing a completion fence");
     }
 
     /// <summary>Captures actual presented pixels and compares interior samples with literal UNorm colors.</summary>

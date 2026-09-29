@@ -83,6 +83,24 @@ public readonly ref struct Direct3D12FrameContext
     /// <exception cref="InvalidOperationException">This context has no matching active callback on the current thread.</exception>
     public NativeViewportFrame Frame { get { VerifyActive(); return _frame; } }
 
+    /// <summary>Transfers a resource used only by this recording for release after its GPU use has retired.</summary>
+    /// <param name="resource">Owned resource or release group supporting retry after partial disposal failure.</param>
+    /// <param name="label">Diagnostic label identifying the transferred ownership.</param>
+    /// <param name="stage">Nonnegative release stage within this frame; lower stages release dependents first.</param>
+    /// <exception cref="InvalidOperationException">The context is stale, accessed on another thread, or the 65,536 pending-registration cap is reached.</exception>
+    /// <exception cref="ArgumentNullException">The resource or label is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The stage is negative.</exception>
+    /// <remarks>Ownership transfers only when this call succeeds. Do not dispose or reuse the resource
+    /// afterward or reference it in later frames. Preparation and earlier submissions must already have
+    /// retired any other users. Presentation is not completion proof; possibly submitted resources remain
+    /// owned until a real completion fence or full retirement. A definitely abandoned recording can release
+    /// them without a fence. Releases run outside this callback, on the native owner thread.</remarks>
+    public void RetireAfterFrame(IDisposable resource, string label, int stage = 0)
+    {
+        VerifyActive();
+        _device!.RetireAfterCurrentFrame(resource, label, stage);
+    }
+
     /// <summary>Rejects default contexts, expired callbacks and access outside the owning thread.</summary>
     /// <exception cref="InvalidOperationException">This context has no matching active callback.</exception>
     private void VerifyActive()

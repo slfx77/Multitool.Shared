@@ -137,6 +137,10 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     internal int LastDrawCount { get; private set; }
     /// <summary>Gets the admitted visible color/depth sample count, or zero before device admission.</summary>
     internal uint SampleCount { get; private set; }
+    /// <summary>Gets conservative aligned texture staging bytes still owned before verified upload retirement.</summary>
+    internal ulong TextureUploadAllocationBytes => _textures?.UploadAllocationBytes ?? 0;
+    /// <summary>Gets admitted default texture bytes plus staging that has not fully retired.</summary>
+    internal ulong ResidentTextureAllocationBytes => _textures?.ResidentAllocationBytes ?? 0;
 
     /// <summary>Changes camera and lighting together without recreating the scene or any native resource owner.</summary>
     /// <param name="parameters">Complete finite camera and lighting sample.</param>

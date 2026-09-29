@@ -8,6 +8,8 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 /// <param name="Description">The admitted RGBA8 or linear float32 resource with its full level count.</param>
 /// <param name="Mips">Checked adapter row placements for every source level.</param>
 /// <param name="UploadBytes">Complete copyable footprint size, bounded to the mapped span domain.</param>
-/// <param name="AllocationBytes">Combined aligned default and retained upload allocation cost.</param>
+/// <param name="UploadAllocationBytes">Adapter-aligned staging allocation retired after its copy completes.</param>
+/// <param name="AllocationBytes">Combined aligned default and upload allocation cost at peak residency.</param>
 internal readonly record struct SceneTextureAllocation(int ImageIndex, IReadOnlyList<SceneTextureLevel> Levels,
-    ResourceDescription Description, IReadOnlyList<SceneTextureMipAllocation> Mips, int UploadBytes, ulong AllocationBytes);
+    ResourceDescription Description, IReadOnlyList<SceneTextureMipAllocation> Mips, int UploadBytes,
+    ulong UploadAllocationBytes, ulong AllocationBytes);

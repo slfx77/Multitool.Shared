@@ -82,13 +82,22 @@ internal sealed class SceneMultisampleProbe : IAsyncDisposable
                 var renderer = await PrepareAsync(fixture.Document, fixture.Background, fixture.Alpha, samples, lease,
                     16UL * Megabyte, token);
                 var id = fixture.Id + "-" + samples;
-                var pixels = Capture(renderer, token);
+                var verifyUploads = fixture.Id == "mask-filtered" && samples == 4;
+                var pixels = Capture(renderer, verifyUploads, token);
                 Save(id, pixels, SceneMultisampleProbeInputs.Size, SceneMultisampleProbeInputs.Size,
                     "production offscreen BGRA: premultiplied linear coverage encoded as sRGB", renderer.SampleCount);
                 if (fixture.Id is "opaque-diagonal" or "mask-filtered") CheckCoverage(id, pixels, samples);
                 else if (fixture.Id == "blend-transparent") CheckPixel(id, pixels, 32, 32, 188, 128);
                 else if (fixture.Id == "blend-quarter") CheckPixel(id, pixels, 32, 32, 207, 255);
                 else if (fixture.Id == "additive-quarter") CheckPixel(id, pixels, 32, 32, 188, 255);
+                if (verifyUploads)
+                {
+                    var repeated = Capture(renderer, false, token);
+                    Save(id + "-retired-uploads", repeated, SceneMultisampleProbeInputs.Size, SceneMultisampleProbeInputs.Size,
+                        "same texture and renderer after upload staging retirement", renderer.SampleCount);
+                    Require(pixels.AsSpan().SequenceEqual(repeated) && renderer.TextureUploadAllocationBytes == 0,
+                        "retiring texture staging preserves every rendered pixel on a later frame");
+                }
             }
             foreach (var samples in new uint[] { 1, 4 })
                 Equivalent("transmission-diagonal-" + samples, "opaque-diagonal-" + samples,
@@ -141,9 +150,10 @@ internal sealed class SceneMultisampleProbe : IAsyncDisposable
 
     /// <summary>Records an actual resolved target copy and waits for a healthy completed native fence before mapping.</summary>
     /// <param name="renderer">The production renderer with its explicitly admitted sample count.</param>
+    /// <param name="verifyUploadRetirement">Whether to observe staging ownership on either side of actual GPU completion.</param>
     /// <param name="token">Cancellation that cannot replace mandatory GPU retirement.</param>
     /// <returns>Owned tightly packed premultiplied BGRA bytes from the actual target.</returns>
-    private byte[] Capture(SceneRenderer renderer, CancellationToken token)
+    private byte[] Capture(SceneRenderer renderer, bool verifyUploadRetirement, CancellationToken token)
     {
         var device = _graphics.Device!;
         var target = new Direct3D12OffscreenTarget(device);
@@ -152,8 +162,24 @@ internal sealed class SceneMultisampleProbe : IAsyncDisposable
         var readback = new Direct3D12TargetReadback(device);
         _cleanup.Add(readback, "multisample readback");
         readback.Initialize(target.CurrentTarget().Buffer, Megabyte);
+        var uploadBytes = renderer.TextureUploadAllocationBytes;
+        var residentBytes = renderer.ResidentTextureAllocationBytes;
+        if (verifyUploadRetirement)
+            Require(uploadBytes > 0 && residentBytes > uploadBytes, "texture staging and default allocations are present before the first recording");
         renderer.RenderOffscreen(target, readback, token);
+        if (verifyUploadRetirement)
+            Require(renderer.TextureUploadAllocationBytes == uploadBytes && device.PendingSubmissionResources == 1,
+                "submitted texture staging remains owned until real GPU completion");
         var pixels = readback.Read(token);
+        if (verifyUploadRetirement)
+            Check(renderer.TextureUploadAllocationBytes == 0 && device.PendingSubmissionResources == 0 &&
+                renderer.ResidentTextureAllocationBytes == residentBytes - uploadBytes,
+                "healthy fence completion releases staging while retaining the default textures", new JsonObject
+                {
+                    ["releasedAlignedUploadBytes"] = uploadBytes, ["initialResidentBytes"] = residentBytes,
+                    ["remainingResidentBytes"] = renderer.ResidentTextureAllocationBytes,
+                    ["completedFence"] = device.LastCompletedFence
+                });
         _frames++;
         return pixels;
     }

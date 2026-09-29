@@ -6,11 +6,12 @@ using Vortice.DXGI;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 
-/// <summary>Owns exact-index scene textures, retained uploads, sRGB/linear views, complete mip uploads and explicit min/mag/mip samplers.</summary>
+/// <summary>Owns exact-index scene textures, staged uploads, sRGB/linear views, complete mip uploads and explicit min/mag/mip samplers.</summary>
 /// <remarks>Register this owner before Initialize. RecordUploads runs once on the caller's current shared BeginFrame;
-/// Bind and draws follow it, and CompleteUploads follows a successful Present. Any recording or Present failure
-/// requires retiring this owner; partially transitioned textures are never retried. Upload staging remains allocated
-/// until disposal, which requires the containing session's GPU retirement proof. This owner creates no queue or submission.</remarks>
+/// Bind and draws follow it, and CompleteUploads follows successful submission/presentation. Any recording or Present
+/// failure requires retiring this owner; partially transitioned textures are never retried. The first recording transfers
+/// staging to the device, which releases it only after a definite abort or proven GPU retirement. Texture and descriptor
+/// disposal still requires the containing session's retirement proof. This owner creates no queue or submission.</remarks>
 /// <param name="device">Borrowed shared device whose lifetime encloses all resources.</param>
 /// <param name="pixels">Privately prepared typed texture pixels and exact selected pose/image identity.</param>
 internal sealed unsafe class SceneTextureResources(Direct3D12Device device, SceneTexturePixels pixels) : IDisposable
@@ -28,6 +29,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     private const int MaterialRoleCount = 8;
 
     private readonly RetiredResourceDisposal _resources = new();
+    private readonly RetiredResourceDisposal _uploads = new();
     private readonly Dictionary<int, int> _imageDescriptors = [];
     private readonly Dictionary<int, int> _samplerDescriptors = [];
     private readonly Dictionary<int, (int Texture, int Sampler)> _materialDescriptors = [];
@@ -45,13 +47,25 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     private bool _recordingAttempted;
     private bool _recorded;
     private bool _uploadsComplete;
+    private bool _uploadsTransferred;
+    private ulong _uploadAllocationBytes;
+    private ulong _textureAllocationBytes;
 
-    /// <summary>Gets the admitted adapter-aligned default-texture and retained-upload allocation bytes, including white fallback.</summary>
+    /// <summary>Gets the admitted peak adapter-aligned default-texture and upload allocation bytes, including white fallback.</summary>
     /// <remarks>Descriptor/driver overhead, CPU pixels, managed plans and other scene resources are separate budgets.</remarks>
     internal ulong AllocationBytes { get; private set; }
 
+    /// <summary>Gets conservative aligned staging bytes still owned by this graph or its device submission.</summary>
+    /// <remarks>A partial allocation or failed release may retain the whole admitted staging count. Zero means the
+    /// staging owner has no pending releases; successful presentation alone never clears this count.</remarks>
+    internal ulong UploadAllocationBytes => _uploads.HasPending ? _uploadAllocationBytes : 0;
+
+    /// <summary>Gets conservative aligned default-texture and still-owned staging bytes after any completed staging retirement.</summary>
+    /// <remarks>Partial initialization or release may retain the full admitted texture count. Descriptor and driver costs remain excluded.</remarks>
+    internal ulong ResidentAllocationBytes => _textureAllocationBytes + UploadAllocationBytes;
+
     /// <summary>Preflights every native allocation and descriptor count before creating the texture graph.</summary>
-    /// <param name="maximumAllocationBytes">Maximum combined aligned default/upload resource bytes; staging remains retained through disposal.</param>
+    /// <param name="maximumAllocationBytes">Maximum combined aligned default/upload resource bytes at peak residency.</param>
     /// <param name="cancellationToken">Cancellation checked during source preflight, allocation and row copies.</param>
     /// <exception cref="ArgumentOutOfRangeException">The complete allocation graph exceeds the supplied budget.</exception>
     /// <exception cref="InvalidOperationException">Initialization was attempted, a descriptor cap is exceeded, or a native footprint is invalid.</exception>
@@ -64,6 +78,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (_initializationAttempted) throw new InvalidOperationException("Scene texture graph initialization is one-shot.");
         _initializationAttempted = true;
+        _resources.Add(ReleaseUntransferredUploads, "unsubmitted texture staging");
         cancellationToken.ThrowIfCancellationRequested();
         if (pixels.Images.Values.Any(static image => image.IsLinearFloat)) ValidateFloatTextureSupport();
         device.PrepareResourceUpdates();
@@ -96,6 +111,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
             new(Preflight(-1, [new SceneTextureLevel(new DecodedImage(1, 1, new byte[] { 255, 255, 255, 255 }))]), null)
         };
         ulong total = plans[0].Primary.AllocationBytes;
+        ulong uploadTotal = plans[0].Primary.UploadAllocationBytes;
         var resourceCount = 1;
         foreach (var imageIndex in pixels.Images.Keys)
         {
@@ -109,12 +125,15 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
                 ? Preflight(imageIndex, dataLevels) : null;
             plans.Add(new SceneTexturePlan(primary, data));
             total = checked(total + primary.AllocationBytes + (data?.AllocationBytes ?? 0));
+            uploadTotal = checked(uploadTotal + primary.UploadAllocationBytes + (data?.UploadAllocationBytes ?? 0));
             resourceCount = checked(resourceCount + (data.HasValue ? 2 : 1));
         }
         if (total > maximumAllocationBytes)
             throw new ArgumentOutOfRangeException(nameof(maximumAllocationBytes), "The complete texture/upload graph exceeds its aligned resource budget.");
         cancellationToken.ThrowIfCancellationRequested();
         AllocationBytes = total;
+        _uploadAllocationBytes = uploadTotal;
+        _textureAllocationBytes = total - uploadTotal;
         InitializeHeaps(textureDescriptorCount, samplerCount);
         _textures = new SceneTextureResource[resourceCount];
         var resourceIndex = 0;
@@ -168,7 +187,9 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     /// <summary>Records the complete initial upload exactly once; completed later frames require no upload commands.</summary>
     /// <param name="commands">The exact current shared BeginFrame recorder.</param>
     /// <exception cref="InvalidOperationException">Recording is foreign, previously failed, or awaits successful Present acknowledgement.</exception>
-    /// <remarks>The attempted flag precedes all native calls. On any failure the caller must retire this graph, never retry it.</remarks>
+    /// <remarks>The attempted flag precedes all native calls. The device receives the complete staging owner before
+    /// any copy command is recorded, so partial recording retains one retirement owner. A rejected transfer leaves
+    /// ownership here. On any failure the caller must retire this graph, never retry it.</remarks>
     internal void RecordUploads(ID3D12GraphicsCommandList commands)
     {
         VerifyReady();
@@ -176,13 +197,15 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         if (_uploadsComplete) return;
         if (_recordingAttempted) throw new InvalidOperationException("A texture upload recording cannot be retried before successful presentation.");
         _recordingAttempted = true;
+        device.RetireAfterCurrentFrame(_uploads, "scene texture upload staging");
+        _uploadsTransferred = true;
         foreach (var texture in _textures) texture.RecordUpload(commands);
         _recorded = true;
     }
 
     /// <summary>Marks successful submission/presentation; the caller invokes this only after the shared Present returns successfully.</summary>
     /// <exception cref="InvalidOperationException">The initial complete recording has not succeeded.</exception>
-    /// <remarks>This is not a GPU retirement proof. Upload staging remains owned until final retirement and disposal.</remarks>
+    /// <remarks>This is not a GPU retirement proof. The device independently retains staging until its submission retires.</remarks>
     internal void CompleteUploads()
     {
         VerifyReady();
@@ -384,7 +407,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
     private SceneTextureResource CreateTexture(SceneTextureAllocation allocation, CancellationToken cancellationToken)
     {
         var upload = new SceneUploadBuffer(device);
-        _resources.Add(upload, "retained texture staging");
+        _uploads.Add(upload, "texture staging");
         var texture = new SceneTextureResource(device, allocation, upload);
         _resources.Add(texture, "scene default texture");
         texture.Initialize();
@@ -467,8 +490,18 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         var allocation = device.Device.GetResourceAllocationInfo(0, description).SizeInBytes;
         if (allocation == 0 || allocation == ulong.MaxValue)
             throw new InvalidOperationException("The adapter rejected the scene texture allocation.");
-        allocation = checked(allocation + SceneUploadBuffer.GetAllocationSize(device, uploadBytes));
-        return new SceneTextureAllocation(imageIndex, levels, description, mips, uploadBytes, allocation);
+        var uploadAllocation = SceneUploadBuffer.GetAllocationSize(device, uploadBytes);
+        allocation = checked(allocation + uploadAllocation);
+        return new SceneTextureAllocation(imageIndex, levels, description, mips, uploadBytes, uploadAllocation, allocation);
+    }
+
+    /// <summary>Releases staging from failed preparation or an unrecorded graph while preserving device-owned submissions.</summary>
+    /// <remarks>The device becomes the sole release owner immediately after a successful transfer. Failed local
+    /// releases remain in the staging collection and keep this cleanup action pending for a later retired retry.</remarks>
+    /// <exception cref="AggregateException">A local staging release failed and remains owned.</exception>
+    private void ReleaseUntransferredUploads()
+    {
+        if (!_uploadsTransferred) _uploads.Dispose();
     }
 
     /// <summary>Creates both descriptor owners before populating any individual view or sampler.</summary>
@@ -583,7 +616,7 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         if (!_initialized) throw new InvalidOperationException("The scene texture graph is not initialized.");
     }
 
-    /// <summary>Releases textures, retained uploads and descriptors only after the containing session proves GPU retirement.</summary>
+    /// <summary>Releases textures, locally retained uploads and descriptors after the containing session proves GPU retirement.</summary>
     /// <exception cref="AggregateException">A release failed; its owner stays retained for retry.</exception>
     public void Dispose()
     {
@@ -597,5 +630,6 @@ internal sealed unsafe class SceneTextureResources(Direct3D12Device device, Scen
         _materialDescriptors.Clear();
         _imageViews.Clear();
         AllocationBytes = 0;
+        _textureAllocationBytes = 0;
     }
 }

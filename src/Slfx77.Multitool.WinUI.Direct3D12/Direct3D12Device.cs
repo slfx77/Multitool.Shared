@@ -13,6 +13,7 @@ internal sealed class Direct3D12Device : IDisposable
 {
     private readonly Direct3D12Trace _trace;
     private readonly RetiredResourceDisposal _resources = new();
+    private readonly SubmissionResourceRetirement _submissionResources = new(65_536);
     private readonly AutoResetEvent _fenceEvent = new(false);
     private readonly int _threadId = Environment.CurrentManagedThreadId;
     private IDirect3D12RenderTarget? _recordingSurface;
@@ -26,6 +27,7 @@ internal sealed class Direct3D12Device : IDisposable
     private bool _initializationAttempted;
     private bool _retirementProven;
     private bool _externalCallback;
+    private bool _releasingResources;
     private long _callbackGeneration;
 
     /// <summary>Publishes the device owner before its fallible native initialization.</summary>
@@ -33,6 +35,7 @@ internal sealed class Direct3D12Device : IDisposable
     internal Direct3D12Device(Direct3D12Trace trace)
     {
         _trace = trace;
+        _resources.Add(() => ReleaseRetiredResources(all: true, propagateFailure: true), "submission-owned resources");
         _resources.Add(_fenceEvent, "completion event", 1);
     }
 
@@ -54,6 +57,8 @@ internal sealed class Direct3D12Device : IDisposable
     internal ulong LastCompletedFence { get; private set; }
     /// <summary>Gets the current native fence value, including the device-terminal sentinel.</summary>
     internal ulong CompletedFenceValue => _fence?.CompletedValue ?? 0;
+    /// <summary>Gets the conservative number of transferred resource registrations awaiting release.</summary>
+    internal int PendingSubmissionResources => _submissionResources.PendingResourceCount;
 
     /// <summary>Begins one synchronous application callback after the enclosing adapter has prepared its resources or recorder.</summary>
     /// <returns>A unique identity checked by every borrowed-context accessor.</returns>
@@ -91,8 +96,8 @@ internal sealed class Direct3D12Device : IDisposable
     internal void VerifyNoExternalCallback()
     {
         VerifyAccess();
-        if (_externalCallback)
-            throw new InvalidOperationException("Native ownership and frame operations cannot reenter an application callback.");
+        if (_externalCallback || _releasingResources)
+            throw new InvalidOperationException("Native ownership and frame operations cannot reenter application or resource-release callbacks.");
     }
 
     /// <summary>Rejects new adapter work before it could fault or discard another owner's current recording.</summary>
@@ -147,7 +152,7 @@ internal sealed class Direct3D12Device : IDisposable
     internal void PrepareResourceUpdates()
     {
         VerifyAccess();
-        if (!IsInitialized || _recordingSurface is not null)
+        if (!IsInitialized || _recordingSurface is not null || _releasingResources)
             throw new InvalidOperationException("Scene resources can change only between native frames.");
         Device.DeviceRemovedReason.CheckError();
         WaitForCompletion(reportCompletion: false);
@@ -161,8 +166,25 @@ internal sealed class Direct3D12Device : IDisposable
     {
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(commands);
-        if (!IsInitialized || _recordingSurface is null || !ReferenceEquals(commands, _commands))
+        if (!IsInitialized || _recordingSurface is null || _releasingResources || !ReferenceEquals(commands, _commands))
             throw new InvalidOperationException("Scene commands require this device's exact current frame recorder.");
+    }
+
+    /// <summary>Transfers resources whose last GPU use belongs exclusively to the currently open recording.</summary>
+    /// <param name="resource">Owned resource or retryable release group; ownership transfers only on success.</param>
+    /// <param name="label">Stable diagnostic ownership label.</param>
+    /// <param name="stage">Nonnegative dependency stage within this recording's release group.</param>
+    /// <exception cref="InvalidOperationException">No live frame exists, release is reentrant, or the pending registration cap is reached.</exception>
+    /// <exception cref="ArgumentNullException">The resource or label is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The stage is negative.</exception>
+    /// <remarks>No release runs here. Definitely abandoned commands or proven GPU completion permit later
+    /// release. Successful presentation alone does not. Rejecting transfer leaves ownership with the caller.</remarks>
+    internal void RetireAfterCurrentFrame(IDisposable resource, string label, int stage = 0)
+    {
+        VerifyAccess();
+        if (!IsInitialized || _recordingSurface is null || _releasingResources)
+            throw new InvalidOperationException("Deferred resource ownership requires the current native recording.");
+        _submissionResources.Retain(resource, label, stage);
     }
 
     /// <summary>Drains the previous submission and begins one direct command list for the exact render target.</summary>
@@ -182,6 +204,7 @@ internal sealed class Direct3D12Device : IDisposable
         var (buffer, _) = surface.CurrentTarget();
         _allocator!.Reset();
         _commands!.Reset(_allocator);
+        _submissionResources.BeginRecording();
         _recordingSurface = surface;
         _commands.ResourceBarrierTransition(buffer, surface.RestingState, ResourceStates.RenderTarget);
         return _commands;
@@ -202,6 +225,7 @@ internal sealed class Direct3D12Device : IDisposable
         var (buffer, _) = surface.CurrentTarget();
         _commands!.ResourceBarrierTransition(buffer, ResourceStates.RenderTarget, surface.RestingState);
         _commands.Close();
+        _submissionResources.MarkSubmissionPossible();
         _recordingSurface = null;
         _submitted = true;
         Queue.ExecuteCommandList(_commands);
@@ -226,6 +250,7 @@ internal sealed class Direct3D12Device : IDisposable
         {
             if (Device is not null && Device.DeviceRemovedReason.Failure)
             {
+                ReleaseRetiredResources(all: true, propagateFailure: false);
                 failure = null;
                 if (reportCompletion) _trace.Write("device-terminal-retirement", new JsonObject
                 {
@@ -234,8 +259,9 @@ internal sealed class Direct3D12Device : IDisposable
                 });
                 return NativeViewportRetirement.DeviceTerminal;
             }
-            WaitForCompletion(reportCompletion);
+            WaitForCompletion(reportCompletion, releaseResources: false);
             DiscardRecording();
+            ReleaseRetiredResources(all: true, propagateFailure: false);
             failure = null;
             if (reportCompletion) _trace.Write("retirement-proven", new JsonObject
             {
@@ -247,7 +273,14 @@ internal sealed class Direct3D12Device : IDisposable
         catch (Exception exception)
         {
             failure = exception;
-            try { if (Device is not null && Device.DeviceRemovedReason.Failure) return NativeViewportRetirement.DeviceTerminal; }
+            try
+            {
+                if (Device is not null && Device.DeviceRemovedReason.Failure)
+                {
+                    ReleaseRetiredResources(all: true, propagateFailure: false);
+                    return NativeViewportRetirement.DeviceTerminal;
+                }
+            }
             catch (Exception readFailure) { failure = new AggregateException(exception, readFailure); }
             return NativeViewportRetirement.Uncertain;
         }
@@ -256,12 +289,19 @@ internal sealed class Direct3D12Device : IDisposable
     /// <summary>Performs a bounded, non-pumping native fence wait with explicit completion-value verification.</summary>
     /// <param name="reportCompletion">Whether to notify the borrowed trace sink after the wait.
     /// Resource-update admission disables callbacks so retirement cannot be invalidated by reentry.</param>
-    private void WaitForCompletion(bool reportCompletion = true)
+    /// <param name="releaseResources">Whether to release eligible groups here; full retirement performs one release pass after discarding any open recording.</param>
+    private void WaitForCompletion(bool reportCompletion = true, bool releaseResources = true)
     {
-        if (!_submitted) return;
-        var target = _nextFence++;
+        if (!_submitted)
+        {
+            if (releaseResources) ReleaseRetiredResources(all: false, propagateFailure: false);
+            return;
+        }
+        var target = _nextFence;
+        _nextFence = checked(_nextFence + 1);
         Queue.Signal(_fence!, target).CheckError();
         LastSignaledFence = target;
+        _submissionResources.AssociateUnfenced(target);
         if (_fence!.CompletedValue < target)
         {
             // The blocking wait below is the untraced interval in which a layout-driven resize can die.
@@ -293,6 +333,7 @@ internal sealed class Direct3D12Device : IDisposable
             throw new InvalidOperationException("Native graphics fence completion is not proven.");
         LastCompletedFence = completed;
         _submitted = false;
+        if (releaseResources) ReleaseRetiredResources(all: false, propagateFailure: false);
         // Verbose recording reports every completion; the sampled default keeps ordinary traces small.
         if (reportCompletion && (_trace.Verbose || target <= 3 || target % 30 == 0))
             _trace.Write("fence-completed", new JsonObject
@@ -306,7 +347,33 @@ internal sealed class Direct3D12Device : IDisposable
     {
         if (_recordingSurface is null) return;
         _commands!.Close();
+        _submissionResources.AbandonRecording();
         _recordingSurface = null;
+    }
+
+    /// <summary>Releases eligible groups while excluding native reentry and retaining every failed cleanup for retry.</summary>
+    /// <param name="all">Whether the caller has already proved full retirement or observed device removal.</param>
+    /// <param name="propagateFailure">Whether final owner disposal must report unfinished release instead of containing it.</param>
+    /// <remarks>Cleanup failure never rewrites a GPU completion proof. Final disposal still retains native
+    /// prerequisites until all release actions succeed. No ordinary frame count is used as retirement evidence.</remarks>
+    /// <exception cref="AggregateException">Final disposal still has failed resource release actions.</exception>
+    private void ReleaseRetiredResources(bool all, bool propagateFailure)
+    {
+        _releasingResources = true;
+        try
+        {
+            if (all) _submissionResources.ReleaseAllAfterRetirement();
+            else _submissionResources.ReleaseCompleted(LastCompletedFence);
+        }
+        catch (Exception failure) when (!propagateFailure)
+        {
+            _trace.Write("submission-release-pending", new JsonObject
+            {
+                ["pending"] = _submissionResources.PendingResourceCount,
+                ["failure"] = failure.ToString()
+            });
+        }
+        finally { _releasingResources = false; }
     }
 
     /// <summary>Retains all native objects if GPU retirement is uncertain, then releases recorder prerequisites by stage.</summary>

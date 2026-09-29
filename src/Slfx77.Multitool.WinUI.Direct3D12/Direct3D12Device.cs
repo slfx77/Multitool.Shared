@@ -383,7 +383,7 @@ internal sealed class Direct3D12Device : IDisposable
     /// <remarks>No recorded resource transitions execute. Close failures retain the incomplete recorder
     /// and its referenced target; callers receive uncertain retirement and cannot reuse it.</remarks>
     /// <returns>Any independent participant callback failures; these do not undo the definite abandonment proof.</returns>
-    private Exception? DiscardRecording()
+    private AggregateException? DiscardRecording()
     {
         if (_recordingSurface is null) return null;
         _commands!.Close();

@@ -407,7 +407,6 @@ internal sealed class ScenePipelineProbe : IAsyncDisposable
         readback.Record(commands, source, ResourceStates.RenderTarget);
         device.Present(_left);
         _frames++;
-        _textures.CompleteUploads();
         var identifier = definition["id"]!.GetValue<string>();
         var capture = SaveReadback(identifier, readback);
         if (identifier == "sampled-alpha128-times-half") _addonCaptures.Add(capture);

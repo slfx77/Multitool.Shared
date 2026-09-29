@@ -177,7 +177,9 @@
       "slfx77.multitool.winui.direct3d12.shaders": {
         "type": "Project",
         "dependencies": {
-          "Vortice.D3DCompiler": "[3.8.3, )"
+          "Slfx77.Multitool.Core": "[0.1.0-preview.20260910.1, )",
+          "Vortice.D3DCompiler": "[3.8.3, )",
+          "Vortice.Direct3D12": "[3.8.2, )"
         }
       },
       "BCnEncoder.Net": {
@@ -209,6 +211,26 @@
         "dependencies": {
           "SharpGen.Runtime": "2.4.2-beta",
           "Vortice.DirectX": "3.8.3"
+        }
+      },
+      "Vortice.Direct3D12": {
+        "type": "CentralTransitive",
+        "requested": "[3.8.2, )",
+        "resolved": "3.8.2",
+        "contentHash": "O/xp6LGcTZMrrXz+Io0VixYnREwxnLidk1xt2mYT2oHoOGpzg/RwcdBss4tOHgY+J7/C5pgp23+2MYrg/J+7eQ==",
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "Vortice.DXGI": "3.8.2"
+        }
+      },
+      "Vortice.DXGI": {
+        "type": "CentralTransitive",
+        "requested": "[3.8.3, )",
+        "resolved": "3.8.2",
+        "contentHash": "372JYFek9IwG5cBXyJYEnUgujV42hFjWCDPBFig52shet05C4nuNsYDxr+h+/1AGdBiHLkqCh3AVznJiOXmwyQ==",
+        "dependencies": {
+          "SharpGen.Runtime": "2.4.2-beta",
+          "Vortice.DirectX": "3.8.2"
         }
       }
     }

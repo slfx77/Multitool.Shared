@@ -14,6 +14,17 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
+**BMT world-root/terrain ownership adopted:** runtime `d75222f8`, corrected test source
+`d8cc0f4a`, Shared pin `20a96ce`. Production root and ten terrain pipeline slots
+use the shared dependent owner without changing the game ABI or render policy.
+All 19 Shared native and 15 BMT cases pass, including twelve production
+raster/depth captures. Locked portable/Windows Release pass; canonical component
+source and pin are synchronized with staging preserved. See BMT
+`docs/shared-world-root-terrain-adoption.md`, receipts `SharedWorldRoot*` /
+`BmtWorldRoot*`, and the shared-root lifetime contract. Other world families,
+dynamic ownership, descriptor/submission/residency adoption and legacy cleanup
+limits remain open.
+
 **BMT sprite ownership adopted:** runtime `228c0d16`, diagnostic correction
 `8b38b351`, unchanged Shared pin `9a32aa7`.
 Production sprite pipelines/submissions use Shared; NIF async callers preserve one

@@ -9,32 +9,40 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**BMT sprite ownership adopted — runtime `228c0d16`, diagnostic correction
-`8b38b351`, unchanged Shared pin `9a32aa7`.** The sprite renderer now uses Shared pipeline and submission owners.
-Its normalized key covers 488 native states while preserving the existing
-unknown-blend fallback, shaders, root layout and rendering behavior. Each pending
-readback retains its own resources; completing a later sprite cannot dispose an
-earlier unread result. Disposal drains unfinished work before staged release.
+**BMT world root and terrain pipelines adopted — runtime `d75222f8`,
+corrected test source `d8cc0f4a`, Shared pin `20a96ce`.** Shared owns the world root signature
+and terrain's ten bounded native pipeline states. The existing thirteen root
+parameters, register spaces, samplers, game shaders, MSAA/reversed-Z states and
+lazy color/mirror variants remain unchanged. Terrain streaming and frame policy
+remain application-owned.
 
-NIF file, directory and archive callers keep GPU creation, rendering and disposal
-on one thread, including suspended reads and cancellation. CPU batches retain
-their parallel path. All **61 focused tests pass**, no skips, including
-native pixels, partial failures, out-of-order completion and thread rejection.
-Locked portable/Windows Release pass with 710/88 warnings.
-The first build's eleven new diagnostics were corrected before Windows validation;
-the test-only rebuild also confirms the nested-loop formatting correction.
-Portable ILLink analysis still runs out of memory. Receipts: `BmtSpritePipeline*`.
+Shared dependent families retain the exact root until their pipelines release.
+Early parent disposal rejects live children and remains retryable; releasing the
+last child does not establish GPU retirement or dispose the parent automatically.
+Terrain cleanup drains CPU builds and releases caches/geometry before pipelines,
+retaining failed release actions for retry on the creating thread.
 
-All seven source/test paths are synchronized into canonical BMT with its existing
-staging preserved. AWE remains `7b42197` / `7825bd3`. No GUI/world-corpus or
-fault-injected COM cleanup claim. Unpublished constructor-cleanup failures and
-outer legacy-owner retry remain open; NIF's existing unavailable `--gpu` fallback
-behavior was preserved and needs a separate compatibility decision.
+All **19 Shared native cases** and **15 focused BMT cases** pass without
+skips. The production terrain factory supplies twelve real captures: all four
+color/mirror widths, wrong-winding rejection, nearer depth occlusion, single-sample
+shadow depth and family recreation against the retained world root. Locked
+portable/Windows Release pass with 744/114 warnings.
+Portable ILLink analysis still runs out of memory. Receipts: `SharedWorldRoot*` and `BmtWorldRoot*`.
+The first run passed 14/15; its new fixture supplied an invalid typeless depth
+view. The corrected fixture uses the production D32/MSAA view and passes a
+test-only rebuild with 611 existing warnings, also addressing sixteen
+new readonly-field diagnostics.
 
-**Next:** dynamic world pipeline/root ownership and production descriptor,
-submission and residency-cache adoption; then remaining AWE fidelity/lifecycle
-work. All six milestones and TB1-TB6 remain active. No new checkout, backup,
-dependency, pin change or publication. All checks terminal; component claim released.
+All five source/test paths and the exact pin are synchronized into canonical BMT;
+its existing index and staged changes remain intact. AWE stays `7b42197` / `7825bd3`.
+There is no new GUI/retail-world or fault-injected COM cleanup claim. Legacy raw-root
+families still require external disposal ordering; unpublished constructor cleanup,
+outer-owner retries and full streaming-cache retirement remain open.
+
+**Next:** remaining world pipeline families, dynamic replacement, descriptor,
+submission and residency-cache production adoption, then remaining AWE fidelity
+and lifecycle work. All six milestones and TB1-TB6 remain active. All checks are
+terminal and the component claim is released. No new checkout, backup or publication.
 
 Previous AWE adoption checkpoint:
 

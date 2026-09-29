@@ -48,12 +48,37 @@ bindings or infer retirement. The caller must drain recorded/submitted users or
 establish device removal before `Dispose`; a failed release retains its handle
 and root prerequisite for retry through the existing Core retirement collection.
 
-Capacity is explicitly bounded to 1..65,536 handles. Managed initialization and
+Capacity is explicitly bounded to 0..65,536 handles; zero creates a root-only owner.
+Managed initialization and
 storage cost O(capacity); slot access is O(1). Native serialization/driver
 compilation and release costs are external and are not cancellable mid-call.
 Retirement ordering uses the maintained Core collection, including its sorting
 and failed-release retention costs. This is production construction/ownership
 reuse, not complete BYOS pass, resource-binding or world-residency integration.
+
+`InitializeSharedRoot(rootOwner)` attaches an independent pipeline family to a
+direct signature owner on the same thread and exact borrowed device object.
+The child uses the same native root without releasing it independently. Children
+cannot act as further root owners. Attachment is O(1) and validates everything
+before transferring the dependency. `TryGetPipeline` retrieves a published slot
+without duplicating ownership, allowing an adapter to reuse the first half of a
+pair if creation of its second pipeline failed.
+
+Parent disposal rejects outstanding children and retains the root for retry.
+Already attached families remain usable; new attachments to a closing parent are
+rejected. A child releases its dependency only after all its PSOs are released.
+The last child neither disposes the parent nor establishes GPU retirement: each
+caller must provide retirement proof and explicitly retry parent disposal.
+Legacy raw-root borrowers still require their existing external disposal order
+until they adopt dependent owners.
+
+At **`20a96ce`**, the locked native build and **19 focused native cases pass**,
+including five new shared-root cases. Two independent slot-zero compute families
+produce fenced `[137, 148, 159, 170]` readback while an early parent disposal is
+rejected. Tests also check independent child release, explicit parent retry,
+cancellation, invalid/closing/borrowed parents, managed device-wrapper identity
+and foreign-thread attachment. No artificial COM-release failure is injected.
+Receipts: `SharedWorldRootBuild01`, `SharedWorldRootTests01`.
 
 At **`67ca4fe`**, locked native Release and **55 focused cases pass, no skips**.
 Fourteen new cases cover custom b7/space2 graphics, depth-only/no-pixel-stage
@@ -123,6 +148,17 @@ renderer are not evidence that BMT's real shader inventory compiles. No applicat
 pin has changed for this increment.
 
 ## BMT adoption boundary
+
+**BMT world-root/terrain ownership adopted:** runtime `d75222f8`, corrected test source
+`d8cc0f4a`, Shared pin `20a96ce`. Production root and ten terrain pipeline slots
+use the shared dependent owner without changing the game ABI or render policy.
+All 19 Shared native and 15 BMT cases pass, including twelve production
+raster/depth captures. Locked portable/Windows Release pass; canonical component
+source and pin are synchronized with staging preserved. See BMT
+`docs/shared-world-root-terrain-adoption.md`, receipts `SharedWorldRoot*` /
+`BmtWorldRoot*`, and the shared-root lifetime contract. Other world families,
+dynamic ownership, descriptor/submission/residency adoption and legacy cleanup
+limits remain open.
 
 **BMT sprite ownership adopted:** runtime `228c0d16`, diagnostic correction
 `8b38b351`, unchanged Shared pin `9a32aa7`.

@@ -9,16 +9,32 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active implementation: AWE retained-source Granny texture streaming.** Starting
-from canonical AWE `7b42197`, unchanged Shared pin `7825bd3`. Remove whole encoded
-companion caching from GrannyModelSourceTextures using existing Shared snapshots
-and image decoding. Preserve consumed-byte provenance, precedence, first-frame and
-alpha behavior, original PNG output, inspection retention, cancellation and source
-ownership. Active files are GrannyModelSourceTextures, relevant existing
-LooseImageFile/sibling helpers, focused streaming/reader tests and component docs.
-GUI preview and CLI model conversion already invoke the same registered readers.
-No build is live; validation follows the implementation checkpoint. Nonlinear
-Granny1 animation remains research-dependent; no assumed Granny2 mapping is added.
+**AWE retained Granny texture streaming verified — runtime `3c75f6e`, tested
+source `4c3449c`, records `4a6e4d2`, unchanged Shared pin `7825bd3`.**
+The production Granny1/2 preview/conversion resolver uses Shared snapshots and
+first-frame image decoding. Unknown-length sibling inputs spool with bounded
+memory. Original PNG and explicit inspection retention, consumed-byte identity,
+alpha, precedence and admission remain. Mixed-mode reads open an occurrence once;
+snapshot/sibling cleanup remains independent and retryable.
+
+All **103 affected cases pass**, no skips, including thirteen additional cases,
+bounded 16/32 MiB input allocation and registered-reader-to-GLB texture/skin
+readback. Locked portable Release has 14 existing warnings; Windows GUI Release
+has zero warnings/errors, with no changed-file diagnostics. Receipts
+`GrannyRetainedStreamAwePortable03`, `Tests02` and `Gui01` retain exact source,
+pin and payload hashes. Earlier receipts preserve test-only corrections.
+No application launch or private-corpus/native visual/platform/publish claim.
+
+Changed files: GrannyModelSourceTextures, GrannySiblingTextureSource,
+LooseImageFile's existing stream entry point, focused texture/companion tests and
+AWE `docs/streamed-model-textures.md`. All are committed in canonical AWE.
+The component claim is released; no build or test is live. Other pins, Shared
+runtime and peer edits remain unchanged. No backups or publication.
+
+**Next:** remaining AWE native fidelity/browser retirement, broader portraits and
+lifecycle/quality/release gates before NMT. Nonlinear Granny1 animation remains
+research-dependent; no assumed Granny2 mapping is added. All six milestones and
+TB1-TB6 remain active.
 
 Previous verified component:
 

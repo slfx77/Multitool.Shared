@@ -100,7 +100,7 @@ internal sealed class SceneOpaqueSnapshot(Direct3D12Device device, uint sampleCo
             device.Device.CreateShaderResourceView(_samples, new ShaderResourceViewDescription
             {
                 Format = Format.B8G8R8A8_UNorm_SRgb,
-                ViewDimension = ShaderResourceViewDimension.Texture2DMultisampled,
+                ViewDimension = Vortice.Direct3D12.ShaderResourceViewDimension.Texture2DMultisampled,
                 Shader4ComponentMapping = 5768
             }, textures.GetOpaqueCpuDescriptor(SceneTextureResources.OpaqueSamplesDescriptor));
         }

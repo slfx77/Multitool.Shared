@@ -8,12 +8,14 @@ pinned submodules and portable processing remain required.
 
 ## Current boundary
 
-September 29: [declared native passes](shader-pass-execution.md) now execute the
-production opaque snapshot/mip path at Shared `67b03cb`. Native tests and the
-multisample GPU suite pass. The broader transmission probe retains one measured
-MSAA edge defect (plus its aggregate failure); its next repair and exact evidence
-are recorded in that component document. This does not close transmission/BYOS
-acceptance or change a consumer pin.
+September 29: [declared native passes](shader-pass-execution.md) execute the
+production opaque snapshot/mip path. Shared `d5cc13b` fixes the discovered MSAA
+transmission edge by retaining original samples; the unchanged comparison now has
+zero differing pixels. [Transmission evidence](native-surface-transmission.md)
+records 128 checks/26 captures, alongside 73 focused cases and the existing
+76-check/17-capture multisample suite. Consumer pins are unchanged. BYOS still
+needs a guarded adapter to Shared's stock device/surface/fence recording owners;
+the public viewport host already exists and BMT uses it with its own provider.
 
 The shared shell, settings, source controls, image controls, thumbnail gallery and
 ordinary audio/video presentation use native WinUI. `NativeMediaPreview` composes

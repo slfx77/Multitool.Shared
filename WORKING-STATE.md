@@ -9,6 +9,43 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Sharp transmission sample repair verified — `d5cc13b` (runtime `8d0110c`).**
+Canonical Shared now retains a bounded original-sample opaque copy alongside its
+resolved roughness mips. Only transmissive four-sample draws use sample-frequency
+shading. Combined adapter-aligned allocations are admitted before replacement;
+the default snapshot cap is 256 MiB, explicit caller budgets remain, and thumbnail
+recipe v7 invalidates old pixels. No ordinary material or inspection clock changed.
+
+**73 focused cases pass without skips** at 8d0110c. Native Release has 26 existing
+warnings; final Windows gallery Release has 31 including rebuilt dependencies,
+with no changed-file diagnostics. Actual transmission passes **128 checks and 26
+captures**; the original failing full-glass comparison now has zero differing
+pixels. New overlap coverage preserves fixed opaque backing. Adapter allocations
+are 262,144 + 4,194,304 bytes: resolved-only refusal leaves fence 36 unchanged;
+the exact 4,456,448-byte sum renders identical output. The existing multisample/
+inspection suite passes **76 checks and 17 captures**. PID29876 and PID22540
+exit zero and are absent, all leases retire, and eight transmission sources are
+acquired/released exactly once. The first gallery build's ambiguous enum was
+qualified in d5cc13b; portable-tested source is otherwise unchanged.
+
+Receipts: `SharpTransmissionNativeBuild01`, `NativeTests01`, `GalleryBuild01/02`,
+`Gpu01` and `MultisampleGpu01`, under the existing archive-waveform evidence root.
+All checks retain default four GiB admission and are terminal; GPU receipts retain
+four actual payload hashes. No application source/pin, peer path, backup, extra
+checkout or publication changed. The repair claim is released. Unrelated existing
+WORKING-STATE table formatting remains unstaged alongside the three peer paths.
+[Implementation and evidence](docs/native-surface-transmission.md).
+
+**Next implementation:** a guarded public recording adapter to Shared's stock
+Direct3D12 device/surface/fence owners, adopting the existing SceneRenderer and an
+external BYOS renderer without friendship. NativeViewport and its public provider/
+renderer contracts already exist, and BMT already uses them with its own graphics
+provider; no replacement host is needed. Preserve its HDR/frame-slot/streaming
+policies during subsequent donor adoption. World residency, actual application
+adoption, all six milestones and TB1-TB6 remain outstanding.
+
+Previous pass checkpoint (the transmission defect below is now repaired):
+
 **Declared native passes implemented — `67b03cb`; transmission acceptance remains open.** Canonical `Shaders/ShaderPass*` supplies
 caller-ordered dependencies, exact subresource transitions, UAV ordering, native
 binding admission and mandatory success-only caller rebinding. The real

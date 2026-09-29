@@ -54,9 +54,27 @@ The shader constants occupy 52 DWORDs and the four descriptor tables occupy four
 remaining below the 64-DWORD root-signature limit. Native thumbnail recipe v7
 invalidates cached output made by the previous renderer.
 
-The sample-preserving repair is implemented; focused native compilation and GPU
-verification are pending. The existing failing edge assertion is unchanged, with
-additional overlapping-sheet and combined-allocation checks.
+The sample-preserving repair is verified at `d5cc13b` (implementation `8d0110c`).
+All 73 focused native limit/cache/pass cases pass without skips at `8d0110c`;
+the final commit only qualifies the D3D12 view enum for the Windows build.
+Native Release retains 26 existing warnings and Windows gallery Release retains
+31 (including rebuilt dependencies), with no changed-file diagnostics.
+The actual four-sample transmission probe passes **128 checks and 26 captures**.
+The unchanged full-glass comparison now has zero differing pixels, including the
+previously failing edge. The new overlapping clear/tinted sheets retain the
+original opaque backing. On this adapter the resolved mip chain costs 262,144
+bytes and the original samples cost 4,194,304: a resolved-only allowance refuses
+before submission (fence 36 unchanged), while the exact 4,456,448-byte sum passes
+with identical pixels. The ordinary multisample/inspection probe also passes
+**76 checks and 17 captures**. Both processes exit zero and are absent; all GPU
+leases retire and transmission source acquisition/release counts both equal eight.
+
+Receipts `SharpTransmissionNativeBuild01`, `SharpTransmissionNativeTests01`,
+`SharpTransmissionGalleryBuild02`, `SharpTransmissionGpu01` and
+`SharpTransmissionMultisampleGpu01` retain exact source and actual payload hashes
+under `TestOutput/archive-waveform-20260914`. GalleryBuild01 retains the enum
+ambiguity failure fixed in `d5cc13b`. All checks used the unchanged four GiB
+admission default. No application pin or consumer acceptance was changed.
 
 Historical single-sample evidence: Shared `b25e023` is adopted by AWE `baf7346`. The renderer is `a41fc00`;
 `b25e023` only corrects the GPU oracle's half-alpha clear quantization tolerance.

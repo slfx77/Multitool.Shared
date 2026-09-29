@@ -67,6 +67,13 @@ program's source-hashed callable inventory.
 
 ## Acceptance
 
+The sample-preserving repair in `d5cc13b` closes the measured transmission edge
+failure below. [Current transmission evidence](native-surface-transmission.md)
+records 128 passing checks/26 captures, plus the existing 76-check multisample
+suite. The copy pass now declares both resolved and original-sample resources;
+budget refusal occurs before submission and exact combined admission succeeds.
+The following `67b03cb` results remain historical evidence of discovery.
+
 At `67b03cb`, locked native Release and Windows gallery builds pass, retaining
 26 and five existing warnings with no changed-file diagnostics. **44 focused
 cases pass, no skips**: 30 new pass cases plus 14 existing pipeline cases. Actual
@@ -103,4 +110,9 @@ process exits (transmission PID40616 exits 1; multisample PID24756 exits 0).
 All checks used the unchanged four GiB admission default. No consumer pin or BMT
 production path changed. Public access to the Shared native host, world
 residency/streaming, BMT pass adoption and broader application/platform acceptance
-remain outstanding.
+remain outstanding. More precisely, the public NativeViewport host and provider/
+renderer contracts already exist and BMT adopts them with its own graphics
+provider. The next missing seam is a guarded recording adapter to Shared's stock
+Direct3D12 device/surface/fence owners; applications cannot currently use those
+internal resources from an external renderer. Keep the existing host, scheduling
+and source owner, and prove access without relying on ControlGallery friendship.

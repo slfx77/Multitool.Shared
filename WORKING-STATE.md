@@ -9,29 +9,28 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: BMT physical geometry admission and shared byte-arena extraction.**
-BMT runtime `47501b68`, exception-contract note `2eda7959`, unchanged Shared pin
-`a8617ef`. Eleven component files are synchronized into the canonical application;
-its index and the existing submodule cleanup are preserved. Actual arena blocks
-now reserve device-reported memory through Shared residency; fragmented world
-pressure requests one exact resident eviction at a time.
+**Active: BMT byte-arena adoption through Shared.**
+Shared runtime `b6a0f03b`, test/documentation correction `7cea6714`; all 23 focused
+cases pass. Full Core/Media test-graph compilation succeeds with no changed-file
+diagnostics; the broader cleanup still emits existing/untriaged warnings.
 
-All 87 affected cases pass, including native WARP allocation/copy retirement.
-Portable compilation succeeds, but ILLink analyzer out-of-memory warnings remain
-an explicit quality gap after six/eight GiB compiler attempts. Windows Release
-`BmtPhysicalBackingGui01` passes with 88 existing warnings and no changed-file
-diagnostics or analyzer exceptions. Serial isolated compilation used an explicit
-eight GiB allowance; the four GiB build admission default remains unchanged.
-BMT component records are committed at `f9a447e3` and mirrored to canonical BMT.
-Receipts and canonical-sync records are under `TestOutput/archive-waveform-20260914`.
+BMT `a4fd3803` replaces its duplicate allocator in mesh and terrain uploaders,
+uses exact owner tokens, and repairs repeated/failed terrain release. Pin
+`7cea6714` and all component source are mirrored into canonical BMT. Its index and
+local submodule work remain preserved. `BmtByteArenaPortable01` is running;
+Windows Release and actual consumer acceptance remain pending.
 
-In parallel, new Shared `Core/Lifetime/ByteArena*` types and focused tests extract
-BMT's growable best-fit allocator for later mesh/terrain adoption. The fixed
-`ResourceRangePool` retains its descriptor contract. BMT checks are terminal;
-mesh/terrain adoption follows extraction and focused Core validation.
-The owner confirms another session finished the broad Shared cleanup and left it
-uncommitted; preserve that work. AWE remains `73a8445` / pin `31605bc`.
-All six milestones and TB1-TB6 remain open. No new checkout, backup or publication.
+The owner clarified that the large cleanup was their ReSharper run and authorized
+its checkpoint. Analyzer/build setup is `b0462da6`; ReSharper source/type cleanup
+is `afb7128b`, including five repaired generated preprocessor boundaries. Older
+mailbox, handoff and license-deletion edits remain separate. Coordination checks
+passed 19/20 under real build contention; rerun the two-slot fixture when builds
+are terminal. No new backup, checkout or publication.
+
+Prior physical-block runtime `47501b68` / note `2eda7959` / records `f9a447e3`
+passed 87 checks and Windows Release. Portable ILLink OOM remains an explicit
+quality gap. Receipts are under `TestOutput/archive-waveform-20260914`.
+AWE remains `73a8445` / pin `31605bc`; all six milestones and TB1-TB6 remain open.
 
 Previous verified component:
 

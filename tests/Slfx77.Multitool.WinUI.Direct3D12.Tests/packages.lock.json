@@ -179,6 +179,7 @@
         "dependencies": {
           "Slfx77.Multitool.Core": "[0.1.0-preview.20260910.1, )",
           "Vortice.D3DCompiler": "[3.8.3, )",
+          "Vortice.DXGI": "[3.8.3, )",
           "Vortice.Direct3D12": "[3.8.2, )"
         }
       },
@@ -226,11 +227,11 @@
       "Vortice.DXGI": {
         "type": "CentralTransitive",
         "requested": "[3.8.3, )",
-        "resolved": "3.8.2",
-        "contentHash": "372JYFek9IwG5cBXyJYEnUgujV42hFjWCDPBFig52shet05C4nuNsYDxr+h+/1AGdBiHLkqCh3AVznJiOXmwyQ==",
+        "resolved": "3.8.3",
+        "contentHash": "MbAUnTeQ6WD99ctAdrj5CQO2I7oaax0Kt2eVdWSUj0bYP9Ed0726+s7dIHe4+tqhpmINW/dcPt0mNtc72o+E0w==",
         "dependencies": {
           "SharpGen.Runtime": "2.4.2-beta",
-          "Vortice.DirectX": "3.8.2"
+          "Vortice.DirectX": "3.8.3"
         }
       }
     }

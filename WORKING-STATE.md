@@ -9,6 +9,17 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Active: fixed and optional BMT reference pipeline adoption - baseline
+`9c07c0fc`, unchanged Shared pin `d455164`.** Move the remaining opaque, shadow,
+reflection, game-specialized, grass, eye and skin native ownership into existing
+Shared dependent-root families. Active files: `ReferencePipelineFactory12`,
+matching support types, affected native/source-contract tests and component
+records. Preserve recipes, atomic optional publication, aliases, timing and
+caller-owned GPU retirement. Compile the actual native factory into the portable
+target for direct checks if its dependency boundary permits it. No new checks
+claimed; other consumer pins remain unchanged.
+
+Previous completed component:
 **BMT dynamic reference pipelines adopted — runtime `5f7fb657`, test correction
 `197ae5bb`, exact Shared pin `d455164`.** Shared owns caller-keyed native
 pipeline caches through independent dependent-root families. BMT's three shader

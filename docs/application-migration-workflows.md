@@ -14,6 +14,13 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
+Shared `724a319` contains the first compiler/include and bytecode-pack extraction
+candidate. Its default scene compiler delegates to the extracted implementation,
+but restore, locks, builds and 33 focused tests are pending memory admission.
+It is not an adoptable consumer checkpoint yet; BMT/AWE pins remain unchanged.
+Pipeline/pass programmability, compilation caching and world streaming remain
+subsequent extraction work. WORKING-STATE records exact files and attempts.
+
 **Current AWE runtime `c6fe736` (documentation `6fd53e5`), unchanged Shared pin `a48c9a3`:**
 Models invalidates replaced folder catalogs/previews while hidden or on archive
 publication, preserving independent direct-file inputs and accepted exports.

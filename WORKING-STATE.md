@@ -9,6 +9,32 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Shared shader extraction candidate: `724a319` (implementation `5cff03f`, UTF-8 correction `44cd732`).**
+BMT's compiler/include ownership and exact BMTDXBC1 pack codec now live in the
+optional `WinUI.Direct3D12.Shaders` net10.0 project. Applications can supply root
+sources and canonical nested includes without WinUI or application singletons.
+The existing default scene compiler delegates to it with unchanged flags.
+Explicit UTF-8 bytes preserve that scene adapter's encoding; compiler contract v2
+records the difference from BMT's ANSI string overload. Existing ASCII BMT shaders
+have not been shown to fail. The regression fixture uses ordinary accented and
+Japanese text, with no emoji.
+
+All candidate code is committed in canonical Shared. There are 33 authored focused
+cases (pack compatibility/corruption and actual Windows compiler behavior), but
+**none has run yet**. `ShaderFoundationRestore01` was interrupted with no terminal
+receipt; its process handle is absent and no matching child remains.
+`ShaderFoundationRestore02` ended at the unchanged 4 GiB admission gate before
+restore. Latest observed free memory: 1.62 GiB. No new lock files or build payload
+exist for this candidate; do not advance consumer pins on this evidence. No check
+or application process remains running.
+
+Next: restore and commit affected locks; build/run the focused native test project;
+build the Windows default-renderer consumer; then replace BMT's duplicate compiler
+and pack internals with adapters. Game shader selection, compiler caching and
+programmable GPU pipeline/pass integration are not extracted yet. The Foundation
+retains the shader-file claim; other application pins and the three peer paths
+remain untouched. [Shader provenance](src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/NOTICE.md).
+
 **Next rendering work: BMT-first extraction for BYOS.** The owner's September 28
 clarification keeps AWE as the UI reference while making BMT the rendering donor
 before further AWE renderer migration. Shared's current fixed shader is a default
@@ -24,7 +50,7 @@ and accepted export jobs retain their lifetimes. Models and Levels use browser
 compatibility only for an explicit native capability refusal; execution failures
 remain failures against the original source/request. Changed files are AWE
 `App/Tabs/ModelsTab.xaml.cs`, `App/Tabs/LevelsTab.xaml.cs` and
-`App/Helpers/NativeModelPresenter.cs`; Shared runtime is unchanged.
+`App/Helpers/NativeModelPresenter.cs`; AWE's adopted Shared runtime is unchanged.
 
 Locked Windows Release passes with zero warnings/errors
 (`PreviewRetirementAweGuiBuild01`). `PreviewRetirementAweGui01` timed out at the

@@ -14,13 +14,26 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
+**BMT rendering prerequisite, September 29:** runtime `f38eb5cd`, built source
+`f4ce8fac` and documentation `7528b0ba` adopt Shared `9a32aa7` for actual native
+shader compilation/include ownership and pack fingerprinting. Both locked builds
+pass; 65 focused cases compile the real shader inventory and preserve pack/PCF
+behavior. Windows generates all 124 shipped permutations with no changed-file
+diagnostics or analyzer crashes. Portable analysis remains incomplete after three
+analyzer memory failures. The compiler/provider/tests/reference edits are also
+visible in canonical BMT, whose unrelated changes remain preserved. See BMT
+`docs/shared-shader-compiler-adoption.md` and receipts `BmtSharedCompiler*`.
+This completes that compiler adapter, not BMT's broader migration, pack-codec
+extraction or production world-residency adoption. AWE remains the active GUI
+application in the established migration order.
+
 Shared `77e1f8a` contains the first compiler/include and bytecode-pack extraction,
 its locks and repaired test fixtures. The portable Release build and all 33 focused
 compiler/pack cases pass, including actual Windows shader compilation. The Windows
 default-renderer build now passes, along with 76 assertions and 17 GPU captures
 through the extracted compiler, with complete resource retirement. BMT can begin
-its adapter/pin adoption and real shader-inventory checks. Consumer pins remain
-unchanged. [Adoption notes](shader-infrastructure.md).
+its adapter/pin adoption and real shader-inventory checks. Consumer pins were
+unchanged at that extraction checkpoint. [Adoption notes](shader-infrastructure.md).
 Shared `67ca4fe` additionally provides caller-defined root layouts and complete
 graphics/compute pipeline ownership, used by the default renderer. All 55 focused
 cases pass, including actual custom compute readback, and the Windows default

@@ -9,6 +9,40 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**BMT production compiler adopted — runtime `f38eb5cd`, built `f4ce8fac`,
+documentation `7528b0ba`, Shared pin `9a32aa7`.** The existing shader entry point
+delegates native compilation and its fingerprint to Shared. A flat source provider
+replaces the application COM include implementation. Game shaders, macro policy,
+byte-array cache identity, pack ownership, PCF traces and diagnostics stay with BMT.
+The direct portable project reference, solution membership and locks are committed.
+
+**65 focused cases pass**, zero failures/skips, including actual shader permutations,
+nested/missing includes, macro diagnostics, pack validation and PCF behavior.
+Locked portable/Windows Release builds pass with 729/114 warnings and no diagnostics
+in changed files. Three portable analyzers run out of memory (expression-body,
+Sonar DeadStores and ILLink); that analysis remains incomplete. Windows uses an
+explicit 8 GiB compiler heap cap and has no analyzer crashes. Isolation, the
+coordinator defaults and four GiB admission stay unchanged. The real Windows
+target rejects the stale compiler contract and generates all 124 permutations
+in a 1,512,361-byte pack. Seven built payload hashes and four exact notice
+comparisons are retained in `BmtSharedCompilerGuiBuild01/payload.json`.
+
+The verified implementation remains in the existing BMT worktree. Checked patch
+hunks also synchronize compiler/provider/tests/references into canonical BMT,
+preserving other staged and unstaged changes. Its nested Shared pin matches, and
+locked application restore passes after removing two duplicate common version
+declarations. No complete canonical-main build equivalence is claimed. AWE remains
+`7b42197` / pin `7825bd3`. All builds/tests are terminal; no GUI was launched and
+the compiler claim is released. [Adapter contract and evidence](docs/shader-infrastructure.md).
+
+**Next:** complete zero-copy bytecode-pack ownership adoption and remaining BMT
+programmable/resource adapters, then AWE's remaining fidelity/browser-retirement
+and lifecycle gates. Production world workloads, portable analysis, other consumer
+and release/quality checks remain open. All six milestones and TB1-TB6 stay active.
+No new checkout, full backup or public publication was made.
+
+Previous AWE adoption checkpoint:
+
 **AWE rendering foundation adopted — built source `9ec200a`, Shared pin `7825bd3`.**
 The canonical AWE checkout now consumes the extracted compiler, programmable
 pipelines, declared passes, public recording adapter, submission retirement and

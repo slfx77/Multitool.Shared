@@ -124,14 +124,31 @@ pin has changed for this increment.
 
 ## BMT adoption boundary
 
-The application owner retains BMT's checkout and pin. Shared `77e1f8a` is ready
-for its deliberate adoption. Use an unconditional portable project reference with the same
-framework/runtime property isolation as BMT's other net10.0 Shared references.
+**Compiler/include adoption, September 29:** BMT runtime `f38eb5cd`, built source
+`f4ce8fac`, pins Shared `9a32aa7`. Its actual `GpuShaderCompiler12.CompileSource`
+and compiler fingerprint delegate here; a flat embedded-source provider replaces
+the local COM include implementation. Game policy, stable cached arrays, PCF
+proof, counters and macro-bearing diagnostics remain with BMT. Both locked builds
+pass and all 65 focused cases pass without skips, including the real shader
+inventory. The Windows target rejects the old compiler fingerprint and writes
+all 124 permutations through Shared. Its 114 warnings contain no changed-file
+finding or analyzer crash. The portable build's 729 warnings include three
+analyzer out-of-memory failures, so portable analysis remains incomplete.
+Windows verification uses an explicit 8 GiB compiler heap cap while retaining
+isolated compilation and four GiB admission. Actual payload and notice hashes are
+in `BmtSharedCompilerGuiBuild01`; other receipts share the `BmtSharedCompiler`
+prefix. BMT's `docs/shared-shader-compiler-adoption.md` records the canonical
+checkout synchronization and remaining bounds. Pack serialization, richer
+renderer adoption and world fidelity remain open.
 
-- Replace `GpuShaderCompiler12.CompileSource` native work with Shared compilation.
+The following contract also governs subsequent consumers. Use an unconditional
+portable project reference with the same framework/runtime property isolation as
+BMT's other net10.0 Shared references.
+
+- Delegate `GpuShaderCompiler12.CompileSource` native work to Shared compilation.
   Preserve successful compile counters, timing, logging and macro-bearing failure
   context. Keep game macro selection and existing cache/trace behavior.
-- Replace `EmbeddedShaderInclude` with an `IShaderSourceProvider` adapter retaining
+- Use an `IShaderSourceProvider` adapter retaining
   BMT's flat, case-insensitive manifest lookup and include filename interpretation.
 - Keep BMT's pack filename, inventory discovery and atomic publication. Delegate
   binary validation/serialization and fingerprinting to `ShaderBytecodePack`;

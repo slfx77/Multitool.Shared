@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWinUI>true</UseWinUI>
+    <Platforms>AnyCPU;x64</Platforms>
+    <IsPackable>false</IsPackable>
+    <Description>External public-API example of a caller-defined native Multitool renderer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj" />
+    <ProjectReference Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Slfx77.Multitool.WinUI.Direct3D12.csproj" />
+    <ProjectReference Include="../../src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/Slfx77.Multitool.WinUI.Direct3D12.Shaders.csproj" />
+  </ItemGroup>
+</Project>

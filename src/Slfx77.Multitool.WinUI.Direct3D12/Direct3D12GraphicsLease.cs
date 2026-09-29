@@ -19,13 +19,23 @@ internal sealed class Direct3D12GraphicsLease(Direct3D12Graphics owner, Direct3D
     /// <summary>Gets the native device borrowed by this lease and its renderer.</summary>
     internal Direct3D12Device Device => device;
 
+    /// <summary>Admits public rendering only while this exact borrowed lease and its device remain usable.</summary>
+    /// <exception cref="ObjectDisposedException">Lease retirement has begun.</exception>
+    /// <exception cref="InvalidOperationException">The device is unavailable or access is on another thread.</exception>
+    internal void VerifyActive()
+    {
+        device.VerifyAccess();
+        ObjectDisposedException.ThrowIf(_retirement is not null, this);
+        if (!device.IsInitialized) throw new InvalidOperationException("The borrowed graphics lease has no usable device.");
+    }
+
     /// <summary>Registers construction before native allocation and transfers only the completed surface.</summary>
     /// <param name="width">Positive physical width in pixels.</param>
     /// <param name="height">Positive physical height in pixels.</param>
     /// <returns>The exclusively owned panel-bound surface.</returns>
     public INativeViewportSurface CreateSurface(uint width, uint height)
     {
-        device.VerifyAccess();
+        device.VerifyNoExternalCallback();
         if (_retirement is not null || _construction is not null)
             throw new InvalidOperationException("The graphics lease retains unfinished surface construction or retirement.");
         ArgumentOutOfRangeException.ThrowIfZero(width);
@@ -45,7 +55,7 @@ internal sealed class Direct3D12GraphicsLease(Direct3D12Graphics owner, Direct3D
     /// <summary>Retires failed surface construction before releasing this counted lease exactly once.</summary>
     public void Dispose()
     {
-        device.VerifyAccess();
+        device.VerifyNoExternalCallback();
         if (_retirement is null)
         {
             var cleanup = new RetiredResourceDisposal();

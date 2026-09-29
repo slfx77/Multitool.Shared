@@ -25,6 +25,8 @@ internal sealed class Direct3D12Device : IDisposable
     private bool _initialized;
     private bool _initializationAttempted;
     private bool _retirementProven;
+    private bool _externalCallback;
+    private long _callbackGeneration;
 
     /// <summary>Publishes the device owner before its fallible native initialization.</summary>
     /// <param name="trace">Borrowed optional diagnostic sink retained through device cleanup.</param>
@@ -52,6 +54,55 @@ internal sealed class Direct3D12Device : IDisposable
     internal ulong LastCompletedFence { get; private set; }
     /// <summary>Gets the current native fence value, including the device-terminal sentinel.</summary>
     internal ulong CompletedFenceValue => _fence?.CompletedValue ?? 0;
+
+    /// <summary>Begins one synchronous application callback after the enclosing adapter has prepared its resources or recorder.</summary>
+    /// <returns>A unique identity checked by every borrowed-context accessor.</returns>
+    /// <exception cref="InvalidOperationException">The device is unavailable, another callback is active or access is on another thread.</exception>
+    internal long BeginExternalCallback()
+    {
+        VerifyNoExternalCallback();
+        if (!IsInitialized) throw new InvalidOperationException("The native device is unavailable for an application callback.");
+        _callbackGeneration = checked(_callbackGeneration + 1);
+        _externalCallback = true;
+        return _callbackGeneration;
+    }
+
+    /// <summary>Expires the exact callback before submission, abort or retirement can run.</summary>
+    /// <param name="generation">Identity returned by the matching callback admission.</param>
+    /// <exception cref="InvalidOperationException">The callback is stale, absent or accessed on another thread.</exception>
+    internal void EndExternalCallback(long generation)
+    {
+        VerifyExternalCallback(generation);
+        _externalCallback = false;
+    }
+
+    /// <summary>Rejects stale or cross-thread access to a borrowed callback context.</summary>
+    /// <param name="generation">Immutable invocation identity held by the borrowed context.</param>
+    /// <exception cref="InvalidOperationException">The device, active callback or creating thread no longer matches.</exception>
+    internal void VerifyExternalCallback(long generation)
+    {
+        VerifyAccess();
+        if (!IsInitialized || !_externalCallback || generation != _callbackGeneration)
+            throw new InvalidOperationException("The borrowed native context is valid only during its exact application callback.");
+    }
+
+    /// <summary>Protects every shared device owner against mutation or retirement from inside an application callback.</summary>
+    /// <exception cref="InvalidOperationException">An application callback is active or access is on another thread.</exception>
+    internal void VerifyNoExternalCallback()
+    {
+        VerifyAccess();
+        if (_externalCallback)
+            throw new InvalidOperationException("Native ownership and frame operations cannot reenter an application callback.");
+    }
+
+    /// <summary>Rejects new adapter work before it could fault or discard another owner's current recording.</summary>
+    /// <exception cref="InvalidOperationException">The device is unavailable, already recording, in a callback or on another thread.</exception>
+    internal void VerifyFrameAvailable()
+    {
+        VerifyNoExternalCallback();
+        if (!IsInitialized || _recordingSurface is not null)
+            throw new InvalidOperationException("The native device is unavailable or another frame is already being recorded.");
+    }
 
     /// <summary>Creates one supported hardware device and registers each allocation before the next fallible operation.</summary>
     internal void Initialize()
@@ -120,7 +171,7 @@ internal sealed class Direct3D12Device : IDisposable
     /// <returns>Borrowed recorder valid only until EndFrame, Present or final retirement; callers must not submit it independently.</returns>
     internal ID3D12GraphicsCommandList BeginFrame(IDirect3D12RenderTarget surface, bool reportCompletion = true)
     {
-        VerifyAccess();
+        VerifyNoExternalCallback();
         ArgumentNullException.ThrowIfNull(surface);
         if (!IsInitialized || _recordingSurface is not null)
             throw new InvalidOperationException("The native device cannot begin another frame.");
@@ -144,7 +195,7 @@ internal sealed class Direct3D12Device : IDisposable
     /// resource disposal. Repeated submission is rejected; the existing fence remains the retirement authority.</remarks>
     internal void EndFrame(IDirect3D12RenderTarget surface)
     {
-        VerifyAccess();
+        VerifyNoExternalCallback();
         ArgumentNullException.ThrowIfNull(surface);
         if (!IsInitialized || !ReferenceEquals(_recordingSurface, surface))
             throw new InvalidOperationException("No matching native frame is being recorded.");
@@ -170,7 +221,7 @@ internal sealed class Direct3D12Device : IDisposable
     /// <returns>Drained, actually terminal, or explicitly uncertain ownership.</returns>
     internal NativeViewportRetirement EstablishRetirement(out Exception? failure, bool reportCompletion = true)
     {
-        VerifyAccess();
+        VerifyNoExternalCallback();
         try
         {
             if (Device is not null && Device.DeviceRemovedReason.Failure)
@@ -261,7 +312,7 @@ internal sealed class Direct3D12Device : IDisposable
     /// <summary>Retains all native objects if GPU retirement is uncertain, then releases recorder prerequisites by stage.</summary>
     public void Dispose()
     {
-        VerifyAccess();
+        VerifyNoExternalCallback();
         _stopping = true;
         if (!_retirementProven)
         {

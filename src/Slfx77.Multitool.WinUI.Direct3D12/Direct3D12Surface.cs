@@ -49,7 +49,7 @@ internal sealed class Direct3D12Surface(Direct3D12Device device, SwapChainPanel 
     /// <param name="height">Positive physical height.</param>
     internal void Initialize(uint width, uint height)
     {
-        device.VerifyAccess();
+        device.VerifyNoExternalCallback();
         ArgumentOutOfRangeException.ThrowIfZero(width);
         ArgumentOutOfRangeException.ThrowIfZero(height);
         if (_capturing) throw new InvalidOperationException("A surface cannot resize during frame capture.");
@@ -83,7 +83,7 @@ internal sealed class Direct3D12Surface(Direct3D12Device device, SwapChainPanel 
     /// <param name="height">New positive physical height.</param>
     public void Resize(uint width, uint height)
     {
-        device.VerifyAccess();
+        device.VerifyNoExternalCallback();
         ObjectDisposedException.ThrowIf(_retirement is not null, this);
         ArgumentOutOfRangeException.ThrowIfZero(width);
         ArgumentOutOfRangeException.ThrowIfZero(height);
@@ -136,7 +136,7 @@ internal sealed class Direct3D12Surface(Direct3D12Device device, SwapChainPanel 
     /// <summary>Returns only after the actual native Present call succeeds.</summary>
     internal void Present()
     {
-        device.VerifyAccess();
+        device.VerifyNoExternalCallback();
         if (_capturing) throw new InvalidOperationException("A surface cannot present during frame capture.");
         var index = _swapChain!.CurrentBackBufferIndex;
         _swapChain.Present(1, PresentFlags.None).CheckError();
@@ -152,7 +152,7 @@ internal sealed class Direct3D12Surface(Direct3D12Device device, SwapChainPanel 
     /// waits run inside capture. A completed capture leaves the current presentation unchanged.</remarks>
     internal byte[] CapturePresentedFrame(long maximumReadbackBytes, CancellationToken cancellationToken)
     {
-        device.VerifyAccess();
+        device.VerifyNoExternalCallback();
         ObjectDisposedException.ThrowIf(_retirement is not null, this);
         if (!CanCapture) throw new InvalidOperationException("The surface has no available presented frame or retains incomplete capture cleanup.");
         cancellationToken.ThrowIfCancellationRequested();
@@ -205,7 +205,7 @@ internal sealed class Direct3D12Surface(Direct3D12Device device, SwapChainPanel 
     /// <summary>Retains failed detachment ahead of buffers, descriptors and the native swap chain.</summary>
     public void Dispose()
     {
-        device.VerifyAccess();
+        device.VerifyNoExternalCallback();
         if (_capturing) throw new InvalidOperationException("A surface cannot retire during frame capture.");
         if (_retirement is null)
         {

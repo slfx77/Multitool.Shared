@@ -63,6 +63,7 @@ public sealed class Direct3D12Graphics : IDisposable
     internal Direct3D12GraphicsLease Acquire(SwapChainPanel panel, string identity)
     {
         VerifyAccess();
+        _device?.VerifyNoExternalCallback();
         ObjectDisposedException.ThrowIf(_retired, this);
         if (_device is null)
         {
@@ -98,6 +99,7 @@ public sealed class Direct3D12Graphics : IDisposable
     public void Dispose()
     {
         VerifyAccess();
+        _device?.VerifyNoExternalCallback();
         _retired = true;
         if (_leases.Count != 0)
             throw new InvalidOperationException("Native viewport leases still own this graphics device.");

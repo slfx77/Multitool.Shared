@@ -40,7 +40,7 @@ internal sealed class Direct3D12OffscreenTarget(Direct3D12Device device) : IDire
     /// <exception cref="OverflowException">The reported native allocation size cannot be represented.</exception>
     internal void Initialize(uint width, uint height, long maximumTargetBytes)
     {
-        device.VerifyAccess();
+        device.VerifyNoExternalCallback();
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (_initializationAttempted) throw new InvalidOperationException("Offscreen target initialization is one-shot.");
         if (width is 0 or > 16384) throw new ArgumentOutOfRangeException(nameof(width));
@@ -88,7 +88,7 @@ internal sealed class Direct3D12OffscreenTarget(Direct3D12Device device) : IDire
     /// <exception cref="AggregateException">A COM release failed and remains owned.</exception>
     public void Dispose()
     {
-        device.VerifyAccess();
+        device.VerifyNoExternalCallback();
         _stopping = true;
         _ready = false;
         _cleanup.Dispose();

@@ -34,6 +34,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private SceneRenderParameters _parameters;
     private Direct3D12GraphicsLease? _graphics;
     private Direct3D12Device? _device;
+    private Direct3D12RenderContext? _recording;
     private SceneGeometryBuffers? _geometry;
     private SceneTextureResources? _textures;
     private ScenePipelineResources? _pipeline;
@@ -198,32 +199,41 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         _operating = true;
         try
         {
-            SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, requireSampleLoad: _hasTransmission);
-            CaptureSample();
-            VerifySamples();
-            var selectionBytes = SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.ByteLength);
-            if (selectionBytes > _budget.GeometryBytes)
-                throw new InvalidOperationException("The scene geometry budget cannot admit its fixed selection outline.");
-            _geometry = new SceneGeometryBuffers(device, _pose);
-            _resources.Add(_geometry, "scene geometry");
-            _geometry.Initialize(_budget.GeometryBytes - selectionBytes, default);
-            _selectionOverlay = new SceneSelectionOverlay(device);
-            _resources.Add(_selectionOverlay, "scene selection outline");
-            _selectionOverlay.Initialize();
-            _textures = new SceneTextureResources(device, _pixels);
-            _resources.Add(_textures, "scene textures");
-            _textures.Initialize(_budget.TextureBytes, default);
-            _pipeline = new ScenePipelineResources(device, SampleCount);
-            _resources.Add(_pipeline, "scene pipelines");
-            _pipeline.Initialize();
-            if (_hasTransmission) _pipeline.PrepareTransmissionPipelines();
-            _targets = new SceneFrameTargets(device, SampleCount);
-            _resources.Add(_targets, "scene frame targets");
+            _recording = _graphics is null ? Direct3D12RenderContext.ForDevice(device) : Direct3D12RenderContext.FromLease(_graphics);
+            _recording.Prepare(this, static (in Direct3D12PreparationContext _, SceneRenderer renderer) => renderer.InitializeResources());
             _initialized = true;
         }
         catch { _faulted = true; throw; }
         finally { _operating = false; }
         StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Allocates scene resources inside the same guarded preparation callback available to application renderers.</summary>
+    /// <remarks>Children are owned before their fallible initialization; the enclosing viewport retains every prerequisite on failure.</remarks>
+    private void InitializeResources()
+    {
+        var device = _device!;
+        SampleCount = SceneMultisampling.SelectSampleCount(device, _preferredSampleCount, requireSampleLoad: _hasTransmission);
+        CaptureSample();
+        VerifySamples();
+        var selectionBytes = SceneUploadBuffer.GetAllocationSize(device, SceneSelectionOverlay.ByteLength);
+        if (selectionBytes > _budget.GeometryBytes)
+            throw new InvalidOperationException("The scene geometry budget cannot admit its fixed selection outline.");
+        _geometry = new SceneGeometryBuffers(device, _pose);
+        _resources.Add(_geometry, "scene geometry");
+        _geometry.Initialize(_budget.GeometryBytes - selectionBytes, default);
+        _selectionOverlay = new SceneSelectionOverlay(device);
+        _resources.Add(_selectionOverlay, "scene selection outline");
+        _selectionOverlay.Initialize();
+        _textures = new SceneTextureResources(device, _pixels);
+        _resources.Add(_textures, "scene textures");
+        _textures.Initialize(_budget.TextureBytes, default);
+        _pipeline = new ScenePipelineResources(device, SampleCount);
+        _resources.Add(_pipeline, "scene pipelines");
+        _pipeline.Initialize();
+        if (_hasTransmission) _pipeline.PrepareTransmissionPipelines();
+        _targets = new SceneFrameTargets(device, SampleCount);
+        _resources.Add(_targets, "scene frame targets");
     }
 
     /// <summary>Uploads a coherent pose, records source draws and presents through the existing shared native recorder.</summary>
@@ -422,38 +432,12 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 _opaqueSnapshot.Prepare(native.PixelWidth, native.PixelHeight, _budget.TransmissionBytes, _textures!,
                     native.CurrentTarget().Buffer, SampleCount > 1 ? _targets.ColorResource : null);
             }
-            var device = _device;
-            var commands = device.BeginFrame(native);
-            _textures!.RecordUploads(commands);
-            RestoreSceneBindings(commands, native);
-            // Blending composes straight source alpha over the target, so the target holds premultiplied
-            // color. A partially transparent clear is premultiplied to match; opaque clears are unchanged.
-            var alpha = _parameters.BackgroundAlpha;
-            var background = _parameters.Background * alpha;
-            commands.ClearRenderTargetView(_targets.ColorTarget, new Color4(background.X, background.Y, background.Z, alpha));
-            commands.ClearDepthStencilView(_targets.DepthTarget, ClearFlags.Depth, 1, 0);
-            var snapshotRecorded = false;
-            foreach (var instance in _order.Indices)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (_hasTransmission && !snapshotRecorded && _order.UsesOpaqueSnapshot(instance))
-                {
-                    _targets.ResolveTo(commands, native.CurrentTarget().Buffer);
-                    _opaqueSnapshot!.Record(commands, native.CurrentTarget().Buffer, _textures, _pipeline!,
-                        (Renderer: this, Target: native), static (recorder, state) => state.Renderer.RestoreSceneBindings(recorder, state.Target), cancellationToken);
-                    snapshotRecorded = true;
-                }
-                Draw(commands, instance);
-            }
-            _selectionOverlay!.Draw(commands, _pipeline!, _parameters.ViewProjection);
-            _targets.ResolveTo(commands, native.CurrentTarget().Buffer);
-            if (readback is not null)
-            {
-                readback.Record(commands, native.CurrentTarget().Buffer, ResourceStates.RenderTarget);
-                device.EndFrame(native);
-            }
-            else device.Present((Direct3D12Surface)native);
-            _textures.CompleteUploads();
+            _recording!.RecordTarget(native, in frame, (Renderer: this, Target: native, Readback: readback, Token: cancellationToken),
+                static (in Direct3D12FrameContext context, (SceneRenderer Renderer, IDirect3D12RenderTarget Target,
+                    Direct3D12TargetReadback? Readback, CancellationToken Token) state) =>
+                    state.Renderer.RecordCommands(in context, state.Target, state.Readback, state.Token),
+                present: readback is null, cancellationToken);
+            _textures!.CompleteUploads();
             LastDrawCount = _order.Indices.Length;
             if (readback is null)
             {
@@ -465,6 +449,41 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         }
         catch { _faulted = true; throw; }
         finally { _operating = false; }
+    }
+
+    /// <summary>Records scene policy using the public borrowed frame context while Shared retains submission and abort authority.</summary>
+    /// <param name="context">Synchronous exact-frame access, invalid outside this callback.</param>
+    /// <param name="target">Stable internal target used by scene-wide binding restoration.</param>
+    /// <param name="readback">Optional offscreen copy recorded before Shared submits the frame.</param>
+    /// <param name="cancellationToken">Checked between primitive draws and shared passes.</param>
+    private void RecordCommands(in Direct3D12FrameContext context, IDirect3D12RenderTarget target,
+        Direct3D12TargetReadback? readback, CancellationToken cancellationToken)
+    {
+        var commands = context.CommandList;
+        var color = context.ColorResource;
+        _textures!.RecordUploads(commands);
+        RestoreSceneBindings(commands, target);
+        // Straight source alpha composes into premultiplied target color, including a translucent clear.
+        var alpha = _parameters.BackgroundAlpha;
+        var background = _parameters.Background * alpha;
+        commands.ClearRenderTargetView(_targets!.ColorTarget, new Color4(background.X, background.Y, background.Z, alpha));
+        commands.ClearDepthStencilView(_targets.DepthTarget, ClearFlags.Depth, 1, 0);
+        var snapshotRecorded = false;
+        foreach (var instance in _order.Indices)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (_hasTransmission && !snapshotRecorded && _order.UsesOpaqueSnapshot(instance))
+            {
+                _targets.ResolveTo(commands, color);
+                _opaqueSnapshot!.Record(commands, color, _textures, _pipeline!,
+                    (Renderer: this, Target: target), static (recorder, state) => state.Renderer.RestoreSceneBindings(recorder, state.Target), cancellationToken);
+                snapshotRecorded = true;
+            }
+            Draw(commands, instance);
+        }
+        _selectionOverlay!.Draw(commands, _pipeline!, _parameters.ViewProjection);
+        _targets.ResolveTo(commands, color);
+        readback?.Record(commands, color, ResourceStates.RenderTarget);
     }
 
     /// <summary>Re-establishes scene-wide bindings after a pass; each following Draw supplies its PSO, arguments and geometry.</summary>
@@ -605,6 +624,7 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     private void VerifyIdle()
     {
         if (Environment.CurrentManagedThreadId != _thread) throw new InvalidOperationException("Scene rendering stays on its owning UI thread.");
+        _device?.VerifyNoExternalCallback();
         ObjectDisposedException.ThrowIf(_stopping, this);
         if (_operating || _faulted) throw new InvalidOperationException("The scene renderer cannot begin another operation.");
     }
@@ -616,10 +636,12 @@ internal sealed class SceneRenderer : INativeViewportRenderer
     {
         if (Environment.CurrentManagedThreadId != _thread || _operating)
             throw new InvalidOperationException("Scene retirement requires its idle owning UI thread.");
+        _device?.VerifyNoExternalCallback();
         _stopping = true;
         _resources.Dispose();
         _graphics = null;
         _device = null;
+        _recording = null;
         _initialized = false;
     }
 }

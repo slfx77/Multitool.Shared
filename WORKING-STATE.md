@@ -9,16 +9,35 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Declared native passes in progress.** Canonical `Shaders/ShaderPass*` supplies
+**Declared native passes implemented — `67b03cb`; transmission acceptance remains open.** Canonical `Shaders/ShaderPass*` supplies
 caller-ordered dependencies, exact subresource transitions, UAV ordering, native
 binding admission and mandatory success-only caller rebinding. The real
 `SceneOpaqueSnapshot` copy/mip path and `SceneRenderer` now use it. BMT donor
 `8108af41` supplied the resource/binding/abort requirements; no BMT source or pin
 changed. Focused tests cover dependent compute readback, repeated mip copies,
 immutable declarations, alias/device/lifetime rejection and cancellation.
-Build/native/GPU verification is pending. [Contract](docs/shader-pass-execution.md).
-The public native-host seam, world residency and BMT application adoption remain
-next; existing device, queue, source and fence ownership is retained.
+Locked native and Windows gallery builds pass (26 and five existing warnings,
+no changed-file diagnostics). **44 focused cases pass, no skips**; multisample
+GPU verification passes **76 checks/17 captures**. The broader transmission probe
+is **111/113**, with one actual pixel mismatch and the aggregate assertion failing.
+At (128,112), three glass-covered samples replace their original red/blue backing
+with resolved purple; the remaining blue sample produces RGB165/0/207 instead of
+188/0/188. The probe, shader and frame-target code are unchanged from `c2feab5`;
+`14ad606` introduced four-sample execution. Source analysis and the exact sample
+math attribute this to the earlier resolved-snapshot approximation, not the pass
+transition changes. No previous payload was rebuilt to claim a separate baseline
+run. Roughness and lifetime checks pass; this is not a full transmission pass.
+
+Next repair: retain a budgeted multisample opaque snapshot and use matching
+samples for sharp transmission while keeping resolved mips for roughness.
+Do not relax the existing assertion or replace fixed snapshot behavior with
+current-destination blending across overlapping sheets. Then continue public
+native-host access, world residency and BMT application adoption. Existing device,
+queue, source and fence ownership remains. [Contract/evidence](docs/shader-pass-execution.md).
+Receipts: `DeclaredPassNativeBuild01`, `NativeTests01`, `GalleryBuild01`,
+`TransmissionGpu01` and `MultisampleGpu01`. Both GPU processes exited and released
+all leases; all checks are terminal. No consumer pin, peer source, backup or
+publication changed. The pass-file claim is released; the program stays active.
 
 **Programmable pipeline ownership verified — Shared `67ca4fe`.** Canonical
 changes are `WinUI.Direct3D12.Shaders/ShaderPipelineResources.cs`, that project's

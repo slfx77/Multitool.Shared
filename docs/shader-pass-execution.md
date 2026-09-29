@@ -67,7 +67,40 @@ program's source-hashed callable inventory.
 
 ## Acceptance
 
-Implementation is awaiting focused native tests and the actual default-renderer
-GPU probe. No consumer pin or BMT production path has been changed. Public access
-to the Shared native host, world residency/streaming, BMT pass adoption and broader
-application/platform acceptance remain outstanding.
+At `67b03cb`, locked native Release and Windows gallery builds pass, retaining
+26 and five existing warnings with no changed-file diagnostics. **44 focused
+cases pass, no skips**: 30 new pass cases plus 14 existing pipeline cases. Actual
+GPU compute yields `[126,130,134,138]`; two native mip copies retain their exact
+bytes across repeated recording. Native alias/device/flag/lifetime rejection,
+frozen declarations and abort behavior are exercised.
+
+The existing multisample GPU probe passes **76 checks and 17 captures**, with
+normal exit and zero retained leases. The broader transmission probe produces
+24 captures and **111/113 checks**: one pixel comparison and its aggregate
+assertion fail. At (128,112) in the 257-by-129 scene, clear IOR-one glass produces
+RGB (165,0,207), compared with the separately rendered opaque background's
+(188,0,188). Alpha agrees. Roughness, direct pixel patches, public capture and
+all source/graphics retirement checks pass. The failure remains an open gate;
+no assertion, tolerance or source scene was weakened.
+
+Source comparison with `c2feab5` shows unchanged probe, shader and frame-target
+code. The probe became explicitly four-sample in `14ad606`. At the failing edge,
+three covered samples receive resolved purple while one original blue sample
+remains: linear RGB (3/8,0,5/8) explains the measured bytes. This identifies the
+earlier resolved-snapshot approximation; no separate earlier payload was rebuilt
+or claimed as fresh baseline evidence. The next correction needs a bounded
+multisample opaque copy and sample-matched sharp transmission, preserving resolved
+mips for roughness. Dual-source blending against the current destination would
+change the existing fixed-snapshot behavior for overlapping sheets, so it is not
+a general substitute. Account for budgets, descriptor/root bindings, capture,
+shader variants and retirement, then rerun the unchanged failing check.
+
+Receipts under `TestOutput/archive-waveform-20260914` are `DeclaredPassNativeBuild01`,
+`DeclaredPassNativeTests01`, `DeclaredPassGalleryBuild01`,
+`DeclaredPassTransmissionGpu01` and `DeclaredPassMultisampleGpu01`. The two GPU
+runs record four actual payload hashes, zero remaining leases and terminal
+process exits (transmission PID40616 exits 1; multisample PID24756 exits 0).
+All checks used the unchanged four GiB admission default. No consumer pin or BMT
+production path changed. Public access to the Shared native host, world
+residency/streaming, BMT pass adoption and broader application/platform acceptance
+remain outstanding.

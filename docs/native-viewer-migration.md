@@ -8,6 +8,13 @@ pinned submodules and portable processing remain required.
 
 ## Current boundary
 
+September 29: [declared native passes](shader-pass-execution.md) now execute the
+production opaque snapshot/mip path at Shared `67b03cb`. Native tests and the
+multisample GPU suite pass. The broader transmission probe retains one measured
+MSAA edge defect (plus its aggregate failure); its next repair and exact evidence
+are recorded in that component document. This does not close transmission/BYOS
+acceptance or change a consumer pin.
+
 The shared shell, settings, source controls, image controls, thumbnail gallery and
 ordinary audio/video presentation use native WinUI. `NativeMediaPreview` composes
 `MediaPlayerElement` and stock transport controls. AWE Models, Levels and Files

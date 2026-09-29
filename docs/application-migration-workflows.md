@@ -21,8 +21,14 @@ default-renderer build now passes, along with 76 assertions and 17 GPU captures
 through the extracted compiler, with complete resource retirement. BMT can begin
 its adapter/pin adoption and real shader-inventory checks. Consumer pins remain
 unchanged. [Adoption notes](shader-infrastructure.md).
-Pipeline/pass programmability, compilation caching and world streaming remain
-subsequent extraction work. WORKING-STATE records exact files and attempts.
+Shared `67ca4fe` additionally provides caller-defined root layouts and complete
+graphics/compute pipeline ownership, used by the default renderer. All 55 focused
+cases pass, including actual custom compute readback, and the Windows default
+backend passes 76 GPU/lifecycle checks and 17 captures. BMT construction adapters
+can adopt that exact pin while retaining game layouts, shader routes and fence
+ownership. Pass scheduling/binding restoration, compilation caching and world
+streaming remain subsequent extraction work. No consumer pin was changed;
+WORKING-STATE records exact files and attempts.
 
 SA-K3 is also ready at this checkpoint: 346 focused Media cases pass for animated
 exclusive-layer selection and affected export paths. BMT owns its Shadowkey

@@ -273,6 +273,15 @@ format support proves performance or visual fidelity for a complete Starfield wo
 
 Before further AWE renderer migration:
 
+Shared `67ca4fe` completes the next construction/ownership increment: the default
+scene backend uses `ShaderPipelineResources` for its native root and PSOs, while
+applications can supply complete graphics/compute descriptions and arbitrary
+root layouts. Fourteen new native cases and the actual default-renderer GPU gate
+pass; [the component record](shader-infrastructure.md) separates those checks
+from BMT adoption. Pass scheduling, binding restoration and world residency below
+remain unimplemented at this boundary. A custom shader/pipeline test is not a
+completed BMT world-rendering migration.
+
 1. Extract BMT's reusable device/resource, pipeline, pass and world-residency
    machinery into the existing Shared graphics family. Preserve the current
    native host, normalized documents, ownership and application checkpoints.

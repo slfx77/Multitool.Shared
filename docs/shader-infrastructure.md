@@ -54,7 +54,37 @@ compilation and release costs are external and are not cancellable mid-call.
 Retirement ordering uses the maintained Core collection, including its sorting
 and failed-release retention costs. This is production construction/ownership
 reuse, not complete BYOS pass, resource-binding or world-residency integration.
-Validation of this increment is pending.
+
+At **`67ca4fe`**, locked native Release and **55 focused cases pass, no skips**.
+Fourteen new cases cover custom b7/space2 graphics, depth-only/no-pixel-stage
+creation, real u3/space5 compute dispatch with fenced `[37, 48, 59, 70]` readback,
+invalid roots/slots, early cancellation, thread access and disposal. Driver
+failure leaves an unpublished slot reusable when no native handle was created.
+The first 50/55 run exposed a fixture error: Vortice's `BlendDescription.Opaque`
+enables One/Zero blending, which is invalid for R32_UInt. The correction explicitly
+disables blending; target format, shaders, custom root and assertions remain.
+Production code did not change for that repair. Native builds retain 26 existing
+warnings with no changed-file diagnostics.
+
+The Windows gallery build at `c033f70` passes with five existing warnings. Its
+actual default renderer passes **76 GPU/lifecycle checks and 17 captures** through
+the shared pipeline owner, with zero retained leases and normal process exit
+(PID37024 absent). `67ca4fe` changes only the above test fixture. Receipts are
+`ProgrammablePipelineNativeBuild01/02`, `NativeTests01/02`, `GalleryBuild01` and
+`Gpu01` under `TestOutput/archive-waveform-20260914`; four payload hashes identify
+the GUI/runtime checked. Restores and all checks used the unchanged four GiB
+admission default. Solution/gallery locks retain the existing D3D12 3.8.2 and
+explicit DXGI 3.8.3 versions rather than allowing a transitive 3.8.2 DXGI copy.
+
+BMT can adopt **`67ca4fe`** deliberately. Its adapter supplies its existing root
+description and exact graphics/compute descriptors, assigns bounded unique slots,
+and retains per-route shader/cache identities and native creation diagnostics.
+Do not dispose borrowed PSO aliases separately; retain the complete owner through
+the existing BMT fence/device-removal proof. No BMT source or pin changed here.
+Pass dependency ordering, heap/root restoration, resource transitions, world
+streaming and BMT rendered parity remain required; this synthetic/default-renderer
+evidence does not establish them. Native release-exception injection and late
+cancellation during an uninterruptible driver call remain unforced cases.
 
 Root and include text use UTF-8. The compiler contract is revision 2 and includes
 that encoding policy; existing ASCII donor shaders have not been shown to fail.

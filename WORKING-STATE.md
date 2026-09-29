@@ -1,6 +1,6 @@
 # Current implementation work
 
-Updated September 28, 2026. The six-milestone completion program, original
+Updated September 29, 2026. The six-milestone completion program, original
 requirement identifiers and TB1-TB6 remain active and incomplete. AWE is the
 active Foundation consumer; migrate AWE, then Neversoft, Bethesda and Oregon Trail.
 The owner authorized Foundation to take pending Shared work on September 27;
@@ -9,16 +9,28 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Programmable pipeline ownership in progress (September 29).** Foundation is
-editing canonical `WinUI.Direct3D12.Shaders/ShaderPipelineResources.cs`, that
-project's references/locks, `Scenes/ScenePipelineResources.cs`, native tests and
+**Programmable pipeline ownership verified — Shared `67ca4fe`.** Canonical
+changes are `WinUI.Direct3D12.Shaders/ShaderPipelineResources.cs`, that project's
+references/locks, `Scenes/ScenePipelineResources.cs`, two native test files and
 the shader component document. The default renderer now delegates root/PSO
 ownership to a bounded caller-defined graphics/compute owner. Full root layouts,
 stages, formats and state pass through; BMT's fixed game ABI stays in its adapter.
-Actual custom GPU and default-renderer checks are next. Candidate source is not
-yet validated for consumer adoption. BMT source/pins and peer paths are untouched.
-This advances construction/ownership; pass binding, scheduling, world residency
-and actual BMT renderer adoption remain required.
+**55 focused cases pass, no skips**, including custom b7/space2 graphics, pixel-free
+depth pipelines, u3/space5 compute dispatch/readback, cancellation and ownership.
+Locked native Release retains 26 existing warnings; Windows gallery Release
+retains five, with no changed-file diagnostics. The actual default renderer passes
+**76 checks and 17 captures**, with zero retained leases and PID37024 exited/absent.
+Gallery/GPU evidence is `c033f70`; `67ca4fe` changes only the integer-target test's
+blend state. The first 50/55 run identified Vortice's Opaque preset enabling
+One/Zero blending, invalid for R32_UInt; explicit disabled blending repairs the
+fixture without changing production or assertions. Receipts: `ProgrammablePipeline*`.
+
+[Construction contract and adoption](docs/shader-infrastructure.md) retain BMT's
+device/fence ownership, layouts, shader routes, formats and diagnostics. BMT
+source/pins and peer paths are untouched; file claims are released and checks
+terminal. Next: extract BMT pass binding/restoration and scheduling, followed by
+resource/world residency and actual BMT rendering-path adoption. This advances
+construction/ownership and does not complete the BYOS or application migration gate.
 
 **SA-K4 implemented and verified — Shared `303ce00`.** Oversized GLB fidelity
 carriers automatically summarize identical morph declarations within exact

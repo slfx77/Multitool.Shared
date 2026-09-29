@@ -99,6 +99,24 @@ passes with 88 existing warnings and no changed-file diagnostics. Receipts
 `BmtMeshResidency*` identify the exact sources and payloads. Arena-block physical
 budgets and retail-world performance/fidelity remain separate work.
 
+## Physical arena-block adoption
+
+BMT runtime `47501b68`, exception note `2eda7959` and records `f9a447e3` retain
+Shared pin `a8617ef`. The real geometry arena now reserves complete device-reported
+allocation sizes through existing Shared residency before native creation. Charges
+survive partial initialization, pending copies and failed disposal. The world
+cache requests one exact eligible victim at a time and waits for that entry's
+actual release before retrying fragmented physical admission. Logical mesh charges
+and physical block charges remain separate; staging is outside the block ceiling.
+
+All 87 focused cases pass without skips, including actual WARP block/copy cases.
+Locked Windows Release passes with 88 existing warnings and no changed-file or
+analyzer exceptions. Portable compilation passes, but ILLink out-of-memory warnings
+remain an open analyzer gap. Receipts `BmtPhysicalBacking*` identify exact sources
+and built payloads. Canonical BMT contains the component with staging and unrelated
+cleanup preserved; it is not the entire tested checkout. GUI/world fidelity,
+native-release failure injection and full program acceptance remain outstanding.
+
 ## Native integration
 
 The separate public-API `CustomTriangleRenderer` is an executable example. It uses

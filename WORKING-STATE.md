@@ -19,13 +19,16 @@ pressure requests one exact resident eviction at a time.
 All 87 affected cases pass, including native WARP allocation/copy retirement.
 Portable compilation succeeds, but ILLink analyzer out-of-memory warnings remain
 an explicit quality gap after six/eight GiB compiler attempts. Windows Release
-`BmtPhysicalBackingGui01` is running with `/parallel-` and an explicit eight GiB
-compiler allowance; the four GiB build admission default remains unchanged.
+`BmtPhysicalBackingGui01` passes with 88 existing warnings and no changed-file
+diagnostics or analyzer exceptions. Serial isolated compilation used an explicit
+eight GiB allowance; the four GiB build admission default remains unchanged.
+BMT component records are committed at `f9a447e3` and mirrored to canonical BMT.
 Receipts and canonical-sync records are under `TestOutput/archive-waveform-20260914`.
 
 In parallel, new Shared `Core/Lifetime/ByteArena*` types and focused tests extract
 BMT's growable best-fit allocator for later mesh/terrain adoption. The fixed
-`ResourceRangePool` retains its descriptor contract. No BMT edits during its build.
+`ResourceRangePool` retains its descriptor contract. BMT checks are terminal;
+mesh/terrain adoption follows extraction and focused Core validation.
 The owner confirms another session finished the broad Shared cleanup and left it
 uncommitted; preserve that work. AWE remains `73a8445` / pin `31605bc`.
 All six milestones and TB1-TB6 remain open. No new checkout, backup or publication.

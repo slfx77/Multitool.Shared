@@ -49,3 +49,11 @@ or probe remains running.
 Changed sources invalidate affected source-hashed complexity reviews and graph
 artifacts. Full consumer parity, GUI interaction, remaining diagnostics,
 cross-platform publishes and release acceptance remain open.
+
+Later consumer adoption: BMT `269e3928` / Shared `cb597c13` and AWE `6696699` /
+Shared `b7f27857` adopt this cleanup as part of native buffer extraction. Their
+portable/Windows builds and focused checks pass; see
+[native buffer ownership](native-buffer-blocks.md) for exact receipts and limits.
+The ownership Gallery probe also exposed private-field reflection invalidated by
+cleanup. `a9603f97` uses existing internal accessors without changing production
+behavior or assertions; the rebuilt ownership probe passes all 37 checks.

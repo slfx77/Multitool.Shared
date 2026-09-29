@@ -9,48 +9,47 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: BMT-derived native buffer blocks.**
-Extract committed buffer creation, persistent UPLOAD mapping, DEFAULT backing,
-physical admission and retained release into Shared Direct3D12.Shaders; adopt
-through BMT's geometry arena and remove its duplicate block implementation.
-Current files: new NativeBufferBlocks/NativeBufferBlock/budget exception, focused
-native tests, BMT GpuGeometryArena12 and component records. BMT keeps game layout,
-staging, pending-copy holds and eviction policy. Source begins at Shared
-`39deb7b5`, BMT `7c6748aa` / pin `7cea6714`; checks and pin adoption are pending.
-This continues the BMT rendering prerequisite for AWE. No new checkout or backup.
+**Completed increment: BMT-derived native buffer ownership and AWE adoption.**
+Shared runtime `cb597c13` extracts committed buffer creation, persistent UPLOAD
+mapping, DEFAULT backing, physical admission and retained release. Scene adapter
+`b7f27857` uses it for geometry, indices and texture staging. BMT retains layout,
+staging, pending-copy holds and eviction policy; duplicate native creation is gone.
 
-**Completed increment: shared byte-arena adoption and owner cleanup checkpoint.**
-Shared allocator runtime `b6a0f03b`, test/documentation correction `7cea6714`:
-23/23 focused cases pass. BMT runtime `a4fd3803`, records `7c6748aa`, exact Shared
-pin `7cea6714`: locked portable and Windows Release pass with 723/114 emitted
-warnings, no changed-file diagnostics or analyzer exceptions. All 102 focused
-cases pass without skips, including actual WARP range-release retry and geometry
-retirement. Current portable analysis completes; the earlier source-specific
-ILLink OOM remains historical evidence rather than a current failure.
+BMT runtime `269e3928`, Windows-reference correction `a1b3a7bc`, records
+`12b3dadc`, exact Shared pin `cb597c13`: locked portable/Windows builds and all
+49 affected unchanged cases pass without skips. Canonical BMT component/pin and
+missing project/portable-lock/distribution graph are mirrored, preserving the
+owner's index, staging, analyzer settings and local Blender tests. The entire
+dirty canonical checkout is not the tested payload.
 
-Component source, records and pin are mirrored into canonical BMT, preserving its
-index/staged work and local submodule edits. The entire dirty canonical checkout
-is not the tested payload. See [byte-arena adoption](docs/byte-arena-allocation.md).
+AWE runtime `6696699`, records `238c8d2`, exact Shared pin `b7f27857`: locked
+Full portable/Windows builds and all 53 affected cases pass. Five real native CLI
+captures pass seven pixel comparisons with zero measured channel error. This is
+the main checkout's production native renderer, not only a Gallery adoption.
 
-The owner's ReSharper cleanup is committed as `afb7128b`; existing analyzer/build
-configuration is separate in `b0462da6`. Five extracted SharpGLTF conditional
-scopes, Gallery restore/lock bootstrapping and one artwork initialization-order
-regression are repaired. Final Gallery source `ab510e1c` passes locked Windows
-Release with Full analysis (922 warnings, no errors/analyzer exceptions). The
-actual native artwork probe passes 44/44 checks, exits zero and confirms release
-and window closure. The explicit-order S3963 exception and fixture limits are in
-[cleanup records](docs/resharper-cleanup-20260929.md). Build-coordination tests
-pass 20/20 after the serialized rerun.
+Shared owner tests pass six cases, including WARP upload/DEFAULT/readback.
+Native Gallery transmission/multisample probes pass 167/81 checks and 34/18
+captures. Fixture-only `a9603f97` replaces stale private-field reflection with
+existing internal accessors after cleanup; its rebuilt source-replacement/late-
+cleanup probe passes 37 checks/four captures with normal retirement and closure.
+The first failed fixture receipt is retained. See [native buffer ownership](docs/native-buffer-blocks.md).
 
-Checks are terminal and these component claims are released. Receipts are under
-`TestOutput/archive-waveform-20260914`. Older mailbox/handoff/license-deletion
-edits remain separate; BMT has not adopted the newer cleanup checkpoint. No new
-backup, checkout or publication.
+Builds have zero compiler errors/analyzer exceptions; remaining warning counts,
+the narrow native-pointer exception, per-buffer metadata overhead and fixture
+limits are explicit in that component record. BMT uses Development plus its
+existing application analyzers; its builds are not Full release gates. Gallery
+and AWE use Full analysis. All checks retain four GiB free-memory admission.
 
-**Next:** continue BMT-derived native ownership/fidelity work and AWE adoption,
-including terrain failure retention, remaining native/browser replacement,
-portraits and lifecycle/quality/platform/release gates. AWE remains `73a8445` /
-pin `31605bc`; all six milestones and TB1-TB6 remain active and incomplete.
+Owner ReSharper cleanup `afb7128b` and tooling `b0462da6` are committed and now
+adopted by these BMT/AWE pins; [cleanup records](docs/resharper-cleanup-20260929.md)
+retain the earlier repairs and verification. Other consumer pins remain intact.
+Checks are terminal and component claims released. Older mailbox/handoff/license
+deletion edits remain separate. No new checkout, backup or publication.
+
+**Next implementation:** terrain cache and upload failure retention, then further
+BMT-derived renderer integration into AWE. Native/browser replacement, portraits,
+world/GUI fidelity, complexity/analyzer work and platform/release gates remain.
+All six milestones and TB1-TB6 stay active and incomplete.
 
 Previous verified component:
 

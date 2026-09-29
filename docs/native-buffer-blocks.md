@@ -41,9 +41,57 @@ O(delta S) amortized. Existing residency bookkeeping and native allocation/map/
 release costs are additional. No performance improvement is claimed from source
 extraction alone.
 
-Implementation and consumer validation are in progress. Focused native checks
-exercise mapped upload, DEFAULT copying/readback, exact physical admission,
-stable reuse, stale handles, thread ownership and invalid requests. BMT's existing
-backing-budget and copy-retirement tests remain unchanged. Synthetic WARP checks
-do not establish retail-world performance, GPU failure injection, GUI fidelity,
-full migration or release readiness.
+## Implementation and adoption
+
+Shared runtime `cb597c13` implements the native owner and its six focused tests.
+`b7f27857` adopts it in the standard scene upload adapter. BMT runtime `269e3928`
+and project correction `a1b3a7bc` pin `cb597c13`; records are `12b3dadc`. AWE
+runtime `6696699`, records `238c8d2`, pins `b7f27857`. These are direct production
+uses, with their duplicate buffer creation removed.
+
+BMT's component and build graph are mirrored into its canonical checkout while
+preserving the owner's index, staged changes, local Blender tests and analyzer
+profile settings. Missing Media.Blender/Direct3D12 references, portable lock and
+distribution-notice wiring were reconciled. The entire dirty canonical BMT
+checkout is not the tested isolated payload. AWE's main checkout is the actual
+tested source. No other application pin changed.
+
+## September 29 validation
+
+Receipts under `TestOutput/archive-waveform-20260914` retain committed source,
+pin, log and payload identities:
+
+| Receipt | Result |
+| --- | --- |
+| `NativeBufferBlocksBuild01`, `NativeBufferBlocksTests01` | `cb597c13`: Full native-test build passes; six cases pass without skips, including actual WARP upload/DEFAULT/readback, aligned physical admission, reuse, stale handles and ownership. |
+| `BmtNativeBufferPortable01`, `BmtNativeBufferTests01` | `269e3928` / `cb597c13`: locked portable build and all 49 unchanged affected geometry assertions pass without skips. |
+| `BmtNativeBufferGui01` | `a1b3a7bc` / `cb597c13`: locked Windows Release build passes; no GUI launch. |
+| `NativeBufferSceneGallery01` | `b7f27857`: locked Windows Gallery build with Full analysis passes. |
+| `NativeBufferTransmissionGpu01`, `NativeBufferMultisampleGpu01` | `b7f27857`: 167/81 checks, including shutdown, pass with 34/18 captures. Mounted devices, sources and windows retire successfully. |
+| `NativeBufferSceneGallery02`, `NativeBufferOwnershipGpu02` | Gallery fixture correction `a9603f97`: locked Full build and 37 ownership/lifecycle checks pass, with four captures and normal process/window shutdown. |
+| `NativeBufferAwePortable01`, `NativeBufferAweTests01`, `NativeBufferAweGui01` | Clean AWE `6696699` / `b7f27857`: locked Full portable/Windows builds and all 53 affected model cases pass without skips. |
+| `NativeBufferAweCapture01` | Same AWE runtime/pin: five real native CLI captures exit zero; seven pixel comparisons pass, with zero measured channel error and identical rest/zero/repeat images. |
+
+The first ownership probe failed because cleanup renamed a private controller
+field reflected by the development fixture. `a9603f97` uses existing internal
+accessors for that controller and the scene upload resource in six Gallery
+helpers; production behavior and assertions are unchanged. Failed receipt
+`NativeBufferOwnershipGpu01` remains historical evidence. The fixture-only commit
+does not require changing AWE's runtime pin.
+
+Emitted warnings are 485 for the Shared native-test build, 923 for each Gallery
+build, 1,248/846 for BMT portable/Windows and 561/211 for AWE portable/Windows.
+There are no compiler errors or analyzer exceptions. The new native buffer's
+S6640 is a narrowly reviewed D3D12 Map pointer requirement; it stays visible,
+alongside the existing unsafe scene-upload warning. Unrelated actionable
+diagnostics remain outstanding. BMT uses the wrapper's Development profile plus
+its existing application analyzers; those builds are not Full release gates.
+Every run keeps four GiB free-memory admission. BMT/AWE builds use explicit eight
+GiB compiler limits and isolated serial compilation.
+
+These synthetic checks do not establish retail-world performance, injected native
+release failures, interactive GUI fidelity or cross-platform/publish readiness.
+AWE's capture input is a normalized GLB, not a proprietary-reader parity test;
+each CLI capture uses a fresh session. Ownership captures do not add independent
+external pixel comparison. Terrain ownership, remaining native viewer adoption,
+portraits and the full six-milestone program remain incomplete.

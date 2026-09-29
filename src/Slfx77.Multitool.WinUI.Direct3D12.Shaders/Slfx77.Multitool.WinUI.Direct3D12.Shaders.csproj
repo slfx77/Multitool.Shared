@@ -7,6 +7,7 @@
   <ItemGroup>
     <PackageReference Include="Vortice.D3DCompiler" />
     <PackageReference Include="Vortice.Direct3D12" />
+    <PackageReference Include="Vortice.DXGI" />
     <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
   </ItemGroup>
   <ItemGroup>

@@ -33,15 +33,21 @@ Final build diagnostics: 26 existing warnings, no changed-file diagnostics.
 `da1845e` commits solution locks; `8483ad1` commits the gallery's project-reference
 lock. Receipts are in `TestOutput/archive-waveform-20260914/ShaderFoundation*`:
 Restore03, NativeBuild02, NativeTests02 and GalleryRestore01 pass. GalleryBuild01
-times out at the default 4 GiB admission gate before compilation. Windows renderer
-build/runtime checks, Linux execution, BMT adoption and release acceptance remain
-pending. Synthetic DXBC pack fixtures are not evidence that BMT's real shader
-inventory compiles. No application pin has changed for this increment.
+times out at the default 4 GiB admission gate before compilation. At `77e1f8a`,
+GalleryBuild02 passes locked Windows Release with five existing gallery warnings
+and zero errors. Gpu01 runs the actual default renderer through the extracted
+compiler: 76 assertions and 17 GPU captures pass, including resize, color/alpha
+resolve and complete resource retirement. Four built-payload hashes include the
+new shader assembly; the probe exits zero with no retained graphics owners.
+All checks retain the 4 GiB admission default. Linux execution, BMT adoption and
+release acceptance remain pending. Synthetic DXBC pack fixtures and the default
+renderer are not evidence that BMT's real shader inventory compiles. No application
+pin has changed for this increment.
 
 ## BMT adoption boundary
 
-The application owner retains BMT's checkout and pin. After Shared's remaining
-integration check, use an unconditional portable project reference with the same
+The application owner retains BMT's checkout and pin. Shared `77e1f8a` is ready
+for its deliberate adoption. Use an unconditional portable project reference with the same
 framework/runtime property isolation as BMT's other net10.0 Shared references.
 
 - Replace `GpuShaderCompiler12.CompileSource` native work with Shared compilation.

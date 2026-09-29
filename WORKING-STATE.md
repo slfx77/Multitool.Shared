@@ -9,17 +9,23 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: SA-K3, animated exclusive-layer GLB selections.** Bethesda's Shadowkey
-reader needs every alternate skin animated in the original document so Blender
-can retain them all. Shared's GLB writer is being changed to omit and report only
-morph tracks targeting explicitly unselected exclusive members. Other suppression
-refusals remain. Current files: `Media/Models/ModelGltfExclusiveMorph*`, layer/draw
+**SA-K3 implemented and verified — Shared `77e1f8a`, runtime `73a1fbb`.** GLB
+selection omits and reports vector/scalar morph tracks for directly declared,
+unselected exclusive members. Selected motion, clip indices, original clock
+windows and source data remain intact; a held endpoint prevents shorter playback
+when an omitted alternative had the longest track. Other suppression refusals
+remain. Changed files are `Media/Models/ModelGltfExclusiveMorph*`, layer/draw
 planning, animation admission/lowering/carriers, property animation emission and
-their focused tests. Clip identity and original timing must survive selection;
-the source document remains unchanged. This candidate is not yet built or tested.
-BMT owns the reader switch, its consumer pin and corpus verification.
+two focused test files. **346 cases pass, no skips**; Release builds pass with
+108 existing warnings and no changed-file diagnostics. The initial test-helper
+typing error and three cubic test-oracle failures are recorded with their fixes;
+asserted motion/tolerances and runtime code were not weakened. Receipts:
+`ExclusiveMorphMediaBuild02/03`, `ExclusiveMorphMediaTests02`.
+[Component details](docs/glb-exclusive-morph-selection.md). BMT owns its Shadowkey
+reader switch, pin and retail-corpus checks; no application source or pin changed.
+The SA-K3 file claim is released.
 
-**Shared shader extraction candidate: `8483ad1` (runtime `724a319`, test repair `dcb7bad`).**
+**Shared shader extraction verified: `77e1f8a` (runtime `724a319`, test repair `dcb7bad`).**
 BMT's compiler/include ownership and exact BMTDXBC1 pack codec now live in the
 optional `WinUI.Direct3D12.Shaders` net10.0 project. Applications can supply root
 sources and canonical nested includes without WinUI or application singletons.
@@ -39,18 +45,22 @@ Final portable build: 26 existing warnings, zero errors, no changed-file diagnos
 Receipts: `ShaderFoundationRestore03`, `ShaderFoundationNativeBuild02`,
 `ShaderFoundationNativeTests02` and `ShaderFoundationGalleryRestore01`.
 
-`ShaderFoundationGalleryBuild01` timed out before compilation at the unchanged
-4 GiB admission gate. Windows renderer build/runtime verification remains pending;
-do not advance consumer pins yet. No Foundation check or application is running.
-Earlier interrupted/admission-failed attempts remain historical evidence.
+`ShaderFoundationGalleryBuild02` now passes locked Windows Release at `77e1f8a`,
+with five existing gallery warnings and zero errors. `ShaderFoundationGpu01`
+exercises actual compilation/rendering: **76 assertions and 17 GPU captures pass**,
+including mounted resizing and complete resource retirement. Four payload hashes
+include the extracted shader assembly. Probe PID 2024 exited zero and is absent.
+The original GalleryBuild01 admission timeout remains historical evidence. All
+checks used the unchanged 4 GiB default and are terminal; no new GUI stays open.
 
-Next: build and exercise the Windows default-renderer consumer; then coordinate
-BMT's duplicate compiler/pack replacement with its application owner. The exact
+Next: BMT's application owner can adopt the verified compiler/pack implementation
+and run its real shader inventory and distribution checks. The exact
 [adoption notes](docs/shader-infrastructure.md) preserve macro diagnostics, pack
 regeneration and bytecode ownership. Game shader selection, compiler caching and
 programmable GPU pipeline/pass integration are not extracted yet. The Foundation
-retains the shader-file claim; other application pins and the three peer paths
-remain untouched. [Shader provenance](src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/NOTICE.md).
+releases the shader-file claim; other application pins and the three peer paths
+remain untouched. Linux execution and release readiness stay open.
+[Shader provenance](src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/NOTICE.md).
 
 **Next rendering work: BMT-first extraction for BYOS.** The owner's September 28
 clarification keeps AWE as the UI reference while making BMT the rendering donor

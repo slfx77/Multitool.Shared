@@ -37,8 +37,21 @@ changes are required.
 
 ## Validation and application adoption
 
-The implementation and focused tests are pending their first build. The tests
-exercise serialized GLB channels and refusal behavior, rather than treating a
-supported plan as proof of valid output. Consumer adoption is separate: Bethesda
+Runtime `73a1fbb`, verified checkpoint `77e1f8a`: **346 focused cases pass with no
+skips**, including 35 new selection/timeline cases, existing layer/draw refusal,
+clock, morph, material, visibility and importer coverage. The Release builds pass
+with 108 existing warnings, zero errors and no changed-file diagnostics. The
+tests exercise serialized GLB channels, values and refusal behavior. Receipts:
+`ExclusiveMorphMediaBuild02/03` and `ExclusiveMorphMediaTests02` under
+`TestOutput/archive-waveform-20260914`.
+
+The initial build caught test-helper plan typing and allocation diagnostics.
+The first executable run passed 343/346; three new cubic tests incorrectly used
+SharpGLTF's convenience sampler, which does not multiply tangents by the actual
+key interval. They now independently interpolate serialized accessors with that
+interval. Expected motion and tolerances are unchanged; no exporter or dependency
+change was made in response to those failures.
+
+Consumer adoption is separate: Bethesda
 owns its Shadowkey `ClipNodes` switch, exact Shared pin and retail-corpus checks.
 No application pin or reader is changed by this Shared increment.

@@ -14,14 +14,20 @@ continuing AWE renderer adoption. AWE remains the GUI reference and first consum
 the current shared fixed shader is a default backend, not completed BYOS. See
 [rendering donor clarification](native-viewer-migration.md#extraction-and-adoption-sequence).
 
-Shared `8483ad1` contains the first compiler/include and bytecode-pack extraction
-candidate, its locks and repaired test fixtures. The portable Release build and
-all 33 focused cases pass, including actual Windows shader compilation. Its default
-scene compiler delegates to the extracted implementation, but the Windows renderer
-consumer build timed out at memory admission. Consumer pins remain unchanged until
-that integration check passes. [Adoption notes](shader-infrastructure.md).
+Shared `77e1f8a` contains the first compiler/include and bytecode-pack extraction,
+its locks and repaired test fixtures. The portable Release build and all 33 focused
+compiler/pack cases pass, including actual Windows shader compilation. The Windows
+default-renderer build now passes, along with 76 assertions and 17 GPU captures
+through the extracted compiler, with complete resource retirement. BMT can begin
+its adapter/pin adoption and real shader-inventory checks. Consumer pins remain
+unchanged. [Adoption notes](shader-infrastructure.md).
 Pipeline/pass programmability, compilation caching and world streaming remain
 subsequent extraction work. WORKING-STATE records exact files and attempts.
+
+SA-K3 is also ready at this checkpoint: 346 focused Media cases pass for animated
+exclusive-layer selection and affected export paths. BMT owns its Shadowkey
+reader switch and corpus/pin checks; Blender retains the complete source clips.
+See [selection behavior and evidence](glb-exclusive-morph-selection.md).
 
 **Current AWE runtime `c6fe736` (documentation `6fd53e5`), unchanged Shared pin `a48c9a3`:**
 Models invalidates replaced folder catalogs/previews while hidden or on archive

@@ -7,6 +7,17 @@ audit imported portions, then apply the authorized 0BSD terms to the owned scope
 Unreviewed scopes retain their current terms until their ownership is resolved.
 Imported licenses and distribution obligations remain separate from this policy.
 
+## Shader compilation and bytecode packs
+
+The owned BMT compiler/include and DXBC-pack helpers at `abc0c6ac` are extracted
+into `WinUI.Direct3D12.Shaders` under the owner's 0BSD authorization. The three
+implementations use .NET and Vortice APIs; source/history review identifies no
+imported helper implementation, and game HLSL is not copied. The exact donor
+hashes and preserved behaviors are recorded in the
+[shader notice](../src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/NOTICE.md).
+Vortice and SharpGen retain their MIT distribution notices. No other BMT scope
+or the pending Direct3D12 license changes are included in this disposition.
+
 ## Completed scope: visual walk sweep
 
 The owner-authorized 0BSD scope includes the continuous horizontal walk geometry

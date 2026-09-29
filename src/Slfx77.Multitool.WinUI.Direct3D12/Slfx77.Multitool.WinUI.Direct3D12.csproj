@@ -12,6 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
     <ProjectReference Include="../Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj" />
+    <ProjectReference Include="../Slfx77.Multitool.WinUI.Direct3D12.Shaders/Slfx77.Multitool.WinUI.Direct3D12.Shaders.csproj" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
     <PackageReference Include="Vortice.Direct3D12" />

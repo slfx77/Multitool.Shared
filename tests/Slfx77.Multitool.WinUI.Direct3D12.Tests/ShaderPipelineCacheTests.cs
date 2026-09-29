@@ -97,7 +97,7 @@ public sealed class ShaderPipelineCacheTests
         Assert.Equal(0, cache.Count);
         Assert.Equal(0, cache.RetainedEntryCount);
         Assert.Throws<ObjectDisposedException>(() => cache.TryGet(17, out _));
-        Assert.Throws<ObjectDisposedException>(() => cache.GetOrCreate(17, shader, CreateCompute));
+        Assert.Throws<ObjectDisposedException>(() => cache.GetOrCreate(17, shader, CreateCompute, TestContext.Current.CancellationToken));
         Assert.Throws<ObjectDisposedException>(cache.Clear);
         Assert.NotEqual(IntPtr.Zero, borrowedRoot.NativePointer);
     }
@@ -117,7 +117,7 @@ public sealed class ShaderPipelineCacheTests
         Assert.NotEqual(IntPtr.Zero, signature.NativePointer);
         Assert.True(cache.TryGet(1, out var found));
         Assert.Same(pipeline, found);
-        Assert.Throws<ObjectDisposedException>(() => cache.GetOrCreate(2, shader, CreateCompute));
+        Assert.Throws<ObjectDisposedException>(() => cache.GetOrCreate(2, shader, CreateCompute, TestContext.Current.CancellationToken));
         Assert.Equal(1, cache.Count);
         Assert.Equal(1, cache.RetainedEntryCount);
         cache.Clear();
@@ -285,8 +285,8 @@ public sealed class ShaderPipelineCacheTests
         Initialize(root);
         using var cache = new ShaderPipelineCache<string>(device, root);
         Assert.Throws<ArgumentNullException>(() => cache.TryGet(null!, out _));
-        Assert.Throws<ArgumentNullException>(() => cache.GetOrCreate("key", 0, null!));
-        Assert.Throws<ArgumentNullException>(() => cache.GetOrCreate(null!, 0, static (_, _) => null!));
+        Assert.Throws<ArgumentNullException>(() => cache.GetOrCreate("key", 0, null!, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentNullException>(() => cache.GetOrCreate(null!, 0, static (_, _) => null!, TestContext.Current.CancellationToken));
         Assert.Throws<InvalidOperationException>(() => cache.GetOrCreate("key", 0, static (_, _) => null!, TestContext.Current.CancellationToken));
         Assert.Equal(0, cache.Count);
         Assert.Equal(0, cache.RetainedEntryCount);
@@ -306,7 +306,7 @@ public sealed class ShaderPipelineCacheTests
             Assert.Throws<InvalidOperationException>(cache.Clear);
             Assert.Throws<InvalidOperationException>(cache.Dispose);
             Assert.Throws<InvalidOperationException>(() => cache.TryGet(1, out _));
-            Assert.Throws<InvalidOperationException>(() => cache.GetOrCreate(2, code, CreateCompute));
+            Assert.Throws<InvalidOperationException>(() => cache.GetOrCreate(2, code, CreateCompute, TestContext.Current.CancellationToken));
             return CreateCompute(code, family);
         }, TestContext.Current.CancellationToken);
         Assert.Equal(1, cache.Count);
@@ -331,7 +331,7 @@ public sealed class ShaderPipelineCacheTests
             failures[0] = Record.Exception(() => { _ = cache.Count; });
             failures[1] = Record.Exception(() => { _ = cache.RetainedEntryCount; });
             failures[2] = Record.Exception(() => cache.TryGet(1, out _));
-            failures[3] = Record.Exception(() => cache.GetOrCreate(2, shader, CreateCompute));
+            failures[3] = Record.Exception(() => cache.GetOrCreate(2, shader, CreateCompute, TestContext.Current.CancellationToken));
             failures[4] = Record.Exception(cache.Clear);
             failures[5] = Record.Exception(cache.Dispose);
         });

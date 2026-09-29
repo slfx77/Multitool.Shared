@@ -114,18 +114,34 @@ internal static class ModelGltfCarriers
                 throw new ArgumentException("The output scene count does not match the applied layer plan.", nameof(graph));
         }
         var billboardEvidence = ModelGltfBillboardEvidence.Create(source, cancellationToken);
-        ReserveMetadata(source, resolvedFidelity, layers, affineNodes, billboardEvidence, cancellationToken);
         var report = new ModelFidelityReport(resolvedFidelity, cancellationToken);
+        foreach (var row in report.Rows)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ValidateTarget(source, row.Target);
+        }
         var rows = report.Rows.OrderBy(row => row.Target.Kind).ThenBy(row => row.Target.Index)
             .ThenBy(row => row.Target.PrimitiveIndex).ThenBy(row => row.Target.MorphTargetIndex)
             .ThenBy(row => row.FeatureId, StringComparer.Ordinal).ToArray();
+        ModelGltfFidelitySummary? summary = null;
+        try
+        {
+            ReserveMetadata(source, rows, layers, affineNodes, billboardEvidence, cancellationToken);
+        }
+        catch (NotSupportedException)
+        {
+            summary = ModelGltfFidelitySummary.Create(rows, cancellationToken);
+            if (summary.Groups.Count == 0) throw;
+            // All other carriers undergo the same reservation again. Compaction changes only repeated fidelity.
+            ReserveMetadata(source, summary.Rows, layers, affineNodes, billboardEvidence, cancellationToken, summary.Groups);
+        }
         var extras = new JsonObject
         {
             ["multitoolUnits"] = Units(source.Units),
             ["multitoolBasis"] = Basis(source.SourceBasis),
             ["multitoolLayers"] = Layers(source, layers, cancellationToken),
             ["multitoolRenderState"] = RenderStates(source, rows, cancellationToken),
-            ["multitoolFidelity"] = Fidelity(source, rows, cancellationToken)
+            ["multitoolFidelity"] = Fidelity(source, summary?.Rows ?? rows, summary, cancellationToken)
         };
         if (ModelGltfAnimationMetadata.Create(source, layers, cancellationToken) is { } animationMetadata)
             extras[ModelGltfAnimationMetadata.ExtrasName] = animationMetadata;
@@ -159,12 +175,13 @@ internal static class ModelGltfCarriers
     /// <param name="affineNodes">Optional source matrices and helper identities with fixed numeric metadata.</param>
     /// <param name="billboardEvidence">The bounded exact-text table shared by repeated billboard evidence fields.</param>
     /// <param name="cancellationToken">Cancellation observed for each row and layer.</param>
+    /// <param name="groups">Optional compact morph declarations with exact source-target ranges.</param>
     /// <exception cref="ArgumentException">A fidelity row is null or targets a missing element.</exception>
     /// <exception cref="NotSupportedException">The conservative reservation exceeds the carrier budget.</exception>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
     private static void ReserveMetadata(ModelDocument source, IReadOnlyList<ModelFidelityRow> rows, ModelGltfLayerPlan? layers,
         IReadOnlyDictionary<int, ModelGltfAffineNode>? affineNodes, ModelGltfBillboardEvidence billboardEvidence,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, IReadOnlyList<ModelGltfFidelityGroup>? groups = null)
     {
         long reserved = 4096;
         Reserve(ref reserved, ModelGltfAnimationMetadata.Reservation(source, layers, cancellationToken));
@@ -181,12 +198,7 @@ internal static class ModelGltfCarriers
             cancellationToken.ThrowIfCancellationRequested();
             if (row is null) throw new ArgumentException("A fidelity row is null.", nameof(rows));
             ValidateTarget(source, row.Target);
-            Reserve(ref reserved, 1024);
-            ReserveText(ref reserved, row.FeatureId);
-            ReserveText(ref reserved, row.ReasonCode);
-            ReserveText(ref reserved, row.Description);
-            ReserveText(ref reserved, row.Bounds?.Domain);
-            ReserveText(ref reserved, row.Bounds?.Unit);
+            ReserveFidelityRow(ref reserved, row);
             if (NormalProvenance(source, row) is { } normals)
                 ReserveText(ref reserved, normals.RuleId);
             if (row.Target.Kind == SceneElementKind.Material && row.Outcome == ModelFidelityOutcome.Degraded &&
@@ -195,6 +207,16 @@ internal static class ModelGltfCarriers
                 // All numeric fields, enum names and JSON structure fit this fixed reservation; evidence is separate.
                 Reserve(ref reserved, 8192);
                 ReserveText(ref reserved, state.ViewAngleOpacity?.Evidence);
+            }
+        }
+        if (groups is not null)
+        {
+            foreach (var group in groups)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                ReserveFidelityRow(ref reserved, group.Row);
+                // Includes the summary header, target descriptor and worst-case decimal Int32 range pairs.
+                Reserve(ref reserved, 512 + (long)group.Ranges.Count * 32);
             }
         }
         foreach (var node in source.Nodes)
@@ -236,6 +258,20 @@ internal static class ModelGltfCarriers
                 ReserveText(ref reserved, id);
             }
         }
+    }
+
+    /// <summary>Reserves the fixed feature structure and worst-case escaping of its original text.</summary>
+    /// <param name="reserved">The accumulated bounded metadata reservation.</param>
+    /// <param name="row">An original singleton or one representative compact declaration.</param>
+    /// <exception cref="NotSupportedException">The conservative four MiB reservation is exceeded.</exception>
+    private static void ReserveFidelityRow(ref long reserved, ModelFidelityRow row)
+    {
+        Reserve(ref reserved, 1024);
+        ReserveText(ref reserved, row.FeatureId);
+        ReserveText(ref reserved, row.ReasonCode);
+        ReserveText(ref reserved, row.Description);
+        ReserveText(ref reserved, row.Bounds?.Domain);
+        ReserveText(ref reserved, row.Bounds?.Unit);
     }
 
     /// <summary>Copies all sixteen original matrix values under exact source/output/helper indices.</summary>
@@ -579,25 +615,18 @@ internal static class ModelGltfCarriers
     /// <summary>Serializes canonically ordered feature rows with exact source targets and explicit pending outcomes.</summary>
     /// <param name="source">The document establishing whether original-input provenance was supplied.</param>
     /// <param name="rows">Validated, sorted feature rows.</param>
+    /// <param name="summary">Optional compact projection; absence preserves the original carrier schema.</param>
     /// <param name="cancellationToken">Cancellation checked for each row.</param>
     /// <returns>A typed fidelity summary without arbitrary source extras or raw payloads.</returns>
     /// <exception cref="OperationCanceledException">Cancellation is requested.</exception>
-    private static JsonObject Fidelity(ModelDocument source, IReadOnlyList<ModelFidelityRow> rows, CancellationToken cancellationToken)
+    private static JsonObject Fidelity(ModelDocument source, IReadOnlyList<ModelFidelityRow> rows,
+        ModelGltfFidelitySummary? summary, CancellationToken cancellationToken)
     {
         var features = new JsonArray();
         foreach (var row in rows)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var feature = new JsonObject
-            {
-                ["target"] = Target(row.Target), ["featureId"] = row.FeatureId, ["outcome"] = row.Outcome?.ToString() ?? "Pending",
-                ["reasonCode"] = row.ReasonCode, ["description"] = row.Description,
-                ["bounds"] = row.Bounds is { } bounds ? new JsonObject
-                {
-                    ["domain"] = bounds.Domain, ["unit"] = bounds.Unit, ["maximumError"] = bounds.MaximumError,
-                    ["observedError"] = bounds.ObservedError
-                } : null
-            };
+            var feature = FidelityRow(row);
             if (NormalProvenance(source, row) is { } normals)
                 feature["sourceNormalProvenance"] = new JsonObject
                 {
@@ -605,8 +634,51 @@ internal static class ModelGltfCarriers
                 };
             features.Add(feature);
         }
-        return new JsonObject { ["sourceProvenance"] = source.SourceProvenance is null ? "Unknown" : "ReaderSupplied", ["rows"] = features };
+        var result = new JsonObject
+        {
+            ["sourceProvenance"] = source.SourceProvenance is null ? "Unknown" : "ReaderSupplied", ["rows"] = features
+        };
+        if (summary is null) return result;
+        result["schemaVersion"] = 2;
+        result["mode"] = "Summarized";
+        result["sourceRowCount"] = summary.SourceRowCount;
+        var groups = new JsonArray();
+        foreach (var group in summary.Groups)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var ranges = new JsonArray();
+            foreach (var (first, last) in group.Ranges)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                ranges.Add(new JsonArray(first, last));
+            }
+            var feature = FidelityRow(group.Row);
+            feature.Remove("target");
+            feature["targets"] = new JsonObject
+            {
+                ["kind"] = group.Row.Target.Kind.ToString(), ["index"] = group.Row.Target.Index,
+                ["primitiveIndex"] = group.Row.Target.PrimitiveIndex, ["count"] = group.TargetCount,
+                ["morphTargetRanges"] = ranges
+            };
+            groups.Add(feature);
+        }
+        result["groups"] = groups;
+        return result;
     }
+
+    /// <summary>Serializes the declaration shared by a singleton or an explicitly grouped target set.</summary>
+    /// <param name="row">The exact declaration, whose observed bound is a maximum only for a summarized group.</param>
+    /// <returns>Fresh row JSON; grouped serialization replaces its representative target with an explicit target set.</returns>
+    private static JsonObject FidelityRow(ModelFidelityRow row) => new()
+    {
+        ["target"] = Target(row.Target), ["featureId"] = row.FeatureId, ["outcome"] = row.Outcome?.ToString() ?? "Pending",
+        ["reasonCode"] = row.ReasonCode, ["description"] = row.Description,
+        ["bounds"] = row.Bounds is { } bounds ? new JsonObject
+        {
+            ["domain"] = bounds.Domain, ["unit"] = bounds.Unit, ["maximumError"] = bounds.MaximumError,
+            ["observedError"] = bounds.ObservedError
+        } : null
+    };
 
     /// <summary>Resolves only the fixed normal-provenance feature to its exact original primitive declaration.</summary>
     /// <param name="source">The original source defining validated primitive targets.</param>

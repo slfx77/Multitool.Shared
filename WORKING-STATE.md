@@ -9,6 +9,17 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Declared native passes in progress.** Canonical `Shaders/ShaderPass*` supplies
+caller-ordered dependencies, exact subresource transitions, UAV ordering, native
+binding admission and mandatory success-only caller rebinding. The real
+`SceneOpaqueSnapshot` copy/mip path and `SceneRenderer` now use it. BMT donor
+`8108af41` supplied the resource/binding/abort requirements; no BMT source or pin
+changed. Focused tests cover dependent compute readback, repeated mip copies,
+immutable declarations, alias/device/lifetime rejection and cancellation.
+Build/native/GPU verification is pending. [Contract](docs/shader-pass-execution.md).
+The public native-host seam, world residency and BMT application adoption remain
+next; existing device, queue, source and fence ownership is retained.
+
 **Programmable pipeline ownership verified — Shared `67ca4fe`.** Canonical
 changes are `WinUI.Direct3D12.Shaders/ShaderPipelineResources.cs`, that project's
 references/locks, `Scenes/ScenePipelineResources.cs`, two native test files and

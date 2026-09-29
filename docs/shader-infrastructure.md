@@ -94,6 +94,11 @@ adopts the new contract.
 
 ## Evidence and remaining integration
 
+The next increment adds [declared pass execution](shader-pass-execution.md) and
+adopts it in the production opaque snapshot path. Its validation and remaining
+native-host/BMT integration boundary are recorded separately from the verified
+pipeline-construction evidence above.
+
 At `dcb7bad`, the locked portable Release build and 33 focused tests pass without
 skips. Checks include real FXC compilation, nested canonical includes, macros,
 unbounded descriptors, overlapping callbacks, error recovery, cancellation,

@@ -418,24 +418,18 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                     _opaqueSnapshot = new SceneOpaqueSnapshot(_device);
                     _resources.Add(_opaqueSnapshot, "opaque scene transmission snapshot");
                 }
-                _opaqueSnapshot.Prepare(native.PixelWidth, native.PixelHeight, _budget.TransmissionBytes, _textures!);
+                _opaqueSnapshot.Prepare(native.PixelWidth, native.PixelHeight, _budget.TransmissionBytes, _textures!, native.CurrentTarget().Buffer);
             }
             var device = _device;
             var commands = device.BeginFrame(native);
             _textures!.RecordUploads(commands);
-            commands.SetGraphicsRootSignature(_pipeline!.RootSignature);
-            _textures.Bind(commands);
-            commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OpaqueTextureRootParameter, _textures.GetOpaqueGpuDescriptor(0));
-            commands.RSSetViewport(new Viewport(0, 0, native.PixelWidth, native.PixelHeight, 0, 1));
-            commands.RSSetScissorRect(checked((int)native.PixelWidth), checked((int)native.PixelHeight));
-            commands.OMSetRenderTargets(_targets.ColorTarget, _targets.DepthTarget);
+            RestoreSceneBindings(commands, native);
             // Blending composes straight source alpha over the target, so the target holds premultiplied
             // color. A partially transparent clear is premultiplied to match; opaque clears are unchanged.
             var alpha = _parameters.BackgroundAlpha;
             var background = _parameters.Background * alpha;
             commands.ClearRenderTargetView(_targets.ColorTarget, new Color4(background.X, background.Y, background.Z, alpha));
             commands.ClearDepthStencilView(_targets.DepthTarget, ClearFlags.Depth, 1, 0);
-            commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
             var snapshotRecorded = false;
             foreach (var instance in _order.Indices)
             {
@@ -443,15 +437,13 @@ internal sealed class SceneRenderer : INativeViewportRenderer
                 if (_hasTransmission && !snapshotRecorded && _order.UsesOpaqueSnapshot(instance))
                 {
                     _targets.ResolveTo(commands, native.CurrentTarget().Buffer);
-                    _opaqueSnapshot!.Record(commands, native.CurrentTarget().Buffer, _textures, _pipeline);
-                    commands.RSSetViewport(new Viewport(0, 0, native.PixelWidth, native.PixelHeight, 0, 1));
-                    commands.RSSetScissorRect(checked((int)native.PixelWidth), checked((int)native.PixelHeight));
-                    commands.OMSetRenderTargets(_targets.ColorTarget, _targets.DepthTarget);
+                    _opaqueSnapshot!.Record(commands, native.CurrentTarget().Buffer, _textures, _pipeline!,
+                        (Renderer: this, Target: native), static (recorder, state) => state.Renderer.RestoreSceneBindings(recorder, state.Target), cancellationToken);
                     snapshotRecorded = true;
                 }
                 Draw(commands, instance);
             }
-            _selectionOverlay!.Draw(commands, _pipeline, _parameters.ViewProjection);
+            _selectionOverlay!.Draw(commands, _pipeline!, _parameters.ViewProjection);
             _targets.ResolveTo(commands, native.CurrentTarget().Buffer);
             if (readback is not null)
             {
@@ -471,6 +463,21 @@ internal sealed class SceneRenderer : INativeViewportRenderer
         }
         catch { _faulted = true; throw; }
         finally { _operating = false; }
+    }
+
+    /// <summary>Re-establishes scene-wide bindings after a pass; each following Draw supplies its PSO, arguments and geometry.</summary>
+    /// <param name="commands">The same open direct recorder used by the pass sequence.</param>
+    /// <param name="target">Current scene dimensions and retained render targets.</param>
+    /// <remarks>Descriptor heaps precede roots. The default backend has no compute, blend-factor or stencil-reference consumers.</remarks>
+    private void RestoreSceneBindings(ID3D12GraphicsCommandList commands, IDirect3D12RenderTarget target)
+    {
+        _textures!.Bind(commands);
+        commands.SetGraphicsRootSignature(_pipeline!.RootSignature);
+        commands.SetGraphicsRootDescriptorTable(ScenePipelineResources.OpaqueTextureRootParameter, _textures.GetOpaqueGpuDescriptor(0));
+        commands.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
+        commands.RSSetViewport(new Viewport(0, 0, target.PixelWidth, target.PixelHeight, 0, 1));
+        commands.RSSetScissorRect(checked((int)target.PixelWidth), checked((int)target.PixelHeight));
+        commands.OMSetRenderTargets(_targets!.ColorTarget, _targets.DepthTarget);
     }
 
     /// <summary>Records one original indexed primitive with its exact material and prepared normal diagnostic.</summary>

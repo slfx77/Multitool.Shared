@@ -54,3 +54,17 @@ third-party parser or unresolved BMT implementation is relicensed by this
 extraction. Vortice.Direct3D12 3.8.2 and its transitive Vortice/SharpGen packages
 retain the existing accompanying MIT notices. Pipeline execution requires
 Windows and a supported D3D12 device; portable pack operations remain portable.
+
+## Declared pass execution
+
+The owned `ShaderPass*` implementation applies the resource and submission
+discipline inspected in BMT `8108af41`; it does not copy game shader algorithms.
+The scope uses the owner's approved root 0BSD terms and retains the same imported
+Vortice/SharpGen MIT obligations. Inspected donor bytes:
+
+| File under BMT `Core/Formats/Nif/Rendering` | SHA-256 |
+| --- | --- |
+| `D3D12/WaterRenderer12.cs` | `26bfb97aa953e79915f4be2447d49374a242bd6a17f551f7b58afb67d1ef40d8` |
+| `Gpu/D3D12/GpuTonemapPass12.cs` | `88b902a75e2da3cf0979293f2bbdf34bb863b3293314f0197b8ba8a04676a686` |
+| `Gpu/D3D12/GpuSwapChainSurface12.cs` | `25a9109d5fe2590ad0eab6e5d8b6afbcb37bbf5afdcad05846adbb9503431587` |
+| `Gpu/D3D12/GpuCommandRecorder12.cs` | `55e34fb64972ab17c945642ebd2746848b4dc3b2fb478816e3faf71997337978` |

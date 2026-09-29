@@ -11,7 +11,7 @@ namespace Slfx77.Multitool.Core.Lifetime;
 /// decoder or source owner. The caller supplies measured charges and decides demand, eviction and retirement.
 /// Shared physical allocations must be charged once separately from per-entry attribution.
 /// Dictionary operations take amortized O(1) time, excluding caller key hashing/comparison and resource disposal;
-/// submission notification and pin return take O(1). Disposal takes O(N) time and temporary storage for N live
+/// prepared publication, submission notification and pin operations take O(1). Disposal takes O(N) time and temporary storage for N live
 /// entries. Retained metadata is O(peak live entries), bounded by MaximumEntries, plus externally owned pins.
 /// If bookkeeping fails after native release succeeds, the entry conservatively keeps its full charge until
 /// retry finishes; its resource reference is already cleared so native release is not repeated.</remarks>
@@ -116,13 +116,35 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
             ArgumentNullException.ThrowIfNull(key);
             pin = null;
             if (!_slots.TryGetValue(key, out var slot) || slot.Resident is not { } entry) return false;
-            if (entry.PinCount == int.MaxValue) throw new InvalidOperationException("Resource pin counts are exhausted.");
-            var acquired = new ResourceResidencyPin<TResource>(entry.AttachedResource!, VerifyAccess, () => ReturnPin(entry));
-            if (entry.PinCount++ == 0) _pinnedBytes += entry.AllocationBytes;
-            pin = acquired;
+            pin = CreatePin(entry);
             return true;
         }
         finally { _mutating = false; }
+    }
+
+    /// <summary>Pins an exact prepared candidate without exposing it through resident key lookup.</summary>
+    /// <param name="entry">Still-current attached candidate whose initialization completed.</param>
+    /// <returns>A borrow that remains valid until returned, even after publication or retirement.</returns>
+    internal ResourceResidencyPin<TResource> AcquirePreparedPin(ResourceResidencyEntry<TKey, TResource> entry)
+    {
+        BeginMutation(requireOpen: true);
+        try
+        {
+            RequirePreparedCandidate(entry);
+            return CreatePin(entry);
+        }
+        finally { _mutating = false; }
+    }
+
+    /// <summary>Creates a pin before charging its entry once, regardless of that entry's existing pin count.</summary>
+    /// <param name="entry">Attached candidate or resident validated by the active ownership mutation.</param>
+    /// <returns>A creating-thread borrow whose return does not establish resource retirement.</returns>
+    private ResourceResidencyPin<TResource> CreatePin(ResourceResidencyEntry<TKey, TResource> entry)
+    {
+        if (entry.PinCount == int.MaxValue) throw new InvalidOperationException("Resource pin counts are exhausted.");
+        var pin = new ResourceResidencyPin<TResource>(entry.AttachedResource!, VerifyAccess, () => ReturnPin(entry));
+        if (entry.PinCount++ == 0) _pinnedBytes += entry.AllocationBytes;
+        return pin;
     }
 
     /// <summary>Invalidates a key's exact current slot and retires both candidates and residents without freeing bytes.</summary>
@@ -186,6 +208,43 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
             throw new InvalidOperationException("The reservation is no longer the current unprepared candidate.");
     }
 
+    /// <summary>Requires an exact current prepared candidate without invoking key comparison or resource callbacks.</summary>
+    /// <param name="entry">Token whose attachment and initialization must have completed without publication.</param>
+    private static void RequirePreparedCandidate(ResourceResidencyEntry<TKey, TResource> entry)
+    {
+        ObjectDisposedException.ThrowIf(entry.CurrentState == ResourceResidencyState.Released, entry);
+        if (entry.CurrentState != ResourceResidencyState.Prepared || entry.PublicationResolved ||
+            entry.AttachedResource is null || !entry.Slot.IsCurrent || !ReferenceEquals(entry.Slot.Pending, entry))
+            throw new InvalidOperationException("The reservation is no longer the current prepared candidate.");
+    }
+
+    /// <summary>Publishes a synchronously initialized candidate without reporting a command submission.</summary>
+    /// <param name="entry">Exact prepared candidate whose readiness requires no pending submission.</param>
+    internal void PublishPrepared(ResourceResidencyEntry<TKey, TResource> entry)
+    {
+        BeginMutation(requireOpen: true);
+        try
+        {
+            RequirePreparedCandidate(entry);
+            entry.PublicationResolved = true;
+            PublishPreparedCore(entry);
+        }
+        finally { _mutating = false; }
+    }
+
+    /// <summary>Makes a validated candidate resident without callbacks, allocations or retirement inference.</summary>
+    /// <param name="entry">Prepared current candidate whose one publication decision has been recorded.</param>
+    private void PublishPreparedCore(ResourceResidencyEntry<TKey, TResource> entry)
+    {
+        var slot = entry.Slot;
+        if (slot.Resident is { } previous) Retire(previous);
+        slot.Pending = null;
+        slot.Resident = entry;
+        entry.CurrentState = ResourceResidencyState.Resident;
+        _reservedBytes -= entry.AllocationBytes;
+        _residentBytes += entry.AllocationBytes;
+    }
+
     /// <summary>Applies a submission outcome using only exact preallocated slot and entry references.</summary>
     /// <param name="entry">Candidate whose single submission outcome is being reported.</param>
     /// <param name="outcome">Actual execution acceptance or abandonment classification.</param>
@@ -197,18 +256,13 @@ public sealed class ResourceResidencyCache<TKey, TResource> : IDisposable
             if (outcome is not (SubmissionOutcome.Submitted or SubmissionOutcome.DefinitelyAbandoned or SubmissionOutcome.SubmissionUncertain))
                 throw new ArgumentOutOfRangeException(nameof(outcome));
             ObjectDisposedException.ThrowIf(entry.CurrentState == ResourceResidencyState.Released, entry);
-            if (entry.OutcomeReported) throw new InvalidOperationException("A submission outcome was already reported for this entry.");
-            entry.OutcomeReported = true;
+            if (entry.PublicationResolved) throw new InvalidOperationException("A publication decision was already recorded for this entry.");
+            entry.PublicationResolved = true;
             var slot = entry.Slot;
             if (!_closed && outcome == SubmissionOutcome.Submitted && entry.CurrentState == ResourceResidencyState.Prepared &&
                 slot.IsCurrent && ReferenceEquals(slot.Pending, entry))
             {
-                if (slot.Resident is { } previous) Retire(previous);
-                slot.Pending = null;
-                slot.Resident = entry;
-                entry.CurrentState = ResourceResidencyState.Resident;
-                _reservedBytes -= entry.AllocationBytes;
-                _residentBytes += entry.AllocationBytes;
+                PublishPreparedCore(entry);
             }
             else Retire(entry);
         }

@@ -19,10 +19,22 @@ Rejected attachment leaves the supplied resource with its caller. The wrapper mu
 retain partially initialized resources and support retry after partial disposal.
 
 The prepared entry implements the existing `ISubmissionParticipant` contract.
-Register it through the backend's submission owner before recording references to
-its resource. Only `Submitted` for the exact current pending entry publishes it.
-Definitely abandoned, uncertain and stale entries do not replace the old resident.
-Submission proves acceptance and ordering, not completion.
+For recorded initialization, register it through the backend's submission owner
+before recording references to its resource. Only `Submitted` for the exact
+current pending entry publishes it. Definitely abandoned, uncertain and stale
+entries do not replace the old resident. Submission proves acceptance and
+ordering, not completion.
+
+`AcquirePreparedPin()` borrows the exact prepared candidate without exposing it
+through key lookup. Use it only where the caller's ordering makes that candidate
+usable, such as draws following its copy commands in the same recording. Its pins
+survive publication or retirement and retain their unique allocation charge.
+
+For initialization that requires no pending submission, `PublishPrepared()` is an
+explicit synchronous-ready path. It does not fabricate a submission outcome or
+prove GPU completion. Publication is one-shot across both paths; stale, unprepared
+or closed entries cannot publish. The same pin and accounting implementation
+serves both paths.
 
 Publication does not run native disposal, schedule retirement or invoke a caller's
 dictionary comparer. It changes preallocated entry/slot identity and accounting.
@@ -54,6 +66,12 @@ The declared byte charge must describe the intended budget. In an arena, a mesh'
 suballocation size is not the physical residency of the enclosing arena block.
 Adapters must account for blocks separately rather than adding the same physical
 allocation for every mesh or freeing its charge while a block remains resident.
+
+The prepared-pin and synchronous-ready additions are implemented with focused
+behavior tests but await their next Core build/test receipt. No BMT production
+residency integration is claimed: its owning mesh wrapper must retain actual
+retirement, successful/failed release progress and the complete physical charge
+before it can satisfy this contract.
 
 ## Native integration
 

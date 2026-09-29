@@ -80,9 +80,10 @@ public sealed class RetiredResourceDisposal : IDisposable
     public void Dispose()
     {
         if (_releasing || _pending.Count == 0) { return; }
+        // Snapshot allocation may fail; keep the original owner retryable until that succeeds.
+        var releases = _pending.OrderBy(static item => item.Stage).ToArray();
         _releasing = true;
         _earliestAddedStage = int.MaxValue;
-        var releases = _pending.OrderBy(static item => item.Stage).ToArray();
         _pending.Clear();
         List<Exception>? failures = null;
         int? failedStage = null;

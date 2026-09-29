@@ -5,8 +5,9 @@ namespace Slfx77.Multitool.Core.Lifetime;
 /// <typeparam name="TKey">Complete source, occurrence and appearance identity within the enclosing cache.</typeparam>
 /// <typeparam name="TResource">Resource whose ownership transfers only when Attach succeeds.</typeparam>
 /// <remarks>Attach before fallible resource initialization, then call MarkPrepared before enlisting this entry
-/// in the existing submission owner. Dispose is an explicit caller-proven-retirement operation, not ordinary
-/// scope exit: earlier submissions must also have retired. No frame count, submission or pin return proves this.</remarks>
+/// in the existing submission owner. Synchronously initialized resources that need no pending submission may
+/// instead use PublishPrepared. Dispose is an explicit caller-proven-retirement operation, not ordinary scope
+/// exit: earlier uses must also have retired. No publication, frame count, submission or pin return proves this.</remarks>
 public sealed class ResourceResidencyEntry<TKey, TResource> : ISubmissionParticipant, IDisposable
     where TKey : notnull where TResource : class, IDisposable
 {
@@ -52,8 +53,8 @@ public sealed class ResourceResidencyEntry<TKey, TResource> : ISubmissionPartici
     internal TResource? AttachedResource { get; set; }
     /// <summary>Gets or sets the active borrow count without storing individual pins in the cache.</summary>
     internal int PinCount { get; set; }
-    /// <summary>Gets or sets whether the entry has consumed its one submission outcome.</summary>
-    internal bool OutcomeReported { get; set; }
+    /// <summary>Gets or sets whether synchronous publication or one submission outcome resolved this candidate.</summary>
+    internal bool PublicationResolved { get; set; }
 
     /// <summary>Transfers resource ownership before initialization; rejection leaves the incoming resource caller-owned.</summary>
     /// <param name="resource">Unshared resource matching the complete reserved byte charge.</param>
@@ -62,15 +63,34 @@ public sealed class ResourceResidencyEntry<TKey, TResource> : ISubmissionPartici
     /// <exception cref="ObjectDisposedException">The cache is closed or entry released.</exception>
     public void Attach(TResource resource) => _owner.Attach(this, resource);
 
-    /// <summary>Marks the exact current attached candidate ready for submission without publishing it.</summary>
+    /// <summary>Marks the exact current attached candidate ready for its publication path without publishing it.</summary>
     /// <exception cref="InvalidOperationException">The entry is stale, unattached or no longer reserved.</exception>
     /// <exception cref="ObjectDisposedException">The cache is closed or entry released.</exception>
     public void MarkPrepared() => _owner.MarkPrepared(this);
 
+    /// <summary>Pins this exact prepared candidate before it becomes visible through resident key lookup.</summary>
+    /// <returns>A borrow that remains valid after publication, replacement or closure until returned.</returns>
+    /// <exception cref="InvalidOperationException">The entry is not the current prepared candidate, pin counts
+    /// are exhausted, a callback is active, or access is outside the creating thread.</exception>
+    /// <exception cref="ObjectDisposedException">The cache is closed or this entry has released.</exception>
+    /// <remarks>Use only for work whose own ordering makes this prepared resource usable. A pin does not submit
+    /// initialization commands, imply completed GPU work, or make a candidate publicly resident.</remarks>
+    public ResourceResidencyPin<TResource> AcquirePreparedPin() => _owner.AcquirePreparedPin(this);
+
+    /// <summary>Publishes this exact prepared candidate when readiness requires no pending submission.</summary>
+    /// <exception cref="InvalidOperationException">The entry is not the current prepared candidate, publication
+    /// was already resolved, a callback is active, or access is outside the creating thread.</exception>
+    /// <exception cref="ObjectDisposedException">The cache is closed or this entry has released.</exception>
+    /// <remarks>The caller must establish synchronous readiness before using this alternative to submission
+    /// notification. This is a one-shot publication decision; later submission outcomes are rejected. It neither
+    /// submits commands nor proves retirement of this resource or the resident it replaces.</remarks>
+    public void PublishPrepared() => _owner.PublishPrepared(this);
+
     /// <summary>Publishes only a submitted, prepared, exact current candidate; other outcomes retain it for retirement.</summary>
     /// <param name="outcome">Actual outcome supplied by the existing command submission owner.</param>
     /// <exception cref="ArgumentOutOfRangeException">The outcome is unknown.</exception>
-    /// <exception cref="InvalidOperationException">An outcome was already reported or access is invalid.</exception>
+    /// <exception cref="InvalidOperationException">Synchronous publication or an outcome already resolved this
+    /// candidate, or access is invalid.</exception>
     /// <exception cref="ObjectDisposedException">The entry has already released.</exception>
     /// <remarks>This changes only preallocated references and counters. It invokes no comparer, resource disposer,
     /// fence or native operation. Submitted means accepted ordering, not completed work.</remarks>

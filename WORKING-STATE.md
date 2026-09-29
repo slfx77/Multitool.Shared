@@ -9,27 +9,28 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
-**Active: BMT descriptor ownership acceptance — implementation `931dee35`,
-unchanged Shared pin `d455164`.** Actual GpuDescriptorHeapAllocator12 now uses
-Shared heap/range ownership and retains BMT's LIFO, indices and frame policy.
-Removed WaterRenderer12's unused CPU descriptor heap and obsolete allocator.
-Invalid returns and capacity overflow fail before mutation; release collection
-growth precedes ownership changes. Seven source/test paths are synchronized to
-canonical BMT with its index unchanged. See BMT
-`docs/shared-world-descriptor-adoption.md`.
+**Active: BMT native lifetime acceptance — runtime `aefaade4`, unchanged
+Shared pin `d455164`.** Descriptor ownership (`931dee35`) and deferred-release
+repair (`aefaade4`) are committed and synchronized to canonical BMT, with its
+staging preserved. The queue retains ownership through transfer/release failure,
+reports retained cleanup and prevents recursive frame advancement. Active BMT
+files are the allocator/queue and their focused native/managed tests; no source
+mutation occurs during its build.
 
-**Next check:** locked portable build with the existing invocation-only two
-processors, followed by focused descriptor/submission/water tests and Windows
-Release. Descriptor compilation/runtime checks have not run: about one GiB is
-free, below the unchanged four GiB admission threshold. No live build remains.
-The preceding submission Windows attempt timed out before compiling. Its source
-`6c8ae935` passed portable Release and covered all 114 distinct cases (Tests02:
-113 passed/one local-harness skip; Harness01: 7/7 closes it). This earlier evidence
-does not validate the new descriptor code. Records: `BmtWorldSubmission*`,
-`BmtWorldDescriptorCanonicalSync01`; no GUI/retail-world acceptance is claimed.
+`BmtWorldOwnershipPortable01` timed out before compilation at four GiB admission.
+Free memory subsequently exceeded five GiB, so combined locked portable build
+`BmtWorldOwnershipPortable02` is now running with the established two-processor,
+eight-GiB compiler bounds. Native tests and Windows Release follow a passing
+build. Earlier submission `6c8ae935` passed 114 distinct cases; that result does
+not validate the newer descriptor/deletion code.
 
-After acceptance, continue world residency and remaining AWE migration gates.
-Other pins, peer work, storage policy and public publication remain unchanged.
+Canonical Shared work: `RetiredResourceDisposal.cs` keeps snapshot-allocation
+failure retryable; prepared-entry pin and synchronous-ready publication APIs are
+implemented in existing `ResourceResidencyCache`/`ResourceResidencyEntry`,
+with focused tests awaiting execution. These are prerequisites for real world-cache integration;
+no consumer pin change or completed residency-adoption claim is made. The next
+BMT prerequisite is retryable mesh/materialization release and retained physical
+retirement accounting. Other pins, peer work and publication remain unchanged.
 
 Previous completed component:
 

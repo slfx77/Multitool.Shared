@@ -15,7 +15,7 @@ internal static class SceneViewProbeBackground
     /// <returns>The actual pending public operation and its existing registered observer task.</returns>
     internal static (Task Clear, Task Observer) Capture(NativeSceneView view, long requestIdentity)
     {
-        var controller = SceneBufferProbeReadback.Field<NativeSceneController>(view, "_controller");
+        var controller = view.CameraController;
         var operations = SceneBufferProbeReadback.Field<HashSet<Task>>(controller, "_operations");
         if (view.Snapshot.RequestIdentity != 0 || operations.Count != 1)
             throw new InvalidOperationException("Expected exactly one held automatic Clear after current-source cancellation.");

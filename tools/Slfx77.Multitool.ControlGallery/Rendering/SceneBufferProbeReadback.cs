@@ -52,5 +52,5 @@ internal sealed class SceneBufferProbeReadback(Direct3D12Device device, int byte
     /// <summary>Borrows the actual native scene resource for CopyBufferRegion without reading mapped upload memory.</summary>
     /// <param name="buffer">Exact upload owner retained by the graph.</param>
     /// <returns>Borrowed COM resource; graph ownership remains unchanged.</returns>
-    internal static ID3D12Resource Resource(SceneUploadBuffer buffer) => Field<ID3D12Resource>(buffer, "_resource");
+    internal static ID3D12Resource Resource(SceneUploadBuffer buffer) => buffer.Resource;
 }

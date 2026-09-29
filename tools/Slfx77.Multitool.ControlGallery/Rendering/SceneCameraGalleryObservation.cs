@@ -47,7 +47,7 @@ internal sealed class SceneCameraGalleryObservation
             ["binding"] = SceneBufferProbeReadback.Field<long>(input, "_binding"),
             ["inputCleanupPending"] = input.HasPendingCleanup
         };
-        var controller = SceneBufferProbeReadback.Field<NativeSceneController>(view, "_controller");
+        var controller = view.CameraController;
         var retired = SceneBufferProbeReadback.Field<HashSet<NativeSceneCameraInput>>(controller, "_retiredCameraInputs");
         result["controllerRetainsExactInput"] = retired.Contains(input);
         result["controllerTag"] = Tag(controller);

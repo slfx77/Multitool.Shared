@@ -210,7 +210,7 @@ internal sealed class SceneViewProbePreparation
     /// <param name="view">Actual public control.</param>
     /// <returns>The production ownership coordinator.</returns>
     private static NativeSceneController Controller(NativeSceneView view) =>
-        SceneBufferProbeReadback.Field<NativeSceneController>(view, "_controller");
+        view.CameraController;
 
     /// <summary>Snapshots native registration counts around preparation that must never reach native adoption.</summary>
     /// <returns>Device identity, active leases and all historically registered actual scene sessions.</returns>

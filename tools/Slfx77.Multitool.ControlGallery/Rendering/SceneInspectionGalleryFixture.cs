@@ -278,7 +278,7 @@ internal sealed class SceneInspectionGalleryFixture : IDisposable
     /// <summary>Reads the exact controller owned by one existing view.</summary>
     /// <param name="slot">Actual slot.</param>
     /// <returns>The borrowed development-only controller reference.</returns>
-    private static NativeSceneController Controller(SceneCameraGallerySlot slot) => SceneBufferProbeReadback.Field<NativeSceneController>(slot.View, "_controller");
+    private static NativeSceneController Controller(SceneCameraGallerySlot slot) => slot.View.CameraController;
     /// <summary>Reads the opaque current input context without changing it.</summary>
     /// <param name="slot">Actual input owner.</param>
     /// <returns>The observed marker.</returns>

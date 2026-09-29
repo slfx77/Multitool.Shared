@@ -24,6 +24,12 @@ own provider. Resource/world residency and actual application adapter adoption
 remain outstanding; the stock serialized owner does not replace BMT's frame slots
 or HDR policy.
 
+Shared `c960c25` adds [submission resource retirement](submission-resource-retirement.md),
+using BMT's execution-boundary rules to release completed texture staging. The real
+filtered-texture fixture sheds 131,072 aligned upload bytes and renders an identical
+later frame. Portable ownership tests and native recording/multisample/transmission
+checks pass; this does not complete world residency or consumer adoption.
+
 The shared shell, settings, source controls, image controls, thumbnail gallery and
 ordinary audio/video presentation use native WinUI. `NativeMediaPreview` composes
 `MediaPlayerElement` and stock transport controls. AWE Models, Levels and Files

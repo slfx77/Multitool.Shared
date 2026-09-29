@@ -9,6 +9,46 @@ consumer integration and release acceptance remain separate states.
 
 ## Current source and active work
 
+**Submission resource retirement integrated — Shared `c960c25`, runtime `88f81fa`.**
+Core now owns bounded recording/submission/fence retirement bookkeeping, extracted
+from BMT donor `8108af41`. Shared's existing Direct3D12Device supplies its actual
+execute, signal, completion and abandonment facts. The scoped public
+`RetireAfterFrame` API transfers application resources; the production scene
+renderer transfers its one-shot texture staging before recording copies. Unknown
+submission and failed cleanup retain ownership. Queue cadence, sources, textures,
+descriptors and peak admission budgets remain; no frame-count retirement guess.
+
+Locked portable Release and **26 focused cases** pass, without skips. Core build
+has 46 existing warnings, no changed-file findings. Final Windows Release has 31
+existing warnings including rebuilt dependencies, no changed-file findings. The
+first Windows build's repeated nullable probe warning is fixed in c960c25, whose
+other change only describes peak budget behavior; tested runtime is unchanged.
+Actual public recording passes **66 checks/four captures**; production multisample
+passes **81 checks/18 captures**, and transmission **128 checks/26 captures**.
+The filtered-texture fixture retains staging after submission and releases
+**131,072 aligned upload bytes** at fence 4: resident texture allocation falls
+from 262,144 to 131,072 bytes, with a byte-identical later frame. These are retained
+native allocation costs, not process working-set measurements. Deliberate cleanup
+failure preserves GPU proof and ownership until a later retry; cancellation after
+transfer releases definitely unsubmitted resources without advancing a fence.
+
+PIDs2044/53988/28864 exit zero and are absent; all leases retire and all check
+handles are terminal. Receipts `SubmissionRetirementCoreBuild01`, `CoreTests01`,
+`GalleryBuild01/02`, `RecordingGpu01`, `MultisampleGpu01` and `TransmissionGpu01`
+retain exact source/five payload hashes under the existing evidence root. Every
+run uses unchanged four GiB admission. [Contract and limits](docs/submission-resource-retirement.md).
+No BMT/AWE source or pins, peer paths, backup, checkout or publication changed;
+unrelated WORKING-STATE formatting remains unstaged. Resource-retirement claims released.
+
+**Next:** continue BMT-derived resource-cache publication and world residency,
+then deliberate application adapter adoption while retaining its existing
+provider, HDR and frame slots. This increment is the reusable retirement primitive
+and actual Shared scene adoption; it does not finish world streaming, consumer
+migration, platform/release acceptance or any entire milestone. All six milestones
+and TB1-TB6 remain active.
+
+Previous public recording checkpoint:
+
 **Public native recording integrated — Shared `013e96e` (runtime `5525228`).**
 `Direct3D12RenderContext` now lets an application renderer prepare resources and
 record its own shaders on Shared's stock native device/surface/fence owners.

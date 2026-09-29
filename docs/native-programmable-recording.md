@@ -37,6 +37,11 @@ lifetime; its native preparation must remain inside the preparation callback.
 Application-created buffers, heaps, roots and pipelines remain application-owned
 and must survive until the host proves retirement.
 
+`RetireAfterFrame` can instead transfer resources used exclusively by this recording
+to the existing device's [submission retirement owner](submission-resource-retirement.md).
+Successful presentation is insufficient; real completion or definite abandonment
+permits release. Transfers are bounded, and failed cleanup remains retryable.
+
 Pre-cancellation and incompatible targets reject before entering a recording.
 After a callback or submission failure the context faults permanently. Shared
 expires the callback before using the existing fence/device-removal authority to
@@ -86,8 +91,9 @@ This makes the stock serialized D3D12 owner usable by an application renderer.
 BMT already uses the public viewport with its own graphics provider. Its multiple
 frame slots, world streaming, HDR targets and specialized pass policies are not
 silently replaced by this adapter. Those donor extractions and actual consumer
-adoption remain subsequent parts of the existing program. The next donor increment
-is submission-scoped resource retirement from BMT `GpuCommandRecorder12`, first
-used to release Shared's one-shot texture upload staging after verified completion.
-It must distinguish definite aborts from uncertain submission, retain failed
-releases for retry, and preserve each backend's queue/fence and frame-slot policy.
+adoption remain subsequent parts of the existing program. Submission-scoped resource
+retirement from BMT `GpuCommandRecorder12` is integrated at `c960c25`, first used to
+release Shared's one-shot texture upload staging after verified completion. It
+distinguishes definite aborts from uncertain submission, retains failed releases
+for retry, and preserves each backend's queue/fence and frame-slot policy. Resource
+cache publication and world-streaming adoption remain subsequent donor work.

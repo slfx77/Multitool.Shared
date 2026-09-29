@@ -51,11 +51,38 @@ count. Successful submission/presentation alone does not reduce these counters.
 
 ## Acceptance
 
-Implementation is pending focused portable and actual GPU checks. Required evidence
-includes definite aborts, possible unfenced execution, covered fences, retryable
-cleanup, capacity/thread/reentry rejection and stage prerequisites. Native checks
-must show staging retained after submission, released after real completion, and
-identical later texture pixels. This document does not yet claim those passes.
+Runtime `88f81fa` passes a locked portable Release build and **26 focused cases**
+without skips: seventeen new submission cases and nine existing cleanup cases.
+They cover definite aborts, possible unfenced execution, covered fences, retryable
+cleanup, capacity/thread/reentry rejection and stage prerequisites. The build has
+46 existing warnings, with no changed-file diagnostics.
+
+Shared `c960c25` passes the Windows Release build and actual GPU checks. This source
+differs only by a probe nullability annotation and a budget-description correction.
+The first Windows build reported that annotation twice; the corrected build retains
+31 existing warnings, including rebuilt dependencies, and no changed-file findings.
+
+- Public recording/retirement: **66 checks/four captures**. Present retains the
+  resource; a real fence permits cleanup, deliberate cleanup failure keeps it
+  owned, and later admission retries it. Native ownership reentry is rejected
+  from the disposer. Cancellation after transfer releases a definitely unsubmitted
+  batch exactly once without advancing a fence.
+- Production multisample/inspection: **81 checks/18 captures**. In the filtered
+  texture fixture, adapter-aligned committed resource ownership drops from
+  **262,144 to 131,072 bytes** after fence 4: all 131,072 upload bytes retire, while
+  the default textures remain. The later rendered frame is byte-identical. These
+  are retained native allocation costs, not process working-set measurements.
+- Production transmission: **128 checks/26 captures**, with unchanged pixel
+  assertions and tolerances.
+
+All runs use the unchanged four GiB admission default and terminate normally with
+zero retained graphics leases. Receipts `SubmissionRetirementCoreBuild01`,
+`CoreTests01`, `GalleryBuild01/02`, `RecordingGpu01`, `MultisampleGpu01` and
+`TransmissionGpu01` under `TestOutput/archive-waveform-20260914` record exact source
+and five GPU payload hashes. No full application, private-game world residency,
+Linux execution, actual device-removal or injected native signal-failure pass is
+claimed. Uncertain submission and terminal proof are covered by the portable
+ownership tests; native evidence covers ordinary submission, abort and cleanup.
 
 BMT application source, pins, multiple frame slots, HDR targets, cache publication
 and world-streaming policies are unchanged. Its application adoption and broader
